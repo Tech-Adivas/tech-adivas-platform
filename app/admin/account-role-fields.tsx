@@ -1,0 +1,7 @@
+'use client';
+import {useState} from 'react';
+import {accessRole} from '@/lib/access';
+export function AccountRoleFields({role='learner',audience='college'}:{role?:string;audience?:string}){
+ const [selected,setSelected]=useState(accessRole(role));
+ return <><div className="form-row"><label>Account role<select name="accessRole" value={selected} onChange={e=>setSelected(e.target.value as typeof selected)}><option value="student">Student</option><option value="staff">Staff</option><option value="admin">Admin</option></select></label>{selected==='staff'?<label>Staff responsibility<select name="staffProfile" defaultValue={role==='counsellor'?'guidance':'teaching'} required><option value="teaching">Teaching · assigned courses</option><option value="guidance">Career guidance · assigned students</option></select></label>:selected==='student'?<label>Student pathway<select name="audience" defaultValue={audience}><option value="school">School student</option><option value="college">College student</option><option value="professional">Working professional</option></select></label>:<p className="form-note">Admin has institute-wide access, including private course prices.</p>}</div>{selected!=='student'&&<input type="hidden" name="audience" value={audience}/>}<p className="form-note">Staff access begins only after Admin assigns courses or students. Common/public pages do not require an institute account.</p></>;
+}

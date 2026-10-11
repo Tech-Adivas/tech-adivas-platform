@@ -1,3 +1,3 @@
 import {CourseCatalogue} from '@/app/education';
-export const metadata={title:'ADIVAS · TCPS Course Catalogue',description:'Explore ADIVAS and TCPS programmes, learning topics and recommended fees.'};
+export const metadata={title:'ADIVAS · TCPS Course Catalogue',description:'Explore ADIVAS and TCPS programmes, learning topics and course duration.'};
 export default function Page(){return <CourseCatalogue/>;}

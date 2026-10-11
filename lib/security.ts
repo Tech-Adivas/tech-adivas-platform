@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { database, platformOwner, passwordIterations } from './platform';
+import { database, platformOwner, passwordIterations, supportsPlatformOwner } from './platform';
 export { database, passwordIterations } from './platform';
 export type Role = 'admin' | 'trainer' | 'counsellor' | 'learner';
 export type Account = {id:string;name:string;email:string;phone:string;place:string;must_change:number;role:Role;audience:string;consent:number};
@@ -15,4 +15,11 @@ export async function staffIdentity():Promise<{id:string;name:string;role:Role}|
  return user&&!user.must_change&&['admin','trainer','counsellor'].includes(user.role)?user:null;
 }
 export async function isAdmin(){return (await staffIdentity())?.role==='admin';}
+// Business leads belong to the company owner, never to an institute staff role.
+// On GCP the engineering service uses an independent account database.
+export async function businessIdentity(){
+ if(supportsPlatformOwner)return await platformOwner()?{id:'sites-owner',name:'Company owner',role:'admin' as const}:null;
+ if(process.env.APP_SURFACE!=='engineering')return null;
+ const user=await currentStudent();return user?.role==='admin'&&!user.must_change?user:null;
+}
 export async function limited(key:string,max:number,window=900000){const now=Date.now();await database().prepare('INSERT INTO limits(key,count,until) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN limits.until<? THEN 1 ELSE limits.count+1 END,until=CASE WHEN limits.until<? THEN ? ELSE limits.until END').bind(await digest(key),now+window,now,now,now+window).run();const row=await database().prepare('SELECT count FROM limits WHERE key=?').bind(await digest(key)).first<{count:number}>();return !!row&&row.count>max;}

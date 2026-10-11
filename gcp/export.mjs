@@ -5,6 +5,7 @@ if(target===resolve('.'))throw new Error('Choose a separate export directory');
 await mkdir(target,{recursive:true});
 for(const folder of ['app','lib','public'])await cp(folder,join(target,folder),{recursive:true});
 await cp('gcp',join(target,'gcp'),{recursive:true});
+await cp('docs',join(target,'docs'),{recursive:true});
 await writeFile(join(target,'lib/platform.ts'),await readFile('gcp/postgres-adapter.ts.in','utf8'));
 await cp('gcp/next.config.mjs',join(target,'next.config.mjs'));
 await cp('gcp/proxy.ts.in',join(target,'proxy.ts'));
