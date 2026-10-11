@@ -21,7 +21,7 @@ Create runtime service account
 Give it Cloud SQL Client on the project and Secret Manager Secret Accessor on
 the single `adivas-app-db` secret. It must not use the engineering database user.
 
-Prepare Cloud SQL PostgreSQL database `adivas`, application SQL role
+Prepare Cloud SQL PostgreSQL database `adivas_education`, application SQL role
 `adivas_app` and migration SQL role `adivas_migrator` using the SQL/proxy
 procedure in [DEPLOYMENT.md](DEPLOYMENT.md). Use Delhi for new regional
 resources; substitute `asia-south2` for the guide's generic Mumbai examples.
@@ -76,7 +76,7 @@ After the build succeeds, use its exact image for the migration/bootstrap jobs
 in [DEPLOYMENT.md](DEPLOYMENT.md). For the school jobs use:
 
 - Region: `asia-south2`.
-- Database: `adivas`.
+- Database: `adivas_education`.
 - Job SQL user: `adivas_migrator`.
 - `PGHOST`: `/cloudsql/ACTUAL_INSTANCE_CONNECTION_NAME`.
 - Migration command: `node gcp/scripts/db-job.mjs migrate`.
