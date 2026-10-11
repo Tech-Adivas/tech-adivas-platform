@@ -1,5 +1,6 @@
 import {database,currentStudent,staffIdentity,limited} from '@/lib/security';
 import {catalogue} from '@/lib/catalogue';
+import {courseFees} from '@/lib/course-fees.server';
 import {careerDefinition,weeklyDefinition,publicDefinition,validDefinition,validateAnswers,createReport} from '@/lib/lms-bank';
 import {allLessons} from '@/lib/curriculum';
 import {auditEvent,teaches,canReport,learnerAssessment,parseDefinition,type Assessment} from '@/lib/lms';
@@ -7,7 +8,15 @@ export const dynamic='force-dynamic';
 const str=(x:unknown,max=100)=>typeof x==='string'?x.trim().slice(0,max):'';
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 export async function GET(request:Request){try{
+ if(process.env.APP_SURFACE==='engineering')return json({error:'Not found.'},404);
  const url=new URL(request.url),op=url.searchParams.get('op'),id=url.searchParams.get('id')||'',db=database();
+ if(op==='fees'){
+  const staff=await staffIdentity();if(staff?.role!=='admin')return json({error:'Admin access is required.'},403);
+  const saved=(await db.prepare('SELECT id,fee FROM courses').all<{id:string;fee:number}>()).results;
+  const amounts=new Map(saved.map(c=>[c.id,c.fee]));
+  await auditEvent(staff,'course-prices-read','catalogue');
+  return json({courses:catalogue.map(c=>({id:c.id,title:c.title,category:c.category,fee:amounts.get(c.id)??courseFees[c.id]})),currency:'INR',basis:'Recommended full-course amounts from the TCPS catalogue. Confirm any changes with the institute.'});
+ }
  if(op==='staff'||op==='definition'||op==='report'){
   const staff=await staffIdentity();if(!staff)return json({error:'Staff access is required.'},403);
   if(op==='definition'){const a=await db.prepare('SELECT * FROM assessments WHERE id=?').bind(id).first<Assessment>();if(!a||!(staff.role==='admin'||a.kind==='weekly'&&await teaches(staff,a.course_id)))return json({error:'This assessment is outside your assignment.'},403);return json({assessment:{...a,definition:parseDefinition(a)}});}
@@ -19,7 +28,7 @@ export async function GET(request:Request){try{
    assessments=(await db.prepare('SELECT id,course_id,kind,audience,week,title,state,version,opens,closes FROM assessments ORDER BY course_id,week').all()).results;
    reports=(await db.prepare('SELECT x.id,x.created,x.reviewed_at,a.title,a.kind,a.course_id,s.name FROM submissions x JOIN assessments a ON a.id=x.assessment_id JOIN students s ON s.id=x.student_id ORDER BY x.created DESC LIMIT 200').all()).results;
   }else if(staff.role==='trainer'){
-   courses=(await db.prepare('SELECT c.* FROM courses c JOIN teaching t ON t.course_id=c.id WHERE t.staff_id=? ORDER BY c.title').bind(staff.id).all()).results;
+   courses=(await db.prepare('SELECT c.id,c.title,c.category,c.summary,c.duration,c.weeks,c.active FROM courses c JOIN teaching t ON t.course_id=c.id WHERE t.staff_id=? ORDER BY c.title').bind(staff.id).all()).results;
    accounts=(await db.prepare("SELECT DISTINCT s.id,s.name,s.email,s.audience FROM students s JOIN enrolments e ON e.student_id=s.id JOIN teaching t ON t.course_id=e.course_id WHERE t.staff_id=? AND e.active=1 AND s.role='learner'").bind(staff.id).all()).results;
    assessments=(await db.prepare("SELECT a.id,a.course_id,a.kind,a.audience,a.week,a.title,a.state,a.version,a.opens,a.closes FROM assessments a JOIN teaching t ON t.course_id=a.course_id WHERE t.staff_id=? AND a.kind='weekly' ORDER BY a.course_id,a.week").bind(staff.id).all()).results;
    reports=(await db.prepare("SELECT x.id,x.created,x.reviewed_at,a.title,a.kind,a.course_id,s.name FROM submissions x JOIN assessments a ON a.id=x.assessment_id JOIN teaching t ON t.course_id=a.course_id JOIN students s ON s.id=x.student_id WHERE t.staff_id=? AND a.kind='weekly' ORDER BY x.created DESC LIMIT 200").bind(staff.id).all()).results;
@@ -49,14 +58,15 @@ export async function GET(request:Request){try{
   const week=Math.floor((Date.now()-e.starts)/604800000)+1;
   return json({modules:(await db.prepare("SELECT id,week,title,content,activity FROM modules WHERE course_id=? AND state='published' AND week<=? ORDER BY week,id").bind(id,week).all()).results});
  }
- const courses=(await db.prepare('SELECT c.*,e.starts FROM courses c JOIN enrolments e ON e.course_id=c.id WHERE e.student_id=? AND e.active=1 AND c.active=1 ORDER BY c.title').bind(user.id).all()).results;
+ const courses=(await db.prepare('SELECT c.id,c.title,c.category,c.summary,c.duration,c.weeks,c.active,e.starts FROM courses c JOIN enrolments e ON e.course_id=c.id WHERE e.student_id=? AND e.active=1 AND c.active=1 ORDER BY c.title').bind(user.id).all()).results;
  const rows=(await db.prepare("SELECT a.id,a.title,a.kind,a.week,a.course_id,a.version,a.opens,a.closes,e.starts FROM assessments a LEFT JOIN enrolments e ON e.course_id=a.course_id AND e.student_id=? AND e.active=1 LEFT JOIN courses c ON c.id=a.course_id WHERE a.state='published' AND ((a.kind='career' AND a.audience=?) OR (a.kind='weekly' AND e.student_id IS NOT NULL AND c.active=1)) ORDER BY a.kind,a.course_id,a.week").bind(user.id,user.audience).all<any>()).results;
- const now=Date.now(),assessments=rows.map(a=>({...a,available:!(a.opens&&a.opens>now||a.closes&&a.closes<now)&& (a.kind==='career'?(user.audience!=='school'||!!user.consent):now>=a.starts+(a.week-1)*604800000)}));
+ const now=Date.now(),assessments=rows.map(a=>{const availabilityReason=a.opens&&a.opens>now?'not-open':a.closes&&a.closes<now?'closed':a.kind==='career'&&user.audience==='school'&&!user.consent?'consent':a.kind==='weekly'&&now<a.starts+(a.week-1)*604800000?'week-start':null;return {...a,available:!availabilityReason,availabilityReason}});
  const receipts=(await db.prepare('SELECT x.id,x.assessment_id,x.created,a.title,a.kind FROM submissions x JOIN assessments a ON a.id=x.assessment_id WHERE x.student_id=? ORDER BY x.created DESC').bind(user.id).all()).results;
  const completed=(await db.prepare('SELECT lesson_id FROM progress WHERE student_id=?').bind(user.id).all<{lesson_id:string}>()).results.map(x=>x.lesson_id);
  return json({user,courses,assessments,receipts,completed});
  }catch{return json({error:'The learning service is temporarily unavailable.'},503);}}
 export async function POST(request:Request){try{
+ if(process.env.APP_SURFACE==='engineering')return json({error:'Not found.'},404);
  if(request.headers.get('origin')!==new URL(request.url).origin)return json({error:'Request origin is not allowed.'},403);
  if(!request.headers.get('content-type')?.includes('application/json'))return json({error:'Use a JSON request.'},415);
  const raw=await request.text();if(raw.length>100000)return json({error:'The request is too large.'},413);let b:any;try{b=JSON.parse(raw);}catch{return json({error:'Invalid request.'},400);}if(!b||typeof b!=='object'||Array.isArray(b))return json({error:'Invalid request.'},400);
@@ -108,7 +118,7 @@ export async function POST(request:Request){try{
  }
  if(staff.role!=='admin')return json({error:'Administrator access is required.'},403);
  if(action==='seed-catalogue'){
-  const statements=catalogue.map(c=>db.prepare('INSERT INTO courses(id,title,category,summary,duration,fee,weeks) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').bind(c.id,c.title,c.category,c.summary,c.duration,c.fee,c.weeks));
+  const statements=catalogue.map(c=>db.prepare('INSERT INTO courses(id,title,category,summary,duration,fee,weeks) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').bind(c.id,c.title,c.category,c.summary,c.duration,courseFees[c.id],c.weeks));
   for(const audience of ['school','college','professional'])statements.push(db.prepare('INSERT INTO assessments(id,course_id,kind,audience,week,title,definition,created) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').bind('career-'+audience,'','career',audience,0,'Career exploration · '+audience,JSON.stringify(careerDefinition(audience)),Date.now()));
   await db.batch(statements);await auditEvent(staff,'catalogue-initialise','55-courses');return json({ok:true,courses:catalogue.length});
  }
