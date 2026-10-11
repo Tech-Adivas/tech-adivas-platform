@@ -1,3 +1,4 @@
+import {sameOrigin} from '@/lib/request-origin';
 import {database,currentStudent,staffIdentity,limited} from '@/lib/security';
 import {catalogue} from '@/lib/catalogue';
 import {courseFees} from '@/lib/course-fees.server';
@@ -67,7 +68,7 @@ export async function GET(request:Request){try{
  }catch{return json({error:'The learning service is temporarily unavailable.'},503);}}
 export async function POST(request:Request){try{
  if(process.env.APP_SURFACE==='engineering')return json({error:'Not found.'},404);
- if(request.headers.get('origin')!==new URL(request.url).origin)return json({error:'Request origin is not allowed.'},403);
+ if(!sameOrigin(request))return json({error:'Request origin is not allowed.'},403);
  if(!request.headers.get('content-type')?.includes('application/json'))return json({error:'Use a JSON request.'},415);
  const raw=await request.text();if(raw.length>100000)return json({error:'The request is too large.'},413);let b:any;try{b=JSON.parse(raw);}catch{return json({error:'Invalid request.'},400);}if(!b||typeof b!=='object'||Array.isArray(b))return json({error:'Invalid request.'},400);
  const action=str(b.action),id=str(b.id),db=database();

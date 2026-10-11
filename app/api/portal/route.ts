@@ -1,3 +1,4 @@
+import {sameOrigin} from '@/lib/request-origin';
 import {accountRole} from '@/lib/access';
 import {currentStudent,database,digest,equalHash,isAdmin,staffIdentity,limited,passwordHash,randomToken,passwordIterations} from '@/lib/security';
 import {networkKey} from '@/lib/platform';
@@ -20,7 +21,7 @@ export async function GET(request:Request){try{
  return json({student,completed,attempts,admin:await isAdmin()});
  }catch{return json({error:'The portal is temporarily unavailable.'},503);}}
 export async function POST(request:Request){try{
- if(request.headers.get('origin')!==new URL(request.url).origin)return json({error:'Request origin is not allowed.'},403);
+ if(!sameOrigin(request))return json({error:'Request origin is not allowed.'},403);
  if(!request.headers.get('content-type')?.includes('application/json'))return json({error:'Use a JSON request.'},415);
  const raw=await request.text();if(raw.length>8192)return json({error:'The request is too large.'},413);let b:any;try{b=JSON.parse(raw);}catch{return json({error:'Invalid request.'},400);}if(!b||typeof b!=='object'||Array.isArray(b))return json({error:'Invalid request.'},400);
  const action=text(b.action,30),db=database(),ip=networkKey(request);
