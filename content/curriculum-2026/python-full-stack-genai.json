@@ -1,0 +1,616 @@
+{
+  "id": "python-full-stack-genai",
+  "oneLineOutcome": "Build, test and deploy a Django and React web application backed by SQL, and add a grounded GenAI feature that you evaluate and secure.",
+  "prerequisites": [
+    "Basic computer proficiency: files and folders, a browser, typing and installing software. No programming experience is assumed.",
+    "A laptop that can run VS Code, Python, Node.js and Docker, or access to the institute lab. School learners work with trainer support and a smaller project."
+  ],
+  "tools": [
+    "Python 3 (current stable release) with venv and pip",
+    "VS Code or PyCharm Community as the editor",
+    "Django and Django REST Framework for the backend and API",
+    "An LLM API with a free tier, key in an environment variable, plus a reviewed AI coding assistant",
+    "SQLite for early practice, then PostgreSQL with psql or DBeaver",
+    "Node.js, npm, Vite and React for the front end",
+    "Git and GitHub, with GitHub Actions for automated checks",
+    "Docker for a repeatable run and release, or an equivalent",
+    "Postman or an equivalent API client for manual checks"
+  ],
+  "careerOutcomes": [
+    "Prepares you to apply for entry-level roles such as Python backend developer, Django developer or junior full-stack developer.",
+    "Builds a foundation for roles that add AI features to web products, such as junior AI application developer.",
+    "Gives you a repository with tests, a README, a deployed demo and an evaluation report that you can show to an interviewer.",
+    "Builds a foundation for further study in cloud and DevOps, data science or machine learning."
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "You can write, test and organise Python programs with functions, classes, files and errors, using Git and a virtual environment."
+    },
+    {
+      "id": "O2",
+      "text": "You can build an accessible, responsive page with HTML, CSS, JavaScript and React that calls a web API and shows loading and error states."
+    },
+    {
+      "id": "O3",
+      "text": "You can design a relational schema, write safe SQL and expose it through a Django REST API with correct status codes."
+    },
+    {
+      "id": "O4",
+      "text": "You can add login, permissions and automated tests, and ship the application in a container with a pipeline and secure settings."
+    },
+    {
+      "id": "O5",
+      "text": "You can call an LLM API, build retrieval-augmented answers over your own documents, and measure their quality with an evaluation set."
+    },
+    {
+      "id": "O6",
+      "text": "You can plan, build, secure and demonstrate a full-stack GenAI application with documentation, tests and an honest limits report."
+    }
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "objective": "Write clear Python with loops, functions, data structures, classes, files and exceptions, and work in a virtual environment with Git from day one.",
+      "units": [
+        "Unit 1.1: Installing Python, venv, pip, running scripts and the VS Code debugger",
+        "Unit 1.2: Variables, types, input, conditions and loops, including how to read a simple loop line by line",
+        "Unit 1.3: Functions, parameters, return values and the mutable default argument bug",
+        "Unit 1.4: Lists, dictionaries, tuples and sets, and how to choose between them",
+        "Unit 1.5: Classes and objects, with a small domain model such as Student and Enrollment",
+        "Unit 1.6: Text, CSV and JSON files with pathlib, and handling errors with try and except",
+        "Unit 1.7: Git basics: init, commit, branch, push to GitHub and a clear commit message"
+      ],
+      "labBrief": "Build a command-line student register in Python: add, search and list students, save to JSON and CSV, handle bad input, and keep it in a Git repository with a README.",
+      "evidence": "GitHub repository with the register program, at least 8 commits, a requirements file, sample data files and a short README that shows how to run it.",
+      "assessment": "Weeks 1 to 4: three code-reading checks, a timed coding task and a trainer viva on the register; counts 10% of the course."
+    },
+    {
+      "id": "M2",
+      "objective": "Build accessible, responsive pages with semantic HTML, CSS and JavaScript, then a React component app with Vite that fetches data and handles failure.",
+      "units": [
+        "Unit 2.1: Semantic HTML, headings, landmarks, labelled forms and alt text",
+        "Unit 2.2: CSS selectors, the box model, flexbox, grid and a mobile-first responsive layout",
+        "Unit 2.3: JavaScript values, functions, array methods, the DOM and events",
+        "Unit 2.4: Fetch, promises and async/await, with loading, success and error states",
+        "Unit 2.5: React with Vite: components, props, lists and keys",
+        "Unit 2.6: React state, controlled forms and useEffect for data loading",
+        "Unit 2.7: Accessibility checks: keyboard use, focus, contrast and a Lighthouse or axe audit"
+      ],
+      "labBrief": "Build a responsive course-catalogue front end in HTML, CSS and React. It reads a local JSON file, filters courses, validates an enquiry form, works by keyboard and passes an accessibility audit.",
+      "evidence": "Repository with the front-end app, screenshots at phone and desktop widths, an accessibility audit report with three fixed issues and a short note on the keyboard test.",
+      "assessment": "Weeks 4 to 8: 10-question check on HTML, CSS and JavaScript, a timed task to add a filter, and an accessibility review; counts 12% of the course."
+    },
+    {
+      "id": "M3",
+      "objective": "Design a relational database, write safe SQL, build Django models and a REST API with Django REST Framework, and connect it to the React front end.",
+      "units": [
+        "Unit 3.1: Tables, keys, relationships and normalising a small schema in SQLite, then PostgreSQL",
+        "Unit 3.2: SELECT, WHERE, JOIN, GROUP BY, INSERT, UPDATE and DELETE on practice data",
+        "Unit 3.3: Parameterised queries and spotting SQL injection in Python code",
+        "Unit 3.4: How Django handles a request: URLconf, view, template or response, and the client-server idea",
+        "Unit 3.5: Django models, migrations, the admin site and the ORM",
+        "Unit 3.6: DRF serializers, viewsets, routers, validation and pagination",
+        "Unit 3.7: Query performance: select_related, prefetch_related and diagnosing N+1 queries",
+        "Unit 3.8: CORS and connecting the React front end to the API"
+      ],
+      "labBrief": "Build the backend for a course and enrolment service: PostgreSQL schema, Django models, a REST API with validation and pagination, a query-count fix, and a React page that uses it.",
+      "evidence": "Repository with schema diagram, migrations, a Postman collection of at least 10 requests, a before-and-after query count for one endpoint and a working React page.",
+      "assessment": "Weeks 8 to 12: SQL timed task, API design review, a trainer viva on a Django request flow, and a code review; counts 12% of the course."
+    },
+    {
+      "id": "M4",
+      "objective": "Add login and permissions, test the application with pytest, and release it in a container with a pipeline and secure production settings.",
+      "units": [
+        "Unit 4.1: HTTP methods, headers and status codes, and mapping each to an API result",
+        "Unit 4.2: Django authentication, sessions, password hashing and a token approach for the React app",
+        "Unit 4.3: Permissions: owner-only access, staff roles and least privilege",
+        "Unit 4.4: Web security habits: CSRF, XSS, secrets in environment variables, dependency updates",
+        "Unit 4.5: pytest and pytest-django: fixtures, API tests, coverage and test case design",
+        "Unit 4.6: Dockerfile, docker compose with PostgreSQL and environment configuration",
+        "Unit 4.7: GitHub Actions to run tests on each push, and deploying to a cloud host or a VPS",
+        "Unit 4.8: Logging, health checks and the Django deployment checklist"
+      ],
+      "labBrief": "Add registration, login and owner-only rules to the enrolment service, cover them with at least 15 pytest tests, containerise the app, run tests in GitHub Actions and deploy a demo.",
+      "evidence": "Repository with auth code, a test report with coverage, Dockerfile and compose file, a passing Actions run screenshot and the demo URL or a recorded run.",
+      "assessment": "Weeks 13 to 17: security viva, a timed task to write tests for a new endpoint, a pipeline review; counts 14% of the course."
+    },
+    {
+      "id": "M5",
+      "objective": "Call an LLM API from Django, return validated structured output, build retrieval-augmented answers over your own documents and measure their quality.",
+      "units": [
+        "Unit 5.1: How an LLM API works: messages, tokens, temperature, limits and cost awareness",
+        "Unit 5.2: Calling a model from Python with a key in the environment, timeouts, retries and error handling",
+        "Unit 5.3: Prompt design, system instructions and JSON output validated with a schema",
+        "Unit 5.4: Embeddings, chunking documents and similarity search with pgvector or a simple vector index",
+        "Unit 5.5: Retrieval-augmented generation: retrieve, build the prompt, answer with citations",
+        "Unit 5.6: Building an evaluation set: questions, expected sources, pass and fail rules",
+        "Unit 5.7: Failure modes: wrong answers, prompt injection, data leakage, and the OWASP LLM risks",
+        "Unit 5.8: Judging when an AI tool is relevant and honest about its limits"
+      ],
+      "labBrief": "Add an assistant to the platform. It answers learner questions from a small set of fictional course documents, returns cited JSON, and is scored on a 25-question evaluation set.",
+      "evidence": "Repository with the assistant module, a retrieval log, an evaluation spreadsheet with results per question, and a one-page note on three failures and how each was handled.",
+      "assessment": "Weeks 17 to 21: prompt and RAG viva, an evaluation-set review, an injection test; counts 14% of the course."
+    },
+    {
+      "id": "M6",
+      "objective": "Plan, build, secure, document and demonstrate one full-stack GenAI application that combines the backend, front end, tests, deployment and evaluation work.",
+      "units": [
+        "Unit 6.1: Scoping a product: users, user stories, API contract and a risk list",
+        "Unit 6.2: The grounded request flow end to end: retrieve, ask, validate, show and log",
+        "Unit 6.3: Production settings and secrets, rate limits, cost limits and monitoring",
+        "Unit 6.4: Human approval, privacy, consent and a data-handling statement",
+        "Unit 6.5: Integration, refactoring and code review, with AI assistance checked line by line",
+        "Unit 6.6: Technical README, architecture diagram and a short user guide",
+        "Unit 6.7: Final demonstration and a viva on design decisions"
+      ],
+      "labBrief": "Plan and build the portfolio project: a learner support application with login, a course catalogue, an assistant that answers from documents and a trainer review screen, with tests and a pipeline.",
+      "evidence": "Repository with milestones, a risk register, integration tests passing in CI, a deployment, a README and a demonstration recording.",
+      "assessment": "Weeks 21 to 24: milestone reviews, final demonstration and viva; portfolio project counts 30% of the course."
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "title": "Python setup, variables, decisions and reading loops",
+      "theory": [
+        "Install Python, create a venv, use pip and run a script from the terminal",
+        "Variables, strings, numbers, input and type conversion",
+        "Comparisons, if, elif and else for a fee-calculation rule",
+        "for and while loops: trace a simple loop line by line and predict its output",
+        "Using the VS Code debugger: breakpoints and stepping"
+      ],
+      "lab": "Set up the environment, write a marks calculator and a multiplication-table printer, then trace three given loops on paper and confirm each with the debugger.",
+      "deliverable": "A folder of 6 scripts with a one-page tracing sheet showing the predicted and actual output of three loops.",
+      "checkpoint": "10-question check on reading a simple loop and a 20-minute timed task to write a grade calculator.",
+      "homework": "Write a number-guessing game with a limit of 5 tries."
+    },
+    {
+      "n": 2,
+      "title": "Functions, lists, dictionaries and choosing a structure",
+      "theory": [
+        "Functions, parameters, default values and return values",
+        "The mutable default argument bug and the safe None pattern",
+        "Lists, tuples, sets and dictionaries: when to choose each structure",
+        "Iterating, slicing and comprehensions over a list of student records",
+        "Sorting and filtering records with key functions"
+      ],
+      "lab": "Write functions to add, search, sort and summarise student records held as a list of dictionaries, and reproduce then fix a mutable default argument bug.",
+      "deliverable": "A module of 8 tested functions with a short note that explains the default-argument bug and chooses a data structure for four given cases.",
+      "checkpoint": "10-question check on choosing a Python data structure and spotting a mutable default bug in 3 code snippets.",
+      "homework": "Rewrite the register summary using a dictionary of lists."
+    },
+    {
+      "n": 3,
+      "title": "Classes, files, exceptions and Git",
+      "theory": [
+        "Classes, attributes, methods and a Student and Enrollment model",
+        "Reading and writing text, CSV and JSON with pathlib",
+        "try, except, raise and custom error messages for bad input",
+        "Modules, imports and a simple project layout",
+        "Git: init, add, commit, branch, push to GitHub and a good commit message"
+      ],
+      "lab": "Turn the register into a command-line program with classes, JSON and CSV storage and exception handling, committing at each step to a GitHub repository.",
+      "deliverable": "GitHub repository with the register, sample data files, at least 8 commits and a README with run instructions.",
+      "checkpoint": "Trainer viva of 5 minutes on how the register saves data and what happens when the file is missing."
+    },
+    {
+      "n": 4,
+      "title": "Python revision, then semantic HTML and forms",
+      "theory": [
+        "Revision of functions and classes with a mixed 15-question check",
+        "How a browser loads a page: HTML, CSS, JavaScript and requests",
+        "Semantic elements, headings, landmarks, links, lists and images with alt text",
+        "Forms: labels, input types, required fields and fieldsets",
+        "Why accessible markup helps screen reader and keyboard users"
+      ],
+      "lab": "After a short Python revision task, build an enquiry page for a fictional training institute with a landmark structure and an accessible form with labels and validation attributes.",
+      "deliverable": "An index.html enquiry page, a screenshot of its heading outline from the browser tools and a Python revision sheet with corrected answers.",
+      "checkpoint": "Module 1 closing test: 15 questions plus a 20-minute task to add a delete feature to the register."
+    },
+    {
+      "n": 5,
+      "title": "CSS layout, JavaScript basics and first pytest tests",
+      "theory": [
+        "Selectors, the box model, colour and readable typography with sufficient contrast",
+        "Flexbox and grid for a card layout, with media queries for a phone width",
+        "JavaScript variables, functions, arrays and the map, filter and find methods",
+        "pytest basics on a Python helper: arrange, act, assert and choosing test cases",
+        "Choosing pytest test cases: normal, boundary and invalid inputs"
+      ],
+      "lab": "Style the enquiry page mobile first, write a JavaScript filter over a list of courses, and write 8 pytest tests for a Python fee function that cover normal, boundary and invalid values.",
+      "deliverable": "A styled responsive page, a script with the filter, a test file with 8 named test cases and a table that says why each case was chosen.",
+      "checkpoint": "10-question check on choosing pytest test cases and a timed 20-minute task to style a card grid that works at 360 pixels.",
+      "homework": "Add dark mode with a media query."
+    },
+    {
+      "n": 6,
+      "title": "The DOM, events and fetching data with error states",
+      "theory": [
+        "Selecting and changing DOM elements, and listening to events",
+        "Form handling in JavaScript: preventDefault and client-side validation messages",
+        "Promises, async and await, and the fetch API with JSON",
+        "Loading, success, empty and error states, and what the user sees for each",
+        "Browser developer tools: console, network tab and breakpoints"
+      ],
+      "lab": "Build a course finder page that fetches a local JSON file, filters on typing, validates the form and shows loading and error states, including a deliberately broken URL.",
+      "deliverable": "A working finder page, a screenshot of the network tab for a successful and a failed request, and a one-page note on each state.",
+      "checkpoint": "5-minute demo of the finder with a live break and recovery, followed by 5 viva questions on async code."
+    },
+    {
+      "n": 7,
+      "title": "React with Vite: components, props, lists and state",
+      "theory": [
+        "Create a project with Vite, run the dev server and read the folder layout",
+        "Components, JSX, props and rendering lists with stable keys",
+        "useState, events and controlled form inputs",
+        "Lifting state up for a filter shared by two components",
+        "Git branches and a pull request for the front-end work"
+      ],
+      "lab": "Rebuild the course finder in React with CourseCard, CourseList and FilterBar components and a controlled search field, using a pull request to merge it.",
+      "deliverable": "A React repository with three components, one merged pull request and a component tree sketch.",
+      "checkpoint": "10-question check on props and state and a 20-minute task to add a category filter."
+    },
+    {
+      "n": 8,
+      "title": "React effects, accessibility audit and first SQL tables",
+      "theory": [
+        "useEffect for loading data, cleanup and the dependency array",
+        "Keyboard use, focus order, visible focus and colour contrast, and a Lighthouse or axe audit",
+        "Reviewing AI-suggested React code for accessibility and security before accepting it",
+        "Relational basics: tables, rows, primary and foreign keys in SQLite",
+        "SELECT, WHERE, ORDER BY and INSERT, and how SQL injection arises from string-built queries in Python"
+      ],
+      "lab": "Audit the React app for accessibility and fix three issues, then create a courses and students SQLite database and write 10 queries. Finally, spot and fix a SQL injection in a given Python snippet.",
+      "deliverable": "An audit report with three fixes, a SQL file with the schema and 10 queries, and a corrected snippet with parameterised queries and a short note.",
+      "checkpoint": "Module 2 closing review: keyboard-only walkthrough of the app, plus a 10-question check that includes spotting a SQL injection in Python."
+    },
+    {
+      "n": 9,
+      "title": "How Django handles a request: first project and views",
+      "theory": [
+        "The client-server idea: browser request, server, response and HTTP in the network tab",
+        "How Django handles a request: URLconf, view, response, middleware",
+        "startproject and startapp, settings, apps and the development server",
+        "Templates, context and a first function-based view",
+        "Reading Django documentation and the tutorial structure"
+      ],
+      "lab": "Create a Django project with a catalogue app, add a home view and a course list view with a template, and trace one request through the code with print or the debugger.",
+      "deliverable": "A Django repository with two views, two URL routes and a one-page diagram of the request path through the code.",
+      "checkpoint": "5-minute trainer viva: draw and explain how Django handles a request from URL to response, and the client-server idea in one example."
+    },
+    {
+      "n": 10,
+      "title": "Django models, migrations, the ORM and admin",
+      "theory": [
+        "Models, field types, ForeignKey and ManyToMany for Course, Student and Enrollment",
+        "makemigrations and migrate, and how to read a migration file",
+        "The ORM: create, filter, exclude, order_by and aggregate in the Django shell",
+        "The admin site: registering models and customising list views",
+        "Moving from SQLite to PostgreSQL through settings and environment variables"
+      ],
+      "lab": "Model the enrolment domain, migrate it to PostgreSQL, seed 30 synthetic students and answer five reporting questions through the ORM and through raw SQL.",
+      "deliverable": "Models and migrations committed, a seed script, a schema diagram and a sheet that compares each ORM query with its SQL.",
+      "checkpoint": "Timed 30-minute task: add a model field with a migration and a query that uses it."
+    },
+    {
+      "n": 11,
+      "title": "REST APIs with Django REST Framework",
+      "theory": [
+        "REST ideas: resources, methods, JSON and stateless requests",
+        "DRF serializers, validation and ModelSerializer",
+        "ViewSets, routers and URL design for courses and enrolments",
+        "Pagination, filtering and ordering",
+        "Testing endpoints by hand with Postman"
+      ],
+      "lab": "Expose courses and enrolments through a DRF API with validation, pagination and a search filter, and test it with a Postman collection.",
+      "deliverable": "A working API, a Postman collection with at least 10 requests and an API reference table of routes, methods and example JSON.",
+      "checkpoint": "Code review of a peer API using a 10-point checklist, and a 5-question check on serializer validation."
+    },
+    {
+      "n": 12,
+      "title": "Query performance, N+1 queries and connecting React",
+      "theory": [
+        "Reading generated SQL with the Django debug toolbar or query logging",
+        "Diagnosing N+1 queries in Django and fixing them with select_related and prefetch_related",
+        "Indexes, and when they help and when they do not",
+        "CORS: why the browser blocks a cross-origin call and how to allow only the front-end origin",
+        "Connecting the React app to the API with fetch and environment variables"
+      ],
+      "lab": "Count queries for the enrolment list endpoint, fix an N+1 problem, then connect the React catalogue to the API with loading and error states.",
+      "deliverable": "A before-and-after query count table, the fixed view and a React page that shows data from the API.",
+      "checkpoint": "Module 3 closing test: a diagnose N+1 queries in Django exercise on a new endpoint, plus 10 SQL and API questions."
+    },
+    {
+      "n": 13,
+      "title": "HTTP status codes, authentication and sessions",
+      "theory": [
+        "HTTP status codes: 200, 201, 204, 400, 401, 403, 404 and 500, and when an API returns each",
+        "Django authentication, the user model and password hashing",
+        "Sessions and cookies compared with token authentication for a React client",
+        "Registration and login endpoints with DRF",
+        "Revision of the SQL and ORM work from module 3 with a 10-question quick check"
+      ],
+      "lab": "Add registration and login endpoints, return correct HTTP status codes for each failure and verify each response in Postman. Finish with the revision quick check.",
+      "deliverable": "Auth endpoints, a table of 12 requests with the expected and actual HTTP status code, and the quick-check sheet.",
+      "checkpoint": "10-question check on HTTP status codes with scenarios, and a 5-minute demo of login from React."
+    },
+    {
+      "n": 14,
+      "title": "Permissions, roles and web security habits",
+      "theory": [
+        "DRF permission classes: authenticated, owner-only and staff-only",
+        "Least privilege and the difference between authentication and authorisation",
+        "CSRF, XSS and safe output encoding in React and Django templates",
+        "Secrets in environment variables and keeping them out of Git",
+        "Dependency updates, pip audit or an equivalent, and reading a vulnerability note"
+      ],
+      "lab": "Add owner-only access to enrolments and a staff-only report, try to break the rules with a second test user, and scan the dependencies.",
+      "deliverable": "A permissions matrix table, evidence of two blocked attempts in Postman and a dependency scan report with notes.",
+      "checkpoint": "Security viva of 8 minutes on the permissions matrix and where secrets are stored."
+    },
+    {
+      "n": 15,
+      "title": "Automated testing with pytest-django",
+      "theory": [
+        "Test structure with pytest-django: fixtures, the test client and the database",
+        "API tests for success, validation errors and permission denials",
+        "Factories or fixtures for synthetic data",
+        "Coverage reports and what coverage does not prove",
+        "Using an AI assistant to draft tests, then checking each assertion by hand"
+      ],
+      "lab": "Write at least 15 pytest tests for the auth and enrolment API, measure coverage and review any AI-drafted test for weak assertions.",
+      "deliverable": "A test suite of 15 or more tests, a coverage report and a note listing two AI-suggested tests that were rejected or changed and why.",
+      "checkpoint": "Timed 30-minute task: write tests for a new endpoint given only its description."
+    },
+    {
+      "n": 16,
+      "title": "Docker, GitHub Actions and first deployment",
+      "theory": [
+        "Dockerfile for a Django app and docker compose with PostgreSQL",
+        "Environment configuration, static files and running with a production server such as gunicorn",
+        "GitHub Actions: run tests and linting on each push",
+        "Deploying to a cloud host or a VPS following its current documentation",
+        "Logs, a health-check endpoint and rolling back a bad release"
+      ],
+      "lab": "Containerise the application with compose, run the tests in an Actions workflow, and deploy a demo, then deliberately break a test and watch the pipeline fail.",
+      "deliverable": "Dockerfile, compose file, workflow file, a screenshot of a failed and a passed run, and a demo URL or a recorded run.",
+      "checkpoint": "Pipeline review: explain each workflow step in a 5-minute walkthrough and answer 5 questions."
+    },
+    {
+      "n": 17,
+      "title": "Module 4 closing review and a first LLM API call",
+      "theory": [
+        "Closing review of authentication, tests and deployment with a 15-question check",
+        "How an LLM API works: messages, roles, tokens, context limit, temperature",
+        "Calling a model from Python with the key in an environment variable",
+        "Timeouts, retries, rate-limit errors and cost awareness",
+        "Never putting an API key in the front end or in Git"
+      ],
+      "lab": "Complete a review task on module 4, then write a Python function that calls a model, handles a timeout and a rate-limit error and logs the token use for each call.",
+      "deliverable": "A review sheet with answers, a model-call module, a log of 10 calls with token counts and a note on where the key is stored.",
+      "checkpoint": "Module 4 closing test of 15 questions and a 5-minute trainer viva on the safe handling of the API key."
+    },
+    {
+      "n": 18,
+      "title": "Prompt design and validated structured output",
+      "theory": [
+        "System instructions, user messages and few-shot examples",
+        "Asking for JSON and validating it with a schema, such as Pydantic",
+        "Handling invalid output: retry, repair or refuse",
+        "Streaming responses and showing partial text in React",
+        "Testing prompts on 10 inputs and keeping a prompt change log"
+      ],
+      "lab": "Build a Django endpoint that summarises a course description into validated JSON, show it in React and test the prompt on 10 inputs including bad ones.",
+      "deliverable": "An endpoint with a schema, a React view, a prompt change log with three versions and a table of 10 test inputs and results.",
+      "checkpoint": "A 10-question check on schema validation and a 5-minute demo of a bad output being caught."
+    },
+    {
+      "n": 19,
+      "title": "Embeddings, chunking and building retrieval",
+      "theory": [
+        "What embeddings are and what similarity search returns",
+        "Cleaning and chunking documents with sizes and overlap",
+        "Storing vectors with pgvector in PostgreSQL or a simple in-memory index",
+        "Metadata for sources and page references",
+        "Privacy: only fictional or authorised documents, and what must not be sent to an external API"
+      ],
+      "lab": "Index 10 fictional course documents, build a retrieval function that returns the top three chunks with their sources, and compare two chunk sizes.",
+      "deliverable": "An indexing script, a retrieval function, a table of 8 queries with the returned sources, and a note on the chunk-size comparison.",
+      "checkpoint": "Trainer viva of 5 minutes: why a chunk was returned, and what the data-privacy rule is for the documents."
+    },
+    {
+      "n": 20,
+      "title": "RAG answers, evaluation and honest limits",
+      "theory": [
+        "Building the prompt from retrieved chunks and answering with citations",
+        "Saying 'I do not know' when the sources do not contain the answer",
+        "Building an evaluation set: questions, expected sources and pass rules",
+        "AI answers can be wrong: hallucination, outdated text and confident errors",
+        "Evaluate AI tool relevance honestly: when a plain search or a rule is better than a model"
+      ],
+      "lab": "Complete the RAG endpoint, write a 25-question evaluation set with 5 unanswerable questions, score every answer and write up failures.",
+      "deliverable": "A working RAG endpoint, an evaluation spreadsheet with scores and a one-page failure analysis that includes a view on whether an LLM was the right tool.",
+      "checkpoint": "A 10-question check on why AI answers can be wrong and a review of the evaluation set by a peer."
+    },
+    {
+      "n": 21,
+      "title": "The grounded request flow, risks and adding the feature safely",
+      "theory": [
+        "Adding an LLM feature safely: retrieve, ask, validate, and the order of each step",
+        "Order a grounded LLM request flow: authenticate, retrieve, build the prompt, call, validate, log and respond",
+        "Identify GenAI risks: prompt injection, data leakage, bias, cost abuse and over-reliance",
+        "OWASP risks for LLM applications mapped to our own design",
+        "Portfolio project scoping: users, stories, API contract and risks"
+      ],
+      "lab": "Add authentication, per-user rate limits and an injection test set to the assistant, draw the request flow and begin the portfolio project plan.",
+      "deliverable": "A request-flow diagram, a risk table with a control for each of 6 risks, 10 injection tests with results and a portfolio project plan.",
+      "checkpoint": "A 10-question check on ordering the grounded request flow and identifying GenAI risks, plus a plan review with the trainer."
+    },
+    {
+      "n": 22,
+      "title": "Production settings, secrets and monitoring",
+      "theory": [
+        "Production settings and secrets: DEBUG off, ALLOWED_HOSTS, SECRET_KEY from the environment",
+        "The Django deployment checklist and manage.py check --deploy",
+        "HTTPS, secure cookies and security headers",
+        "Rate limits, budget alerts and logging model use without logging personal data",
+        "Error pages, health checks and a simple monitoring routine"
+      ],
+      "lab": "Move the application to production settings, run the deployment check, fix each warning, and set up logging and a budget guard for model calls.",
+      "deliverable": "A production settings file with no secrets in Git, a deployment check output with all issues resolved, and a short runbook.",
+      "checkpoint": "A 10-question check on production settings and secrets, and a viva on one fixed warning."
+    },
+    {
+      "n": 23,
+      "title": "Portfolio project integration, human review and refactoring",
+      "theory": [
+        "Integration testing across the API, database and the assistant",
+        "A trainer review screen with human approval of AI answers",
+        "Refactoring and code review, including AI-suggested changes",
+        "Documentation: README, architecture diagram and user guide",
+        "Demo planning and a rehearsal script"
+      ],
+      "lab": "Complete the portfolio project features, add integration tests, hold a peer code review and write the README and architecture diagram.",
+      "deliverable": "A feature-complete repository with integration tests passing in CI, a review log and a draft README.",
+      "checkpoint": "Milestone review: a 10-minute walkthrough to the trainer with a list of defects found and fixed."
+    },
+    {
+      "n": 24,
+      "title": "Portfolio project demonstration, evaluation report and viva",
+      "theory": [
+        "Final regression run and release checklist",
+        "Reporting evaluation results and limits honestly",
+        "How to present design decisions and trade-offs",
+        "Preparing a portfolio entry: repository, demo and write-up",
+        "Retrospective: what to learn next"
+      ],
+      "lab": "Run the final checks, deploy the release, record a 5-minute demonstration and complete the evaluation report and portfolio entry.",
+      "deliverable": "A tagged release, a demonstration recording, the evaluation report and the final README.",
+      "checkpoint": "A 10-minute final demonstration and a 10-minute viva using the portfolio project rubric."
+    }
+  ],
+  "labs": [
+    {
+      "id": "ADV26-037-L01",
+      "title": "Python student register with Git",
+      "brief": "Build a command-line student register in Python with classes, JSON and CSV storage, input checks and exception handling. Keep it in a GitHub repository with small commits.",
+      "evidence": "Repository link, at least 8 commits, sample data, and a README with run steps.",
+      "tools": "Python 3, venv, pip, VS Code, Git and GitHub, or equivalents.",
+      "rubric": "Correct behaviour 40%; code clarity and structure 25%; error handling 15%; Git history 10%; README 10%"
+    },
+    {
+      "id": "ADV26-037-L02",
+      "title": "Accessible responsive catalogue front end",
+      "brief": "Build a course catalogue in HTML, CSS and React that loads from a JSON file, filters on typing, validates a form, shows loading and error states and passes an accessibility audit.",
+      "evidence": "Repository, phone and desktop screenshots and an accessibility audit report with three fixes.",
+      "tools": "VS Code, Node.js, Vite, React, browser developer tools and Lighthouse or axe, or equivalents.",
+      "rubric": "Working features 35%; accessibility 25%; responsive layout 20%; code quality 10%; audit report 10%"
+    },
+    {
+      "id": "ADV26-037-L03",
+      "title": "Course and enrolment API with PostgreSQL",
+      "brief": "Design the schema, build Django models and a DRF API with validation and pagination, fix an N+1 query problem, and connect it to the React page.",
+      "evidence": "Repository, schema diagram, Postman collection, a query count table and a working React page.",
+      "tools": "Django, Django REST Framework, PostgreSQL, psql or DBeaver, Postman and React, or equivalents.",
+      "rubric": "Schema and models 25%; API correctness 30%; SQL safety and performance 20%; front-end connection 15%; documentation 10%"
+    },
+    {
+      "id": "ADV26-037-L04",
+      "title": "Secured, tested and containerised release",
+      "brief": "Add registration, login and owner-only rules, cover them with at least 15 pytest tests, containerise the app and run the tests in GitHub Actions before deploying a demo.",
+      "evidence": "Test and coverage report, Dockerfile, workflow run screenshot, permissions matrix and a demo URL or recording.",
+      "tools": "pytest, pytest-django, Docker, docker compose, GitHub Actions and a cloud host or VPS, or equivalents.",
+      "rubric": "Authentication and permissions 30%; test quality 30%; container and pipeline 25%; security notes 15%"
+    },
+    {
+      "id": "ADV26-037-L05",
+      "title": "Grounded assistant with an evaluation set",
+      "brief": "Add an assistant that answers from fictional course documents through retrieval, returns validated cited JSON and is scored on a 25-question evaluation set with injection tests.",
+      "evidence": "Repository, retrieval log, evaluation spreadsheet, injection test results and a failure analysis.",
+      "tools": "An LLM API with a free or low-cost tier, pgvector or a simple vector index, Pydantic and a spreadsheet.",
+      "rubric": "Retrieval and answer quality 30%; structured output validation 20%; evaluation set quality 25%; safety tests 15%; failure analysis 10%"
+    },
+    {
+      "id": "ADV26-037-L06",
+      "title": "Portfolio project planning and build milestones",
+      "brief": "Plan the full-stack GenAI portfolio project, record user stories, an API contract and a risk register, then build and review features in weekly milestones with continuous integration.",
+      "evidence": "Plan, risk register, milestone log, passing CI run and code review notes.",
+      "tools": "Git and GitHub, GitHub Actions, Django, React, PostgreSQL, an LLM API, Docker, or equivalents.",
+      "rubric": "Planning and risk register 25%; build progress 30%; testing 25%; review and reflection 20%"
+    },
+    {
+      "id": "ADV26-037-CAPSTONE",
+      "title": "Learner support application with a grounded assistant",
+      "brief": "Deliver a deployed learner support application with login, a course catalogue, a document-grounded assistant, a trainer review screen, tests, a pipeline, an evaluation report and a technical README.",
+      "evidence": "Tagged repository, deployment or recording, evaluation report, README and a demonstration with viva.",
+      "tools": "Django, DRF, PostgreSQL, React, pytest, Docker, GitHub Actions and an LLM API, or equivalents.",
+      "rubric": "Code quality 20%; security and privacy 20%; testing 20%; GenAI evaluation 20%; demonstration and documentation 20%"
+    }
+  ],
+  "project": {
+    "title": "Learner support application with a grounded assistant",
+    "problem": "A small training institute wants one web application where learners browse courses, enrol, and ask questions answered from the institute's own fictional documents. Staff must review the answers. Build it with Django, React and PostgreSQL, and prove its quality.",
+    "tasks": [
+      "Write user stories, an API contract and a risk register for learners and staff.",
+      "Build the Django models, migrations and DRF API for courses, enrolments and users with owner-only and staff rules.",
+      "Build the React front end with an accessible catalogue, enrolment, login and assistant pages.",
+      "Add retrieval over at least 10 fictional documents and an assistant that returns cited, validated answers.",
+      "Write at least 25 pytest tests and a 30-question assistant evaluation set, and run them in GitHub Actions.",
+      "Containerise, deploy with production settings and write the README, architecture diagram and limits report."
+    ],
+    "sampleInput": "A learner logs in, searches for 'Python Foundation', enrols, and asks: 'Do I need a laptop for the weekend batch?' The document set has a fictional batch policy.",
+    "expectedOutput": "The learner sees an enrolment confirmation and a short answer citing the batch policy document. An unanswerable question receives 'I do not know'. A trainer sees an answer log with approve and reject controls.",
+    "rubric": [
+      {
+        "criterion": "Code quality and structure",
+        "weight": 20
+      },
+      {
+        "criterion": "Security, privacy and settings",
+        "weight": 20
+      },
+      {
+        "criterion": "Testing and pipeline",
+        "weight": 20
+      },
+      {
+        "criterion": "GenAI evaluation and honesty about limits",
+        "weight": 20
+      },
+      {
+        "criterion": "Demonstration, viva and README",
+        "weight": 20
+      }
+    ],
+    "extension": "Add a second document source with a re-index job, or a cost dashboard for model calls."
+  },
+  "sources": [
+    {
+      "title": "Django documentation: Writing your first Django app, part 1",
+      "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "Django documentation: Deployment checklist",
+      "url": "https://docs.djangoproject.com/en/stable/howto/deployment/checklist/",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "Django REST framework: Quickstart",
+      "url": "https://www.django-rest-framework.org/tutorial/quickstart/",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "OWASP Top 10 for Large Language Model Applications",
+      "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "checked": "2026-10-14"
+    }
+  ],
+  "reviewNotes": [
+    "Validate the choice of LLM provider, free-tier limits, pgvector availability and hosting options before each batch; the course names none on purpose.",
+    "Confirm the lab hardware allows Docker and PostgreSQL, and that learners under 18 follow the institute policy for external AI services and personal data.",
+    "Check that the 312 hours and weekly load are realistic for a mixed school, college and professional audience, and decide the reduced scope for school learners.",
+    "Check overlap with the Python Foundation, Frontend Development with AI, Generative AI and MERN Full Stack courses for pacing and exit levels."
+  ]
+}

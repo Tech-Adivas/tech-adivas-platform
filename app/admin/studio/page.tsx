@@ -1,0 +1,131 @@
+'use client';
+import {useEffect, useState} from 'react';
+import {courseById,levelLabel,programTypeLabel,subjectLabel} from '@/lib/taxonomy';
+import {PageHeader} from '@/app/ds';
+import {CourseContentView} from '@/app/course-content-view';
+import '@/app/catalogue.css';
+import {CurriculumTools} from './curriculum-tools';
+import './studio.css';
+
+async function api(url: string, body?: unknown) {
+  const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
+  const j = await r.json();
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), {problems: Array.isArray(j.problems) ? j.problems as string[] : []});
+  return j;
+}
+const label: Record<string, string> = {draft: 'Draft', under_review: 'Waiting for review', approved: 'Approved, ready to publish', published: 'Published', scheduled_review: 'Published, review due', archived: 'Archived'};
+const date = (ms?: number) => (ms ? new Date(ms).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}) : '—');
+const srcToText = (s: any[]) => s.map(x => `${x.title} | ${x.url} | ${x.checked}`).join('\n');
+const textToSrc = (t: string) => t.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [title, url, checked] = l.split('|').map(p => p.trim()); return {title, url, checked}; });
+
+export default function Studio() {
+  const [courses, setCourses] = useState<any[] | null>(null), [denied, setDenied] = useState(false);
+  const [course, setCourse] = useState<any>(null), [versions, setVersions] = useState<any[]>([]);
+  const [open, setOpen] = useState<any>(null);                       // the version being edited
+  const [json, setJson] = useState(''), [summary, setSummary] = useState(''), [sources, setSources] = useState(''), [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [problems, setProblems] = useState<string[]>([]), [checked, setChecked] = useState(false), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null);
+
+  const loadCourses = () => api('/api/studio?op=courses').then(d => setCourses(d.courses)).catch(e => { if (/permission|Sign in/i.test(e.message)) setDenied(true); else setMsg({t: 'err', m: e.message}); });
+  const loadVersions = (c: any) => api('/api/studio?op=versions&id=' + c.id).then(d => setVersions(d.versions));
+  useEffect(() => { void loadCourses(); }, []);
+
+  const load = async (id: string) => {
+    const {version: v} = await api('/api/studio?op=version&id=' + id);
+    setNote(''); setOpen(v); setJson(JSON.stringify(v.body, null, 2)); setSummary(v.change_summary || ''); setSources(srcToText(v.sources?.length ? v.sources : (Array.isArray(v.body?.sources) ? v.body.sources : []))); setProblems([]); setChecked(false);
+  };
+  const run = async (fn: () => Promise<any>, ok: string) => { setBusy(true); try { const r = await fn(); setMsg({t: 'ok', m: ok}); await loadCourses(); if (course) await loadVersions(course); return r; } catch (e) { const pr = (e as any).problems as string[] | undefined; if (pr?.length) { setProblems(pr); setChecked(true); setMsg({t: 'err', m: `The draft cannot be sent for review yet: ${pr.length} thing${pr.length > 1 ? 's' : ''} to fix. They are listed below the buttons.`}); } else setMsg({t: 'err', m: (e as Error).message}); } finally { setBusy(false); } };
+  const pick = async (c: any) => { setCourse(c); setOpen(null); setMsg(null); await loadVersions(c); };
+
+  const save = async () => {
+    let body; try { body = JSON.parse(json); } catch { setMsg({t: 'err', m: 'The content is not valid JSON yet. Fix the highlighted syntax problem and save again.'}); return; }
+    const r = await run(() => api('/api/studio', {action: 'save', id: open.id, body, changeSummary: summary, sources: textToSrc(sources), expectedUpdated: open.updated}), 'Draft saved.');
+    if (r) { setProblems(r.problems || []); setChecked(true); setOpen({...open, updated: r.updated}); }
+    return r;
+  };
+
+  const selectedCourse=course ? courseById(course.id) : undefined;
+  const reviewHours=open?.body?.modules?.reduce((sum: number,m: {hours?: number})=>sum+(m.hours||0),0) || 0;
+  if (denied) return <main id="main" className="st"><PageHeader eyebrow="Teaching" title="Content studio" /><p role="alert">You do not have access to the content studio. It is for trainers (their own courses) and academic staff.</p></main>;
+  if (!courses) return <main id="main" className="st"><PageHeader eyebrow="Teaching" title="Content studio" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
+
+  return (
+    <main id="main" className="st studio-page">
+      <PageHeader eyebrow="Teaching" title="Content studio" />
+      <p>Edit course content safely. Changes are drafts until a different academic reviewer approves them and an authorised person publishes. Every version is kept, so you can always roll back.</p>
+      {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
+
+      {!course && <div className="st-wrap"><table><thead><tr><th scope="col">Course</th><th scope="col">Live version</th><th scope="col">In progress</th><th scope="col">Review due</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead><tbody>
+        {courses.map(c => <tr key={c.id}><td>{c.title}</td><td>{c.live_version ? `v${c.live_version}.0` : 'Baseline draft'}</td><td>{c.open_status ? label[c.open_status] : '—'}</td><td>{date(c.review_due)}</td><td><button onClick={() => pick(c)}>Open</button></td></tr>)}
+      </tbody></table></div>}
+
+      {course && !open && <section aria-label={course.title}>
+        <p><button className="sec" onClick={() => { setCourse(null); setVersions([]); }}>← All courses</button></p>
+        <h2>{course.title}</h2>
+        {!versions.some(v => ['draft', 'under_review', 'approved'].includes(v.status)) && <p><button onClick={async () => { const r = await run(() => api('/api/studio', {action: 'start', courseId: course.id}), 'A new draft was started from the current content.'); if (r) await load(r.id); }}>Start a new draft</button></p>}
+        {!versions.length ? <p>No versions saved yet. The course currently uses its original baseline draft.</p> : <div className="st-wrap"><table><thead><tr><th scope="col">Version</th><th scope="col">Status</th><th scope="col">What changed</th><th scope="col">Author</th><th scope="col">Updated</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead><tbody>
+          {versions.map(v => <tr key={v.id}><td>{v.version}</td><td>{label[v.status]}</td><td>{v.change_summary || '—'}{v.review_note && <><br /><em>Reviewer: {v.review_note}</em></>}</td><td>{v.author}</td><td>{date(v.updated)}</td><td>
+            <button onClick={() => load(v.id)}>{['draft', 'under_review', 'approved'].includes(v.status) ? 'Open' : 'View'}</button>{' '}
+            {['archived', 'published', 'scheduled_review'].includes(v.status) && !versions.some(x => ['draft', 'under_review', 'approved'].includes(x.status)) && <button onClick={async () => { const r = await run(() => api('/api/studio', {action: 'start', courseId: course.id, fromVersionId: v.id}), `A new draft was started from version ${v.version}.`); if (r) await load(r.id); }}>Start new draft from this</button>}
+          </td></tr>)}
+        </tbody></table></div>}
+      </section>}
+
+      {course && open && <section aria-label={`Version ${open.version}`}>
+        <div className="studio-toolbar"><button className="sec" onClick={() => { setOpen(null); void loadVersions(course); }}>← Versions of {course.title}</button>
+          <a href={'/admin/studio/preview?id=' + open.id} target="_blank" rel="noopener">Open full version preview ↗</a></div>
+        <div className="studio-version-heading"><h2>{course.title} <span>· Version {open.version}</span></h2><span className="studio-status">{label[open.status]}</span></div>
+        {open.review_note && <p role="note"><strong>Reviewer note:</strong> {open.review_note}</p>}
+        {open.status === 'draft' ? <>
+          <label>What changed and why <span>(at least 10 characters)</span>
+            <textarea rows={2} value={summary} onChange={e => setSummary(e.target.value)} placeholder="For example: reworded the week 3 lab and added two sources." maxLength={500} style={{width: '100%'}} /></label>
+          <label>Sources checked <span>(optional. One per line: title | https link | date checked as YYYY-MM-DD)</span>
+            <textarea rows={4} value={sources} onChange={e => setSources(e.target.value)} placeholder="W3C WCAG 2.2 Quick Reference | https://www.w3.org/WAI/WCAG22/quickref/ | 2026-10-14" style={{width: '100%'}} spellCheck={false} /></label>
+          {sources.split('\n').some(l => l.trim() && l.split('|').filter(x => x.trim()).length < 3) && <p role="alert" className="st-msg err">Each source needs three parts separated by | : the title, an https link and the date you checked it (YYYY-MM-DD).</p>}
+          <CurriculumTools json={json} setJson={setJson} courseId={course.id} />
+          <details><summary>Advanced: edit the whole course as JSON</summary>
+          <label>Course content <span>(structured JSON; the checks below tell you what is missing)</span>
+            <textarea rows={28} value={json} onChange={e => setJson(e.target.value)} style={{width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: 13}} spellCheck={false} /></label></details>
+          {problems.length > 0 && <div role="alert" className="st-problems"><h3>{problems.length} thing{problems.length > 1 ? 's' : ''} to fix before this draft can go for review</h3><ol>{problems.slice(0, 40).map((p, i) => <li key={i}>{p}</li>)}</ol><p>Fix these in the form above (or in the advanced JSON editor), then press <strong>Save draft</strong> to check again.</p></div>}
+          {!problems.length && <p>{checked ? 'All quality checks pass. You can submit this draft for review.' : 'Save to run the quality checks.'}</p>}
+          <div><label>Attach a teaching file <span>(PDF, slides, worksheet or dataset; then add it to a lesson as a "file" resource using the id shown)</span>
+            <input type="file" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; const fd = new FormData(); fd.append('courseId', course.id); fd.append('files', f);
+              try { const r = await fetch('/api/files', {method: 'POST', body: fd}); const j = await r.json(); if (!r.ok) throw new Error(j.error); setMsg({t: 'ok', m: `Uploaded "${j.name}". Use this file id in a lesson resource: ${j.id}`}); } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } e.target.value = ''; }} /></label></div>
+          <p><button disabled={busy} onClick={save}>Save draft</button>{' '}
+            <button disabled={busy} onClick={async () => { const saved = await save(); if (!saved || saved.problems?.length) return; const result = await run(() => api('/api/studio', {action: 'submit', id: open.id}), 'Submitted for review.'); if (result) await load(open.id); }}>Submit for review</button>{' '}
+            <button className="sec" onClick={() => { if (confirm('Discard this draft?')) void run(() => api('/api/studio', {action: 'archive', id: open.id}), 'Draft discarded.').then(() => setOpen(null)); }}>Discard draft</button></p>
+        </> : <>
+          <dl className="st-facts studio-facts">
+            <div><dt>Status</dt><dd>{label[open.status] || open.status}</dd></div>
+            <div><dt>Saved</dt><dd>{date(open.updated)}</dd></div>
+            <div><dt>Author</dt><dd>{open.author || 'Not recorded'}</dd></div>
+            {open.reviewer && <div><dt>Reviewed by</dt><dd>{open.reviewer} · {date(open.reviewed_at)}</dd></div>}
+            {open.published_at && <div><dt>Published</dt><dd>{date(open.published_at)}</dd></div>}
+            {open.review_due && <div><dt>Next review</dt><dd>{date(open.review_due)}</dd></div>}
+            <div><dt>What changed</dt><dd>{open.change_summary?.trim() ? open.change_summary : 'No summary was recorded for this version.'}</dd></div>
+            <div><dt>Sources</dt><dd>{(open.sources || []).length ? <ul>{open.sources.map((s: any, i: number) => <li key={i}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a> <span>(checked {s.checked})</span></li>)}</ul> : 'None recorded.'}</dd></div>
+            <div><dt>Contents</dt><dd>{open.body ? `${open.body.modules?.length ?? 0} modules · ${open.body.weeks?.length ?? 0} weekly plans · ${open.body.lessons?.length ?? 0} lessons · ${open.body.questions?.length ?? 0} practice questions · ${open.body.projects?.length ?? 0} portfolio project${(open.body.projects?.length ?? 0) === 1 ? '' : 's'}` : '—'}</dd></div>
+          </dl>
+          {open.body ? <section className="studio-content-review" aria-labelledby="studio-content-heading">
+            <div className="studio-content-intro"><h3 id="studio-content-heading">Curriculum and syllabus · Version {open.version}</h3><p>This is the saved content of this exact version. Review the modules, detailed syllabus, weekly teaching plans, lessons and assessments before approving.</p><nav className="studio-review-jumps" aria-label="Review sections"><a href="#glance">Curriculum overview</a><a href="#syllabus">Detailed syllabus</a><a href="#weeks">Weekly plans</a><a href="#lessons">Lessons</a><a href="#assessment">Assessment</a>{open.status === 'under_review' && <a href="#review-heading">Review decision ↓</a>}</nav></div>
+            <CourseContentView key={open.id} c={open.body} weeklyPlan meta={selectedCourse ? {title:course.title,level:levelLabel(selectedCourse.level),programType:programTypeLabel(selectedCourse.programType),subject:subjectLabel(selectedCourse.subject),weeks:open.body.weeks.length,hours:reviewHours,hoursPerWeek:Math.round(reviewHours/Math.max(1,open.body.weeks.length)*10)/10} : undefined} />
+          </section> : <p role="alert">The content for this version could not be loaded. Reopen the version before reviewing.</p>}
+          {open.status === 'under_review' && <div className="studio-review" aria-labelledby="review-heading" aria-busy={busy}>
+            <h3 id="review-heading">Academic review</h3>
+            <p id="review-guidance">Approve when the teaching pack is ready, or send it back with specific changes for the author.</p>
+            {open.reviewRestriction && <p className="studio-review-notice" id="review-restriction" role="note">{open.reviewRestriction}</p>}
+            <label htmlFor="review-note">Reviewer note <span>(optional for approval)</span></label>
+            <textarea id="review-note" rows={3} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} disabled={!open.canReview || busy} aria-describedby="review-note-help" />
+            <p id="review-note-help" className="studio-field-help">To send back, describe the changes needed in at least 10 characters.</p>
+            <div className="studio-review-actions" aria-describedby={open.reviewRestriction ? 'review-restriction' : 'review-guidance'}>
+              <button className="studio-approve" disabled={!open.canReview || busy} onClick={() => run(() => api('/api/studio', {action: 'review', id: open.id, approve: true, note}), 'Approved.').then(r => r && load(open.id))}>{busy ? 'Saving…' : 'Approve version'}</button>
+              <button className="sec" disabled={!open.canReview || busy || note.trim().length < 10} onClick={() => run(() => api('/api/studio', {action: 'review', id: open.id, approve: false, note}), 'Sent back to the author.').then(r => r && load(open.id))}>Send back for changes</button>
+            </div>
+          </div>}
+          {open.status === 'approved' && <div className="studio-review-actions"><button disabled={!open.canPublish || busy} onClick={() => run(() => api('/api/studio', {action: 'publish', id: open.id}), 'Published. Visitors see it within a couple of minutes.').then(r => r && load(open.id))}>Publish</button>{!open.canPublish && <p>An authorised publisher must publish this approved version.</p>}</div>}
+          {['published', 'scheduled_review'].includes(open.status) && <p><button onClick={() => { if (confirm('Withdraw this live version? The course goes back to its original baseline content.')) void run(() => api('/api/studio', {action: 'archive', id: open.id, confirm: true}), 'Withdrawn.').then(() => setOpen(null)); }}>Withdraw this version</button></p>}
+        </>}
+      </section>}
+    </main>
+  );
+}

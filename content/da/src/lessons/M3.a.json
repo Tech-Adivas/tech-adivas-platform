@@ -1,0 +1,987 @@
+[
+ {
+  "id": "M3-L01",
+  "description": "Explain tables, rows, columns, primary keys and foreign keys, and read the six-table Tamarind Lane retail schema to say how the tables connect.",
+  "objectives": [
+   "Describe a relational database in terms of tables, rows, columns and relationships",
+   "Identify the primary key and the foreign keys of each table in the retail schema",
+   "Explain why sales rows hold codes such as branch_id instead of branch names",
+   "Check with a query that a column is unique (a key) and another is not"
+  ],
+  "explain": "A spreadsheet holds everything in one grid. That works for a few hundred rows, but a retail business records thousands of sales, and each sale mentions a branch, a customer and a product. If you type the branch name, the customer's city and the product's category on every sale row, the same facts are repeated on every one of those rows. One spelling mistake (\"Trichy\" instead of \"Tiruchirappalli\") and your totals split into two groups. A relational database avoids this by storing each kind of fact once, in its own table, and linking the tables with codes.\n\nA table is a named grid. A row (also called a record) is one item, for example one sale line. A column (also called a field) is one attribute, for example quantity. Every column has a data type: text, integer, numeric, date and so on. The database refuses a text value in an integer column, which is one way it protects your data.\n\nA primary key (PK) is a column, or a group of columns, whose value is different in every row and never empty. It is the row's identity. In the retail database, branches.branch_id is the primary key of branches: B01 is Chennai, B02 is Coimbatore, and no two branches share a code. A foreign key (FK) is a column in one table that holds the primary key value of another table. sales.branch_id is a foreign key: it says which branch made the sale. The database enforces the link. If you try to insert a sale with branch_id 'B99' and no such branch exists, PostgreSQL rejects the row with a foreign key violation. This rule is called referential integrity.\n\nThe link usually works as one-to-many. One branch has many sales lines; each sales line belongs to exactly one branch. The same holds for customers and products. Read the diagram of the retail schema from the many side: sales carries product_id, customer_id, branch_id and order_date, so it is the central \"fact\" table, and branches, customers, products and calendar are the lookup (\"dimension\") tables around it. returns links back to sales through sale_id. You will meet the same shape again as the star schema in Power BI.\n\nTwo details of the Tamarind Lane tables matter for every later lesson. First, sale_id is the primary key of sales, so there are exactly as many sale_id values as rows. order_id is not a key of sales: one order has one to three lines, so the same order_id repeats. \"How many orders?\" therefore means counting distinct order_id values, never counting rows. Second, there is no amount column. The value of a line is calculated as quantity * unit_price * (100 - discount_pct) / 100.0, and the unit_price to use is the one on the sales row (the price charged), not the list price in products.\n\nPostgreSQL is a free, open-source relational database system. SQL (Structured Query Language) is the language you use to ask it questions. Most SQL you learn here also works in other systems, but small details such as date functions differ, so this module is written for PostgreSQL. You will run queries either in psql, the command-line client that comes with PostgreSQL, or in pgAdmin, a free graphical tool; the next lesson sets both up.",
+  "topics": [
+   {
+    "title": "Tables, rows, columns, types",
+    "points": [
+     "A table stores one kind of thing: sales lines, products, branches. Do not mix kinds in one table.",
+     "Each column has one data type (text, integer, numeric, date). The type decides what you can do with the value, for example subtract two dates but not two names.",
+     "A row has no built-in order. Without ORDER BY, PostgreSQL may return rows in any order, so never rely on the order you see."
+    ]
+   },
+   {
+    "title": "Primary keys and foreign keys",
+    "points": [
+     "A primary key is unique and never empty. branches.branch_id, products.product_id, customers.customer_id, sales.sale_id and returns.return_id are the primary keys.",
+     "A foreign key points at another table's primary key: sales.branch_id to branches, sales.product_id to products, sales.customer_id to customers, sales.order_date to calendar.date, returns.sale_id to sales.",
+     "A key identifies rows; it is not the same as \"a column with many different values\". order_id is repeated by design, so it is not a key of sales."
+    ]
+   },
+   {
+    "title": "Relationships and the grain of a table",
+    "points": [
+     "One-to-many: one branch, many sales lines. The foreign key lives on the many side.",
+     "The grain of a table is what one row means. The grain of sales is one product line of an order; of returns, one return of one sale line.",
+     "Knowing the grain tells you what to count: lines are COUNT(*), orders are COUNT(DISTINCT order_id), customers are COUNT(DISTINCT customer_id)."
+    ]
+   },
+   {
+    "title": "PostgreSQL and the tools",
+    "points": [
+     "PostgreSQL is the database; SQL is the language; psql and pgAdmin are free clients that send your SQL to the database.",
+     "Table and column names in this course are lower_snake_case, which PostgreSQL treats case-insensitively when unquoted."
+    ]
+   }
+  ],
+  "realWorld": "Priya, the MIS executive at Tamarind Lane Retail, receives a weekly Excel export with 5,000 sales lines and {{n:rows.customers}} customers' details pasted beside them. Every Monday she re-types branch names and fixes spellings before she can total anything. Moving the data into six linked tables means a branch name is stored once, in branches, and a total by branch is a single query. Before she writes any query she needs to know which column links which table, and whether \"number of orders\" is a row count or a distinct count. The company has {{n:all.lines}} sales lines but only {{n:all.orders}} orders, and the difference is exactly the key question of this lesson.",
+  "steps": [
+   "Open the schema diagram in this lesson (or the text map in the first example) and write down the primary key of each of the six tables.",
+   "For the sales table, list every foreign key and the table and column it points to.",
+   "Run the key check query (second example). Compare the three counts and say which column is unique and which repeats.",
+   "Run the sample of sales rows (third example). Pick one branch_id, one product_id and one customer_id and find them in the branches, products and customers tables.",
+   "Say in one sentence what the grain of sales is, and what the grain of returns is.",
+   "Write the formula for the amount of one sales line in words, then in SQL, using quantity, unit_price and discount_pct from the sales row.",
+   "Decide what you would count to answer \"how many orders did we take?\" and why COUNT(*) would be wrong."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Retail schema map: keys and links",
+    "code": "branches  (PK branch_id)\nproducts  (PK product_id)\ncustomers (PK customer_id)\ncalendar  (PK date)\nsales     (PK sale_id; FK order_date -> calendar.date; FK branch_id -> branches;\n           FK customer_id -> customers; FK product_id -> products;\n           order_id repeats: 1 to 3 lines per order)\nreturns   (PK return_id; FK sale_id -> sales)",
+    "note": "An arrow reads \"refers to\". Every FK value must exist in the table it points to.",
+    "expected": "A map of six tables: sales has four foreign keys, returns has one, and the other four tables are looked up by their primary keys."
+   },
+   {
+    "lang": "sql",
+    "title": "Which column is a key? Compare distinct counts",
+    "code": "SELECT COUNT(*)                 AS sale_rows,\n       COUNT(DISTINCT sale_id)  AS distinct_sale_ids,\n       COUNT(DISTINCT order_id) AS distinct_orders\nFROM sales;",
+    "note": "sale_rows equals distinct_sale_ids, so sale_id is a key. The orders count is smaller ({{n:all.orders}} orders for {{n:all.lines}} lines) because order_id repeats.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Foreign keys are codes: the first five sales rows",
+    "code": "SELECT sale_id, order_id, branch_id, customer_id, product_id\nFROM sales\nORDER BY sale_id\nLIMIT 5;",
+    "note": "branch_id, customer_id and product_id are foreign keys. To see the branch name you must look the code up in branches (you will do this with a join later in this module).",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "A lookup table: branches and its primary key",
+    "code": "SELECT branch_id, branch_name, city, region\nFROM branches\nORDER BY branch_id;",
+    "note": "Five rows, one per branch. branch_id is the primary key: B01 to B05, each used once.",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "A trainee inserts this row into returns: return_id R0151, sale_id S999999, a return date and a refund. No sale S999999 exists. (a) Which column is the foreign key? (b) What does PostgreSQL do and why? (c) A second trainee says \"order_id should be the primary key of sales\". Is that right?",
+   "solution": "(a) returns.sale_id is the foreign key; it must match an existing sales.sale_id. (b) PostgreSQL rejects the insert with a foreign key violation, because the row would point to a sale that does not exist. This protects reports from \"orphan\" returns that cannot be traced to a sale. (c) No. A primary key must be unique, and order_id repeats when an order has two or three lines. The query that compares COUNT(DISTINCT order_id) with COUNT(*) proves it: there are fewer orders than rows. sale_id is the primary key because every line has its own sale_id."
+  },
+  "mistakes": [
+   "Treating every column that looks like an ID as a primary key. order_id repeats within sales, so it identifies an order, not a row.",
+   "Counting orders with COUNT(*). That counts lines, so orders with 2 or 3 lines are counted 2 or 3 times.",
+   "Reading the row order of a result as meaningful. A table has no built-in order; use ORDER BY whenever order matters.",
+   "Using products.unit_price as the price of a sale. It is the list price; the price actually charged is sales.unit_price."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The distinct count query returns the same number for sale_id and order_id.",
+    "fix": "Check that you wrote COUNT(DISTINCT order_id) and not COUNT(DISTINCT sale_id) twice. The two columns are different: one is unique per line, the other per order."
+   },
+   {
+    "problem": "You cannot find which table a code such as P092 belongs to.",
+    "fix": "The prefix of the column name tells you: product_id is looked up in products, customer_id in customers, branch_id in branches. Search that table's primary key column."
+   }
+  ],
+  "practice": [
+   "List the six tables and, next to each, write its primary key and any foreign keys. Check your list against the schema map.",
+   "Write in plain words the grain of each table (what one row means), for example \"one row of sales = one product line of one order\".",
+   "Using the first-five-rows query as a model, write a query that shows sale_id, quantity, unit_price and discount_pct for the first ten rows ordered by sale_id."
+  ],
+  "takeaways": [
+   "A relational database stores each kind of fact once and links tables with keys.",
+   "A primary key is unique and never empty; a foreign key holds the primary key value of another table.",
+   "The grain of a table tells you what to count: lines, orders and customers are different counts.",
+   "In sales, sale_id is the key and order_id repeats; the amount of a line is calculated, not stored."
+  ],
+  "selfCheck": [
+   {
+    "q": "sales.branch_id contains values such as B01 and B03. What kind of column is it, and which column does it refer to?",
+    "a": "It is a foreign key referring to branches.branch_id, the primary key of branches."
+   },
+   {
+    "q": "How many rows does sales have, and how many distinct order_id values? Why do they differ?",
+    "a": "It has {{n:all.lines}} rows and {{n:all.orders}} distinct orders, because one order has one to three lines and order_id repeats."
+   },
+   {
+    "q": "Why does the database refuse a sale for branch B99?",
+    "a": "Referential integrity: a foreign key value must exist as a primary key in the referenced table, and there is no branch B99."
+   }
+  ],
+  "completion": "You ran the key-check query and the sample queries, and you can write each table's primary key, the foreign keys of sales and returns, and the grain of sales.",
+  "datasets": [
+   "DS-06"
+  ],
+  "diagram": {
+   "kind": "hub",
+   "center": {
+    "en": "sales (one row per product line)",
+    "ta": "sales (ஒரு product வரிசைக்கு ஒரு row)"
+   },
+   "nodes": [
+    {
+     "en": "branches (branch_id)",
+     "ta": "கிளைகள் - branches (branch_id)"
+    },
+    {
+     "en": "products (product_id)",
+     "ta": "பொருட்கள் - products (product_id)"
+    },
+    {
+     "en": "customers (customer_id)",
+     "ta": "வாடிக்கையாளர்கள் - customers (customer_id)"
+    },
+    {
+     "en": "calendar (date)",
+     "ta": "நாட்காட்டி - calendar (date)"
+    },
+    {
+     "en": "returns (sale_id)",
+     "ta": "திருப்பங்கள் - returns (sale_id)"
+    }
+   ],
+   "alt": {
+    "en": "The sales table in the centre linked by keys to branches, products, customers, calendar and returns.",
+    "ta": "நடுவில் உள்ள sales table, keys மூலம் branches, products, customers, calendar, returns ஆகியவற்றுடன் இணைக்கப்பட்டுள்ளது."
+   },
+   "caption": {
+    "en": "Foreign keys in sales point to the lookup tables; returns points back to sales.",
+    "ta": "sales-இல் உள்ள foreign key-கள் lookup table-களைச் சுட்டுகின்றன; returns மீண்டும் sales-ஐச் சுட்டுகிறது."
+   }
+  }
+ },
+ {
+  "id": "M3-L02",
+  "description": "Install PostgreSQL, create the retail database from the DS-06 scripts, and prove the load is correct with row counts and a control total.",
+  "objectives": [
+   "Create a database named retail and build the six tables from the DS-06 scripts",
+   "Load the data with either load_psql.sql or retail_inserts.sql",
+   "Run a row-count query and compare each count with the expected table sizes",
+   "Reconcile the total sales amount with the known figure to prove the load is complete"
+  ],
+  "explain": "Before you write analytical SQL you need a database on your own machine. PostgreSQL is free and runs on Windows, macOS and Linux. Install it from the official PostgreSQL download page for your operating system and, when the installer asks, set a password for the administrator account called postgres. Write the password in your own notes and never share it. The installer normally includes psql, the command-line client. pgAdmin is a free graphical client; some installers offer it as an optional component, and it can also be installed on its own. You need only one of the two, but it is useful to know both. If installing software is blocked on your computer, ask your trainer which lab PC already has PostgreSQL set up.\n\nThe dataset pack DS-06 holds three files. schema.sql creates the six empty tables with their primary keys, foreign keys and checks (for example, quantity must be greater than zero). load_psql.sql fills the tables from the CSV files of pack DS-01 using psql's \\copy command, so it needs those CSV files in the folder you run it from. retail_inserts.sql is an alternative that already contains the INSERT statements, so it needs no CSV files; it begins with the same table definitions, so you run it on its own. Use whichever suits you; the result is the same database.\n\nA database server can hold many databases. You create one for this course called retail. In psql, a line that starts with a backslash (such as \\c or \\i) is a psql command, not SQL. \\c retail connects to the retail database, \\i filename runs the SQL in a file, \\dt lists tables, \\d sales describes one table and \\q quits. psql commands that start with a backslash do not work in pgAdmin. SQL statements end with a semicolon. The prompt shows which database you are in: retail=# means you are inside retail.\n\nLoading is only half the job. The other half is checking. A load can silently stop halfway if a file path is wrong or a command is run twice. You check in two ways. First, count rows in each table and compare with what you expect: {{n:rows.sales}} sales, {{n:rows.products}} products, {{n:rows.customers}} customers, {{n:rows.branches}} branches, {{n:rows.returns}} returns and {{n:rows.calendar}} calendar days. Second, compute one control total, the sum of all sales amounts, and compare it with the known figure {{inr:all.sales}}. A control total is a number you can verify against a trusted source. If both checks agree, you can trust every later query. This habit of \"load, then reconcile\" is the first step of every analytics job.\n\nIf something goes wrong, do not edit tables by hand. Run schema.sql again: it begins with DROP TABLE IF EXISTS, so it wipes the six tables and recreates them empty, and you can load again cleanly.",
+  "topics": [
+   {
+    "title": "Tools: psql and pgAdmin",
+    "points": [
+     "psql is the command-line client installed with PostgreSQL. Start it from a terminal or command prompt, for example with psql -U postgres, and enter your password when asked.",
+     "pgAdmin is a free graphical client with a Query Tool where you type SQL and see the result grid. Select the retail database first so queries run inside it.",
+     "Both send the same SQL to the same server. Use whichever you find easier; the lessons show plain SQL."
+    ]
+   },
+   {
+    "title": "The three DS-06 files",
+    "points": [
+     "schema.sql: DROP TABLE IF EXISTS then CREATE TABLE for the six tables, plus indexes on frequently used columns.",
+     "load_psql.sql: \\copy commands that read branches.csv, products.csv, customers.csv, calendar.csv, sales.csv and returns.csv; run it from the folder that holds them.",
+     "retail_inserts.sql: INSERT statements in one file; no CSV files needed."
+    ]
+   },
+   {
+    "title": "Verifying a load",
+    "points": [
+     "Row counts per table must match the expected sizes of the dataset.",
+     "A control total (sum of line amounts) must equal the known total.",
+     "Check the date range: the sales dates should run from 2024-01-01 to 2025-12-31."
+    ]
+   }
+  ],
+  "realWorld": "Tamarind Lane's head office wants every analyst to work on the same database so that two people never report two different totals. Karthik, a new analyst, builds his copy from the DS-06 scripts. His first query is not a business question. It is a check: do the six tables hold {{n:rows.sales}} sales, {{n:rows.products}} products, {{n:rows.customers}} customers and {{n:rows.returns}} returns, and does the sum of all line amounts come to {{inr:all.sales}}? Only after this does he trust the database enough to answer branch questions from it.",
+  "steps": [
+   "Install PostgreSQL for your operating system from the official download page, set the postgres password and keep it in your own notes. Confirm psql works by running psql --version in a terminal.",
+   "Download the DS-06 pack and unzip it into a folder with a short path. If you will use load_psql.sql, also place the DS-01 CSV files in the same folder.",
+   "Open a terminal in that folder (so that relative file names work) and start psql with psql -U postgres.",
+   "Create the database: CREATE DATABASE retail; then connect with \\c retail. The prompt should now start with retail.",
+   "Run the table definitions with \\i schema.sql. Then run \\dt and confirm six tables are listed.",
+   "Load the data: either \\i load_psql.sql (CSV route) or run retail_inserts.sql with \\i retail_inserts.sql. Use one route only, and run it once.",
+   "Run the three verification queries in this lesson and compare each result with the expected counts and the control total.",
+   "Run \\d sales and read the column list: note the PRIMARY KEY, the FOREIGN KEY lines and that there is no amount column.",
+   "If you prefer pgAdmin, right-click Databases, Create, Database, name it retail; open the Query Tool on retail; use the open-file button to open schema.sql and run it; then open retail_inserts.sql and run it. Do not use load_psql.sql in pgAdmin, because its \\copy lines are psql commands. Then run the same verification queries there."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "List the tables that were created",
+    "code": "SELECT table_name\nFROM information_schema.tables\nWHERE table_schema = 'public'\nORDER BY table_name;",
+    "note": "information_schema is a set of read-only views that describe the database. Six table names should appear.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Row counts for every table",
+    "code": "SELECT 'sales' AS table_name, COUNT(*) AS row_count FROM sales\nUNION ALL SELECT 'products',  COUNT(*) FROM products\nUNION ALL SELECT 'customers', COUNT(*) FROM customers\nUNION ALL SELECT 'branches',  COUNT(*) FROM branches\nUNION ALL SELECT 'returns',   COUNT(*) FROM returns\nUNION ALL SELECT 'calendar',  COUNT(*) FROM calendar;",
+    "note": "UNION ALL stacks the rows of several queries. Expected: sales {{n:rows.sales}}, products {{n:rows.products}}, customers {{n:rows.customers}}, branches {{n:rows.branches}}, returns {{n:rows.returns}}, calendar {{n:rows.calendar}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Date range and control total of all sales",
+    "code": "SELECT MIN(order_date) AS first_day,\n       MAX(order_date) AS last_day,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS total_sales\nFROM sales;",
+    "note": "quantity * unit_price * (100 - discount_pct) / 100.0 is the amount of one line; SUM adds all lines; ROUND(...,2) keeps two decimals. The total must equal {{inr:all.sales}}.",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "You ran retail_inserts.sql successfully. Later, unsure whether it finished, you run load_psql.sql as well and psql prints a \"duplicate key value violates unique constraint\" error for each table. Is the database damaged, and what should you do?",
+   "solution": "The database is not damaged. sales, products and the other tables have primary keys, so PostgreSQL refuses to insert a second copy of any row; the errors are the primary keys doing their job. But you no longer know which route loaded which rows, and an incomplete load could be mixed with the second one. The clean recovery is to run schema.sql again (it drops and recreates all six tables empty), run exactly one load route once, and then repeat the row-count and control-total checks. Do not delete rows by hand: you cannot prove which copy is right."
+  },
+  "mistakes": [
+   "Running the load files from the wrong folder. Relative file names such as sales.csv are read from the folder where psql was started, so a wrong folder gives a \"No such file\" error and an empty table.",
+   "Running both load routes (CSV and INSERT). Pick one; to start again, rerun schema.sql first.",
+   "Skipping the verification step because \"no error appeared\". A load can be incomplete without an error message.",
+   "Typing SQL where the prompt is not retail=#. In the default database the tables do not exist, so queries fail with \"relation does not exist\"."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "psql: command not found (or \"not recognised as an internal or external command\").",
+    "fix": "The PostgreSQL bin folder is not on your PATH. Either open the Start-menu SQL Shell (psql), accept the defaults and enter your password, then run files with the full path and forward slashes, for example \\i 'C:/ds06/schema.sql' (use the retail_inserts.sql route, because load_psql.sql needs the CSV files in the current folder), or type the full path to psql, or use pgAdmin's Query Tool."
+   },
+   {
+    "problem": "password authentication failed for user \"postgres\", or role \"postgres\" does not exist, or Peer authentication failed.",
+    "fix": "If the password was rejected, use the one you set during installation; if you forgot it, ask your trainer and do not guess repeatedly. If the message says the role does not exist or peer authentication failed, your installation uses a different administrator role: on macOS try psql postgres (it connects as your own user); on Linux try sudo -u postgres psql. Ask your trainer if neither works."
+   },
+   {
+    "problem": "ERROR: relation \"sales\" does not exist.",
+    "fix": "You are in the wrong database or the schema was not run. Check the prompt (it should show retail), run \\c retail, and run \\i schema.sql again."
+   },
+   {
+    "problem": "psql says the file could not be opened.",
+    "fix": "The working folder is not the DS-06 folder. Quit psql, change to the folder holding the file, start psql again, or give the full path in quotes with forward slashes."
+   }
+  ],
+  "practice": [
+   "Run \\dt and \\d products. Write down the primary key and the CHECK rule of unit_price from the output.",
+   "Write a query that shows how many distinct customers appear in sales. Compare the answer with the number of rows in customers and explain the difference.",
+   "Run the row-count query in pgAdmin and in psql (or twice in the same tool) and confirm both give identical numbers."
+  ],
+  "takeaways": [
+   "The course database is called retail and is built from schema.sql plus one load route.",
+   "psql and pgAdmin are free clients; psql lines starting with a backslash are psql commands, not SQL.",
+   "Always verify a load: row counts per table and one control total.",
+   "The control total of all line amounts is {{inr:all.sales}}."
+  ],
+  "selfCheck": [
+   {
+    "q": "Which DS-06 file needs the CSV files of DS-01 in the same folder?",
+    "a": "load_psql.sql, because its \\copy commands read the CSV files. retail_inserts.sql needs no CSV files."
+   },
+   {
+    "q": "After the load, what total should SUM of the line amounts show?",
+    "a": "{{inr:all.sales}}, which is quantity * unit_price * (100 - discount_pct) / 100.0 summed over all {{n:rows.sales}} lines."
+   },
+   {
+    "q": "You loaded twice by mistake. What is the clean way to recover?",
+    "a": "Run schema.sql again to drop and recreate the tables, then run one load route once and re-verify."
+   }
+  ],
+  "completion": "You have a retail database in PostgreSQL on which the row counts match the expected sizes and the sum of all line amounts equals the control total.",
+  "datasets": [
+   "DS-06",
+   "DS-01"
+  ]
+ },
+ {
+  "id": "M3-L03",
+  "description": "Write SELECT queries that choose columns, filter rows with WHERE, remove repeats with DISTINCT, sort with ORDER BY and limit output with LIMIT.",
+  "objectives": [
+   "Write a SELECT with a column list, aliases and a calculated line amount",
+   "Filter rows with comparison operators, AND, OR, IN, BETWEEN and LIKE",
+   "Use half-open date ranges to filter a month correctly",
+   "Use DISTINCT, ORDER BY (with a tie-breaker) and LIMIT to produce a clean short list"
+  ],
+  "explain": "A SELECT query reads rows from a table and returns a result. Its simplest form is SELECT columns FROM table. You choose columns by name, separated by commas; SELECT * means \"all columns\" and is fine for a quick look but poor for reports because the result changes when the table changes. You can calculate new columns and name them with AS: ROUND(quantity * unit_price * (100 - discount_pct) / 100.0, 2) AS line_amount. The 100.0 matters. In PostgreSQL, dividing an integer by an integer drops the decimals (7 / 2 gives 3), but dividing by 100.0 keeps them.\n\nWHERE keeps only the rows for which a condition is true. Comparison operators are =, <>, <, <=, >, >=. Combine conditions with AND (both must be true), OR (either) and NOT. Mixing AND with OR needs brackets, because AND is evaluated first: a OR b AND c means a OR (b AND c). IN (...) tests membership in a list, BETWEEN a AND b is inclusive of both ends, and LIKE matches text patterns where % means any number of characters. LIKE is case-sensitive in PostgreSQL; ILIKE ignores case. Text values go in single quotes ('Madurai'). Double quotes are for identifiers, so \"Madurai\" would be read as a column name and fail.\n\nDates need care. Write them as DATE '2025-11-01' (year-month-day). To filter one month, use a half-open range: order_date >= DATE '2025-11-01' AND order_date < DATE '2025-12-01'. This includes every day of November and excludes 1 December, and it keeps working if a column ever holds a time of day. BETWEEN '2025-11-01' AND '2025-11-30' is fragile for the same reason.\n\nDISTINCT removes duplicate rows from the result: SELECT DISTINCT payment_method FROM sales lists each payment method once. It looks at the whole row of selected columns, not just the first one. ORDER BY sorts the result; ASC (default) is smallest first, DESC is largest first, and you can sort by several columns: ORDER BY order_date, sale_id. Always add a unique tie-breaker such as sale_id when you use LIMIT, because if several rows tie on the sort column, PostgreSQL may return a different subset each time. LIMIT n returns at most n rows. LIMIT after ORDER BY is how you ask for \"top 5\".\n\nThe logical order in which PostgreSQL works is: FROM (which table), WHERE (which rows), SELECT (which columns and calculations), DISTINCT, ORDER BY, LIMIT. This explains why WHERE cannot use an alias defined in SELECT, but ORDER BY can.",
+  "topics": [
+   {
+    "title": "Choosing and calculating columns",
+    "points": [
+     "List the columns you need. SELECT * is for exploration only.",
+     "AS gives a result column a name: AS line_amount. Use snake_case names without spaces.",
+     "Amount of a line: ROUND(quantity * unit_price * (100 - discount_pct) / 100.0, 2). Use 100.0 so decimals are kept."
+    ]
+   },
+   {
+    "title": "WHERE: choosing rows",
+    "points": [
+     "Comparison: =, <>, <, <=, >, >=. Text in single quotes, dates as DATE '2025-11-01'.",
+     "AND / OR / NOT; use brackets when mixing AND with OR.",
+     "IN ('Electronics','Apparel') replaces a chain of ORs; BETWEEN includes both ends; LIKE 'TL Premium%' matches names that start with TL Premium.",
+     "Month filter: >= first day of the month AND < first day of the next month."
+    ]
+   },
+   {
+    "title": "DISTINCT, ORDER BY, LIMIT",
+    "points": [
+     "DISTINCT lists unique rows of the selected columns; it is a quick way to see the values in a column.",
+     "ORDER BY column DESC for largest first; add a second column as a tie-breaker so the result is repeatable.",
+     "LIMIT n without ORDER BY returns arbitrary rows, not \"the first n\"."
+    ]
+   }
+  ],
+  "realWorld": "The Madurai branch manager asks for the sales lines of November 2025 so she can check them against her till records. She wants the sale id, date, product, quantity, price and discount, oldest first. Madurai has {{sql:m3_madurai_nov2025_lines}} lines in that month. Her second request: \"which payment methods do we accept?\" is a DISTINCT query. Her third: \"show me the five largest lines\" needs a calculated amount, ORDER BY and LIMIT. Each request is one short SELECT, and getting the date range right is what makes the line count agree with her till records.",
+  "steps": [
+   "Open your retail database and run SELECT * FROM branches; to see all columns of a small table.",
+   "Replace * with a column list. Run SELECT sale_id, order_date, quantity, unit_price, discount_pct FROM sales LIMIT 5; and notice that the rows come back in no particular order.",
+   "Add ORDER BY sale_id and run again. The result is now repeatable.",
+   "Filter Madurai (branch_id = 'B03') and November 2025 with a half-open date range. Compare the number of rows with the count given in this lesson.",
+   "Run SELECT DISTINCT payment_method FROM sales ORDER BY payment_method; and list the values you see.",
+   "Add a calculated column line_amount with ROUND(...,2) and sort by it DESC with sale_id as tie-breaker. Check one row by hand: quantity x unit_price x (100 - discount) / 100.",
+   "Try WHERE a OR b AND c with and without brackets on the products table and explain the difference in row counts.",
+   "Write one query of your own: Grocery products whose product_name starts with TL Select, sorted by unit_price descending."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "Madurai lines in November 2025 (half-open date range)",
+    "code": "SELECT sale_id, order_date, product_id, quantity, unit_price, discount_pct\nFROM sales\nWHERE branch_id = 'B03'\n  AND order_date >= DATE '2025-11-01'\n  AND order_date <  DATE '2025-12-01'\nORDER BY order_date, sale_id\nLIMIT 8;",
+    "note": "Without LIMIT this returns {{sql:m3_madurai_nov2025_lines}} rows. LIMIT 8 shows only the first eight. B03 is Madurai in the branches table.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "DISTINCT: payment methods in use",
+    "code": "SELECT DISTINCT payment_method\nFROM sales\nORDER BY payment_method;",
+    "note": "Four methods appear, each listed once even though they occur on thousands of lines.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Calculated amount, ORDER BY with tie-breaker, LIMIT",
+    "code": "SELECT sale_id,\n       quantity,\n       unit_price,\n       discount_pct,\n       ROUND(quantity * unit_price * (100 - discount_pct) / 100.0, 2) AS line_amount\nFROM sales\nORDER BY line_amount DESC, sale_id\nLIMIT 5;",
+    "note": "ORDER BY may use the alias line_amount. sale_id breaks ties so the top five are always the same rows.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "IN, LIKE and BETWEEN together",
+    "code": "SELECT product_id, product_name, category, unit_price\nFROM products\nWHERE category IN ('Electronics', 'Apparel')\n  AND product_name LIKE 'TL Premium%'\n  AND unit_price BETWEEN 500 AND 5000\nORDER BY unit_price DESC, product_id\nLIMIT 6;",
+    "note": "Three conditions joined by AND: all must be true. BETWEEN 500 AND 5000 includes products priced exactly 500 or 5000.",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "A manager asks: \"Show me Chennai (B01) or Coimbatore (B02) lines that have a discount of 10% or more, for 2025 only.\" A trainee writes WHERE branch_id = 'B01' OR branch_id = 'B02' AND discount_pct >= 10 AND order_date >= DATE '2025-01-01' AND order_date < DATE '2026-01-01'. What is wrong, and what is the corrected query?",
+   "solution": "AND binds tighter than OR. The trainee's condition means: all Chennai lines of any date and discount, OR the Coimbatore lines that meet the discount and date conditions. So Chennai is not filtered at all. Fix it with brackets or IN: WHERE branch_id IN ('B01', 'B02') AND discount_pct >= 10 AND order_date >= DATE '2025-01-01' AND order_date < DATE '2026-01-01'. A quick test: add ORDER BY and look at a few rows; every row must have discount_pct >= 10 and a 2025 date."
+  },
+  "mistakes": [
+   "Writing \"Madurai\" in double quotes. In PostgreSQL double quotes mean a column name; use single quotes for text values.",
+   "Using BETWEEN for a month with an end date such as '2025-11-30'. It works for pure dates but breaks with timestamps; a half-open range is safer.",
+   "Using LIMIT without ORDER BY and treating the rows as \"the top\". Without ORDER BY the choice of rows is arbitrary.",
+   "Dividing by 100 instead of 100.0. With integers PostgreSQL discards the decimals, so amounts are silently wrong.",
+   "Mixing AND and OR without brackets."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "ERROR: column \"madurai\" does not exist.",
+    "fix": "The text was in double quotes. Change \"Madurai\" to 'Madurai'. Also remember that branch_id holds codes (B03), not names; names are in branches."
+   },
+   {
+    "problem": "The top-5 query gives different rows when you run it again.",
+    "fix": "Add a unique column such as sale_id to ORDER BY so ties are broken the same way every time."
+   },
+   {
+    "problem": "The amount column shows whole numbers where you expect paise.",
+    "fix": "Check that you divide by 100.0 (not 100) and that the whole expression is inside ROUND(..., 2)."
+   }
+  ],
+  "practice": [
+   "List the sale_id, order_date and amount of all lines from Salem (B05) in December 2025 with a discount of 15%, sorted by amount descending.",
+   "Write a query for the distinct city values in customers, sorted alphabetically.",
+   "Show the 10 cheapest products in the Stationery category (unit_price ascending, product_id as tie-breaker).",
+   "List all Grocery products whose product_name contains \"Rice\" (hint: LIKE '%Rice%')."
+  ],
+  "takeaways": [
+   "SELECT chooses columns, WHERE chooses rows, DISTINCT removes repeats, ORDER BY sorts, LIMIT cuts the list.",
+   "Use single quotes for text, DATE 'YYYY-MM-DD' for dates and half-open ranges for months.",
+   "Always give ORDER BY a unique tie-breaker when you use LIMIT.",
+   "Line amount: quantity * unit_price * (100 - discount_pct) / 100.0, rounded with ROUND(...,2)."
+  ],
+  "selfCheck": [
+   {
+    "q": "Why is order_date >= DATE '2025-11-01' AND order_date < DATE '2025-12-01' better than BETWEEN '2025-11-01' AND '2025-11-30'?",
+    "a": "The half-open range covers the whole month whatever the column type and needs no knowledge of month length."
+   },
+   {
+    "q": "What does WHERE a = 1 OR b = 2 AND c = 3 mean?",
+    "a": "a = 1 OR (b = 2 AND c = 3), because AND is evaluated before OR; add brackets to say what you mean."
+   },
+   {
+    "q": "How many Madurai lines are in November 2025?",
+    "a": "{{sql:m3_madurai_nov2025_lines}}, from WHERE branch_id = 'B03' with the half-open November range."
+   }
+  ],
+  "completion": "You wrote and ran queries using WHERE, DISTINCT, ORDER BY with a tie-breaker and LIMIT, and your Madurai November 2025 line count matches the figure in the lesson.",
+  "datasets": [
+   "DS-06"
+  ]
+ },
+ {
+  "id": "M3-L04",
+  "description": "Summarise data with COUNT, SUM, AVG, MIN and MAX, group results with GROUP BY, and filter groups with HAVING, reconciling totals with known figures.",
+  "objectives": [
+   "Compute lines, orders, units and sales with aggregate functions",
+   "Write GROUP BY queries and explain why every non-aggregated column must be grouped",
+   "Distinguish WHERE (filters rows before grouping) from HAVING (filters groups after)",
+   "Reconcile aggregate results with known totals"
+  ],
+  "explain": "An aggregate function turns many rows into one value. COUNT(*) counts rows. COUNT(column) counts rows where that column is not NULL. COUNT(DISTINCT column) counts different values. SUM adds, AVG averages, MIN and MAX find the smallest and largest. On the sales table, COUNT(*) counts lines, SUM(quantity) counts units sold, and COUNT(DISTINCT order_id) counts orders. The total value is SUM(quantity * unit_price * (100 - discount_pct) / 100.0): the amount is calculated for each line, then the lines are added. Wrap it in ROUND(..., 2) for rupees and paise.\n\nA query with aggregates and no GROUP BY returns one row for the whole table. GROUP BY splits the rows into groups, one per distinct value of the grouping column, and each aggregate is computed inside each group. SELECT branch_id, SUM(...) FROM sales GROUP BY branch_id gives one row per branch. The rule to remember: every column in SELECT must either be inside an aggregate function or appear in GROUP BY. If you select branch_id and sum amounts but forget GROUP BY, PostgreSQL stops with an error, because it cannot show one branch_id for the whole table.\n\nWHERE and HAVING both filter, but at different moments. WHERE runs before grouping and removes rows: WHERE order_date >= DATE '2025-01-01' keeps only 2025 lines, which are then grouped. HAVING runs after grouping and removes whole groups, using aggregate values: HAVING SUM(...) >= 1000000 keeps only branches whose total reaches ten lakh rupees. You cannot use an aggregate inside WHERE. As a rule, filter rows with WHERE whenever possible, because it reduces work, and use HAVING only for conditions on aggregates.\n\nBe exact about what you count. A customer who buys three products in one order creates three lines but one order. Counting lines gives 3, counting distinct orders gives 1. Average order value is total sales divided by the number of orders, not the average of line amounts. AVG(line amount) answers a different question: \"what is the average line?\". Decide the question first, then choose the function.\n\nFinally, always compare a grouped result with a number you trust. The totals of the groups must add up to the total of the whole table. If the five branch totals do not add up to {{inr:all.sales}}, something (a filter, a join, a rounding step) is wrong, and it is much cheaper to find it now than after a report is sent.",
+  "topics": [
+   {
+    "title": "Aggregate functions",
+    "points": [
+     "COUNT(*) counts rows; COUNT(DISTINCT order_id) counts orders; COUNT(col) skips NULLs.",
+     "SUM and AVG work on numbers; MIN and MAX also work on dates and text.",
+     "Total value of sales: ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2)."
+    ]
+   },
+   {
+    "title": "GROUP BY",
+    "points": [
+     "One result row per group. Each SELECT column is either grouped or aggregated.",
+     "Group by several columns for finer detail, for example branch_id and payment_method.",
+     "Group sums add back up to the table total: use this as a check."
+    ]
+   },
+   {
+    "title": "WHERE versus HAVING",
+    "points": [
+     "WHERE filters rows before grouping; it cannot use aggregates.",
+     "HAVING filters groups after aggregation; use it for conditions such as HAVING COUNT(DISTINCT order_id) >= 10.",
+     "Use both in one query: WHERE restricts to 2025, GROUP BY branch, HAVING keeps branches over a threshold."
+    ]
+   }
+  ],
+  "realWorld": "The owner of Tamarind Lane Retail wants a one-line company summary for the review meeting and a branch table below it: lines, orders, units and sales. The company-level line must show {{n:all.lines}} lines, {{n:all.orders}} orders, {{n:all.units}} units and {{inr:all.sales}} of sales, and the branch rows must add up to the same figures. She also asks which customers are loyal: those who placed at least ten distinct orders. {{sql:m3_customers_10plus}} customers qualify, and finding them needs COUNT(DISTINCT order_id) with HAVING.",
+  "steps": [
+   "Run the company summary query (first example) and compare each of the four figures with the numbers in this lesson.",
+   "Group the same measures by branch_id (second example). Add the five branch sales totals by hand or in Excel and compare with {{inr:all.sales}}.",
+   "Filter to 2025 with WHERE and group by branch_id. Compare Chennai (B01) with {{inr:branch2025.Chennai.sales}}.",
+   "Add HAVING to keep only branches with 2025 sales of at least 10,00,000 and explain which branches disappear and why.",
+   "Find loyal customers: group by customer_id, count distinct orders, keep those with at least 10 using HAVING.",
+   "Break the rule on purpose: select branch_id with SUM(...) and no GROUP BY. Read the error message and fix it.",
+   "Change COUNT(DISTINCT order_id) to COUNT(*) in the branch query and note how much larger the number becomes and why."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "Company summary: lines, orders, units, sales",
+    "code": "SELECT COUNT(*)                 AS lines,\n       COUNT(DISTINCT order_id) AS orders,\n       SUM(quantity)            AS units,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS sales\nFROM sales;",
+    "note": "Verify: {{n:all.lines}} lines, {{n:all.orders}} orders, {{n:all.units}} units, sales {{inr:all.sales}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "GROUP BY branch_id",
+    "code": "SELECT branch_id,\n       COUNT(DISTINCT order_id) AS orders,\n       SUM(quantity)            AS units,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS sales\nFROM sales\nGROUP BY branch_id\nORDER BY sales DESC;",
+    "note": "Five rows. B01 is Chennai: its sales should read {{inr:branch.Chennai.sales}} with {{n:branch.Chennai.orders}} orders. The five sales values add up to {{inr:all.sales}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "WHERE then GROUP BY then HAVING",
+    "code": "SELECT branch_id,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS sales_2025\nFROM sales\nWHERE order_date >= DATE '2025-01-01'\n  AND order_date <  DATE '2026-01-01'\nGROUP BY branch_id\nHAVING SUM(quantity * unit_price * (100 - discount_pct) / 100.0) >= 1000000\nORDER BY sales_2025 DESC;",
+    "note": "WHERE keeps 2025 lines; HAVING keeps branches with at least 10,00,000. Chennai shows {{inr:branch2025.Chennai.sales}}. Two branches fall below the threshold and disappear.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Loyal customers: HAVING on a distinct count",
+    "code": "SELECT customer_id,\n       COUNT(DISTINCT order_id) AS orders,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS sales\nFROM sales\nGROUP BY customer_id\nHAVING COUNT(DISTINCT order_id) >= 10\nORDER BY orders DESC, customer_id;",
+    "note": "{{sql:m3_customers_10plus}} customers have placed at least ten distinct orders. Counting lines instead of distinct orders would let in customers with fewer orders.",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "A colleague reports \"average order value = ₹X\" using SELECT ROUND(AVG(quantity * unit_price * (100 - discount_pct) / 100.0), 2) FROM sales. Is this average order value? Show the correct query and what to compare it with.",
+   "solution": "No. That query averages line amounts, so it answers \"what does an average line sell for?\". Average order value is total sales divided by the number of orders: ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0) / COUNT(DISTINCT order_id), 2). Compare the result with the known average order value {{inr:all.aov}}. Because an order has one to three lines, an average order is larger than an average line."
+  },
+  "mistakes": [
+   "Selecting a column that is neither grouped nor aggregated. PostgreSQL rejects it, because it does not know which row's value to show.",
+   "Putting an aggregate in WHERE (WHERE SUM(...) > 1000). Aggregates are only available after grouping; use HAVING.",
+   "Counting orders with COUNT(*). It counts lines. Use COUNT(DISTINCT order_id).",
+   "Averaging the line amounts and calling it average order value.",
+   "Forgetting to compare group totals with the overall total, so a missing filter or join goes unnoticed."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "ERROR: column \"sales.branch_id\" must appear in the GROUP BY clause or be used in an aggregate function.",
+    "fix": "Add branch_id to GROUP BY, or wrap it in an aggregate. Every non-aggregated column in SELECT has to be grouped."
+   },
+   {
+    "problem": "ERROR: aggregate functions are not allowed in WHERE.",
+    "fix": "Move the condition on the aggregate to HAVING, and keep row conditions (dates, branch) in WHERE."
+   },
+   {
+    "problem": "Your branch totals do not add up to the company total.",
+    "fix": "Check that every branch query uses the same filters and the same amount formula, and that no join duplicated or removed rows."
+   }
+  ],
+  "practice": [
+   "Group sales by payment_method and show lines, orders and sales. Check that the four sales values add up to the company total.",
+   "Using WHERE for the year 2024 and then for 2025, reproduce the two yearly totals and compare them with {{inr:y2024.sales}} and {{inr:y2025.sales}}.",
+   "Find product_id values sold on at least 40 lines (HAVING COUNT(*) >= 40) and sort them by line count, highest first.",
+   "For each branch_id compute average order value (sales divided by distinct orders). Compare Chennai with {{inr:branch.Chennai.aov}}."
+  ],
+  "takeaways": [
+   "Aggregates collapse rows; GROUP BY decides the groups.",
+   "WHERE filters rows before grouping, HAVING filters groups after.",
+   "Orders are COUNT(DISTINCT order_id); lines are COUNT(*).",
+   "Group totals must add back up to the overall total {{inr:all.sales}}."
+  ],
+  "selfCheck": [
+   {
+    "q": "What is the difference between COUNT(*) and COUNT(DISTINCT order_id) on sales?",
+    "a": "COUNT(*) counts lines ({{n:all.lines}}); COUNT(DISTINCT order_id) counts orders ({{n:all.orders}})."
+   },
+   {
+    "q": "You want branches whose 2025 sales are at least ₹10,00,000. Which clause holds the threshold, and why?",
+    "a": "HAVING, because the condition is on an aggregate (SUM) computed per group; WHERE would hold the 2025 date range."
+   },
+   {
+    "q": "Why must the branch_id column be in GROUP BY when you also select SUM(...)?",
+    "a": "A non-aggregated column in SELECT must be grouped, otherwise there is no single value to show per group."
+   }
+  ],
+  "completion": "You ran the summary, branch, HAVING and loyal-customer queries, and your company and Chennai totals matched the figures in this lesson.",
+  "datasets": [
+   "DS-06"
+  ]
+ },
+ {
+  "id": "M3-L05",
+  "description": "Lab DA-L06: answer six business questions about Tamarind Lane sales with filtering and aggregation queries, and verify each result against a known total.",
+  "objectives": [
+   "Translate a business question into a filtered, grouped SQL query",
+   "Produce a sales summary by year, payment method and month using WHERE, GROUP BY and HAVING",
+   "Verify each query result against a known total before using it",
+   "Record the query, the result and the verification note for each task"
+  ],
+  "explain": "This is the hands-on lab for the first half of the SQL module. You work only with the sales table. Each task gives you a business question, a hint about the shape of the query and a figure that your answer must match. The figures come from the course facts, so if your number is different, your query is wrong, not the facts.\n\nWork in the same way for every task. First, say the question in one sentence and decide the grain of the answer: one row per what? Second, decide the filters (which rows) and the measure (lines, orders, units or sales). Third, write the query. Fourth, verify: compare with the control figure and, where the task gives several rows, add the rows up. Fifth, save the query in a file named for the task (for example task1.sql), so you can reuse it.\n\nUse the one formula for sales everywhere: ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2). Use half-open ranges for dates. Count orders as COUNT(DISTINCT order_id). Give every result column a clear alias. When you use LIMIT, sort by a unique tie-breaker.\n\nThe tasks are small but real. You will build the yearly summary the owner asks for each January, a payment-method mix that finance uses for bank reconciliation, a monthly trend for 2025 and a list of high-discount lines for the audit. The examples in this lesson are a different cut of the same questions, so you can see the pattern, and then you answer your own version. Do not copy the examples; change the filters and check the new result.\n\nKeep a short verification log: for each task write the question, the query file name, the result and the figure you compared with. That log is what a manager or reviewer actually reads, because it shows the result is trustworthy. This lesson page gives practice tasks with their own check figures; the formal lab (DA-L06) in the lab list has its own questions, which you submit.",
+  "topics": [
+   {
+    "title": "Method for every task",
+    "points": [
+     "State the question and the grain (one row per what), then the filters and the measure.",
+     "Write the query, run it, then verify against a known figure before you accept the result.",
+     "Save each query in its own file and note the result in a short log."
+    ]
+   },
+   {
+    "title": "Checks you can always make",
+    "points": [
+     "Group totals add up to the table total.",
+     "The sum of a monthly breakdown equals the yearly figure.",
+     "COUNT(DISTINCT order_id) for orders; never COUNT(*)."
+    ]
+   }
+  ],
+  "realWorld": "Every January the finance team asks the analyst for the same pack: sales by year, the mix of payment methods and a month-by-month trend. Last year the pack was built by hand and the monthly figures did not add up to the yearly total. This year the analyst builds it in SQL and checks each figure: 2024 must be {{inr:y2024.sales}}, 2025 must be {{inr:y2025.sales}}, and November 2025 alone must be {{inr:month.2025-11.sales}}. Because every query is verified, the pack can be sent without a second round of corrections.",
+  "steps": [
+   "Task 1 (year summary): one row per year with lines, orders and sales for 2024 and 2025. Hint: use WHERE with a date range per year, or group by EXTRACT(YEAR FROM order_date). Verify: sales {{inr:y2024.sales}} and {{inr:y2025.sales}}; orders {{n:y2024.orders}} and {{n:y2025.orders}}.",
+   "Task 2 (payment mix): one row per payment_method with lines and sales, highest sales first. Verify: the four line counts are {{n:payment.UPI}} (UPI), {{n:payment.Card}} (Card), {{n:payment.Cash}} (Cash) and {{n:payment.Credit}} (Credit), and the sales add up to {{inr:all.sales}}.",
+   "Task 3 (monthly trend 2025): one row per month of 2025 with orders and sales, in calendar order. Hint: group by date_trunc('month', order_date). Verify: November 2025 sales is {{inr:month.2025-11.sales}} with {{n:month.2025-11.orders}} orders, and the 12 months add up to {{inr:y2025.sales}}.",
+   "Task 4 (discount audit): list the lines with discount_pct of 15, newest first, with their amount, limited to 10 rows with a tie-breaker. Verify: the number of lines with any discount above zero is {{n:discount_lines_gt0}} (run COUNT(*) with WHERE discount_pct > 0).",
+   "Task 5 (branch threshold): for 2025, branches (by branch_id) whose sales are at least 10,00,000, using HAVING. Verify: Chennai (B01) is {{inr:branch2025.Chennai.sales}}.",
+   "Task 6 (large baskets): orders (not lines) with more than ₹20,000 of total value, using GROUP BY order_id and HAVING. Count how many such orders there are and note your method.",
+   "Write the verification log: for each task, the file name, the key result and the figure it matched."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "Pattern: one filtered total, checked against a known figure",
+    "code": "SELECT COUNT(DISTINCT order_id) AS orders,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS sales\nFROM sales\nWHERE order_date >= DATE '2025-11-01'\n  AND order_date <  DATE '2025-12-01';",
+    "note": "November 2025 must show {{n:month.2025-11.orders}} orders and {{inr:month.2025-11.sales}}. If it does not, check the date range first.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Pattern: grouped by a derived value",
+    "code": "SELECT date_trunc('month', order_date)::date AS month_start,\n       COUNT(DISTINCT order_id) AS orders\nFROM sales\nWHERE order_date >= DATE '2025-09-01'\n  AND order_date <  DATE '2026-01-01'\nGROUP BY date_trunc('month', order_date)\nORDER BY month_start;",
+    "note": "date_trunc('month', ...) turns every date into the first day of its month; ::date removes the time part. Use this pattern for Task 3.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Pattern: HAVING on an order total",
+    "code": "SELECT order_id,\n       COUNT(*) AS lines,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS order_value\nFROM sales\nGROUP BY order_id\nHAVING SUM(quantity * unit_price * (100 - discount_pct) / 100.0) > 15000\nORDER BY order_value DESC, order_id\nLIMIT 8;",
+    "note": "Same pattern as Task 6 with a different threshold. Grouping by order_id gives one row per order, so a multi-line order is judged by its total.",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "Your Task 3 monthly figures add up to a total that is lower than the known 2025 total. What are the likely causes and how do you find which month is wrong?",
+   "solution": "Likely causes: a month filter that drops the last day (using < '2025-11-30' instead of < '2025-12-01'), a month missing from the result, or an amount formula with 100 instead of 100.0 in one query. Find it by comparing each month with its known figure; the facts give every month of the two years. The month that differs is the one to inspect. Check its date range first, because a one-day gap is the most common cause. Run COUNT(*) for the month with a pure date range and compare with your grouped result to see whether rows are missing."
+  },
+  "mistakes": [
+   "Skipping verification because the numbers \"look reasonable\". Reasonable-looking numbers can be wrong by a whole day of sales.",
+   "Grouping by month name text (such as Nov) so that November 2024 and November 2025 merge into one group.",
+   "Counting lines when the question says orders.",
+   "Applying LIMIT before checking that the sort is correct: sort first, check the first rows, then limit."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Your monthly result has 13 or more rows, or two rows for the same month.",
+    "fix": "You grouped by a different expression than you selected. Group by the same date_trunc expression you show, or use GROUP BY 1."
+   },
+   {
+    "problem": "The year total is correct but the orders number is higher than expected.",
+    "fix": "You probably used COUNT(*) (lines) instead of COUNT(DISTINCT order_id), or joined to a table that repeated lines. Count orders directly with COUNT(DISTINCT order_id) and compare with {{n:y2024.orders}} (2024) and {{n:y2025.orders}} (2025)."
+   }
+  ],
+  "practice": [
+   "Redo Task 1 using GROUP BY EXTRACT(YEAR FROM order_date) and confirm that you get the same two rows as with two separate WHERE queries.",
+   "Compute the share of each payment method in the total number of lines (a percentage with ROUND(...,1)) using a calculation on the grouped result you already have.",
+   "Pick any month of 2024 and verify its sales against the monthly fact figure for that month, which the facts list for all 24 months."
+  ],
+  "takeaways": [
+   "Every result gets verified against a figure you trust.",
+   "Define the grain first: one row per year, per payment method, per month, per order.",
+   "The sum of the parts must equal the whole: months to year, branches to company."
+  ],
+  "selfCheck": [
+   {
+    "q": "Task 3 sums to {{inr:y2025.sales}} when correct. What does that tell you if your total is lower?",
+    "a": "Some lines are excluded or mis-calculated; check the month ranges and the amount formula."
+   },
+   {
+    "q": "Why group by date_trunc('month', order_date) rather than the month name?",
+    "a": "The truncated date includes the year, so November 2024 and November 2025 stay separate and sort in time order."
+   },
+   {
+    "q": "How do you count orders above a threshold value without counting lines?",
+    "a": "GROUP BY order_id, HAVING SUM(amount) > threshold; each group is one order."
+   }
+  ],
+  "completion": "You completed the six tasks, saved each query, and wrote a verification log showing year, payment, monthly and branch results matched the known figures.",
+  "datasets": [
+   "DS-06"
+  ]
+ },
+ {
+  "id": "M3-L06",
+  "description": "Combine tables with INNER JOIN and LEFT JOIN, choose the right one, find unmatched rows, and check row counts before and after every join.",
+  "objectives": [
+   "Write an INNER JOIN and a LEFT JOIN using table aliases and an ON condition on keys",
+   "Explain which rows each join type keeps and which it drops",
+   "Find rows with no match using LEFT JOIN with IS NULL",
+   "Check row counts before and after a join to detect lost or duplicated rows"
+  ],
+  "explain": "Because the retail data is split into tables, almost every business question needs a join. A join pairs each row of one table with the matching rows of another, using a condition in ON. For sales and branches the condition is s.branch_id = b.branch_id: the foreign key on the sales side equals the primary key on the branches side. Give each table a short alias (sales s, branches b) and put the alias in front of every column (s.quantity, b.branch_name). That keeps the query readable and avoids \"column reference is ambiguous\" errors when two tables share a column name such as unit_price.\n\nINNER JOIN (written JOIN for short) keeps only the rows that have a match on both sides. A sales line whose branch exists is kept. A row without a match is dropped silently. LEFT JOIN keeps every row of the left table, and fills the right-hand columns with NULL where there is no match. The left table is the one named before the word JOIN. Use INNER JOIN when you only want matched facts, for example sales with their product details. Use LEFT JOIN when the left table is the list you must not lose: customers (to see who never bought), or sales (to attach returns when most sales have none).\n\nLEFT JOIN with a test for NULL finds what is missing. SELECT c.customer_id FROM customers c LEFT JOIN sales s ON s.customer_id = c.customer_id WHERE s.sale_id IS NULL returns the customers who have no sales. This pattern is called an anti-join. Test a column that cannot be NULL in a real match, such as the right table's primary key.\n\nWhere you put a condition matters with LEFT JOIN. A condition on the left table can go in WHERE. A condition on the right table that you want to apply while keeping unmatched left rows must go in the ON clause. If you write WHERE r.reason = 'Defective' after a LEFT JOIN, the unmatched rows have NULL there, the test fails, and the LEFT JOIN quietly behaves like an INNER JOIN.\n\nThe two silent dangers of joins are lost rows and duplicated rows. An INNER JOIN to the wrong table can drop most of your data. A join to a table with several matching rows per key repeats the left row once per match. This is called fan-out, and it makes SUM too large. The defence is simple and mechanical: count rows before the join, count rows after, and compare with what you expect. Joining sales (one row per line) to products on product_id should give exactly as many rows as sales, because each line has exactly one product. If the count changes, stop and find out why before you read a single total.\n\nRemember the three joins you rarely need in this course: RIGHT JOIN (a LEFT JOIN written backwards), FULL JOIN (keeps unmatched rows of both sides) and CROSS JOIN (every pairing). A reader finds LEFT JOIN easier, so write the table you want to keep on the left.",
+  "topics": [
+   {
+    "title": "INNER JOIN",
+    "points": [
+     "Syntax: FROM sales s JOIN products p ON p.product_id = s.product_id. Rows without a match on both sides disappear.",
+     "Join on the foreign key to the primary key. Joining on non-key columns such as city can multiply rows.",
+     "Qualify every column with its alias to avoid ambiguous column errors."
+    ]
+   },
+   {
+    "title": "LEFT JOIN and finding missing rows",
+    "points": [
+     "LEFT JOIN keeps every left row; right columns are NULL when no match exists.",
+     "Anti-join: LEFT JOIN ... WHERE right_table.key IS NULL lists left rows with no match.",
+     "Conditions on the right table belong in ON if you want to keep unmatched left rows."
+    ]
+   },
+   {
+    "title": "Row-count checks and fan-out",
+    "points": [
+     "Before the join: COUNT(*) of the table you must preserve. After the join: COUNT(*) again; it should equal what the relationship predicts.",
+     "Fan-out: if the right table has several rows per key, the left row repeats and SUM inflates.",
+     "Reconcile: a total computed after joins must equal the total computed on sales alone."
+    ]
+   }
+  ],
+  "realWorld": "The CEO of Tamarind Lane Retail asks two questions in one meeting. First: \"What are sales by branch name, not by code?\" That needs sales joined to branches. Second: \"How many registered customers have never bought anything?\" The customers table holds {{n:rows.customers}} customers, but only some appear in sales. A LEFT JOIN from customers to sales shows {{n:customers_never_bought}} of them with no purchases. She also asks for returns next to sales; here a careless INNER JOIN would shrink {{n:rows.sales}} lines to {{n:rows.returns}}, which is why the analyst checks row counts after every join.",
+  "steps": [
+   "Count the rows of sales alone: SELECT COUNT(*) FROM sales; note the number ({{n:rows.sales}}).",
+   "Join sales to products on product_id and count again. The count must stay the same. Write down why (each line has exactly one product).",
+   "Join sales to branches on branch_id and group by branch_name to see sales by branch name. Compare Chennai with {{inr:branch.Chennai.sales}}.",
+   "Write a LEFT JOIN from customers to sales and add WHERE s.sale_id IS NULL. The result should have {{n:customers_never_bought}} rows.",
+   "Run the three-way row count (sales alone, INNER JOIN returns, LEFT JOIN returns) and explain each number.",
+   "Move a filter on returns from ON to WHERE in a LEFT JOIN and see how the row count changes.",
+   "Read the tiny fan-out example and work out by hand which total is right."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "INNER JOIN: sales by branch name",
+    "code": "SELECT b.branch_name,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS sales\nFROM sales s\nINNER JOIN branches b ON b.branch_id = s.branch_id\nGROUP BY b.branch_name\nORDER BY sales DESC;",
+    "note": "Chennai {{inr:branch.Chennai.sales}}, Coimbatore {{inr:branch.Coimbatore.sales}}, Madurai {{inr:branch.Madurai.sales}}, Tiruchirappalli {{inr:branch.Tiruchirappalli.sales}}, Salem {{inr:branch.Salem.sales}}. Together they equal {{inr:all.sales}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "LEFT JOIN anti-join: customers who never bought",
+    "code": "SELECT c.customer_id, c.customer_name, c.city, c.segment\nFROM customers c\nLEFT JOIN sales s ON s.customer_id = c.customer_id\nWHERE s.sale_id IS NULL\nORDER BY c.customer_id;",
+    "note": "Expected: {{n:customers_never_bought}} rows. For these customers every s.* column is NULL, and WHERE s.sale_id IS NULL keeps exactly them.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Row counts: sales alone, INNER JOIN, LEFT JOIN",
+    "code": "SELECT 'sales alone' AS step, COUNT(*) AS row_count FROM sales\nUNION ALL\nSELECT 'INNER JOIN returns', COUNT(*)\nFROM sales s JOIN returns r ON r.sale_id = s.sale_id\nUNION ALL\nSELECT 'LEFT JOIN returns', COUNT(*)\nFROM sales s LEFT JOIN returns r ON r.sale_id = s.sale_id;",
+    "note": "INNER JOIN keeps only the {{n:returns.count}} returned lines, so using it to total sales would lose most of the business. LEFT JOIN keeps all {{n:rows.sales}} lines, and the count stays equal only because no sale has two returns.",
+    "expected": "@run"
+   },
+   {
+    "lang": "text",
+    "title": "Fan-out on paper: a total counted twice",
+    "code": "lines (order O1)              order_totals\nline_id | amount              order_id | order_total\nL1      | 200                 O1       | 500\nL2      | 300\n\nJOIN lines to order_totals ON order_id:\nline_id | amount | order_total\nL1      | 200    | 500\nL2      | 300    | 500\n\nSUM(amount)      = 500   (correct)\nSUM(order_total) = 1000  (wrong: O1's total is counted once per line)",
+    "note": "The order-level number is repeated on every line of the order. Never sum an order-level column after joining it to lines.",
+    "expected": "SUM(amount) is 500 and SUM(order_total) is 1000 because order O1 has two lines."
+   }
+  ],
+  "worked": {
+   "problem": "A trainee wants total sales and total refunds by branch. He joins sales to returns with INNER JOIN, sums line amounts and refund_amount, and the sales total for Chennai is far below Chennai's known sales. What went wrong, and which join fits the question?",
+   "solution": "INNER JOIN keeps only sales lines that have a return. Only {{n:returns.count}} of {{n:rows.sales}} lines have one, so most sales were dropped before the SUM. Use LEFT JOIN from sales to returns, which keeps every sales line and gives NULL refund columns for lines without a return, SUM ignores the NULLs, so SUM(r.refund_amount) is safe; use COALESCE(SUM(r.refund_amount), 0) only to show 0 instead of NULL when a group has no refunds at all. Verify with row counts (the LEFT JOIN must still give {{n:rows.sales}} rows) and with the Chennai sales total {{inr:branch.Chennai.sales}}."
+  },
+  "mistakes": [
+   "Using INNER JOIN where the left table must be preserved, such as sales to returns. Unmatched rows vanish without any message.",
+   "Filtering the right table in WHERE after a LEFT JOIN, which turns it into an INNER JOIN.",
+   "Not checking row counts after a join, so duplicated or missing rows go unnoticed.",
+   "Joining on a column that is not a key (for example city), which multiplies rows.",
+   "Leaving columns unqualified; when two tables have the same column name PostgreSQL stops with an ambiguity error."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "ERROR: column reference \"unit_price\" is ambiguous.",
+    "fix": "sales and products both have unit_price. Write s.unit_price for the price charged or p.unit_price for the list price."
+   },
+   {
+    "problem": "The LEFT JOIN returns the same number of rows as the INNER JOIN.",
+    "fix": "Look for a WHERE condition on a right-table column. Move it into the ON clause, or test IS NULL if you are looking for missing rows."
+   },
+   {
+    "problem": "The anti-join returns zero rows.",
+    "fix": "Check the IS NULL test column: use a right-table column that is never NULL for real matches (the primary key), and check the direction: the table you want to keep must be on the left."
+   }
+  ],
+  "practice": [
+   "Join sales to customers and show sales by segment. Check the segment totals add up to {{inr:all.sales}}.",
+   "Write a query that lists branches with no sales in a month of your choice (hint: left table branches; filter the month inside ON).",
+   "List the product_id values that were never sold, using LEFT JOIN from products to sales and IS NULL. Count them (the correct answer is 0; say what that tells you).",
+   "Join sales to returns with LEFT JOIN and count the lines with a return, using COUNT(r.return_id). Compare with {{n:returns.count}}."
+  ],
+  "takeaways": [
+   "INNER JOIN keeps matches only; LEFT JOIN keeps every left row.",
+   "LEFT JOIN plus IS NULL on the right key finds rows that have no match.",
+   "Check COUNT(*) before and after every join; changes mean lost rows or fan-out.",
+   "Conditions on the right table belong in ON when you need to keep unmatched left rows."
+  ],
+  "selfCheck": [
+   {
+    "q": "Joining sales to products on product_id: how many rows should the result have and why?",
+    "a": "{{n:rows.sales}}, the same as sales, because each line has exactly one product."
+   },
+   {
+    "q": "Which join lists customers who never bought, and what is the test?",
+    "a": "LEFT JOIN from customers to sales with WHERE s.sale_id IS NULL; it returns {{n:customers_never_bought}} customers."
+   },
+   {
+    "q": "What is fan-out?",
+    "a": "When a join matches one left row to several right rows, the left row is repeated and sums over left or order-level values become too large."
+   }
+  ],
+  "completion": "You ran the INNER JOIN, the anti-join and the row-count comparison, and explained why each returned the number of rows it did.",
+  "datasets": [
+   "DS-06"
+  ],
+  "diagram": {
+   "kind": "compare",
+   "left": {
+    "title": {
+     "en": "INNER JOIN",
+     "ta": "INNER JOIN (பொருத்தம் மட்டும்)"
+    },
+    "items": [
+     {
+      "en": "Keeps rows with a match on both sides",
+      "ta": "இரு பக்கமும் பொருத்தம் உள்ள rows மட்டும் இருக்கும்"
+     },
+     {
+      "en": "Unmatched rows disappear",
+      "ta": "பொருந்தாத rows மறைந்துவிடும்"
+     },
+     {
+      "en": "Use for facts with their details",
+      "ta": "தரவுடன் அதன் விவரங்களை இணைக்கப் பயன்படும்"
+     }
+    ]
+   },
+   "right": {
+    "title": {
+     "en": "LEFT JOIN",
+     "ta": "LEFT JOIN (இடது அனைத்தும்)"
+    },
+    "items": [
+     {
+      "en": "Keeps every row of the left table",
+      "ta": "இடது table-இன் எல்லா rows-ம் இருக்கும்"
+     },
+     {
+      "en": "Right columns are NULL when no match",
+      "ta": "பொருத்தம் இல்லாதபோது வலது columns NULL ஆகும்"
+     },
+     {
+      "en": "Use with IS NULL to find missing rows",
+      "ta": "IS NULL உடன் சேர்த்து விடுபட்ட rows-ஐக் கண்டறியலாம்"
+     }
+    ]
+   },
+   "alt": {
+    "en": "Comparison of INNER JOIN, which keeps only matches, and LEFT JOIN, which keeps all left rows.",
+    "ta": "பொருத்தம் உள்ளவற்றை மட்டும் வைத்திருக்கும் INNER JOIN மற்றும் இடது rows அனைத்தையும் வைத்திருக்கும் LEFT JOIN ஒப்பீடு."
+   },
+   "caption": {
+    "en": "Choose the join by asking which rows you cannot afford to lose.",
+    "ta": "எந்த rows-ஐ இழக்கக்கூடாது என்று கேட்டு join-ஐத் தேர்ந்தெடுங்கள்."
+   }
+  }
+ },
+ {
+  "id": "M3-L07",
+  "description": "Lab DA-L07: join sales to products, branches, customers and returns to answer business questions, with a row-count check and a reconciled total for every query.",
+  "objectives": [
+   "Join three or more tables correctly using key conditions and aliases",
+   "Produce sales by category, region and customer segment and reconcile each to the company total",
+   "Use a LEFT JOIN anti-join to list customers with no purchases",
+   "Record row counts before and after joins in a verification log"
+  ],
+  "explain": "In this lab you use joins to answer business questions that no single table can answer. The method is the same as in the filtering lab, with one new rule: after every join you check the row count. Make that a habit, because a wrong join does not show an error; it shows a believable but wrong number.\n\nStart from the grain of the question. \"Sales by category\" has one row per category, but the category lives in products and the amount lives in sales, so you join sales to products on product_id. Each sales line has exactly one product, so the joined result must still have {{n:rows.sales}} rows. \"Returns by branch\" is different. The branch is not stored on returns; returns links to sales through sale_id and sales holds branch_id. So the path is returns, then sales, then branches: two joins. Draw the path on paper before writing SQL: which table holds the measure, which holds the label, and which keys connect them.\n\nThe tasks also test careful choices of join type. For sales by category, INNER JOIN is safe, because all lines have a product (foreign key enforced). For customers who never bought, only a LEFT JOIN from customers can show them; INNER JOIN would remove them by definition. For returns by branch, you start from returns, so an INNER JOIN to sales is right because every return has a sale.\n\nReconcile every result. The category totals must add up to {{inr:all.sales}}. Segment totals, branch totals and region totals must also add up to the same figure. Returns by branch must add up to {{n:returns.count}} returns. If one of these fails, the first suspect is the join: a lost row or a duplicated row. Compare the row count after the join with the row count of the table you started from, and fix the join before touching the SELECT.\n\nAt the end write your verification log. For each task, record the tables joined, the join types, the row counts before and after, the total you compared and whether it matched. A short, honest log is worth more than a long report with an unchecked number. This lesson page gives practice tasks with their own check figures; the formal lab (DA-L07) in the lab list has its own questions, which you submit.",
+  "topics": [
+   {
+    "title": "Planning a join path",
+    "points": [
+     "Name the measure table, the label table and the keys between them before writing SQL.",
+     "returns has no branch: go returns to sales to branches.",
+     "Add one join at a time and re-check the row count after each."
+    ]
+   },
+   {
+    "title": "Choosing the join type",
+    "points": [
+     "INNER JOIN when every row on the left must have a match and you only want matched rows.",
+     "LEFT JOIN when the left table is a list that must stay complete (customers, products, sales).",
+     "Write the preserved table first, on the left."
+    ]
+   },
+   {
+    "title": "Reconciliation",
+    "points": [
+     "Parts add to whole: category, segment, branch totals each equal {{inr:all.sales}}.",
+     "Row count after the join equals row count before for many-to-one joins.",
+     "Keep a log of the checks, not only the answers."
+    ]
+   }
+  ],
+  "realWorld": "Before the quarterly review, the regional head asks for four tables: sales by category, sales by customer segment, returns by branch, and the customers who have never bought. The marketing team will use the last list for a re-activation SMS. Because customer names and cities are personal data, the analyst shares only counts with the regional head and keeps the customer list inside the analytics team. For the figures: Electronics must show {{inr:category.Electronics.sales}}, and the returns table must show {{n:returns.count}} returns in total, of which {{raw:returns.by_branch.Chennai}} are from Chennai.",
+  "steps": [
+   "Task 1 (category): sales by products.category using sales JOIN products. Verify: row count after the join is {{n:rows.sales}}; Electronics is {{inr:category.Electronics.sales}}; the six categories add up to {{inr:all.sales}}.",
+   "Task 2 (region): sales by branches.region (join branches). Verify the regional totals add up to {{inr:all.sales}}. Then also show branch_name and region together in one result.",
+   "Task 3 (segment): sales by customers.segment (join customers) with a total row added by UNION ALL. Verify the total row equals {{inr:all.sales}}.",
+   "Task 4 (customers who never bought): LEFT JOIN from customers to sales with an IS NULL test; list customer_id, name and segment. Verify: {{n:customers_never_bought}} rows.",
+   "Task 5 (returns by branch): count returns per branch_name through returns, sales and branches. Verify: Chennai {{raw:returns.by_branch.Chennai}}, Coimbatore {{raw:returns.by_branch.Coimbatore}}, Madurai {{raw:returns.by_branch.Madurai}}, Tiruchirappalli {{raw:returns.by_branch.Tiruchirappalli}}, Salem {{raw:returns.by_branch.Salem}}; total {{n:returns.count}}.",
+   "Task 6 (refunds): total refund_amount of all returns. Verify: {{inr:returns.refunds}}. Then compute net sales as sales minus refunds with a LEFT JOIN from sales to returns and check it equals {{inr:returns.net_sales}}.",
+   "Write your verification log: tables joined, join types, row counts before and after, total compared, matched yes or no."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "Sales by category with a row-count-safe INNER JOIN",
+    "code": "SELECT p.category,\n       COUNT(*) AS lines,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS sales\nFROM sales s\nJOIN products p ON p.product_id = s.product_id\nGROUP BY p.category\nORDER BY sales DESC;",
+    "note": "The six line counts add up to {{n:rows.sales}}; the six sales values add up to {{inr:all.sales}}. Electronics is {{inr:category.Electronics.sales}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Returns by branch through two joins",
+    "code": "SELECT b.branch_name, COUNT(*) AS returns\nFROM returns r\nJOIN sales s    ON s.sale_id   = r.sale_id\nJOIN branches b ON b.branch_id = s.branch_id\nGROUP BY b.branch_name\nORDER BY returns DESC, b.branch_name;",
+    "note": "The path is returns to sales to branches. The five counts add up to {{n:returns.count}}; Chennai has {{raw:returns.by_branch.Chennai}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Segments with a reconciling total row",
+    "code": "SELECT c.segment,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS sales\nFROM sales s\nJOIN customers c ON c.customer_id = s.customer_id\nGROUP BY c.segment\nUNION ALL\nSELECT 'ALL SEGMENTS',\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2)\nFROM sales\nORDER BY sales DESC;",
+    "note": "The last SELECT recomputes the total from sales alone. The three segment rows must add up to the ALL SEGMENTS row, {{inr:all.sales}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Net sales: LEFT JOIN keeps every sales line",
+    "code": "SELECT ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS gross_sales,\n       ROUND(COALESCE(SUM(r.refund_amount), 0), 2) AS refunds,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0)\n             - COALESCE(SUM(r.refund_amount), 0), 2) AS net_sales\nFROM sales s\nLEFT JOIN returns r ON r.sale_id = s.sale_id;",
+    "note": "Gross {{inr:all.sales}}, refunds {{inr:returns.refunds}}, net {{inr:returns.net_sales}}. This works because a sale has at most one return; the earlier row-count check proves it.",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "Your category query gives more rows than expected after joining sales to a \"product_prices\" table that holds several price rows per product. What happened, and how would you have caught it?",
+   "solution": "The price table has several rows per product_id, so each sales line matched more than one price row and was repeated: fan-out. A SUM over the joined result would be inflated too. You catch this by the row-count check right after adding the join: sales alone has {{n:rows.sales}} rows, and a many-to-one join must not change that. The fix is to join to one price row per product (for example the current price, selected in a subquery or in the ON condition) or to join to products, which has exactly one row per product. Re-run the count and the category totals, which must again add up to {{inr:all.sales}}."
+  },
+  "mistakes": [
+   "Adding all joins at once and only then discovering the numbers are wrong. Add one join at a time.",
+   "Using the list price products.unit_price in the amount instead of the price charged s.unit_price.",
+   "Counting returns by joining returns to branches directly. There is no branch_id in returns; the path goes through sales.",
+   "Sharing the never-bought customer list outside the analytics team. It contains personal data; share counts unless there is a purpose and permission."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Your sales by category total is higher than the company total.",
+    "fix": "A join duplicated lines. Compare COUNT(*) after the join with {{n:rows.sales}}, find the table with several matches per key and fix the join condition."
+   },
+   {
+    "problem": "Your never-bought list is empty or has too many rows.",
+    "fix": "Check the join direction (customers on the left), the join condition (customer_id) and that the IS NULL test uses a column from sales such as sale_id."
+   }
+  ],
+  "practice": [
+   "Show sales by region and by branch_name together, then add a column for each branch's share of its region (use SUM divided by a subquery total for the region, or do it in a spreadsheet from your result).",
+   "List the five branches with their return count and refund total, using the three-table path.",
+   "Show sales by category for 2025 only and compare each with the 2025 category figures in the facts."
+  ],
+  "takeaways": [
+   "Plan the join path first; join one table at a time.",
+   "After each many-to-one join, the row count must equal the starting table.",
+   "Totals by category, segment, branch and region must each equal {{inr:all.sales}}.",
+   "Customer-level lists are personal data; share them only when needed."
+  ],
+  "selfCheck": [
+   {
+    "q": "Why does the returns-by-branch query need two joins?",
+    "a": "returns has sale_id but no branch_id; the branch is stored on sales, and the name is stored in branches."
+   },
+   {
+    "q": "The six category totals should add to what?",
+    "a": "{{inr:all.sales}}, the company sales, if no line was lost or duplicated."
+   },
+   {
+    "q": "Which join type gives the net sales figure, and why?",
+    "a": "LEFT JOIN from sales to returns, so that lines without a return stay in the total; the result is {{inr:returns.net_sales}}."
+   }
+  ],
+  "completion": "You completed the six join tasks, each reconciled to its known total, and wrote a log of join types and row counts.",
+  "datasets": [
+   "DS-06"
+  ]
+ }
+]

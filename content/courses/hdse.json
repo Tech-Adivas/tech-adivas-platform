@@ -1,0 +1,1893 @@
+{
+  "id": "hdse",
+  "version": "0.3-curriculum-2026",
+  "status": "draft",
+  "oneLineOutcome": "Design, test, secure and review a layered Python and MySQL application, using C foundations, team Git practice and checked AI help.",
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "You can write C programs that manage memory safely and design Python classes, then explain how both handle data and references."
+    },
+    {
+      "id": "O2",
+      "text": "You can design a normalised MySQL schema and write SQL for CRUD, joins, aggregates, transactions and indexes."
+    },
+    {
+      "id": "O3",
+      "text": "You can organise Python code into layers and validate input so bad data is rejected before it reaches the database."
+    },
+    {
+      "id": "O4",
+      "text": "You can write pytest tests, use Git branches and debug faults with a method instead of guessing."
+    },
+    {
+      "id": "O5",
+      "text": "You can find and fix common security flaws and use an AI coding assistant in a checked, privacy-aware way."
+    },
+    {
+      "id": "O6",
+      "text": "You can build, review, document and demonstrate a layered database application with a pull request history and a CI run."
+    }
+  ],
+  "audiences": [
+    {
+      "tier": "school",
+      "fit": "Class 11-12 students who want an ambitious, structured path into how software is designed and built."
+    },
+    {
+      "tier": "college",
+      "fit": "Engineering and computer-application students who want engineering practice beyond programming syntax."
+    },
+    {
+      "tier": "professional",
+      "fit": "Working adults and career changers who want to move into software development with sound design, testing and teamwork habits."
+    }
+  ],
+  "prerequisites": [
+    "You can use a computer, manage files and folders and type at a basic speed; a week 1 diagnostic checks logical reading and the ability to follow written steps.",
+    "School learners should be comfortable with arithmetic, tables and simple formulas; no earlier programming is required, and the first weeks assume none.",
+    "A learner who already programs in another language can use the extra time for the optional tasks, but still completes the C and database labs."
+  ],
+  "tools": [
+    "GCC or Clang with GDB or LLDB, or an equivalent, to compile C with warnings on and step through a program",
+    "Current Python 3 with venv and pip, or an equivalent, to keep each project in its own isolated environment",
+    "MySQL Community Server and MySQL Workbench, or an equivalent MySQL-compatible server and client, for schemas, queries and transactions",
+    "A MySQL driver for Python (for example mysql-connector-python or PyMySQL), or an equivalent, to run parameterised queries from code",
+    "Flask or FastAPI, or an equivalent, for a small HTTP layer over the service code",
+    "pytest with coverage tools, or an equivalent, for unit and integration tests",
+    "Git and a free GitHub account with GitHub Actions, or an equivalent hosted repository and runner, for history, pull requests and automated checks",
+    "Visual Studio Code, or an equivalent editor, with a linter and formatter such as Ruff or an equivalent",
+    "A free AI coding assistant, used only to explain, suggest tests and review code, with every answer checked by running it and no private or real personal data pasted in"
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "C fundamentals and Python OOP",
+      "objective": "Write small C programs with functions, arrays, strings, structs and dynamic memory, then build Python classes and compare how each language treats data, references and ownership.",
+      "weeks": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "hours": 40.3,
+      "theory": 16.12,
+      "practical": 24.18
+    },
+    {
+      "id": "M2",
+      "title": "SQL database and CRUD foundations",
+      "objective": "Design a relational schema and use SQL to create, read, update and delete data, join tables, aggregate, control transactions and check query plans with a MySQL server.",
+      "weeks": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "hours": 51.8,
+      "theory": 20.72,
+      "practical": 31.08
+    },
+    {
+      "id": "M3",
+      "title": "Modular architecture and data validation",
+      "objective": "Separate an application into modules and layers, connect Python to MySQL with parameterised queries and validate every input so invalid data never reaches storage.",
+      "weeks": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "hours": 51.8,
+      "theory": 20.72,
+      "practical": 31.08
+    },
+    {
+      "id": "M4",
+      "title": "Unit tests, version control and debugging",
+      "objective": "Write pytest tests at several levels, use Git branches and pull requests, and debug faults with a repeatable method including concurrency problems in database code.",
+      "weeks": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "hours": 51.8,
+      "theory": 20.72,
+      "practical": 31.08
+    },
+    {
+      "id": "M5",
+      "title": "Security and responsible coding assistants",
+      "objective": "Find and fix common security flaws in database applications and use an AI coding assistant responsibly, with privacy, verification and a written record of what was checked.",
+      "weeks": [
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "hours": 46.1,
+      "theory": 18.44,
+      "practical": 27.66
+    },
+    {
+      "id": "M6",
+      "title": "Database project and code review",
+      "objective": "Plan, build, review and demonstrate a database application with team Git practice, code review, a CI pipeline and clear documentation.",
+      "weeks": [
+        21,
+        22,
+        23,
+        24
+      ],
+      "hours": 46.2,
+      "theory": 18.48,
+      "practical": 27.72
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "module": "M1",
+      "title": "Toolchain, types and decisions in C",
+      "theory": [
+        "From source to program: preprocess, compile, assemble and link, and what each stage outputs",
+        "Types, integer limits, casts and printf and scanf format specifiers",
+        "Reading warnings from -Wall -Wextra and why a warning is a bug report",
+        "Decisions and loops: if, switch, for and while with off-by-one examples",
+        "Checking the return value of scanf before using the data"
+      ],
+      "lab": "Install the compiler and editor, run gcc by hand through each stage, then write a grade calculator and a number table printer that reject bad input. Fix every warning.",
+      "deliverable": "A folder with two C programs, a build log showing the four stages and a note listing the warnings fixed.",
+      "checkpoint": "A 10-question check on build stages and types, plus a week 1 diagnostic of logical reading.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write a temperature converter and test it with five tricky inputs."
+    },
+    {
+      "n": 2,
+      "module": "M1",
+      "title": "Functions, arrays and strings in C",
+      "theory": [
+        "Understand a function: parameters, return value, scope and pass by value",
+        "Writing small functions that do one job and testing them with a main driver",
+        "Arrays, indexing and bounds, and how an out-of-range index goes wrong",
+        "C strings, the null terminator and strlen, strcpy and snprintf with their limits",
+        "Structs and enums for a record such as a student with marks"
+      ],
+      "lab": "Write a student struct, a function to compute average and grade, and a string cleaner. Add a header with function declarations and a test driver that checks results.",
+      "deliverable": "A multi-file C program with a header, a test driver output file and a note tracing one function call with its stack values.",
+      "checkpoint": "A 10-question check including a trace of a function call, plus a 20-minute task writing a function from a specification.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write a function that counts vowels and returns the count without overflowing."
+    },
+    {
+      "n": 3,
+      "module": "M1",
+      "title": "Pointers, files and debugging C programs",
+      "theory": [
+        "Pointers as addresses: &, *, null and passing a pointer to change a caller variable",
+        "Arrays and pointer arithmetic, and why sizeof behaves differently on a pointer",
+        "Text file input and output with fopen, fgets, fprintf and fclose, checking every return",
+        "Stepping through code with GDB or LLDB: breakpoints, watch and print",
+        "A first Makefile for several source files"
+      ],
+      "lab": "Extend the marks program to read records from a text file, update a value through a pointer, and write a report. Debug a supplied pointer program with breakpoints.",
+      "deliverable": "A C project with Makefile, input and output files and a debugger session note with three breakpoints and values seen.",
+      "checkpoint": "A timed 30-minute pointer tracing task and a trainer check that each learner can set a breakpoint.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Draw memory boxes for a swap function and check it with a debugger."
+    },
+    {
+      "n": 4,
+      "module": "M2",
+      "title": "Dynamic memory in C and the relational model",
+      "theory": [
+        "Dynamic memory: allocate, use, free, and the order of a safe memory request (check for NULL, then use, then free once)",
+        "Fix a realloc leak: keep the old pointer until realloc succeeds, and grow an array safely",
+        "Finding leaks and invalid access with a memory checker (AddressSanitizer or Valgrind)",
+        "The relational model: tables, rows, keys and data types, compared with arrays of structs",
+        "Installing MySQL, Workbench and the command line client, and creating a database"
+      ],
+      "lab": "Build a growable array of student structs with realloc, then fix a supplied leaky version with the memory checker. In the second half, install MySQL and create a database with the first table.",
+      "deliverable": "C source for the growable array, memory checker output before and after the fix, and a screenshot of the new table with notes.",
+      "checkpoint": "A 10-question check on the safe memory order and realloc, and a trainer demo of a clean memory checker run.",
+      "outcomes": [
+        "O1",
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 258,
+          "theory": 103
+        },
+        {
+          "module": "M2",
+          "minutes": 462,
+          "theory": 185
+        }
+      ],
+      "homework": "List five fields a library database needs and give each a type and a reason."
+    },
+    {
+      "n": 5,
+      "module": "M2",
+      "title": "CREATE, INSERT and SELECT in MySQL",
+      "theory": [
+        "CREATE TABLE with data types, primary keys and AUTO_INCREMENT",
+        "INSERT single and multiple rows, and loading a seed script",
+        "SELECT with WHERE, ORDER BY, LIMIT and DISTINCT",
+        "NULL: how comparisons behave, IS NULL and COALESCE",
+        "Reading an error message and fixing a failing statement"
+      ],
+      "lab": "Create students, courses and fees tables with synthetic data, load them from a seed file, and write ten SELECT queries of rising difficulty, each with a comment stating the question.",
+      "deliverable": "A schema.sql, a seed.sql and a queries.sql with ten commented queries and their result screenshots.",
+      "checkpoint": "A 10-question check on predicting query results, plus a 20-minute timed set of five queries.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write three queries of your own about a cricket scoreboard table."
+    },
+    {
+      "n": 6,
+      "module": "M2",
+      "title": "Entity relationships, keys and constraints",
+      "theory": [
+        "Entity relationship diagrams: entities, attributes and one-to-many and many-to-many links",
+        "Primary keys, foreign keys and junction tables for enrolments",
+        "Constraints: NOT NULL, UNIQUE, CHECK, DEFAULT and ON DELETE actions",
+        "Predict aliasing behaviour: two names for the same Python list or dict, and how a result row cache can be changed by accident",
+        "Copying results with list, dict, copy and deepcopy before changing them"
+      ],
+      "lab": "Draw an ER diagram for a school fees system and implement it with foreign keys and constraints. Trigger and read three constraint errors. In Python, load rows into dicts and show an aliasing bug and its copy fix.",
+      "deliverable": "An ER diagram, an updated schema.sql with constraints, an error log of three violations and a short Python script that shows aliasing and the fix.",
+      "checkpoint": "A 10-question check including predicting the output of an aliasing snippet, and a trainer review of the ER diagram.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Add a CHECK constraint for a valid marks range and test it."
+    },
+    {
+      "n": 7,
+      "module": "M2",
+      "title": "Normalisation, UPDATE, DELETE and joins",
+      "theory": [
+        "Normalisation: first, second and third normal form with a messy table example",
+        "UPDATE and DELETE with WHERE, and the habit of running a SELECT first",
+        "INNER and LEFT joins and reading a join result row by row",
+        "Many-to-many queries across a junction table",
+        "Finding duplicates and orphan rows with joins"
+      ],
+      "lab": "Normalise a supplied single spreadsheet-style table into related tables, migrate the data with INSERT ... SELECT, and write join queries that list students with their courses and fees.",
+      "deliverable": "A before and after table design, a migration script and eight join queries with sample results.",
+      "checkpoint": "A timed 30-minute task normalising a small table, and a 10-question check on join types.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Find two orphan rows in the seed data on purpose and show the query that finds them."
+    },
+    {
+      "n": 8,
+      "module": "M2",
+      "title": "Aggregates, transactions and Python modules",
+      "theory": [
+        "GROUP BY, COUNT, SUM, AVG and a first look at HAVING",
+        "Transactions: START TRANSACTION, COMMIT, ROLLBACK and ACID in plain terms",
+        "A fee payment that updates two tables and must succeed or fail as one",
+        "Python modules and packages, imports and a project layout",
+        "Virtual environments with venv and a requirements file"
+      ],
+      "lab": "Write aggregate reports of fees collected per course, run a payment transaction with a deliberate failure and rollback, and set up a Python package with a venv for the next module.",
+      "deliverable": "A reports.sql, a transaction script with commit and rollback results and a Python package skeleton with requirements.txt.",
+      "checkpoint": "A 10-question check on GROUP BY and transactions, and a trainer demo that a rolled back payment leaves no partial data.",
+      "outcomes": [
+        "O2",
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 486,
+          "theory": 194
+        },
+        {
+          "module": "M3",
+          "minutes": 234,
+          "theory": 94
+        }
+      ],
+      "homework": "Explain atomicity with an everyday example in three sentences."
+    },
+    {
+      "n": 9,
+      "module": "M3",
+      "title": "Connecting Python to MySQL and parameterised queries",
+      "theory": [
+        "Connecting with a driver, cursors, fetchone and fetchall, and closing resources with context managers",
+        "Parameterised queries and why string formatting of SQL is wrong",
+        "A repository class with create, read, update and delete for one entity",
+        "Mapping rows to Python objects",
+        "Configuration from environment variables, not from the source code"
+      ],
+      "lab": "Write a StudentRepository class that runs CRUD through parameterised queries against the fees database, with the connection settings read from the environment.",
+      "deliverable": "A repository module, a demo script that runs all four CRUD actions and a sample .env template without real secrets.",
+      "checkpoint": "A 10-question check on parameterised queries, and a trainer check that no query is built by string concatenation.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Add a find_by_name method and a printed query plan note."
+    },
+    {
+      "n": 10,
+      "module": "M3",
+      "title": "Layers: repository, service and presentation",
+      "theory": [
+        "Layered architecture and why each layer has one reason to change",
+        "Service layer rules: business logic like fee limits and duplicate enrolment checks",
+        "Dependency direction and passing a repository into a service",
+        "Custom exceptions that cross layers cleanly",
+        "Logging with the logging module, with levels and no private data in logs"
+      ],
+      "lab": "Add a service layer with an enrol_student and a record_payment function that apply business rules, raise custom exceptions and log actions. Keep SQL only in the repository.",
+      "deliverable": "A repository with three layers, a log file sample and a one-page diagram of which module calls which.",
+      "checkpoint": "A 10-question check on where code belongs, plus a trainer review that no SQL appears in the service layer.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Move one misplaced rule from the repository into the service layer."
+    },
+    {
+      "n": 11,
+      "module": "M3",
+      "title": "Validating data at the edge",
+      "theory": [
+        "Relate database ideas to a school: students, classes, enrolments and fees as tables, keys and rules",
+        "Validation of types, ranges, formats, lengths and required fields",
+        "Allow-lists against block-lists, and normalising input such as trimming and case",
+        "Clear error messages for users and detailed ones for logs",
+        "Database constraints as a last defence, not the only one"
+      ],
+      "lab": "Write a validation module for student and payment input using a school scenario, with accepted and rejected examples, and make the database constraints the second line of defence.",
+      "deliverable": "A validation module, a table of 20 accepted and rejected inputs with reasons and a note mapping each rule to a database constraint.",
+      "checkpoint": "A timed 30-minute task writing validators for a new field, and a 10-question check on school-database design.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write five invalid inputs that your validators must catch."
+    },
+    {
+      "n": 12,
+      "module": "M3",
+      "title": "An HTTP layer, configuration and a first pytest",
+      "theory": [
+        "A small Flask or FastAPI app with routes that call the service layer",
+        "HTTP methods, status codes and returning validation errors as 400 and 404 responses",
+        "Configuration and secrets kept out of Git with .gitignore",
+        "pytest basics: test functions, assert and running the suite",
+        "Why a test should fail first"
+      ],
+      "lab": "Expose the student and payment services through four routes, return correct status codes and add the first five pytest tests for the validation module.",
+      "deliverable": "A running app with routes tested by a short list of example requests, and a pytest run with five passing tests.",
+      "checkpoint": "A trainer demo of one valid and one invalid request, and a 10-question check on status codes.",
+      "outcomes": [
+        "O3",
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 714,
+          "theory": 286
+        },
+        {
+          "module": "M4",
+          "minutes": 6,
+          "theory": 2
+        }
+      ],
+      "homework": "Add a test for an input the validator should reject."
+    },
+    {
+      "n": 13,
+      "module": "M4",
+      "title": "pytest fixtures, test data and query correctness",
+      "theory": [
+        "Fixtures, parametrisation and test data builders",
+        "A test database that is created and cleared for each test run",
+        "Testing a repository against MySQL and a service against a fake repository",
+        "Choose WHERE or HAVING: a recap on filtering rows before and after grouping, tested with data",
+        "Coverage reports and what coverage does not tell you"
+      ],
+      "lab": "Write fixtures that create a clean test database, test the repository with real queries, and write two report tests that show a WHERE and a HAVING give different results.",
+      "deliverable": "A tests folder with fixtures, a coverage report and a note explaining why WHERE and HAVING results differ in one test.",
+      "checkpoint": "A 10-question check on fixtures, and a timed 30-minute task writing parameterised tests.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Raise coverage of the service layer and note which lines are still not covered and why."
+    },
+    {
+      "n": 14,
+      "module": "M4",
+      "title": "Test levels, concurrency and lost updates",
+      "theory": [
+        "Unit, integration and end-to-end tests and their cost and speed",
+        "Mocks and fakes: what they prove and what they hide",
+        "Prevent a lost update: two sessions writing the same row, SELECT ... FOR UPDATE and a version column",
+        "Isolation levels and what each allows, observed with two sessions",
+        "Writing a regression test for a concurrency fault"
+      ],
+      "lab": "Reproduce a lost update on a balance with two sessions, fix it with a row lock, and again with a version check. Write a test that fails before the fix.",
+      "deliverable": "A scripted two-session reproduction, the fixed code, a regression test and a one-page explanation of the isolation level used.",
+      "checkpoint": "A trainer viva asking how a lost update is prevented, plus a 10-question check on isolation.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Describe one place in a school system where a lost update could happen."
+    },
+    {
+      "n": 15,
+      "module": "M4",
+      "title": "Git workflow: branches, merges and conflicts",
+      "theory": [
+        "Commits, history, diff and writing commit messages that explain why",
+        "Branches, merging and the shape of the history",
+        "Resolving a merge conflict by reading both sides",
+        "Remotes on GitHub, push, pull and cloning",
+        "Undoing safely with restore and revert, and what never to commit"
+      ],
+      "lab": "Put the project in a GitHub repository, create three feature branches, cause and resolve a merge conflict with a partner, and clean up an accidental secret in a branch before it is pushed.",
+      "deliverable": "A GitHub repository link with a history showing branches and a merge, and a note describing the conflict and how it was resolved.",
+      "checkpoint": "A timed 25-minute Git task, and a trainer check of the commit history.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Rewrite three weak commit messages from your own history."
+    },
+    {
+      "n": 16,
+      "module": "M4",
+      "title": "A debugging method and a first CI workflow",
+      "theory": [
+        "Reproduce, isolate, hypothesise, fix and add a regression test",
+        "pdb, breakpoints, reading a traceback and logging as evidence",
+        "Linting and formatting with Ruff or an equivalent",
+        "A GitHub Actions workflow that installs dependencies and runs tests",
+        "Reading a failed workflow log"
+      ],
+      "lab": "Fix five seeded faults in a provided module using the method, recording each step, and add a workflow that runs lint and tests on every push.",
+      "deliverable": "A debug log for five faults, five regression tests and a passing GitHub Actions run.",
+      "checkpoint": "A timed 40-minute debugging task and a trainer review of the debug log.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Introduce a failing test on a branch and show the red workflow, then fix it."
+    },
+    {
+      "n": 17,
+      "module": "M5",
+      "title": "Layered architecture and the transaction boundary",
+      "theory": [
+        "Place responsibilities in layers: presentation, service, repository and database, with a table of what each may do",
+        "The transaction boundary: where it begins and ends, in the service layer rather than the repository",
+        "Passing one connection through several repository calls so they share a transaction",
+        "Rolling back on exceptions with a context manager",
+        "Review of Module 4 tests, Git and debugging before security work begins"
+      ],
+      "lab": "Refactor payment recording so the service opens one transaction across the payment and ledger repositories, add tests that force a failure in the middle and check nothing is saved, and run the Module 4 revision tasks.",
+      "deliverable": "A refactored service with a transaction context manager, a failure-injection test and a layers table with five examples.",
+      "checkpoint": "A 20-question Module 4 test and a 10-minute demo of the rollback test.",
+      "outcomes": [
+        "O4",
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 222,
+          "theory": 89
+        },
+        {
+          "module": "M5",
+          "minutes": 498,
+          "theory": 199
+        }
+      ],
+      "homework": "List three bugs that appear when the transaction boundary sits in the wrong layer."
+    },
+    {
+      "n": 18,
+      "module": "M5",
+      "title": "Threats, SQL injection and parameterised fixes",
+      "theory": [
+        "Assets, entry points and attackers, and the principle of least privilege",
+        "SQL injection in an isolated local lab only, with synthetic data and a written scope",
+        "Fixing it with parameterised queries and allow-lists for column and sort names",
+        "Why escaping by hand is the weakest defence",
+        "Writing a test that proves an injection string is harmless"
+      ],
+      "lab": "In a local lab, exploit a vulnerable search route with a prepared injection string, then fix it with parameters and an allow-list, and add a regression test.",
+      "deliverable": "A findings sheet with the exploit string, the fix, a test and a signed lab scope statement for the learner's own machine.",
+      "checkpoint": "A 10-question check on injection, and a trainer demo that the fixed route returns no extra rows.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Review your own repository code for any string-built SQL."
+    },
+    {
+      "n": 19,
+      "module": "M5",
+      "title": "Passwords, secrets and spotting security flaws",
+      "theory": [
+        "Spot security flaws: a checklist for plain-text passwords, hard-coded secrets, missing authorisation and detailed errors",
+        "Password hashing with a slow salted algorithm and login throttling",
+        "Secrets in environment variables, a secrets manager idea and rotating a leaked key",
+        "A database user with only the rights the application needs",
+        "Dependency checks with pip-audit or an equivalent"
+      ],
+      "lab": "Review supplied code and list at least eight security flaws with fixes, add password hashing to a user table, and create a least-privilege MySQL user for the app.",
+      "deliverable": "A flaw table with severity and fix, a user table migration with hashed passwords and a grants script.",
+      "checkpoint": "A timed 30-minute flaw-spotting task and a trainer viva on hashing.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Check one dependency for a published advisory and write what you found."
+    },
+    {
+      "n": 20,
+      "module": "M5",
+      "title": "Responsible coding assistants and test levels",
+      "theory": [
+        "What an AI coding assistant does well: explain, draft tests, review a diff, suggest names",
+        "Its limits: invented functions, outdated advice, insecure patterns and confident wrong answers",
+        "Privacy: never paste secrets, real student data or private code, and check the tool terms",
+        "Pick the right test level: decide whether a piece of generated code needs a unit, integration or end-to-end test",
+        "Recording AI use: what was asked, what was changed and how it was verified"
+      ],
+      "lab": "Ask an assistant to write a validator and a query, test and correct each answer, find at least one mistake, and write an AI use log. Decide and justify the test level for each piece.",
+      "deliverable": "An AI use log with three sessions, the corrected code with tests and a table choosing a test level with reasons.",
+      "checkpoint": "A trainer viva on one logged mistake, plus a 10-question check on test levels.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Rewrite one prompt to remove any private data and explain the change."
+    },
+    {
+      "n": 21,
+      "module": "M6",
+      "title": "Module 5 review, requirements and team workflow",
+      "theory": [
+        "Module 5 recap and security review checklist for the whole application",
+        "Requirements, user stories and acceptance criteria for the team project",
+        "Understand teamwork on shared work: roles, issues, small branches, pull requests and who merges",
+        "Order a CI pipeline: checkout, set up Python, install, lint, test with coverage, then report",
+        "Planning the team sprint and splitting work by layer"
+      ],
+      "lab": "Complete a security review of your repository, then with a team write user stories, split issues, protect the main branch and arrange a CI pipeline in the right order.",
+      "deliverable": "A security review report, a project board or issue list with acceptance criteria and a workflow file with the pipeline steps in order.",
+      "checkpoint": "A 20-question Module 5 test and a team planning review by the trainer.",
+      "outcomes": [
+        "O5",
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 108,
+          "theory": 43
+        },
+        {
+          "module": "M6",
+          "minutes": 612,
+          "theory": 245
+        }
+      ],
+      "homework": "Estimate each issue in hours and compare to the time available."
+    },
+    {
+      "n": 22,
+      "module": "M6",
+      "title": "Sprint 1: migrations and core features",
+      "theory": [
+        "Schema changes through numbered migration scripts and seed data",
+        "Building a feature across all layers in a vertical slice",
+        "Pull request size and review requests",
+        "Giving and receiving code review: correctness, clarity, tests, security",
+        "Keeping main always green"
+      ],
+      "lab": "Build the core tables, repositories, services and routes for the team project in vertical slices, with each pull request reviewed by another team member against a checklist.",
+      "deliverable": "Merged pull requests with review comments, migration scripts and a passing CI run on main.",
+      "checkpoint": "A trainer sprint review of the repository and a 5-minute demo of the first working slice.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Fix every review comment left on your pull request."
+    },
+    {
+      "n": 23,
+      "module": "M6",
+      "title": "Sprint 2: reports, performance and hardening",
+      "theory": [
+        "Reports with joins, GROUP BY and HAVING built as parameterised queries",
+        "Finding a slow query with EXPLAIN and adding the right index",
+        "Final validation, authorisation and error handling pass",
+        "Test coverage and gap review",
+        "Writing the README: setup steps, configuration, commands and known limits"
+      ],
+      "lab": "Add reports, measure one slow query before and after an index, run a hardening pass with the security checklist and write the README so a new person can run the project.",
+      "deliverable": "Report queries, an EXPLAIN comparison, a hardened repository and a README tested by another team on a clean machine.",
+      "checkpoint": "A trainer code review of the full repository against the rubric and a 20-question Module 6 check.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Prepare a five-minute demo script and rehearse it."
+    },
+    {
+      "n": 24,
+      "module": "M6",
+      "title": "Demonstration, retrospective and portfolio project viva",
+      "theory": [
+        "Demonstration structure: need, design, demo, tests, security and limits",
+        "Reading a rubric and showing evidence against each criterion",
+        "Retrospective: what worked, what failed and the next improvements",
+        "Revision of C memory, SQL transactions and test levels",
+        "Preparing for questions in a viva"
+      ],
+      "lab": "Give a live demonstration of the application, answer a viva on design and security choices, submit the repository, README and AI use log, and write an individual reflection.",
+      "deliverable": "A final repository tag, a demo recording or live demo, an individual reflection and the completed rubric self-assessment.",
+      "checkpoint": "The portfolio project demonstration and viva marked against the rubric, plus a timed final practical task.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Add a post-course learning plan with two next topics."
+    }
+  ],
+  "projects": [
+    {
+      "title": "School fees and enrolment service",
+      "problem": "A small school keeps fees and enrolments in paper registers. Build a layered Python and MySQL application with synthetic data that records students, courses, enrolments and payments, rejects bad input, keeps payments consistent and produces reports.",
+      "tasks": [
+        "Write requirements and acceptance criteria, then design the schema with keys and constraints and an ER diagram.",
+        "Build repository, service, validation and HTTP or command line layers with parameterised queries.",
+        "Record payments in a transaction and protect against lost updates.",
+        "Write pytest tests across unit and integration levels with a coverage report and a CI run.",
+        "Review the code for security flaws, add password hashing and a least-privilege database user.",
+        "Document setup, commands and AI assistant use in the README and demonstrate the application."
+      ],
+      "sampleInput": "Enrol student S101 in course PY201, then record a payment of 2500 for S101 and request the fees collected per course report.",
+      "expectedOutput": "The enrolment and payment are saved together, invalid input such as a negative amount is rejected with a clear message, and the report lists totals per course.",
+      "rubric": [
+        {
+          "criterion": "Code quality and layering",
+          "weight": 25
+        },
+        {
+          "criterion": "Security and validation",
+          "weight": 20
+        },
+        {
+          "criterion": "Testing and CI",
+          "weight": 20
+        },
+        {
+          "criterion": "Database design and queries",
+          "weight": 15
+        },
+        {
+          "criterion": "Demonstration, documentation and viva",
+          "weight": 20
+        }
+      ],
+      "extension": "Add role-based access for a clerk and a principal and an audit table of changes."
+    }
+  ],
+  "lessons": [
+    {
+      "week": 17,
+      "title": "Layered architecture and the transaction boundary",
+      "explain": "Layered architecture separates responsibilities. The API layer reads requests and returns responses. The service layer holds business rules and decides where a transaction starts and ends. The repository layer runs SQL. The database stores data and enforces constraints. Because each layer has one job, you can test business rules with a fake repository, change the web framework without rewriting SQL and find bugs faster. The service layer owns the transaction because only it knows which steps must succeed together.",
+      "steps": [
+        "Define a repository interface with methods such as add_enrolment and get_course.",
+        "Write EnrolmentService that receives the repository and a payment gateway in its constructor.",
+        "In enrol(), start a transaction, check capacity, record the payment and add the enrolment.",
+        "Commit on success and roll back on any exception, then raise a clear domain error.",
+        "Keep the API route thin: parse input, call the service, map errors to status codes.",
+        "Test the service with fakes before testing the API."
+      ],
+      "realWorld": "A college office has a front desk (API), an accounts officer who applies fee rules (service) and a records room (repository and database). The front desk never edits records directly.",
+      "worked": {
+        "problem": "Where should the rule 'a course cannot have more than 30 students' live, and why?",
+        "solution": "In the service layer. The API only translates HTTP, and the repository only stores and fetches data. Putting the rule in the service lets it be tested without a web server and reused by any future interface. A database constraint or lock can back it up for concurrent requests."
+      },
+      "mistakes": [
+        "Writing SQL inside API route functions.",
+        "Starting and committing a transaction inside each repository method, so multi-step work is not atomic."
+      ],
+      "practice": [
+        "Draw the layers for a library app and place five rules in the correct layer.",
+        "Write a fake repository class for testing EnrolmentService."
+      ],
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "API layer: HTTP in, JSON out",
+            "ta": "API அடுக்கு: HTTP உள்ளே, JSON வெளியே"
+          },
+          {
+            "en": "Service layer: rules and transactions",
+            "ta": "சேவை அடுக்கு: விதிகள் மற்றும் transaction"
+          },
+          {
+            "en": "Repository layer: SQL",
+            "ta": "Repository அடுக்கு: SQL"
+          },
+          {
+            "en": "MySQL database: tables and constraints",
+            "ta": "MySQL தரவுத்தளம்: அட்டவணைகள் மற்றும் கட்டுப்பாடுகள்"
+          }
+        ],
+        "alt": {
+          "en": "Four stacked layers from API down to the database.",
+          "ta": "API முதல் தரவுத்தளம் வரை அடுக்கப்பட்ட நான்கு அடுக்குகள்."
+        },
+        "caption": {
+          "en": "Each layer has one job.",
+          "ta": "ஒவ்வோர் அடுக்குக்கும் ஒரே பொறுப்பு."
+        }
+      }
+    },
+    {
+      "week": 4,
+      "title": "Dynamic memory: allocate, use, free",
+      "explain": "Local variables live on the stack and disappear when a function returns. When you need memory whose size is known only at run time, or which must outlive a function, you ask for it from the heap with malloc and must release it yourself with free. Every successful allocation needs exactly one matching free. Forgetting it leaks memory, freeing twice corrupts the heap and using memory after free is undefined behaviour. Always check that malloc did not return NULL.",
+      "steps": [
+        "Include stdlib.h and request int *a = malloc(n * sizeof *a);.",
+        "Check if (a == NULL) and handle the failure.",
+        "Use the memory only within indexes 0 to n - 1.",
+        "Grow it with a temporary pointer: tmp = realloc(a, m * sizeof *a).",
+        "Call free(a) once and set a = NULL.",
+        "Run under AddressSanitizer to confirm no errors."
+      ],
+      "realWorld": "Renting a hall for a function: you book it, use it and must hand back the keys. Forgetting to return keys blocks others, and using the hall after returning the keys is trespass.",
+      "worked": {
+        "problem": "Why is a = realloc(a, newSize) risky?",
+        "solution": "If realloc fails it returns NULL, and assigning that to a loses the only pointer to the old block, causing a leak. Use a temporary pointer, check it, and only then assign it to a."
+      },
+      "mistakes": [
+        "Using sizeof(pointer) instead of sizeof(element) when computing the size.",
+        "Returning a pointer to a local array that no longer exists."
+      ],
+      "practice": [
+        "Write a function that creates a copy of a string on the heap and the code that frees it.",
+        "Find the bug: int *p = malloc(5 * sizeof(int)); p[5] = 1;"
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "malloc",
+            "ta": "malloc (நினைவு கேட்டல்)"
+          },
+          {
+            "en": "Check not NULL",
+            "ta": "NULL இல்லை எனச் சரிபார்"
+          },
+          {
+            "en": "Use within bounds",
+            "ta": "எல்லைக்குள் பயன்படுத்து"
+          },
+          {
+            "en": "free once",
+            "ta": "ஒருமுறை free செய்"
+          },
+          {
+            "en": "Set pointer to NULL",
+            "ta": "pointer-ஐ NULL ஆக்கு"
+          }
+        ],
+        "alt": {
+          "en": "Life of a heap allocation from malloc to free.",
+          "ta": "malloc முதல் free வரை heap நினைவகத்தின் வாழ்க்கைச் சுழற்சி."
+        },
+        "caption": {
+          "en": "Every allocation has exactly one free.",
+          "ta": "ஒவ்வொரு ஒதுக்கீட்டுக்கும் சரியாக ஒரு free."
+        }
+      }
+    }
+  ],
+  "assessmentBlueprint": {
+    "weeklyFormat": "Suggested weighting (for academic approval): weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
+    "practical": "Portfolio project output: Working tested software application with source code and technical README. Suggested passing criteria: 70% suggested (60% for entry foundation / short interventions); practical evidence mandatory. Rubric focus: Code quality, security, testing and demonstration. Institute certificate only; external/vendor certification separate.",
+    "rubric": [
+      {
+        "criterion": "Weekly labs",
+        "weight": 25
+      },
+      {
+        "criterion": "Knowledge checks",
+        "weight": 20
+      },
+      {
+        "criterion": "Assignments",
+        "weight": 25
+      },
+      {
+        "criterion": "Portfolio project",
+        "weight": 30
+      }
+    ]
+  },
+  "careerOutcomes": [
+    "Prepares you to apply for entry-level roles such as junior software developer trainee, backend developer trainee or software tester trainee.",
+    "Builds a foundation for the Advanced Diploma in Software Engineering and for framework-based backend study.",
+    "Lets you show a tested Python and MySQL application, a technical README and a pull request history to a trainer or interviewer.",
+    "Helps you with college programming and database labs and with practical selection tasks."
+  ],
+  "questions": [
+    {
+      "id": "hdse-s1",
+      "week": 2,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Understand a function",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 0,
+      "en": {
+        "q": "Why do programmers put repeated steps into a function?",
+        "options": [
+          "To write them once and reuse them",
+          "To make the computer run slower",
+          "To avoid using any names"
+        ],
+        "explain": "A function names a set of steps so that you can reuse and fix it in one place.",
+        "hint": "Think of a recipe card."
+      },
+      "ta": {
+        "q": "மீண்டும் வரும் படிகளை நிரலாளர்கள் ஏன் ஒரு function-க்குள் வைக்கிறார்கள்?",
+        "options": [
+          "ஒருமுறை எழுதி மீண்டும் பயன்படுத்த",
+          "கணினியை மெதுவாக்க",
+          "பெயர்களைத் தவிர்க்க"
+        ],
+        "explain": "function என்பது படிகளுக்குப் பெயரிட்டு, ஒரே இடத்தில் பயன்படுத்தவும் திருத்தவும் உதவுகிறது.",
+        "hint": "சமையல் குறிப்பு அட்டையை நினைத்துப் பாருங்கள்."
+      }
+    },
+    {
+      "id": "hdse-s2",
+      "week": 11,
+      "tier": "school",
+      "type": "match",
+      "skill": "Relate database ideas to a school",
+      "difficulty": 1,
+      "marks": 3,
+      "en": {
+        "q": "Match each database word with a school example.",
+        "pairs": [
+          {
+            "l": "Table",
+            "r": "The attendance register"
+          },
+          {
+            "l": "Row",
+            "r": "One student's line in the register"
+          },
+          {
+            "l": "Column",
+            "r": "The 'Roll number' heading"
+          },
+          {
+            "l": "Primary key",
+            "r": "The roll number that is never repeated"
+          }
+        ],
+        "explain": "A table is like a register: rows are records, columns are details, and a key identifies each record."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு தரவுத்தளச் சொல்லையும் பள்ளி எடுத்துக்காட்டுடன் பொருத்துங்கள்.",
+        "pairs": [
+          {
+            "l": "Table",
+            "r": "வருகைப் பதிவேடு"
+          },
+          {
+            "l": "Row",
+            "r": "பதிவேட்டில் ஒரு மாணவரின் வரி"
+          },
+          {
+            "l": "Column",
+            "r": "'பதிவு எண்' என்ற தலைப்பு"
+          },
+          {
+            "l": "Primary key",
+            "r": "மீண்டும் வராத பதிவு எண்"
+          }
+        ],
+        "explain": "அட்டவணை ஒரு பதிவேடு போன்றது: வரிசைகள் பதிவுகள், நெடுவரிசைகள் விவரங்கள், key ஒவ்வொரு பதிவையும் அடையாளம் காட்டும்."
+      }
+    },
+    {
+      "id": "hdse-s3",
+      "week": 21,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Understand teamwork on shared work",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 1,
+      "en": {
+        "q": "Five classmates edit one project report at the same time on separate copies. What helps most to combine the work safely?",
+        "options": [
+          "Each emails a file named Final",
+          "A shared history where each change is recorded and merged",
+          "Only one person works at a time for a month"
+        ],
+        "explain": "Version control keeps a history of changes and helps merge them without losing anyone's work.",
+        "hint": "Think of a shared notebook with a record of edits."
+      },
+      "ta": {
+        "q": "ஐந்து வகுப்புத் தோழர்கள் ஒரு திட்ட அறிக்கையைத் தனித்தனி நகல்களில் ஒரே நேரத்தில் திருத்துகிறார்கள். வேலையைப் பாதுகாப்பாக இணைக்க எது அதிகம் உதவும்?",
+        "options": [
+          "ஒவ்வொருவரும் Final என்ற பெயரில் கோப்பை மின்னஞ்சல் செய்வது",
+          "ஒவ்வொரு மாற்றமும் பதிவாகி இணைக்கப்படும் பகிரப்பட்ட வரலாறு",
+          "ஒரு மாதத்துக்கு ஒருவர் மட்டும் வேலை செய்வது"
+        ],
+        "explain": "version control மாற்றங்களின் வரலாற்றை வைத்து, யாருடைய வேலையையும் இழக்காமல் இணைக்க உதவுகிறது.",
+        "hint": "திருத்தங்களின் பதிவுடன் கூடிய பகிரப்பட்ட நோட்டுப் புத்தகத்தை நினைத்துப் பாருங்கள்."
+      }
+    },
+    {
+      "id": "hdse-s4",
+      "week": 4,
+      "tier": "school",
+      "type": "sequence",
+      "skill": "Order a safe memory request",
+      "difficulty": 1,
+      "marks": 2,
+      "en": {
+        "q": "Order these steps for borrowing and returning a shared lab laptop, which is like using memory carefully.",
+        "items": [
+          "Request the laptop",
+          "Check that you actually received it",
+          "Use it only for your work",
+          "Return it exactly once"
+        ],
+        "explain": "Ask, check, use, release. Memory in C works the same way: allocate, check, use and free once."
+      },
+      "ta": {
+        "q": "பகிரப்பட்ட ஆய்வகக் கணினியை எடுத்துத் திருப்பிக் கொடுக்கும் இந்தப் படிகளை வரிசைப்படுத்துங்கள்; இது நினைவகத்தைக் கவனமாகப் பயன்படுத்துவதைப் போன்றது.",
+        "items": [
+          "கணினியைக் கேட்பது",
+          "உண்மையில் கிடைத்ததா எனச் சரிபார்ப்பது",
+          "உங்கள் வேலைக்கு மட்டும் பயன்படுத்துவது",
+          "சரியாக ஒருமுறை திருப்பிக் கொடுப்பது"
+        ],
+        "explain": "கேள், சரிபார், பயன்படுத்து, விடுவி. C-ல் நினைவகமும் இப்படியே: ஒதுக்கு, சரிபார், பயன்படுத்து, ஒருமுறை free செய்."
+      }
+    },
+    {
+      "id": "hdse-c1",
+      "week": 6,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Predict aliasing behaviour",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "What does this Python code print?",
+        "scenario": "a = [1, 2, 3]\nb = a\nb.append(4)\nc = a[:]\nc.append(5)\nprint(a, c)",
+        "options": [
+          "[1, 2, 3] [1, 2, 3, 4, 5]",
+          "[1, 2, 3, 4, 5] [1, 2, 3, 4, 5]",
+          "[1, 2, 3, 4] [1, 2, 3, 4, 5]"
+        ],
+        "explain": "b is another name for the same list, so a gets 4. c = a[:] is a copy, so the 5 goes only to c.",
+        "hint": "Which assignment makes a copy?"
+      },
+      "ta": {
+        "q": "இந்த Python குறியீடு என்ன அச்சிடும்?",
+        "scenario": "குறியீடு:\na = [1, 2, 3]\nb = a\nb.append(4)\nc = a[:]\nc.append(5)\nprint(a, c)",
+        "options": [
+          "[1, 2, 3] [1, 2, 3, 4, 5]",
+          "[1, 2, 3, 4, 5] [1, 2, 3, 4, 5]",
+          "[1, 2, 3, 4] [1, 2, 3, 4, 5]"
+        ],
+        "explain": "b என்பது அதே list-க்கு இன்னொரு பெயர்; எனவே a-ல் 4 சேரும். c = a[:] ஒரு நகல்; 5 c-ல் மட்டும் சேரும்.",
+        "hint": "எந்த ஒதுக்கீடு நகலை உருவாக்குகிறது?"
+      },
+      "scope": "course"
+    },
+    {
+      "id": "hdse-c2",
+      "week": 4,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Fix a realloc leak",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": 1,
+      "en": {
+        "q": "What is the flaw in this C fragment?",
+        "scenario": "int *a = malloc(4 * sizeof *a);\n/* later */\na = realloc(a, 8 * sizeof *a);\nif (a == NULL) { return -1; }",
+        "options": [
+          "realloc cannot grow memory",
+          "If realloc fails, the original block is lost and leaks",
+          "sizeof *a is always zero"
+        ],
+        "explain": "On failure realloc returns NULL but keeps the old block. Overwriting a loses the only pointer. Use a temporary pointer.",
+        "hint": "What is stored in a if realloc fails?"
+      },
+      "ta": {
+        "q": "இந்த C பகுதியில் உள்ள குறைபாடு என்ன?",
+        "scenario": "குறியீடு:\nint *a = malloc(4 * sizeof *a);\n/* later */\na = realloc(a, 8 * sizeof *a);\nif (a == NULL) { return -1; }",
+        "options": [
+          "realloc நினைவகத்தை வளர்க்க முடியாது",
+          "realloc தோல்வியடைந்தால் அசல் தொகுதி இழக்கப்பட்டு leak ஆகும்",
+          "sizeof *a எப்போதும் பூஜ்யம்"
+        ],
+        "explain": "தோல்வியில் realloc NULL தரும், ஆனால் பழைய தொகுதி அப்படியே இருக்கும். a-ஐ மேலெழுதினால் ஒரே pointer இழக்கப்படும். தற்காலிக pointer பயன்படுத்துங்கள்.",
+        "hint": "realloc தோல்வியடைந்தால் a-ல் என்ன இருக்கும்?"
+      },
+      "scope": "course"
+    },
+    {
+      "id": "hdse-c3",
+      "week": 13,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Choose WHERE or HAVING",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 0,
+      "en": {
+        "q": "Which query lists courses with more than 10 enrolments?",
+        "options": [
+          "SELECT course_id, COUNT(*) FROM enrolments GROUP BY course_id HAVING COUNT(*) > 10;",
+          "SELECT course_id, COUNT(*) FROM enrolments WHERE COUNT(*) > 10 GROUP BY course_id;",
+          "SELECT course_id FROM enrolments HAVING course_id > 10;"
+        ],
+        "explain": "WHERE filters rows before grouping and cannot use aggregates. HAVING filters groups after aggregation.",
+        "hint": "Which clause runs after GROUP BY?"
+      },
+      "ta": {
+        "q": "10-க்கும் மேற்பட்ட சேர்க்கைகள் உள்ள பாடங்களைப் பட்டியலிடும் query எது?",
+        "options": [
+          "SELECT course_id, COUNT(*) FROM enrolments GROUP BY course_id HAVING COUNT(*) > 10;",
+          "SELECT course_id, COUNT(*) FROM enrolments WHERE COUNT(*) > 10 GROUP BY course_id;",
+          "SELECT course_id FROM enrolments HAVING course_id > 10;"
+        ],
+        "explain": "WHERE குழுவாக்கலுக்கு முன் வரிசைகளை வடிகட்டும்; aggregate பயன்படுத்த முடியாது. HAVING தொகுப்புக்குப் பின் குழுக்களை வடிகட்டும்.",
+        "hint": "GROUP BY-க்குப் பின் இயங்கும் clause எது?"
+      }
+    },
+    {
+      "id": "hdse-c4",
+      "week": 17,
+      "tier": "college",
+      "type": "match",
+      "skill": "Place responsibilities in layers",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each responsibility with the layer it belongs to.",
+        "pairs": [
+          {
+            "l": "Convert JSON body into a validated request object",
+            "r": "API layer"
+          },
+          {
+            "l": "Rule: a course allows at most 30 students",
+            "r": "Service layer"
+          },
+          {
+            "l": "INSERT INTO enrolments with parameters",
+            "r": "Repository layer"
+          },
+          {
+            "l": "UNIQUE(student_id, course_id)",
+            "r": "Database constraint"
+          }
+        ],
+        "explain": "Each rule belongs in the layer that owns that concern, and the database constraint is the last line of defence."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு பொறுப்பையும் அது சேர வேண்டிய அடுக்குடன் பொருத்துங்கள்.",
+        "pairs": [
+          {
+            "l": "JSON body-ஐ சரிபார்க்கப்பட்ட கோரிக்கைப் பொருளாக மாற்றுவது",
+            "r": "API அடுக்கு"
+          },
+          {
+            "l": "விதி: ஒரு பாடத்தில் அதிகபட்சம் 30 மாணவர்கள்",
+            "r": "சேவை அடுக்கு"
+          },
+          {
+            "l": "அளவுருக்களுடன் INSERT INTO enrolments",
+            "r": "Repository அடுக்கு"
+          },
+          {
+            "l": "UNIQUE(student_id, course_id)",
+            "r": "தரவுத்தளக் கட்டுப்பாடு"
+          }
+        ],
+        "explain": "ஒவ்வொரு விதியும் அந்தக் கவலையை உடைய அடுக்கில் இருக்க வேண்டும்; தரவுத்தளக் கட்டுப்பாடு இறுதிப் பாதுகாப்பு."
+      },
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "API layer",
+            "ta": "API அடுக்கு"
+          },
+          {
+            "en": "Service layer",
+            "ta": "சேவை அடுக்கு"
+          },
+          {
+            "en": "Repository layer",
+            "ta": "Repository அடுக்கு"
+          },
+          {
+            "en": "Database",
+            "ta": "தரவுத்தளம்"
+          }
+        ],
+        "alt": {
+          "en": "Four layers of an application.",
+          "ta": "பயன்பாட்டின் நான்கு அடுக்குகள்."
+        }
+      }
+    },
+    {
+      "id": "hdse-p1",
+      "week": 14,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Prevent a lost update",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": 2,
+      "en": {
+        "q": "Two staff members both read seats_left = 1 and both enrol a student, leaving -1. What is the best fix?",
+        "options": [
+          "Tell staff to be careful",
+          "Check seats in Python before saving, without a transaction",
+          "Do the check and update in one transaction using a locking read or an atomic UPDATE with a seats_left > 0 condition"
+        ],
+        "explain": "The check and the change must be one atomic step, so concurrent requests cannot both succeed.",
+        "hint": "The gap between read and write is the problem."
+      },
+      "ta": {
+        "q": "இரு ஊழியர்களும் seats_left = 1 எனப் படித்து, இருவரும் மாணவரைச் சேர்க்கிறார்கள்; முடிவு -1. சிறந்த தீர்வு எது?",
+        "options": [
+          "ஊழியர்கள் கவனமாக இருக்கச் சொல்வது",
+          "transaction இல்லாமல் Python-ல் இருக்கைகளைச் சரிபார்த்துச் சேமிப்பது",
+          "சரிபார்ப்பையும் புதுப்பிப்பையும் ஒரே transaction-ல் locking read அல்லது seats_left > 0 நிபந்தனையுடன் atomic UPDATE மூலம் செய்வது"
+        ],
+        "explain": "சரிபார்ப்பும் மாற்றமும் ஒரே atomic படியாக இருக்க வேண்டும்; அப்போது ஒரே நேரக் கோரிக்கைகள் இரண்டும் வெற்றி பெற முடியாது.",
+        "hint": "படிப்பதற்கும் எழுதுவதற்கும் இடையிலான இடைவெளியே பிரச்சினை."
+      },
+      "scope": "course"
+    },
+    {
+      "id": "hdse-p2",
+      "week": 20,
+      "tier": "professional",
+      "type": "match",
+      "skill": "Pick the right test level",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each bug with the cheapest test level that would catch it.",
+        "pairs": [
+          {
+            "l": "A discount function returns the wrong amount",
+            "r": "Unit test"
+          },
+          {
+            "l": "SQL query returns duplicates after a join",
+            "r": "Integration test with a test database"
+          },
+          {
+            "l": "Login page cannot reach the API after deployment",
+            "r": "End-to-end or smoke test"
+          },
+          {
+            "l": "Service wrongly skips a rollback on payment failure",
+            "r": "Unit test with a mocked repository"
+          }
+        ],
+        "explain": "Prefer the cheapest test that can reliably catch the problem and keep a few higher-level tests for wiring."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு பிழையையும் அதைப் பிடிக்கும் மிகக் குறைந்த செலவுள்ள சோதனை நிலையுடன் பொருத்துங்கள்.",
+        "pairs": [
+          {
+            "l": "தள்ளுபடி function தவறான தொகையைத் தருகிறது",
+            "r": "Unit சோதனை"
+          },
+          {
+            "l": "join-க்குப் பிறகு SQL query நகல்களைத் தருகிறது",
+            "r": "சோதனைத் தரவுத்தளத்துடன் integration சோதனை"
+          },
+          {
+            "l": "deploy செய்த பிறகு login பக்கம் API-ஐ அடைய முடியவில்லை",
+            "r": "End-to-end அல்லது smoke சோதனை"
+          },
+          {
+            "l": "payment தோல்வியில் service தவறாக rollback-ஐத் தவிர்க்கிறது",
+            "r": "mock செய்த repository உடன் unit சோதனை"
+          }
+        ],
+        "explain": "நம்பகமாகப் பிடிக்கக்கூடிய மலிவான சோதனையைத் தேர்ந்தெடுத்து, இணைப்புகளுக்கு சில உயர்நிலைச் சோதனைகளை வைத்திருங்கள்."
+      },
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "End-to-end: few",
+            "ta": "End-to-end: சில"
+          },
+          {
+            "en": "Integration: some",
+            "ta": "Integration: சிலவற்றுக்கு மேல்"
+          },
+          {
+            "en": "Unit: many",
+            "ta": "Unit: பல"
+          }
+        ],
+        "alt": {
+          "en": "Test pyramid with many unit tests at the base.",
+          "ta": "அடிப்பகுதியில் பல unit சோதனைகள் உள்ள சோதனைப் பிரமிடு."
+        }
+      }
+    },
+    {
+      "id": "hdse-p3",
+      "week": 19,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "Spot security flaws",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "en": {
+        "q": "A code review finds this registration code. Which are real problems?",
+        "scenario": "pw = request.form['password']\ndb.execute(f\"INSERT INTO users(email, pw) VALUES ('{email}', '{pw}')\")\nAPI_KEY = 'sk-live-123456'",
+        "options": [
+          "The password is stored in plain text",
+          "A transaction is missing in a single INSERT",
+          "The SQL is built with string formatting, which allows injection",
+          "A secret key is hard-coded in the source"
+        ],
+        "explain": "Passwords must be hashed, SQL must be parameterised, and secrets belong outside source code. A single INSERT is already atomic.",
+        "hint": "Three of the four are security flaws."
+      },
+      "ta": {
+        "q": "மதிப்பாய்வில் இந்தப் பதிவு குறியீடு கிடைக்கிறது. உண்மையான சிக்கல்கள் எவை?",
+        "scenario": "குறியீடு:\npw = request.form['password']\ndb.execute(f\"INSERT INTO users(email, pw) VALUES ('{email}', '{pw}')\")\nAPI_KEY = 'sk-live-123456'",
+        "options": [
+          "கடவுச்சொல் வெற்று உரையாகச் சேமிக்கப்படுகிறது",
+          "ஒரே INSERT-ல் transaction இல்லை",
+          "SQL சரம் வடிவமைப்பால் உருவாக்கப்படுகிறது; இது injection-க்கு வழிவகுக்கும்",
+          "ரகசிய விசை மூலக் குறியீட்டில் நேரடியாக எழுதப்பட்டுள்ளது"
+        ],
+        "explain": "கடவுச்சொற்கள் hash செய்யப்பட வேண்டும், SQL அளவுருக்களுடன் இருக்க வேண்டும், ரகசியங்கள் மூலக் குறியீட்டுக்கு வெளியே இருக்க வேண்டும். ஒற்றை INSERT ஏற்கனவே atomic.",
+        "hint": "நான்கில் மூன்று பாதுகாப்புக் குறைபாடுகள்."
+      },
+      "scope": "course"
+    },
+    {
+      "id": "hdse-p4",
+      "week": 21,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Order a CI pipeline",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Order the stages a typical continuous integration pipeline runs on each push.",
+        "items": [
+          "Check out the code",
+          "Install dependencies",
+          "Run linting and type checks",
+          "Run the tests",
+          "Report the result on the pull request"
+        ],
+        "explain": "Prepare the code and tools, run cheap checks first, then tests, then report so reviewers can decide."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு push-லும் தொடர் ஒருங்கிணைப்பு (CI) pipeline இயக்கும் நிலைகளை வரிசைப்படுத்துங்கள்.",
+        "items": [
+          "குறியீட்டைப் பெறுவது",
+          "சார்புகளை நிறுவுவது",
+          "lint மற்றும் type சோதனைகளை இயக்குவது",
+          "சோதனைகளை இயக்குவது",
+          "pull request-ல் முடிவைத் தெரிவிப்பது"
+        ],
+        "explain": "குறியீடு, கருவிகளைத் தயார் செய்து, மலிவான சோதனைகளை முதலில் இயக்கி, பின் முழுச் சோதனைகள், பிறகு மதிப்பாய்வாளர்கள் முடிவெடுக்க முடிவைத் தெரிவிக்கவும்."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Checkout",
+            "ta": "குறியீடு பெறுதல்"
+          },
+          {
+            "en": "Install",
+            "ta": "நிறுவுதல்"
+          },
+          {
+            "en": "Lint",
+            "ta": "Lint சோதனை"
+          },
+          {
+            "en": "Test",
+            "ta": "சோதனை"
+          },
+          {
+            "en": "Report",
+            "ta": "அறிக்கை"
+          }
+        ],
+        "alt": {
+          "en": "Five CI stages from checkout to report.",
+          "ta": "குறியீடு பெறுதல் முதல் அறிக்கை வரை ஐந்து CI நிலைகள்."
+        }
+      }
+    }
+  ],
+  "syllabus": {
+    "source": "ADIVAS_2026_2027_All_55_Course_Curriculum_Syllabus.xlsx",
+    "reviewed": "2026-10-13",
+    "status": "ACADEMIC REVIEW DRAFT — NOT AN APPROVED/PUBLISHED REPLACEMENT",
+    "courseCode": "ADV26-016",
+    "subjectArea": "Programming & Software Development",
+    "level": "Advanced",
+    "positioning": "Extended multi-skill pathway; trainer-selected elective must be documented",
+    "contentStatus": "Existing website listing; detailed syllabus newly proposed",
+    "modules": [
+      {
+        "id": "ADV26-016-M01",
+        "seq": 1,
+        "title": "C fundamentals and Python OOP",
+        "units": [
+          "Unit 1.1: Compile, link and run C by hand with gcc or clang, warnings on (-Wall -Wextra), and read each message",
+          "Unit 1.2: Types, operators, integer limits and format specifiers in printf and scanf, with input checked on every read",
+          "Unit 1.3: Functions: parameters, return values, scope, pass by value and one-job-per-function design",
+          "Unit 1.4: Arrays, C strings, the null terminator and structs for a record such as a student or an account",
+          "Unit 1.5: Pointers, malloc, calloc, realloc and free, with the safe order of allocate, check, use and free",
+          "Unit 1.6: Python classes: attributes, methods, __init__, __repr__, encapsulation and composition",
+          "Unit 1.7: Python inheritance, dataclasses, special methods and when to prefer composition",
+          "Unit 1.8: References and aliasing in Python: mutable and immutable objects, copy and deepcopy, and the mutable default argument trap"
+        ],
+        "hours": 40.3,
+        "theory": 16.12,
+        "lab": 24.18,
+        "outcome": "You can write C programs that manage memory safely and design Python classes, then explain how both handle data and references.",
+        "labBrief": "Write a C student marks program with functions, structs and a dynamically grown array, then rebuild the same record handling as Python classes. Run the C version under a debugger and a memory checker and write a one-page comparison of the two.",
+        "labId": "ADV26-016-L01",
+        "evidence": "A repository with C source and a Makefile, a Python module with classes and tests run by hand, memory checker output with notes and the comparison page.",
+        "assessment": "A 20-question check on types, pointers and memory (30%); a timed 60-minute task writing a function and a class (40%); a trainer review of the labs (30%)."
+      },
+      {
+        "id": "ADV26-016-M02",
+        "seq": 2,
+        "title": "SQL database and CRUD foundations",
+        "units": [
+          "Unit 2.1: Relational model, tables, keys and data types; install MySQL and use Workbench and the command line client",
+          "Unit 2.2: CREATE TABLE, INSERT, SELECT, WHERE, ORDER BY, LIMIT and NULL handling",
+          "Unit 2.3: Entity relationship design, primary and foreign keys, one-to-many and many-to-many tables",
+          "Unit 2.4: Constraints: NOT NULL, UNIQUE, CHECK, DEFAULT and foreign key actions, and reading constraint errors",
+          "Unit 2.5: UPDATE and DELETE with safe habits, joins, GROUP BY, HAVING and aggregate functions",
+          "Unit 2.6: Normalisation to third normal form by examples, and when to denormalise on purpose",
+          "Unit 2.7: Transactions: COMMIT, ROLLBACK, ACID and isolation levels",
+          "Unit 2.8: Indexes, EXPLAIN, subqueries and views, with a before and after query plan"
+        ],
+        "hours": 51.8,
+        "theory": 20.72,
+        "lab": 31.08,
+        "outcome": "You can design a normalised MySQL schema and write SQL for CRUD, joins, aggregates, transactions and indexes.",
+        "labBrief": "Design and build a school fees and enrolment database with five or more related tables and synthetic data. Write CRUD scripts, join and aggregate reports, a transaction that moves a fee payment and an index comparison with EXPLAIN.",
+        "labId": "ADV26-016-L02",
+        "evidence": "An ER diagram, schema.sql, seed.sql, a queries.sql file with comments, and a short note with two EXPLAIN outputs before and after an index.",
+        "assessment": "A 20-question SQL check including predicting query results (30%); a timed task writing schema and queries from a scenario (40%); a trainer viva on the design (30%)."
+      },
+      {
+        "id": "ADV26-016-M03",
+        "seq": 3,
+        "title": "Modular architecture and data validation",
+        "units": [
+          "Unit 3.1: Python packages and modules, imports and a clean project structure with venv and requirements",
+          "Unit 3.2: Layered architecture: presentation, service, repository and database, and where each responsibility belongs",
+          "Unit 3.3: Connecting Python to MySQL, connection handling, cursors, and context managers that close resources",
+          "Unit 3.4: Parameterised queries and a repository class for CRUD on one entity",
+          "Unit 3.5: Validating input at the edge: types, ranges, formats, required fields and allow-lists, with clear error messages",
+          "Unit 3.6: Custom exceptions, error handling and logging that never leaks private data",
+          "Unit 3.7: Configuration through environment variables and files kept out of version control",
+          "Unit 3.8: A small HTTP layer in Flask or FastAPI that calls the service layer and returns correct status codes"
+        ],
+        "hours": 51.8,
+        "theory": 20.72,
+        "lab": 31.08,
+        "outcome": "You can organise Python code into layers and validate input so bad data is rejected before it reaches the database.",
+        "labBrief": "Turn the fees database into a layered Python application with a repository, a service layer, a validation module and a small HTTP or command line interface. Add logging and load all settings from the environment.",
+        "labId": "ADV26-016-L03",
+        "evidence": "A repository with package layout, repository and service code, a validation module, a sample configuration template without secrets and screenshots of accepted and rejected requests.",
+        "assessment": "A 20-question check on layers and validation (30%); a timed task adding a validated endpoint or command (40%); a trainer code walk-through (30%)."
+      },
+      {
+        "id": "ADV26-016-M04",
+        "seq": 4,
+        "title": "Unit tests, version control and debugging",
+        "units": [
+          "Unit 4.1: Unit tests with pytest: assert, fixtures, parametrisation, and arranging test data",
+          "Unit 4.2: Test levels: unit, integration and end-to-end, test doubles and mocks, and how to choose a level",
+          "Unit 4.3: Coverage as a signal, edge cases and writing a failing test before the fix",
+          "Unit 4.4: Git: commits, branches, merging, resolving a conflict and a sensible .gitignore",
+          "Unit 4.5: Pull requests, readable diffs and commit messages that explain why",
+          "Unit 4.6: Debugging method: reproduce, isolate, hypothesise, fix and add a regression test, using pdb, breakpoints and logs",
+          "Unit 4.7: Concurrency faults in data code: lost updates, row locks and optimistic checks",
+          "Unit 4.8: Linting, formatting and a first GitHub Actions workflow that runs the tests"
+        ],
+        "hours": 51.8,
+        "theory": 20.72,
+        "lab": 31.08,
+        "outcome": "You can write pytest tests, use Git branches and debug faults with a method instead of guessing.",
+        "labBrief": "Test the layered application with a pytest suite against a test database, then work on a provided buggy module on a feature branch, fix each fault with a regression test and open a pull request. Reproduce and fix a lost update.",
+        "labId": "ADV26-016-L04",
+        "evidence": "A tests folder with a coverage report, a Git log with branch and merge history, a pull request description, a debug log of three faults and a passing workflow run.",
+        "assessment": "A 20-question check on tests, Git and debugging (30%); a timed task fixing a seeded fault with a test (40%); a trainer review of the pull request history (30%)."
+      },
+      {
+        "id": "ADV26-016-M05",
+        "seq": 5,
+        "title": "Security and responsible coding assistants",
+        "units": [
+          "Unit 5.1: Threat thinking: assets, entry points, least privilege and the common flaws in web and data code",
+          "Unit 5.2: SQL injection: how it works in a safe local lab and the fix with parameterised queries and allow-lists",
+          "Unit 5.3: Passwords and sessions: hashing with a slow salted algorithm, never storing plain text, and MFA ideas",
+          "Unit 5.4: Secrets handling, dependency checks, safe error messages and a database account with only needed rights",
+          "Unit 5.5: Access control and authorisation checks in the service layer, and logging of security events",
+          "Unit 5.6: Using an AI coding assistant to explain code, suggest tests and review a diff, and its limits and wrong answers",
+          "Unit 5.7: Data privacy when prompting: what never to paste, licences of generated code and recording AI use",
+          "Unit 5.8: Security tests, a security review checklist and a short threat report"
+        ],
+        "hours": 46.1,
+        "theory": 18.44,
+        "lab": 27.66,
+        "outcome": "You can find and fix common security flaws and use an AI coding assistant in a checked, privacy-aware way.",
+        "labBrief": "Attack a deliberately vulnerable copy of the application in an isolated local lab only, fix each flaw, add hashing and a least-privilege database user, then record three AI assistant sessions with what was accepted, changed or rejected and why.",
+        "labId": "ADV26-016-L05",
+        "evidence": "A findings table with before and after code, security tests, a privileges script, and an AI use log with three examples of checking and correcting the assistant.",
+        "assessment": "A 20-question security and AI-use check (30%); a timed task fixing flaws in supplied code (40%); a trainer viva on the review and AI log (30%)."
+      },
+      {
+        "id": "ADV26-016-M06",
+        "seq": 6,
+        "title": "Database project and code review",
+        "units": [
+          "Unit 6.1: Requirements, user stories and acceptance criteria for a database application",
+          "Unit 6.2: Teamwork on shared work: roles, branches, issues and small pull requests",
+          "Unit 6.3: Code review: what to look for, how to comment kindly and how to respond to review",
+          "Unit 6.4: A CI pipeline: checkout, install, lint, test, coverage and report, in the right order",
+          "Unit 6.5: Schema changes with numbered migration scripts and seed data",
+          "Unit 6.6: Documentation: README, setup steps, API or command reference and a decision log",
+          "Unit 6.7: Reports, performance checks of slow queries and final hardening",
+          "Unit 6.8: Demonstration, retrospective and a trainer viva"
+        ],
+        "hours": 46.2,
+        "theory": 18.48,
+        "lab": 27.72,
+        "outcome": "You can build, review, document and demonstrate a layered database application with a pull request history and a CI run.",
+        "labBrief": "Plan and build an integrated team database application over a sprint, with reviewed pull requests, a CI pipeline, migration scripts and a README, then demonstrate it and reflect on the team process.",
+        "labId": "ADV26-016-L06",
+        "evidence": "A repository with issues, merged pull requests with review comments, migrations, a passing CI run, a README and a recorded or live demonstration.",
+        "assessment": "A 20-question check on review, CI and documentation (30%); a trainer review of the repository and process (40%); a five-minute demo (30%)."
+      }
+    ],
+    "labs": [
+      {
+        "id": "ADV26-016-L01",
+        "module": 1,
+        "title": "C memory handling and Python classes compared",
+        "brief": "Write a student marks program in C with structs, functions and a dynamically grown array, run it under a debugger and a memory checker, then rebuild the record handling as Python classes and compare the two.",
+        "evidence": "C source and Makefile, Python module, memory checker output with notes and a one-page comparison.",
+        "tools": "GCC or Clang, GDB or LLDB, AddressSanitizer or Valgrind, Python 3 with venv, Visual Studio Code or an equivalent.",
+        "rubric": "Correct programs 35%; safe memory handling and checks 30%; comparison note 20%; code clarity 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-016-L02",
+        "module": 2,
+        "title": "School fees database with SQL CRUD and transactions",
+        "brief": "Design and build a school fees and enrolment database with five or more related tables and synthetic data, write CRUD scripts, joins and aggregates, a payment transaction with rollback and an index comparison with EXPLAIN.",
+        "evidence": "ER diagram, schema.sql, seed.sql, queries.sql and a note with two EXPLAIN outputs.",
+        "tools": "MySQL Community Server, MySQL Workbench or the command line client, and a diagram tool such as draw.io or an equivalent.",
+        "rubric": "Schema design and constraints 30%; correct queries 30%; transaction and index evidence 25%; documentation 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-016-L03",
+        "module": 3,
+        "title": "Layered Python application with validation",
+        "brief": "Convert the fees database into a layered application with repository, service, validation and an HTTP or command line layer, using parameterised queries, logging and settings loaded from the environment.",
+        "evidence": "Package layout, repository and service code, validation module, configuration template and screenshots of accepted and rejected requests.",
+        "tools": "Python 3, a MySQL driver, Flask or FastAPI, Visual Studio Code and MySQL.",
+        "rubric": "Layer separation 30%; validation and error handling 30%; correct database access 25%; readability 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-016-L04",
+        "module": 4,
+        "title": "Tests, Git history and debugging log",
+        "brief": "Write a pytest suite for the layered application with a test database, fix a buggy module on a feature branch with regression tests, reproduce and fix a lost update and open a pull request with a CI run.",
+        "evidence": "Tests with coverage report, Git log with branches, pull request description, debug log and a passing workflow run.",
+        "tools": "pytest and coverage tools, Git and GitHub Actions, pdb or the editor debugger, MySQL.",
+        "rubric": "Quality and meaning of tests 35%; Git practice 25%; debugging method 25%; pull request clarity 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-016-L05",
+        "module": 5,
+        "title": "Security fixes and an AI assistant use log",
+        "brief": "In an isolated local lab, find and fix security flaws in a deliberately vulnerable copy of the application, add password hashing and a least-privilege database user, and record three checked AI assistant sessions.",
+        "evidence": "Findings table with before and after code, security tests, grants script and an AI use log with corrections.",
+        "tools": "Local MySQL, Python 3, pytest, an AI coding assistant used with no private data, and a dependency checker such as pip-audit or an equivalent.",
+        "rubric": "Flaws found and correctly fixed 40%; tests proving fixes 25%; AI use verification and privacy 25%; report clarity 10%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-016-L06",
+        "module": 6,
+        "title": "Team database project with code review and CI",
+        "brief": "As a team, plan and build a database application over a sprint with issues, reviewed pull requests, migration scripts, a CI pipeline in the right order and a README, then reflect on the process.",
+        "evidence": "Repository with issues, merged pull requests with review comments, migrations, a passing CI run and a README.",
+        "tools": "Git and GitHub with Actions, Python 3, MySQL, pytest and a linter.",
+        "rubric": "Working features 30%; review and Git process 25%; CI and tests 25%; documentation 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-016-CAPSTONE",
+        "module": 7,
+        "title": "Portfolio project: school fees and enrolment service",
+        "brief": "Deliver the integrated layered Python and MySQL fees and enrolment application with validation, tests, security fixes, migrations, a CI pipeline and a technical README, then demonstrate it and answer a viva.",
+        "evidence": "A tagged repository, README, test and coverage report, AI use log, demo and individual reflection.",
+        "tools": "Python 3, MySQL, Flask or FastAPI, pytest, Git and GitHub Actions, and an AI assistant used with verification.",
+        "rubric": "Code quality and layering 25%; security 20%; testing 20%; database design and queries 15%; demonstration and viva 20%",
+        "submission": "Project artefacts + viva + trainer sign-off",
+        "status": "Proposed; trainer to prepare rubric and sample data",
+        "capstone": true
+      }
+    ],
+    "framework": {
+      "weeklyLabsPct": 25,
+      "knowledgePct": 20,
+      "assignmentsPct": 25,
+      "capstonePct": 30,
+      "passing": "70% suggested (60% for entry foundation / short interventions); practical evidence mandatory",
+      "capstoneOutput": "Working tested software application with source code and technical README",
+      "rubricFocus": "Code quality, security, testing and demonstration",
+      "trainer": "Industry software engineer",
+      "certification": "Institute certificate only; external/vendor certification separate"
+    },
+    "reviewActions": [
+      {
+        "action": "Validate lesson scope, trainer capacity, software licences and original assessments before publication.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm MySQL, Python, driver and framework versions installed in the lab match the current releases at the start of each batch.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Weeks 13 and 14 carry SQL recap skills (WHERE or HAVING, lost update) inside Module 4 because the existing question bank assigns them there; validate this placement.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Check AI assistant terms, free tier limits and the institute privacy rules before the week 20 lab.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm the security lab scope statement, isolated machines and consent wording with the academic and IT teams.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm trainer capacity for a 12-hour week covering C, SQL and Python and that the C content stays distinct from DSE and C and C++ Foundation.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Python documentation: venv, creation of virtual environments",
+      "url": "https://docs.python.org/3/library/venv.html",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "MySQL 8.4 Reference Manual: prepared statements",
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/sql-prepared-statements.html",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "pytest documentation",
+      "url": "https://docs.pytest.org/en/stable/",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "OWASP SQL Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "checked": "2026-10-14"
+    }
+  ]
+}

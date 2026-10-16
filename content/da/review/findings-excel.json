@@ -1,0 +1,152 @@
+[
+ {
+  "where": "M1-L01 practice[0]",
+  "severity": "error",
+  "problem": "Order O02082 has 1 line in the database (S000001 only), not 3. The M1-L02 JSON example for the same order correctly shows one line, so the two lessons contradict each other.",
+  "fix": "Replace (a) with: \"Order O00010 had 3 lines\" (O00010, O00012 and O00017 are real 3-line orders)."
+ },
+ {
+  "where": "M2-L02 realWorld, explain, steps[5], examples[2], worked, troubleshooting[1], selfCheck",
+  "severity": "error",
+  "problem": "The IFS bands (High >= 20,000, Medium >= 5,000) give 0 High lines because the largest line amount in the data is Rs 16,448. The lesson then tells the owner to review 'the 0 High lines first', which is nonsense, and the High branch can never be demonstrated (the worked example 'finds no High lines at all' is true for the correct formula too, so it cannot show the ordering mistake).",
+  "fix": "Use thresholds that give every band lines: High >= 10000 (80 lines), Medium >= 2000 (1,349 lines), Low otherwise (3,571 lines); total 5,000 (verified on the database; put the counts in sql-keys, do not type them). Formula: =IFS([@Amount]>=10000,\"High\",[@Amount]>=2000,\"Medium\",TRUE,\"Low\"). Wrong-order version in worked: =IFS([@Amount]>=2000,\"Medium\",[@Amount]>=10000,\"High\",TRUE,\"Low\") gives 0 High and 1,429 Medium. Nested IF fallback: =IF(x>=10000,\"High\",IF(x>=2000,\"Medium\",\"Low\")). realWorld: 'The owner asks managers to review the 80 High lines first.'"
+ },
+ {
+  "where": "M2-L03 worked.solution",
+  "severity": "error",
+  "problem": "SUMIFS(Sales[branch_id],\"B03\",Sales[Amount]) does not return 0. The second argument is a text literal where a criteria range (cell range) is required, so Excel returns #VALUE!. The explanation ('the sum is 0') is wrong.",
+  "fix": "Rewrite: \"The arguments are in the wrong order. SUMIFS needs the sum range first, then each criteria range followed by its criterion. Here Excel expects a range of cells as the second argument but finds the text \\\"B03\\\", so the formula returns #VALUE! (or an error message). The correct formula is =SUMIFS(Sales[Amount],Sales[branch_id],\\\"B03\\\"), which returns the Madurai total.\" Also change the problem line to 'gets an error'."
+ },
+ {
+  "where": "M2-L06 steps[4], realWorld, objectives/explain (drop-down prevents 'madurai')",
+  "severity": "error",
+  "problem": "A list validation whose source is a range or named range is NOT case-sensitive, so typing madurai is accepted (only a comma-typed list is case-sensitive). Step 5 tells the learner to confirm that madurai is rejected, which will not happen; realWorld says the drop-down makes 'madurai' impossible to type.",
+  "fix": "Step 5: \"Try to enter Madurai with a trailing space (or Maduraii), a quantity of 0 and a discount of 120 and confirm that each is rejected. Note that madurai in lower case is accepted, because a list taken from a range ignores capitals; use TRIM and PROPER later to standardise case.\" realWorld: replace '\"madurai\" in one place' with '\"Madurai \" with a trailing space or \"Maduari\"'; say the drop-down stops spelling and spacing variants."
+ },
+ {
+  "where": "M2-L09 worked.solution",
+  "severity": "error",
+  "problem": "With =$I2>100 applied to a selection starting at A1, the cell in row n tests row n+1, so the coloured row is the one ABOVE the discount-120 row, not the one below it. The text says 'the row below it is' coloured.",
+  "fix": "Replace the problem text with: 'the row with discount 120 is not coloured, and the row above it is'. Solution: 'Excel adjusts the formula relative to the first cell of the selection (A1), so each cell tests the row below it, and the coloured row is the one above the bad value. Select the range starting at A2 and keep $I2, or keep A1 and write $I1.'"
+ },
+ {
+  "where": "M2-L09 troubleshooting[0].fix",
+  "severity": "error",
+  "problem": "'A text number such as \"120\" is not greater than 100 numerically' is wrong: in Excel any text compares as greater than any number, so =\"120\">100 is TRUE (and \"-5\"<0 is FALSE). A text value would be coloured by >100 for the wrong reason and missed by <0.",
+  "fix": "Replace the sentence with: 'Also check types: Excel treats text as larger than any number, so a number stored as text can be coloured by >100 or missed by <0 for the wrong reason. Test with ISTEXT or convert the column to numbers first.'"
+ },
+ {
+  "where": "M2-L13 worked",
+  "severity": "error",
+  "problem": "The axis starts at Rs 1,500,000 but Salem's sales are Rs 10,44,556 (about 10.4 lakh), which is below the axis minimum, so Salem's bar would not appear at all. 'Chennai looks four times bigger than Salem' is therefore wrong (and 1,500,000 breaks the Indian digit grouping used elsewhere).",
+  "fix": "Use: 'a bar chart whose vertical axis starts at Rs 10,00,000. Chennai (Rs 26,32,053) then shows a bar of 16.3 lakh and Salem (Rs 10,44,556) a bar of only 0.4 lakh, so Chennai looks about 37 times as big as Salem, although the true ratio is about 2.5 times.'"
+ },
+ {
+  "where": "M2-L11 topics[1].points[0]",
+  "severity": "error",
+  "problem": "'Sum counts rows when applied to a text field' is wrong. Excel defaults to Count for text fields; Sum of text gives 0. Count counts lines, Sum adds values.",
+  "fix": "Replace with: 'Count (Excel's default for text fields) counts lines, not orders; Distinct Count needs the Data Model.'"
+ },
+ {
+  "where": "M2-L11 explain / practice[2] / troubleshooting[2]",
+  "severity": "risky",
+  "problem": "Calculated Field is not available (greyed out) in a PivotTable created with 'Add this data to the Data Model'; there you must create a Measure instead. The lesson teaches Distinct Count (needs Data Model) and the Margin % calculated field in what reads like one pivot, and practice[2] adds Distinct Count to 'the branch pivot', which learners will have built without the Data Model.",
+  "fix": "Add after the Distinct Count paragraph: 'A PivotTable built on the Data Model cannot use Calculated Field (it offers Measures instead), so build the distinct-order pivot as a separate PivotTable from the margin pivot.' Practice[2]: 'Create a new PivotTable with Add this data to the Data Model ticked, put Branch in Rows and Distinct Count of order_id in Values; the Grand Total should be 2,967.'"
+ },
+ {
+  "where": "M2-L04 steps[2], examples[1], explain, selfCheck[0]",
+  "severity": "risky",
+  "problem": "The refund lookup is exactly the case the lesson itself says should use XLOOKUP's if_not_found argument (a missing match is expected), yet it teaches IFERROR around XLOOKUP, which would also hide real errors in that column.",
+  "fix": "Use =XLOOKUP([@sale_id],Returns[sale_id],Returns[refund_amount],0) in steps[2] and examples[1] (same total, Rs 2,48,306.00). Keep IFERROR only as the 'what not to do' contrast, and change the self-check answer to 'Most sales were never returned, so without if_not_found (or IFERROR) the lookup gives #N/A.'"
+ },
+ {
+  "where": "M1-L09 steps[0], troubleshooting[1]; M1-L10 explain/steps; DA-L01 steps[0], steps[5], datasets",
+  "severity": "risky",
+  "problem": "The audit counts (22 text dates, 6 text prices) exist only in the xlsx (DS-03, sheet 'Sales export'; 292 real date cells and 22 text). The CSV (DS-04) has no types: when Excel opens it, ISO dates and many of the 22 text dates (e.g. '10 Mar 2025', and '02-03-2025' on a US-region PC read as 3 February) are silently converted to real dates and a Rs price may be parsed as currency, so ISNUMBER/alignment checks do not give 22 and 6. DA-L01 tells learners to open the CSV, save it as xlsx and then count text dates.",
+  "fix": "DA-L01 step 1: 'Open DS-03 (sales_messy.xlsx) for the audit; its sheet is called Sales export. Use the CSV (DS-04) only to see the raw text, for example in a plain text editor, because Excel converts dates and prices when it opens a CSV.' Step 6: 'In DS-03, use ISNUMBER on the Order Date column to count text dates (22).' M1-L09/M1-L10 steps: 'Open the messy sheet DS-03 (Excel). Do not use the CSV for type checks.' Keep the M1-L09 CSV troubleshooting note."
+ },
+ {
+  "where": "DA-L03 steps[5], verification[5], expectedOutput",
+  "severity": "risky",
+  "problem": "The lab silently treats the 5 negative quantities as sign typos and applies ABS (total Qty 817). That is a guess: M1-L09, M2-L10 and DA-L01 step 7 all say negative quantities may be genuine returns and must be flagged, not guessed. 817 is only right under that assumption (the total is 787 without ABS).",
+  "fix": "Replace with: 'Negative quantities (5) cannot be confirmed from the file. Do not change them; add Row Status = \"Negative qty\" and exclude these rows from amount totals until the owner confirms.' Then change the expected total accordingly, or keep 817 explicitly as 'if the owner confirms they are sign typos (ABS applied; 787 without it)'."
+ },
+ {
+  "where": "DA-L03 steps[1] and commonProblems[0] vs M2-L10 steps[2]",
+  "severity": "minor",
+  "problem": "DA-L03 says remove duplicates using only Sale ID and warns that ticking every column removes too many rows; M2-L10 says select all columns. Both give 14 here because the repeats are exact copies, but the guidance contradicts itself and 'ticking every column removes far more rows' is not true for exact duplicates.",
+  "fix": "Make both say: 'Tick only Sale ID (the business key). In this file the 14 repeats are exact copies, so ticking all columns also gives 14.' DA-L03 commonProblems[0]: 'You probably ticked only one non-key column such as Branch; tick Sale ID.'"
+ },
+ {
+  "where": "DA-L03 steps[3] and verification[1]",
+  "severity": "minor",
+  "problem": "Filling blanks with 'Unassigned' and 'Unknown' contradicts M2-L10/M2-L08 (leave and flag) and expected output in M2-L10 ('five names plus blanks'). 'Unknown' also becomes a fake customer in distinct-customer counts.",
+  "fix": "Add: 'Unassigned and Unknown are labels, not real branches or customers; exclude Unknown when counting distinct customers.' and align M2-L10 to say 'five names plus Unassigned (or blank)'."
+ },
+ {
+  "where": "DA-L03 steps[6]",
+  "severity": "minor",
+  "problem": "'Leave those values blank rather than replacing them; keep the rows' is ambiguous (leave the bad discount as it is, or clear it?).",
+  "fix": "'Do not overwrite the values. Keep the original Unit Price (blank) and Discount %, set Row Status as above and keep the rows.'"
+ },
+ {
+  "where": "M1-L06 realWorld",
+  "severity": "risky",
+  "problem": "'Sharing outside the company needs authority and the customers' permission' reads as a legal rule (consent is always required). Under the DPDP Act consent is one possible basis, and the course must not give legal advice.",
+  "fix": "Replace with: 'She explains that customer data was collected for billing, so sharing it outside the company needs authority under the company's policy and a check with the legal or compliance team. Do not decide this yourself.'"
+ },
+ {
+  "where": "M2-L06 troubleshooting[0].problem",
+  "severity": "minor",
+  "problem": "The quoted Excel error text is inexact.",
+  "fix": "Use: The drop-down shows an error such as 'The list source must be a delimited list, or a reference to a single row or column'."
+ },
+ {
+  "where": "M2-L10 steps[8]",
+  "severity": "minor",
+  "problem": "=SUMPRODUCT(--NOT(ISNUMBER([Date_Clean]))) typed in a cell outside the Messy table is invalid; [Date_Clean] without a table name only works inside the table.",
+  "fix": "=SUMPRODUCT(--NOT(ISNUMBER(Messy[Date_Clean]))); similarly Messy[Qty_Clean]."
+ },
+ {
+  "where": "M2-L14 steps[5]",
+  "severity": "minor",
+  "problem": "'connect them to all five pivots' but the steps create four pivots (KPI, branch, month, category).",
+  "fix": "'connect them to all four pivots (KPI, branch, month and category)'."
+ },
+ {
+  "where": "M2-L14 troubleshooting[2]",
+  "severity": "minor",
+  "problem": "Slicers are aligned from the Slicer tab, not the Shape Format tab.",
+  "fix": "'align them using the Slicer tab, Align options (or Shape Format for charts)'."
+ },
+ {
+  "where": "DA-L05 commonProblems[0], steps[3] vs M2-L14 examples[0]",
+  "severity": "minor",
+  "problem": "DA-L05 hard-codes the data field name 'Sum of amount' and says it must include 'Sum of'; M2-L14 says Excel writes just the field name. Both forms can work, but a typed name that differs from the pivot (case or renamed field) causes #REF!.",
+  "fix": "Say: 'Let Excel write GETPIVOTDATA by clicking the pivot cell; if you type it, the data field name must match the pivot's field exactly (for example \"Sum of amount\" as shown in the pivot).'"
+ },
+ {
+  "where": "DA-L01 steps[4]",
+  "severity": "minor",
+  "problem": "LEN versus LEN(TRIM()) detects spaces only; it cannot find wrong capitals, but the step asks to count both. EXACT is mentioned only in commonProblems.",
+  "fix": "Add: 'For capitals use =EXACT([@Branch],PROPER(TRIM([@Branch]))); FALSE marks a case or space problem. Expect 18 branch cells in total.'"
+ },
+ {
+  "where": "M2-L11 steps[0], M2-L12 explain/steps, M2-L14 explain vs DA-L02/L04/L05",
+  "severity": "minor",
+  "problem": "Naming is inconsistent across lessons and labs: lessons use Amount, Branch, Category, Year, Month_Key; the labs (and what DA-L04/L05 expect) use amount, branch_name, category, order_year, order_month. A learner who follows DA-L02 then M2-L11/12 cannot find 'Year' or 'Month_Key'.",
+  "fix": "State once in M2-L11 and M2-L14: 'If you built your columns in Lab DA-L02, use its names (amount, branch_name, order_year, order_month) wherever this lesson says Amount, Branch, Year, Month_Key.'"
+ },
+ {
+  "where": "M2-L12 steps[1], explain, checkpoints",
+  "severity": "minor",
+  "problem": "The three pivots contain only Sum of Amount/Profit, but the checkpoint 'margin 23.62%' and the question 'which category has the lowest margin' need a Margin % column.",
+  "fix": "Add to steps[1]: 'In the branch and category pivots add the calculated field Margin % = Profit/Amount from Lesson M2-L11.'"
+ },
+ {
+  "where": "DA-L02 steps[4], steps[9]",
+  "severity": "minor",
+  "problem": "Step 5 wraps the margin division in IFERROR(B4/B2,0), then step 10 tells learners to fix errors rather than hide them. A zero margin silently hides a missing total.",
+  "fix": "B5: =IF(B2=0,\"\",B4/B2) (and F9: =IF(C9=0,\"\",E9/C9)); step 10: 'Divisions test for zero explicitly instead of hiding errors.'"
+ }
+]

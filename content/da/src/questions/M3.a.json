@@ -1,0 +1,703 @@
+[
+  {
+    "lessonRef": "M3-L01",
+    "style": "concept",
+    "tier": "college",
+    "type": "mcq",
+    "skill": "Identify a foreign key between tables",
+    "difficulty": 1,
+    "marks": 1,
+    "answer": 2,
+    "en": {
+      "q": "In the Tamarind Lane database, which column of the sales table is a foreign key that points to the customers table?",
+      "options": [
+        "sale_id",
+        "order_id",
+        "customer_id",
+        "unit_price"
+      ],
+      "explain": "customer_id in sales holds the value of customers.customer_id (the primary key of customers), so it links each sale line to the buyer. sale_id is the primary key of sales itself. order_id only groups 1 to 3 lines of one order and does not point to another table. unit_price is an ordinary data column.",
+      "hint": "A foreign key repeats the primary key value of another table."
+    },
+    "ta": {
+      "q": "Tamarind Lane database-இல், sales table-இன் எந்த column customers table-ஐ சுட்டிக்காட்டும் foreign key?",
+      "options": [
+        "sale_id",
+        "order_id",
+        "customer_id",
+        "unit_price"
+      ],
+      "explain": "sales-இல் உள்ள customer_id, customers.customer_id (customers-இன் primary key) மதிப்பையே வைத்திருக்கும்; அதனால் ஒவ்வொரு sale line-ஐயும் வாங்கியவருடன் இணைக்கிறது. sale_id என்பது sales-இன் சொந்த primary key. order_id ஒரு order-இன் 1 முதல் 3 lines-ஐ மட்டும் குழுவாக்கும், வேறு table-ஐ சுட்டாது. unit_price சாதாரண data column.",
+      "hint": "Foreign key என்பது வேறொரு table-இன் primary key மதிப்பை மீண்டும் வைத்திருக்கும்."
+    }
+  },
+  {
+    "lessonRef": "M3-L01",
+    "style": "matching",
+    "tier": "college",
+    "type": "match",
+    "skill": "Match columns to key roles",
+    "difficulty": 1,
+    "marks": 1,
+    "en": {
+      "q": "Match each column of the retail database with its role.",
+      "pairs": [
+        {
+          "l": "customers.customer_id",
+          "r": "Primary key: one unique value per customer"
+        },
+        {
+          "l": "sales.customer_id",
+          "r": "Foreign key: points to the customer who bought"
+        },
+        {
+          "l": "returns.sale_id",
+          "r": "Foreign key: points to the sale line that came back"
+        },
+        {
+          "l": "calendar.date",
+          "r": "Primary key: one row per day"
+        },
+        {
+          "l": "sales.order_id",
+          "r": "Not unique per row: one order has 1 to 3 lines"
+        }
+      ],
+      "explain": "A primary key identifies one row of its own table. A foreign key stores the primary key of another table to create a relationship. order_id repeats across the lines of one order, so it can never be the primary key of sales; sale_id is."
+    },
+    "ta": {
+      "q": "Retail database-இல் உள்ள ஒவ்வொரு column-ஐயும் அதன் பங்குடன் பொருத்துங்கள்.",
+      "pairs": [
+        {
+          "l": "customers.customer_id",
+          "r": "Primary key: ஒவ்வொரு customer-க்கும் தனித்துவமான மதிப்பு"
+        },
+        {
+          "l": "sales.customer_id",
+          "r": "Foreign key: வாங்கிய customer-ஐ சுட்டுகிறது"
+        },
+        {
+          "l": "returns.sale_id",
+          "r": "Foreign key: திரும்பிய sale line-ஐ சுட்டுகிறது"
+        },
+        {
+          "l": "calendar.date",
+          "r": "Primary key: ஒரு நாளுக்கு ஒரு row"
+        },
+        {
+          "l": "sales.order_id",
+          "r": "Row-க்கு தனித்துவம் இல்லை: ஒரு order-இல் 1 முதல் 3 lines"
+        }
+      ],
+      "explain": "Primary key தன் table-இன் ஒரு row-ஐ அடையாளம் காட்டும். Foreign key வேறொரு table-இன் primary key-ஐ சேமித்து உறவை உருவாக்கும். order_id ஒரே order-இன் lines முழுதும் மீண்டும் வருவதால் அது sales-இன் primary key ஆக முடியாது; sale_id தான் அது."
+    }
+  },
+  {
+    "lessonRef": "M3-L01",
+    "style": "scenario",
+    "tier": "professional",
+    "type": "mcq",
+    "skill": "Why store branch details once in branches",
+    "difficulty": 2,
+    "marks": 1,
+    "answer": 1,
+    "en": {
+      "q": "A junior analyst suggests copying branch_name, city and region into every row of sales so that no join is ever needed. What is the main problem with this design?",
+      "options": [
+        "PostgreSQL cannot store more than five text columns in one table",
+        "The same branch facts repeat on thousands of rows, so one rename or typo creates inconsistent data",
+        "Foreign keys are not allowed in a table that holds sales",
+        "It reduces the number of rows that sales can hold"
+      ],
+      "explain": "Storing each fact once (branches) and linking by branch_id keeps data consistent: change a branch name in one row and every sale sees it. Repeating it on every sale line wastes space and invites spelling variants such as \"Trichy\" and \"Tiruchirappalli\". The other options are false: PostgreSQL has no such limit, fact tables normally contain foreign keys, and row capacity does not change.",
+      "hint": "Think about what happens if a branch is renamed."
+    },
+    "ta": {
+      "q": "ஒரு junior analyst, join தேவைப்படாமல் இருக்க branch_name, city, region ஆகியவற்றை sales-இன் ஒவ்வொரு row-விலும் நகலெடுக்க பரிந்துரைக்கிறார். இந்த வடிவமைப்பின் முக்கிய பிரச்சனை என்ன?",
+      "options": [
+        "PostgreSQL ஒரு table-இல் ஐந்து text column-க்கு மேல் சேமிக்க முடியாது",
+        "அதே branch தகவல் ஆயிரக்கணக்கான rows-இல் மீண்டும் வருவதால், ஒரு பெயர் மாற்றம் அல்லது எழுத்துப்பிழை முரண்பட்ட data-வை உருவாக்கும்",
+        "விற்பனை உள்ள table-இல் foreign key அனுமதிக்கப்படாது",
+        "sales வைத்திருக்கக்கூடிய rows எண்ணிக்கை குறையும்"
+      ],
+      "explain": "ஒவ்வொரு தகவலையும் ஒருமுறை (branches) சேமித்து branch_id மூலம் இணைத்தால் data ஒரே மாதிரி இருக்கும்: ஒரு row-இல் branch பெயரை மாற்றினால் எல்லா sales-க்கும் அது தெரியும். ஒவ்வொரு sale line-இலும் நகலெடுத்தால் இடம் வீணாகும்; \"Trichy\", \"Tiruchirappalli\" போன்ற பல எழுத்து வடிவங்களும் உருவாகும். மற்ற விடைகள் தவறு: PostgreSQL-இல் அந்த வரம்பு இல்லை, fact table-இல் foreign key வழக்கமே, rows கொள்ளளவு மாறாது.",
+      "hint": "ஒரு branch-இன் பெயர் மாறினால் என்ன நடக்கும் என்று யோசியுங்கள்."
+    }
+  },
+  {
+    "lessonRef": "M3-L02",
+    "style": "ordering",
+    "tier": "college",
+    "type": "sequence",
+    "skill": "Order the retail database setup steps",
+    "difficulty": 1,
+    "marks": 1,
+    "en": {
+      "q": "Put the steps for setting up the Tamarind Lane retail database in the correct order.",
+      "items": [
+        "Install PostgreSQL and make sure the server is running",
+        "Create an empty database for the retail data",
+        "Run schema.sql to create the six tables",
+        "Load the data using the load or insert script",
+        "Check the row counts, for example SELECT COUNT(*) FROM sales"
+      ],
+      "explain": "You need a running server before you can create a database, and tables must exist before rows can be loaded into them. Counting rows at the end confirms that the load was complete."
+    },
+    "ta": {
+      "q": "Tamarind Lane retail database-ஐ அமைக்கும் படிகளை சரியான வரிசையில் அடுக்குங்கள்.",
+      "items": [
+        "PostgreSQL-ஐ install செய்து server இயங்குவதை உறுதிசெய்தல்",
+        "Retail data-க்கான காலியான database உருவாக்குதல்",
+        "schema.sql இயக்கி ஆறு tables உருவாக்குதல்",
+        "Load அல்லது insert script மூலம் data-வை ஏற்றுதல்",
+        "Row எண்ணிக்கையை சரிபார்த்தல், எ.கா. SELECT COUNT(*) FROM sales"
+      ],
+      "explain": "Database உருவாக்க server இயங்க வேண்டும்; rows ஏற்றுவதற்கு முன் tables இருக்க வேண்டும். கடைசியில் rows எண்ணிக்கையை சரிபார்த்தால் load முழுமையாக நடந்ததை உறுதிசெய்யலாம்."
+    }
+  },
+  {
+    "lessonRef": "M3-L03",
+    "style": "sql_analysis",
+    "tier": "college",
+    "type": "mcq",
+    "skill": "Read SELECT DISTINCT on two columns",
+    "difficulty": 2,
+    "marks": 1,
+    "answer": 3,
+    "en": {
+      "q": "How many rows does this query return?",
+      "scenario": "SELECT DISTINCT branch_id, payment_method\nFROM sales\nORDER BY branch_id, payment_method;",
+      "options": [
+        "{{n:rows.sales}}",
+        "{{n:rows.branches}}",
+        "{{sqln:q3a_n_payment}}",
+        "{{sqln:q3a_distinct_pair}}"
+      ],
+      "explain": "DISTINCT removes duplicate combinations of both columns together, not each column separately. With {{n:rows.branches}} branches and {{sqln:q3a_n_payment}} payment methods, every pair appears in the data, giving {{sqln:q3a_distinct_pair}} rows. {{n:rows.sales}} is the number of lines (no de-duplication), {{n:rows.branches}} would be distinct branches alone and {{sqln:q3a_n_payment}} distinct payment methods alone.",
+      "hint": "DISTINCT looks at the pair of selected columns, not one column."
+    },
+    "ta": {
+      "q": "இந்த query எத்தனை rows தரும்?",
+      "scenario": "-- கீழே உள்ள query\nSELECT DISTINCT branch_id, payment_method\nFROM sales\nORDER BY branch_id, payment_method;",
+      "options": [
+        "{{n:rows.sales}}",
+        "{{n:rows.branches}}",
+        "{{sqln:q3a_n_payment}}",
+        "{{sqln:q3a_distinct_pair}}"
+      ],
+      "explain": "DISTINCT இரண்டு columns சேர்ந்த combination-இல் உள்ள நகல்களை நீக்கும்; ஒவ்வொரு column-ஐயும் தனியாக அல்ல. {{n:rows.branches}} branches மற்றும் {{sqln:q3a_n_payment}} payment methods இருக்க, எல்லா ஜோடிகளும் data-வில் உள்ளதால் {{sqln:q3a_distinct_pair}} rows வரும். {{n:rows.sales}} என்பது நகல் நீக்காத lines எண்ணிக்கை; {{n:rows.branches}} என்பது branch மட்டும்; {{sqln:q3a_n_payment}} என்பது payment method மட்டும்.",
+      "hint": "DISTINCT தேர்ந்தெடுத்த columns-இன் ஜோடியைப் பார்க்கும், ஒரு column-ஐ அல்ல."
+    }
+  },
+  {
+    "lessonRef": "M3-L03",
+    "style": "sql_analysis",
+    "tier": "college",
+    "type": "mcq",
+    "skill": "Fix text literal quoting in WHERE",
+    "difficulty": 1,
+    "marks": 1,
+    "answer": 1,
+    "en": {
+      "q": "This query fails in PostgreSQL with \"column UPI does not exist\". What is the fix?",
+      "scenario": "SELECT sale_id, quantity\nFROM sales\nWHERE payment_method = \"UPI\";",
+      "options": [
+        "Change WHERE to HAVING",
+        "Write the text in single quotes: 'UPI'",
+        "Use == instead of =",
+        "Remove the quotes and write UPI"
+      ],
+      "explain": "In PostgreSQL, double quotes mark an identifier (a column or table name), so \"UPI\" is read as a column. Text values need single quotes. HAVING is for filtering groups, PostgreSQL has no == operator, and an unquoted UPI is again read as a column name.",
+      "hint": "Which kind of quote does PostgreSQL use for text values?"
+    },
+    "ta": {
+      "q": "இந்த query PostgreSQL-இல் \"column UPI does not exist\" என்று பிழை தருகிறது. சரிசெய்ய என்ன செய்ய வேண்டும்?",
+      "scenario": "-- கீழே உள்ள query\nSELECT sale_id, quantity\nFROM sales\nWHERE payment_method = \"UPI\";",
+      "options": [
+        "WHERE-ஐ HAVING ஆக மாற்றுதல்",
+        "Text-ஐ single quotes-இல் எழுதுதல்: 'UPI'",
+        "= பதிலாக == பயன்படுத்துதல்",
+        "Quotes-ஐ நீக்கி UPI என்று எழுதுதல்"
+      ],
+      "explain": "PostgreSQL-இல் double quotes என்பது column அல்லது table பெயரைக் குறிக்கும்; அதனால் \"UPI\" ஒரு column ஆகப் படிக்கப்படுகிறது. Text மதிப்புகளுக்கு single quotes வேண்டும். HAVING என்பது groups-ஐ வடிகட்ட; PostgreSQL-இல் == இல்லை; quotes இல்லாத UPI-யும் column பெயராகவே படிக்கப்படும்.",
+      "hint": "Text மதிப்புகளுக்கு PostgreSQL எந்த வகை quote பயன்படுத்தும்?"
+    }
+  },
+  {
+    "lessonRef": "M3-L03",
+    "style": "sql_analysis",
+    "tier": "professional",
+    "type": "mcq",
+    "skill": "AND binds tighter than OR in WHERE",
+    "difficulty": 3,
+    "marks": 2,
+    "answer": 0,
+    "en": {
+      "q": "An analyst wants Madurai (B03) lines or Cash lines, but only with quantity of 3 or more. How many rows does this query actually return?",
+      "scenario": "SELECT *\nFROM sales\nWHERE branch_id = 'B03'\n   OR payment_method = 'Cash'\n  AND quantity >= 3;",
+      "options": [
+        "{{sqln:q3a_prec_actual}}",
+        "{{sqln:q3a_prec_intended}}",
+        "{{sqln:q3a_madurai_lines}}",
+        "{{sqln:q3a_cash_q3_lines}}"
+      ],
+      "explain": "AND is evaluated before OR, so the condition means: all Madurai lines, OR (Cash lines with quantity >= 3). That gives {{sqln:q3a_prec_actual}} rows. The analyst's intention needs brackets: (branch_id = 'B03' OR payment_method = 'Cash') AND quantity >= 3, which gives {{sqln:q3a_prec_intended}}. {{sqln:q3a_madurai_lines}} is only the Madurai lines and {{sqln:q3a_cash_q3_lines}} only the Cash lines with quantity >= 3.",
+      "hint": "Which of AND / OR does SQL evaluate first?"
+    },
+    "ta": {
+      "q": "ஒரு analyst Madurai (B03) lines அல்லது Cash lines வேண்டும், ஆனால் quantity 3 அல்லது அதற்கு மேல் மட்டும் என்று விரும்புகிறார். இந்த query உண்மையில் எத்தனை rows தரும்?",
+      "scenario": "-- கீழே உள்ள query\nSELECT *\nFROM sales\nWHERE branch_id = 'B03'\n   OR payment_method = 'Cash'\n  AND quantity >= 3;",
+      "options": [
+        "{{sqln:q3a_prec_actual}}",
+        "{{sqln:q3a_prec_intended}}",
+        "{{sqln:q3a_madurai_lines}}",
+        "{{sqln:q3a_cash_q3_lines}}"
+      ],
+      "explain": "AND, OR-க்கு முன் மதிப்பிடப்படும்; அதனால் நிபந்தனையின் பொருள்: எல்லா Madurai lines, அல்லது (quantity >= 3 உள்ள Cash lines). இது {{sqln:q3a_prec_actual}} rows தரும். Analyst நினைத்ததற்கு அடைப்புக்குறி வேண்டும்: (branch_id = 'B03' OR payment_method = 'Cash') AND quantity >= 3; அது {{sqln:q3a_prec_intended}} தரும். {{sqln:q3a_madurai_lines}} என்பது Madurai lines மட்டும்; {{sqln:q3a_cash_q3_lines}} என்பது quantity >= 3 உள்ள Cash lines மட்டும்.",
+      "hint": "SQL AND, OR இரண்டில் எதை முதலில் மதிப்பிடும்?"
+    }
+  },
+  {
+    "lessonRef": "M3-L03",
+    "style": "concept",
+    "tier": "college",
+    "type": "multi",
+    "skill": "True statements about BETWEEN, NULL, LIMIT, DISTINCT",
+    "difficulty": 2,
+    "marks": 1,
+    "answer": [
+      0,
+      3
+    ],
+    "en": {
+      "q": "Select all that apply. Which statements are true in PostgreSQL?",
+      "options": [
+        "discount_pct BETWEEN 5 AND 10 includes lines whose discount is exactly 5 and exactly 10",
+        "WHERE discount_pct = NULL returns the lines with no discount recorded",
+        "LIMIT 5 without ORDER BY returns the five highest-value rows",
+        "SELECT DISTINCT branch_id, payment_method returns each combination of the two columns once"
+      ],
+      "explain": "BETWEEN is inclusive of both ends. DISTINCT works on the whole combination of selected columns. Comparing with = NULL never matches anything (the result is unknown), so you must write IS NULL. Without ORDER BY the rows returned by LIMIT are in no fixed order, so they are not \"the highest\".",
+      "hint": "Two of the four are common beginner myths."
+    },
+    "ta": {
+      "q": "பொருந்தும் அனைத்தையும் தேர்ந்தெடுக்கவும். PostgreSQL-இல் எந்த கூற்றுகள் சரி?",
+      "options": [
+        "discount_pct BETWEEN 5 AND 10 என்பது discount சரியாக 5 மற்றும் சரியாக 10 உள்ள lines-ஐயும் சேர்க்கும்",
+        "WHERE discount_pct = NULL என்பது discount பதிவாகாத lines-ஐ தரும்",
+        "ORDER BY இல்லாமல் LIMIT 5 என்பது அதிக மதிப்புள்ள ஐந்து rows-ஐ தரும்",
+        "SELECT DISTINCT branch_id, payment_method என்பது இரண்டு columns-இன் ஒவ்வொரு combination-ஐயும் ஒருமுறை தரும்"
+      ],
+      "explain": "BETWEEN இரண்டு எல்லைகளையும் உள்ளடக்கும். DISTINCT தேர்ந்தெடுத்த columns-இன் முழு combination-இல் செயல்படும். = NULL என்ற ஒப்பீடு எதையும் பொருத்தாது (முடிவு தெரியாதது); IS NULL என்றே எழுத வேண்டும். ORDER BY இல்லாமல் LIMIT தரும் rows-க்கு நிலையான வரிசை இல்லை; அவை \"அதிகமானவை\" அல்ல.",
+      "hint": "நான்கில் இரண்டு, தொடக்கநிலையினர் நம்பும் தவறான கருத்துகள்."
+    }
+  },
+  {
+    "lessonRef": "M3-L04",
+    "style": "sql_analysis",
+    "tier": "college",
+    "type": "mcq",
+    "skill": "COUNT(*) vs COUNT(DISTINCT) for orders",
+    "difficulty": 2,
+    "marks": 1,
+    "answer": 1,
+    "en": {
+      "q": "Which query returns the number of orders placed at Tamarind Lane (not the number of sales lines)?",
+      "options": [
+        "SELECT COUNT(*) FROM sales",
+        "SELECT COUNT(DISTINCT order_id) FROM sales",
+        "SELECT COUNT(order_id) FROM sales",
+        "SELECT COUNT(DISTINCT sale_id) FROM sales"
+      ],
+      "explain": "One order has 1 to 3 lines that share an order_id, so orders are the distinct order_id values: {{n:all.orders}}. COUNT(*) and COUNT(order_id) both count every line ({{n:all.lines}}) because order_id is never missing. COUNT(DISTINCT sale_id) also gives {{n:all.lines}}, since sale_id is unique per line.",
+      "hint": "How many lines can share one order_id?"
+    },
+    "ta": {
+      "q": "Tamarind Lane-இல் செய்யப்பட்ட orders எண்ணிக்கையை (sales lines எண்ணிக்கையை அல்ல) தரும் query எது?",
+      "options": [
+        "SELECT COUNT(*) FROM sales",
+        "SELECT COUNT(DISTINCT order_id) FROM sales",
+        "SELECT COUNT(order_id) FROM sales",
+        "SELECT COUNT(DISTINCT sale_id) FROM sales"
+      ],
+      "explain": "ஒரு order-இல் 1 முதல் 3 lines ஒரே order_id-ஐ பகிரும்; எனவே orders என்பது தனித்துவமான order_id மதிப்புகள்: {{n:all.orders}}. order_id காலியாக இல்லாததால் COUNT(*) மற்றும் COUNT(order_id) இரண்டும் எல்லா lines-ஐயும் ({{n:all.lines}}) எண்ணும். COUNT(DISTINCT sale_id)-யும் {{n:all.lines}} தான், ஏனெனில் sale_id ஒவ்வொரு line-க்கும் தனித்துவமானது.",
+      "hint": "ஒரே order_id-ஐ எத்தனை lines பகிரலாம்?"
+    }
+  },
+  {
+    "lessonRef": "M3-L04",
+    "style": "calculation",
+    "tier": "college",
+    "type": "mcq",
+    "skill": "AVG with WHERE changes the population",
+    "difficulty": 2,
+    "marks": 1,
+    "answer": 2,
+    "en": {
+      "q": "What does this query return?",
+      "scenario": "SELECT ROUND(AVG(discount_pct), 2) AS avg_discount\nFROM sales\nWHERE discount_pct > 0;",
+      "options": [
+        "{{sql:q3a_avg_disc_all}}",
+        "{{sql:q3a_avg_disc_levels}}",
+        "{{sql:q3a_avg_disc_discounted}}"
+      ],
+      "explain": "WHERE removes the zero-discount lines before AVG runs, so the average is taken only over discounted lines: {{sql:q3a_avg_disc_discounted}}. Without the WHERE the average over all lines is {{sql:q3a_avg_disc_all}}, because zero-discount lines pull it down. {{sql:q3a_avg_disc_levels}} is the average of the distinct discount levels, which ignores how often each level is used.",
+      "hint": "WHERE runs before the aggregate."
+    },
+    "ta": {
+      "q": "இந்த query என்ன மதிப்பைத் தரும்?",
+      "scenario": "-- கீழே உள்ள query\nSELECT ROUND(AVG(discount_pct), 2) AS avg_discount\nFROM sales\nWHERE discount_pct > 0;",
+      "options": [
+        "{{sql:q3a_avg_disc_all}}",
+        "{{sql:q3a_avg_disc_levels}}",
+        "{{sql:q3a_avg_disc_discounted}}"
+      ],
+      "explain": "AVG இயங்குவதற்கு முன் WHERE, discount இல்லாத lines-ஐ நீக்கும்; அதனால் சராசரி discount உள்ள lines-க்கு மட்டுமே: {{sql:q3a_avg_disc_discounted}}. WHERE இல்லாமல் எல்லா lines-இன் சராசரி {{sql:q3a_avg_disc_all}}; பூஜ்ய discount lines அதைக் குறைக்கும். {{sql:q3a_avg_disc_levels}} என்பது தனித்துவமான discount நிலைகளின் சராசரி; ஒவ்வொரு நிலையும் எத்தனை முறை வருகிறது என்பதை அது கவனிக்காது.",
+      "hint": "WHERE, aggregate-க்கு முன்பே இயங்கும்."
+    }
+  },
+  {
+    "lessonRef": "M3-L04",
+    "style": "sql_analysis",
+    "tier": "college",
+    "type": "mcq",
+    "skill": "Fix aggregate condition misplaced in WHERE",
+    "difficulty": 2,
+    "marks": 1,
+    "answer": 3,
+    "en": {
+      "q": "The manager wants branches with more than 1,000 sales lines. The query fails with \"aggregate functions are not allowed in WHERE\". What is the correct fix?",
+      "scenario": "SELECT branch_id, COUNT(*) AS lines\nFROM sales\nWHERE COUNT(*) > 1000\nGROUP BY branch_id;",
+      "options": [
+        "Replace COUNT(*) with COUNT(branch_id)",
+        "Replace GROUP BY with SELECT DISTINCT",
+        "Add ORDER BY branch_id after the WHERE line",
+        "Move the condition to HAVING COUNT(*) > 1000, placed after GROUP BY"
+      ],
+      "explain": "WHERE filters individual rows before groups exist, so it cannot see COUNT(*). A condition on an aggregate belongs in HAVING, which filters groups after GROUP BY. The corrected query returns {{sqln:q3a_branches_gt1000}} branches. COUNT(branch_id) is still an aggregate, DISTINCT cannot count, and ORDER BY does not filter.",
+      "hint": "Which clause runs after the groups are formed?"
+    },
+    "ta": {
+      "q": "1,000-க்கு மேல் sales lines உள்ள branches வேண்டும் என்று manager கேட்கிறார். Query \"aggregate functions are not allowed in WHERE\" என்று பிழை தருகிறது. சரியான தீர்வு எது?",
+      "scenario": "-- கீழே உள்ள query\nSELECT branch_id, COUNT(*) AS lines\nFROM sales\nWHERE COUNT(*) > 1000\nGROUP BY branch_id;",
+      "options": [
+        "COUNT(*)-ஐ COUNT(branch_id) ஆக மாற்றுதல்",
+        "GROUP BY-ஐ SELECT DISTINCT ஆக மாற்றுதல்",
+        "WHERE வரிக்குப் பிறகு ORDER BY branch_id சேர்த்தல்",
+        "நிபந்தனையை HAVING COUNT(*) > 1000 ஆக GROUP BY-க்குப் பிறகு நகர்த்துதல்"
+      ],
+      "explain": "Groups உருவாகும் முன் தனிப்பட்ட rows-ஐ WHERE வடிகட்டும்; அதனால் அதற்கு COUNT(*) தெரியாது. Aggregate மீதான நிபந்தனை HAVING-இல் இருக்க வேண்டும்; அது GROUP BY-க்குப் பிறகு groups-ஐ வடிகட்டும். சரிசெய்த query {{sqln:q3a_branches_gt1000}} branches தரும். COUNT(branch_id)-யும் aggregate தான்; DISTINCT எண்ண முடியாது; ORDER BY வடிகட்டாது.",
+      "hint": "Groups உருவான பிறகு எந்த clause இயங்கும்?"
+    }
+  },
+  {
+    "lessonRef": "M3-L04",
+    "style": "sql_analysis",
+    "tier": "professional",
+    "type": "mcq",
+    "skill": "WHERE filters rows before HAVING filters groups",
+    "difficulty": 3,
+    "marks": 2,
+    "answer": 0,
+    "en": {
+      "q": "How many rows does this query return?",
+      "scenario": "SELECT customer_id, COUNT(*) AS discounted_lines\nFROM sales\nWHERE discount_pct > 0\nGROUP BY customer_id\nHAVING COUNT(*) >= 8;",
+      "options": [
+        "{{sqln:q3a_cust8_disc}}",
+        "{{sqln:q3a_cust8_all}}",
+        "{{sqln:q3a_cust_any_disc}}",
+        "{{n:discount_lines_gt0}}"
+      ],
+      "explain": "Step 1: WHERE keeps only discounted lines ({{n:discount_lines_gt0}}). Step 2: GROUP BY makes one group per customer who has at least one of them ({{sqln:q3a_cust_any_disc}} customers). Step 3: HAVING keeps customers with 8 or more discounted lines: {{sqln:q3a_cust8_disc}}. {{sqln:q3a_cust8_all}} is what you would get if the discount filter were forgotten (8 or more lines of any kind).",
+      "hint": "Apply WHERE first, then group, then HAVING."
+    },
+    "ta": {
+      "q": "இந்த query எத்தனை rows தரும்?",
+      "scenario": "-- கீழே உள்ள query\nSELECT customer_id, COUNT(*) AS discounted_lines\nFROM sales\nWHERE discount_pct > 0\nGROUP BY customer_id\nHAVING COUNT(*) >= 8;",
+      "options": [
+        "{{sqln:q3a_cust8_disc}}",
+        "{{sqln:q3a_cust8_all}}",
+        "{{sqln:q3a_cust_any_disc}}",
+        "{{n:discount_lines_gt0}}"
+      ],
+      "explain": "படி 1: WHERE, discount உள்ள lines-ஐ மட்டும் வைக்கும் ({{n:discount_lines_gt0}}). படி 2: GROUP BY, அவற்றில் குறைந்தது ஒன்று உள்ள ஒவ்வொரு customer-க்கும் ஒரு group உருவாக்கும் ({{sqln:q3a_cust_any_disc}} customers). படி 3: HAVING, 8 அல்லது அதற்கு மேல் discount lines உள்ள customers-ஐ வைக்கும்: {{sqln:q3a_cust8_disc}}. Discount வடிகட்டியை மறந்தால் (எந்த வகை 8 lines) கிடைப்பது {{sqln:q3a_cust8_all}}.",
+      "hint": "முதலில் WHERE, பிறகு group, பிறகு HAVING."
+    }
+  },
+  {
+    "lessonRef": "M3-L05",
+    "style": "scenario",
+    "tier": "professional",
+    "type": "mcq",
+    "skill": "Spot an excluded last day in a date range",
+    "difficulty": 3,
+    "marks": 2,
+    "answer": 3,
+    "en": {
+      "q": "Finance reports December 2025 sales of {{inr:month.2025-12.sales}}, but this query returns {{sqlinr:q3a_dec_short}}. What is the cause?",
+      "scenario": "SELECT SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS dec_sales\nFROM sales\nWHERE order_date >= '2025-12-01'\n  AND order_date <  '2025-12-31';",
+      "options": [
+        "The discount was not applied, so every line is too low",
+        "Returns were subtracted from the total",
+        "1 December is excluded by the >= condition",
+        "31 December is excluded because < '2025-12-31' stops before that date"
+      ],
+      "explain": "The upper limit uses < '2025-12-31', so sales dated 31 December are dropped. Those lines add {{sqlinr:q3a_dec_missing}}, which explains the gap. Using <= '2025-12-31' (or BETWEEN) fixes it. >= '2025-12-01' does include 1 December, the discount is applied in the formula, and returns are never subtracted by this query. Not applying a discount would make the total higher, not lower.",
+      "hint": "Compare the two date conditions carefully."
+    },
+    "ta": {
+      "q": "Finance, December 2025 விற்பனை {{inr:month.2025-12.sales}} என்று கூறுகிறது; ஆனால் இந்த query {{sqlinr:q3a_dec_short}} தருகிறது. காரணம் என்ன?",
+      "scenario": "-- கீழே உள்ள query\nSELECT SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS dec_sales\nFROM sales\nWHERE order_date >= '2025-12-01'\n  AND order_date <  '2025-12-31';",
+      "options": [
+        "Discount பயன்படுத்தப்படவில்லை, அதனால் ஒவ்வொரு line-உம் குறைவு",
+        "Returns மொத்தத்திலிருந்து கழிக்கப்பட்டன",
+        ">= நிபந்தனையால் 1 December விடுபடுகிறது",
+        "< '2025-12-31' என்பதால் 31 December விடுபடுகிறது"
+      ],
+      "explain": "மேல் எல்லை < '2025-12-31' என்பதால் 31 December தேதியிட்ட sales நீக்கப்படுகின்றன. அந்த lines {{sqlinr:q3a_dec_missing}} சேர்க்கும்; அதுவே வித்தியாசம். <= '2025-12-31' (அல்லது BETWEEN) பயன்படுத்தினால் சரியாகும். >= '2025-12-01' 1 December-ஐ உள்ளடக்கும்; discount சூத்திரத்தில் பயன்படுத்தப்பட்டுள்ளது; இந்த query returns-ஐ கழிக்காது. Discount போடாவிட்டால் மொத்தம் கூடும், குறையாது.",
+      "hint": "இரண்டு தேதி நிபந்தனைகளையும் கவனமாக ஒப்பிடுங்கள்."
+    }
+  },
+  {
+    "lessonRef": "M3-L05",
+    "style": "calculation",
+    "tier": "professional",
+    "type": "mcq",
+    "skill": "Average order value needs distinct orders",
+    "difficulty": 3,
+    "marks": 2,
+    "answer": 2,
+    "en": {
+      "q": "The report shows average order value of {{sqlinr:q3a_aov_line}}, but the dashboard shows {{inr:all.aov}}. Which change makes the query match the dashboard?",
+      "scenario": "SELECT ROUND(\n  SUM(quantity * unit_price * (100 - discount_pct) / 100.0)\n  / COUNT(*), 2) AS aov\nFROM sales;",
+      "options": [
+        "Divide by COUNT(DISTINCT customer_id)",
+        "Divide by COUNT(DISTINCT product_id)",
+        "Divide by COUNT(DISTINCT order_id)",
+        "Replace SUM with AVG"
+      ],
+      "explain": "Average order value is total sales divided by the number of orders, and an order has 1 to 3 lines. COUNT(*) counts lines, so the result ({{sqlinr:q3a_aov_line}}) is an average line value. Dividing by COUNT(DISTINCT order_id) gives {{inr:all.aov}}. Dividing by distinct customers gives {{sqlinr:q3a_aov_cust}}, which is sales per customer, and AVG of the line amount repeats the per-line figure. Distinct products is not an order count.",
+      "hint": "What unit does COUNT(*) count here: lines or orders?"
+    },
+    "ta": {
+      "q": "Report-இல் average order value {{sqlinr:q3a_aov_line}} என்று உள்ளது; dashboard-இல் {{inr:all.aov}}. Query dashboard-உடன் பொருந்த எந்த மாற்றம் செய்ய வேண்டும்?",
+      "scenario": "-- கீழே உள்ள query\nSELECT ROUND(\n  SUM(quantity * unit_price * (100 - discount_pct) / 100.0)\n  / COUNT(*), 2) AS aov\nFROM sales;",
+      "options": [
+        "COUNT(DISTINCT customer_id) கொண்டு வகுத்தல்",
+        "COUNT(DISTINCT product_id) கொண்டு வகுத்தல்",
+        "COUNT(DISTINCT order_id) கொண்டு வகுத்தல்",
+        "SUM-ஐ AVG ஆக மாற்றுதல்"
+      ],
+      "explain": "Average order value = மொத்த விற்பனை / orders எண்ணிக்கை; ஒரு order-இல் 1 முதல் 3 lines உண்டு. COUNT(*) lines-ஐ எண்ணுவதால் {{sqlinr:q3a_aov_line}} என்பது ஒரு line-இன் சராசரி மதிப்பு. COUNT(DISTINCT order_id) கொண்டு வகுத்தால் {{inr:all.aov}} கிடைக்கும். Distinct customers கொண்டு வகுத்தால் {{sqlinr:q3a_aov_cust}} (ஒரு customer-க்கான விற்பனை); line தொகையின் AVG மீண்டும் line சராசரியையே தரும். Distinct products என்பது orders எண்ணிக்கை அல்ல.",
+      "hint": "இங்கே COUNT(*) எதை எண்ணுகிறது: lines அல்லது orders?"
+    }
+  },
+  {
+    "lessonRef": "M3-L06",
+    "style": "sql_analysis",
+    "tier": "college",
+    "type": "mcq",
+    "skill": "COUNT(*) after LEFT JOIN keeps unmatched rows",
+    "difficulty": 2,
+    "marks": 1,
+    "answer": 1,
+    "caseGroup": "q3a-customers-join",
+    "en": {
+      "q": "How many rows does this query return?",
+      "scenario": "SELECT COUNT(*)\nFROM customers c\nLEFT JOIN sales s\n  ON s.customer_id = c.customer_id;",
+      "options": [
+        "{{n:rows.customers}}",
+        "{{sqln:q3a_left_cust_star}}",
+        "{{n:all.lines}}",
+        "{{n:all.customers}}"
+      ],
+      "explain": "LEFT JOIN returns one row for every matching sale line, and also one row for each customer with no sales. So the count is the {{n:all.lines}} sales lines plus {{n:customers_never_bought}} customers who never bought (each appears once with NULL sale columns) = {{sqln:q3a_left_cust_star}}. {{n:rows.customers}} would be one row per customer, {{n:all.lines}} is what INNER JOIN gives, and {{n:all.customers}} is the number of customers who did buy.",
+      "hint": "Matching customers repeat once per sale; non-matching ones appear once."
+    },
+    "ta": {
+      "q": "இந்த query எத்தனை rows தரும்?",
+      "scenario": "-- கீழே உள்ள query\nSELECT COUNT(*)\nFROM customers c\nLEFT JOIN sales s\n  ON s.customer_id = c.customer_id;",
+      "options": [
+        "{{n:rows.customers}}",
+        "{{sqln:q3a_left_cust_star}}",
+        "{{n:all.lines}}",
+        "{{n:all.customers}}"
+      ],
+      "explain": "LEFT JOIN, பொருந்தும் ஒவ்வொரு sale line-க்கும் ஒரு row தரும்; விற்பனையே இல்லாத ஒவ்வொரு customer-க்கும் ஒரு row-வும் தரும். எனவே எண்ணிக்கை = {{n:all.lines}} sales lines + ஒருபோதும் வாங்காத {{n:customers_never_bought}} customers (ஒவ்வொருவரும் sale columns NULL ஆக ஒருமுறை) = {{sqln:q3a_left_cust_star}}. {{n:rows.customers}} என்பது ஒரு customer-க்கு ஒரு row; {{n:all.lines}} என்பது INNER JOIN தருவது; {{n:all.customers}} என்பது வாங்கிய customers எண்ணிக்கை.",
+      "hint": "பொருந்தும் customers ஒவ்வொரு sale-க்கும் மீண்டும் வருவார்கள்; பொருந்தாதவர்கள் ஒருமுறை."
+    }
+  },
+  {
+    "lessonRef": "M3-L06",
+    "style": "sql_analysis",
+    "tier": "professional",
+    "type": "mcq",
+    "skill": "INNER JOIN drops unmatched rows from a total",
+    "difficulty": 3,
+    "marks": 2,
+    "answer": 0,
+    "caseGroup": "q3a-returns-join",
+    "en": {
+      "q": "What value does this query return?",
+      "scenario": "SELECT SUM(s.quantity * s.unit_price\n         * (100 - s.discount_pct) / 100.0) AS total\nFROM sales s\nINNER JOIN returns r\n  ON r.sale_id = s.sale_id;",
+      "options": [
+        "{{sqlinr:q3a_inner_sum}}",
+        "{{inr:all.sales}}",
+        "{{inr:returns.refunds}}",
+        "{{inr:returns.net_sales}}"
+      ],
+      "explain": "INNER JOIN keeps only sale lines that have a matching row in returns ({{n:returns.count}} lines), so the SUM covers only the sales value of returned lines: {{sqlinr:q3a_inner_sum}}. The total of all sales ({{inr:all.sales}}) would need a LEFT JOIN or no join at all. {{inr:returns.refunds}} is the refund amount, a different column, and {{inr:returns.net_sales}} is sales minus refunds.",
+      "hint": "How many sale lines survive an INNER JOIN to returns?"
+    },
+    "ta": {
+      "q": "இந்த query என்ன மதிப்பைத் தரும்?",
+      "scenario": "-- கீழே உள்ள query\nSELECT SUM(s.quantity * s.unit_price\n         * (100 - s.discount_pct) / 100.0) AS total\nFROM sales s\nINNER JOIN returns r\n  ON r.sale_id = s.sale_id;",
+      "options": [
+        "{{sqlinr:q3a_inner_sum}}",
+        "{{inr:all.sales}}",
+        "{{inr:returns.refunds}}",
+        "{{inr:returns.net_sales}}"
+      ],
+      "explain": "INNER JOIN, returns-இல் பொருந்தும் row உள்ள sale lines-ஐ மட்டும் வைக்கும் ({{n:returns.count}} lines); அதனால் SUM, திரும்பிய lines-இன் விற்பனை மதிப்பை மட்டும் கூட்டும்: {{sqlinr:q3a_inner_sum}}. எல்லா விற்பனையின் மொத்தம் ({{inr:all.sales}}) பெற LEFT JOIN அல்லது join இல்லாமல் எழுத வேண்டும். {{inr:returns.refunds}} என்பது refund தொகை (வேறு column); {{inr:returns.net_sales}} என்பது விற்பனை - refunds.",
+      "hint": "returns-உடன் INNER JOIN செய்தால் எத்தனை sale lines மிஞ்சும்?"
+    }
+  },
+  {
+    "lessonRef": "M3-L06",
+    "style": "sql_analysis",
+    "tier": "college",
+    "type": "mcq",
+    "skill": "Anti-join: LEFT JOIN with IS NULL",
+    "difficulty": 2,
+    "marks": 1,
+    "answer": 2,
+    "caseGroup": "q3a-returns-join",
+    "en": {
+      "q": "Which query counts the sales lines that were never returned?",
+      "options": [
+        "SELECT COUNT(*) FROM sales s INNER JOIN returns r ON r.sale_id = s.sale_id WHERE r.return_id IS NULL",
+        "SELECT COUNT(*) FROM sales s LEFT JOIN returns r ON r.sale_id = s.sale_id WHERE r.return_id IS NOT NULL",
+        "SELECT COUNT(*) FROM sales s LEFT JOIN returns r ON r.sale_id = s.sale_id WHERE r.return_id IS NULL",
+        "SELECT COUNT(*) FROM sales s LEFT JOIN returns r ON r.sale_id = s.sale_id"
+      ],
+      "explain": "A LEFT JOIN keeps every sale line, filling the returns columns with NULL when there is no return; WHERE r.return_id IS NULL then keeps exactly the lines never returned: {{sqln:q3a_unreturned_lines}}. The INNER JOIN version has no unmatched rows to keep, so it returns 0. IS NOT NULL gives the {{n:rows.returns}} returned lines, and the query without WHERE returns all {{n:rows.sales}} lines.",
+      "hint": "Unmatched rows have NULL in the right-hand table."
+    },
+    "ta": {
+      "q": "ஒருபோதும் திரும்பாத sales lines-ஐ எண்ணும் query எது?",
+      "options": [
+        "SELECT COUNT(*) FROM sales s INNER JOIN returns r ON r.sale_id = s.sale_id WHERE r.return_id IS NULL",
+        "SELECT COUNT(*) FROM sales s LEFT JOIN returns r ON r.sale_id = s.sale_id WHERE r.return_id IS NOT NULL",
+        "SELECT COUNT(*) FROM sales s LEFT JOIN returns r ON r.sale_id = s.sale_id WHERE r.return_id IS NULL",
+        "SELECT COUNT(*) FROM sales s LEFT JOIN returns r ON r.sale_id = s.sale_id"
+      ],
+      "explain": "LEFT JOIN எல்லா sale lines-ஐயும் வைத்திருக்கும்; return இல்லாத இடத்தில் returns columns NULL ஆகும். WHERE r.return_id IS NULL அப்படிப்பட்ட lines-ஐ மட்டும் வைக்கும்: {{sqln:q3a_unreturned_lines}}. INNER JOIN பதிப்பில் பொருந்தாத rows இல்லை, அதனால் 0 வரும். IS NOT NULL திரும்பிய {{n:rows.returns}} lines-ஐ தரும்; WHERE இல்லாத query எல்லா {{n:rows.sales}} lines-ஐயும் தரும்.",
+      "hint": "பொருந்தாத rows-க்கு வலது table-இல் NULL இருக்கும்."
+    }
+  },
+  {
+    "lessonRef": "M3-L07",
+    "style": "scenario",
+    "tier": "professional",
+    "type": "mcq",
+    "skill": "Join fan-out inflates a count",
+    "difficulty": 2,
+    "marks": 1,
+    "answer": 3,
+    "caseGroup": "q3a-customers-join",
+    "en": {
+      "q": "An analyst runs this query and reports the result as \"customers who bought something\". Which statement is correct?",
+      "scenario": "SELECT COUNT(c.customer_id)\nFROM customers c\nINNER JOIN sales s\n  ON s.customer_id = c.customer_id;",
+      "options": [
+        "It returns {{n:all.customers}}, the number of buyers, so the label is right",
+        "It returns {{n:rows.customers}}, every customer in the table",
+        "It returns {{n:all.orders}}, one row per order",
+        "It returns {{n:all.lines}}, because customers repeat once per sale line; use COUNT(DISTINCT c.customer_id)"
+      ],
+      "explain": "Joining one customer to many sales lines fans out the rows: a customer with 12 lines appears 12 times, and COUNT counts every row. The result is {{n:all.lines}}, not a customer count. COUNT(DISTINCT c.customer_id) returns {{n:all.customers}}. {{n:rows.customers}} includes {{n:customers_never_bought}} customers who never bought, and {{n:all.orders}} is an order count that this join does not produce.",
+      "hint": "How many rows does one customer produce after the join?"
+    },
+    "ta": {
+      "q": "ஒரு analyst இந்த query-ஐ இயக்கி, முடிவை \"ஏதாவது வாங்கிய customers\" என்று தெரிவிக்கிறார். எந்த கூற்று சரி?",
+      "scenario": "-- கீழே உள்ள query\nSELECT COUNT(c.customer_id)\nFROM customers c\nINNER JOIN sales s\n  ON s.customer_id = c.customer_id;",
+      "options": [
+        "இது {{n:all.customers}} தரும், அதாவது வாங்கியவர் எண்ணிக்கை; label சரி",
+        "இது {{n:rows.customers}} தரும், table-இல் உள்ள எல்லா customers",
+        "இது {{n:all.orders}} தரும், ஒரு order-க்கு ஒரு row",
+        "இது {{n:all.lines}} தரும், ஏனெனில் customers ஒவ்வொரு sale line-க்கும் மீண்டும் வருவார்கள்; COUNT(DISTINCT c.customer_id) பயன்படுத்த வேண்டும்"
+      ],
+      "explain": "ஒரு customer பல sales lines-உடன் join ஆகும்போது rows பெருகும்: 12 lines உள்ள customer 12 முறை வருவார்; COUNT ஒவ்வொரு row-வையும் எண்ணும். முடிவு {{n:all.lines}}; அது customers எண்ணிக்கை அல்ல. COUNT(DISTINCT c.customer_id) {{n:all.customers}} தரும். {{n:rows.customers}} என்பதில் ஒருபோதும் வாங்காத {{n:customers_never_bought}} customers-உம் உள்ளனர்; {{n:all.orders}} என்பது orders எண்ணிக்கை, இந்த join அதைத் தராது.",
+      "hint": "Join-க்குப் பிறகு ஒரு customer எத்தனை rows உருவாக்குவார்?"
+    }
+  },
+  {
+    "lessonRef": "M3-L07",
+    "style": "sql_analysis",
+    "tier": "professional",
+    "type": "multi",
+    "skill": "Which joins keep the sales row count",
+    "difficulty": 2,
+    "marks": 1,
+    "answer": [
+      1,
+      3
+    ],
+    "caseGroup": "q3a-returns-join",
+    "en": {
+      "q": "Select all that apply. Which queries return exactly {{n:rows.sales}} rows, the same as SELECT * FROM sales? (Each sale has at most one return.)",
+      "options": [
+        "SELECT * FROM sales s INNER JOIN returns r ON r.sale_id = s.sale_id",
+        "SELECT * FROM sales s INNER JOIN products p ON p.product_id = s.product_id",
+        "SELECT * FROM customers c LEFT JOIN sales s ON s.customer_id = c.customer_id",
+        "SELECT * FROM sales s LEFT JOIN returns r ON r.sale_id = s.sale_id"
+      ],
+      "explain": "Every sale line has exactly one product, so the INNER JOIN to products keeps all {{n:rows.sales}} lines. The LEFT JOIN to returns keeps every sale, and because a sale has at most one return it adds no duplicates. INNER JOIN to returns keeps only the {{n:rows.returns}} returned lines. customers LEFT JOIN sales starts from customers and returns {{sqln:q3a_left_cust_star}} rows.",
+      "hint": "Check which table the rows start from and whether a match can duplicate or drop rows."
+    },
+    "ta": {
+      "q": "பொருந்தும் அனைத்தையும் தேர்ந்தெடுக்கவும். SELECT * FROM sales-ஐப் போலவே சரியாக {{n:rows.sales}} rows தரும் queries எவை? (ஒரு sale-க்கு அதிகபட்சம் ஒரு return.)",
+      "options": [
+        "SELECT * FROM sales s INNER JOIN returns r ON r.sale_id = s.sale_id",
+        "SELECT * FROM sales s INNER JOIN products p ON p.product_id = s.product_id",
+        "SELECT * FROM customers c LEFT JOIN sales s ON s.customer_id = c.customer_id",
+        "SELECT * FROM sales s LEFT JOIN returns r ON r.sale_id = s.sale_id"
+      ],
+      "explain": "ஒவ்வொரு sale line-க்கும் சரியாக ஒரு product இருப்பதால் products-உடன் INNER JOIN எல்லா {{n:rows.sales}} lines-ஐயும் வைக்கும். returns-உடன் LEFT JOIN ஒவ்வொரு sale-ஐயும் வைக்கும்; ஒரு sale-க்கு அதிகபட்சம் ஒரு return இருப்பதால் நகல் rows சேராது. returns-உடன் INNER JOIN திரும்பிய {{n:rows.returns}} lines-ஐ மட்டும் வைக்கும். customers LEFT JOIN sales, customers-இலிருந்து தொடங்கி {{sqln:q3a_left_cust_star}} rows தரும்.",
+      "hint": "rows எந்த table-இலிருந்து தொடங்குகின்றன, பொருத்தம் rows-ஐ பெருக்குமா குறைக்குமா என்று பாருங்கள்."
+    }
+  },
+  {
+    "lessonRef": "M3-L07",
+    "style": "calculation",
+    "tier": "professional",
+    "type": "mcq",
+    "skill": "OR instead of AND across joined tables",
+    "difficulty": 3,
+    "marks": 2,
+    "answer": 1,
+    "en": {
+      "q": "The analyst wanted sales of Electronics products at the Chennai branch only. What does this query actually return?",
+      "scenario": "SELECT SUM(s.quantity * s.unit_price\n         * (100 - s.discount_pct) / 100.0) AS sales\nFROM sales s\nINNER JOIN products p ON p.product_id = s.product_id\nINNER JOIN branches b ON b.branch_id = s.branch_id\nWHERE b.city = 'Chennai'\n   OR p.category = 'Electronics';",
+      "options": [
+        "{{sqlinr:q3a_chennai_elec}}",
+        "{{sqlinr:q3a_chennai_or_elec}}",
+        "{{inr:branch.Chennai.sales}}",
+        "{{inr:category.Electronics.sales}}"
+      ],
+      "explain": "OR keeps a line if it is from Chennai or it is an Electronics line, so the result is larger than either group: {{sqlinr:q3a_chennai_or_elec}}. The wanted figure, Chennai AND Electronics, is {{sqlinr:q3a_chennai_elec}}. {{inr:branch.Chennai.sales}} is all Chennai sales and {{inr:category.Electronics.sales}} is all Electronics sales; the OR total is bigger than both because it includes both groups.",
+      "hint": "A line passes if either condition is true."
+    },
+    "ta": {
+      "q": "Chennai branch-இல் Electronics products-இன் விற்பனை மட்டும் வேண்டும் என்று analyst விரும்பினார். இந்த query உண்மையில் என்ன தரும்?",
+      "scenario": "-- கீழே உள்ள query\nSELECT SUM(s.quantity * s.unit_price\n         * (100 - s.discount_pct) / 100.0) AS sales\nFROM sales s\nINNER JOIN products p ON p.product_id = s.product_id\nINNER JOIN branches b ON b.branch_id = s.branch_id\nWHERE b.city = 'Chennai'\n   OR p.category = 'Electronics';",
+      "options": [
+        "{{sqlinr:q3a_chennai_elec}}",
+        "{{sqlinr:q3a_chennai_or_elec}}",
+        "{{inr:branch.Chennai.sales}}",
+        "{{inr:category.Electronics.sales}}"
+      ],
+      "explain": "OR, Chennai-இல் இருந்தாலும் Electronics ஆக இருந்தாலும் line-ஐ வைக்கும்; அதனால் முடிவு இரு குழுக்களை விடப் பெரியது: {{sqlinr:q3a_chennai_or_elec}}. தேவையான Chennai AND Electronics மதிப்பு {{sqlinr:q3a_chennai_elec}}. {{inr:branch.Chennai.sales}} என்பது Chennai-இன் எல்லா விற்பனை; {{inr:category.Electronics.sales}} என்பது Electronics-இன் எல்லா விற்பனை; OR மொத்தம் இரண்டையும் சேர்ப்பதால் இரண்டை விடப் பெரியது.",
+      "hint": "இரண்டில் ஒரு நிபந்தனை உண்மையாக இருந்தாலும் line தேர்ச்சி பெறும்."
+    }
+  }
+]

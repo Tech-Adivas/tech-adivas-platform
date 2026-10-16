@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ADIVAS hero v2: Plan Studio</title>
+<style>
+:root{--red:#da0202;--red-d:#a80000;--red-l:#ff6b6b;--ink:#14161b;--char:#14161c;--panel:#1c2029;--line:#2c313d;--g1:#f4f4f2;--g3:#5a5f6a;--focus:#ffb703}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--g1);color:var(--ink)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.intro{padding:26px 0 12px}.intro h1{margin:0 0 6px;font-size:1.6rem;letter-spacing:-.02em}.intro p{margin:0 0 8px;color:var(--g3);max-width:76ch}
+.note{padding:10px 14px;border-left:4px solid var(--red);background:#fff;border-radius:6px;font-size:.92rem;color:var(--g3)}
+.hero{background:var(--char);color:#fff;border-radius:22px;margin:22px 0;overflow:hidden;position:relative}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(900px 340px at 85% -10%,rgba(218,2,2,.28),transparent 60%),radial-gradient(700px 300px at -5% 110%,rgba(255,107,107,.12),transparent 60%);pointer-events:none}
+.grid{position:relative;display:grid;grid-template-columns:1.02fr 1fr;gap:34px;padding:42px 38px 34px}
+@media(max-width:900px){.grid{grid-template-columns:1fr;padding:28px 20px}}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--red-l);font-weight:700;margin:0 0 14px}.eyebrow:before{content:"";width:22px;height:3px;background:var(--red-l);border-radius:2px}
+h2.h{margin:0 0 12px;font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.03;letter-spacing:-.035em;max-width:14ch}h2.h em{font-style:normal;color:var(--red-l)}
+.lead{margin:0 0 24px;color:#c9cedb;max-width:46ch;font-size:1.06rem}
+.q{margin:0 0 18px}.q>b{display:block;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:#a9afbd;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#232833;color:#fff;border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:44px;transition:.15s}
+.chip:hover{border-color:#4a5163}.chip[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.chip:focus-visible,.cta:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.pace{display:grid;gap:10px;background:#1a1e27;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.pace .r{display:grid;grid-template-columns:110px 1fr 70px;gap:12px;align-items:center;font-size:.92rem}.pace output{font-weight:800;text-align:right;color:#fff}
+input[type=range]{width:100%;accent-color:var(--red);height:28px}
+.pace .eq{margin:2px 0 0;font-size:.9rem;color:#c9cedb}.pace .eq b{color:#fff}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 20px 16px;position:relative}
+.plan header{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0 0 12px}.plan header b{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--red-l)}.plan header span{font-size:.82rem;color:#a9afbd}
+.plan ol{list-style:none;margin:0;padding:0}
+.plan li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start;animation:rise .35s both}
+.plan li:first-child{border-top:0}
+.plan li .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);font-weight:800;font-size:.82rem}
+.plan li b{display:block;font-size:1.02rem;line-height:1.25}.plan li small{display:block;color:#a9afbd;margin-top:2px}
+.plan li .build{display:block;margin-top:6px;font-size:.88rem;color:#e6e9f2}.plan li .build i{font-style:normal;color:var(--red-l);font-weight:700}
+.plan li .t{text-align:right;font-weight:800;white-space:nowrap}.plan li .t small{font-weight:500}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;border-top:2px solid var(--red);padding-top:12px;margin-top:6px}
+.tot b{font-size:1.7rem;letter-spacing:-.02em}.tot span{color:#c9cedb;font-size:.92rem}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.cta{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.cta.p{background:var(--red);color:#fff}.cta.s{background:#2b303c;color:#fff}.cta.l{background:transparent;color:#fff;border:1px solid var(--line)}
+.try{position:relative;margin:0 38px 34px;background:#1a1e27;border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:1fr 1.1fr;gap:18px}
+@media(max-width:900px){.try{margin:0 20px 24px;grid-template-columns:1fr}}
+.try h3{margin:0 0 4px;font-size:1rem}.try p{margin:0;color:#a9afbd;font-size:.9rem}
+.try textarea{width:100%;min-height:84px;border-radius:10px;border:1px solid var(--line);background:#12151c;color:#fff;font:inherit;padding:10px;resize:vertical}
+.res{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:.92rem}.res li{display:flex;gap:8px;align-items:flex-start}.res li span{flex:none;min-width:40px;text-align:left;font-weight:800}
+.res li.ok span{color:#6fe3a0}.res li.no span{color:var(--red-l)}.score{font-weight:800;font-size:1.1rem;margin:0 0 6px}
+.fine{position:relative;padding:0 38px 22px;margin:0;color:#8f96a6;font-size:.82rem;max-width:90ch}
+@media(max-width:900px){.fine{padding:0 20px 18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.why{margin:30px 0 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.why div{background:#fff;border:1px solid #e4e2df;border-radius:14px;padding:16px}.why b{display:block;margin-bottom:4px}.why p{margin:0;color:var(--g3);font-size:.93rem}
+@media print{.hero:before,.try,.fine,.chips,.pace,.acts,.intro,.why{display:none}.hero{background:#fff;color:#000}.plan{background:#fff;color:#000;border:0}.plan li small,.plan header span,.tot span{color:#333}}
+</style></head><body>
+<div class="wrap">
+<div class="intro"><h1>ADIVAS hero v2: the Plan Studio</h1>
+<p>Beyond the metro line. The hero is a small studio where the visitor builds their own plan in about twenty seconds: pick a goal, set how many hours a day they can really study, and the plan recomputes from real ADIVAS programmes, hours and capstone projects. A skill check you can try right there shows how we teach, without any claim.</p>
+<p class="note"><b>Honest by construction:</b> every number is arithmetic on published programme hours; nothing is invented (no learner counts, ratings, placement or salary); fees never appear; the prompt check is a visible rule-based demo, not AI. Preview only; the live site is unchanged.</p></div>
+
+<section class="hero" aria-labelledby="h">
+ <div class="grid">
+  <div>
+   <p class="eyebrow">ADIVAS School of Future Technologies</p>
+   <h2 class="h" id="h">Learn future skills. <em>Plan your route.</em></h2>
+   <p class="lead">Pick a goal and the time you really have. Get the programmes, the projects you will build and how long it takes, before you talk to anyone.</p>
+   <div class="q" role="group" aria-labelledby="gq"><b id="gq">1. I want to</b>
+     <div class="chips" id="goals"></div></div>
+   <div class="q"><b>2. Time I can give</b>
+     <div class="pace">
+       <div class="r"><label for="hpd">Hours a day</label><input id="hpd" type="range" min="1" max="4" step="0.5" value="2"><output id="hpdo" for="hpd">2 h</output></div>
+       <div class="r"><label for="dpw">Days a week</label><input id="dpw" type="range" min="3" max="7" step="1" value="6"><output id="dpwo" for="dpw">6 days</output></div>
+       <p class="eq" id="eq" aria-live="polite"></p>
+     </div></div>
+  </div>
+  <div class="plan" aria-live="polite" aria-labelledby="pt">
+   <header><b id="pt">Your plan</b><span id="goalname"></span></header>
+   <ol id="route"></ol>
+   <div class="tot"><span>Total at your pace, taken one after another</span><b id="total"></b></div>
+   <div class="acts"><button class="cta p" id="talk" type="button">Talk to a counsellor about this plan</button><button class="cta s" id="copy" type="button">Copy my plan</button><button class="cta l" id="print" type="button">Print</button></div>
+   <p class="eq" id="msg" role="status" style="margin:10px 0 0;color:#a9afbd;font-size:.85rem"></p>
+  </div>
+ </div>
+ <div class="try">
+   <div><h3>Try how we teach: a one-minute prompt check</h3><p>Write a prompt for an AI assistant. We check four habits of a good prompt. A sample, rule-based check; no AI is used.</p>
+     <label for="pr" style="display:block;margin:10px 0 6px;font-size:.8rem;color:#a9afbd">Your prompt</label>
+     <textarea id="pr">Explain loops.</textarea></div>
+   <div><p class="score" id="score"></p><ul class="res" id="res"></ul></div>
+ </div>
+ <p class="fine">Durations are estimates: published programme hours divided by the weekly hours you choose, shown in months at four teaching weeks to a month. Programmes can be taken back to back; batch dates and availability are confirmed by a counsellor. This is not a promise of any job or outcome.</p>
+</section>
+
+<div class="why">
+ <div><b>Why this beats a map</b><p>A map shows a picture. This answers the real question: how long will it take me, with the time I have, and what will I have built.</p></div>
+ <div><b>Your own pace is the input</b><p>It starts at two hours a day, six days a week (twelve hours), and the plan changes the moment you move a slider.</p></div>
+ <div><b>Shows teaching, not claims</b><p>The skill check lets a visitor feel how ADIVAS gives feedback. No counts, ratings, logos or salaries.</p></div>
+ <div><b>Works without scripts</b><p>Build note: server-render the default plan as a plain list of real programmes, then enhance. Keyboard, screen reader and reduced-motion ready.</p></div>
+</div>
+</div>
+<script>
+var D={
+ "goals": {
+  "data": [
+   "python-foundation-programming-foundation-with-python",
+   "data-analytics-power-bi",
+   "ai-machine-learning"
+  ],
+  "software": [
+   "python-foundation-programming-foundation-with-python",
+   "core-java-foundation",
+   "frontend-development-with-ai"
+  ],
+  "cloud": [
+   "linux-administration",
+   "cyber-security",
+   "cloud-devops"
+  ],
+  "office": [
+   "complete-beginner-complete-beginner-office-programme",
+   "advanced-excel-power-bi",
+   "tally-prime-gst"
+  ],
+  "design": [
+   "autocad",
+   "2d-3d-design",
+   "dim"
+  ]
+ },
+ "courses": {
+  "python-foundation-programming-foundation-with-python": {
+   "t": "Python Foundation",
+   "h": 48,
+   "w": 8,
+   "p": "Shop sales tracker",
+   "o": "Plan, write, test and debug small Python programs that use decisions, loops, functions, lists, dictionaries, files and errors, and explain how they wo"
+  },
+  "data-analytics-power-bi": {
+   "t": "Data Analytics & Power BI",
+   "h": 90,
+   "w": 12,
+   "p": "Multi-Branch Business Intelligence Dashboard",
+   "o": "Turn raw business data into decisions with Excel, SQL, Power Query, Power BI and DAX, and defend a dashboard you built."
+  },
+  "ai-machine-learning": {
+   "t": "AI & Machine Learning",
+   "h": 240,
+   "w": 20,
+   "p": "Evaluated predictive-model notebook and report",
+   "o": "Prepare data, build and compare regression, classification, tree and clustering models, evaluate them without leakage, and explain them in a notebook."
+  },
+  "core-java-foundation": {
+   "t": "Core Java Foundation",
+   "h": 72,
+   "w": 10,
+   "p": "Bank account manager",
+   "o": "Write, run, test and debug object-oriented Java programs using classes, interfaces, collections, exceptions and files, and finish a tested console app"
+  },
+  "frontend-development-with-ai": {
+   "t": "Frontend Development with AI",
+   "h": 144,
+   "w": 12,
+   "p": "Local services finder: an accessible, tested and deployed React app",
+   "o": "Build, test and deploy an accessible, responsive React web app that uses a web API, and check AI-suggested code before you trust it."
+  },
+  "linux-administration": {
+   "t": "Linux Administration",
+   "h": 96,
+   "w": 8,
+   "p": "Office Linux server: build, monitor and recover",
+   "o": "Install and run a lab Linux server: manage users, permissions, services, SSH and a firewall, automate with Bash, back up data and fix faults."
+  },
+  "cyber-security": {
+   "t": "Cyber Security",
+   "h": 192,
+   "w": 16,
+   "p": "Defensive assessment of a small clinic lab",
+   "o": "Secure and monitor a small Linux and network setup, test it with permission in an isolated lab, and write a prioritised remediation report."
+  },
+  "cloud-devops": {
+   "t": "Cloud & DevOps",
+   "h": 288,
+   "w": 24,
+   "p": "Monitored and recoverable cloud deployment",
+   "o": "Build, containerise, test and deploy a web app on AWS with Linux, Git, Docker, CI/CD and Terraform, plus monitoring, backups, security and cost contro"
+  },
+  "complete-beginner-complete-beginner-office-programme": {
+   "t": "Complete beginner - Complete Beginner Office Programme",
+   "h": 78,
+   "w": 12,
+   "p": "Small business office pack for a tea stall",
+   "o": "Use a computer safely, manage files and email, and produce a letter, a spreadsheet with a chart and a short presentation for one office task."
+  },
+  "advanced-excel-power-bi": {
+   "t": "Advanced Excel + Power BI",
+   "h": 96,
+   "w": 8,
+   "p": "Validated sales and finance dashboard",
+   "o": "Clean messy business data, analyse it with Excel and DAX, and deliver a checked, interactive Power BI sales and finance dashboard."
+  },
+  "tally-prime-gst": {
+   "t": "Tally Prime + GST",
+   "h": 100,
+   "w": 10,
+   "p": "Trading company case",
+   "o": "Maintain routine books, reconcile bank and GST records and prepare draft compliance reports."
+  },
+  "autocad": {
+   "t": "AutoCAD",
+   "h": 96,
+   "w": 8,
+   "p": "Dimensioned and plotted drawing portfolio for a small building or part",
+   "o": "Draw, layer, dimension and annotate accurate 2D drawings in AutoCAD, then plot them to a stated scale and check them for errors."
+  },
+  "2d-3d-design": {
+   "t": "2D & 3D Design",
+   "h": 144,
+   "w": 12,
+   "p": "Portfolio for a small design: a study desk or a 3 m by 4 m room",
+   "o": "Draft dimensioned 2D drawings, build 3D models from them, present them on scaled sheets and deliver a checked drawing portfolio for one small design."
+  },
+  "dim": {
+   "t": "DIM - Diploma in Multimedia",
+   "h": 144,
+   "w": 24,
+   "p": "Branded multimedia campaign portfolio",
+   "o": "Plan a creative brief, produce checked graphics, photo edits, short video with clean audio and simple animation, and publish them in an accessible por"
+  }
+ }
+};
+var GOALS={data:'work with data and AI',software:'build software',cloud:'run cloud and keep systems secure',office:'master office work and accounts',design:'design and draw'};
+var $=function(i){return document.getElementById(i)};var goal='data';
+function fmt(n){return (Math.round(n*10)/10)+''}
+function months(h,hpw){return h/hpw/4}
+function mo(m){var r=Math.max(0.5,Math.round(m*2)/2);return fmt(r)+(r===1?' month':' months')}
+function build(){
+ var g=$('goals');g.innerHTML='';Object.keys(GOALS).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=GOALS[k];b.setAttribute('aria-pressed',k===goal);b.onclick=function(){goal=k;build();render()};g.appendChild(b)});
+}
+function render(){
+ var hpd=+$('hpd').value,dpw=+$('dpw').value,hpw=hpd*dpw;$('hpdo').textContent=fmt(hpd)+' h';$('dpwo').textContent=dpw+' days';
+ $('eq').innerHTML='<b>'+fmt(hpd)+' h x '+dpw+' days = '+fmt(hpw)+' hours a week</b>';
+ $('goalname').textContent='to '+GOALS[goal];
+ var ids=D.goals[goal],tot=0,th=0,ol=$('route');ol.innerHTML='';
+ ids.forEach(function(id,i){var c=D.courses[id],m=months(c.h,hpw);tot+=m;th+=c.h;var li=document.createElement('li');li.style.animationDelay=(i*70)+'ms';
+  li.innerHTML='<span class="n">'+(i+1)+'</span><div><b>'+c.t.replace(/^Complete beginner - /,'')+'</b><small>'+c.h+' training hours</small><span class="build"><i>You build:</i> '+c.p+'</span></div><div class="t">'+mo(m)+'</div>';ol.appendChild(li)});
+ $('total').textContent=mo(tot)+' · '+th+' h';
+ $('msg').textContent='';
+}
+function text(){var hpd=+$('hpd').value,dpw=+$('dpw').value,hpw=hpd*dpw,ids=D.goals[goal],tot=0,th=0,l=[];
+ ids.forEach(function(id,i){var c=D.courses[id],m=months(c.h,hpw);tot+=m;th+=c.h;l.push((i+1)+'. '+c.t+' - '+mo(m)+' ('+c.h+' h). You build: '+c.p)});
+ return 'My ADIVAS plan: to '+GOALS[goal]+'\nPace: '+fmt(hpd)+' h x '+dpw+' days = '+fmt(hpw)+' h a week\n'+l.join('\n')+'\nTotal: about '+mo(tot)+' ('+th+' hours), one after another. An estimate; a counsellor confirms batches.'}
+$('hpd').oninput=render;$('dpw').oninput=render;
+$('copy').onclick=function(){var t=text();(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('msg').textContent='Plan copied. Paste it into a message or bring it to your counsellor.'},function(){$('msg').textContent='Copy is not available here. Use Print instead.'})};
+$('print').onclick=function(){window.print()};
+$('talk').onclick=function(){$('msg').textContent='In the live site this opens the existing enquiry form with this plan attached. Preview only.'};
+// prompt check
+function check(){var p=$('pr').value,w=p.trim().split(/\s+/).filter(Boolean).length,low=p.toLowerCase();
+ var tests=[['Says who is asking or who the answer is for',/\b(as a|for a|for an|i am a|i'm a|beginner|student|class \d+|teacher|manager)\b/.test(low),'Add who you are or who it is for, for example "for a Class 9 student".'],
+ ['Gives context (what you already know or the situation)',w>=12||/\b(because|i am learning|my |we have|given|using)\b/.test(low),'Add one or two sentences of context so the answer fits you.'],
+ ['Asks for a clear output (steps, list, table, example)',/\b(steps|list|table|example|bullet|summary|short|explain in|code|compare)\b/.test(low),'Say what shape you want: steps, a short list, a table or an example.'],
+ ['Sets a limit (length, level or what to avoid)',/\b(under|no more than|at most|within|words|simple|plain|avoid|without|only)\b/.test(low),'Add a limit, such as "under 100 words" or "in plain language".']];
+ var s=tests.filter(function(t){return t[1]}).length;$('score').textContent=s+' of 4 good-prompt habits';
+ $('res').innerHTML=tests.map(function(t){return '<li class="'+(t[1]?'ok':'no')+'"><span>'+(t[1]?'Yes':'Add')+'</span><div>'+(t[1]?t[0]:t[0]+'. '+t[2])+'</div></li>'}).join('')}
+$('pr').oninput=check;
+build();render();check();
+</script></body></html>

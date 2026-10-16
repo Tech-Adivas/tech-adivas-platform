@@ -1,0 +1,170 @@
+[
+ {
+  "where": "M7-L05 explain (paragraph 4) and mistakes[2]",
+  "severity": "error",
+  "problem": "States 'Until members are assigned, no one is restricted by the role' and lists 'never assigning members ... so nobody is restricted' as the consequence. Wrong and unsafe: once a model has RLS roles, a Viewer who is not assigned to any role sees no data (the report fails or shows blank), it does not fall back to all data. Unassigned roles do not leak data to viewers; people with edit rights are the ones who bypass RLS.",
+  "fix": "Replace the sentence with: 'Until people are assigned to a role, viewers who are not in any role cannot see data from this model, so assign members before you share the report. People with edit rights in the workspace are not restricted by RLS at all.' Replace mistakes[2] with: 'Creating roles in Desktop but never assigning members in the Service, so the intended readers see no data and the owner assumes the report is broken.'"
+ },
+ {
+  "where": "M7-L05 explain (paragraph 3), topics[1].points[2]",
+  "severity": "risky",
+  "problem": "Hedges the key rule ('people with edit rights ... may not be restricted'). Microsoft documents it plainly: RLS restricts only users with the Viewer role; workspace Admin, Member and Contributor are not restricted by RLS. Learners need the firm rule.",
+  "fix": "Replace with: 'RLS applies to people who have the Viewer role (and to people who open an app). Workspace Admins, Members and Contributors can edit content and are not restricted by RLS. Check Microsoft's current documentation for the exact wording, but never put a restricted reader in an editing role.'"
+ },
+ {
+  "where": "M7-L06 worked.solution",
+  "severity": "error",
+  "problem": "Says a measure using ALL ( Branches ) or REMOVEFILTERS 'can remove the role filter from the result in some patterns'. False: ALL, REMOVEFILTERS and similar functions can never remove a row-level security filter. This also contradicts DA-L16, which tells learners the share measure shows 100% under the role.",
+  "fix": "Replace the last sentences with: 'Do not look at ALL or REMOVEFILTERS: they cannot remove a row-level security filter, so a measure that removes the Branch filter still only sees the rows the role allows. If the full-company figure appears, View as is not active, or you are looking at the file without the role ticked.'"
+ },
+ {
+  "where": "M7-L06 troubleshooting[1].fix",
+  "severity": "error",
+  "problem": "Gives 'they may not be assigned to the role in the Service' as a reason why a reader sees all branches. A viewer who is not assigned sees no data, not all data. The real causes of 'sees everything' are an editing workspace role, being the model owner, or a role rule on the wrong table.",
+  "fix": "Replace with: 'They probably have an editing role in the workspace (Admin, Member or Contributor), which RLS does not restrict, or the role filter is on the wrong table or column. Readers who are in no role see no data, not all data. Check workspace roles and the role rule; ask the trainer.'"
+ },
+ {
+  "where": "M6-L08 examples[0] (Sales Headline) and troubleshooting[0]",
+  "severity": "error",
+  "problem": "With no Year selected [Sales YoY %] is not blank: SAMEPERIODLASTYEAR on the whole 2024-2025 range returns 2024 sales as the 'prior period', so [Sales YoY %] is 109.2% and the headline reads 'Sales rose 109.2% compared with last year'. The note and troubleshooting say the blank case covers the no-Year state, which is false, and the expected text only covers 2025 and 2024.",
+  "fix": "Change the measure to: Sales Headline =\\nVAR _yoy = [Sales YoY %]\\nRETURN\\n    IF (\\n        NOT HASONEVALUE ( Calendar[Year] ) || ISBLANK ( _yoy ),\\n        \"Sales for the selected period\",\\n        \"Sales \" & IF ( _yoy >= 0, \"rose \", \"fell \" ) & FORMAT ( ABS ( _yoy ), \"0.0%\" ) & \" compared with last year\"\\n    )\\nAdd to expected: 'With no Year selected, or both years selected, the generic text appears, because a year-on-year comparison only makes sense for one year.' Change the troubleshooting fix to: 'Test every Year state; with no Year selected, [Sales YoY %] compares the whole range with a shifted range and gives a misleading figure, so test HASONEVALUE ( Calendar[Year] ) as in the example.'"
+ },
+ {
+  "where": "DA-L15 verification[0] / M6-L09 checkpoints",
+  "severity": "minor",
+  "problem": "Only the 2025 and 2024 states of Sales YoY % are described. With Year cleared the card shows about 109.2% (all-years sales against the shifted range), which a learner will see and may think is an error.",
+  "fix": "Add to DA-L15 verification[0]: 'With no Year selected the Sales YoY % card is not meaningful (it compares the whole range with a shifted range); show it only when one year is selected.'"
+ },
+ {
+  "where": "M9-L06 worked.solution",
+  "severity": "risky",
+  "problem": "Uses 'Electronics and Apparel together account for 56.00% of all returns' to suggest a larger Electronics range might raise returns. Electronics has only 34 of 150 returns (22.67%) against about 29% of sales; Apparel has 50 (33.33%). The data does not support a returns risk specific to Electronics.",
+  "fix": "Replace with: 'Electronics contributes ₹26,19,334.90 of sales over two years (page 2) at the lowest margin of the six categories, 10.44%. Before expanding the range, review that margin; in the returns data Apparel has the most returns by count.' Remove the 56.00% sentence."
+ },
+ {
+  "where": "M8-L04 explain (paragraph 1), takeaways[1], mistakes[1]",
+  "severity": "risky",
+  "problem": "Says 'some drafts are correct' and 'some drafts may be right'. In DS-07 every draft carries a planted defect (Draft 6 also has three true sentences). The text misleads and conflicts with the trainer key, while the lab trainerNote says learners must not be told defect counts.",
+  "fix": "Replace 'Some are correct, some contain a plausible fault' with 'Each draft may contain faults, and a draft can also contain correct parts. Your task is to find out, with evidence, which parts are right and which are not.' Replace takeaway 'Some drafts are right; evidence decides, not suspicion.' with 'Evidence decides, not suspicion: record what passed as well as what failed.' Replace mistakes[1] with 'Rewriting a whole draft instead of testing it, so you lose track of which parts were correct.'"
+ },
+ {
+  "where": "DA-L18 steps[3] (Verify Draft 2)",
+  "severity": "risky",
+  "problem": "'Look at what happens where there is no prior period' points straight at the planted blank-handling defect.",
+  "fix": "Replace the last sentence with: 'Check three cells: the year 2025, the year 2024 and December 2025, and compare each with your own calculation by hand.'"
+ },
+ {
+  "where": "DA-L18 steps[4] (Verify Draft 3)",
+  "severity": "risky",
+  "problem": "'Explain precisely what each joined table does to the number of rows' and the instruction to count rows before and after the join tell the learner the defect is a join that changes the row count.",
+  "fix": "Replace the detail with: 'Run Draft 3. Then write your own query for the same result from the sales table alone and compare month by month. Explain any difference you find.'"
+ },
+ {
+  "where": "DA-L18 steps[5] (Verify Draft 4)",
+  "severity": "risky",
+  "problem": "'Find which customers are missing and explain why' tells learners that customers are missing, i.e. the defect.",
+  "fix": "Replace with: 'Run Draft 4 and count the rows returned. Compare with what the request asked for and with the customers table, and decide whether the assistant's own note about the query is true.'"
+ },
+ {
+  "where": "DA-L18 steps[6] (Verify Draft 5) and commonProblems[2].fix",
+  "severity": "risky",
+  "problem": "'including anything that would break on another computer' and 'a fixed personal path is itself a defect' give away planted defect 1 of Draft 5.",
+  "fix": "Step: replace 'including anything that would break on another computer' with 'and judge whether the query would still work for a colleague or after publishing'. commonProblems[2]: 'The M query shows an error at the first step. Point it at your own copy of the DS-05 file for the test, then read each Applied Step to see what the error says.'"
+ },
+ {
+  "where": "DA-L18 steps[7] (Verify Draft 6)",
+  "severity": "risky",
+  "problem": "Tells learners that some wrong sentences come from 'the wrong denominator' and others from 'mixing up two measures', which names the defects behind [b] and [g].",
+  "fix": "Replace the last sentence with: 'For each sentence that disagrees, work out how the wrong figure was produced and write that down.'"
+ },
+ {
+  "where": "DA-L18 verification[6]",
+  "severity": "risky",
+  "problem": "Reveals that sentence [f] is wrong and gives its true value (-1.06%) before the learner has tested it.",
+  "fix": "Replace with: 'Every sentence [a] to [g] of Draft 6 has a verdict, the value you found and, where it disagrees with the data, a corrected statement with the true figure.'"
+ },
+ {
+  "where": "DA-L12 verification (outside assigned scope, found while checking DS-07)",
+  "severity": "risky",
+  "problem": "Text says 'The deliberately wrong sum of Unit Price shows ₹43,62,331.00', which is the planted wrong figure of DS-07 Draft 1, shown to learners before DA-L18 and naming the defect.",
+  "fix": "Replace with: 'A measure that adds Sales[Unit Price] on its own does not give the sales total; confirm that your Total Sales is not that figure.' Remove the figure ₹43,62,331.00."
+ },
+ {
+  "where": "DA-L16 steps[6] (Find what RLS does not protect)",
+  "severity": "minor",
+  "problem": "The step states the finding in advance ('REMOVEFILTERS cannot remove a security filter') and step 4 asks learners to predict it, so the prediction exercise is spoilt; verification[5] also states the result.",
+  "fix": "Step 7 detail: 'Test whether Branch Sales Share % changes under the role and write down why. Then write down why a .pbix file handed to a person is not secure. Check your reasoning in Microsoft's current documentation.' (Keep the 100.00% value only in verification and the trainer view.)"
+ },
+ {
+  "where": "DA-L16 steps[9]",
+  "severity": "minor",
+  "problem": "'Public' publishing is described loosely; the feature is a public web link.",
+  "fix": "Replace 'Public means everyone on the internet, including search engines.' with 'A publish-to-web style link can be opened by anyone who has the link, with no sign-in, and may be found by others; never use it for company data.'"
+ },
+ {
+  "where": "M6-L03 examples[1], M6-L09 examples[1] and other checkpoints showing ₹90,39,981",
+  "severity": "minor",
+  "problem": "Cards are shown as Indian-grouped (₹90,39,981). Desktop shows lakh grouping only if the report/machine language and regional settings are English (India); otherwise a learner sees ₹9,039,981. A learner may think the card is wrong.",
+  "fix": "Add to M6-L03 examples[1] note: 'Digit grouping follows your Desktop language and regional settings: ₹9,039,981 and ₹90,39,981 are the same value.'"
+ },
+ {
+  "where": "DA-L15 steps[5] vs M6-L10 steps[5]; DA-L15 page 2 vs M6-L10",
+  "severity": "minor",
+  "problem": "DA-L15 asks for the top 10 customers and a Category matrix with drill-down on page 2, while lesson M6-L10 builds a top 5 customers table and a Branch by Segment matrix. DA-L15 step 'Add tooltips and navigation' contains no tooltip instruction. DA-L15 page 1 line uses Year as legend; M6-L09 uses Sales Rolling 3M as a second line.",
+  "fix": "Align: change M6-L10 step 6 to 'a table of the top 10 customers by Total Sales (Top N filter on Customers[Customer Name])', or change DA-L15 step 6 to top 5. Rename DA-L15 step 'Add tooltips and navigation' to 'Add navigation and titles', or add 'Add a report-page tooltip to the branch bar chart showing Gross Profit and Profit Margin %.'"
+ },
+ {
+  "where": "DA-CAP verification[5] and expectedOutput",
+  "severity": "minor",
+  "problem": "'Return Rate % is 3.00%' is stated as a fact but Return Rate % is not one of the 16 named measures and its definition is not given (3.00% is returns rows divided by sales lines, 150/5,000).",
+  "fix": "Replace with: 'Returns: Total Refunds ₹2,48,306.00 on 150 returns and Net Sales ₹87,91,675.35; if you define a return rate as returned lines divided by sales lines it is 3.00%.'"
+ },
+ {
+  "where": "DA-CAP trainerNote",
+  "severity": "minor",
+  "problem": "The capstone lab never says that it is mandatory and needs trainer approval; only the certification note and M9 lessons say so. The certificate gates should be stated consistently in the capstone itself.",
+  "fix": "Append: 'The capstone is mandatory and must be approved by the trainer before the certificate can be issued. It carries 25% of the overall score, which must be at least 70%, with at least 60% in DA-EXAM and a completed viva.'"
+ },
+ {
+  "where": "DA-CAP steps[11] (5-8 minutes), M9-L06 explain (six minutes), DA-VIVA scenario (ten minutes plus fifteen of questions)",
+  "severity": "minor",
+  "problem": "Three different demonstration lengths are given.",
+  "fix": "Use one wording: 'a demonstration of about ten minutes, followed by questions' in DA-CAP step 12, M9-L06 explain and topics, and DA-VIVA."
+ },
+ {
+  "where": "DA-CAP rubric[7] ('...sound answers in the viva')",
+  "severity": "minor",
+  "problem": "The viva is a separate mandatory component worth 10%; scoring viva answers inside the capstone rubric double counts it.",
+  "fix": "Replace descriptor with: 'A clear demonstration of the report and complete documentation with a correct submission package.'"
+ },
+ {
+  "where": "M9-L07 explain (Power BI practical examination) vs DA-EXAM scenario",
+  "severity": "minor",
+  "problem": "The lesson says duration, permitted materials and AI rules are announced by trainer; DA-EXAM fixes 90 minutes, own notes allowed and no AI assistant.",
+  "fix": "In M9-L07 replace the sentence with: 'The examination lasts 90 minutes. You may use your own notes; no AI assistant is allowed. Your trainer will confirm any other rules before you start.'"
+ },
+ {
+  "where": "M9-L05 selfCheck/examples[0] and M9-L02 page plan",
+  "severity": "minor",
+  "problem": "Plans '4 to 6 visuals' per page, but page 1 has five cards, a line chart, a bar chart and two slicers (more than 6).",
+  "fix": "Say 'about 4 to 6 main visuals, not counting cards and slicers' or change the rule to 'no more than about ten objects per page'."
+ },
+ {
+  "where": "M8-L03 explain (Copilot paragraph)",
+  "severity": "minor",
+  "problem": "States as fact what Copilot 'can help' do (create reports, write DAX, summarise visuals). The course rule is not to state vendor AI features as facts.",
+  "fix": "Replace with: 'Microsoft offers AI assistance inside Power BI. Which features exist, and whether you can use them, depends on your version, licence, your organisation's capacity and tenant settings, so check Microsoft's current documentation and your administrator before relying on it.'"
+ },
+ {
+  "where": "trainer/DA-L18-answer-key.md Draft 2 fix",
+  "severity": "minor",
+  "problem": "Offers 'DIVIDE ( CurrentSales, PriorSales ) - 1 with the blank handled' as equivalent; unhandled it returns -100% (blank minus 1) for 2024, not blank.",
+  "fix": "Replace the alternative with: 'or IF ( NOT ISBLANK ( PriorSales ), DIVIDE ( CurrentSales, PriorSales ) - 1 ); the bare DIVIDE ( CurrentSales, PriorSales ) - 1 returns -100.00% for 2024, not blank.'"
+ },
+ {
+  "where": "DS-07 (ai_drafts_to_verify.txt) Draft 1 note",
+  "severity": "minor",
+  "problem": "The note 'Total Sales sums the price column' states the nature of the defect in plain words next to a comment saying revenue after discounts; a learner can find the defect without testing. Everything else in the file is accurate and the figures in the key (43,62,331.00; -26,50,807.00; -60.77%; 1,48,82,495.50; 596 rows; 220 lines and ₹3,87,465.65; 9.23%; 1.57% and 1.59%; Electronics 10.44%, Apparel 34.23%; 13,480 units; -1.06%) all match the database.",
+  "fix": "Replace the note with: \"Note from the assistant: 'This is fast and works with any slicer.'\""
+ }
+]

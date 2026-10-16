@@ -1,0 +1,52 @@
+[
+ {
+  "lab": "DA-L10",
+  "field": "steps[5].detail",
+  "newText": "Transform every column name to lower case and trim spaces so Order_Date becomes order_date. Then select only the ten standard columns (sale_id, order_id, order_date, branch_id, customer_id, product_id, quantity, unit_price, discount_pct, payment_method). This removes the December remarks column. Do not tell the column selection to ignore missing columns: use an ignore-if-missing option only on a rename step, so that a file with a missing required column fails loudly instead of turning into an empty column."
+ },
+ {
+  "lab": "DA-L10",
+  "field": "steps[6].detail",
+  "newText": "Filter out rows where sale_id is null or equals Total. Do this after the header step. The Total row does not cause errors (its quantity is {{n:month.2025-12.units}} and its other fields are empty), so nothing warns you: it just adds one wrong row and {{n:month.2025-12.units}} extra units, which only the row count and the distinct sale_id check will reveal. Keep a note of how many rows you removed from the December file."
+ },
+ {
+  "lab": "DA-L10",
+  "field": "steps[9].detail",
+  "newText": "In the file-list query add a custom column that calls fnCleanMonth on each Content value. Rename Name to Source File and remove the other columns, keeping Source File and the new column. Expand the new column with the expand button (Table.ExpandTableColumn) so the twelve small tables become one table that still has a Source File column, which lets you trace any row to its file."
+ },
+ {
+  "lab": "DA-L10",
+  "field": "steps[11].detail",
+  "newText": "Name the final query Sales 2025 Combined. Untick Enable load on any helper table query (for example the file list) so only the final table loads; the parameter and the function are not loaded to the model anyway. Write one short description per query (right-click, Properties) that says what it does, then Close and Apply."
+ },
+ {
+  "lab": "DA-L10",
+  "field": "commonProblems[0].fix",
+  "newText": "Set the Columns option in the CSV step to the widest file in the set (11, because of December's remarks column) and skip down to the sale_id row before promoting headers."
+ },
+ {
+  "lab": "DA-L10",
+  "field": "commonProblems[1].fix",
+  "newText": "Check that header names are trimmed and lower-cased before you select columns. Do not hide a missing required column by ignoring missing columns in the select step; fix the rename or the header spelling instead."
+ },
+ {
+  "lab": "DA-L10",
+  "field": "commonProblems[2].problem",
+  "newText": "The combined table has {{sqln:pqfix_rows_with_total}} rows, a sale_id value Total, or December shows {{sqln:pqfix_dec_units_doubled}} units instead of {{n:month.2025-12.units}}."
+ },
+ {
+  "lab": "DA-L10",
+  "field": "commonProblems[2].fix",
+  "newText": "The December Total row is still in the data. Filter out rows where sale_id is Total (and null) inside the cleaning function. The rupee total will not change because that row has no price, so check the row count instead."
+ },
+ {
+  "lab": "DA-L10",
+  "field": "scenario",
+  "newText": "Every month the Tamarind Lane Retail head office emails each branch's sales as one CSV file. The MIS executive has been pasting the twelve 2025 files into one sheet by hand and breaks it whenever a file changes shape. Management wants one Power Query that reads the whole folder, so next year's files only need to be dropped in the folder and refreshed. Three files are known to be different: August has three title lines above the header, October spells the header Order_Date, and December has an extra remarks column and a Total row at the bottom. Your query must cope with all three, and with ordinary months, by the same logic. Naming note: the lessons (Lesson M4-L11) use ParseMonth, Sales2025 and Line Sales, while this lab uses fnCleanMonth, Sales 2025 Combined and Amount; use the lab names for the submission."
+ },
+ {
+  "lab": "DA-L09",
+  "field": "steps[10].detail",
+  "newText": "Before Close & Apply, rename the six retail queries Sales, Products, Customers, Branches, Returns and Calendar, as Module 5 expects (the profiling steps above use the file names). Close the Power Query Editor with Close & Apply for the six retail tables only (disable load for the twelve monthly queries by unticking Enable load in the query right-click menu), and save the file as DA-L09_profile.pbix. Take two screenshots: the Queries pane and the Column profile of the Sales query."
+ }
+]

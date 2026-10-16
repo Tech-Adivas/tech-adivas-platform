@@ -1,0 +1,167 @@
+/** Navigation for the signed-in areas, by role. Pure data so it can be tested; hiding a link is never the access control (the server checks every request). */
+export type NavLink = {href: string; label: string};
+const learner: NavLink[] = [
+  {href: '/learn/home', label: 'Dashboard'}, {href: '/learn/quiz', label: 'Quizzes'}, {href:'/learn/gradebook',label:'Gradebook'}, {href: '/learn/results', label: 'Quiz results'}, {href: '/learn/attendance', label: 'Attendance'}, {href: '/learn/certificates', label: 'Certificates'},
+  {href: '/learn/launchpad', label: 'Career launchpad'}, {href: '/learn/passport', label: 'Skill Passport'}, {href: '/learn/placements', label: 'Placements'}, {href: '/learn/interview', label: 'Mock interview'}, {href: '/learn/resume', label: 'Resume'}, {href: '/learn/profile', label: 'My profile'},
+];
+const trainer: NavLink[] = [
+  {href: '/trainer', label: 'My batches'}, {href: '/trainer/attendance', label: 'Attendance'}, {href:'/admin/assessments',label:'Assessment Centre'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/quizzes', label: 'Batch assessments'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/questions', label: 'Question bank'}, {href: '/admin/studio', label: 'Content studio'},
+];
+const academic: NavLink[] = [
+  {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href:'/admin/assessments',label:'Assessment Centre'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/quizzes', label: 'Batch assessments'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/questions', label: 'Question bank'}, {href: '/admin/studio', label: 'Content studio'},
+  {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'}, {href: '/admin/placements', label: 'Placements'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'},
+];
+const admin: NavLink[] = [
+  {href: '/admin', label: 'Overview'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'},
+  {href:'/admin/assessments',label:'Assessment Centre'}, {href:'/trainer/quizzes',label:'Batch assessments'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/admin/questions', label: 'Question bank'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/placements', label: 'Placements'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/bulk-accounts', label: 'Bulk accounts'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/data-requests', label: 'Data requests'},
+];
+export const roleLabel: Record<string, string> = {
+  learner: 'Learner', trainer: 'Trainer', parent: 'Parent', counsellor: 'Counsellor', finance_admin: 'Finance', academic_head: 'Academic head',
+  admin: 'Administrator', institute_admin: 'Administrator', super_admin: 'Super administrator', recruiter: 'Recruiter',
+};
+export function linksFor(role: string | null): NavLink[] {
+  switch (role) {
+    case 'learner': return learner;
+    case 'trainer': return trainer;
+    case 'academic_head': return academic;
+    case 'admin': case 'institute_admin': case 'super_admin': return admin;
+    case 'finance_admin': return [{href: '/admin/fees', label: 'Fees'}];
+    case 'counsellor': return [{href: '/admin/leads', label: 'Leads'}];
+    case 'parent': return [{href: '/parent', label: 'My children'}];
+    case 'recruiter': return [{href: '/recruiter', label: 'Openings'}];
+    default: return [];
+  }
+}
+/** Where each role lands after signing in: the first page they actually use, never an empty overview. */
+export const homeFor = (role: string | null) => role === 'learner' ? '/learn/home' : role === 'trainer' ? '/trainer' : role === 'parent' ? '/parent' : role === 'recruiter' ? '/recruiter'
+  : role === 'counsellor' ? '/admin/leads' : role === 'finance_admin' ? '/admin/fees' : role === 'academic_head' ? '/admin/batches' : role ? '/admin' : '/learn';
+export const workspaceName = (role: string | null) => role === 'learner' ? 'Learner workspace' : role === 'trainer' ? 'Trainer workspace' : role === 'parent' ? 'Parent workspace' : role === 'recruiter' ? 'Recruiter workspace' : role ? 'Staff workspace' : 'Workspace';
+
+/**
+ * Where to send someone after they sign in: the page they were trying to reach, if it is a safe, same-site page their role may open.
+ * Anything else (another site, a protocol-relative link, the sign-in page itself, a page for a different role) falls back to their own home.
+ */
+export function safeNext(next: unknown, role: string | null): string | null {
+  if (typeof next !== 'string' || !role) return null;
+  if (next.length > 200 || !next.startsWith('/') || next.startsWith('//') || /[\\\u0000-\u001F\u007F]/.test(next)) return null;
+  const path = next.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  const area = role === 'learner' ? ['/learn/home', '/learn/quiz', '/learn/results', '/learn/attendance', '/learn/certificates', '/learn/launchpad', '/learn/passport', '/learn/placements', '/learn/interview', '/learn/resume', '/learn/profile', '/learn/course/', '/notifications']
+    : role === 'parent' ? ['/parent', '/notifications'] : role === 'recruiter' ? ['/recruiter', '/notifications'] : ['/trainer', '/admin', '/notifications'];
+  return area.some(p => (p.endsWith('/') ? path.startsWith(p) : path === p || path.startsWith(p + '/'))) ? next : null;
+}
+/** The sign-in address that brings the person back to `path` afterwards. */
+export const signInHref = (path?: string | null) => (path && path !== '/learn' && path.startsWith('/') ? `/learn?next=${encodeURIComponent(path)}` : '/learn');
+
+// ---- the staff sidebar: the same destinations as linksFor, grouped the way people think about the work -------------------------------------
+export type StaffItem = {href: string; label: string; icon: string};
+export type StaffGroup = {label: string; items: StaffItem[]};
+const where: Record<string, {group: string; icon: string; label?: string}> = {
+  '/admin': {group: 'Workspace', icon: 'home', label: 'Summary'}, '/trainer': {group: 'Workspace', icon: 'home', label: 'My batches'},
+  '/admin/leads': {group: 'Admissions', icon: 'users'},
+  '/admin/batches': {group: 'Teaching', icon: 'calendar'}, '/admin/attendance': {group: 'Teaching', icon: 'check', label: 'Attendance'}, '/trainer/attendance': {group: 'Teaching', icon: 'check', label: 'Attendance'}, '/trainer/quizzes': {group: 'Teaching', icon: 'check'},
+  '/admin/assessments':{group:'Teaching',icon:'clipboard'}, '/trainer/gradebook':{group:'Records',icon:'check'},
+  '/trainer/announcements': {group: 'Teaching', icon: 'megaphone'}, '/admin/questions': {group: 'Teaching', icon: 'help'}, '/admin/studio': {group: 'Teaching', icon: 'book'},
+  '/admin/certificates': {group: 'Records', icon: 'award'}, '/admin/guardians': {group: 'Records', icon: 'shield'}, '/admin/placements': {group: 'Records', icon: 'briefcase'},
+  '/admin/tutor-reports': {group: 'Records', icon: 'message'}, '/admin/recommendations': {group: 'Records', icon: 'sparkles'},
+  '/admin/fees': {group: 'Finance', icon: 'wallet'},
+  '/admin/bulk-accounts': {group: 'Administration', icon: 'users'}, '/admin/data-requests': {group: 'Administration', icon: 'lock'}, '/admin/ai-usage': {group: 'Administration', icon: 'cpu'},
+  '/admin/corporate-queries': {group: 'Administration', icon: 'mail'},
+};
+const panelTabs = (role: string): StaffItem[] => {
+  const adminLevel = ['admin', 'institute_admin', 'super_admin'].includes(role);
+  return [
+    ...(adminLevel ? [{href: '/admin?tab=accounts', label: 'Accounts', icon: 'users'}, {href: '/admin?tab=assignments', label: 'Access assignments', icon: 'settings'}] : []),
+    ...(adminLevel || role === 'trainer' ? [{href: '/admin?tab=content', label: 'Legacy papers & lessons', icon: 'book'}] : []),
+    ...(adminLevel || role === 'trainer' ? [{href: '/admin?tab=reports', label: 'Private reports', icon: 'clipboard'}] : []),
+    ...(adminLevel ? [{href: '/admin?tab=audit', label: 'Audit and enquiries', icon: 'scroll'}] : []),
+  ];
+};
+const groupOf = (href: string) => (href.startsWith('/admin?tab=') ? (href.endsWith('content') ? 'Teaching' : 'Administration') : where[href]?.group ?? 'Workspace');
+export function staffGroups(role: string | null, extra: {corporateQueries?: boolean} = {}): StaffGroup[] {
+  if (!role || role === 'learner' || role === 'parent' || role === 'recruiter') return [];
+  const items: StaffItem[] = [...linksFor(role).map(l => ({href: l.href, label: where[l.href]?.label ?? l.label, icon: where[l.href]?.icon ?? 'dot'})), ...panelTabs(role),
+    ...(extra.corporateQueries && ['admin', 'institute_admin', 'super_admin'].includes(role) ? [{href: '/admin/corporate-queries', label: 'Corporate queries', icon: 'mail'}] : [])];
+  const order = ['Workspace', 'Admissions', 'Teaching', 'Records', 'Finance', 'Administration'];
+  return order.map(label => ({label, items: items.filter(i => groupOf(i.href) === label)})).filter(g => g.items.length);
+}
+/** Whether a sidebar item is the current page. Items that carry ?tab= match on the tab; the plain /admin item is active only without one. */
+export function staffItemActive(href: string, path: string, tab: string | null) {
+  const [p, q] = href.split('?'), want = q ? new URLSearchParams(q).get('tab') : null;
+  if (want) return path === p && tab === want;
+  if (p === '/admin') return path === '/admin' && !tab;
+  if (p === '/trainer') return path === '/trainer' || path.startsWith('/trainer/batch/') || path.startsWith('/trainer/learner/');
+  return path === p || path.startsWith(p + '/');
+}
+
+// ---- every signed-in role gets the same frame; only the groups differ -----------------------------------------------------------------
+export function learnerGroups(): StaffGroup[] {
+  return [
+    {label: 'Learn', items: [{href: '/learn/home', label: 'Dashboard', icon: 'home'}, {href: '/learn/quiz', label: 'Quizzes', icon: 'check'}, {href: '/learn/results', label: 'Results', icon: 'chart'}, {href: '/learn/attendance', label: 'Attendance', icon: 'calendar'}]},
+    {label: 'Grow', items: [{href: '/learn/launchpad', label: 'Career launchpad', icon: 'sparkles'}, {href: '/learn/passport', label: 'Skill passport', icon: 'award'}, {href: '/learn/certificates', label: 'Certificates', icon: 'award'}, {href: '/learn/placements', label: 'Placement support', icon: 'briefcase'}, {href: '/learn/interview', label: 'Mock interview', icon: 'message'}, {href: '/learn/resume', label: 'Resume builder', icon: 'file'}]},
+    {label: 'Account', items: [{href: '/notifications', label: 'Notifications', icon: 'bell'}, {href: '/learn/profile', label: 'My profile', icon: 'user'}]},
+  ];
+}
+export const parentGroups = (): StaffGroup[] => [{label: 'Family', items: [{href: '/parent', label: 'My children', icon: 'users'}, {href: '/notifications', label: 'Notifications', icon: 'bell'}]}];
+export const recruiterGroups = (): StaffGroup[] => [{label: 'Hiring', items: [{href: '/recruiter', label: 'Openings and applicants', icon: 'briefcase'}, {href: '/notifications', label: 'Notifications', icon: 'bell'}]}];
+export function workspaceGroups(role: string | null, extra: {corporateQueries?: boolean} = {}): StaffGroup[] {
+  if (role === 'recruiter') return recruiterGroups();
+  if (role === 'learner') return learnerGroups();
+  if (role === 'parent') return parentGroups();
+  return staffGroups(role, extra);
+}
+
+// ---- workspace search (Ctrl/Cmd+K) and breadcrumbs ----------------------------------------------------------------------------------
+export type Entry = {label: string; href: string; hint: string};
+const adminLevel = (role: string | null) => !!role && ['admin', 'institute_admin', 'super_admin'].includes(role);
+
+/** Shortcuts to common jobs, offered in the workspace search next to every page the role can open. */
+export function quickActions(role: string | null): Entry[] {
+  const out: Entry[] = [];
+  if (adminLevel(role)) out.push({label: 'Invite a person', href: '/admin?tab=accounts', hint: 'Shortcut'}, {label: 'Create a batch', href: '/admin/batches', hint: 'Shortcut'}, {label: 'Import questions', href: '/admin/questions', hint: 'Shortcut'}, {label: 'Download leads (CSV)', href: '/admin/leads', hint: 'Shortcut'});
+  if (role === 'academic_head') out.push({label: 'Create a batch', href: '/admin/batches', hint: 'Shortcut'}, {label: 'Write or import questions', href: '/admin/questions', hint: 'Shortcut'});
+  if (role === 'trainer') out.push({label: 'Post an announcement', href: '/trainer/announcements', hint: 'Shortcut'}, {label: 'Assign a quiz to a batch', href: '/trainer/quizzes', hint: 'Shortcut'});
+  if (role === 'counsellor') out.push({label: 'Follow-ups due today', href: '/admin/leads', hint: 'Shortcut'});
+  if (role === 'finance_admin') out.push({label: 'Propose a fee change', href: '/admin/fees', hint: 'Shortcut'});
+  if (role === 'learner') out.push({label: 'Take a quiz', href: '/learn/quiz', hint: 'Shortcut'}, {label: 'Share my skill passport', href: '/learn/passport', hint: 'Shortcut'});
+  return out;
+}
+
+/** Everything the search can open for this role: each sidebar page, then the shortcuts. */
+export function paletteEntries(role: string | null, extra: {corporateQueries?: boolean} = {}): Entry[] {
+  const pages = workspaceGroups(role, extra).flatMap(g => g.items.map(i => ({label: i.label, href: i.href, hint: g.label})));
+  const seen = new Set(pages.map(p => p.label + p.href));
+  return [...pages, ...quickActions(role).filter(a => !seen.has(a.label + a.href))];
+}
+
+/** Rank entries for a typed query: label starts with it, then label contains it, then every word appears in label or section. Empty query keeps the order. */
+export function searchEntries(entries: Entry[], query: string): Entry[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return entries;
+  const words = q.split(/\s+/);
+  const score = (e: Entry) => {
+    const l = e.label.toLowerCase(), h = (e.label + ' ' + e.hint).toLowerCase();
+    if (l.startsWith(q)) return 0; if (l.includes(q)) return 1; if (words.every(w => h.includes(w))) return 2; return -1;
+  };
+  return entries.map((e, i) => ({e, i, s: score(e)})).filter(x => x.s >= 0).sort((a, b) => a.s - b.s || a.i - b.i).map(x => x.e);
+}
+
+export type Crumb = {label: string; href?: string};
+const nested: {prefix: string; parent: Crumb; label: string}[] = [
+  {prefix: '/learn/course/', parent: {label: 'Dashboard', href: '/learn/home'}, label: 'Course'},
+  {prefix: '/parent/child/', parent: {label: 'My children', href: '/parent'}, label: 'Progress'},
+  {prefix: '/trainer/batch/', parent: {label: 'My batches', href: '/trainer'}, label: 'Batch'},
+  {prefix: '/trainer/learner/', parent: {label: 'My batches', href: '/trainer'}, label: 'Learner'},
+];
+/** "Workspace › Section › Page" for the page being viewed. Home pages have no trail: the page title says where you are. */
+export function breadcrumbsFor(role: string | null, path: string, tab: string | null, extra: {corporateQueries?: boolean} = {}): Crumb[] {
+  if (!role) return [];
+  const home = homeFor(role), root: Crumb = {label: workspaceName(role), href: home};
+  const n = nested.find(x => path.startsWith(x.prefix));
+  if (n) return [root, n.parent, {label: n.label}];
+  for (const g of workspaceGroups(role, extra)) for (const i of g.items) {
+    if (!staffItemActive(i.href, path, tab)) continue;
+    if (i.href === home && path === home.split('?')[0]) return [];
+    return [root, {label: g.label}, {label: i.label}];
+  }
+  return [];
+}

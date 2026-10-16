@@ -1,0 +1,885 @@
+[
+  {
+    "id": "M9-L01",
+    "description": "Understand the portfolio project brief, the datasets, the twelve requirements, the required submissions and how the course certificate rules and weights work.",
+    "objectives": [
+      "List the twelve portfolio project requirements and the eight required submissions",
+      "Describe the Tamarind Lane datasets the portfolio project uses",
+      "State the pass rules and assessment weights exactly",
+      "Explain what the ADIVAS certificate is and what it is not"
+    ],
+    "explain": "The portfolio project is a project that pulls the whole course together. The title is \"Multi-Branch Business Intelligence Dashboard\". The client is Tamarind Lane Retail (fictional), a retailer with five branches in Tamil Nadu: Chennai, Coimbatore, Madurai, Tiruchirappalli and Salem. Management wants one Power BI report that lets a senior manager see how the business is doing, compare branches, understand products and customers, and decide what to do next. You are the analyst who builds it.\n\nThe data is the same retail data you have used all course: {{n:rows.sales}} sales lines, {{n:rows.products}} products in six categories, {{n:rows.customers}} customers, {{n:rows.branches}} branches, {{n:rows.returns}} returns, and a calendar of {{n:rows.calendar}} days covering 2024 and 2025. You will start from the data files and the PostgreSQL scripts, not from a finished model. Two benchmark figures let you check your work all the way through: total sales of {{inr:all.sales}} and {{n:all.orders}} orders.\n\nThe brief has twelve requirements. Your project must show evidence for each:\n\n1 Import datasets\n2 Clean inconsistent data\n3 Build relationships\n4 Star schema\n5 Business KPIs\n6 DAX measures\n7 Three interactive reporting pages\n8 Appropriate filtering\n9 Analyse business trends\n10 Management recommendations\n11 Validate all figures\n12 Demonstrate the project\n\nEight items must be submitted: a Power BI project file, an Excel analysis workbook, SQL scripts, a data model diagram, DAX documentation, dashboard screenshots, an executive summary, and a practical viva. The viva is a spoken discussion in which you demonstrate the report and answer questions about how you built it and why you made each choice.\n\nHow the rubric works. Your trainer marks the portfolio project against criteria that map to the requirements: data preparation, model design, measures and KPIs, report pages and interactivity, validation, insight and recommendations, documentation, and demonstration. Each criterion has a descriptor from \"not yet shown\" to \"strong\". Read the rubric before you start. A common reason for lost marks is not weak technique but missing evidence: a correct measure with no documentation or no validation note cannot be fully credited.\n\nThe pass rules are strict. To earn the ADIVAS Certificate in Data Analytics & Power BI you need all of these: an overall score of at least 70 percent; at least 60 percent in the Power BI practical examination; a final portfolio project submission that the trainer has approved (it is mandatory); and the practical viva (also mandatory). The overall score is weighted: Excel and SQL practical assignments 20 percent, Power Query and data modelling 20 percent, DAX and dashboard assessments 25 percent, final portfolio project 25 percent and the practical viva 10 percent. Passing overall does not excuse a missing portfolio project or viva, and a high overall does not excuse a practical below 60 percent.\n\nWhat the certificate is. It is issued by ADIVAS for this course. It is not issued or endorsed by Microsoft. PL-300 is a separate certification run by Microsoft that a learner may choose to prepare for later; this course does not award it and does not promise a result in it, a job or a salary.\n\nWork independently. Your trainer may let you discuss ideas, but the project, the documents and the viva answers must be your own. If you use an AI assistant, follow Module 8: synthetic data only, test every figure, and keep a prompt log. Anything you cannot explain in the viva will cost you marks, whoever drafted it.",
+    "topics": [
+      {
+        "title": "The brief",
+        "points": [
+          "Multi-Branch Business Intelligence Dashboard for Tamarind Lane Retail: five branches, six categories, three customer segments, 2024 to 2025.",
+          "Audience: a senior manager who wants performance, branch comparison, product and customer insight, and recommendations.",
+          "Benchmarks to validate against: {{inr:all.sales}} total sales and {{n:all.orders}} orders."
+        ]
+      },
+      {
+        "title": "Twelve requirements",
+        "points": [
+          "Data: import datasets; clean inconsistent data.",
+          "Model: build relationships; star schema.",
+          "Analysis: business KPIs; DAX measures; analyse business trends.",
+          "Report: three interactive reporting pages; appropriate filtering.",
+          "Delivery: management recommendations; validate all figures; demonstrate the project."
+        ]
+      },
+      {
+        "title": "Eight submissions",
+        "points": [
+          "Power BI project file; Excel analysis workbook; SQL scripts; data model diagram.",
+          "DAX documentation; dashboard screenshots; executive summary; practical viva."
+        ]
+      },
+      {
+        "title": "Pass rules and weights",
+        "points": [
+          "Overall at least 70 percent; at least 60 percent in the Power BI practical examination.",
+          "Final portfolio project submission mandatory and approved by the trainer; practical viva mandatory.",
+          "Weights: Excel and SQL practical assignments 20, Power Query and Data Modelling 20, DAX and dashboard assessments 25, final portfolio project 25, practical viva 10 (percent)."
+        ]
+      },
+      {
+        "title": "What the certificate is",
+        "points": [
+          "An ADIVAS certificate for this course; Microsoft does not issue it.",
+          "PL-300 is a separate external pathway a learner may choose later; nothing here promises a pass, a job or a salary."
+        ]
+      }
+    ],
+    "realWorld": "The owner of Tamarind Lane Retail has {{n:rows.sales}} sales lines across five branches and two years, and today reads them from separate sheets. She wants one report that answers: how much did we sell ({{inr0:all.sales}} over the two years), which branch leads, what happened year on year (a change of {{pct:yoy_sales_pct}} from 2024 to 2025), and where to act. The portfolio project gives you the same task, with a rubric that shows how the work will be judged.",
+    "steps": [
+      "Read the twelve requirements and write each in your own words in one line.",
+      "Read the rubric criteria and mark which requirement each criterion checks.",
+      "List the eight submissions and decide the file name and folder you will use for each.",
+      "Open the dataset packs (DS-01 to DS-06) and note which pack you will use for each requirement.",
+      "Write the pass rules in a short checklist: overall 70, practical 60, portfolio project approved, viva done.",
+      "Plan your 12-week position: you are in week 12, so draw a time plan across the next four lessons."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "Requirement to evidence map",
+        "code": "Requirement              | Evidence you will show\nImport datasets          | Power Query steps; source list\nClean inconsistent data  | Applied Steps; before/after row counts\nBuild relationships      | Model view screenshot\nStar schema              | Data model diagram\nBusiness KPIs            | KPI plan; cards on page 1\nDAX measures             | DAX documentation\nThree interactive pages  | Pages with slicers; screenshots\nAppropriate filtering    | Slicers, filters, drill\nAnalyse business trends  | Trend visuals; written reading\nManagement recommendations| Executive summary\nValidate all figures     | Validation table vs {{inr:all.sales}}, {{n:all.orders}}\nDemonstrate the project  | Practical viva",
+        "expected": "A table pairing each of the twelve requirements with the evidence a marker can see."
+      }
+    ],
+    "worked": {
+      "problem": "A learner scores 82 percent overall and 55 percent in the Power BI practical examination, with an approved portfolio project and a completed viva. Do they pass?",
+      "solution": "No. The overall score of at least 70 percent is met, but the practical examination needs at least 60 percent and 55 is below that. All the rules apply together: overall 70 or more, practical 60 or more, portfolio project submission approved, viva completed. The learner must address the practical component through the institute's arrangements, which the trainer can explain."
+    },
+    "mistakes": [
+      "Starting to build before reading the rubric, so work does not map to criteria.",
+      "Thinking a high overall score cancels a practical below 60 percent.",
+      "Describing the course certificate as if Microsoft or PL-300 issued it.",
+      "Treating the viva as optional; it is mandatory and carries 10 percent."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "You are unsure how a requirement will be judged.",
+        "fix": "Read the matching rubric criterion and ask your trainer for the descriptor at the \"strong\" level before you start building."
+      },
+      {
+        "problem": "You do not have Windows for Power BI Desktop.",
+        "fix": "Power BI Desktop runs on Windows only. Book a Windows lab PC at the institute or use a Windows machine you can access."
+      }
+    ],
+    "practice": [
+      "Write the pass rules from memory, then compare them with this lesson.",
+      "For two of the twelve requirements, describe what a marker would need to see to give full credit.",
+      "Draw a four-box plan for the next four lessons: plan, build I, build II, build III, then documentation and submission."
+    ],
+    "takeaways": [
+      "The portfolio project has twelve requirements and eight required submissions.",
+      "All pass rules apply together: overall 70, practical 60, approved portfolio project, viva done.",
+      "Weights: 20, 20, 25, 25 and 10 percent.",
+      "The certificate is issued by ADIVAS, not by Microsoft.",
+      "Evidence matters as much as technique."
+    ],
+    "selfCheck": [
+      {
+        "q": "What is the minimum overall score, and the minimum in the Power BI practical examination?",
+        "a": "At least 70 percent overall and at least 60 percent in the practical."
+      },
+      {
+        "q": "Which two components are mandatory besides the scores?",
+        "a": "The final portfolio project submission (approved by the trainer) and the practical viva."
+      },
+      {
+        "q": "Who issues the course certificate?",
+        "a": "ADIVAS issues it; Microsoft does not, and PL-300 is a separate external pathway."
+      }
+    ],
+    "completion": "You have a requirement-to-evidence map, the pass rules written out, and a file plan for the eight submissions.",
+    "datasets": [
+      "DS-01",
+      "DS-02",
+      "DS-06"
+    ]
+  },
+  {
+    "id": "M9-L02",
+    "description": "Plan the portfolio project: turn the brief into requirements and a KPI plan, sketch the star schema, and define three report pages and how each figure will be validated.",
+    "objectives": [
+      "Write business requirements as questions a manager asks",
+      "Create a KPI plan with definition, formula, grain and benchmark",
+      "Sketch the star schema with keys and relationships",
+      "Plan three report pages, their visuals and slicers",
+      "Prepare a validation table before building"
+    ],
+    "explain": "Good projects are planned on paper. Skipping this step is the most common reason a dashboard grows messy: visuals appear without a question behind them, and nobody can say what a figure means. The plan has four parts: requirements, KPI plan, model sketch and page plan.\n\nRequirements. Write them as questions the manager asks. For Tamarind Lane: How much did we sell, and what was our profit and margin? How do the five branches compare, and how has each moved year on year? Which categories and products carry the sales? Which customer segments buy most? How much do returns reduce net sales? Where should management act? Each question names a measure, a slice and a period. Add who the report is for and how often it will be used.\n\nKPI plan. A KPI (key performance indicator) is a measure that tracks something management cares about. For each KPI write: name, plain definition, formula in business terms, grain (per branch, per month), and a benchmark you can check. Use the course measures: Total Sales (quantity times price after discount) with {{inr:all.sales}} as the overall benchmark; Total Cost; Gross Profit ({{inr:all.profit}}) and Profit Margin % ({{pct:all.margin_pct}}); Total Orders ({{n:all.orders}}); Average Order Value ({{inr:all.aov}}); Distinct Customers ({{n:all.customers}} who bought); Total Refunds and Net Sales; and time measures Sales PY, Sales YoY % ({{pct:yoy_sales_pct}} for 2025 against 2024) and Sales MoM %. Choose a small set; a KPI you cannot define or check does not belong.\n\nModel sketch. The star schema places one fact table in the centre, Sales, with one row per sales line, and dimension tables around it: Products, Customers, Branches and Calendar. Each dimension has a unique key (Product ID, Customer ID, Branch ID, Date) related one-to-many to the matching column in Sales. Returns holds refund events and relates to Sales by Sale ID. Mark Calendar[Date] as the date table. Draw this as a diagram with the key columns and the relationship arrows; filters flow from the dimensions to the facts. This sketch becomes the data model diagram you submit.\n\nPage plan. The portfolio project requires three interactive pages. A workable plan is: page 1 Executive overview (headline KPI cards, sales trend by month, branch comparison, slicers for year and branch); page 2 Branch and product performance (category and product views, margin by category, branch ranking, drill from category to product); page 3 Customers and returns (segment view, repeat purchase or top customers, returns and refunds, net sales). You may design your own pages, but each page must have a clear question, about 4 to 6 main visuals (not counting cards and slicers), consistent filters and a visible title. Sketch each page as boxes with the measure each box shows.\n\nValidation plan. Write the validation table before you build: for each KPI, the expected benchmark, where you will compare it (Excel pivot, SQL query, or the case figures), and the tolerance (zero for counts, and rounding only for money). Include row counts: {{n:rows.sales}} sales rows, {{n:rows.products}} products, {{n:rows.customers}} customers. Planning how you will check the work tells you what you must keep traceable during the build.\n\nIf you use AI to brainstorm questions or page layouts, keep to Module 8 rules: no real data, test everything, log your prompts.",
+    "topics": [
+      {
+        "title": "Requirements as questions",
+        "points": [
+          "Write each as a question with a measure, slice and period.",
+          "Add the audience (senior manager), frequency and decision supported.",
+          "Remove any question the data cannot answer."
+        ]
+      },
+      {
+        "title": "KPI plan",
+        "points": [
+          "For each KPI: name, definition, formula, grain, benchmark.",
+          "Use the course measure names so documentation and viva answers match.",
+          "Benchmarks: {{inr:all.sales}} sales, {{n:all.orders}} orders, {{pct:all.margin_pct}} margin."
+        ]
+      },
+      {
+        "title": "Star schema sketch",
+        "points": [
+          "Sales is the fact table; Products, Customers, Branches and Calendar are dimensions.",
+          "Returns relates to Sales by Sale ID; Calendar[Date] is marked as the date table.",
+          "Relationships are one-to-many from each dimension key to the fact column."
+        ]
+      },
+      {
+        "title": "Page and validation plan",
+        "points": [
+          "Three pages, each with a question, about 4 to 6 main visuals (not counting cards and slicers) and slicers.",
+          "Validation table prepared before building: KPI, benchmark, comparison source, tolerance."
+        ]
+      }
+    ],
+    "realWorld": "Before building, a Tamarind Lane analyst draws the plan on one sheet. The owner wants to see Chennai ({{inr:branch.Chennai.sales}} over two years) against the other branches, the 2025 change in sales ({{pct:yoy_sales_pct}}) and the effect of {{n:returns.count}} returns, which total {{inr:returns.refunds}} in refunds. The analyst records each as a KPI with a benchmark, so every card on the dashboard has an agreed meaning and a check.",
+    "steps": [
+      "Write six manager questions in the form \"measure by slice for period\".",
+      "Choose 8 to 10 KPIs and fill in name, definition, formula, grain and benchmark for each.",
+      "Draw the star schema: Sales in the centre, four dimensions, Returns attached by Sale ID.",
+      "Write the key column of each table and the direction of each relationship.",
+      "Sketch three pages as boxes; write the measure and slicers for each box.",
+      "Prepare the validation table with expected figures from the case facts.",
+      "List the decisions you took (for example which KPIs you left out) and the reason."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "KPI plan rows",
+        "code": "KPI              | Definition                         | Grain        | Benchmark\nTotal Sales      | quantity x price x (1 - discount)  | any          | {{inr:all.sales}}\nGross Profit     | Total Sales - Total Cost           | any          | {{inr:all.profit}}\nProfit Margin %  | Gross Profit / Total Sales         | any          | {{pct:all.margin_pct}}\nTotal Orders     | distinct Order ID                  | any          | {{n:all.orders}}\nAverage Order Value | Total Sales / Total Orders       | any          | {{inr:all.aov}}\nTotal Refunds    | sum of refund amount               | any          | {{inr:returns.refunds}}",
+        "expected": "A KPI table whose benchmarks are the case figures for the whole two-year period."
+      },
+      {
+        "lang": "text",
+        "title": "Star schema sketch",
+        "code": "            Products  Customers\n                \\      /\nBranches ---- SALES ---- Calendar\n                |\n             Returns (by Sale ID)",
+        "expected": "Sales in the centre; dimensions filter Sales; Returns relates through Sale ID."
+      }
+    ],
+    "worked": {
+      "problem": "A manager asks: \"Is Chennai doing better than last year?\" Turn this into a requirement with a KPI and a check.",
+      "solution": "Measure: Total Sales. Slice: branch = Chennai. Period: 2025 compared with 2024. KPI: Sales YoY % for Chennai. Visual: a card plus a monthly line for both years, filtered by the branch slicer. Check: the sum of Chennai sales over two years should equal {{inr:branch.Chennai.sales}}, and the 2025 value should equal {{inr:branch2025.Chennai.sales}}. This turns a loose question into something with a defined number and a benchmark."
+    },
+    "mistakes": [
+      "Adding visuals first and looking for questions afterwards.",
+      "Writing a KPI without a definition or a benchmark to test it against.",
+      "Drawing relationships without noting the key columns, which hides many-to-many mistakes.",
+      "Planning pages that cram ten or more visuals each, so none can be read."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "You cannot decide which KPIs to keep.",
+        "fix": "Keep the ones that answer a requirement question and that you can check against a benchmark. Drop the rest and note why."
+      },
+      {
+        "problem": "Your page sketch has too many visuals.",
+        "fix": "Limit each page to 4 to 6 and move the rest to a drill-through or another page, keeping the three-page requirement."
+      }
+    ],
+    "practice": [
+      "Write the validation table for your KPI plan with expected figures from the facts.",
+      "Redraw the star schema as a diagram with key column names on every table.",
+      "Rewrite one vague manager request as a requirement with a measure, slice, period and check."
+    ],
+    "takeaways": [
+      "Plan requirements, KPIs, model and pages before building.",
+      "Every KPI needs a definition, a grain and a benchmark.",
+      "Sales is the fact table; the four dimensions and Returns hang from it.",
+      "Prepare the validation table before the build."
+    ],
+    "selfCheck": [
+      {
+        "q": "What goes into a KPI plan row?",
+        "a": "Name, definition, formula, grain and a benchmark to check against."
+      },
+      {
+        "q": "Which table is the fact table and why?",
+        "a": "Sales: it has one row per sales line and holds the measurable events; the others describe them."
+      },
+      {
+        "q": "What benchmark do you validate Total Orders against?",
+        "a": "{{n:all.orders}} distinct orders for both years."
+      }
+    ],
+    "completion": "You have a requirements list, a KPI plan with benchmarks, a star schema sketch, a three-page plan and a validation table.",
+    "datasets": [
+      "DS-01",
+      "DS-02"
+    ],
+    "diagram": {
+      "kind": "hub",
+      "center": {
+        "en": "Sales (fact)",
+        "ta": "Sales (விற்பனை fact)"
+      },
+      "nodes": [
+        {
+          "en": "Products",
+          "ta": "Products (பொருட்கள்)"
+        },
+        {
+          "en": "Customers",
+          "ta": "Customers (வாடிக்கையாளர்கள்)"
+        },
+        {
+          "en": "Branches",
+          "ta": "Branches (கிளைகள்)"
+        },
+        {
+          "en": "Calendar",
+          "ta": "Calendar (நாட்காட்டி)"
+        },
+        {
+          "en": "Returns (by Sale ID)",
+          "ta": "Returns (Sale ID மூலம்)"
+        }
+      ],
+      "alt": {
+        "en": "Star schema with Sales in the centre and Products, Customers, Branches, Calendar and Returns around it.",
+        "ta": "நடுவில் Sales; சுற்றிலும் Products, Customers, Branches, Calendar மற்றும் Returns கொண்ட star schema."
+      },
+      "caption": {
+        "en": "The portfolio project model: one fact table, four dimensions and a returns table.",
+        "ta": "கேப்ஸ்டோன் மாடல்: ஒரு fact table, நான்கு dimension tables மற்றும் returns table."
+      }
+    }
+  },
+  {
+    "id": "M9-L03",
+    "description": "Build the portfolio project foundation: import the retail tables, clean the data in Power Query, set types, build relationships and mark the date table, with validation of row counts.",
+    "objectives": [
+      "Import the six retail tables into Power BI Desktop",
+      "Clean and type the data with documented Power Query steps",
+      "Relate the tables as a star schema and mark the date table",
+      "Validate row counts after load",
+      "Save the project and the data model diagram"
+    ],
+    "explain": "Build I produces a clean, related model that later measures can trust. Everything in the report depends on this foundation, so work carefully and keep a record of what you did. Power BI Desktop runs on Windows only; use the institute's Windows lab PC if you are on another system.\n\nImport. Start a new Power BI project and connect to the data pack you used in earlier modules (the CSV tables from DS-01, the Excel workbook DS-02, or the PostgreSQL database built from DS-06). Choose one source and stay with it so figures match your SQL scripts. Load the six tables: Sales, Products, Customers, Branches, Returns and Calendar. If the portfolio project brief tells you to start from a messy variation, such as the messy sales sheet (DS-03 or DS-04) or the twelve monthly files (DS-05), then clean those first using Module 4's methods.\n\nClean. Open Power Query Editor and use Column quality, Column distribution and Column profile to check every table. Look for the problems you learned to find: duplicate rows, blank branch or customer values, text where numbers or dates should be, extra spaces, inconsistent spellings, negative quantities and discounts above 100. Fix each with a named step. Rename steps so the Applied Steps read as a story. Set data types deliberately: whole numbers for quantity and unit price, decimal for refunds, date for order date and the calendar's date column, text for IDs. Apply the rule that a fix must be reproducible: no manual typing over values.\n\nCount rows before and after. The clean Sales table should contain {{n:rows.sales}} rows, Products {{n:rows.products}}, Customers {{n:rows.customers}}, Branches {{n:rows.branches}}, Returns {{n:rows.returns}} and Calendar {{n:rows.calendar}}. If a count differs, find out whether you removed too much or loaded a duplicate.\n\nRelate. In Model view create one-to-many relationships from each dimension to Sales: Products[Product ID], Customers[Customer ID], Branches[Branch ID] and Calendar[Date] each to the matching Sales column; and relate Returns to Sales by Sale ID. Check the cardinality and that filters flow from the dimension to the fact. Avoid bidirectional filters unless you can explain why you need one. Remove any automatic relationship that does not belong. Mark Calendar as a date table using Calendar[Date], and hide helper columns from report view that would confuse a report user, such as the key columns in Sales.\n\nCheck the model. Create a temporary table visual with Branches[Branch Name] and a count of Sales rows: five branches should appear and the total should be {{n:rows.sales}}. Add Calendar[Year] and verify that both 2024 and 2025 appear. If the table shows a blank branch row, some sales rows have no matching branch; trace and fix it.\n\nSave the project file and export a picture of the model view. Keep the exported SQL scripts you used to check counts in your SQL scripts folder.",
+    "topics": [
+      {
+        "title": "Import",
+        "points": [
+          "Choose one source (CSV, Excel or PostgreSQL) and use it consistently for the whole project.",
+          "Load Sales, Products, Customers, Branches, Returns and Calendar.",
+          "If given a messy variation, clean it first using Module 4 methods."
+        ]
+      },
+      {
+        "title": "Clean",
+        "points": [
+          "Profile each table: duplicates, blanks, text types, spaces, spellings, impossible values.",
+          "Use named, reproducible Applied Steps; never overtype values.",
+          "Set types deliberately: dates as date, IDs as text or whole number consistently."
+        ]
+      },
+      {
+        "title": "Relate and validate",
+        "points": [
+          "One-to-many from each dimension to Sales; Returns related by Sale ID.",
+          "Mark Calendar[Date] as the date table; avoid unnecessary bidirectional filters.",
+          "Row counts: {{n:rows.sales}} sales, {{n:rows.products}} products, {{n:rows.customers}} customers."
+        ]
+      }
+    ],
+    "realWorld": "Tamarind Lane's data arrives from several branches and sheets. The analyst's first deliverable is not a chart but proof that the model is sound: {{n:rows.sales}} sales rows loaded, five branches, two years, and no sales row without a branch. Everything later, from {{inr:all.sales}} total sales to branch rankings, depends on that proof.",
+    "steps": [
+      "Create a project folder with sub-folders for data, SQL, Excel, documents and screenshots.",
+      "Open Power BI Desktop (Windows), connect to your chosen source and load the six tables.",
+      "Open Power Query Editor and profile every table using column quality and distribution.",
+      "List every data problem you find with the table, column and count, and fix each with a named step.",
+      "Set the data types and rename the steps so the Applied Steps read clearly.",
+      "Apply the changes and compare each table's row count with the expected counts.",
+      "In Model view, create or check the one-to-many relationships and the Returns relationship.",
+      "Mark Calendar as the date table and hide key columns from report view.",
+      "Build a temporary table visual of branch and row counts to confirm {{n:rows.sales}} rows and five branches.",
+      "Save the project and export a picture of the model view for the data model diagram."
+    ],
+    "examples": [
+      {
+        "lang": "sql",
+        "title": "Row-count check in SQL for your validation notes",
+        "code": "SELECT 'sales' AS table_name, COUNT(*) AS row_count FROM sales\nUNION ALL SELECT 'products', COUNT(*) FROM products\nUNION ALL SELECT 'customers', COUNT(*) FROM customers\nUNION ALL SELECT 'branches', COUNT(*) FROM branches\nUNION ALL SELECT 'returns', COUNT(*) FROM returns\nUNION ALL SELECT 'calendar', COUNT(*) FROM calendar",
+        "note": "Compare these with the rows loaded into Power BI.",
+        "expected": "@run"
+      },
+      {
+        "lang": "text",
+        "title": "Relationship list",
+        "code": "Products[Product ID]  1 -> *  Sales[Product ID]\nCustomers[Customer ID] 1 -> * Sales[Customer ID]\nBranches[Branch ID]   1 -> *  Sales[Branch ID]\nCalendar[Date]        1 -> *  Sales[Order Date]\nSales[Sale ID]        1 -> *  Returns[Sale ID]",
+        "expected": "Five relationships, all one-to-many, filter direction from the one side to the many side."
+      }
+    ],
+    "worked": {
+      "problem": "After loading, the branch table visual shows six rows: five branches and a blank. What does this mean and what do you do?",
+      "solution": "A blank row means some Sales rows have a Branch ID that does not match any Branches row, or are blank. Check Sales for blank or misspelled branch values in Power Query (the messy sheets contain such cases), fix them with a named step, and reload. The branch count should return to five and the Sales row total stay at {{n:rows.sales}}."
+    },
+    "mistakes": [
+      "Cleaning by overtyping cells, so the fix cannot be repeated on a refresh.",
+      "Leaving IDs with different types in fact and dimension, so a relationship cannot be created.",
+      "Creating extra bidirectional relationships \"to make it work\", which can double count.",
+      "Skipping row-count validation after cleaning."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Power BI will not create the relationship between two tables.",
+        "fix": "Check that the key columns have the same data type and that the one side holds unique values."
+      },
+      {
+        "problem": "Row count after cleaning is lower than expected.",
+        "fix": "Step back through Applied Steps and find the step where rows drop; a duplicate removal or a filter may be too aggressive."
+      }
+    ],
+    "practice": [
+      "Write a three-line data quality log for one table: problem, count, fix.",
+      "Explain in two sentences why Returns is related to Sales and not directly to Branches.",
+      "Run the row-count query and compare it with your loaded table row counts."
+    ],
+    "takeaways": [
+      "Build the foundation first: import, clean, relate, validate.",
+      "Use reproducible steps and document each problem fixed.",
+      "One-to-many relationships from dimensions to Sales, with Calendar marked as date table.",
+      "Verify row counts after loading."
+    ],
+    "selfCheck": [
+      {
+        "q": "What row count do you expect for the Sales table after cleaning?",
+        "a": "{{n:rows.sales}} rows."
+      },
+      {
+        "q": "Why mark Calendar[Date] as the date table?",
+        "a": "It enables correct time intelligence such as year on year and year to date."
+      },
+      {
+        "q": "Why not fix data by overtyping in the sheet?",
+        "a": "The fix cannot be repeated on refresh and leaves no record in the steps."
+      }
+    ],
+    "completion": "Your Power BI project loads six tables with correct row counts, five relationships, a marked date table and a saved model diagram.",
+    "datasets": [
+      "DS-01",
+      "DS-03",
+      "DS-05",
+      "DS-06"
+    ]
+  },
+  {
+    "id": "M9-L04",
+    "description": "Build the portfolio project measures, create a validation table against known totals and SQL results, and document each DAX measure.",
+    "objectives": [
+      "Create the core measures with correct DAX and consistent names",
+      "Add time-intelligence measures on the marked date table",
+      "Validate each measure against a known total or independent query",
+      "Write DAX documentation for each measure"
+    ],
+    "explain": "Build II adds the measures that make the model useful and proves they are right. Measures are written in DAX and calculated when a visual asks for them, in the context of the filters that apply.\n\nCreate a dedicated, empty \"Measures\" table or use the Sales table to hold your measures so they are easy to find. Create the core measures using the course definitions and names. Total Sales multiplies quantity by price after discount, row by row, so it uses SUMX. Total Cost uses RELATED to fetch each product's unit cost. Gross Profit is Total Sales minus Total Cost. Profit Margin % is the profit divided by sales, with DIVIDE so a zero denominator gives a blank, not an error. Total Orders counts distinct order numbers, not rows. Average Order Value divides sales by orders. Add Distinct Customers, Units Sold, Total Refunds and Net Sales (sales minus refunds) as the plan requires, then time measures: Sales PY, Sales YoY %, Sales MoM %, Sales YTD, Sales Rolling 3M, and Branch Sales Share %. Use variables for readability and reuse measures within measures rather than rewriting logic.\n\nValidate every measure. Make a validation page that you will not show to management but keep for the viva. For each measure, record the DAX value, the independent value and the difference. Independent values come from three places: the case benchmarks (for example Total Sales {{inr:all.sales}}, Total Orders {{n:all.orders}}, Gross Profit {{inr:all.profit}}, margin {{pct:all.margin_pct}}, Average Order Value {{inr:all.aov}}), your own SQL queries, and a pivot table in your Excel workbook. Also validate in slices: sales by branch must add to the total, and sales by year must match {{inr:y2024.sales}} for 2024 and {{inr:y2025.sales}} for 2025. For the time measures, compare the 2025 YoY figure with {{pct:yoy_sales_pct}}.\n\nHand check. Select a single order, work out its amount on paper from its lines, and compare it with what the measure shows when filtered to that order. This catches errors that totals can hide when two mistakes cancel out.\n\nDocument. For each measure, write one entry: name, plain-language definition, DAX code, the context it is meant to be used in, the validation (benchmark, result, date), and known limits (for example \"blank when there are no orders\"). This DAX documentation is one of the eight required submissions, and in the viva you will be asked to explain a measure line by line, so write entries you can explain.\n\nAI use. If you drafted any measure with an AI assistant, apply Module 8: the model names are given in the prompt, every measure is tested, and your prompt log records the correction. A measure you cannot explain does not belong in your project.\n\nSave the project when the validation table agrees. Keep a screenshot of the validation page as evidence.",
+    "topics": [
+      {
+        "title": "Core measures",
+        "points": [
+          "Total Sales, Total Cost, Gross Profit, Profit Margin %, Total Orders, Average Order Value.",
+          "Distinct Customers, Units Sold, Total Refunds, Net Sales.",
+          "Use SUMX, RELATED, DIVIDE, DISTINCTCOUNT and measure references; avoid repeating logic."
+        ]
+      },
+      {
+        "title": "Time and share measures",
+        "points": [
+          "Sales PY, Sales YoY %, Sales MoM %, Sales YTD, Sales Rolling 3M require the marked Calendar date table.",
+          "Branch Sales Share % divides a branch's sales by the all-branch total using a filter-removing function.",
+          "Check each time measure for a period with no prior data: it should return blank, not zero."
+        ]
+      },
+      {
+        "title": "Validation",
+        "points": [
+          "Compare each measure with a case benchmark, an SQL result and an Excel pivot.",
+          "Check slices: branches add up to the total; years match {{inr:y2024.sales}} and {{inr:y2025.sales}}.",
+          "Hand-compute a single order."
+        ]
+      },
+      {
+        "title": "DAX documentation",
+        "points": [
+          "Per measure: name, definition, code, context, validation, limits.",
+          "Be ready to explain every line in the viva."
+        ]
+      }
+    ],
+    "realWorld": "Management at Tamarind Lane will quote the dashboard in meetings: \"we made {{inr0:y2025.sales}} in 2025\". If Total Sales were wrong by even a few thousand rupees, trust in every other number would be lost. So the analyst keeps a validation table that agrees the measures with SQL and the Excel pivot: {{inr:all.sales}} overall, {{inr:y2024.sales}} for 2024, {{inr:y2025.sales}} for 2025.",
+    "steps": [
+      "Create a Measures table (or choose the Sales table) and a display folder if you wish.",
+      "Write Total Sales, Total Cost and Gross Profit measures as defined in the course and place Total Sales in a card.",
+      "Add Profit Margin %, Total Orders and Average Order Value; format them as currency, percent or whole number.",
+      "Add Distinct Customers, Units Sold, Total Refunds and Net Sales.",
+      "Add Sales PY, Sales YoY %, Sales MoM %, Sales YTD, Sales Rolling 3M and Branch Sales Share %.",
+      "Build a hidden validation page with cards and tables for each measure, with no slicers selected.",
+      "Compare each value with the benchmark, an SQL query result and an Excel pivot; record the differences.",
+      "Test slices: branch, year and category totals must add back to the overall total.",
+      "Hand-check one order by filtering to a single Order ID.",
+      "Write the DAX documentation entry for each measure and save the project."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Total Sales and Gross Profit",
+        "code": "Total Sales =\nSUMX (\n    Sales,\n    Sales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 )\n)\n\nGross Profit =\n[Total Sales] - [Total Cost]",
+        "note": "Total Sales needs row-by-row arithmetic, so it uses SUMX rather than SUM.",
+        "expected": "Total Sales in a card with no filters shows {{inr:all.sales}}; Gross Profit shows {{inr:all.profit}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Year-on-year growth",
+        "code": "Sales YoY % =\nVAR CurrentSales = [Total Sales]\nVAR PriorSales = [Sales PY]\nRETURN\n    DIVIDE ( CurrentSales - PriorSales, PriorSales )",
+        "note": "DIVIDE returns blank when there is no prior year, avoiding errors.",
+        "expected": "With the Year slicer set to 2025: {{pct:yoy_sales_pct}}."
+      },
+      {
+        "lang": "sql",
+        "title": "Independent benchmark for validation",
+        "code": "SELECT EXTRACT(YEAR FROM order_date) AS year,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS total_sales,\n       COUNT(DISTINCT order_id) AS orders\nFROM sales\nGROUP BY EXTRACT(YEAR FROM order_date)\nORDER BY year",
+        "note": "Compare with the DAX result for each Year in a table visual.",
+        "expected": "@run"
+      }
+    ],
+    "worked": {
+      "problem": "Your Total Sales card shows a value higher than {{inr:all.sales}}. Your measure is SUMX ( Sales, Sales[Quantity] * Sales[Unit Price] ). What is wrong and how do you confirm?",
+      "solution": "The measure ignores the discount, so it overstates sales: it returns {{sqlinr:m8_no_discount_sales}}. Confirm by writing the same arithmetic in SQL without the discount factor and seeing the same number, then add the factor ( 1 - Sales[Discount Pct] / 100 ). The card should then show {{inr:all.sales}}."
+    },
+    "mistakes": [
+      "Using SUM over a column when the amount needs row-by-row multiplication.",
+      "Writing \"/\" instead of DIVIDE and getting errors for empty periods.",
+      "Validating only the grand total; errors in slices or time measures remain hidden.",
+      "Documenting a measure that you cannot explain in the viva."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Sales PY or YTD returns blank or wrong values.",
+        "fix": "Check that the Calendar relationship is active and that Calendar[Date] is marked as the date table; use Calendar columns on the axis, not Sales[Order Date]."
+      },
+      {
+        "problem": "Branch Sales Share % does not add to 100 percent.",
+        "fix": "The denominator must remove the branch filter only and keep other filters; check which table the filter removal covers."
+      }
+    ],
+    "practice": [
+      "Create the validation table in Excel with columns Measure, DAX value, Independent value, Difference, Status.",
+      "Explain in your own words, line by line, how Total Cost uses RELATED.",
+      "Use a slicer for Year and check that the 2024 and 2025 values equal {{inr:y2024.sales}} and {{inr:y2025.sales}}."
+    ],
+    "takeaways": [
+      "Write measures once, reuse them, and keep names consistent.",
+      "Validate against benchmarks, SQL, Excel and a hand case.",
+      "Check slices as well as totals.",
+      "Document each measure so you can defend it in the viva."
+    ],
+    "selfCheck": [
+      {
+        "q": "Why does Total Sales use SUMX?",
+        "a": "The amount needs quantity times price times the discount factor per row before summing."
+      },
+      {
+        "q": "What value should Total Orders show with no filters?",
+        "a": "{{n:all.orders}}, the distinct order count."
+      },
+      {
+        "q": "Why validate branch totals as well as the grand total?",
+        "a": "Two errors can cancel in the total, but a slice exposes a context problem."
+      }
+    ],
+    "completion": "All planned measures exist, each is validated against a benchmark with recorded results, and DAX documentation entries are written.",
+    "datasets": [
+      "DS-01",
+      "DS-02",
+      "DS-06"
+    ]
+  },
+  {
+    "id": "M9-L05",
+    "description": "Build three interactive report pages with appropriate slicers and filtering, trend visuals and clear titles, then check usability and figures against validation.",
+    "objectives": [
+      "Build an executive overview page with KPI cards, trend and branch comparison",
+      "Build a branch and product performance page with drill-down",
+      "Build a customer and returns page with segments and refunds",
+      "Apply appropriate slicers, filters and interactions",
+      "Check each page for readability and correct figures"
+    ],
+    "explain": "Build III turns the model into a report that a senior manager can use without help. Keep to your page plan; the goal is clarity, not decoration. Use measures from Build II only: no visual may calculate its own figure by dragging a raw column and relying on default summarisation.\n\nPage 1, Executive overview. Place the headline KPI cards at the top: Total Sales, Gross Profit, Profit Margin %, Total Orders and Average Order Value. Beneath them show a monthly sales trend as a line chart with Calendar[Month Short] or Year-Month on the axis, a branch comparison as a bar chart sorted from highest to lowest, and slicers for Year and Branch. Add a short title and a subtitle that states the period. For 2025 the year-on-year change in sales is {{pct:yoy_sales_pct}}; show it as a card or as a comparison line so a manager sees the direction at once.\n\nPage 2, Branch and product performance. Show sales by category as a bar, profit margin by category, top products as a table or bar (limit the number shown), and a branch-by-category matrix. Set up drill-down from category to subcategory to product so users can move from summary to detail. Use a Category slicer. Compare branches fairly: use Branch Sales Share % for share, not just absolute sales, because branches differ in size.\n\nPage 3, Customers and returns. Show sales and orders by customer segment (Retail, Wholesale, Corporate), top customers by sales, returns as a count and refund value ({{n:returns.count}} returns, {{inr:returns.refunds}} in refunds across the period) and Net Sales. Add a Segment slicer and a payment method breakdown if your plan includes it.\n\nFiltering. Use slicers that serve the questions: Year, Branch, Category, Segment. Decide whether a slicer applies to one page or all pages using Sync slicers, and make sure users can see what filters are active. Use Edit interactions where cross-filtering misleads: for example, a card for company total should not change when a user clicks a branch if you intend it to show the total. Hide or protect the filter pane if your viewers do not need it. Test that each slicer combination returns a sensible result, including a combination with no data, which should display blank and not an error.\n\nReadability. Give each visual a clear title that states what it shows, use consistent colours (one colour per meaning), avoid 3D and decorative charts, and keep text large enough to read when projected. Check that numbers are formatted with units (₹, %, whole numbers) and that axis titles are not misleading. Test the report at the size you will present at the viva.\n\nValidate. With all slicers cleared, the page 1 cards must still read {{inr:all.sales}} and {{n:all.orders}}. Filter to one branch and confirm that its card matches the branch benchmark, for example {{inr:branch.Madurai.sales}} for Madurai. Take screenshots of each page: they are a required submission.\n\nIf you used AI to propose chart types or insight text, check each claim against the numbers; remove causal words that the data cannot support.",
+    "topics": [
+      {
+        "title": "Page 1: executive overview",
+        "points": [
+          "KPI cards, monthly trend, branch comparison, Year and Branch slicers.",
+          "Show the year-on-year direction ({{pct:yoy_sales_pct}} for 2025) clearly."
+        ]
+      },
+      {
+        "title": "Page 2: branch and product performance",
+        "points": [
+          "Category, margin, top products, branch-by-category matrix.",
+          "Drill-down from category to product; use share-based measures to compare branches of different size."
+        ]
+      },
+      {
+        "title": "Page 3: customers and returns",
+        "points": [
+          "Segment view, top customers, returns count and refunds, Net Sales.",
+          "Segment slicer; consider payment method if planned."
+        ]
+      },
+      {
+        "title": "Filtering and usability",
+        "points": [
+          "Use slicers that match the questions; sync only where intended.",
+          "Edit interactions where cross-filtering would mislead.",
+          "Clear titles, consistent colours, formatted units, no decorative charts."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane owner opens the report on Monday morning. Page 1 tells her in five seconds that the business sold {{inr0:all.sales}} across two years with {{n:all.orders}} orders; page 2 shows which categories and branches carry the sales; page 3 shows what returns cost, {{inr:returns.refunds}} on {{n:returns.count}} returns. She filters to Salem ({{inr:branch.Salem.sales}} over two years) and the whole report follows.",
+    "steps": [
+      "Open the project and name three pages after their questions, not \"Page 1\".",
+      "On page 1 add five KPI cards from your measures, a monthly sales line chart and a branch bar chart sorted descending.",
+      "Add Year and Branch slicers to page 1 and check that the cards and charts respond.",
+      "On page 2 add category sales, category margin, a top-product visual and a branch-by-category matrix; set up the drill hierarchy.",
+      "On page 3 add segment sales and orders, top customers, returns count and refunds, and Net Sales with a Segment slicer.",
+      "Decide which slicers sync across pages and use Edit interactions where a visual must not be filtered.",
+      "Give every visual a clear title, consistent colours and formatted units; remove clutter.",
+      "With no slicers selected, check the headline cards against {{inr:all.sales}} and {{n:all.orders}}.",
+      "Select a single branch and compare its sales with the branch benchmark; repeat for another branch.",
+      "Take a screenshot of each page and save them in the screenshots folder."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "Page plan check",
+        "code": "Page 1 Executive overview : 5 cards, month trend, branch bar, slicers Year/Branch\nPage 2 Performance        : category bar, margin by category, top products, matrix, slicer Category\nPage 3 Customers & returns: segment bar, top customers, returns/refunds, Net Sales, slicer Segment",
+        "expected": "Three pages, each with about 4 to 6 main visuals, not counting cards and slicers, and at least one slicer."
+      },
+      {
+        "lang": "dax",
+        "title": "Branch share for fair comparison",
+        "code": "Branch Sales Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], REMOVEFILTERS ( Branches ) )\n)",
+        "note": "The denominator removes the branch filter only, so each branch is compared with the all-branch total.",
+        "expected": "In a table by branch the five shares add to 100%; Chennai's share is {{inr:branch.Chennai.sales}} divided by {{inr:all.sales}}."
+      }
+    ],
+    "worked": {
+      "problem": "On page 1, selecting Madurai changes all cards, but you intend the \"Company total\" card to stay at the all-branch figure. What do you do and what should it show?",
+      "solution": "Use Edit interactions on the Branch slicer and set the Company total card to \"None\" (no filter), or build the card with a measure that removes the branch filter. With the slicer set to Madurai the branch cards show {{inr:branch.Madurai.sales}}, while the company total card still shows {{inr:all.sales}}."
+    },
+    "mistakes": [
+      "Dragging raw columns into visuals instead of using validated measures.",
+      "Overloading a page with many visuals so the message is lost.",
+      "Syncing every slicer to every page without checking that it makes sense.",
+      "Titles such as \"Chart 1\", and unlabelled units."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "A visual shows a different total from the card.",
+        "fix": "Check the visual-level filters and interactions; compare with a table visual of the same measure and dimensions."
+      },
+      {
+        "problem": "Month names sort alphabetically.",
+        "fix": "Sort Month Short by Month Number in the Calendar table."
+      }
+    ],
+    "practice": [
+      "Write a one-line \"question answered\" for every visual on your pages; remove any visual without one.",
+      "Test five slicer combinations and note any that give a blank or misleading result.",
+      "Present page 1 in two minutes to a classmate and note what they misread."
+    ],
+    "takeaways": [
+      "Three pages, each with a question, about 4 to 6 main visuals (not counting cards and slicers) and useful filters.",
+      "Use only validated measures in visuals.",
+      "Edit interactions and sync slicers deliberately.",
+      "Check headline figures with slicers cleared and with one branch selected."
+    ],
+    "selfCheck": [
+      {
+        "q": "What should the Total Sales card show with no slicers selected?",
+        "a": "{{inr:all.sales}}."
+      },
+      {
+        "q": "Why use Branch Sales Share % when comparing branches?",
+        "a": "It compares each branch with the whole business, which helps when branches differ in size."
+      },
+      {
+        "q": "Why use Edit interactions?",
+        "a": "To stop some visuals being filtered when cross-filtering would mislead."
+      }
+    ],
+    "completion": "The project has three interactive pages with slicers, validated figures on screen, and a screenshot of each page.",
+    "datasets": [
+      "DS-01",
+      "DS-02"
+    ]
+  },
+  {
+    "id": "M9-L06",
+    "description": "Prepare the executive summary, management recommendations and viva: structure the written summary, link each recommendation to evidence, and rehearse a demonstration.",
+    "objectives": [
+      "Structure a one-page executive summary",
+      "Write management recommendations supported by evidence",
+      "Plan a demonstration of the report and its validation",
+      "Prepare answers for likely viva questions"
+    ],
+    "explain": "A dashboard shows numbers; an executive summary tells management what they mean and what to do. A senior manager may read only this page, so make it standalone and short.\n\nStructure of the executive summary. Use a fixed order. First, the purpose in one sentence: what the report covers and for whom (Tamarind Lane Retail, five branches, 2024 to 2025). Second, the headline figures: total sales {{inr0:all.sales}}, gross profit {{inr0:all.profit}} at a margin of {{pct:all.margin_pct}}, {{n:all.orders}} orders with an average order value of {{inr:all.aov}}. Third, three to five findings, each stating what the data shows and where to see it (page and visual). Fourth, recommendations. Fifth, a short note on data and validation: sources, cleaning done, checks passed, and any limits. Use only figures that your validated report shows.\n\nFindings versus causes. State what the data shows (for example, the year-on-year change is {{pct:yoy_sales_pct}}) and keep causes as questions unless the data supports them. The data records sales, not why customers bought. A statement such as \"sales rose because of festival offers\" needs evidence in the data, such as a promotion indicator; without it, say \"worth investigating whether festival periods contributed\".\n\nManagement recommendations. A good recommendation has four parts: the action, the evidence from your report, the expected effect, and how it would be measured. For example: review stock and staffing at the branch with the lowest margin, because page 2 shows its margin below the other branches; measure next quarter's margin against the current value. Recommend within the data's reach: pricing review, range focus, branch targets, returns follow-up. Do not promise outcomes (for example a fixed growth figure); say what you would monitor. Avoid more than five recommendations; rank them by impact and effort.\n\nDo not overreach. Two years of data from one fictional retailer supports observations about that retailer, not claims about the whole market. State limitations plainly: no cost-of-staff data, no competitor data, no information about reasons for returns beyond the reason field.\n\nThe viva. The practical viva is a mandatory spoken assessment worth 10 percent. You demonstrate your report and answer questions. Prepare a demonstration in about ten minutes, followed by questions: show the model diagram, open a measure and explain it, filter the report to answer a manager's question live, and show the validation table. Practise explaining why you chose the star schema, how you cleaned the data, what a measure does line by line, how you validated a figure, and what you would improve with more time. Be honest about gaps: saying \"I would test that\" is better than guessing.\n\nLikely questions. How does a filter on Branch reach Sales? Why SUMX and not SUM for sales? What does Total Orders count and why distinct? How do you know Total Sales is right? Where did you find and fix inconsistent data? What recommendation would you make first, and what evidence supports it? If AI helped, how did you check it? Rehearse short answers aloud.\n\nConfidentiality and AI. If an AI assistant helped with wording, you must verify every figure and claim, and the document must be in your own words and accurate. In the viva you answer for the work, not the tool.",
+    "topics": [
+      {
+        "title": "Executive summary structure",
+        "points": [
+          "Purpose; headline figures; three to five findings; recommendations; data and validation note.",
+          "One page, plain language, every figure traceable to the report.",
+          "Findings state what the data shows; causes are flagged as questions unless supported."
+        ]
+      },
+      {
+        "title": "Management recommendations",
+        "points": [
+          "Each has an action, evidence, expected effect and a way to measure it.",
+          "Maximum five, ranked by impact and effort; no promised outcomes.",
+          "State limitations of the data."
+        ]
+      },
+      {
+        "title": "Demonstration and viva",
+        "points": [
+          "A demonstration of about ten minutes, followed by questions:  model diagram, one measure, a live filtered question, validation table.",
+          "Prepare answers about relationships, DAX, cleaning, validation and recommendations.",
+          "Admit gaps honestly; do not guess."
+        ]
+      }
+    ],
+    "realWorld": "The owner of Tamarind Lane meets her branch managers and has five minutes for the summary. She reads that sales were {{inr0:all.sales}} with {{pct:all.margin_pct}} gross margin, that 2025 grew {{pct:yoy_sales_pct}} on 2024, and that {{n:returns.count}} returns cost {{inr:returns.refunds}}. Beneath those figures are three evidence-linked actions she can assign. That is the difference between a dashboard and a decision.",
+    "steps": [
+      "Open the report and list the three or four findings you can see, noting page and visual for each.",
+      "Draft the executive summary in the fixed order: purpose, headline figures, findings, recommendations, data note.",
+      "For each finding write one sentence that states the figure from the report and no cause the data cannot show.",
+      "Write up to five recommendations with action, evidence, expected effect and how to measure it.",
+      "Check every figure in the summary against your validation table.",
+      "Plan a six-minute demonstration and write its running order.",
+      "Write short answers to the likely viva questions and rehearse aloud.",
+      "Ask a classmate to question you for five minutes and note questions you could not answer."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "Executive summary outline",
+        "code": "1. Purpose        : one sentence\n2. Headline       : Total Sales {{inr0:all.sales}}; Gross Profit {{inr0:all.profit}} ({{pct:all.margin_pct}}); Orders {{n:all.orders}}; AOV {{inr:all.aov}}\n3. Findings (3-5) : what the data shows + page/visual\n4. Recommendations: action | evidence | expected effect | measure\n5. Data note      : sources, cleaning, validation, limits",
+        "expected": "A one-page document whose figures all match the validated report."
+      },
+      {
+        "lang": "text",
+        "title": "Recommendation format",
+        "code": "Action   : Review returns handling for the category with the highest refunds\nEvidence : page 3 returns and refunds by category\nEffect   : lower refund value if the causes are fixed (not certain)\nMeasure  : refund value as a share of sales next quarter",
+        "expected": "A recommendation that links an action to evidence and a measure, without promising results."
+      }
+    ],
+    "worked": {
+      "problem": "Your draft says: \"Customers prefer Electronics, so Tamarind Lane should stock more Electronics.\" What is wrong with this sentence and how do you rewrite it?",
+      "solution": "The data shows sales by category, not customer preference or demand. Electronics contributes {{inr:category.Electronics.sales}} of sales over two years (page 2) at the lowest margin of the six categories, {{pct:category.Electronics.margin_pct}}. Rewrite: \"Electronics contributes {{inr:category.Electronics.sales}} of sales over two years (page 2); before expanding the range, review that margin. In the returns data, Apparel has the most returns by count.\" This states facts, links to evidence and notes a risk."
+    },
+    "mistakes": [
+      "Writing findings that restate the chart without saying what it means.",
+      "Claiming causes or promised results the data cannot show.",
+      "Recommendations without evidence or a way to measure them.",
+      "Going to the viva without rehearsing, or defending a measure you did not understand."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "You are nervous about explaining DAX aloud.",
+        "fix": "Write one sentence per line of three key measures and rehearse with a classmate; explain what each line does to the rows or filters."
+      },
+      {
+        "problem": "You cannot decide which recommendations to include.",
+        "fix": "Keep only those with clear evidence in your report and a way to measure the result; drop the rest."
+      }
+    ],
+    "practice": [
+      "Rewrite one of your findings to remove any claim of cause you cannot prove.",
+      "Time yourself giving the ten-minute demonstration and cut anything that does not serve the story.",
+      "Write three viva questions you hope not to be asked, and prepare honest answers."
+    ],
+    "takeaways": [
+      "An executive summary has a fixed order and uses only validated figures.",
+      "Recommendations link action, evidence, effect and measurement.",
+      "Separate what the data shows from why it happened.",
+      "The viva is mandatory: rehearse showing and defending your own work."
+    ],
+    "selfCheck": [
+      {
+        "q": "What are the four parts of a good recommendation?",
+        "a": "The action, the evidence, the expected effect and how it will be measured."
+      },
+      {
+        "q": "Why avoid \"because\" in a finding?",
+        "a": "The data shows what happened, not why; causes need separate evidence."
+      },
+      {
+        "q": "What is the viva weighting and is it mandatory?",
+        "a": "It is worth 10 percent of the overall score and is mandatory."
+      }
+    ],
+    "completion": "You have a one-page executive summary with validated figures, evidence-linked recommendations and a rehearsed demonstration.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M9-L07",
+    "description": "Assemble and submit the portfolio project, review it against the rubric, and understand how the Power BI practical examination is conducted and passed.",
+    "objectives": [
+      "Assemble the eight required submissions and check them against the rubric",
+      "Run a final validation and an independent file check before submission",
+      "Describe how the Power BI practical examination is conducted",
+      "State the pass rules and what happens at review"
+    ],
+    "explain": "This final lesson has two parts: the portfolio project submission, and the Power BI practical examination.\n\nSubmission. The required submissions are: the Power BI project file; the Excel analysis workbook; the SQL scripts; the data model diagram; the DAX documentation; the dashboard screenshots; the executive summary; and the practical viva, which takes place as a scheduled conversation with your trainer. Before you hand anything in, check each item against the rubric criteria and against the twelve requirements: import datasets, clean inconsistent data, build relationships, star schema, business KPIs, DAX measures, three interactive reporting pages, appropriate filtering, analyse business trends, management recommendations, validate all figures, and demonstrate the project. For each requirement, point to the file or page that proves it.\n\nFinal validation. Open the project fresh, with no slicers selected, and run through your validation table one last time: Total Sales {{inr:all.sales}}, Total Orders {{n:all.orders}}, Gross Profit {{inr:all.profit}}, margin {{pct:all.margin_pct}}, Average Order Value {{inr:all.aov}}, row counts of {{n:rows.sales}} sales rows, and branch totals adding to the whole. Confirm that the SQL scripts run from top to bottom without errors, that the Excel workbook opens and its pivot agrees with the report, and that the screenshots show the final version of every page. Check that file names are clear, that the folder is tidy and that no real personal or company data is present; the portfolio project uses only the synthetic Tamarind Lane data.\n\nReview. Your trainer reviews the submission against the rubric. The portfolio project is mandatory and must be approved by the trainer. If the trainer asks for changes, make them, revalidate and resubmit; do not argue with the rubric, ask which descriptor you missed. Approval of the portfolio project, together with a completed viva, is a condition for the certificate.\n\nThe Power BI practical examination. This is a separate, timed, individual practical assessment. You work alone at a computer with Power BI Desktop (Windows), on a prepared variation of the data: it follows the same kind of structure as Tamarind Lane's data but is not identical, so remembered answers will not work and you must apply the skills. The examination covers the course's Power BI skills: importing and cleaning data in Power Query, building and checking relationships and a star schema, writing DAX measures, and building and filtering report visuals, with validation of the results. The examination lasts 90 minutes. You may use your own notes; no AI assistant is allowed. Your trainer will confirm any other rules before you start. You must score at least 60 percent in this examination.\n\nPass rules together. To earn the ADIVAS Certificate in Data Analytics & Power BI: overall at least 70 percent; at least 60 percent in the Power BI practical examination; the final portfolio project submission approved by the trainer; and the practical viva completed. Weights: Excel and SQL practical assignments 20 percent, Power Query and Data Modelling 20 percent, DAX and dashboard assessments 25 percent, final portfolio project 25 percent and practical viva 10 percent. The certificate is issued by ADIVAS, not by Microsoft. PL-300 is a separate external pathway that you may choose to prepare for later; this course does not award it.\n\nHow to prepare for the practical. Practise the full chain on a different data set: import, clean, relate, write six measures, build one page, validate. Time yourself. In the exam, validate early (row counts, a known total) because the variation data may contain new problems. Name steps and measures clearly; partial credit depends on visible work. If something fails, move on and return rather than losing the rest of the time.",
+    "topics": [
+      {
+        "title": "Assembling the submission",
+        "points": [
+          "Eight submissions: project file, Excel workbook, SQL scripts, model diagram, DAX documentation, screenshots, executive summary, viva.",
+          "Map each of the twelve requirements to a file or page.",
+          "Use only synthetic Tamarind Lane data; keep file names clear."
+        ]
+      },
+      {
+        "title": "Final validation and review",
+        "points": [
+          "Run the validation table with slicers cleared; check SQL scripts and Excel pivots agree.",
+          "The trainer reviews against the rubric; portfolio project approval is mandatory.",
+          "Make requested changes, revalidate and resubmit."
+        ]
+      },
+      {
+        "title": "Power BI practical examination",
+        "points": [
+          "Timed, individual, on a prepared variation of the data; at least 60 percent required.",
+          "Covers Power Query cleaning, relationships and star schema, DAX measures, report visuals, filtering and validation.",
+          "Duration, permitted materials and AI rules are announced by the trainer or institute."
+        ]
+      },
+      {
+        "title": "Pass rules",
+        "points": [
+          "Overall at least 70 percent, practical at least 60 percent, portfolio project approved, viva completed.",
+          "Weights 20, 20, 25, 25 and 10 percent.",
+          "Issued by ADIVAS, not Microsoft; PL-300 is a separate external pathway."
+        ]
+      }
+    ],
+    "realWorld": "Before the owner of Tamarind Lane signs off a report, her team checks it as a package: the project file opens, the cards read {{inr:all.sales}} and {{n:all.orders}}, the scripts reproduce the same totals, and a summary is attached. A portfolio project submission is judged the same way. And, as with any new analyst, the owner would also want to know the person can build the report again from scratch, which is what the timed practical examination tests on a variation of the data.",
+    "steps": [
+      "Make a submission checklist of the eight items with their file names.",
+      "Map each of the twelve requirements to the file or page that proves it.",
+      "Reopen the Power BI file fresh, clear all slicers and run the validation table; record the result.",
+      "Run the SQL scripts from top to bottom and confirm the results match the report.",
+      "Check the Excel workbook pivot against the report totals.",
+      "Check the data model diagram, DAX documentation, screenshots and executive summary for consistency with the final report.",
+      "Read the rubric once more and self-score each criterion honestly with evidence.",
+      "Submit to your trainer and book the viva; make any requested changes and resubmit.",
+      "Practise a timed run of the practical on a different data set and note where you lose time."
+    ],
+    "examples": [
+      {
+        "lang": "sql",
+        "title": "Final reconciliation query",
+        "code": "SELECT COUNT(*) AS sales_rows,\n       COUNT(DISTINCT order_id) AS orders,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS total_sales\nFROM sales",
+        "note": "The result must equal the unfiltered cards in your report.",
+        "expected": "@run"
+      },
+      {
+        "lang": "text",
+        "title": "Submission checklist",
+        "code": "[ ] Power BI project file\n[ ] Excel analysis workbook\n[ ] SQL scripts\n[ ] Data model diagram\n[ ] DAX documentation\n[ ] Dashboard screenshots\n[ ] Executive summary\n[ ] Practical viva booked/completed",
+        "expected": "All eight items ticked with files named and checked."
+      }
+    ],
+    "worked": {
+      "problem": "A learner has an overall score of 74 percent, a practical examination score of 63 percent and an approved portfolio project, but has not completed the viva. Do they earn the certificate?",
+      "solution": "Not yet. Overall (at least 70) and practical (at least 60) are met, and the portfolio project is approved, but the viva is mandatory. Completing the viva is required before the certificate can be issued. Its score also counts for 10 percent of the overall total, so the overall score must be recalculated once the viva is done."
+    },
+    "mistakes": [
+      "Submitting without a final validation run on the final file.",
+      "Leaving a requirement without evidence, for example filtering, because the report works but nothing shows it.",
+      "Assuming the practical will repeat the portfolio project data and memorising answers.",
+      "Describing the certificate as Microsoft or PL-300."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "The report values differ from the SQL results at submission time.",
+        "fix": "Find the first slice where they diverge (year, branch, category), check filters and relationships, correct, and revalidate before submitting."
+      },
+      {
+        "problem": "You run out of time in the practical.",
+        "fix": "In your timed practice, set time limits per phase, deliver a working simple version first, and refine only afterwards."
+      }
+    ],
+    "practice": [
+      "Complete the requirement-to-evidence map with file names and pages.",
+      "Do a timed trial: import and clean one extra table of your choice, relate it, write two measures and validate them.",
+      "Explain the pass rules to a classmate without notes."
+    ],
+    "takeaways": [
+      "Eight submissions, twelve requirements, one rubric: map them before you submit.",
+      "Revalidate the final file; figures must match SQL and Excel.",
+      "The practical examination is timed, individual, on a prepared variation of the data; at least 60 percent.",
+      "Pass rules: overall 70, practical 60, approved portfolio project, viva done.",
+      "ADIVAS certificate; PL-300 is separate."
+    ],
+    "selfCheck": [
+      {
+        "q": "What must the final report show with no slicers selected?",
+        "a": "{{inr:all.sales}} total sales and {{n:all.orders}} orders, matching SQL and Excel."
+      },
+      {
+        "q": "What does the practical examination use instead of the portfolio project data?",
+        "a": "A prepared variation of the data, so you must apply skills rather than recall answers."
+      },
+      {
+        "q": "List the four conditions for the certificate.",
+        "a": "Overall at least 70 percent, practical at least 60 percent, portfolio project approved by the trainer, viva completed."
+      }
+    ],
+    "completion": "All eight submissions are assembled and validated, mapped to the twelve requirements, and you have done a timed practice run for the practical.",
+    "datasets": [
+      "DS-01",
+      "DS-02",
+      "DS-06"
+    ]
+  }
+]

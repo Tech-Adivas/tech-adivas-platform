@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADIVAS hero concepts</title>
+<style>
+:root{--red:#da0202;--red-d:#a80000;--red-l:#ff5a5a;--ink:#14161b;--char:#1b1e25;--g1:#f4f4f2;--g2:#e4e2df;--g3:#5a5f6a;--focus:#ffb703;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--g1);color:var(--ink)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{padding:28px 0 8px}header.top h1{margin:0 0 6px;font-size:1.7rem;letter-spacing:-.02em}header.top p{margin:0;color:var(--g3);max-width:70ch}
+.note{margin:14px 0 0;padding:10px 14px;border-left:4px solid var(--red);background:#fff;border-radius:6px;font-size:.92rem;color:var(--g3)}
+section.concept{margin:34px 0;border:1px solid var(--g2);border-radius:18px;overflow:hidden;background:#fff}
+.concept .label{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:16px 22px;border-bottom:1px solid var(--g2)}
+.concept .label b{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--red-d)}.concept .label h2{margin:0;font-size:1.25rem}.concept .label p{margin:0;color:var(--g3);font-size:.93rem;flex-basis:100%}
+.stage{padding:30px 22px 34px;background:var(--char);color:#fff;position:relative}
+.stage h3{margin:0 0 6px;font-size:clamp(1.7rem,4.2vw,2.8rem);line-height:1.08;letter-spacing:-.03em;max-width:18ch}.stage h3 em{font-style:normal;color:var(--red-l)}
+.stage .sub{margin:0 0 22px;color:#c9cedb;max-width:52ch}
+.pill{border:1px solid #3a3f4a;background:#232731;color:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+.pill[aria-pressed=true],.pill.on{background:var(--red);border-color:var(--red)}
+.pill:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}.row label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#a9afbd}
+select{font:inherit;font-weight:600;padding:10px 12px;border-radius:10px;border:1px solid #3a3f4a;background:#232731;color:#fff;min-height:44px}
+.fine{margin:16px 0 0;font-size:.82rem;color:#a9afbd;max-width:70ch}
+/* concept 1: live route */
+.route{position:relative;margin:26px 0 8px;padding:0 4px}
+.route svg{width:100%;height:auto;display:block;overflow:visible}
+.route .line{stroke:var(--red);stroke-width:8;stroke-linecap:round;fill:none}
+.route .base{stroke:#3a3f4a;stroke-width:8;stroke-linecap:round;fill:none}
+.st{fill:#fff;stroke:var(--red);stroke-width:5}
+.lbl{fill:#fff;font:700 15px system-ui,sans-serif}.dur{fill:#ff9a9a;font:600 13px system-ui,sans-serif}.mini{fill:#a9afbd;font:500 12px system-ui,sans-serif}
+.train{fill:var(--focus)}
+.total{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-weight:700}.total span{color:#a9afbd;font-weight:500}
+/* concept 3: ticket */
+.ticket{display:grid;grid-template-columns:1fr auto;background:#fff;color:var(--ink);border-radius:16px;overflow:hidden;max-width:860px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.ticket .main{padding:22px 24px;border-right:2px dashed #cfcac4;position:relative}
+.ticket .main:before,.ticket .main:after{content:"";position:absolute;right:-11px;width:20px;height:20px;border-radius:50%;background:var(--char)}.ticket .main:before{top:-10px}.ticket .main:after{bottom:-10px}
+.ticket h4{margin:0;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--red-d)}
+.ticket .fromto{display:flex;align-items:center;gap:12px;margin:8px 0 14px;font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+.ticket .fromto i{flex:1;height:0;border-top:4px solid var(--red);position:relative;min-width:30px}.ticket .fromto i:after{content:"";position:absolute;right:-2px;top:-9px;border-left:12px solid var(--red);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.stops{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.stops li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:7px 0;position:relative}
+.stops li:before{content:"";position:absolute;left:11px;top:0;bottom:0;border-left:4px solid var(--red)}.stops li:first-child:before{top:50%}.stops li:last-child:before{bottom:50%}
+.stops .dot{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--red);justify-self:center;position:relative;z-index:1}
+.stops b{font-size:1rem}.stops small{color:var(--g3)}.stops .m{font-weight:800;color:var(--red-d)}
+.ticket .stub{padding:22px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-width:170px;background:#faf8f5}
+.ticket .stub .big{font-size:2rem;font-weight:800;line-height:1;color:var(--red-d)}.ticket .stub small{color:var(--g3);display:block}
+.bars{height:46px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px)}
+@media(max-width:640px){.ticket{grid-template-columns:1fr}.ticket .main{border-right:0;border-bottom:2px dashed #cfcac4}.ticket .main:before,.ticket .main:after{display:none}.lbl{font-size:13px}}
+/* concept 2: circuit */
+.circuit svg{width:100%;height:auto;display:block}
+.tr{fill:none;stroke:#3a3f4a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tr.hot{stroke:var(--red);filter:drop-shadow(0 0 6px rgba(218,2,2,.8))}
+.pulse{fill:var(--focus)}
+.node circle{fill:#232731;stroke:var(--red);stroke-width:3;cursor:pointer;transition:.2s}.node:hover circle,.node:focus circle,.node.on circle{fill:var(--red)}
+.node text{fill:#fff;font:700 13px system-ui,sans-serif;pointer-events:none}.node:focus{outline:none}.node:focus circle{stroke:var(--focus);stroke-width:5}
+.card{margin-top:14px;min-height:74px;padding:14px 16px;border:1px solid #3a3f4a;border-radius:12px;background:#232731}
+.card b{display:block;font-size:1.05rem}.card span{color:#c9cedb}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.vs{display:grid;gap:10px;margin:30px 0 40px}.vs table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--g2);border-radius:12px;overflow:hidden;font-size:.92rem}.vs th,.vs td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--g2);vertical-align:top}.vs th{background:#faf8f5;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--g3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>ADIVAS hero: three ways to take the metro idea further</h1>
+  <p>The earlier metro line was decoration: a map you looked at. These concepts make the line do real work. Each one runs on actual ADIVAS courses and durations from the current catalogue. These are previews only; nothing on the live site has changed.</p>
+  <p class="note"><b>Honesty rules used in all three:</b> journeys are suggestions that chain real programmes; totals add the published course lengths and assume programmes are taken one after another; no job, salary or placement claim; fees are never shown. Motion stops under "reduce motion".</p>
+</header>
+
+<!-- CONCEPT 1 -->
+<section class="concept" id="c1">
+  <div class="label"><b>Concept A</b><h2>The Live Route</h2><p>The line is your learning journey. Choose where you start and where you want to get to, and the line redraws with the real programmes as stations, each with its length in months.</p></div>
+  <div class="stage">
+    <h3>Learn future skills. <em>Pick your destination.</em></h3>
+    <p class="sub">Build real projects along one clear route, from your first station to a portfolio you can show.</p>
+    <div class="row" role="group" aria-label="Where are you now">
+      <label>I am a<select id="a-from"><option value="0">School student</option><option value="1">College student or graduate</option><option value="2">Working professional</option></select></label>
+      <label>I want to work in<select id="a-to"><option value="data">Data and AI</option><option value="soft">Software development</option><option value="sec">Cloud and security</option></select></label>
+    </div>
+    <div class="route" id="a-route" aria-live="polite"></div>
+    <div class="total" id="a-total"></div>
+    <p class="fine">Prepared example routes built from real ADIVAS programmes. Course availability and batch dates are confirmed by a counsellor.</p>
+  </div>
+</section>
+
+<!-- CONCEPT 2 -->
+<section class="concept" id="c2">
+  <div class="label"><b>Concept B</b><h2>The Skill Circuit</h2><p>The metro lines become glowing circuit traces that connect the skill areas. Touch a node to see the real programmes and what you build there; a pulse travels the trace to the next skill.</p></div>
+  <div class="stage circuit">
+    <h3>Skills connect. <em>So does your route.</em></h3>
+    <p class="sub">Every skill area links to the next one. Pick a node to see where it leads.</p>
+    <svg viewBox="0 0 900 300" role="group" aria-label="Skill circuit with six skill areas" id="b-svg">
+      <path class="tr" d="M80 150 H250 L300 80 H470"/><path class="tr" d="M250 150 L300 220 H470"/><path class="tr" d="M470 80 H620 L680 150 H820"/><path class="tr" d="M470 220 H620 L680 150"/>
+      <path class="tr hot" id="b-hot" d="M80 150 H250 L300 80 H470"/>
+      <circle class="pulse" r="6" id="b-pulse" cx="80" cy="150"/>
+      <g class="node" tabindex="0" role="button" data-n="0" transform="translate(80,150)"><circle r="26"/><text text-anchor="middle" y="5">Digital</text></g>
+      <g class="node" tabindex="0" role="button" data-n="1" transform="translate(300,80)"><circle r="26"/><text text-anchor="middle" y="5">Code</text></g>
+      <g class="node" tabindex="0" role="button" data-n="2" transform="translate(300,220)"><circle r="26"/><text text-anchor="middle" y="5">Systems</text></g>
+      <g class="node" tabindex="0" role="button" data-n="3" transform="translate(470,80)"><circle r="26"/><text text-anchor="middle" y="5">Data</text></g>
+      <g class="node" tabindex="0" role="button" data-n="4" transform="translate(470,220)"><circle r="26"/><text text-anchor="middle" y="5">Cloud</text></g>
+      <g class="node" tabindex="0" role="button" data-n="5" transform="translate(680,150)"><circle r="26"/><text text-anchor="middle" y="5">AI</text></g>
+      <g class="node" tabindex="0" role="button" data-n="6" transform="translate(820,150)"><circle r="26"/><text text-anchor="middle" y="5">Career</text></g>
+    </svg>
+    <div class="card" id="b-card" aria-live="polite"><b>Pick a node</b><span>Each node opens the real ADIVAS programmes for that skill area.</span></div>
+    <p class="fine">Skill areas and programmes come from the current ADIVAS catalogue.</p>
+  </div>
+</section>
+
+<!-- CONCEPT 3 -->
+<section class="concept" id="c3">
+  <div class="label"><b>Concept C</b><h2>Your Ticket</h2><p>The metro line is the route strip on a boarding pass. Choose a start and a destination and the ticket prints your stations, with a shareable summary a counsellor can pick up from.</p></div>
+  <div class="stage">
+    <h3>Your learning journey, <em>ticketed.</em></h3>
+    <p class="sub">Tell us where you are and where you are heading. Get a route you can keep.</p>
+    <div class="row">
+      <label>From<select id="c-from"><option value="0">Class 6 to 12 student</option><option value="1">College student</option><option value="2">Working professional</option></select></label>
+      <label>To<select id="c-to"><option value="data">A data and AI role</option><option value="soft">A software developer role</option><option value="sec">A cloud and security role</option></select></label>
+    </div>
+    <div class="ticket" id="c-ticket" aria-live="polite"></div>
+    <p class="fine">A suggested route, not a guarantee. Lengths are the published programme lengths added together.</p>
+  </div>
+</section>
+
+<div class="vs">
+  <h2 style="margin:0">How they compare</h2>
+  <table>
+    <thead><tr><th></th><th>A. Live Route</th><th>B. Skill Circuit</th><th>C. Your Ticket</th></tr></thead>
+    <tbody>
+      <tr><th>The idea</th><td>The metro line is the journey itself and redraws for you.</td><td>Lines become circuit traces linking skills; explore the network.</td><td>The line is a route strip on a boarding pass you keep.</td></tr>
+      <tr><th>What it helps a visitor do</th><td>See the true length and steps to a goal.</td><td>Understand how skills connect before choosing.</td><td>Leave with something concrete to share or bring to a counsellor.</td></tr>
+      <tr><th>Fits the brand</th><td>Red line, charcoal stage, most like the original metro idea.</td><td>More technical, strongest "future skills" feel.</td><td>Most playful and shareable; closest to the Gen Z brief.</td></tr>
+      <tr><th>Cost and risk</th><td>Low: SVG and a small data table.</td><td>Medium: more art and a11y care for the network.</td><td>Low to medium: needs a share or print view.</td></tr>
+      <tr><th>Works on a phone</th><td>Yes (labels stack).</td><td>Pan or zoom needed on small screens.</td><td>Yes (ticket stacks).</td></tr>
+    </tbody>
+  </table>
+</div>
+</div>
+<script>
+(function(){
+  // Real programme data from the ADIVAS catalogue (months from the published weeks, four teaching weeks to a month; hours as published).
+  var P={
+   cb:{t:'Computer Basics & Digital Confidence',m:1.5,h:60,b:'a safe, organised digital workspace'},
+   off:{t:'Office Skills: Word, Excel & PowerPoint',m:2,h:48,b:'a letter, a spreadsheet with a chart and a short deck'},
+   py:{t:'Python Foundation',m:2,h:48,b:'a working Python tracker with tests'},
+   java:{t:'Core Java Foundation',m:2.5,h:72,b:'a console application in Java'},
+   fe:{t:'Frontend Development with AI',m:3,h:144,b:'an accessible responsive website'},
+   jfs:{t:'Java Full Stack + AI',m:6,h:312,b:'a secured full-stack service desk'},
+   da:{t:'Data Analytics & Power BI',m:3,h:90,b:'a validated Power BI dashboard'},
+   gai:{t:'Generative AI',m:2,h:96,b:'an evaluated AI document assistant'},
+   aiml:{t:'AI & Machine Learning',m:5,h:240,b:'a leakage-safe ML model with a report'},
+   linux:{t:'Linux Administration',m:2,h:96,b:'a hardened Linux office server'},
+   cyber:{t:'Cyber Security',m:4,h:192,b:'a defensive assessment and remediation playbook'},
+   cloud:{t:'Cloud & DevOps',m:6,h:288,b:'a containerised app with a CI pipeline'},
+   job:{t:'Software Job Readiness & Interview Training',m:3,h:144,b:'a reviewed portfolio and practice interviews'}
+  };
+  // start depends on who you are; destination chooses the stations
+  var START=[['cb'],['off'],['off']];
+  var TO={data:['py','da','aiml'],soft:['py','java','fe'],sec:['linux','cyber','cloud']};
+  function routeFor(from,to){var a=[];var s=START[from][0];
+    if(from===0)a.push(s); else if(from===1&&to==='soft')a.push('py'); // college start jumps ahead a little
+    var rest=TO[to].slice(); if(from>0){rest=rest.filter(function(x){return a.indexOf(x)<0})}
+    a=a.concat(rest.filter(function(x){return a.indexOf(x)<0})); if(from===2){a=TO[to].slice();}
+    if(a.length>4)a=a.slice(0,4); return a;}
+  function mo(n){return (n%1?n.toFixed(1):n)+' month'+(n===1?'':'s')}
+  function totals(r){var m=0,h=0;r.forEach(function(k){m+=P[k].m;h+=P[k].h});return {m:m,h:h}}
+  // Concept A
+  var A=document.getElementById('a-route'),AT=document.getElementById('a-total');
+  function drawA(){var r=routeFor(+document.getElementById('a-from').value,document.getElementById('a-to').value),n=r.length,W=900,x0=70,x1=W-70,y=70;var xs=r.map(function(_,i){return n===1?W/2:x0+(x1-x0)*i/(n-1)});
+    var s='<svg viewBox="0 0 900 170" role="img" aria-label="Route: '+r.map(function(k){return P[k].t}).join(', then ')+'"><path class="base" d="M'+x0+' '+y+' H'+x1+'"/><path class="line" id="a-line" d="M'+x0+' '+y+' H'+x1+'" stroke-dasharray="'+(x1-x0)+'" stroke-dashoffset="'+(x1-x0)+'"><animate attributeName="stroke-dashoffset" from="'+(x1-x0)+'" to="0" dur="1.1s" fill="freeze"/></path>';
+    r.forEach(function(k,i){var p=P[k];s+='<circle class="st" cx="'+xs[i]+'" cy="'+y+'" r="13"/><text class="lbl" x="'+xs[i]+'" y="'+(y+42)+'" text-anchor="middle">'+wrap(p.t,i)+'</text><text class="dur" x="'+xs[i]+'" y="'+(y+80)+'" text-anchor="middle">'+mo(p.m)+' · '+p.h+' hrs</text><text class="mini" x="'+xs[i]+'" y="'+(y-26)+'" text-anchor="middle">Station '+(i+1)+'</text>'});
+    s+='<circle class="train" r="9" cy="'+y+'" cx="'+x0+'"><animate attributeName="cx" from="'+x0+'" to="'+x1+'" dur="1.1s" fill="freeze"/></circle></svg>';A.innerHTML=s;var t=totals(r);AT.innerHTML='Journey: '+mo(t.m)+' <span>and</span> '+t.h+' training hours <span>in total if taken one after another</span>'}
+  function wrap(t,i){return t.length>26?t.slice(0,t.lastIndexOf(' ',24))+'…':t}
+  ['a-from','a-to'].forEach(function(id){document.getElementById(id).addEventListener('change',drawA)});drawA();
+  // Concept B
+  var NODES=[
+   {n:'Digital',c:['cb','off'],t:'Start here: confident, safe computer use and office tools.'},
+   {n:'Code',c:['py','java'],t:'Programming foundations that everything else builds on.'},
+   {n:'Systems',c:['linux','cyber'],t:'How machines, servers and security fit together.'},
+   {n:'Data',c:['da'],t:'Turn raw numbers into dashboards you can defend.'},
+   {n:'Cloud',c:['cloud'],t:'Package, ship and run what you built.'},
+   {n:'AI',c:['gai','aiml'],t:'Use and evaluate AI with checks, not blind trust.'},
+   {n:'Career',c:['job'],t:'Portfolio, résumé and practice interviews.'}];
+  var card=document.getElementById('b-card'),nodes=[].slice.call(document.querySelectorAll('#b-svg .node'));
+  function pickB(i){nodes.forEach(function(g,k){g.classList.toggle('on',k===i)});var d=NODES[i];card.innerHTML='<b>'+d.n+'</b><span>'+d.t+'</span><br><span>'+d.c.map(function(k){return P[k].t+' ('+mo(P[k].m)+')'}).join(' · ')+'</span>'}
+  nodes.forEach(function(g,i){g.addEventListener('click',function(){pickB(i)});g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pickB(i)}});g.setAttribute('aria-label',NODES[i].n+' skills')});
+  var pulse=document.getElementById('b-pulse'),hot=document.getElementById('b-hot');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&hot.getTotalLength){var L=hot.getTotalLength(),t0=null;(function f(t){if(!t0)t0=t;var p=((t-t0)/3200)%1,pt=hot.getPointAtLength(p*L);pulse.setAttribute('cx',pt.x);pulse.setAttribute('cy',pt.y);requestAnimationFrame(f)})(0)}else{pulse.style.display='none'}
+  pickB(0);
+  // Concept C
+  var T=document.getElementById('c-ticket');
+  function drawC(){var from=+document.getElementById('c-from').value,to=document.getElementById('c-to').value,r=routeFor(from,to),t=totals(r),F=['Class 6–12','College','Working'][from],D={data:'Data & AI',soft:'Software',sec:'Cloud & Security'}[to];
+    T.innerHTML='<div class="main"><h4>ADIVAS learning route</h4><div class="fromto">'+F+'<i></i>'+D+'</div><ul class="stops">'+r.map(function(k){var p=P[k];return '<li><span class="dot"></span><span><b>'+p.t+'</b><br><small>You build: '+p.b+'</small></span><span class="m">'+mo(p.m)+'</span></li>'}).join('')+'</ul></div><div class="stub"><div><small>Total journey</small><div class="big">'+mo(t.m)+'</div><small>'+t.h+' training hours</small></div><div class="bars" aria-hidden="true"></div><small>Suggested route. A counsellor confirms batches.</small></div>'}
+  ['c-from','c-to'].forEach(function(id){document.getElementById(id).addEventListener('change',drawC)});drawC();
+})();
+</script>
+</body>
+</html>

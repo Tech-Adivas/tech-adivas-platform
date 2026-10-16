@@ -1,0 +1,775 @@
+[
+  {
+    "id": "M5-L13",
+    "description": "Lab DA-L13: build advanced business measures for branch share, ranking, product performance, returns and discounts, and verify each against the data.",
+    "objectives": [
+      "Build Branch Sales Share %, Branch Sales Rank and Top Product measures with CALCULATE, RANKX and TOPN",
+      "Create Return Rate %, Gross Sales, Discount Value and Discount % measures",
+      "Check that measures respond correctly to slicers and to the total row",
+      "Verify advanced measures against an independent SQL query"
+    ],
+    "explain": "This lab extends the ten core measures with the questions a retail manager really asks. Which branch is biggest, and by how much? Which products carry the business? How often do customers return goods? How much of the list price do we give away as discount? Each question becomes a measure that you must test, not just write.\n\nOpen the file from Lesson M5-L09 and save a copy as ADV-DA-L13-measures.pbix. Create the measures in the Measures table under new display folders, Branch, Product and Returns.\n\nThe Branch group has two measures. Branch Sales Share % is the share-of-total pattern from Lesson M5-L11. Branch Sales Rank uses RANKX over ALL ( Branches[Branch Name] ), which means every branch takes part in the ranking whatever the row shows. It is wrapped in IF ( HASONEVALUE ( Branches[Branch Name] ), ... ) so that the total row shows blank instead of a meaningless rank.\n\nThe Product group finds the leader and the concentration. TOPN returns the top rows of a table by a measure. CONCATENATEX joins the product name or names into text, so Top Product Name works as a card. Top 5 Products Share % shows how concentrated sales are in five products. The numerator adds the sales of the top five. The denominator is total sales with the product-name filter removed, so a Category slicer still applies to both.\n\nThe Returns group measures how often returns happen and what is lost. Return Rate % divides the number of rows in Returns by the number of rows in Sales. Both are lines. Because Returns is filtered through Sales, a branch or month selection filters both sides consistently. A return rate by orders would need a different definition.\n\nDiscounts need a gross figure, the value of the lines before discount: Gross Sales = SUMX ( Sales, Sales[Quantity] * Sales[Unit Price] ). Discount Value is Gross Sales minus Total Sales, and Discount % is Discount Value divided by Gross Sales. Dividing value by value is the weighted approach, not the average of the Discount Pct column.\n\nAs in every lab, test at three levels: the total, a single branch, and a slicer selection. The expected output lists values for the total and for Chennai. Check also the total row of the rank measure and the behaviour of the top-five measure when you choose a category slicer. Finish with the SQL query that lists the top five products, and compare names and amounts with your Top Product measures.",
+    "topics": [
+      {
+        "title": "Branch measures",
+        "points": [
+          "Branch Sales Share % = DIVIDE ( [Total Sales], CALCULATE ( [Total Sales], REMOVEFILTERS ( Branches ) ) ).",
+          "Branch Sales Rank uses RANKX over ALL ( Branches[Branch Name] ) and HASONEVALUE for a clean total row.",
+          "Test the five shares: they must add to 100%."
+        ]
+      },
+      {
+        "title": "Product measures",
+        "points": [
+          "TOPN ( 1, VALUES ( Products[Product Name] ), [Total Sales] ) returns the leading product.",
+          "CONCATENATEX turns a table of names into one text value for a card.",
+          "Top 5 Products Share % shows concentration: top five sales divided by total sales."
+        ]
+      },
+      {
+        "title": "Returns and discounts",
+        "points": [
+          "Return Rate % = DIVIDE ( COUNTROWS ( Returns ), COUNTROWS ( Sales ) ), counted in lines.",
+          "Gross Sales, Discount Value and Discount % separate the price effect from the volume effect.",
+          "Value divided by value is correct. Averaging the Discount Pct column is not weighted by value."
+        ]
+      }
+    ],
+    "realWorld": "At the quarterly review, the Tamarind Lane CEO asks three questions: which branch leads and by how much, how dependent is the business on a few products, and are returns a problem? The dashboard answers with Chennai in rank 1 with {{sql:m5_chennai_share_all_pct}}% of sales, the five best products making up {{sql:m5_top5_share_pct}}% of sales (so the business is not dependent on a few products), and a return rate of {{sql:m5_return_line_pct}}% of lines. All three answers come from measures tested against SQL.",
+    "steps": [
+      "Open ADV-DA-L12-measures.pbix and save it as ADV-DA-L13-measures.pbix.",
+      "Create Branch Sales Share % and Branch Sales Rank. Put them with Total Sales in a table by Branches[Branch Name]. Check the five shares add to 100%.",
+      "Create Top Product Name, Top Product Sales and Top 5 Products Share %. Put them on cards.",
+      "Add a Products[Category] slicer, choose Electronics and watch the three product measures change. Reset the slicer.",
+      "Create Return Rate %, Gross Sales, Discount Value and Discount %. Format the rates as percentages.",
+      "Build a table by Branches[Branch Name] with Total Refunds, Net Sales and Return Rate %. Compare Chennai with {{sqlinr:m5_chennai_refunds}} refunds and {{sqlinr:m5_chennai_net_sales}} net sales.",
+      "Run the top-five SQL query and compare the product names and amounts with your measures.",
+      "Document every measure with a one-line description and the list of tests you did."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Branch share and rank",
+        "code": "Branch Sales Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], REMOVEFILTERS ( Branches ) )\n)\n\nBranch Sales Rank =\nIF (\n    HASONEVALUE ( Branches[Branch Name] ),\n    RANKX ( ALL ( Branches[Branch Name] ), [Total Sales], , DESC )\n)",
+        "expected": "Ranks: Chennai 1, Coimbatore 2, Madurai 3, Tiruchirappalli 4, Salem 5; the total row of the rank is blank. Shares: Chennai {{sql:m5_chennai_share_all_pct}}%, Salem {{sql:m5_salem_share_all_pct}}%, total 100%."
+      },
+      {
+        "lang": "dax",
+        "title": "Product performance",
+        "code": "Top Product Name =\nCONCATENATEX (\n    TOPN ( 1, VALUES ( Products[Product Name] ), [Total Sales], DESC ),\n    Products[Product Name],\n    \", \"\n)\n\nTop Product Sales =\nMAXX ( VALUES ( Products[Product Name] ), [Total Sales] )\n\nTop 5 Products Share % =\nVAR Top5 = TOPN ( 5, ALL ( Products[Product Name] ), [Total Sales], DESC )\nVAR Top5Sales = SUMX ( Top5, [Total Sales] )\nVAR AllSales = CALCULATE ( [Total Sales], REMOVEFILTERS ( Products[Product Name] ) )\nRETURN\n    DIVIDE ( Top5Sales, AllSales )",
+        "expected": "Top Product Name {{raw:top_products.0.name}}; Top Product Sales {{inr:top_products.0.sales}}; Top 5 Products Share % {{sql:m5_top5_share_pct}}%."
+      },
+      {
+        "lang": "dax",
+        "title": "Returns and discounts",
+        "code": "Return Rate % =\nDIVIDE ( COUNTROWS ( Returns ), COUNTROWS ( Sales ) )\n\nGross Sales =\nSUMX ( Sales, Sales[Quantity] * Sales[Unit Price] )\n\nDiscount Value = [Gross Sales] - [Total Sales]\n\nDiscount % = DIVIDE ( [Discount Value], [Gross Sales] )",
+        "note": "Return Rate % counts lines. Returns is filtered through Sales, so a branch filter reaches both counts.",
+        "expected": "Company: Return Rate % {{sql:m5_return_line_pct}}% ({{n:returns.count}} of {{n:rows.sales}} lines); Gross Sales {{sqlinr:m5_gross_value}}; Discount Value {{sqlinr:m5_discount_value}}; Discount % {{sql:m5_weighted_discount_pct}}%. Chennai Return Rate % is {{sql:m5_chennai_return_rate_pct}}% ({{raw:returns.by_branch.Chennai}} of {{n:branch.Chennai.lines}} lines)."
+      },
+      {
+        "lang": "sql",
+        "title": "Independent check: top five products by sales",
+        "code": "SELECT p.product_name,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS total_sales\nFROM sales s\nJOIN products p ON p.product_id = s.product_id\nGROUP BY p.product_name\nORDER BY total_sales DESC\nLIMIT 5",
+        "note": "The five names and amounts are what TOPN ( 5, ... ) must return.",
+        "expected": "@run"
+      }
+    ],
+    "worked": {
+      "problem": "A colleague writes Discount % = AVERAGE ( Sales[Discount Pct] ) / 100. Another writes Discount % = DIVIDE ( [Discount Value], [Gross Sales] ). Explain which design is conceptually right and how you would test it.",
+      "solution": "The second is right in principle. A discount rate for the business should be the share of the list value that was given away: discount value divided by gross sales. A simple average of the Discount Pct column treats a ₹100 line and a ₹1,00,000 line as equal, so it is not weighted by value. In this data the two methods happen to agree closely ({{sql:m5_avg_discount_pct}} percentage points for the average and {{sql:m5_weighted_discount_pct}}% for the weighted version), which is a coincidence of the data, not a reason to prefer the simple average. To test, compute Gross Sales and Total Sales by SQL, subtract and divide, and compare with the card: {{sqlinr:m5_discount_value}} divided by {{sqlinr:m5_gross_value}}."
+    },
+    "mistakes": [
+      "Using RANKX ( Branches, ... ) over a filtered table. If the visual filters branches, the rank changes. Use ALL ( Branches[Branch Name] ) so all branches are ranked.",
+      "Forgetting HASONEVALUE. The total row then shows a rank of 1, which is meaningless.",
+      "Calculating Return Rate % as a count of returns divided by orders. The numerator counts return lines, so use sales lines in the denominator or define a different measure on purpose.",
+      "Removing all filters on Products in the denominator of Top 5 Products Share %. A Category slicer should apply to both numerator and denominator."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Top Product Name shows two or more names.",
+        "fix": "TOPN returns all tied rows. CONCATENATEX joins them. Add a tie-breaker such as Products[Product ID] if you want exactly one."
+      },
+      {
+        "problem": "Branch Sales Rank shows 1 for every row.",
+        "fix": "RANKX is ranking inside the row's own filter. Make the first argument ALL ( Branches[Branch Name] ) so every branch is in the list."
+      },
+      {
+        "problem": "Return Rate % is blank for a branch.",
+        "fix": "COUNTROWS ( Sales ) is blank for that branch and filters are excluding it, or the Returns relationship is inactive. Check Model view."
+      }
+    ],
+    "practice": [
+      "Add Net Sales Share % by branch and check that Chennai is lower than its Total Sales share, because Chennai's refunds are {{sqlinr:m5_chennai_refunds}}.",
+      "Create Category Margin Rank using RANKX over ALL ( Products[Category] ) and [Profit Margin %]. Name the category ranked 1 and check it against the category margins: Apparel is {{pct:category.Apparel.margin_pct}}.",
+      "Explain in four sentences why Discount % is value divided by value and not an average of discount percentages."
+    ],
+    "takeaways": [
+      "Rank with RANKX over ALL of the grouping column, and guard the total row with HASONEVALUE.",
+      "TOPN with CONCATENATEX returns a leader's name as text; TOPN with SUMX measures concentration.",
+      "Rates are value divided by value or count divided by count, never averages of rates.",
+      "Test each measure for the total, one branch and one slicer choice, then against SQL."
+    ],
+    "selfCheck": [
+      {
+        "q": "Why is the rank measure wrapped in IF ( HASONEVALUE ( ... ) )?",
+        "a": "At the total row there are five branches in context, so a single rank has no meaning. HASONEVALUE returns false there and the measure shows blank."
+      },
+      {
+        "q": "What does Top 5 Products Share % tell the business?",
+        "a": "How much of total sales comes from the five best products. Here it is {{sql:m5_top5_share_pct}}%, so sales are not concentrated in a few products."
+      },
+      {
+        "q": "What is the company Return Rate % and how is it calculated?",
+        "a": "{{sql:m5_return_line_pct}}%, the {{n:returns.count}} return lines divided by the {{n:rows.sales}} sales lines."
+      }
+    ],
+    "completion": "ADV-DA-L13-measures.pbix contains Branch Sales Share %, Branch Sales Rank, three product measures, Return Rate %, Gross Sales, Discount Value and Discount %, all tested.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L14",
+    "description": "Explain how time intelligence works on a date table and write year-to-date, previous-year, year-over-year and month-over-month measures.",
+    "objectives": [
+      "Explain why time intelligence needs a complete, marked date table",
+      "Write Sales YTD with TOTALYTD and equivalently with CALCULATE and DATESYTD",
+      "Write Sales PY and Sales YoY % with SAMEPERIODLASTYEAR",
+      "Write Sales MoM % with DATEADD and read blank results for the first period"
+    ],
+    "explain": "Time intelligence means comparing a measure over time: this month against last month, this year against last year, the year so far. DAX has functions that do this for you, but they depend on one thing: a proper date table. The Calendar you marked in Lesson M5-L04 has one row per day from 2024-01-01 to 2025-12-31, no gaps, marked as the date table and related to Sales[Order Date]. Always give these functions Calendar[Date], never the date column of the fact table. The fact table has only the days on which something sold, so it has gaps.\n\nHow do these functions work? Each one returns a list of dates. CALCULATE then uses that list as a filter on the calendar, replacing the dates in the current context. Year-to-date at November 2025 is the list of dates from 1 January to 30 November 2025, and [Total Sales] over that list gives {{inr:ytd_2025_nov}}.\n\nSales YTD is written as TOTALYTD ( [Total Sales], Calendar[Date] ). It is shorthand for CALCULATE ( [Total Sales], DATESYTD ( Calendar[Date] ) ). In the row for December 2025 the value is {{inr:y2025.sales}}, the whole year. The year restarts at 1 January, so the next January starts again from its own month.\n\nMany Indian businesses report by financial year, which runs from April to March. The Calendar table has a Financial Year column, for example FY2024-25. Pass a year-end date to DATESYTD to make a fiscal year-to-date: CALCULATE ( [Total Sales], DATESYTD ( Calendar[Date], \"3/31\" ) ). Check Microsoft's current documentation for the accepted year-end text formats. FY2024-25 sales (April 2024 to March 2025) are {{sqlinr:m5_fy2024_25_sales}}. At the end of December 2025 the financial year to date for FY2025-26 is {{sqlinr:m5_fytd_dec_2025}}.\n\nFor a previous year, use CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( Calendar[Date] ) ). It shifts every date in the current context back one year. Sales PY for the whole of 2025 is {{inr:y2024.sales}}. For the month of November 2025 it is the sales of November 2024: {{inr:month.2024-11.sales}}. DATEADD is the general form: DATEADD ( Calendar[Date], -1, MONTH ) shifts the dates by one month, a quarter or a year, so it serves previous month and previous quarter too.\n\nPercentage changes follow the usual pattern: (current - previous) / previous, with DIVIDE for safety. Sales YoY % for 2025 is {{pct:yoy_sales_pct}}. For December 2025 against December 2024 it is {{sql:m5_yoy_dec_2025_pct}}%. Sales MoM % for December 2025 against November 2025 is {{pct:mom_dec_vs_nov_2025_pct}}, a small fall.\n\nThe first periods have no history. Our data begins in January 2024, so Sales PY for any 2024 month is blank, and so is Sales YoY %. That is correct behaviour; do not replace it with zero, since zero would claim that sales fell by 100%.\n\nTime intelligence uses the dates in the current filter context. The measure works when a visual shows Calendar fields such as Year, Month Short or Year Month. If a visual has no Calendar field, such as a table of branches only, the dates in context are the entire calendar, and YTD returns the year-to-date of the last date. Always test with a matrix by month.",
+    "topics": [
+      {
+        "title": "Prerequisites",
+        "points": [
+          "A complete Calendar with one row per day, no gaps, marked as the date table and related to Sales[Order Date].",
+          "Use Calendar[Date] in time-intelligence functions, never the fact table's date column.",
+          "Show a Calendar field in the visual, such as Year Month, so the context contains dates."
+        ]
+      },
+      {
+        "title": "Year-to-date and fiscal year",
+        "points": [
+          "TOTALYTD ( [Total Sales], Calendar[Date] ) restarts every 1 January.",
+          "Pass a year-end date to DATESYTD for a financial year: DATESYTD ( Calendar[Date], \"3/31\" ).",
+          "TOTALYTD is shorthand for CALCULATE with DATESYTD. Both are fine; use the one your team reads easily."
+        ]
+      },
+      {
+        "title": "Comparing with earlier periods",
+        "points": [
+          "SAMEPERIODLASTYEAR shifts the dates in context back one year.",
+          "DATEADD ( Calendar[Date], -1, MONTH ) shifts by a chosen interval: DAY, MONTH, QUARTER or YEAR.",
+          "Growth % = DIVIDE ( current - previous, previous ). Blank previous gives blank, not zero."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane finance team presents the November close. They need year-to-date sales, last year's comparison and the growth rate. Sales YTD to November 2025 is {{inr:ytd_2025_nov}}, against {{sqlinr:m5_ytd_2024_nov}} for the same period in 2024, which is growth of {{sql:m5_ytd_growth_nov_2025_pct}}%. Month-on-month, December 2025 is {{pct:mom_dec_vs_nov_2025_pct}} against November. Each figure is a measure on the model, so it updates every time data is refreshed.",
+    "steps": [
+      "Check Calendar is marked as the date table and that the Gap Check measure from Lesson M5-L04 returns 0.",
+      "Create Sales YTD = TOTALYTD ( [Total Sales], Calendar[Date] ).",
+      "Create Sales PY with CALCULATE and SAMEPERIODLASTYEAR.",
+      "Create Sales YoY % using variables CurrentSales and PreviousSales and DIVIDE.",
+      "Create Sales MoM % with DATEADD ( Calendar[Date], -1, MONTH ) and DIVIDE.",
+      "Build a matrix with Calendar[Year] and Calendar[Month Short] (sorted by month number) on rows and the four measures as values.",
+      "Check November 2025: Sales YTD {{inr:ytd_2025_nov}}, and December 2025: Sales YTD {{inr:y2025.sales}}.",
+      "Check that all 2024 rows show blank Sales PY, Sales YoY % and, for January 2024, Sales MoM %."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Year-to-date",
+        "code": "Sales YTD =\nTOTALYTD ( [Total Sales], Calendar[Date] )\n\nSales YTD (same logic) =\nCALCULATE ( [Total Sales], DATESYTD ( Calendar[Date] ) )",
+        "expected": "November 2025: {{inr:ytd_2025_nov}}. December 2025: {{inr:y2025.sales}}. Both measures return the same values."
+      },
+      {
+        "lang": "dax",
+        "title": "Previous year and year-over-year",
+        "code": "Sales PY =\nCALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( Calendar[Date] ) )\n\nSales YoY % =\nVAR CurrentSales = [Total Sales]\nVAR PreviousSales = [Sales PY]\nRETURN\n    DIVIDE ( CurrentSales - PreviousSales, PreviousSales )",
+        "note": "For 2024 there is no earlier data, so Sales PY is blank and DIVIDE returns blank.",
+        "expected": "Year 2025: Sales PY {{inr:y2024.sales}}, Sales YoY % {{pct:yoy_sales_pct}}. December 2025: Sales YoY % {{sql:m5_yoy_dec_2025_pct}}%. Year 2024: both blank."
+      },
+      {
+        "lang": "dax",
+        "title": "Month-over-month",
+        "code": "Sales MoM % =\nVAR PreviousMonth =\n    CALCULATE ( [Total Sales], DATEADD ( Calendar[Date], -1, MONTH ) )\nRETURN\n    DIVIDE ( [Total Sales] - PreviousMonth, PreviousMonth )",
+        "expected": "December 2025: {{pct:mom_dec_vs_nov_2025_pct}}, because December sales {{inr:month.2025-12.sales}} are lower than November's {{inr:month.2025-11.sales}}. January 2024: blank."
+      },
+      {
+        "lang": "dax",
+        "title": "Financial-year-to-date and previous quarter",
+        "code": "Sales FYTD =\nCALCULATE (\n    [Total Sales],\n    DATESYTD ( Calendar[Date], \"3/31\" )\n)\n\nSales Previous Quarter =\nCALCULATE ( [Total Sales], DATEADD ( Calendar[Date], -1, QUARTER ) )",
+        "note": "Check the accepted format of the year-end text in Microsoft's current documentation.",
+        "expected": "December 2025: Sales FYTD {{sqlinr:m5_fytd_dec_2025}}. For Quarter 4 of 2025, Sales Previous Quarter is Quarter 3: {{sqlinr:m5_q3_2025_sales}}, against Quarter 4 sales {{sqlinr:m5_q4_2025_sales}}."
+      }
+    ],
+    "worked": {
+      "problem": "A matrix by Calendar[Year Month] shows 2025-12 with Total Sales {{inr:month.2025-12.sales}}. What does Sales PY return in that row, and how do SAMEPERIODLASTYEAR and DATEADD arrive at it?",
+      "solution": "The filter context of the row contains all dates in December 2025. SAMEPERIODLASTYEAR moves each of those dates back one year, giving December 2024. CALCULATE replaces the date filter with that list, so [Total Sales] returns sales of December 2024, {{inr:month.2024-12.sales}}. Sales YoY % is then ({{inr:month.2025-12.sales}} - {{inr:month.2024-12.sales}}) divided by {{inr:month.2024-12.sales}}, which is {{sql:m5_yoy_dec_2025_pct}}%. DATEADD ( Calendar[Date], -1, YEAR ) would give the same list here."
+    },
+    "mistakes": [
+      "Passing Sales[Order Date] to a time-intelligence function. It is not a complete, gap-free date list (no row for a day with no sale), so shifted or accumulated dates can be missing and the result can ignore the period shift. Always pass Calendar[Date] and put Calendar fields in the visual.",
+      "Using a Calendar that is not marked as the date table or has missing days. The numbers look plausible but are wrong.",
+      "Replacing a blank previous period with 0 to 'avoid blanks'. A zero denominator is invalid and a zero previous value gives a false 100% change.",
+      "Expecting TOTALYTD to work on a table with no Calendar field in the visual. Without date context it returns the whole-calendar value."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Sales YTD shows the same as Total Sales in every month.",
+        "fix": "The visual axis is probably Sales[Order Date] (or another fact-table date) instead of a Calendar field, or the Calendar to Sales relationship is missing or inactive. Use Calendar[Month Short] or Year Month and check Model view. If the rows are not dates at all, YTD shows the year-to-date of the last date for every row, not Total Sales."
+      },
+      {
+        "problem": "Sales PY is blank for every month, including 2025.",
+        "fix": "The date table is not marked, the Calendar does not cover the previous year, or the measure uses the fact table's date column. Check all three."
+      },
+      {
+        "problem": "An error says the dates must be contiguous or a date column was not found.",
+        "fix": "The argument is not a clean date column. Use Calendar[Date] and confirm that there are no gaps in Calendar."
+      }
+    ],
+    "practice": [
+      "Build Sales YTD, Sales PY, Sales YoY % and Sales MoM % and fill in a small table for November 2025 and December 2025 using the figures in this lesson.",
+      "Write Sales YTD PY = CALCULATE ( [Sales YTD], SAMEPERIODLASTYEAR ( Calendar[Date] ) ). What is its value in November 2025? ({{sqlinr:m5_ytd_2024_nov}})",
+      "Create a Sales QoQ % measure with DATEADD and QUARTER. Put Calendar[Year] and Calendar[Quarter] (Year first) on the rows and check Quarter 4 of 2025 against {{sql:m5_qoq_q4_2025_pct}}%."
+    ],
+    "takeaways": [
+      "Time intelligence needs a complete date table marked as such, and Calendar[Date] as the argument.",
+      "TOTALYTD restarts each year. A year-end date gives a financial year-to-date.",
+      "SAMEPERIODLASTYEAR and DATEADD shift the dates in context. Growth is DIVIDE ( current - previous, previous ).",
+      "A blank previous period is correct for the first periods; never force it to zero."
+    ],
+    "selfCheck": [
+      {
+        "q": "What does Sales YTD show for December 2025 and why?",
+        "a": "{{inr:y2025.sales}}, because year-to-date at the end of December covers the whole of 2025."
+      },
+      {
+        "q": "Why does Sales YoY % show blank for every month of 2024?",
+        "a": "There is no data before January 2024, so Sales PY is blank and DIVIDE returns blank."
+      },
+      {
+        "q": "Why must TOTALYTD use Calendar[Date] and not Sales[Order Date]?",
+        "a": "Calendar has every day with no gaps. Sales[Order Date] only has days with sales, so shifted date lists could miss days."
+      }
+    ],
+    "completion": "You have created Sales YTD, Sales PY, Sales YoY % and Sales MoM % and shown that November 2025 YTD is {{inr:ytd_2025_nov}} and December 2025 MoM is {{pct:mom_dec_vs_nov_2025_pct}}.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L15",
+    "description": "Lab DA-L14: build and test the time-intelligence measures Sales YTD, Sales PY, Sales YoY %, Sales MoM % and quarter and financial-year variants in a month matrix.",
+    "objectives": [
+      "Build Sales YTD, Sales PY, Sales YoY % and Sales MoM % on the validated model",
+      "Add year-to-date prior year and quarter-over-quarter variants",
+      "Test the measures in a month matrix against known figures, including blanks for the first periods",
+      "Cross-check a year-to-date figure with a SQL date-range query"
+    ],
+    "explain": "In this lab you write the time-intelligence measures on the validated model and test them thoroughly. Time intelligence is where silent mistakes are most common, so the testing is as important as the DAX.\n\nStart from ADV-DA-L13-measures.pbix and save it as ADV-DA-L14-time.pbix. Check Calendar first. It must be marked as the date table, the Gap Check from Lesson M5-L04 must return 0, and Calendar[Date] must be related to Sales[Order Date] with an active relationship. If any of those fails, fix it before writing any measure.\n\nCreate the four core measures defined in the previous lesson: Sales YTD, Sales PY, Sales YoY % and Sales MoM %. Then add three variants. Sales YTD PY is last year's year-to-date at the same point, which lets you compare year-to-date with year-to-date. Sales YTD Growth % divides the difference by Sales YTD PY. Sales QoQ % compares a quarter with the previous quarter using DATEADD with the QUARTER interval.\n\nBuild the test matrix with Calendar[Year] and Calendar[Month Short] on the rows. Calendar[Month Short] must be sorted by month number. Add the measures as values. Read the matrix at specific rows and compare with the verification list: for example November 2025 YTD, December 2025 MoM and the 2025 year row YoY. Check the first rows too. January 2024 has no previous month, so Sales MoM % must be blank, and every 2024 row must show blank for Sales PY and Sales YoY %. Blank is the correct answer there. If you see zero, a measure has been changed to return zero incorrectly.\n\nThen do the cross-check. Run the SQL query that sums sales from 1 January to 30 November 2025. It must equal the Sales YTD of November 2025 exactly. You are comparing a DAX date-list calculation with an independent date-range query.\n\nA few common faults to look for. If Sales YTD equals Total Sales in each month, the matrix is not using Calendar fields. If Sales PY is blank everywhere, the model's date table or relationship is wrong. If December's YTD does not equal the annual total, there are missing days in Calendar. Write down each fault you find and how you fixed it; these notes are part of what you submit.",
+    "topics": [
+      {
+        "title": "Build",
+        "points": [
+          "Sales YTD, Sales PY, Sales YoY %, Sales MoM % as defined in the previous lesson.",
+          "Add Sales YTD PY, Sales YTD Growth % and Sales QoQ % for like-for-like comparison.",
+          "Format growth measures as percentages and sales measures as rupees."
+        ]
+      },
+      {
+        "title": "Test in a month matrix",
+        "points": [
+          "Calendar[Year] and Calendar[Month Short] on rows, sorted by Month Number.",
+          "Compare specific rows with the known figures; check the first periods show blank.",
+          "Check that December's YTD equals the full-year total."
+        ]
+      },
+      {
+        "title": "Cross-check",
+        "points": [
+          "Use SQL to sum sales between two dates and compare with the DAX result.",
+          "Use the Gap Check to prove the date table is complete.",
+          "Record every fault found and the fix."
+        ]
+      }
+    ],
+    "realWorld": "Before the board meeting, the Tamarind Lane finance team must show growth for the year to November. The analyst's matrix reads Sales YTD of {{inr:ytd_2025_nov}} for November 2025, last year's year-to-date of {{sqlinr:m5_ytd_2024_nov}}, and growth of {{sql:m5_ytd_growth_nov_2025_pct}}%. A SQL query on the database returns the same {{inr:ytd_2025_nov}}, so the finance head signs off the slide. Without the SQL cross-check the same slide would have been an unverified claim.",
+    "steps": [
+      "Open ADV-DA-L13-measures.pbix and save it as ADV-DA-L14-time.pbix. Check that Calendar is marked as the date table and that Calendar Gap Check returns 0.",
+      "Create Sales YTD, Sales PY, Sales YoY % and Sales MoM % exactly as in Lesson M5-L14.",
+      "Create Sales YTD PY = CALCULATE ( [Sales YTD], SAMEPERIODLASTYEAR ( Calendar[Date] ) ).",
+      "Create Sales YTD Growth % and Sales QoQ % with variables and DIVIDE.",
+      "Build a matrix with Calendar[Year] and Calendar[Month Short] on rows and all seven measures as values.",
+      "Check the rows named in the verification list: 2025 total, November 2025, December 2025 and January 2024.",
+      "Build a second matrix with Calendar[Year] and Calendar[Quarter] on the rows (Year first, then Quarter) and test Sales QoQ % for Quarter 4 of 2025.",
+      "Run the SQL date-range query and compare it with the November 2025 YTD.",
+      "Break something on purpose: use Sales[Order Date] instead of Calendar[Date] in a copy of Sales YTD and describe what changes. Undo it.",
+      "Write down the faults found, the fixes made and save the file."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Like-for-like year-to-date comparison",
+        "code": "Sales YTD PY =\nCALCULATE ( [Sales YTD], SAMEPERIODLASTYEAR ( Calendar[Date] ) )\n\nSales YTD Growth % =\nVAR CurrentYTD = [Sales YTD]\nVAR PreviousYTD = [Sales YTD PY]\nRETURN\n    DIVIDE ( CurrentYTD - PreviousYTD, PreviousYTD )",
+        "expected": "November 2025: Sales YTD {{inr:ytd_2025_nov}}, Sales YTD PY {{sqlinr:m5_ytd_2024_nov}}, Sales YTD Growth % {{sql:m5_ytd_growth_nov_2025_pct}}%. All 2024 rows are blank."
+      },
+      {
+        "lang": "dax",
+        "title": "Quarter-over-quarter",
+        "code": "Sales QoQ % =\nVAR PreviousQuarter =\n    CALCULATE ( [Total Sales], DATEADD ( Calendar[Date], -1, QUARTER ) )\nRETURN\n    DIVIDE ( [Total Sales] - PreviousQuarter, PreviousQuarter )",
+        "expected": "Quarter 4 of 2025: sales {{sqlinr:m5_q4_2025_sales}} against Quarter 3 sales {{sqlinr:m5_q3_2025_sales}}, so Sales QoQ % is {{sql:m5_qoq_q4_2025_pct}}%."
+      },
+      {
+        "lang": "text",
+        "title": "Verification values for the month matrix",
+        "code": "Row                  Measure             Expected\n2025 (year)          Sales YTD           {{inr:y2025.sales}}\n2025 (year)          Sales PY            {{inr:y2024.sales}}\n2025 (year)          Sales YoY %         {{pct:yoy_sales_pct}}\nNov 2025             Sales YTD           {{inr:ytd_2025_nov}}\nDec 2025             Sales MoM %         {{pct:mom_dec_vs_nov_2025_pct}}\nDec 2025             Sales YoY %         {{sql:m5_yoy_dec_2025_pct}}%\nJan 2024             Sales MoM %         blank\n2024 (all rows)      Sales PY, YoY %     blank",
+        "expected": "Every row of your matrix agrees with this table."
+      },
+      {
+        "lang": "sql",
+        "title": "Independent check: sales from 1 January to 30 November 2025",
+        "code": "SELECT ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS sales_ytd_nov_2025\nFROM sales\nWHERE order_date >= DATE '2025-01-01'\n  AND order_date <= DATE '2025-11-30'",
+        "note": "This must equal Sales YTD in the November 2025 row.",
+        "expected": "@run"
+      }
+    ],
+    "worked": {
+      "problem": "After building the matrix you see Sales YTD of {{inr:month.2025-11.sales}} in the November 2025 row: it equals Total Sales for the month. Diagnose the problem.",
+      "solution": "Sales YTD should accumulate from January. A value that equals the month's own sales means the year-to-date date list did not include earlier months. Likely causes: (1) the matrix or the measure uses Sales[Order Date] rather than Calendar[Date], so the visual's own date filter on Sales survives and the result can be the month's own sales or blank; (2) Calendar is not related to Sales or the relationship is inactive. Check Model view first, then the measure's date argument. After the fix, November 2025 shows {{inr:ytd_2025_nov}}."
+    },
+    "mistakes": [
+      "Declaring success because a measure returns numbers. Always compare with known values and check that the first periods are blank.",
+      "Forcing blanks to zero in growth measures. For 2024 months a blank is the honest answer, because there is no previous period.",
+      "Using Calendar[Month Short] without sorting by Month Number, so months appear alphabetically and growth looks random.",
+      "Comparing a full previous period with a partial current period. Use Sales YTD PY for like-for-like year-to-date comparison."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Sales MoM % is blank in every month.",
+        "fix": "DATEADD needs Calendar[Date] and a visual with Calendar fields. Check the measure uses Calendar[Date] and the matrix uses Year and Month Short from Calendar."
+      },
+      {
+        "problem": "Sales YTD in December 2025 is not equal to the 2025 total.",
+        "fix": "Calendar has missing days or the relationship is broken. Check that Calendar Gap Check returns 0 and that Sales has no (Blank) date."
+      },
+      {
+        "problem": "The matrix shows months in alphabetical order.",
+        "fix": "Select Calendar[Month Short], choose Sort by column and pick Month Number."
+      }
+    ],
+    "practice": [
+      "Add Sales FYTD with the year-end \"3/31\" and report its value for December 2025, which should be {{sqlinr:m5_fytd_dec_2025}}.",
+      "Create a line chart with Calendar[Year Month] on the axis, Total Sales and Sales PY as lines. Describe the pattern in two sentences.",
+      "Write a short note (4 to 6 lines) for the finance head explaining why a SQL cross-check was done."
+    ],
+    "takeaways": [
+      "Check the date table first, then write the measures, then test against known values.",
+      "Blank for the first periods is correct, and zero is wrong.",
+      "Compare like with like: year-to-date with year-to-date.",
+      "A SQL date-range query is an independent proof of a year-to-date result."
+    ],
+    "selfCheck": [
+      {
+        "q": "What should the November 2025 row show for Sales YTD?",
+        "a": "{{inr:ytd_2025_nov}}, the sum of January to November 2025."
+      },
+      {
+        "q": "Why is Sales MoM % blank for January 2024?",
+        "a": "There is no December 2023 in the data, so the previous-month value is blank."
+      },
+      {
+        "q": "What is Sales YoY % for the year 2025?",
+        "a": "{{pct:yoy_sales_pct}}, the growth of {{inr:y2025.sales}} over {{inr:y2024.sales}}."
+      }
+    ],
+    "completion": "ADV-DA-L14-time.pbix contains all seven time measures, the month matrix matches the verification table, and you have recorded the SQL cross-check of the November 2025 year-to-date.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L16",
+    "description": "Build rolling-period measures such as Sales Rolling 3M with DATESINPERIOD, and handle incomplete early windows and total rows correctly.",
+    "objectives": [
+      "Write Sales Rolling 3M with CALCULATE and DATESINPERIOD",
+      "Explain what the window covers in a month row and in a total row",
+      "Suppress incomplete early windows with a completeness test",
+      "Build a rolling 12-month measure and a rolling average"
+    ],
+    "explain": "A rolling period (also called a trailing period or moving window) always looks back a fixed length from the current date. Rolling 3 months at December 2025 covers October, November and December. At November 2025 it covers September, October and November. Because the window moves with the row, rolling measures smooth out short-term ups and downs, such as the Diwali peak, and show the trend. This is different from year-to-date, which always starts at 1 January.\n\nDAX has a function made for it. DATESINPERIOD ( dates, start date, number of intervals, interval ) returns a list of dates that starts at the start date and goes back (negative number) or forward. The usual measure is: Sales Rolling 3M = CALCULATE ( [Total Sales], DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), -3, MONTH ) ).\n\nRead it from the inside out. In a row for December 2025, the filter context holds all dates of that month. MAX ( Calendar[Date] ) picks the last of them, 31 December 2025. DATESINPERIOD goes back three months from that date and returns the dates from 1 October to 31 December 2025. CALCULATE replaces the date filter with that list, and [Total Sales] adds up three months. The result for December 2025 is {{inr:rolling3_dec_2025}}. The same measure gives {{sqlinr:m5_rolling3_dec_2024}} at December 2024 and {{sqlinr:m5_rolling3_jan_2025}} at January 2025, a window that crosses the year boundary without any special code. The figures quoted in this lesson are for 31-day month ends, where the window starts exactly on the 1st.\n\nTwo behaviours need attention. First, the total row. A total row has all the dates in the filter context, so MAX picks the very last date. If the matrix shows only 2025, the total row shows the window ending 31 December 2025, which equals {{inr:rolling3_dec_2025}}. A rolling measure's total is not the sum of the rows above, because the rows overlap. Do not add rolling values.\n\nSecond, the early windows. Our data starts on 1 January 2024. At January 2024 the three-month window would need November and December 2023, which do not exist, so the measure returns only January's sales, {{inr:month.2024-01.sales}}. That looks like a rolling total but covers one month. A first complete window is at March 2024, which covers January to March and equals {{sqlinr:m5_rolling3_mar_2024}}. You should decide what to show for the incomplete months. The usual choice is blank. A completeness test compares the window's start date with the first date of the Calendar.\n\nRolling averages divide the rolling total by the window length: DIVIDE ( [Sales Rolling 3M], 3 ). At December 2025 that is {{sqlinr:m5_rolling3_dec_2025_avg}} a month. A rolling 12-month total is the same with -12: at December 2025 it equals the whole of 2025, {{inr:y2025.sales}}. In daily data, use DAY as the interval, for example -28 days for four weeks. The window counts from the last date in context, so in daily rows the window always ends on that day.",
+    "topics": [
+      {
+        "title": "DATESINPERIOD",
+        "points": [
+          "DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), -3, MONTH ) returns the dates of the last three months ending at the last date in context.",
+          "Intervals can be DAY, MONTH, QUARTER or YEAR. A negative number goes backwards.",
+          "The window crosses year boundaries with no extra code."
+        ]
+      },
+      {
+        "title": "What the rows mean",
+        "points": [
+          "Each month row is its own window. Windows overlap, so rolling values must not be added.",
+          "The total row takes the last date in context, so it shows the window ending at the last date.",
+          "Early windows are incomplete because data starts on 1 January 2024. Show blank for them."
+        ]
+      },
+      {
+        "title": "Variants",
+        "points": [
+          "Rolling average = DIVIDE ( rolling total, number of months ).",
+          "Rolling 12M uses -12 MONTH. At December of a full year it equals the year total.",
+          "For days, use DAY as the interval, for example -28 DAY for the last four weeks."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane category manager looks at monthly sales that jump around because of festival peaks. To judge the trend, the analyst adds Sales Rolling 3M. December 2025 shows {{inr:rolling3_dec_2025}}, which is the sum of October, November and December, and a monthly rolling average of {{sqlinr:m5_rolling3_dec_2025_avg}}. The line chart of the rolling total is far smoother than the monthly bars, and the first two months of 2024, whose windows are incomplete, are shown as blank so nobody misreads them.",
+    "steps": [
+      "Create Sales Rolling 3M with CALCULATE and DATESINPERIOD, using MAX ( Calendar[Date] ) as the end date and -3 MONTH.",
+      "Put Calendar[Year] and Calendar[Month Short] on the rows of a matrix, with Total Sales and Sales Rolling 3M as values.",
+      "Check December 2025: it must be {{inr:rolling3_dec_2025}}. Check December 2024 against {{sqlinr:m5_rolling3_dec_2024}} and January 2025 against {{sqlinr:m5_rolling3_jan_2025}}.",
+      "Look at January and February 2024. Note that the measure shows partial windows.",
+      "Create Sales Rolling 3M (Full Windows Only) which returns blank unless the window starts on or after the first date in Calendar.",
+      "Create Sales Rolling 3M Average = DIVIDE ( [Sales Rolling 3M], 3 ).",
+      "Create Sales Rolling 12M and check that December 2025 equals {{inr:y2025.sales}}.",
+      "Look at the total row of the matrix, and explain why it is not the sum of the rows above."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Rolling 3 months",
+        "code": "Sales Rolling 3M =\nCALCULATE (\n    [Total Sales],\n    DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), -3, MONTH )\n)",
+        "note": "At the end of a 30-day month (April, June, September, November) or February, check that the window starts on the 1st of the month. If you see an extra day, use DATESBETWEEN ( Calendar[Date], EOMONTH ( MAX ( Calendar[Date] ), -3 ) + 1, MAX ( Calendar[Date] ) ) instead.",
+        "expected": "December 2025: {{inr:rolling3_dec_2025}}. December 2024: {{sqlinr:m5_rolling3_dec_2024}}. January 2025: {{sqlinr:m5_rolling3_jan_2025}}. January 2024: {{inr:month.2024-01.sales}} (only one month of data exists)."
+      },
+      {
+        "lang": "dax",
+        "title": "Show only complete windows",
+        "code": "Sales Rolling 3M (Full Windows Only) =\nVAR LastDate = MAX ( Calendar[Date] )\nVAR WindowStart = EOMONTH ( LastDate, -3 ) + 1\nVAR FirstCalendarDate =\n    CALCULATE ( MIN ( Calendar[Date] ), REMOVEFILTERS ( Calendar ) )\nRETURN\n    IF ( WindowStart >= FirstCalendarDate, [Sales Rolling 3M] )",
+        "note": "EOMONTH ( LastDate, -3 ) + 1 is the first day of the three-month window. IF has no else part, so incomplete windows return blank.",
+        "expected": "January 2024 and February 2024 are blank. March 2024 shows {{sqlinr:m5_rolling3_mar_2024}}, the first complete window (January to March 2024). From then on it equals Sales Rolling 3M."
+      },
+      {
+        "lang": "dax",
+        "title": "Rolling average and rolling 12 months",
+        "code": "Sales Rolling 3M Average =\nDIVIDE ( [Sales Rolling 3M], 3 )\n\nSales Rolling 12M =\nCALCULATE (\n    [Total Sales],\n    DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), -12, MONTH )\n)",
+        "expected": "December 2025: Sales Rolling 3M Average {{sqlinr:m5_rolling3_dec_2025_avg}}; Sales Rolling 12M {{inr:y2025.sales}}, equal to the whole of 2025."
+      }
+    ],
+    "worked": {
+      "problem": "A colleague adds the three monthly sales of October, November and December 2025 and gets {{inr:rolling3_dec_2025}}. Then she adds Sales Rolling 3M for the 12 months of 2025 to get an annual figure and is surprised by a huge number. Explain.",
+      "solution": "The December 2025 value, {{inr:rolling3_dec_2025}}, is correct: October ({{inr:month.2025-10.sales}}) plus November ({{inr:month.2025-11.sales}}) plus December ({{inr:month.2025-12.sales}}). But every row of a rolling measure already contains three months, and the windows overlap. October's window includes August and September, November's includes September and October, and so on. Adding the twelve rolling values therefore counts each month up to three times, giving a figure about three times too large. A rolling measure must never be summed. For an annual figure use Total Sales for the year ({{inr:y2025.sales}}) or Sales Rolling 12M at December 2025."
+    },
+    "mistakes": [
+      "Adding rolling values across rows. The windows overlap, so months are counted several times.",
+      "Presenting the first incomplete windows as if they were full 3-month totals. January 2024 holds only one month of data.",
+      "Using Sales[Order Date] inside DATESINPERIOD. It is not a complete date list, so the window can be wrong. Use Calendar[Date].",
+      "Expecting the total row to be the sum of the monthly rows. The total row shows the window ending at the last date in context."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Sales Rolling 3M shows the same value as Total Sales.",
+        "fix": "The visual has no Calendar field, or the window is evaluated at day level. Put Calendar[Year] and Calendar[Month Short] on the rows and check MAX ( Calendar[Date] )."
+      },
+      {
+        "problem": "Rolling 3M in the total row looks too small.",
+        "fix": "In the total row the window ends at the last date in context and covers only three months. It is not an annual figure. Use Sales Rolling 12M or Total Sales for annual totals."
+      },
+      {
+        "problem": "The full-window measure is blank for every month.",
+        "fix": "The WindowStart comparison is wrong. Check that FirstCalendarDate uses REMOVEFILTERS ( Calendar ) so it returns the first date in the whole table."
+      }
+    ],
+    "practice": [
+      "Build a line chart with Calendar[Year Month], Total Sales and Sales Rolling 3M (Full Windows Only) and describe in two sentences what the rolling line shows that the monthly line hides.",
+      "Create a Sales Rolling 28 Days measure using -28 DAY. State, for 31 December 2025, which date the window starts on.",
+      "Explain in your own words why the total row of Sales Rolling 3M for 2025 shows {{inr:rolling3_dec_2025}} and not the annual total."
+    ],
+    "takeaways": [
+      "DATESINPERIOD goes back from the last date in context by a chosen number of days, months, quarters or years.",
+      "Rolling windows overlap: never add them. The total row shows the last window.",
+      "Early windows are incomplete. Test the window start and return blank.",
+      "Rolling 12M at December of a full year equals the year total."
+    ],
+    "selfCheck": [
+      {
+        "q": "What is Sales Rolling 3M at December 2025?",
+        "a": "{{inr:rolling3_dec_2025}}, the sales of October, November and December 2025."
+      },
+      {
+        "q": "Why is the 3-month rolling value for January 2024 not a true 3-month total?",
+        "a": "The data begins in January 2024, so the window holds only one month of sales, {{inr:month.2024-01.sales}}."
+      },
+      {
+        "q": "Why can't you add rolling values to get a yearly total?",
+        "a": "The windows overlap, so each month would be counted up to three times."
+      }
+    ],
+    "completion": "You have built Sales Rolling 3M, a full-windows-only version, a rolling average and a rolling 12-month measure, and verified December 2025 at {{inr:rolling3_dec_2025}}.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L17",
+    "description": "Diagnose common DAX and model errors, from single-value errors and blank results to wrong-column mistakes and date-table gaps, and fix them.",
+    "objectives": [
+      "Read a DAX error message and locate the cause",
+      "Recognise the symptoms of a wrong-column, missing-relationship or date-table fault",
+      "Fix non-additive totals, average-of-averages and division errors",
+      "Follow a repeatable debugging routine for a measure that gives a wrong number"
+    ],
+    "explain": "Every analyst writes wrong DAX. What matters is how quickly you can find the fault. The faults fall into a small number of families, and each has a recognisable symptom. This lesson lists them and gives a routine for debugging.\n\nFamily 1: errors that DAX reports. 'A single value for column cannot be determined' appears when a measure refers to a column without an aggregation. Branch Label = Branches[Branch Name] fails because the filter context may contain five branches. SELECTEDVALUE ( Branches[Branch Name], \"All branches\" ) returns the name when exactly one is selected and the alternate text otherwise. 'A circular dependency' appears when two calculated columns or tables refer to each other. Break the loop. Errors that name a missing column or table are usually spelling mistakes, or you referenced a column in the wrong table: Sales[Unit Price] is the price charged, Products[Unit Cost] is the cost.\n\nFamily 2: wrong values with no error. These are more dangerous. Using the wrong column is the common one. A Total Cost measure that multiplies by Sales[Unit Price] returns {{sqlinr:m5_gross_value}}, the undiscounted value of all lines, instead of {{inr:all.cost}}. Adding the Margin % column of each line and averaging it gives {{sql:m5_avg_line_margin_pct}}% against the business margin of {{pct:all.margin_pct}}. Averaging branch averages gives {{sqlinr:m5_avg_branch_aov}} against {{inr:all.aov}}. These all give plausible numbers, so test against a known total.\n\nFamily 3: relationship faults. The same value on every row means the dimension column is not related to the fact table, or the relationship is inactive. A (Blank) row in a visual means some fact rows have a key with no dimension match. Totals that change when you add a slicer for an unrelated table point to a bidirectional or ambiguous relationship.\n\nFamily 4: totals that do not add up. A distinct count is not additive: Distinct Customers by branch adds up to {{sqln:m5_sum_branch_customers}}, but the company total is {{n:all.customers}}. This is correct. A rolling total is not additive either. Ratios must never be summed.\n\nFamily 5: blanks and zeros. A blank is not an error. IF ( [Total Sales] = 0, ... ) treats blank as zero. DIVIDE returns blank when the denominator is blank or zero, whereas / can return an error or Infinity. A table can hide rows whose measures are all blank.\n\nFamily 6: time-intelligence faults. A date table with gaps, an unmarked date table or a date column from the fact table make year-to-date and previous-year measures wrong or blank. If a Calendar left out Sundays, the {{sqln:m5_calendar_sundays}} missing days would hold {{sqlinr:m5_sunday_sales}} of sales, so by-month figures would fall short with no warning.\n\nThe debugging routine is always the same. First reduce the problem: put the measure in the simplest visual, with one dimension. Second, test the pieces: show each measure it uses on its own. Third, compare with an independent source. Fourth, check the model: relationships, data types, date table. Fifth, simplify the formula, with variables, and make it correct before you make it clever.",
+    "topics": [
+      {
+        "title": "Errors DAX reports",
+        "points": [
+          "A single value cannot be determined: a column used without an iterator or aggregation. Use SELECTEDVALUE, MAX or an iterator.",
+          "A circular dependency: two objects depend on each other. Break the loop.",
+          "Missing column or table: check spelling and the table prefix."
+        ]
+      },
+      {
+        "title": "Wrong numbers without errors",
+        "points": [
+          "Wrong column (price instead of cost, or a column from the wrong table).",
+          "Ratios averaged or summed instead of dividing totals.",
+          "Same value on every row: missing or inactive relationship. (Blank) row: unmatched keys."
+        ]
+      },
+      {
+        "title": "Debugging routine",
+        "points": [
+          "Reduce: one dimension, one measure. Test: show each part. Compare: an independent total.",
+          "Check the model: relationships, data types, date table, hidden filters.",
+          "Make it correct first, then readable with variables."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane reporting team receives three complaints on one morning. A card shows a Total Cost of {{sqlinr:m5_gross_value}}, which is not the right {{inr:all.cost}}. A branch table's distinct customers add up to {{sqln:m5_sum_branch_customers}} but the card says {{n:all.customers}}. A margin of {{sql:m5_avg_line_margin_pct}}% appears where the finance sheet shows {{pct:all.margin_pct}}. Using the debugging routine the analyst finds three different causes in under an hour: a wrong column, a non-additive measure that is behaving correctly, and an average of per-line percentages.",
+    "steps": [
+      "State the symptom precisely: which visual, which measure, which value you got and which value you expected.",
+      "Reduce the problem: put the measure alone on a card or in a table with one dimension.",
+      "Show each measure the formula depends on, one by one, to find the first wrong value.",
+      "Compare the total with an independent source: the case facts or a SQL query.",
+      "Check the model: relationships (active, direction), data types and the Calendar.",
+      "Look for the classic causes: wrong column, ratio averaged, blank treated as zero, missing relationship, date gap.",
+      "Fix the formula or the model, then retest at total, one branch and one slicer value.",
+      "Write down the fault and the fix in a short log so you can recognise it next time."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Error: a single value cannot be determined",
+        "code": "// Broken: a column used with no aggregation\nBranch Label = Branches[Branch Name]\n\n// Fixed\nBranch Label =\nSELECTEDVALUE ( Branches[Branch Name], \"All branches\" )",
+        "note": "The broken measure fails whenever the filter context could contain more than one branch.",
+        "expected": "With one branch selected the card shows its name, for example Chennai. With none or several selected it shows All branches."
+      },
+      {
+        "lang": "dax",
+        "title": "Wrong numbers with no error",
+        "code": "// Broken 1: price charged instead of unit cost, and no discount\nTotal Cost =\nSUMX ( Sales, Sales[Quantity] * Sales[Unit Price] )\n\n// Fixed 1\nTotal Cost =\nSUMX ( Sales, Sales[Quantity] * RELATED ( Products[Unit Cost] ) )\n\n// Broken 2: average of line margins in a calculated column\nProfit Margin % = AVERAGE ( Sales[Line Margin %] )\n\n// Fixed 2\nProfit Margin % = DIVIDE ( [Gross Profit], [Total Sales] )",
+        "expected": "Broken 1 returns {{sqlinr:m5_gross_value}}; fixed returns {{inr:all.cost}}. Broken 2 returns {{sql:m5_avg_line_margin_pct}}%; fixed returns {{pct:all.margin_pct}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Division and blank handling",
+        "code": "// Risky: / can return an error or Infinity\nAverage Order Value Risky = [Total Sales] / [Total Orders]\n\n// Safe\nAverage Order Value =\nDIVIDE ( [Total Sales], [Total Orders] )\n\n// Test blank properly\nSales Status =\nIF ( ISBLANK ( [Total Sales] ), \"No sales\", \"Has sales\" )",
+        "note": "Use ISBLANK to test blank, because BLANK() = 0 is TRUE in DAX.",
+        "expected": "The safe version returns {{inr:all.aov}} for the company and BLANK when there are no orders. Sales Status returns No sales for the {{n:customers_never_bought}} customers who never bought."
+      },
+      {
+        "lang": "text",
+        "title": "Symptom, cause and fix",
+        "code": "Symptom                                      Likely cause                          Fix\nSame value on every row                      No active relationship                Fix Model view\n(Blank) category with a value                Unmatched keys                        Fix keys or source\nDistinct count does not add up               Non-additive measure                  Not a bug; explain\nYTD or PY blank or wrong                     Date gaps / not marked / fact date    Fix Calendar, use Calendar[Date]\nMargin % far from finance figure             Ratio averaged                        DIVIDE of totals\nSlicer values disappear                      Bidirectional filter                  Set Single\nAverage differs from total / count           AVERAGEX ignores blanks               Define the denominator",
+        "expected": "Use this table as a first look-up when a number is wrong, then confirm with the debugging routine."
+      }
+    ],
+    "worked": {
+      "problem": "A table of Branches[Branch Name] and Distinct Customers shows Chennai {{n:branch.Chennai.customers}}, Coimbatore {{n:branch.Coimbatore.customers}}, Madurai {{n:branch.Madurai.customers}}, Tiruchirappalli {{n:branch.Tiruchirappalli.customers}} and Salem {{n:branch.Salem.customers}}, with a total of {{n:all.customers}}. A manager says the total is wrong because it is smaller than the sum. Do you agree?",
+      "solution": "No. The five rows add up to {{sqln:m5_sum_branch_customers}}, but a customer who bought at more than one branch is counted once in each branch row and only once in the total. The total row re-evaluates DISTINCTCOUNT ( Sales[Customer ID] ) over all lines, giving {{n:all.customers}} unique customers. A distinct count is non-additive, so the total is correct. To prove it, run a SQL query that counts distinct customer IDs in the whole sales table and compare it with {{n:all.customers}}. If a manager wants a figure that adds, give them a different measure, such as Sales Lines or Units Sold."
+    },
+    "mistakes": [
+      "Fixing the symptom with a workaround measure. If a relationship or the Calendar is wrong, fix the model rather than patching each measure.",
+      "Debugging in a complicated visual. Reduce the problem to one dimension and one measure first.",
+      "Replacing a blank with zero to remove a 'problem'. Blank often means there is nothing to show, and zero is a number the business may act on.",
+      "Believing a number because it looks reasonable. Plausible wrong numbers survive longest, so always compare with an independent total."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "A measure works in a card but gives an error in a matrix.",
+        "fix": "The matrix adds filter context that the formula cannot handle, often a column used without aggregation. Use SELECTEDVALUE, MAX or an iterator."
+      },
+      {
+        "problem": "A measure is slow or the report freezes.",
+        "fix": "Look for iterators over the fact table that call measures, and for FILTER over whole tables. Iterate over a dimension or use Boolean column filters."
+      },
+      {
+        "problem": "Totals change when I add a slicer for an unrelated table.",
+        "fix": "A bidirectional or ambiguous relationship is carrying the filter. Set direction to Single and remove dimension-to-dimension links."
+      }
+    ],
+    "practice": [
+      "Take the Total Cost broken example and write the steps you would follow to find the fault if you did not know the answer.",
+      "Create Branch Label with SELECTEDVALUE and test it with no selection, one branch and two branches.",
+      "Add a Calendar without Sundays in a scratch copy of the model, observe the (Blank) month row in Total Sales by month and compare its value with {{sqlinr:m5_sunday_sales}}.",
+      "Write a three-line debugging log for each of the three complaints in the real-world example."
+    ],
+    "takeaways": [
+      "Most DAX faults fall into a few families: wrong column, averaged ratios, relationships, blanks and date gaps.",
+      "A plausible wrong number is more dangerous than an error. Always compare with an independent total.",
+      "Reduce, test the parts, compare, check the model, then simplify.",
+      "Non-additive measures (distinct counts, rolling totals, ratios) correctly do not add up."
+    ],
+    "selfCheck": [
+      {
+        "q": "What does 'a single value for column cannot be determined' mean and how do you fix it?",
+        "a": "A measure referred to a column with no aggregation while several values are in context. Use SELECTEDVALUE, MAX or an iterator."
+      },
+      {
+        "q": "Why does the sum of branch distinct customers ({{sqln:m5_sum_branch_customers}}) differ from {{n:all.customers}}?",
+        "a": "Customers who bought at several branches are counted in each branch but once overall. Distinct counts are not additive."
+      },
+      {
+        "q": "Why is IF ( [Total Sales] = 0, ... ) risky?",
+        "a": "BLANK() = 0 is TRUE in DAX, so blank and zero are treated the same. Use ISBLANK to separate them."
+      }
+    ],
+    "completion": "You have fixed the three broken examples, logged each fault and fix, and can follow the five-step debugging routine on a measure that shows a wrong number.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L18",
+    "description": "Validate the model by reconciling DAX totals against SQL queries and control totals, and build check measures that expose missing keys and unbalanced totals.",
+    "objectives": [
+      "Reconcile Total Sales, Net Sales and row counts between Power BI and SQL",
+      "Build check measures for branch sums, unmatched keys and the Calendar",
+      "Break a total down by branch, category and year and confirm each breakdown adds to the grand total",
+      "Document a validation checklist that another analyst could repeat"
+    ],
+    "explain": "A model is only as trustworthy as the evidence behind it. Validation means proving that numbers in the report equal numbers in the source records. Do this before the model reaches managers and every time the data is refreshed. The method is called reconciliation: take a figure from the report, compute the same figure independently, and explain any difference.\n\nThere are four levels. Level one is row counts. The six tables must have {{n:rows.sales}} sales, {{n:rows.products}} products, {{n:rows.customers}} customers, {{n:rows.branches}} branches, {{n:rows.returns}} returns and {{n:rows.calendar}} calendar rows. If a count is short or long, something was lost or duplicated during load.\n\nLevel two is control totals. Compute the headline figures in SQL from the same tables the CSV files came from. Total Sales must be {{inr:all.sales}}, Total Cost {{inr:all.cost}}, orders {{n:all.orders}}, units {{n:all.units}}, refunds {{inr:returns.refunds}} and Net Sales {{inr:returns.net_sales}}. Money must agree to the paisa. If your DAX shows a tiny difference such as 0.01, look for rounding applied in the wrong place, such as ROUND on each line. A Whole number type truncates real decimals such as a refund amount, so keep Refund Amount as Decimal or Fixed decimal.\n\nLevel three is breakdowns. The pieces must add to the whole. Sales by branch must add to {{inr:all.sales}}. Sales by category must add to the same total, and by year ({{inr:y2024.sales}} plus {{inr:y2025.sales}}) as well. A breakdown that falls short means rows are missing from the dimension join: a (Blank) member or a Calendar gap. A DAX check measure can test it: Branch Total Check = ROUND ( SUMX ( DISTINCT ( Branches[Branch Name] ), [Total Sales] ) - [Total Sales], 2 ). It must show 0. DISTINCT is used on purpose: VALUES would include a blank member that holds the unmatched sales, so the check would show 0 and hide the fault. Remember that distinct counts and ratios are not additive, so use only additive measures for these checks.\n\nLevel four is integrity checks, which look for broken keys. A fact row whose key has no dimension match is a referential integrity break. Count such rows with an iterator over Sales and RELATED: for the product key, COUNTROWS ( FILTER ( Sales, ISBLANK ( RELATED ( Products[Product ID] ) ) ) ). The answer must be 0, as it is in the SQL check, {{sqln:m5_orphan_sales}}. Do the same for Branches, Customers and Calendar.\n\nReturns need a note of their own. Returns is related to Sales by Sale ID, so Total Refunds in a branch or month row means refunds for sales made in that branch and month, not refunds paid in that month. Chennai's refunds are {{sqlinr:m5_chennai_refunds}} and its Net Sales {{sqlinr:m5_chennai_net_sales}}. This is a definition choice, and you should write it in the measure description.\n\nFinally, document what you did. A validation checklist lists each check, the expected value, the source of that value, the actual value and a pass or fail. Another analyst should be able to repeat it in thirty minutes. When the data is refreshed next month, you run the same checklist.",
+    "topics": [
+      {
+        "title": "Four levels of validation",
+        "points": [
+          "Row counts per table against the source files.",
+          "Control totals (sales, cost, orders, units, refunds, net sales) against SQL.",
+          "Breakdowns that must add up to the grand total (branch, category, year).",
+          "Integrity checks: no fact row without a matching dimension row."
+        ]
+      },
+      {
+        "title": "Check measures in the model",
+        "points": [
+          "Branch Total Check compares the sum of branch rows with the grand total and returns 0.",
+          "Count unmatched keys with COUNTROWS, FILTER and RELATED. The answer must be 0.",
+          "Use only additive measures for sum-to-total checks."
+        ]
+      },
+      {
+        "title": "Documentation",
+        "points": [
+          "A checklist with the check, the expected value, its source, the actual value and a pass or fail.",
+          "Write definitions that could be questioned, such as refunds being matched to the sale's date.",
+          "Repeat the checklist after every data refresh."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane CFO will not sign off the sales dashboard until the analyst proves it matches the accounts. The analyst gives a one-page reconciliation: Total Sales {{inr:all.sales}} agrees with the SQL query, Net Sales {{inr:returns.net_sales}} equals sales less refunds of {{inr:returns.refunds}}, the five branch figures add to the total with a check measure of 0, and no sales line has an unmatched product ({{sqln:m5_orphan_sales}}). The CFO signs the same day, and the checklist is rerun every month.",
+    "steps": [
+      "List the checks you will run: six row counts, six control totals, three breakdowns and four integrity checks. Write the expected values and their sources.",
+      "Run the SQL control queries (sales by branch, net sales) in the SQL environment and record the results.",
+      "Build cards in Power BI for the control totals and compare them with the SQL results to the paisa.",
+      "Create Branch Total Check and similar checks for category and year. Each must be 0.",
+      "Create the unmatched-key checks for Products, Branches, Customers and Calendar with RELATED.",
+      "Compare the branch table with the SQL branch query row by row.",
+      "Reconcile Net Sales: Total Sales minus Total Refunds must equal {{inr:returns.net_sales}}.",
+      "Fill the checklist with the actual values and mark pass or fail. Investigate any fail until it is explained.",
+      "Add the check measures to a hidden Validation page that you can reopen after each refresh."
+    ],
+    "examples": [
+      {
+        "lang": "sql",
+        "title": "Control query: sales by branch",
+        "code": "SELECT b.branch_name,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS total_sales\nFROM sales s\nJOIN branches b ON b.branch_id = s.branch_id\nGROUP BY b.branch_name\nORDER BY total_sales DESC",
+        "note": "Compare each row with your Power BI branch table, then add the rows. The five amounts must add up to the grand total.",
+        "expected": "@run"
+      },
+      {
+        "lang": "sql",
+        "title": "Control query: net sales",
+        "code": "SELECT ROUND(\n         (SELECT SUM(quantity * unit_price * (100 - discount_pct) / 100.0) FROM sales)\n       - (SELECT SUM(refund_amount) FROM returns), 2) AS net_sales",
+        "expected": "@run",
+        "note": "This is the value that Net Sales = [Total Sales] - [Total Refunds] must reproduce."
+      },
+      {
+        "lang": "dax",
+        "title": "Check measures",
+        "code": "Branch Total Check =\nROUND (\n    SUMX ( DISTINCT ( Branches[Branch Name] ), [Total Sales] ) - [Total Sales],\n    2\n)\n\nSales Lines Without Product =\nCOUNTROWS (\n    FILTER ( Sales, ISBLANK ( RELATED ( Products[Product ID] ) ) )\n)\n\nNet Sales Check =\nROUND ( [Net Sales] - {{raw:returns.net_sales}}, 2 )",
+        "note": "DISTINCT is used on purpose: VALUES would include a blank member that hides unmatched sales. The constant in Net Sales Check comes from the SQL control query, so re-enter it after each data refresh.",
+        "expected": "Branch Total Check 0; Sales Lines Without Product {{sqln:m5_orphan_sales}}; Net Sales Check 0. Net Sales itself is {{inr:returns.net_sales}}."
+      },
+      {
+        "lang": "text",
+        "title": "Validation checklist (template with expected values)",
+        "code": "Check                         Expected                     Source        Actual  Pass?\nRows in Sales                 {{n:rows.sales}}                        CSV / SQL\nRows in Calendar              {{n:rows.calendar}}                          CSV / SQL\nTotal Sales                   {{inr:all.sales}}                SQL\nTotal Cost                    {{inr:all.cost}}                SQL\nTotal Orders                  {{n:all.orders}}                        SQL\nNet Sales                     {{inr:returns.net_sales}}                SQL\nChennai Net Sales             {{sqlinr:m5_chennai_net_sales}}                SQL\nBranch Total Check            0                            DAX\nSales Lines Without Product   0                            DAX + SQL",
+        "expected": "A completed copy with every row marked Pass."
+      }
+    ],
+    "worked": {
+      "problem": "Your Power BI Total Sales card shows a figure a few rupees different from the SQL result of {{inr:all.sales}}. Describe how you would trace the difference of a few paise or rupees.",
+      "solution": "First confirm the two numbers cover the same data: row counts ({{n:rows.sales}} lines) and date range. If they differ, a load problem exists: rows lost or duplicated. If the counts match, look at the measure: it must multiply quantity, price and ( 1 - discount / 100 ) with no rounding inside the iterator. If SUMX rounds each line (for example with ROUND on each line), the sum drifts from the SQL total. Also check the data types in Power Query: a Whole number type truncates real decimals such as a refund amount, so keep Refund Amount as Decimal or Fixed decimal. Finally compare by branch and by month to find the slice where the difference starts; the smaller the slice, the easier the cause. Work from the largest slice down to the smallest until the difference is isolated."
+    },
+    "mistakes": [
+      "Reconciling only the grand total. Offsetting errors can cancel out. Check breakdowns by branch, category and year as well.",
+      "Using non-additive measures (distinct customers, rolling totals, ratios) in sum-to-total checks. They are not supposed to add up.",
+      "Forgetting to document definitions such as refunds being tied to the sale's date through Sales. Different readers will expect different numbers.",
+      "Validating once and never again. Data refreshes can change keys and types, so repeat the checklist after each refresh."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Branch Total Check shows a small non-zero amount such as 0.01.",
+        "fix": "A floating-point or rounding difference. Round the check to 2 decimals, and look for rounding or type changes inside the measure or in Power Query."
+      },
+      {
+        "problem": "Sales Lines Without Product is not zero.",
+        "fix": "Some Sales rows have a Product ID that does not exist in Products. List the unmatched IDs by comparing the two columns, then fix the source or the key type."
+      },
+      {
+        "problem": "The branch table does not match the SQL query for one branch.",
+        "fix": "Check that branch names are spelled the same and that no extra filter exists on the page. Compare line counts for that branch first."
+      }
+    ],
+    "practice": [
+      "Complete the validation checklist for your model. Mark each row pass or fail, and write one sentence of explanation for any fail.",
+      "Add Category Total Check and Year Total Check measures, using DISTINCT ( Products[Category] ) and DISTINCT ( Calendar[Year] ), and confirm each shows 0.",
+      "Write a four-line description of Total Refunds explaining that refunds follow the sale's branch and date, not the return date."
+    ],
+    "takeaways": [
+      "Validate at four levels: row counts, control totals, breakdowns and integrity checks.",
+      "Reconcile to the paisa against an independent SQL result.",
+      "Check measures should return 0 or a known count so a pass is obvious.",
+      "Document definitions and repeat the checklist after every refresh."
+    ],
+    "selfCheck": [
+      {
+        "q": "Why check breakdowns as well as the grand total?",
+        "a": "Errors can offset each other in a total. If branch, category and year breakdowns each add to the total, the model is much more likely to be right."
+      },
+      {
+        "q": "What must Net Sales equal for the whole company?",
+        "a": "{{inr:returns.net_sales}}, which is Total Sales {{inr:all.sales}} minus Total Refunds {{inr:returns.refunds}}."
+      },
+      {
+        "q": "What does Sales Lines Without Product measure and what should it return?",
+        "a": "The number of sales rows whose product key finds no match in Products. It should return {{sqln:m5_orphan_sales}}."
+      }
+    ],
+    "completion": "You have a completed validation checklist for the model, with row counts, control totals, breakdown checks and integrity checks marked pass or fail, and check measures saved on a Validation page.",
+    "datasets": [
+      "DS-01"
+    ]
+  }
+]

@@ -1,0 +1,112 @@
+{
+ "ADV-DA-M4-032": 1,
+ "ADV-DA-M4-033": 3,
+ "ADV-DA-M4-034": 3,
+ "ADV-DA-M4-035": [
+  0,
+  1,
+  3
+ ],
+ "ADV-DA-M4-036": [
+  "Read the August CSV with the Source step",
+  "Remove the top 3 rows (the title lines)",
+  "Promote the first remaining row to column headers",
+  "Set data types, such as order_date as date and quantity as whole number",
+  "Append the result with the other monthly queries"
+ ],
+ "ADV-DA-M4-037": {
+  "Three title lines above the header (August)": "Remove the top rows, then promote the first row to headers",
+  "Header spelled Order_Date (October)": "Rename the column to order_date before appending",
+  "Extra remarks column (December)": "Remove the remarks column",
+  "Total row at the bottom (December)": "Filter the Total row out of the data"
+ },
+ "ADV-DA-M4-038": 0,
+ "ADV-DA-M4-039": 2,
+ "ADV-DA-M4-040": 0,
+ "ADV-DA-M5-001": {
+  "Sales": "Fact table: one row per sale line, with quantity and price",
+  "Products": "Dimension: one row per product, describing what was sold",
+  "Calendar": "Date dimension: one row per day",
+  "Returns": "Second fact table: one row per return, filtered through Sales"
+ },
+ "ADV-DA-M5-002": [
+  "Choose the business process and its grain, for example one row per sale line",
+  "Separate the measurable numbers (quantity, price) from the descriptive columns (name, city, category)",
+  "Move the descriptive columns into dimension tables, each with a unique key",
+  "Keep only the keys and the numbers in the fact table",
+  "Relate each dimension key to the matching fact column, one-to-many",
+  "Check that visual totals match the source totals"
+ ],
+ "ADV-DA-M5-003": [
+  0,
+  1,
+  3
+ ],
+ "ADV-DA-M5-004": {
+  "One-to-many": "One Products row matches many Sales rows",
+  "Many-to-many": "The key repeats on both sides, so neither side is a clean \"one\"",
+  "Single filter direction": "A dimension filters the fact table, but the fact table does not filter the dimension",
+  "Bidirectional filter": "Filters flow both ways, which can create ambiguous paths"
+ },
+ "ADV-DA-M5-005": 2,
+ "ADV-DA-M5-006": 3,
+ "ADV-DA-M5-007": 0,
+ "ADV-DA-M5-008": 1,
+ "ADV-DA-M5-009": [
+  0,
+  1,
+  4
+ ],
+ "ADV-DA-M5-010": 3,
+ "ADV-DA-M5-011": 0,
+ "ADV-DA-M5-012": 2,
+ "ADV-DA-M5-013": 0,
+ "ADV-DA-M5-014": 0,
+ "ADV-DA-M5-015": 2,
+ "ADV-DA-M5-016": 3,
+ "ADV-DA-M5-017": 2,
+ "ADV-DA-M5-018": 3,
+ "ADV-DA-M5-019": [
+  0,
+  1
+ ],
+ "ADV-DA-M5-020": 1,
+ "ADV-DA-M5-021": 1,
+ "ADV-DA-M5-022": 1,
+ "ADV-DA-M5-023": 0,
+ "ADV-DA-M5-024": 3,
+ "ADV-DA-M5-025": 0,
+ "ADV-DA-M5-026": 1,
+ "ADV-DA-M5-027": {
+  "Total Orders": "DISTINCTCOUNT ( Sales[Order ID] )",
+  "Gross Profit": "[Total Sales] - [Total Cost]",
+  "Profit Margin %": "DIVIDE ( [Gross Profit], [Total Sales] )",
+  "Average Order Value": "DIVIDE ( [Total Sales], [Total Orders] )"
+ },
+ "ADV-DA-M5-028": [
+  "Create Total Sales with SUMX over quantity, price and discount",
+  "Create Total Cost with SUMX and RELATED ( Products[Unit Cost] )",
+  "Create Gross Profit as [Total Sales] - [Total Cost]",
+  "Create Profit Margin % with DIVIDE ( [Gross Profit], [Total Sales] )",
+  "Format Profit Margin % as a percentage and check it against a known total"
+ ],
+ "ADV-DA-M5-029": 2,
+ "ADV-DA-M5-030": [
+  0,
+  1,
+  2
+ ],
+ "ADV-DA-M5-031": {
+  "Calculated column": "Evaluated once per row, with row context",
+  "Measure in a matrix cell": "Evaluated under the filter context of that cell",
+  "SUMX over Sales": "Creates a row context for each Sales row while it adds up",
+  "Slicer selection": "Adds a filter to the filter context"
+ },
+ "ADV-DA-M5-032": 1,
+ "ADV-DA-M5-033": {
+  "ALL ( Calendar )": "Clears every filter on all columns of Calendar",
+  "REMOVEFILTERS ( Calendar[Year] )": "Clears only the Year filter; a Month filter stays",
+  "ALLSELECTED ( Branches )": "Removes the visual's own row and column filters but keeps outside slicers",
+  "Calendar[Year] = 2025": "Replaces any existing Year filter with 2025"
+ }
+}

@@ -1,0 +1,103 @@
+'use client';
+import {StaffFee} from './staff-fee';
+import {lineOf} from '@/lib/lines';
+import {areaLabel} from '@/lib/home-areas';
+
+/** One concise line for a card: the first sentence of the summary, cut at a word boundary. */
+const outcomeLine = (t: string) => { const first = t.split(/(?<=[.!?])\s/)[0]; return first.length <= 120 ? first : first.slice(0, 119).replace(/\s+\S*$/, '') + '…'; };
+import {useEffect, useState} from 'react';
+import {ArrowUpRight, Search, SlidersHorizontal} from 'lucide-react';
+import {EducationHeader, EducationFooter} from './education';
+import {courses, durationBands, filterCourses, normalizeLevel, levelLabel, levels, programTypeLabel, programTypes, subjectLabel, subjects, durationLabel, type Filters} from '@/lib/taxonomy';
+
+const keys = ['query', 'programType', 'subject', 'level', 'duration'] as const;
+
+function Select({label, value, onChange, options}: {label: string; value: string; onChange: (v: string) => void; options: readonly {id: string; label: string}[]}) {
+  return (
+    <label className="cx-field">
+      <span>{label}</span>
+      <select value={value} onChange={e => onChange(e.target.value)}>
+        <option value="">All</option>
+        {options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+      </select>
+    </label>
+  );
+}
+
+export function CourseCatalogue() {
+  const [f, setF] = useState<Filters>({});
+  const [open, setOpen] = useState(false);
+
+  // Filters live in the URL so a filtered view can be shared or bookmarked.
+  useEffect(() => {
+    const p = new URLSearchParams(location.search), next: Filters = {};
+    for (const k of keys) { const v = p.get(k); if (v) next[k] = v.slice(0, 80); }
+    if (next.level) next.level = normalizeLevel(next.level);
+    setF(next);
+  }, []);
+  function update(patch: Filters) {
+    const next = {...f, ...patch};
+    setF(next);
+    const p = new URLSearchParams();
+    for (const k of keys) if (next[k]) p.set(k, next[k]!);
+    history.replaceState(null, '', p.size ? '?' + p : location.pathname);
+  }
+  const results = filterCourses(courses, f);
+  const active = keys.some(k => f[k]);
+
+  return <>
+    <EducationHeader /><p style={{maxWidth: 1200, margin: "20px auto", padding: "0 24px"}}><a href="/school/ai-pathways">Compare Beginner AI productivity and AI development pathways</a></p>
+    <main id="main" className="cx-page">
+      <div className="cx-wrap">
+        <header className="cx-head">
+          <span className="cx-eyebrow">Course catalogue</span>
+          <h1>Find the programme that fits where you are now.</h1>
+          <p>Browse by programme type, subject and level. Fees are shared on request, with current batch dates, by an ADIVAS counsellor.</p>
+        </header>
+
+        <div className="cx-layout">
+          <aside className="cx-filters" aria-label="Filter programmes">
+            <button className="cx-toggle" aria-expanded={open} aria-controls="cx-filter-panel" onClick={() => setOpen(!open)}>
+              <SlidersHorizontal size={18} aria-hidden="true" /> Filters{active ? ' (active)' : ''}
+            </button>
+            <div id="cx-filter-panel" className={open ? 'cx-panel open' : 'cx-panel'}>
+              <label className="cx-field cx-search">
+                <span>Search</span>
+                <div><Search size={18} aria-hidden="true" /><input type="search" value={f.query || ''} onChange={e => update({query: e.target.value})} placeholder="Python, Tally, AutoCAD…" maxLength={80} /></div>
+              </label>
+              <Select label="Programme type" value={f.programType || ''} onChange={v => update({programType: v})} options={programTypes.filter(t => courses.some(c => c.programType === t.id))} />
+              <Select label="Subject area" value={f.subject || ''} onChange={v => update({subject: v})} options={subjects.filter(s => courses.some(c => c.subject === s.id))} />
+              <Select label="Level" value={f.level || ''} onChange={v => update({level: v})} options={levels} />
+              <Select label="Duration" value={f.duration || ''} onChange={v => update({duration: v})} options={durationBands} />
+              {active && <button className="cx-clear" onClick={() => {setF({}); history.replaceState(null, '', location.pathname);}}>Clear all filters</button>}
+            </div>
+          </aside>
+
+          <section aria-label="Programmes">
+            <p className="cx-count" role="status" aria-live="polite">{results.length} of {courses.length} programmes</p>
+            <ul className="cx-grid">
+              {results.map(c => (
+                <li key={c.id} className="cx-card" style={{['--line' as string]: lineOf[c.subject].color}}>
+                  <div className="cx-tags">
+                    <span className="cx-code">{lineOf[c.subject].code}</span>
+                    <span className={'cx-level cx-l' + c.level}>{levelLabel(c.level)}</span>
+                  </div>
+                  <h2><a href={'/school/courses/' + c.id}>{c.title}</a></h2>
+                  <p className="cx-outcome">{outcomeLine(c.summary)}</p>
+                  <dl className="cx-facts">
+                    <div><dt>Duration</dt><dd>{c.weeks <= 1 ? durationLabel(c.weeks) : `${durationLabel(c.weeks)} · ${c.hours} hrs`}</dd></div>
+                    <div><dt>Subject</dt><dd>{areaLabel(c.subject)}</dd></div>
+                    <StaffFee courseId={c.id} row />
+                  </dl>
+                  <a className="cx-explore" href={'/school/courses/' + c.id}>Explore course <ArrowUpRight size={16} aria-hidden="true" /></a>
+                </li>
+              ))}
+            </ul>
+            {!results.length && <div className="cx-empty" role="status"><h2>No programmes match these filters.</h2><p>Try removing a filter, or <a href="/school/contact?interest=Course%20guidance">ask a counsellor</a> to help you choose.</p></div>}
+          </section>
+        </div>
+      </div>
+    </main>
+    <EducationFooter />
+  </>;
+}

@@ -1,0 +1,1174 @@
+[
+ {
+  "id": "M1-L01",
+  "description": "Tell raw data, information and business insight apart, and turn one number from Tamarind Lane Retail into a statement a manager can act on.",
+  "objectives": [
+   "Define data, information and insight in your own words with a retail example for each",
+   "Classify a given statement as data, information or insight and explain the classification",
+   "Rewrite a plain figure as an insight that names a comparison, a reason and a possible action",
+   "List the questions that decide whether a number is useful for a decision"
+  ],
+  "explain": "Data is the raw record of something that happened. One line in the Tamarind Lane Retail sales table, such as \"sale S000001, branch B05, product P092, quantity 4, price 2414, discount 10\", is data. On its own it tells a manager very little. The company has {{n:rows.sales}} such lines, and nobody can read them one by one.\n\nInformation is data that has been organised so that a person can read it. When the {{n:rows.sales}} lines are added up, the company knows its sales were {{inr:all.sales}} over two years. That is information: it answers \"how much?\". It is still only a fact. A manager cannot yet decide anything from it.\n\nInsight is information that is compared, explained and linked to a decision. Suppose you notice that Electronics brings in {{inr:category.Electronics.sales}} of sales, but its profit margin is only {{pct:category.Electronics.margin_pct}}, while the whole company earns {{pct:all.margin_pct}}. That sentence compares one category with the company, hints at a cause (low margin per rupee sold), and points to an action (review Electronics discounts and buying prices). A good insight usually has three parts: what we see, why it matters, and what could be done.\n\nWhy does the difference matter? Because most reports stop at information. A dashboard full of totals is easy to make and easy to ignore. Analysts are valued for the step after the total: asking \"compared with what?\", \"what changed?\" and \"so what should we do?\".\n\nHow do you move from data to insight? Start with a business question, not with the data. Collect only the data that can answer it. Summarise it (totals, averages, counts). Compare it against a target, a previous period or another group. Then write the finding as one clear sentence and say how confident you are. If the data is incomplete or messy, say that too, because an insight built on bad data misleads.\n\nThroughout this course you will repeat this chain on the Tamarind Lane data: raw rows, then summaries in Excel, SQL and Power BI, then written insights in a dashboard.",
+  "topics": [
+   {
+    "title": "The three levels",
+    "points": [
+     "Data: raw facts, such as one sales line or one return record. Hard to read in bulk.",
+     "Information: data summarised so it answers a question, such as total sales for a year.",
+     "Insight: information compared and explained so that someone can decide or act."
+    ]
+   },
+   {
+    "title": "What turns information into insight",
+    "points": [
+     "A comparison: against last year, a target, another branch or the company average.",
+     "A reason: a plausible cause that you checked in the data, not a guess presented as fact.",
+     "An action: a decision the reader could take, or a next question worth asking."
+    ]
+   },
+   {
+    "title": "Warning signs of an empty number",
+    "points": [
+     "No time period or unit is given, so nobody knows what the figure covers.",
+     "The number has no comparison, so it cannot be called good or bad.",
+     "The data behind it was never checked for duplicates or blanks."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane owner opens a monthly report and sees \"Total sales {{inr0:all.sales}}\". She asks the analyst, \"Is that good?\" The figure is information, not insight. The analyst compares the two years: 2025 sales were {{inr0:y2025.sales}} against {{inr0:y2024.sales}} in 2024, a change of {{pct:yoy_sales_pct}}. Then she checks which categories carry the growth and which earn little profit. Only after those comparisons can the owner decide where to put money for the next festival season.",
+  "steps": [
+   "Read the sentence you are given and underline every number in it.",
+   "Ask: is this a single raw record, a summary of many records, or a statement with a comparison and a reason? That tells you the level.",
+   "If it is only a summary, write down what you would compare it with (last year, target, another branch).",
+   "Write one possible reason and say which data you would check to confirm it.",
+   "Write the action a manager could take if the reason is true.",
+   "Join the three parts into a single insight sentence of no more than 30 words."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Data, information and insight side by side",
+    "code": "Data        : S000001 | B05 | P092 | qty 4 | price 2414 | discount 10\nInformation : 2025 sales for the company = {{inr0:y2025.sales}}\nInsight     : Electronics is a large category ({{inr:category.Electronics.sales}} of sales)\n              but earns only {{pct:category.Electronics.margin_pct}} margin against {{pct:all.margin_pct}} for the\n              company, so discounts and buying prices in Electronics deserve a review.",
+    "note": "Only the last line contains a comparison, a likely reason and a possible action.",
+    "expected": "Learners can point to the comparison (company margin), the reason (low margin) and the action (review discounts and buying price)."
+   }
+  ],
+  "worked": {
+   "problem": "A report says: \"Salem branch sold 1,000 units.\" Is this data, information or insight? Improve it into an insight using only the idea of comparison (use small invented numbers).",
+   "solution": "It is information: many sales lines were added into one total. It has no comparison, so we cannot tell whether 1,000 units is good. Suppose Salem sold 1,000 units this quarter, 1,250 last quarter, and the other four branches fell by about 5 percent. Then: \"Salem units fell 20 percent (1,250 to 1,000) while other branches fell about 5 percent, so the drop is specific to Salem; check stock-outs and local offers there.\" The drop of 250 on 1,250 is 250 / 1,250 = 20 percent. The improved sentence compares, suggests a cause to check, and proposes an action."
+  },
+  "mistakes": [
+   "Calling every total an insight. A total without a comparison or a reason cannot support a decision, however large the number looks.",
+   "Presenting a guess as a finding. \"Customers dislike Electronics\" is a guess unless the data shows it; say \"may\" and name the check.",
+   "Reporting numbers with no period or unit. \"Sales up 12\" is useless: 12 what, compared with which period?"
+  ],
+  "troubleshooting": [
+   {
+    "problem": "You have many totals but cannot find an insight.",
+    "fix": "Go back to the business question. Pick one total that relates to it and add one comparison (previous year, branch average or target). The difference between the two is where the insight usually sits."
+   },
+   {
+    "problem": "Your insight sentence is a paragraph long.",
+    "fix": "Split it into what we see, why it matters and what to do. Keep the first sentence for the finding with its figures; move the rest to a second sentence."
+   }
+  ],
+  "practice": [
+   "Classify each as data, information or insight: (a) \"Order O00010 had 3 lines\", (b) \"Madurai had {{n:branch.Madurai.orders}} orders\", (c) \"Madurai has fewer orders than Chennai, so we should check footfall there\".",
+   "Take the figure {{inr0:branch.Chennai.sales}} (Chennai sales over two years). Write the comparison you would add and the one reason you would test.",
+   "Write one insight about Tamarind Lane payment methods using the fact that UPI was used on {{n:payment.UPI}} sales lines and Cash on {{n:payment.Cash}}. State what you compared."
+  ],
+  "takeaways": [
+   "Data is the raw record, information is the summary, insight is the summary plus comparison, reason and action.",
+   "A number without a period, unit and comparison is not yet useful.",
+   "Always begin with the business question; the data comes second.",
+   "Say how reliable the data is whenever you present an insight."
+  ],
+  "selfCheck": [
+   {
+    "q": "Is \"Chennai sold {{inr0:branch.Chennai.sales}} over two years\" data, information or insight?",
+    "a": "Information: it summarises many rows but contains no comparison, reason or action."
+   },
+   {
+    "q": "Which single addition most improves a total of sales?",
+    "a": "A comparison (previous period, target or peer group), because it shows whether the figure is good or bad."
+   },
+   {
+    "q": "Why must you mention data quality when presenting an insight?",
+    "a": "If duplicates, blanks or wrong values exist, the figures and therefore the insight may be wrong and lead to a poor decision."
+   }
+  ],
+  "completion": "You have classified the three practice statements and written one insight sentence with a comparison, a reason to test and an action."
+ },
+ {
+  "id": "M1-L02",
+  "description": "Recognise structured, semi-structured and unstructured data, and the basic column data types that decide what you can calculate in Excel, SQL and Power BI.",
+  "objectives": [
+   "Classify a source as structured, semi-structured or unstructured and justify the choice",
+   "Name the common column data types: text, whole number, decimal, date and true/false",
+   "Explain why a number stored as text cannot be summed correctly",
+   "Choose which kind of data Excel, SQL and Power BI handle best"
+  ],
+  "explain": "Structured data fits neatly into rows and columns where every row has the same fields. The Tamarind Lane sales table is structured: each of its {{n:rows.sales}} lines has a sale id, a date, a branch, a customer, a product, a quantity, a price, a discount and a payment method. Spreadsheets, CSV files and database tables are structured. Almost all the analysis in this course works on structured data.\n\nSemi-structured data has labels and some order, but not a fixed table shape. A supplier's invoice sent as JSON, a web-shop order exported as XML, or a server log are examples. Each record can have different fields, and fields can be nested inside others. You can still read them with tools such as Power Query, but you usually flatten them into a table first.\n\nUnstructured data has no fixed fields: customer reviews typed as free text, photos of shelves, scanned bills, voice recordings and WhatsApp messages. It holds valuable information, but it must be processed (read, tagged or summarised) before it can be counted. Most business data by volume is unstructured, but most day-to-day reporting is done on structured data because it is quick and reliable to total.\n\nInside a structured table every column also has a data type. Text holds names and codes such as \"B05\". A whole number holds counts such as quantity. A decimal holds amounts that can have paise. A date holds a calendar day. A true/false (Yes/No) column holds a flag such as is_weekend. The type decides what you may do: you can add numbers, but not text; you can subtract dates to count days, but not text that merely looks like a date.\n\nTypes are the source of many beginner errors. If a quantity is stored as text, such as \"1 pcs\", Excel will not add it. If a date is typed as \"02-03-2025\" and stored as text, sorting puts it in alphabetical order, not time order. In the messy Tamarind Lane sheet, {{n:messy.qty_as_text_unit}} quantities carry a \"pcs\" suffix, {{n:messy.price_as_currency_text}} prices contain a ₹ sign as text, and {{n:messy.text_dates}} dates are text. You will meet and fix all of these later. For now, learn to ask of every column: what type is it, and what type should it be?",
+  "topics": [
+   {
+    "title": "Three shapes of data",
+    "points": [
+     "Structured: fixed columns, one record per row. Examples: Excel tables, CSV, PostgreSQL tables.",
+     "Semi-structured: labelled but flexible. Examples: JSON, XML, logs.",
+     "Unstructured: free form. Examples: reviews, photographs, scanned invoices, audio."
+    ]
+   },
+   {
+    "title": "Column data types",
+    "points": [
+     "Text for names, codes and categories. Whole number for counts. Decimal for money. Date for days. True/false for flags.",
+     "Identifiers such as customer_id are text even when they look like numbers, because you never add them.",
+     "The same value can look right but be the wrong type, for example the text \"864\" versus the number 864."
+    ]
+   },
+   {
+    "title": "Where tools fit",
+    "points": [
+     "Excel is comfortable with small and medium structured tables.",
+     "SQL (PostgreSQL) is built for large structured tables joined together.",
+     "Power BI reads structured data directly and can flatten semi-structured files through Power Query."
+    ]
+   }
+  ],
+  "realWorld": "A Tamarind Lane store manager forwards three things to the analyst: the monthly sales export, a JSON order file from the web shop, and a folder of photographs of handwritten supplier bills. The analyst separates them. The sales export is structured and can be analysed at once. The JSON needs flattening first. The photographs are unstructured and must be keyed into a table by a person before any total is possible. The analyst also checks the sales export for column types and finds that a text price would stop the company total of {{inr:all.sales}} from being reproduced.",
+  "steps": [
+   "List every data source you are given and write its file type next to it.",
+   "For each source decide: fixed columns (structured), labelled but nested (semi-structured) or free form (unstructured).",
+   "For each structured source, open it and write the type you expect for each column.",
+   "Check the real types: in Excel, numbers align right by default and text aligns left; a green corner warning often signals a number stored as text.",
+   "Mark every column where the actual type differs from the expected type.",
+   "Decide what to do for each mismatch: convert, clean or report it to the data owner."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "The same order in two shapes",
+    "code": "Structured (one row per line, same columns every time):\nsale_id  | order_id | quantity | unit_price | discount_pct\nS000001  | O02082   | 4        | 2414       | 10\n\nSemi-structured (nested JSON, fields can vary):\n{ \"order\": \"O02082\",\n  \"lines\": [ { \"product\": \"P092\", \"qty\": 4, \"price\": 2414, \"discount\": 10 } ],\n  \"payment\": \"Credit\" }",
+    "note": "Both hold the same facts. The first can be summed directly; the second must be flattened into rows first.",
+    "expected": "You can name which version loads into an Excel table without changes (the first)."
+   }
+  ],
+  "worked": {
+   "problem": "A column Qty contains the entries 3, 2, \"1 pcs\", 4. Excel shows a total of 9 at the bottom for SUM. A learner expected 10. Explain.",
+   "solution": "The entry \"1 pcs\" is text. SUM ignores text, so only 3 + 2 + 4 = 9 is added. The column therefore has a mixed type. The fix is to remove the \" pcs\" suffix and convert to a number, after which SUM gives 3 + 2 + 1 + 4 = 10. Notice that nothing warned the learner: the wrong total looked normal. This is why you check types before you total."
+  },
+  "mistakes": [
+   "Assuming a column that looks numeric is numeric. Text such as \"₹864\" or \"1 pcs\" prints like a number but is not added by SUM.",
+   "Treating identifiers as numbers. Do not sum customer_id or sale_id; leading zeros in codes such as C0008 are lost if they are converted to numbers.",
+   "Ignoring unstructured data completely. It is harder to use, but customer comments often explain a number that the table cannot."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "A column of numbers is left-aligned and SUM returns 0.",
+    "fix": "The cells are text. Convert them: use Text to Columns, multiply by 1 in a helper column, or use VALUE after removing symbols. Then confirm that the cells now align right."
+   },
+   {
+    "problem": "Dates sort as 01-Apr, 01-Mar, 02-Mar instead of in time order.",
+    "fix": "The dates are text. Convert them to real dates and sort again. A real date sorts by calendar position."
+   }
+  ],
+  "practice": [
+   "Classify as structured, semi-structured or unstructured: (a) the Tamarind Lane customers.csv, (b) a Google review that says \"Staff were slow at Salem branch\", (c) a JSON order file, (d) the Products sheet in the workbook.",
+   "List the correct data type for each sales column: sale_id, order_date, branch_id, quantity, unit_price, discount_pct, payment_method.",
+   "In the messy sheet, {{n:messy.price_as_currency_text}} prices contain the ₹ symbol as text. Describe in two sentences how this would distort a total and how you would detect it."
+  ],
+  "takeaways": [
+   "Structured data has fixed columns; semi-structured is labelled but nested; unstructured is free form.",
+   "Each column has a type, and the type decides what calculations are possible.",
+   "Numbers stored as text and text dates are common causes of wrong totals.",
+   "Check types before totalling anything."
+  ],
+  "selfCheck": [
+   {
+    "q": "Is a PostgreSQL table with fixed columns structured or semi-structured?",
+    "a": "Structured: every row has the same fields in the same columns."
+   },
+   {
+    "q": "Why is customer_id better treated as text than as a number?",
+    "a": "You never do arithmetic on it, and converting to a number can drop leading zeros and break matching."
+   },
+   {
+    "q": "A quantity cell holds \"1 pcs\". What happens when you SUM the column?",
+    "a": "The cell is ignored because it is text, so the total comes out too low without any error message."
+   }
+  ],
+  "completion": "You have classified the four given sources and written the expected data type of every sales column."
+ },
+ {
+  "id": "M1-L03",
+  "description": "Separate transactional data (recording what happens) from analytical data (answering questions), and explain why analysts rarely report straight from the live system.",
+  "objectives": [
+   "Describe what a transactional system records and what an analytical system answers",
+   "Explain why reporting directly on a busy transactional system is risky and slow",
+   "Identify the grain (one row means what) of the Tamarind Lane sales table",
+   "Distinguish fact tables from dimension tables in a retail example"
+  ],
+  "explain": "A transactional system records business events as they happen. At the Tamarind Lane billing counter, every scan of a product creates a record: which product, how many, at what price, which customer, how paid. These systems are built to be fast and accurate for one small action at a time. They are often called OLTP systems (online transaction processing). Their tables change every minute, and they are designed to avoid storing the same fact twice.\n\nAn analytical system is built to answer questions about many events together: which branch grew fastest, which category earns the thinnest margin, how Pongal week compared with last year. These are often called OLAP or reporting systems. They are read much more than they are written. Their tables are arranged so that totals and comparisons are quick and easy to write.\n\nWhy not report straight from the live billing system? There are three reasons. First, a heavy report can slow down the counters while customers wait. Second, the live data is stored in many small, tightly linked tables that are awkward for summarising. Third, the live numbers keep changing, so two people running the same report at different times get different answers. For these reasons companies copy data on a schedule into a separate store or file, and analysts work from that copy.\n\nTwo terms help you read any analytical table. The grain is what one row represents. In the Tamarind Lane sales table one row is one product line on an order: so {{n:rows.sales}} lines belong to {{n:all.orders}} orders. Counting rows is not the same as counting orders. A fact table holds the measurable events (quantity, price, discount) at a chosen grain. A dimension table describes the things involved: products, customers, branches and dates. The {{n:rows.products}} products, {{n:rows.customers}} customers and {{n:rows.branches}} branches are dimension rows, and the calendar holds {{n:rows.calendar}} days.\n\nThis fact and dimension idea returns in Module 5 as the star schema. For now, remember: transactional data is for recording, analytical data is for asking, and every analyst must know the grain of the table before counting anything.",
+  "topics": [
+   {
+    "title": "Two jobs, two designs",
+    "points": [
+     "Transactional: many small writes, current state, speed and accuracy for each event.",
+     "Analytical: few large reads, history over time, ease of grouping and comparing.",
+     "The same business can use both: the billing system records; the reporting file or model analyses."
+    ]
+   },
+   {
+    "title": "Grain",
+    "points": [
+     "The grain states what one row means, for example one product line of one order.",
+     "Mixing grains causes double counting, such as adding order-level totals to line-level amounts.",
+     "Always write the grain down before you build a total."
+    ]
+   },
+   {
+    "title": "Facts and dimensions",
+    "points": [
+     "Facts are measurable events: Sales and Returns.",
+     "Dimensions describe the who, what, where and when: Products, Customers, Branches, Calendar.",
+     "Facts are long and narrow; dimensions are short and descriptive."
+    ]
+   }
+  ],
+  "diagram": {
+   "kind": "compare",
+   "left": {
+    "title": {
+     "en": "Transactional (record)",
+     "ta": "பரிவர்த்தனை (பதிவு)"
+    },
+    "items": [
+     {
+      "en": "Each bill or scan is saved",
+      "ta": "ஒவ்வொரு பில்லும் சேமிக்கப்படும்"
+     },
+     {
+      "en": "Many small writes all day",
+      "ta": "நாள் முழுவதும் சிறிய பதிவுகள்"
+     },
+     {
+      "en": "Current state of the business",
+      "ta": "தற்போதைய நிலை"
+     },
+     {
+      "en": "Optimised for speed at the counter",
+      "ta": "கவுண்டரில் வேகம் முக்கியம்"
+     }
+    ]
+   },
+   "right": {
+    "title": {
+     "en": "Analytical (question)",
+     "ta": "பகுப்பாய்வு (கேள்வி)"
+    },
+    "items": [
+     {
+      "en": "Many rows summed together",
+      "ta": "பல வரிசைகள் சேர்த்துக் கூட்டப்படும்"
+     },
+     {
+      "en": "Mostly reads, few updates",
+      "ta": "பெரும்பாலும் படிப்பு மட்டும்"
+     },
+     {
+      "en": "History across months and years",
+      "ta": "மாதங்கள், ஆண்டுகளின் வரலாறு"
+     },
+     {
+      "en": "Optimised for totals and comparisons",
+      "ta": "கூட்டல், ஒப்பீடு எளிது"
+     }
+    ]
+   },
+   "alt": {
+    "en": "Two columns comparing a transactional system that records events with an analytical system that answers questions.",
+    "ta": "நிகழ்வுகளைப் பதிவு செய்யும் பரிவர்த்தனை அமைப்பையும் கேள்விகளுக்கு பதில் தரும் பகுப்பாய்வு அமைப்பையும் ஒப்பிடும் இரு பத்திகள்."
+   },
+   "caption": {
+    "en": "Record in one system, analyse a copy in another.",
+    "ta": "ஒரு அமைப்பில் பதிவு, அதன் நகலில் பகுப்பாய்வு."
+   }
+  },
+  "realWorld": "The Madurai branch manager asks for \"sales so far today by category\" at 6 p.m. on a Saturday, while customers are queuing. If the analyst ran that report on the live billing database, the counters could slow down. Instead the analyst uses the reporting copy, which holds {{n:branch.Madurai.lines}} Madurai sales lines for the two years. The numbers are fixed at the last refresh, which is acceptable, and the billing counters are unaffected. The analyst notes the grain (one row per product line) before counting, so that Madurai's {{n:branch.Madurai.orders}} orders are not confused with its {{n:branch.Madurai.lines}} lines.",
+  "steps": [
+   "Write the business event that creates each row of the table (for example, one product scanned on one bill).",
+   "State the grain in one sentence beginning \"One row is ...\".",
+   "List the measurable columns (facts) and the descriptive columns (dimensions or keys to them).",
+   "Decide whether the question needs history or only the current state.",
+   "Decide whether you can run the work on the live system or must use a copy.",
+   "Write the total you would compute and check that it matches the grain (rows versus orders versus customers)."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Stating the grain",
+    "code": "Table    : sales\nGrain    : one row = one product line on one order\nRows     : {{n:rows.sales}}\nOrders   : {{n:all.orders}}   (1 to 3 lines each)\nFacts    : quantity, unit_price, discount_pct\nKeys to  : branch_id -> branches, customer_id -> customers, product_id -> products, order_date -> calendar",
+    "note": "Rows and orders differ because an order can have several lines.",
+    "expected": "The grain sentence plus the knowledge that {{n:rows.sales}} rows are not {{n:all.orders}} orders."
+   }
+  ],
+  "worked": {
+   "problem": "A learner counts the rows in the Tamarind Lane sales table and tells the owner \"we had 5,000 orders\". Explain the mistake and give the right figure.",
+   "solution": "The grain of the sales table is one row per product line, not per order. An order has one to three lines, so counting rows counts lines. The distinct order ids are the number of orders: {{n:all.orders}}. The correct statement is \"{{n:rows.sales}} sales lines on {{n:all.orders}} orders\". Always decide the grain first, then count the thing you actually mean."
+  },
+  "mistakes": [
+   "Reporting rows as orders or customers. A row counts only what the grain says; count distinct ids when you need orders or customers.",
+   "Analysing directly on the live system \"because it is up to date\". Heavy queries can slow business operations, and numbers change while you work.",
+   "Mixing grains in one total, for example adding an order-level delivery fee to every line, which repeats the fee on each line."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Two analysts report different totals for \"today\" from the same system.",
+    "fix": "The live data changed between their runs. Agree a refresh time, report \"as at\" that time, and work from a copy that does not change during the analysis."
+   },
+   {
+    "problem": "Your count of orders is larger than the number of bills the branch says it issued.",
+    "fix": "You probably counted lines. Count distinct order ids instead, and check the grain of the table."
+   }
+  ],
+  "practice": [
+   "For the returns table (150 rows), write the grain sentence and name two dimension tables you would use to describe a return.",
+   "Explain in three sentences why a school canteen billing system should not be used for a heavy yearly report during lunchtime.",
+   "Tamarind Lane has {{n:rows.customers}} customers in the customers table, but only {{n:all.customers}} of them appear in sales. Which of the two tables is the dimension and which is the fact table, and what does the difference tell you?"
+  ],
+  "takeaways": [
+   "Transactional systems record events; analytical stores answer questions from copies.",
+   "The grain says what one row means; know it before you count.",
+   "Facts hold measurable events; dimensions describe who, what, where and when.",
+   "Rows, orders and customers are three different counts."
+  ],
+  "selfCheck": [
+   {
+    "q": "What is the grain of the Tamarind Lane sales table?",
+    "a": "One row per product line on an order."
+   },
+   {
+    "q": "Give one reason analysts work on a copy rather than the live billing system.",
+    "a": "A heavy report can slow the counters, and the live numbers change during the analysis."
+   },
+   {
+    "q": "Is the Branches table a fact table or a dimension table?",
+    "a": "A dimension table: it describes branches rather than recording measurable events."
+   }
+  ],
+  "completion": "You have written the grain sentence for the sales table and explained the difference between rows ({{n:rows.sales}}) and orders ({{n:all.orders}})."
+ },
+ {
+  "id": "M1-L04",
+  "description": "Explain descriptive, diagnostic, predictive and prescriptive analytics and match a business question to the right type, with Tamarind Lane examples.",
+  "objectives": [
+   "Define the four types of analytics and the question each one answers",
+   "Match a business question to the correct type of analytics",
+   "Explain what data and tools each type needs, and which this course uses",
+   "State the limits of prediction and why a forecast is not a promise"
+  ],
+  "explain": "The four types of analytics form a ladder. Each step needs the previous one and answers a harder question.\n\nDescriptive analytics answers \"what happened?\". It summarises the past with totals, averages, counts and charts. Tamarind Lane sold {{inr0:y2025.sales}} in 2025 and {{inr0:y2024.sales}} in 2024, a change of {{pct:yoy_sales_pct}}. Most of this course, including every Excel pivot and every Power BI visual you build, is descriptive.\n\nDiagnostic analytics answers \"why did it happen?\". It breaks a result into parts and compares them to find a cause. If sales changed, which branches, categories or months drove the change? Of the {{n:returns.count}} returns, {{raw:returns.electronics_apparel_share_pct}} percent were in Electronics and Apparel: that finding points to where the returns problem sits. Diagnosis uses slicing, filtering and drill-down, and it relies on a clean, well-organised data model.\n\nPredictive analytics answers \"what is likely to happen?\". It uses patterns in past data to estimate the future, for example a forecast of December sales based on earlier Decembers. Predictions are estimates with uncertainty, not facts. They get worse when the world changes, for example a new competitor or an unusual festival date. Predictive methods use statistics and machine learning, and are mostly beyond this course, though you will use simple trend and rolling averages in Power BI.\n\nPrescriptive analytics answers \"what should we do?\". It recommends an action, sometimes with rules or optimisation: for example, how many units of a fast-moving item to order for each branch before Diwali, given costs and storage. It rests on the other three types and on business rules.\n\nA practical habit is to name the type before you start. If the manager asks \"why\", a bigger total will not help; you need to break the total down. If the manager asks \"what will happen\", be honest that you can give a range, not a certainty.",
+  "topics": [
+   {
+    "title": "The ladder",
+    "points": [
+     "Descriptive: what happened. Diagnostic: why. Predictive: what is likely. Prescriptive: what to do.",
+     "Each level is harder, needs better data, and carries more risk of being wrong.",
+     "Descriptive and diagnostic work are the daily core of a business analyst."
+    ]
+   },
+   {
+    "title": "Matching questions to types",
+    "points": [
+     "\"How many orders did Salem have?\" is descriptive.",
+     "\"Why did Coimbatore margin drop in one month?\" is diagnostic.",
+     "\"What will January sales be?\" is predictive; \"How much stock should we order?\" is prescriptive."
+    ]
+   },
+   {
+    "title": "Limits to state out loud",
+    "points": [
+     "A forecast comes with a range and assumptions; present it as an estimate.",
+     "Correlation does not prove cause: two things moving together may both depend on a third (for example a festival).",
+     "Prescriptions need business knowledge that the data alone does not contain."
+    ]
+   }
+  ],
+  "realWorld": "After Pongal, the Tamarind Lane owner asks four questions in a single meeting. \"What were sales in 2025?\" is descriptive: {{inr0:y2025.sales}}. \"Why did the company grow by {{pct:yoy_sales_pct}}?\" is diagnostic: the analyst splits by branch and category. \"What can we expect next January?\" is predictive and needs earlier years and an honest range. \"How much extra stock should Madurai hold?\" is prescriptive and also needs cost and shelf-space information from the store managers. The analyst explains that the first two can be answered now from the data, while the last two need further work.",
+  "steps": [
+   "Read the manager question and underline the question word: what, why, will, should.",
+   "Map it to the type: what is descriptive, why is diagnostic, will is predictive, should is prescriptive.",
+   "List the data you need for that type and check you actually have it.",
+   "Decide how you will answer: a total, a breakdown, a trend extension, or a recommendation with conditions.",
+   "State any limits (data period, assumptions, uncertainty) in one sentence.",
+   "Write the answer in the form the type needs: a number, a cause, a range, or an action."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "One company, four questions",
+    "code": "Descriptive  : What were 2025 sales?            -> {{inr0:y2025.sales}}\nDiagnostic   : Why did sales change from 2024?  -> compare branches and categories; overall change {{pct:yoy_sales_pct}}\nPredictive   : What will Jan 2026 sales be?     -> estimate with a range using earlier months\nPrescriptive : How much stock should Madurai hold? -> recommendation using forecast, cost and storage limits",
+    "note": "Only the first two can be answered directly from the data in this course; the last two need extra methods or business input.",
+    "expected": "You can state which two of the four questions the course answers directly (descriptive and diagnostic)."
+   }
+  ],
+  "worked": {
+   "problem": "Classify: (a) \"How many UPI payments did we take?\" (b) \"Why are Electronics margins low?\" (c) \"Next quarter, how many Card payments will we see?\" (d) \"Which discount should we offer on Electronics to reach 15% margin?\"",
+   "solution": "(a) Descriptive: a count of past payments, {{n:payment.UPI}} UPI sales lines. (b) Diagnostic: compare Electronics unit cost with unit price and the discount given, then compare with other categories. (c) Predictive: it estimates a future count from past patterns and must come with a range. (d) Prescriptive: it recommends an action to hit a target, so it needs the cost data, the effect of discount on demand, and a decision rule."
+  },
+  "mistakes": [
+   "Answering a \"why\" question with a bigger total. Diagnosis needs a breakdown and a comparison, not just a figure.",
+   "Presenting a forecast as certain. Predictions depend on assumptions, and unusual events break them.",
+   "Claiming cause from correlation. If Electronics and returns both rise in October, a festival may be the shared reason."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The manager asks \"why\" but you only have totals.",
+    "fix": "Ask which dimensions might explain it (branch, category, month, payment method). Break the total down by each and compare against the previous period to see where the change is concentrated."
+   },
+   {
+    "problem": "The manager wants a precise prediction.",
+    "fix": "Explain that a prediction is an estimate. Give a range, state the assumptions and the history it is based on, and propose to compare it with the actual figure later."
+   }
+  ],
+  "practice": [
+   "Write one descriptive, one diagnostic, one predictive and one prescriptive question about Tamarind Lane returns ({{n:returns.count}} returns).",
+   "For the question \"Why is Madurai profit margin lower than Chennai?\", list three breakdowns you would examine.",
+   "Explain in two sentences why you should not promise January 2026 sales from two years of data alone."
+  ],
+  "takeaways": [
+   "Descriptive, diagnostic, predictive and prescriptive answer what, why, what next and what to do.",
+   "Name the type of question before you choose the method.",
+   "Forecasts are estimates with ranges, not facts.",
+   "This course concentrates on descriptive and diagnostic analytics."
+  ],
+  "selfCheck": [
+   {
+    "q": "Which type of analytics answers \"why did Electronics returns rise?\"",
+    "a": "Diagnostic, because it explains a cause by breaking the result into parts."
+   },
+   {
+    "q": "Is \"What will December sales be?\" descriptive or predictive?",
+    "a": "Predictive: it estimates a future figure from past patterns."
+   },
+   {
+    "q": "Why is a forecast reported with a range?",
+    "a": "It is an estimate based on assumptions, and the real value can differ."
+   }
+  ],
+  "completion": "You have classified the four worked-example questions correctly and written one question of each type about Tamarind Lane returns."
+ },
+ {
+  "id": "M1-L05",
+  "description": "Describe business intelligence and the six-stage analytics lifecycle from question to monitoring, and place each Tamarind Lane task in its stage.",
+  "objectives": [
+   "Define business intelligence and say how it differs from a one-off analysis",
+   "List the six stages of the analytics lifecycle in order",
+   "Place a described task into the correct lifecycle stage",
+   "Explain why the lifecycle is a cycle and not a straight line"
+  ],
+  "explain": "Business intelligence (BI) is the habit and the tools of turning company data into regular, trusted reports that help people decide. A one-off analysis answers one question once. BI answers recurring questions every week or month, from the same agreed definitions, so that everyone sees the same numbers. A BI report is reliable only if the numbers behind it are well defined, checked and refreshed.\n\nAnalytics work follows a lifecycle. This course uses six stages.\n\n1. Ask: understand the business problem, the decision it supports, and the KPI that measures it. Without this stage you may build a beautiful report that nobody needs.\n2. Collect: find where the data lives (billing export, Excel files, database) and obtain it with permission.\n3. Clean: check quality and fix problems such as duplicates, blanks, wrong types and inconsistent spelling. In the messy Tamarind Lane sample, {{n:messy.duplicate_rows}} rows are duplicates, so a total would be overstated until they are removed.\n4. Model: arrange the cleaned data into related tables and define measures such as Total Sales and Profit Margin %, so that calculations are consistent.\n5. Analyse and visualise: summarise, compare and chart the data, and write the insight.\n6. Share and monitor: deliver the report to the right people, collect feedback, refresh the data and check whether the decision actually improved the KPI.\n\nThe lifecycle is a cycle because stage 6 feeds stage 1. When the owner sees the dashboard she asks a new question, and the work starts again. It is also not strictly one-way inside a project: when you analyse, you often discover new data problems and return to cleaning.\n\nTime is not spread evenly. Experienced analysts say that cleaning and checking data usually takes much more time than drawing charts. That is why this course teaches data quality early and returns to validation in every module.",
+  "topics": [
+   {
+    "title": "What BI is",
+    "points": [
+     "Regular, repeatable reporting from agreed definitions, so that everyone sees the same figures.",
+     "Needs trusted data, clear KPIs and a refresh routine, not just charts.",
+     "Different from a one-off analysis, which answers a single question."
+    ]
+   },
+   {
+    "title": "The six stages",
+    "points": [
+     "Ask, collect, clean, model, analyse and visualise, share and monitor.",
+     "Each stage has a checkpoint: a written question, a data inventory, a quality log, a model diagram, an insight, a feedback note.",
+     "Skipping early stages makes later work expensive to redo."
+    ]
+   },
+   {
+    "title": "Tools in this course by stage",
+    "points": [
+     "Excel and SQL support collect, clean and analyse.",
+     "Power Query handles clean and model; DAX handles model calculations.",
+     "Power BI visuals cover visualise; sharing covers the last stage."
+    ]
+   }
+  ],
+  "diagram": {
+   "kind": "cycle",
+   "nodes": [
+    {
+     "en": "1 Ask the business question",
+     "ta": "1 வணிகக் கேள்வி"
+    },
+    {
+     "en": "2 Collect the data",
+     "ta": "2 தரவு சேகரிப்பு"
+    },
+    {
+     "en": "3 Clean and check quality",
+     "ta": "3 சுத்தம் செய்து தரம் சரிபார்"
+    },
+    {
+     "en": "4 Model and define measures",
+     "ta": "4 மாதிரி அமைத்து அளவீடுகள்"
+    },
+    {
+     "en": "5 Analyse and visualise",
+     "ta": "5 பகுப்பாய்வு, காட்சிப்படுத்தல்"
+    },
+    {
+     "en": "6 Share and monitor",
+     "ta": "6 பகிர்ந்து கண்காணி"
+    }
+   ],
+   "alt": {
+    "en": "A cycle of six stages from asking the question to sharing and monitoring, which leads back to asking.",
+    "ta": "கேள்வி கேட்பதில் தொடங்கி பகிர்ந்து கண்காணிப்பது வரை ஆறு நிலைகள்; அது மீண்டும் முதல் நிலைக்குச் செல்லும்."
+   },
+   "caption": {
+    "en": "The analytics lifecycle repeats as new questions arrive.",
+    "ta": "புதிய கேள்விகள் வரும்போது சுழற்சி மீண்டும் தொடங்கும்."
+   }
+  },
+  "realWorld": "Tamarind Lane wants a monthly branch report. The analyst first asks what decision the owner will take from it (stage 1). She collects the monthly exports from each branch (stage 2) and finds the 2025 monthly files hold {{n:monthly_clean_rows_2025}} rows once combined (stage 3 check). She builds a model with a Sales table and branch and product tables (stage 4), shows branch totals such as Salem {{inr0:branch2025.Salem.sales}} for 2025 (stage 5), and sets a refresh and feedback routine each month (stage 6). When the owner asks about returns next month, the cycle starts again.",
+  "steps": [
+   "Take the task you are given and say in one sentence what it produces.",
+   "Match it to the lifecycle stage by asking: is it about the question, getting data, fixing data, structuring data, finding insight or delivering?",
+   "Write the input the stage needs and the output it should produce.",
+   "Identify the checkpoint that proves the stage is done.",
+   "Note which stage you must go back to if the checkpoint fails.",
+   "Repeat for every task in the list, then arrange the tasks in a sensible order."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Tasks mapped to stages",
+    "code": "Task                                                    Stage\nAgree that the KPI is Profit Margin %                   1 Ask\nDownload the five branch exports                        2 Collect\nRemove {{n:messy.duplicate_rows}} duplicate rows from the messy sheet         3 Clean\nDefine Total Sales = quantity x price x (1 - discount)  4 Model\nBuild a bar chart of sales by branch                    5 Analyse and visualise\nSend the dashboard and note owner feedback              6 Share and monitor",
+    "note": "Stage 3 is where most hidden errors are removed, so it should never be skipped.",
+    "expected": "Every task has exactly one stage and the order runs from 1 to 6."
+   }
+  ],
+  "worked": {
+   "problem": "While building a chart of sales by branch, a learner finds that Madurai appears as \"Madurai\", \"MADURAI\" and \"Madurai \" (with a trailing space) in the data, giving three bars. Which stage should the work return to, and why?",
+   "solution": "It returns to stage 3, Clean. The chart shows inconsistent spelling in the source, and fixing it in the chart would hide the problem. The cleaning step standardises the branch text (trim spaces, fix case), after which one Madurai bar appears and its total is correct. This shows why the lifecycle is a cycle: analysing exposes problems that send you back."
+  },
+  "mistakes": [
+   "Starting with the chart. Without a business question and a KPI, the chart has no purpose and may answer nothing.",
+   "Treating cleaning as optional. Unclean data gives wrong totals that look believable.",
+   "Delivering and forgetting. Without monitoring, nobody knows whether the report was used or whether it stayed correct after refresh."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "You cannot decide which stage a task belongs to.",
+    "fix": "Ask what changes: the question (ask), the source (collect), the content of the rows (clean), the structure or definitions (model), the picture or insight (analyse) or the audience (share)."
+   },
+   {
+    "problem": "A report that was correct last month now shows different totals.",
+    "fix": "Return to the clean and collect stages. Check whether the source file changed, whether new duplicates or blanks entered, and whether the refresh picked up all files."
+   }
+  ],
+  "practice": [
+   "Place each in a stage: (a) writing KPI definitions, (b) converting text dates to real dates, (c) creating a relationship between Sales and Products, (d) scheduling a monthly refresh.",
+   "Draw the six stages as a cycle on paper and under each write one Tamarind Lane task.",
+   "Explain in three sentences why a report that was accurate once is not yet business intelligence."
+  ],
+  "takeaways": [
+   "BI is regular, trusted reporting based on agreed definitions.",
+   "The six stages are ask, collect, clean, model, analyse and visualise, share and monitor.",
+   "The lifecycle is a cycle: monitoring leads to new questions.",
+   "Data cleaning and validation usually take more time than drawing charts."
+  ],
+  "selfCheck": [
+   {
+    "q": "In which stage do you remove duplicate rows?",
+    "a": "Stage 3, Clean."
+   },
+   {
+    "q": "Why does the lifecycle repeat?",
+    "a": "Sharing and monitoring bring feedback and new questions, which start stage 1 again."
+   },
+   {
+    "q": "What distinguishes BI from a one-off analysis?",
+    "a": "BI answers recurring questions with agreed definitions and a refresh routine; a one-off analysis answers a single question once."
+   }
+  ],
+  "completion": "You have mapped the four practice tasks to lifecycle stages and drawn the six-stage cycle with one Tamarind Lane task under each stage."
+ },
+ {
+  "id": "M1-L06",
+  "description": "Apply basic ethics and confidentiality rules to analytics work: personal data, access, honest charts, and care with AI tools.",
+  "objectives": [
+   "Identify personal and confidential data in a retail dataset",
+   "Apply the rules of need-to-know, minimum data and safe sharing to a request",
+   "Recognise charts and statements that mislead, and correct them",
+   "Explain why real company or customer data must not be pasted into a public AI tool"
+  ],
+  "explain": "Analysts handle information that belongs to other people. The Tamarind Lane customers table holds names, cities and segments for {{n:rows.customers}} people. Sales records show what each person bought and how they paid. Even without a phone number, a name together with a purchase history is personal data. Treating it carefully is both a professional duty and, in India, a legal one: the Digital Personal Data Protection Act, 2023 sets rules for processing the personal data of individuals. This course cannot give legal advice; in a real job your company's policy and legal team decide the details, and you should check the current rules.\n\nFour working habits cover most situations. First, need-to-know: share data only with people who need it for their job. A branch manager may see her own branch, not every branch's staff data. Second, minimum data: if a report can answer the question without names, leave the names out and use customer ids or summaries. Third, safe handling: do not email raw files to personal accounts, do not keep copies on a personal phone, and delete working copies when the task ends if your policy says so. Fourth, honesty: report what the data shows, including results that disappoint the person who asked.\n\nEthics also covers how you show numbers. A bar chart whose axis starts at a high value makes a small difference look huge. Selecting only the months that favour a conclusion hides the rest. Calling a correlation a cause blames the wrong thing. Reporting an average without mentioning that a few very large orders pull it up gives a distorted picture. If you notice a mistake in a report after you have shared it, say so quickly and send a correction.\n\nAI tools need special care. A public chatbot may store or learn from what you type, depending on its settings and terms, which you may not be able to verify. So never paste real customer records, company financials or confidential files into a public AI tool. If you use AI for ideas, use made-up or heavily summarised examples, and always check its output yourself because AI answers can sound confident while being wrong. This is why the course supplies a synthetic company: Tamarind Lane Retail and all its data are fictional, so you can practise freely.",
+  "topics": [
+   {
+    "title": "Personal and confidential data",
+    "points": [
+     "Personal data identifies a person: name, phone, address, customer id linked to a name, purchase history.",
+     "Confidential business data includes cost prices, margins, supplier terms and unpublished results.",
+     "Combining harmless fields can identify a person, so think about the whole table, not one column."
+    ]
+   },
+   {
+    "title": "Working rules",
+    "points": [
+     "Need-to-know: give each person only the data their role requires.",
+     "Minimum data: remove or replace names and ids when the question does not need them.",
+     "Safe handling: use company-approved storage, avoid personal email and messaging apps for files."
+    ]
+   },
+   {
+    "title": "Honest analysis",
+    "points": [
+     "Do not truncate axes, cherry-pick periods or hide the data problems you found.",
+     "Say what the figure includes and excludes, and how reliable it is.",
+     "Correct mistakes openly and quickly once you find them."
+    ]
+   }
+  ],
+  "realWorld": "A friend who runs a school canteen asks the Tamarind Lane analyst for the list of the best-spending customers, with names and cities, to send them offers. The data covers {{n:all.customers}} buying customers and total sales of {{inr0:all.sales}}. The analyst does not send the list. She explains that customer data was collected for billing, and sharing it outside the company needs authority under the company's policy and a check with the legal or compliance team; she does not decide this herself. She offers an alternative: a summary by city and segment with no names, which answers the real need (where to promote) without exposing individuals.",
+  "steps": [
+   "Read the data request and write down who is asking, why, and what decision it supports.",
+   "List every column in the data you would need and mark the personal or confidential ones.",
+   "Ask whether the purpose can be met with fewer columns or with summarised data; remove the extra columns.",
+   "Check who is allowed to receive the result and through which approved channel.",
+   "If you plan to use an AI tool, replace real names, ids and amounts with made-up values, or do not use the tool for that data.",
+   "Review each chart for a truncated axis, cherry-picked period or missing caveat before you send it."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Same question, two ways",
+    "code": "Risky request   : \"Send me all customers with names, city, and every purchase.\"\nBetter request  : \"Show the number of customers and total sales by city and segment.\"\n\nRisky AI prompt : \"Here is our customer file: [pastes real names and amounts]. Find patterns.\"\nSafer AI prompt : \"Suggest five checks for a retail sales table with duplicates and blank branches.\"",
+    "note": "The better versions meet the business need without exposing individuals or confidential records.",
+    "expected": "You can say which fields were removed in each better version and why."
+   }
+  ],
+  "worked": {
+   "problem": "A manager asks for a chart showing Chennai ahead of Madurai. Chennai sales are {{inr0:branch.Chennai.sales}} and Madurai {{inr0:branch.Madurai.sales}}. The chart axis starts at {{inr0:branch.Madurai.sales}} minus a little, so the Madurai bar nearly vanishes. Is that acceptable?",
+   "solution": "No. Starting a bar chart axis well above zero exaggerates the gap, because bar length is read as the value. Draw the bars from zero so their lengths are proportional, label values on the bars, and let the real difference speak. If the difference is small, say that. Honest charts do not depend on the viewer failing to notice the axis."
+  },
+  "mistakes": [
+   "Sending a full customer list because \"it is only names\". Names plus purchases are personal data; share the minimum and only with authorised people.",
+   "Pasting real data into a public AI tool to save time. You cannot be sure how it is stored or used, and the answer may also be wrong.",
+   "Hiding a bad result by changing the period or the chart style. This misleads decision makers and damages trust in your reports."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "A senior colleague asks you to share raw customer data by personal email.",
+    "fix": "Politely decline and explain the policy. Offer to share through the company-approved folder or to send a summarised version without personal columns. Tell your manager if pressure continues."
+   },
+   {
+    "problem": "You discover that last month's report counted duplicates and overstated sales.",
+    "fix": "Tell the report owner immediately, state the size of the error, issue a corrected report and note what you changed to prevent a repeat."
+   }
+  ],
+  "practice": [
+   "List the personal and confidential columns in the tables sales, customers and products. Mark which you would remove for a report on sales by branch.",
+   "Rewrite this request so it respects minimum data: \"Give me everything about our top 20 customers.\"",
+   "Write a three-line rule for your own study group on how to share the practice files and what never to paste into a public AI tool."
+  ],
+  "takeaways": [
+   "Names plus purchases are personal data; handle them under company policy and applicable law.",
+   "Apply need-to-know and minimum data: share less, summarise more.",
+   "Charts and wording must not mislead; use zero-based bars and state caveats.",
+   "Never paste real customer or company data into a public AI tool, and verify any AI output."
+  ],
+  "selfCheck": [
+   {
+    "q": "Why is a table of names with purchase history personal data?",
+    "a": "It identifies individuals and reveals what they bought, so misuse could affect them."
+   },
+   {
+    "q": "What does the minimum data rule say?",
+    "a": "Use only the columns needed for the purpose; remove or summarise anything else."
+   },
+   {
+    "q": "Why is the Tamarind Lane data safe to use with learning tools?",
+    "a": "It is synthetic and fictional, so it belongs to no real person or company; real data would not be safe to paste into public tools."
+   }
+  ],
+  "completion": "You have marked the personal and confidential columns in three tables and rewritten the risky request so it uses only summarised data."
+ },
+ {
+  "id": "M1-L07",
+  "description": "Turn a vague business request into a written requirement and a precise KPI definition with name, formula, grain, source, owner and refresh frequency.",
+  "objectives": [
+   "Convert a vague request into a business question, a decision and a measurable KPI",
+   "Write a KPI definition card with name, formula, grain, source, owner and frequency",
+   "Choose dimensions and time periods a report needs to answer the question",
+   "Check a KPI for the traps of ambiguity: rows versus orders, gross versus net, and period"
+  ],
+  "explain": "Most reports fail before any data is opened, because nobody agreed what the report should answer. \"Show me how the business is doing\" is a wish, not a requirement. Your first job is to turn a wish into a requirement: a business question, the decision it supports, the people who will use it, and the measures that answer it.\n\nA KPI (key performance indicator) is a measure chosen because it tells you whether the business is meeting an important goal. A KPI is not just any number; it is tied to a decision. Tamarind Lane's owner might care about growth, profitability and customer behaviour, so she would track sales, profit margin and average order value.\n\nA KPI must be defined precisely, otherwise two people will calculate different values and argue. Use a definition card with these parts: name; business question it answers; formula in words; grain (what one row is); source table and columns; filters and exclusions; unit and format; period (monthly, yearly); owner (who is responsible); refresh frequency; and a target or comparison, if there is one. For example, \"Average Order Value\" divides total sales by the number of distinct orders. If someone divides by the number of lines instead, they would get a smaller figure. The company-wide value is {{inr:all.aov}} when computed correctly.\n\nGood requirements also state dimensions, the ways the user wants to slice the KPI: by branch, category, month, payment method. And they state the time window: calendar year, financial year (April to March in India) or last twelve months. The Tamarind Lane calendar table has a financial_year column such as FY2024-25 for exactly this reason.\n\nFinally, write acceptance checks. A requirement is testable if you can say in advance how you will verify the answer, for example \"total sales for 2025 must equal {{inr:y2025.sales}}\". Agreeing the check early prevents disputes later and is the foundation of the validation habit you will use in every module.",
+  "topics": [
+   {
+    "title": "From wish to requirement",
+    "points": [
+     "Ask who uses the report, what decision it supports, how often, and what they do today.",
+     "Write the question as a sentence the data can answer, with a period and a unit.",
+     "Separate must-have measures from nice-to-have extras."
+    ]
+   },
+   {
+    "title": "The KPI definition card",
+    "points": [
+     "Name, question, formula in words, grain, source columns, filters, unit, period, owner, refresh, target.",
+     "One definition per KPI, agreed by the business owner, written down.",
+     "Include what is excluded, such as returns or cancelled orders, if relevant."
+    ]
+   },
+   {
+    "title": "Typical ambiguity traps",
+    "points": [
+     "Rows versus orders versus customers in the denominator.",
+     "Gross versus net of discounts and returns.",
+     "Calendar year versus financial year; start and end dates inclusive or not."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane owner says, \"I want to know if we are doing well.\" The analyst asks follow-up questions and writes a requirement: \"Each month, the owner wants to compare sales, profit margin and average order value by branch with the same month last year, to decide which branches get festival stock.\" She defines the KPIs and an acceptance check: 2025 sales must equal {{inr:y2025.sales}} and the company margin over both years must be {{pct:all.margin_pct}}. When the dashboard later shows these figures, the owner and analyst both trust it.",
+  "steps": [
+   "Take the request \"Show me how Tamarind Lane is doing\" and ask five clarifying questions: who, which decision, which period, which breakdowns, how often.",
+   "Write the business question in one sentence with a period and a unit.",
+   "Pick three KPIs that answer the question and say why each matters.",
+   "Fill in a definition card for each KPI with every field listed in the lesson.",
+   "List the dimensions the owner wants to slice by and the time window.",
+   "Write two acceptance checks, each stating an expected figure you will compare against."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "KPI definition card: Average Order Value",
+    "code": "Name       : Average Order Value (AOV)\nQuestion   : How much does a typical order bring in?\nFormula    : Total sales amount / number of distinct orders\nSales line : quantity x unit_price x (100 - discount_pct) / 100\nGrain      : one order (the denominator counts distinct order_id, not rows)\nSource     : sales (quantity, unit_price, discount_pct, order_id)\nExclusions : none in this version (returns are reported separately)\nUnit       : rupees, 2 decimals\nPeriod     : monthly and yearly; compare with same period last year\nOwner      : Head of Retail Operations\nRefresh    : monthly after month-end\nCheck      : whole data set = {{inr:all.aov}} ({{inr:all.sales}} / {{n:all.orders}} orders)",
+    "note": "The check line lets any reader verify the definition by hand.",
+    "expected": "Total sales {{inr:all.sales}} divided by {{n:all.orders}} orders gives {{inr:all.aov}}."
+   }
+  ],
+  "worked": {
+   "problem": "Two analysts report average order value for Tamarind Lane. One says {{inr:all.aov}}, the other says a lower number. Both used the same sales total of {{inr:all.sales}}. What likely differs?",
+   "solution": "The denominators. The correct figure divides sales by distinct orders ({{n:all.orders}}), giving {{inr:all.aov}}. The other analyst probably divided by the number of rows ({{n:rows.sales}} lines), which gives a smaller figure because an order can have up to three lines. Check: {{inr:all.sales}} divided by {{n:rows.sales}} is lower than {{inr:all.aov}}. The cure is a written KPI definition that says \"distinct order_id\"."
+  },
+  "mistakes": [
+   "Choosing KPIs because they are easy to calculate rather than because they support a decision. A report full of unused KPIs is clutter.",
+   "Leaving definitions in people's heads. If the formula is not written, two reports will disagree and nobody will know which is right.",
+   "Forgetting the period and comparison. A KPI without a period and a reference point cannot be judged."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The requester keeps changing what they want.",
+    "fix": "Write the requirement and the KPI cards, get written agreement, and treat later changes as new requests. Show an early draft with real figures to settle disagreements sooner."
+   },
+   {
+    "problem": "You cannot decide between two possible definitions.",
+    "fix": "Compute both on a small sample, show the difference to the owner, and let the owner choose. Record the chosen definition and the reason on the card."
+   }
+  ],
+  "practice": [
+   "Write a KPI definition card for Profit Margin % using the fields in this lesson.",
+   "The owner asks for \"customer loyalty\". Turn it into one measurable KPI and say what data columns you would need from the sales and customers tables.",
+   "List three acceptance checks for a monthly dashboard using figures you can verify from the course facts, for example total 2025 sales {{inr:y2025.sales}}."
+  ],
+  "takeaways": [
+   "A requirement states the decision, users, question, period and breakdowns.",
+   "A KPI definition card removes ambiguity: formula, grain, source, exclusions, owner, refresh.",
+   "Rows, orders and customers are different denominators; name the one you mean.",
+   "Write acceptance checks with known figures before you build."
+  ],
+  "selfCheck": [
+   {
+    "q": "Why must a KPI definition state its grain?",
+    "a": "The grain tells which thing is counted (row, order, customer), and different grains give different values."
+   },
+   {
+    "q": "What is an acceptance check?",
+    "a": "A known figure agreed in advance, such as total 2025 sales, used to confirm that the finished report is correct."
+   },
+   {
+    "q": "Which financial year column helps Indian reports?",
+    "a": "The calendar table has a financial_year column such as FY2024-25, running April to March."
+   }
+  ],
+  "completion": "You have written the business question, three KPI definition cards and two acceptance checks that use verifiable figures.",
+  "datasets": [
+   "DS-01"
+  ]
+ },
+ {
+  "id": "M1-L08",
+  "description": "Calculate revenue, cost, gross profit, profit margin and markup correctly, including discounts, and check results against Tamarind Lane totals.",
+  "objectives": [
+   "Calculate line revenue after discount from quantity, price and discount percentage",
+   "Compute total cost, gross profit and profit margin and explain how they relate",
+   "Distinguish margin from markup and gross profit from net sales after refunds",
+   "Verify a calculation by reproducing a known total"
+  ],
+  "explain": "Revenue (or sales) is the money earned from selling. For one sales line it is quantity times the price charged, reduced by any discount. The Tamarind Lane sales table has no amount column, so you calculate it: amount = quantity × unit_price × (100 − discount_pct) / 100. For example, 4 units at ₹1,000 with a 10 percent discount: 4 × 1,000 = 4,000, and 4,000 × (100 − 10) / 100 = 3,600. The discount is already removed from the amount, so you must not subtract it again.\n\nCost is what the company paid to obtain what it sold. Here the cost of a line is quantity times the product's unit_cost from the products table. Unit cost lives in the products table, not in the sales table, so cost needs a lookup or join. Note that the unit_price in sales is the price charged, which can differ from the product's list price.\n\nGross profit is revenue minus cost. It is \"gross\" because it ignores other expenses such as rent, salaries and electricity. Profit margin is gross profit divided by revenue, shown as a percentage: it tells how many paise of each rupee sold are left after product cost. For Tamarind Lane the whole data set has revenue of {{inr:all.sales}}, cost of {{inr:all.cost}}, gross profit of {{inr:all.profit}} and a margin of {{pct:all.margin_pct}}.\n\nMarkup is different: it divides profit by cost. If you buy at ₹80 and sell at ₹100, profit is ₹20, margin is 20 / 100 = 20 percent, and markup is 20 / 80 = 25 percent. Mixing the two is a common mistake in meetings.\n\nReturns reduce income. The {{n:returns.count}} return records carry refund amounts totalling {{inr:returns.refunds}}. If the owner asks for sales after refunds, call it net sales: {{inr:returns.net_sales}}. The sales and profit figures above do not subtract refunds, so always say which one you report.\n\nFinally, a good analyst checks the arithmetic against an independent total. If your own calculation of 2025 revenue does not equal {{inr:y2025.sales}}, one of your steps (discount, quantity, filter) is wrong, and you must find it before presenting.",
+  "topics": [
+   {
+    "title": "The chain of calculations",
+    "points": [
+     "Line revenue = quantity x unit_price x (100 - discount_pct) / 100.",
+     "Line cost = quantity x unit_cost (from the products table).",
+     "Gross profit = revenue - cost; margin = gross profit / revenue."
+    ]
+   },
+   {
+    "title": "Margin versus markup",
+    "points": [
+     "Margin is profit as a share of selling price; markup is profit as a share of cost.",
+     "For the same sale, markup is always higher than margin when profit is positive.",
+     "State which one you mean, and show the formula."
+    ]
+   },
+   {
+    "title": "Refunds and net sales",
+    "points": [
+     "Returns reduce income, so net sales = sales - refunds.",
+     "Gross profit in the course definition does not deduct refunds; say so on the report.",
+     "Category margins differ: low-margin categories can have large sales."
+    ]
+   }
+  ],
+  "realWorld": "The owner is pleased that Electronics sells well, with {{inr:category.Electronics.sales}} in sales. The analyst shows the profit side: Electronics gross profit is {{inr:category.Electronics.profit}}, a margin of {{pct:category.Electronics.margin_pct}}, while Grocery has a margin of {{pct:category.Grocery.margin_pct}}. A rupee of Grocery sales earns more profit than a rupee of Electronics. The owner uses this to question Electronics discounts, and the analyst reminds her that these figures ignore the {{inr:returns.refunds}} of refunds shown separately.",
+  "steps": [
+   "Compute the revenue of one line by hand: write quantity, unit price and discount, then apply the formula.",
+   "Compute the cost of the same line using a unit cost you are given.",
+   "Compute gross profit and margin for that line and write them as a rupee amount and a percentage.",
+   "Repeat for three lines and add: total revenue, total cost, total profit, margin of the total (not an average of margins).",
+   "Calculate margin and markup for a simple buy and sell case and compare.",
+   "Reproduce the company totals from the course facts and note any difference you cannot explain."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Hand calculation with three lines (invented numbers)",
+    "code": "Line  Qty  Unit price  Discount  Unit cost   Revenue                     Cost\n A     4    1,000      10%        700        4 x 1,000 x 90/100 = 3,600   4 x 700 = 2,800\n B     2      500       0%        350        2 x 500           = 1,000    2 x 350 = 700\n C     5      200      20%        140        5 x 200 x 80/100  =   800    5 x 140 = 700\nTotal                                         5,400                        4,200\nGross profit = 5,400 - 4,200 = 1,200\nMargin       = 1,200 / 5,400 = 22.22%\nMarkup       = 1,200 / 4,200 = 28.57%",
+    "note": "Margin of the total is total profit divided by total revenue. It is not the average of the three line margins.",
+    "expected": "Revenue 5,400, cost 4,200, profit 1,200, margin 22.22 percent and markup 28.57 percent."
+   },
+   {
+    "lang": "text",
+    "title": "Company-level check",
+    "code": "Revenue = {{inr:all.sales}}\nCost    = {{inr:all.cost}}\nProfit  = {{inr:all.profit}}\nMargin  = {{pct:all.margin_pct}}\nNet sales after refunds = {{inr:returns.net_sales}}  (refunds {{inr:returns.refunds}})",
+    "note": "These are the figures you must be able to reproduce in Excel, SQL and Power BI.",
+    "expected": "Profit divided by revenue equals the margin shown."
+   }
+  ],
+  "worked": {
+   "problem": "A product costs ₹80 and sells at ₹100 with no discount. A customer buys 3 and later returns 1 with a full refund. Find revenue, profit and margin for the net sale.",
+   "solution": "Sold: 3 x 100 = 300 revenue; cost 3 x 80 = 240. After the refund of 100 for the returned unit, net revenue is 300 - 100 = 200. The returned item is back in stock, so cost of what stayed sold is 2 x 80 = 160. Profit = 200 - 160 = 40, and margin = 40 / 200 = 20 percent. Per unit the margin is 20 / 100 = 20 percent and the markup is 20 / 80 = 25 percent. Note that the course KPI \"Gross Profit\" does not deduct refunds; here we deliberately computed the net view, and the two must be labelled differently."
+  },
+  "mistakes": [
+   "Subtracting the discount twice: once in the price and once again as a separate deduction. The discount percentage is applied once in the amount formula.",
+   "Averaging margins. The margin of a total is total profit divided by total revenue; the average of line margins gives each small line the same weight as a big one.",
+   "Confusing margin and markup. 20 percent margin means 25 percent markup in the buy-80, sell-100 case, and mixing them misprices items.",
+   "Mixing net and gross figures in the same report without labels, so totals do not reconcile."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Your total revenue for the data set differs from {{inr:all.sales}}.",
+    "fix": "Check that the discount is applied once, the quantity is included, no rows are duplicated, and that you used the price charged in sales and not the list price from products."
+   },
+   {
+    "problem": "Your margin is far higher than {{pct:all.margin_pct}}.",
+    "fix": "The cost may be missing or taken for only some lines (a failed lookup). Count the lines where cost is zero or blank and fix the lookup."
+   }
+  ],
+  "practice": [
+   "A line has quantity 6, unit price 250, discount 20 percent and unit cost 150. Calculate revenue, cost, gross profit and margin.",
+   "An item is bought at ₹400 and sold at ₹500. Calculate margin and markup, and explain the difference in one sentence.",
+   "Using the facts, calculate by hand what percentage of the {{inr:all.sales}} revenue is gross profit of {{inr:all.profit}}, and confirm it matches {{pct:all.margin_pct}}."
+  ],
+  "takeaways": [
+   "Revenue per line = quantity x price x (100 - discount) / 100; no stored amount column exists.",
+   "Cost comes from the product unit cost, so it needs a lookup.",
+   "Margin = profit / revenue; markup = profit / cost.",
+   "Reproduce known totals to verify your calculation and label net versus gross figures."
+  ],
+  "selfCheck": [
+   {
+    "q": "Revenue for 4 units at ₹1,000 with 10% discount?",
+    "a": "4 x 1,000 x 90 / 100 = ₹3,600."
+   },
+   {
+    "q": "Buy at ₹80, sell at ₹100: margin and markup?",
+    "a": "Margin is 20 / 100 = 20%; markup is 20 / 80 = 25%."
+   },
+   {
+    "q": "Why is the company margin not the average of branch margins?",
+    "a": "Margin must be calculated from total profit and total revenue; averaging gives small and large branches equal weight."
+   }
+  ],
+  "completion": "You have completed the hand calculation for three lines, computed margin and markup, and matched the company totals to the course facts.",
+  "datasets": [
+   "DS-01"
+  ]
+ },
+ {
+  "id": "M1-L09",
+  "description": "Check a dataset against six quality dimensions, find the deliberate problems in the messy Tamarind Lane sheet, and write a data quality log.",
+  "objectives": [
+   "Name six data quality dimensions and give a retail example of each",
+   "Detect duplicates, blanks, inconsistent spelling, text numbers and impossible values in a sheet",
+   "Write a data quality log with problem, count, impact and proposed fix",
+   "Explain how each problem would distort a KPI if left in place"
+  ],
+  "explain": "Data quality means the data is fit for the decision it supports. You can check it along six dimensions.\n\nCompleteness: are required values present? A sale with no branch cannot be counted in a branch report. Uniqueness: does each real-world event appear once? A duplicate row counts the same sale twice. Validity: do values fit the allowed type, format and range? A discount of 120 percent is not valid. Consistency: is the same thing written the same way? \"Madurai\", \"MADURAI\" and \"Madurai \" (with a trailing space) are the same branch but a computer treats them as different. Accuracy: does the value match the real world? This is the hardest to check because you often need an outside source. Timeliness: is the data recent enough? A report built on last quarter's extract may mislead.\n\nThe messy Tamarind Lane sales sheet (files DS-03 in Excel and DS-04 as CSV) contains deliberate problems of each kind, so that you can practise finding them. It has {{n:messy.rows_after_duplicates_added}} data rows in total, made up of {{n:messy.rows_before}} distinct sales plus {{n:messy.duplicate_rows}} duplicate rows. In the sheet you will find {{n:messy.blank_branch}} blank branches, {{n:messy.blank_customer}} blank customers and {{n:messy.blank_price}} blank prices (completeness); {{n:messy.branch_spelling}} branch names with wrong case or stray spaces and {{n:messy.trailing_spaces_product}} product names with trailing spaces (consistency); {{n:messy.text_dates}} dates stored as text, {{n:messy.qty_as_text_unit}} quantities written like \"1 pcs\" and {{n:messy.price_as_currency_text}} prices stored as ₹ text (validity of type); and {{n:messy.negative_qty}} negative quantities and {{n:messy.discount_over_100}} discounts above 100 percent (validity of range).\n\nFinding a problem is not enough. For each one, record how many rows it affects, what it would do to a KPI, and how you propose to fix it. Duplicates inflate sales and order counts. Blank branches drop out of branch totals while still counting in the grand total, so branch totals no longer add up to the company total. Text numbers are skipped by SUM, understating totals. Inconsistent spelling splits one branch into several groups.\n\nNever fix silently. Keep the original file untouched, work on a copy, and write every change in a log. Fixing is the subject of Modules 2 and 4; this lesson teaches you to see and describe problems.",
+  "topics": [
+   {
+    "title": "Six dimensions",
+    "points": [
+     "Completeness, uniqueness, validity, consistency, accuracy and timeliness.",
+     "Each dimension has its own test: count blanks, count repeated keys, test ranges, compare spellings.",
+     "Accuracy often needs a second source, such as a printed bill or a control total."
+    ]
+   },
+   {
+    "title": "Typical checks",
+    "points": [
+     "Count rows and distinct keys: if they differ, you have duplicates.",
+     "Count blanks per column and list the distinct values of category columns.",
+     "Check the minimum and maximum of numeric and date columns for impossible values."
+    ]
+   },
+   {
+    "title": "The quality log",
+    "points": [
+     "One line per problem: where, how many rows, how it distorts a KPI, how you will fix it.",
+     "Work on a copy; keep the raw file unchanged for traceability.",
+     "Re-run the same checks after fixing and record the new counts."
+    ]
+   }
+  ],
+  "diagram": {
+   "kind": "table",
+   "head": [
+    "Dimension",
+    "Question asked",
+    "Messy sheet example"
+   ],
+   "rows": [
+    [
+     "Completeness",
+     "Is every required value present?",
+     "Blank branch, customer or price"
+    ],
+    [
+     "Uniqueness",
+     "Does each event appear once?",
+     "Repeated Sale IDs"
+    ],
+    [
+     "Validity",
+     "Is the value in the allowed type and range?",
+     "Text dates, \"1 pcs\", discount above 100"
+    ],
+    [
+     "Consistency",
+     "Is the same thing written the same way?",
+     "MADURAI, chennai, trailing spaces"
+    ],
+    [
+     "Accuracy",
+     "Does it match the real world?",
+     "Needs a control total or bill to check"
+    ],
+    [
+     "Timeliness",
+     "Is the data recent enough?",
+     "Which period does the export cover?"
+    ]
+   ],
+   "alt": {
+    "en": "A table listing six data quality dimensions with the question each asks and an example from the messy sheet.",
+    "ta": "ஆறு தரவுத் தர அம்சங்கள், அவை கேட்கும் கேள்வி, குழப்பமான தாளில் உள்ள எடுத்துக்காட்டு ஆகியவற்றைக் காட்டும் அட்டவணை."
+   },
+   "caption": {
+    "en": "Six questions to ask of any dataset.",
+    "ta": "எந்தத் தரவுத்தொகுப்பிற்கும் கேட்க வேண்டிய ஆறு கேள்விகள்."
+   }
+  },
+  "realWorld": "The Coimbatore branch sends a messy export, and the owner wants branch totals by Monday. A quick audit shows {{n:messy.duplicate_rows}} repeated rows, {{n:messy.blank_branch}} rows with no branch, and branch names spelled in several ways. If the analyst built the report directly, Coimbatore would appear under more than one name and some sales would belong to no branch at all, so the branch totals would not add up to the grand total. By logging the problems first, she tells the owner exactly what was wrong, fixes it on a copy, and reports the clean figures with a short note on what changed.",
+  "steps": [
+   "Open the messy sheet DS-03 (sales_messy.xlsx in Excel; its sheet is called Sales export) and note the header names and the number of data rows. Do not use the CSV (DS-04) for type checks, because Excel converts dates and prices when it opens a CSV; use it only to see the raw text in a plain text editor. Do not edit this original.",
+   "Check uniqueness: count rows, then count distinct Sale IDs. The difference is the number of duplicates; compare with {{n:messy.duplicate_rows}}.",
+   "Check completeness: count blanks in Branch, Customer ID and Unit Price and compare with {{n:messy.blank_branch}}, {{n:messy.blank_customer}} and {{n:messy.blank_price}}.",
+   "Check consistency: list the distinct Branch values and look for case differences or spaces; compare the affected count with {{n:messy.branch_spelling}}.",
+   "Check validity of type: look for values that are left-aligned in number columns (Qty, Unit Price) and dates that do not behave as dates.",
+   "Check validity of range: sort Qty ascending and Discount % descending to find negative quantities and discounts above 100.",
+   "Write the quality log with one line per problem: count, KPI it distorts, proposed fix."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Data quality log (outline)",
+    "code": "Problem                    Rows                              Distorts                  Proposed fix\nDuplicate sales            {{n:messy.duplicate_rows}}                                Sales, order counts       Remove repeats of the same Sale ID\nBlank branch               {{n:messy.blank_branch}}                                Branch totals             Flag; ask owner for source\nBlank customer             {{n:messy.blank_customer}}                                Customer counts           Flag; keep in sales totals\nBlank unit price           {{n:messy.blank_price}}                                Revenue                   Flag; do not guess\nBranch spelling / spaces   {{n:messy.branch_spelling}}                               Branch groups             TRIM and standardise case\nProduct trailing spaces    {{n:messy.trailing_spaces_product}}                               Lookups and groups        TRIM\nText dates                 {{n:messy.text_dates}}                               Time series, sorting      Convert to real dates\nQty with \"pcs\"             {{n:messy.qty_as_text_unit}}                                Units sold (understated)  Remove suffix, convert\nPrice with ₹ as text       {{n:messy.price_as_currency_text}}                                Revenue (understated)     Remove symbol, convert\nNegative quantity          {{n:messy.negative_qty}}                                Units, revenue            Flag; confirm if returns\nDiscount above 100         {{n:messy.discount_over_100}}                                Revenue (negative)        Flag; confirm correct value",
+    "note": "Counts come from the audit of the deliberately messy sheet; your own checks should reproduce them.",
+    "expected": "Each of your own counts matches the figures in the Rows column."
+   }
+  ],
+  "worked": {
+   "problem": "A learner sums the Qty column of the messy sheet and gets a total far below the expected one. Another learner counts rows as {{n:messy.rows_after_duplicates_added}} but finds only {{n:messy.rows_before}} distinct Sale IDs. Explain both.",
+   "solution": "The first learner has text in the Qty column: {{n:messy.qty_as_text_unit}} cells such as \"1 pcs\" are not numbers, so SUM skips them and the total is understated. The second learner has found the duplicates: {{n:messy.rows_after_duplicates_added}} rows less {{n:messy.rows_before}} distinct IDs leaves {{n:messy.duplicate_rows}} repeated rows. Both are quality problems found by simple counts, and neither would have raised an error message."
+  },
+  "mistakes": [
+   "Fixing data directly in the original file. You lose the evidence and cannot show what changed; always work on a copy.",
+   "Deleting rows with problems without recording them. Blank branches still contain real sales; deleting them changes the company total.",
+   "Guessing missing values, such as filling a blank price with an average. This invents data; flag it and ask the owner.",
+   "Checking quality once at the start only. Re-check after every fix and after every refresh."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Your distinct count of Branch values is larger than five.",
+    "fix": "Look for spelling, case or space differences, and blank values. Each variant counts as a separate value until cleaned. The five real branches are Chennai, Coimbatore, Madurai, Tiruchirappalli and Salem."
+   },
+   {
+    "problem": "Excel converted dates in the CSV differently from the workbook.",
+    "fix": "When Excel opens a CSV it guesses types, and day-month text such as 02-03-2025 can be read in the wrong order on a computer set to another region. Prefer the xlsx file (DS-03), or import the CSV with Power Query and set types explicitly."
+   }
+  ],
+  "practice": [
+   "Take the log outline above and add a column \"Dimension\" naming which of the six dimensions each problem breaks.",
+   "Explain, using the figures in this lesson, why branch totals would not add up to the grand total if the blank branches were left in.",
+   "Write three quality checks you would run on the products table (250 rows) and state what a failed check would look like."
+  ],
+  "takeaways": [
+   "Quality is judged on six dimensions: completeness, uniqueness, validity, consistency, accuracy and timeliness.",
+   "Simple counts (rows, distinct keys, blanks, distinct values, min and max) reveal most problems.",
+   "Write a log: problem, rows affected, KPI distorted, fix.",
+   "Keep the original file, work on a copy and re-check after fixing."
+  ],
+  "selfCheck": [
+   {
+    "q": "How do you detect duplicate sales with a simple count?",
+    "a": "Compare the row count with the count of distinct Sale IDs; the difference is the number of repeated rows."
+   },
+   {
+    "q": "Why does a blank branch break branch totals?",
+    "a": "Those sales are not assigned to any branch, so branch totals add up to less than the grand total."
+   },
+   {
+    "q": "Why not fill a blank price with the average price?",
+    "a": "It invents data and distorts revenue; the missing value should be flagged and confirmed from the source."
+   }
+  ],
+  "completion": "You have run the checks on the messy sheet, compared your counts with the figures in this lesson, and written a quality log with one line per problem.",
+  "datasets": [
+   "DS-03",
+   "DS-04"
+  ]
+ },
+ {
+  "id": "M1-L10",
+  "description": "Guided practice for Lab DA-L01: audit the messy sales data, record a quality log, and define and calculate six KPIs on the clean Tamarind Lane data.",
+  "objectives": [
+   "Audit the messy retail dataset using counts and record the findings in a quality log",
+   "Define six KPIs with complete definition cards",
+   "Calculate the six KPIs on the company data and confirm them against known totals",
+   "Present the audit and KPIs as a short written summary for a business reader"
+  ],
+  "explain": "This is a guided practice session for Lab DA-L01. You will do the work in three blocks and check yourself at each checkpoint. The lab itself asks you to produce the finished audit and KPI definitions; here you rehearse the method on a smaller scale.\n\nBlock 1: audit. Open the messy sales workbook (DS-03 in Excel; do not use the CSV DS-04 for type checks, because Excel converts dates and prices when it opens a CSV) and keep the original unchanged. Using the six quality dimensions from the previous lesson, run the counts: rows versus distinct Sale IDs, blanks in Branch, Customer ID and Unit Price, distinct Branch values, text in numeric columns, and the minimum and maximum of Qty and Discount %. The checkpoint is that your counts match the audit figures: {{n:messy.duplicate_rows}} duplicates, {{n:messy.blank_branch}} blank branches, {{n:messy.blank_customer}} blank customers, {{n:messy.blank_price}} blank prices, {{n:messy.text_dates}} text dates, {{n:messy.negative_qty}} negative quantities and {{n:messy.discount_over_100}} discounts above 100 percent. If a count differs, find out why before moving on.\n\nBlock 2: KPI definitions. The clean company data is in DS-01 and DS-02. Define six KPIs using the definition card from Lesson M1-L07: Total Sales, Total Cost, Gross Profit, Profit Margin %, Total Orders and Average Order Value. Each card must state the grain and the formula in words. The sales amount formula is quantity x unit_price x (100 - discount_pct) / 100, and cost is quantity x the product unit cost.\n\nBlock 3: calculate and verify. Work out the six values for the whole data set and compare them with the known totals. Total Sales must be {{inr:all.sales}}, Total Cost {{inr:all.cost}}, Gross Profit {{inr:all.profit}}, Profit Margin % {{pct:all.margin_pct}}, Total Orders {{n:all.orders}} and Average Order Value {{inr:all.aov}}. You will build these formulas properly in Excel in Module 2 and in SQL and DAX later; today you may use your hand calculator logic or the totals shown by the lab instructions to check the relationships between the six numbers (for example margin = profit / sales).\n\nFinish with a half-page summary: what you found in the audit, the six KPI definitions, and one insight comparing two figures.",
+  "topics": [
+   {
+    "title": "Block 1: audit the messy sheet",
+    "points": [
+     "Open a copy, count rows and distinct Sale IDs, count blanks, list distinct branches.",
+     "Look for numbers stored as text and for impossible values.",
+     "Write each finding in the quality log with row count and proposed fix."
+    ]
+   },
+   {
+    "title": "Block 2: six KPI cards",
+    "points": [
+     "Total Sales, Total Cost, Gross Profit, Profit Margin %, Total Orders, Average Order Value.",
+     "Every card needs name, question, formula, grain, source, owner and refresh.",
+     "State the exclusions, for example that refunds are reported separately."
+    ]
+   },
+   {
+    "title": "Block 3: verify and summarise",
+    "points": [
+     "Compare each KPI with the known company total.",
+     "Check relationships: profit = sales - cost; margin = profit / sales; AOV = sales / orders.",
+     "Write the summary for a business reader in plain words."
+    ]
+   }
+  ],
+  "realWorld": "The owner of Tamarind Lane receives a messy export from a new branch system and asks, \"Can I trust this, and what are our basic numbers?\" The analyst's first deliverable is an audit with counts such as {{n:messy.duplicate_rows}} duplicates and {{n:messy.blank_branch}} blank branches, and six agreed KPIs: sales {{inr0:all.sales}}, cost {{inr0:all.cost}}, profit {{inr0:all.profit}}, margin {{pct:all.margin_pct}}, {{n:all.orders}} orders and an average order value of {{inr:all.aov}}. The owner replies that she can now see both how reliable the data is and what the business looks like.",
+  "steps": [
+   "Create a working folder with a copy of the messy workbook DS-03 (Excel) and a blank quality log; never edit the original download, and do not use the CSV for type checks.",
+   "Count rows and distinct Sale IDs in the copy and record the number of duplicates (compare with {{n:messy.duplicate_rows}}).",
+   "Count blanks in Branch, Customer ID and Unit Price and record them in the log.",
+   "List distinct Branch values and count the cells with wrong case or stray spaces (compare with {{n:messy.branch_spelling}}).",
+   "Find the text dates, text quantities and text prices and record their counts ({{n:messy.text_dates}}, {{n:messy.qty_as_text_unit}} and {{n:messy.price_as_currency_text}}).",
+   "Find the negative quantities and discounts above 100 and record them ({{n:messy.negative_qty}} and {{n:messy.discount_over_100}}).",
+   "Write six KPI definition cards, each with grain, formula, source and owner.",
+   "Write the expected values of the six KPIs from the course facts and check the three relationships between them.",
+   "Write the half-page summary with one insight that compares two figures."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Six KPIs and expected company values",
+    "code": "KPI                  Formula in words                              Expected value\nTotal Sales          sum of quantity x price x (100 - discount)/100  {{inr:all.sales}}\nTotal Cost           sum of quantity x product unit cost             {{inr:all.cost}}\nGross Profit         Total Sales - Total Cost                        {{inr:all.profit}}\nProfit Margin %      Gross Profit / Total Sales                      {{pct:all.margin_pct}}\nTotal Orders         count of distinct order_id                      {{n:all.orders}}\nAverage Order Value  Total Sales / Total Orders                      {{inr:all.aov}}",
+    "note": "These checkpoint values apply to the clean 5,000-line data set (DS-01 or DS-02), not to the messy sheet.",
+    "expected": "Each of your six values equals the expected value shown, and the three relationships hold."
+   }
+  ],
+  "worked": {
+   "problem": "You calculated Total Sales and Total Cost correctly. How do you check Gross Profit and Profit Margin % without recalculating from the rows?",
+   "solution": "Use the relationships. Gross Profit must equal Total Sales minus Total Cost: {{inr:all.sales}} less {{inr:all.cost}} is {{inr:all.profit}}. Profit Margin % must equal Gross Profit divided by Total Sales, which is {{pct:all.margin_pct}}. If your margin differs, either profit or sales is wrong, and since sales was verified first, look at the cost. Checking derived KPIs with the relationships is faster than recomputing everything."
+  },
+  "mistakes": [
+   "Starting the KPI calculations on the messy sheet. The KPI checkpoint values belong to the clean data; the messy sheet is for the audit.",
+   "Writing KPI cards without the grain. Total Orders must count distinct order IDs, not rows.",
+   "Skipping the log because the counts are in your head. The log is a lab deliverable and the evidence of what you found."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Your duplicate count is not {{n:messy.duplicate_rows}}.",
+    "fix": "Check that you count by Sale ID, not by a single other column, and that you did not already delete rows. Compare the count of rows ({{n:messy.rows_after_duplicates_added}}) with distinct IDs ({{n:messy.rows_before}})."
+   },
+   {
+    "problem": "You cannot reproduce a KPI value yet.",
+    "fix": "That is expected if you have not yet built the formulas. Write the definition card and the expected value now, and return to verify it once you have built the calculation in Module 2 or later."
+   }
+  ],
+  "practice": [
+   "Add a seventh KPI card, Units Sold, with its grain and formula, and state the expected value {{n:all.units}} from the course facts.",
+   "Write two sentences for the owner explaining the biggest quality problem in the messy sheet and what it would do to the branch totals.",
+   "Compare Chennai ({{inr0:branch.Chennai.sales}}) and Salem ({{inr0:branch.Salem.sales}}) sales and write one insight that includes a possible reason you would test."
+  ],
+  "takeaways": [
+   "An audit lists counted problems, each with rows affected, distortion and fix.",
+   "Six KPI cards give a shared definition of sales, cost, profit, margin, orders and average order value.",
+   "Check derived KPIs with their relationships to each other.",
+   "The audit and KPI summary prepare you for the formulas in Module 2."
+  ],
+  "selfCheck": [
+   {
+    "q": "What should Gross Profit equal in terms of the other KPIs?",
+    "a": "Total Sales minus Total Cost."
+   },
+   {
+    "q": "Which KPI must count distinct IDs rather than rows?",
+    "a": "Total Orders, because one order can have several lines."
+   },
+   {
+    "q": "Why work on a copy of the messy file?",
+    "a": "The original is the evidence; changes are recorded in the log and can be traced and repeated."
+   }
+  ],
+  "completion": "Your quality log has a line for every problem with counts, six KPI cards are written with expected values, and you have a half-page summary ready for Lab DA-L01.",
+  "datasets": [
+   "DS-03",
+   "DS-04",
+   "DS-01"
+  ]
+ }
+]

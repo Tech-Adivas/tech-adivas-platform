@@ -1,0 +1,1897 @@
+{
+  "id": "ddn",
+  "version": "0.3-curriculum-2026",
+  "status": "draft",
+  "oneLineOutcome": "Build, secure, test and deploy a database-backed ASP.NET Core web API with C#, EF Core, xUnit and Git, and demonstrate it from a written brief.",
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "You can write C# programs with classes, interfaces, collections and LINQ, and find defects with the debugger and tests."
+    },
+    {
+      "id": "O2",
+      "text": "You can build a layered ASP.NET Core HTTP API with routing, dependency injection, middleware, DTOs and correct status codes."
+    },
+    {
+      "id": "O3",
+      "text": "You can design a normalised SQL schema, write joins and aggregates, and use EF Core migrations and queries without N+1 problems."
+    },
+    {
+      "id": "O4",
+      "text": "You can add sign-in, roles and ownership rules, validate input and defend an API against common web attacks."
+    },
+    {
+      "id": "O5",
+      "text": "You can use Git branches and pull requests, write xUnit unit and integration tests, and run them in an automated build."
+    },
+    {
+      "id": "O6",
+      "text": "You can plan, build, secure, test, containerise, deploy, document and demonstrate a complete .NET web project."
+    }
+  ],
+  "audiences": [
+    {
+      "tier": "school",
+      "fit": "Class 11-12 students comfortable with basic logic who want a first serious programming path with C#."
+    },
+    {
+      "tier": "college",
+      "fit": "Engineering, science and computer-application students who want practical web-development skills beyond classroom theory."
+    },
+    {
+      "tier": "professional",
+      "fit": "Working adults and career changers who want to build and ship business web applications on the modern .NET platform."
+    }
+  ],
+  "prerequisites": [
+    "Basic computer skills: files and folders, a browser, typing. No programming experience is assumed; a week 1 diagnostic sets the pace for each learner.",
+    "Comfort with simple logic and arithmetic, such as reading a flowchart or a table. School learners need only this level."
+  ],
+  "tools": [
+    "Current .NET SDK, long-term support release, to build, run and test every project, or an equivalent supported release",
+    "Visual Studio Code with the C# Dev Kit, or Visual Studio Community, as editor and debugger, or an equivalent",
+    "SQLite for early labs and a free SQL Server or PostgreSQL edition for the portfolio project database, with a query tool such as DBeaver",
+    "Entity Framework Core and the dotnet ef tool for models, migrations and queries",
+    "xUnit with the ASP.NET Core test host for unit and integration tests",
+    "Postman or the VS Code REST Client to call and inspect HTTP APIs",
+    "Git and a free GitHub account for history, pull requests and automated builds",
+    "Docker Desktop or Podman to package and run the API as a container, or an equivalent",
+    "An AI assistant used only to explain errors and review code, with no private data and every answer run and checked"
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "C# language and OOP",
+      "objective": "Write, run and debug C# programs using types, decisions, loops, methods, classes, inheritance, interfaces, generics and LINQ, with the code in Git from day one.",
+      "weeks": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "hours": 40.3,
+      "theory": 16.12,
+      "practical": 24.18
+    },
+    {
+      "id": "M2",
+      "title": "ASP.NET Core and HTTP APIs",
+      "objective": "Build a layered ASP.NET Core HTTP API with routing, dependency injection, middleware, JSON DTOs, async code, error handling, logging and a generated OpenAPI description.",
+      "weeks": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "hours": 51.8,
+      "theory": 20.72,
+      "practical": 31.08
+    },
+    {
+      "id": "M3",
+      "title": "SQL database and EF Core",
+      "objective": "Design a normalised relational schema, write joins, aggregates and transactions in SQL, and use EF Core with migrations, relationships and efficient queries inside the API.",
+      "weeks": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "hours": 51.8,
+      "theory": 20.72,
+      "practical": 31.08
+    },
+    {
+      "id": "M4",
+      "title": "Authentication, validation and security",
+      "objective": "Add sign-in, roles and ownership checks to an API, validate every input, remove N+1 queries and over-posting, and defend against common web attacks with safe defaults.",
+      "weeks": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "hours": 51.8,
+      "theory": 20.72,
+      "practical": 31.08
+    },
+    {
+      "id": "M5",
+      "title": "Git, unit/integration tests and deployment",
+      "objective": "Work in a team style with Git branches and pull requests, test code with xUnit unit and integration tests, and build, package and run the API automatically and in a container.",
+      "weeks": [
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "hours": 46.1,
+      "theory": 18.44,
+      "practical": 27.66
+    },
+    {
+      "id": "M6",
+      "title": "Deployed .NET web project",
+      "objective": "Plan, build, secure, test, containerise, deploy, document and demonstrate a complete database-backed .NET web project from a written brief.",
+      "weeks": [
+        21,
+        22,
+        23,
+        24
+      ],
+      "hours": 46.2,
+      "theory": 18.48,
+      "practical": 27.72
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "module": "M1",
+      "title": "What a program is: the .NET SDK, types and strings",
+      "theory": [
+        "What a program is: instructions, input, processing and output, shown with a tea-stall billing example",
+        "The .NET SDK, dotnet new console, dotnet run and what a project file holds",
+        "Top-level statements, Console.WriteLine and Console.ReadLine",
+        "int, double, decimal, bool, char and string, and why money uses decimal",
+        "String interpolation, TryParse and rejecting bad input",
+        "First Git repository: init, add, commit and a .gitignore for .NET"
+      ],
+      "lab": "Install the SDK and editor, create a console project, and write a bill calculator that reads item prices as decimal, validates them with TryParse and prints a formatted total. Commit after each step.",
+      "deliverable": "A Git repository with a working bill calculator, a screenshot of a run with bad input handled, and at least four commits.",
+      "checkpoint": "10-question check on what a program is and on types, plus a 20-minute trainer observation of the setup and first run.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Extend the calculator to apply a discount and write two lines on which type you chose for each variable and why."
+    },
+    {
+      "n": 2,
+      "module": "M1",
+      "title": "Decisions, loops, methods and collections",
+      "theory": [
+        "if, else, switch expressions and combining conditions with and, or and not",
+        "for, foreach and while loops, and tracing a loop by hand to predict the output of a loop",
+        "Relating programming ideas to daily life: a queue at a ticket counter as a loop, a form as input",
+        "Methods, parameters, return values, optional parameters and scope",
+        "Arrays, List<T>, Dictionary<TKey,TValue> and choosing between them",
+        "Reading a stack trace and a compiler error before asking anyone for help"
+      ],
+      "lab": "Build a quiz and marks program: a list of questions in a Dictionary, a loop that asks them, a method that scores them and a menu. Write a table predicting the output of three given loops, then run them to check.",
+      "deliverable": "A runnable program, a loop-prediction table with predicted and actual output for three loops, and a half-page note mapping three programming ideas to daily-life situations.",
+      "checkpoint": "Timed 45-minute task writing a method with a loop, plus a 10-question check on predicting loop output.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Rewrite one loop as a method and compare the two versions in a short note."
+    },
+    {
+      "n": 3,
+      "module": "M1",
+      "title": "Classes, objects, nulls and the debugger",
+      "theory": [
+        "Classes and objects, fields, properties, constructors and access modifiers",
+        "Nullable reference types, the null reference exception and how to debug a null reference",
+        "Exceptions: try, catch, finally, throwing your own and when not to catch",
+        "The debugger: breakpoints, stepping, watch values and the call stack",
+        "Reading a class diagram and turning a nouns-and-verbs description into classes",
+        "Using an AI assistant to explain an error message, then reproducing the fix yourself"
+      ],
+      "lab": "Model Tool, Member and Loan classes for the campus tool library. Three planted bugs include a null reference; find each with a breakpoint, write the cause in a log and fix it with a null check or a better design.",
+      "deliverable": "A repository with three classes, a bug log with the null reference defect traced to its line, and commits showing each fix.",
+      "checkpoint": "15-minute trainer debugging demo on an unseen null reference defect, plus a 10-question check on constructors and properties.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Add validation in a constructor that throws for an empty tool name and describe how the debugger showed the failure."
+    },
+    {
+      "n": 4,
+      "module": "M2",
+      "title": "OOP design, LINQ, and the first HTTP request",
+      "theory": [
+        "Inheritance, polymorphism, abstract classes and interfaces; composition over inheritance",
+        "Records, generics and why a repository interface helps testing later",
+        "Delegates and LINQ: Where, Select, OrderBy, GroupBy and when a loop is clearer",
+        "How the web works: client, server, URL, request, response and a browser's network tab",
+        "HTTP methods, headers and status code families",
+        "The first ASP.NET Core project, dotnet new web and a GET endpoint returning JSON"
+      ],
+      "lab": "Finish the console tool library with an ITool repository interface, a record for reports and three LINQ reports. Then start a new ASP.NET Core project, add one GET endpoint and inspect its request and response in the browser tools.",
+      "deliverable": "The completed console project with LINQ reports, plus a new web project with a running hello endpoint and a screenshot of its request and response headers.",
+      "checkpoint": "Module 1 assessment: 90-minute timed coding task on classes and LINQ, and a 15-question check; trainer viva on the repository.",
+      "outcomes": [
+        "O1",
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 258,
+          "theory": 103
+        },
+        {
+          "module": "M2",
+          "minutes": 462,
+          "theory": 185
+        }
+      ],
+      "homework": "Write what happens, step by step, from typing a URL to seeing a JSON response."
+    },
+    {
+      "n": 5,
+      "module": "M2",
+      "title": "Encapsulation with a BankAccount class, and endpoints with dependency injection",
+      "theory": [
+        "Encapsulation with a BankAccount class: private balance, Deposit and Withdraw that enforce rules",
+        "Minimal API structure: WebApplication builder, MapGet, MapPost, MapPut and MapDelete",
+        "Dependency injection: registering services, constructor injection and singleton, scoped and transient lifetimes",
+        "Programming to an interface so an in-memory store can later be replaced",
+        "Route templates, route constraints and returning Results.Ok and Results.NotFound",
+        "Route groups to share a prefix such as /api/tools"
+      ],
+      "lab": "Build an Accounts API as a warm-up: a BankAccount class guards its balance, an IAccountService is injected into endpoints, and invalid withdrawals return a clear error. Then create the tool-library endpoints using the same pattern.",
+      "deliverable": "A repository with a BankAccount class with unit-testable rules, an injected service, endpoint code for tools and a Postman collection for the account endpoints.",
+      "checkpoint": "10-question check on encapsulation and DI lifetimes, plus a 15-minute live task adding one endpoint.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Explain in four lines why the balance has a private setter."
+    },
+    {
+      "n": 6,
+      "module": "M2",
+      "title": "Binding, JSON, middleware and the request pipeline",
+      "theory": [
+        "Binding from route, query string, header and JSON body",
+        "DTOs for requests and responses, and why not to return entity classes directly",
+        "JSON serialisation settings, camelCase and handling dates",
+        "The middleware pipeline: Use, Run, Map, order of middleware and short-circuiting",
+        "Writing a custom middleware for request timing and a correlation id",
+        "Controllers compared with minimal APIs, so a learner can read either style"
+      ],
+      "lab": "Add create, update and list endpoints for members and loans using request and response DTOs. Write a timing middleware that logs method, path, status and milliseconds, and prove the effect of changing middleware order.",
+      "deliverable": "API code with DTOs, a middleware class, a log excerpt showing timings, and a note with two screenshots showing the effect of reordering middleware.",
+      "checkpoint": "15-question check on binding and middleware order, plus a 10-minute trainer review of the pipeline diagram you drew.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write a short comparison of a controller and a minimal API endpoint doing the same job."
+    },
+    {
+      "n": 7,
+      "module": "M2",
+      "title": "Async code, errors, configuration and OpenAPI",
+      "theory": [
+        "async and await, Task, why a blocked thread wastes a server and cancellation tokens",
+        "Calling another API with HttpClient and IHttpClientFactory",
+        "ProblemDetails, a global exception handler and TypedResults for testable handlers",
+        "Logging with ILogger, levels and structured messages",
+        "Configuration, appsettings, environments and the options pattern",
+        "The generated OpenAPI document and an interactive viewer as living API documentation"
+      ],
+      "lab": "Make the endpoints async, add a global exception handler returning ProblemDetails, bind a LoanSettings section from appsettings, and call a public holiday-style test API with HttpClient to compute due dates. Publish the OpenAPI page.",
+      "deliverable": "An async API with ProblemDetails responses, an OpenAPI page screenshot, appsettings with two environments and a log sample showing levels.",
+      "checkpoint": "Timed 30-minute task converting a blocking endpoint to async with correct error handling, plus a 10-question check.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "List five log messages you would want at 3 a.m. during a failure, and the level of each."
+    },
+    {
+      "n": 8,
+      "module": "M2",
+      "title": "List endpoints, CORS and the first tables",
+      "theory": [
+        "Pagination, filtering and sorting parameters on list endpoints and why a limit is a safety feature",
+        "CORS: what a browser blocks, preflight requests and a minimal allow list",
+        "Why programs need databases: files versus tables, and what a row, column and key mean",
+        "Installing SQLite and a query tool; CREATE TABLE and basic data types",
+        "INSERT, SELECT, WHERE and ORDER BY on a small tools table"
+      ],
+      "lab": "Add page, pageSize, search and sort parameters to the tools list endpoint with a maximum page size, then create a tools table in SQLite, insert ten rows and write six SELECT queries.",
+      "deliverable": "The paginated endpoint with a test collection, a SQL file with the table, inserts and six queries with results, and a CORS note.",
+      "checkpoint": "Module 2 assessment: live task adding two endpoints (40%), a 15-question check on HTTP, DI and middleware, and Postman collection review.",
+      "outcomes": [
+        "O2",
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 486,
+          "theory": 194
+        },
+        {
+          "module": "M3",
+          "minutes": 234,
+          "theory": 94
+        }
+      ],
+      "homework": "Draw the tools table and label one row's columns, key and a value that could be NULL."
+    },
+    {
+      "n": 9,
+      "module": "M3",
+      "title": "Keys, constraints and reading a table row",
+      "theory": [
+        "Understand a table row: each column's type, its meaning, and what NULL does and does not mean",
+        "Primary keys, natural versus surrogate keys and auto-generated values",
+        "Foreign keys and referential integrity, and what happens on delete",
+        "NOT NULL, UNIQUE, CHECK and DEFAULT constraints",
+        "ALTER TABLE, UPDATE and DELETE with a WHERE clause and why running them without one is dangerous",
+        "Tables for members and loans, and how a row links to rows in other tables"
+      ],
+      "lab": "Create members, tools and loans tables with all keys and constraints. Insert synthetic rows, then try ten bad inserts, updates and deletes and record which constraint stopped each one.",
+      "deliverable": "A DDL script, a constraint-test log with the ten attempts and the error text, and a one-page annotated row diagram.",
+      "checkpoint": "10-question check on reading a table row and constraints, plus a trainer viva on one foreign key.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Predict, then run, what happens when you delete a member who has loans."
+    },
+    {
+      "n": 10,
+      "module": "M3",
+      "title": "ER diagrams, normalisation and transactions",
+      "theory": [
+        "Entity-relationship diagrams: one-to-many, many-to-many and junction tables",
+        "Normalisation from first to third normal form, and the anomalies it prevents",
+        "When to stop normalising and when a copy of data is acceptable",
+        "Transactions, commit and rollback, with ACID explained through a two-step tool swap",
+        "Naming conventions for tables and columns"
+      ],
+      "lab": "Take a flat spreadsheet of tool loans with repeated member and tool details, normalise it to third normal form, draw the ER diagram, load the data and write a transaction that swaps two loans or rolls back.",
+      "deliverable": "A flat sheet, an ER diagram, normalised DDL and data, and a transaction script with a screenshot of a successful commit and a deliberate rollback.",
+      "checkpoint": "Timed 45-minute normalisation task on an unseen sheet, plus a 10-question check on anomalies.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Find one update anomaly in the original sheet and describe it in two sentences."
+    },
+    {
+      "n": 11,
+      "module": "M3",
+      "title": "Joins, aggregates and indexes",
+      "theory": [
+        "INNER JOIN with aliases and join conditions",
+        "LEFT JOIN and how to count rows from a LEFT JOIN, including members with no loans",
+        "GROUP BY, HAVING, COUNT, SUM and the difference between COUNT(*) and COUNT(column)",
+        "Subqueries and common table expressions for readable reports",
+        "Indexes, what they speed up, what they cost and reading a query plan"
+      ],
+      "lab": "Write seven reports on the loans database: overdue loans, members with no loans, loans per tool, top borrowers, average loan length, a CTE report and a before-and-after comparison of one query with and without an index.",
+      "deliverable": "A SQL file with seven commented queries and their outputs, plus a query-plan screenshot before and after an index with a two-line explanation.",
+      "checkpoint": "Timed 60-minute SQL task, with a question requiring you to count rows from a LEFT JOIN before running it, plus a 10-question check.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write the expected row count of three joins on paper, then check them."
+    },
+    {
+      "n": 12,
+      "module": "M3",
+      "title": "EF Core: models, migrations and queries",
+      "theory": [
+        "What an object-relational mapper does and does not do for you",
+        "DbContext, DbSet, entity classes and configuration with data annotations and the fluent API",
+        "Migrations: dotnet ef migrations add, database update, reading the generated SQL and reverting",
+        "Relationships: one-to-many and many-to-many, foreign key properties and navigation properties",
+        "LINQ queries translated to SQL, Include, projection and how change tracking works",
+        "Seeding data, connection strings in configuration and where they must never be committed"
+      ],
+      "lab": "Replace the in-memory store with EF Core over SQLite. Create entities, a first migration, a seed method and async repositories. Log the SQL EF Core generates for three queries and compare it with your hand-written SQL.",
+      "deliverable": "An API persisting data across restarts, a migrations folder, a log of three generated queries and a note comparing them with the SQL from week 11.",
+      "checkpoint": "Module 3 assessment: timed SQL task (35%), 15-question check on keys and EF Core, and a migration and query review.",
+      "outcomes": [
+        "O3",
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 714,
+          "theory": 286
+        },
+        {
+          "module": "M4",
+          "minutes": 6,
+          "theory": 2
+        }
+      ],
+      "homework": "Change one column through a new migration and describe how you would roll it back."
+    },
+    {
+      "n": 13,
+      "module": "M4",
+      "title": "Authentication: identity, passwords and tokens",
+      "theory": [
+        "Order a web request through the pipeline: routing, authentication, authorisation, endpoint, and why the order matters",
+        "Authentication versus authorisation, with a library membership card as the picture",
+        "ASP.NET Core Identity: users, password hashing, password rules, lockout and why you never store passwords",
+        "Cookies versus bearer tokens and when to use each",
+        "JWT structure, claims, signing and expiry, and what a token does not protect",
+        "Using an AI assistant to review an authentication snippet while treating its answer as unverified"
+      ],
+      "lab": "Add registration and login to the API with Identity and an EF Core store. Issue a signed token at login, protect the loans endpoints and draw the order of a protected request through the pipeline.",
+      "deliverable": "Working register and login endpoints, a protected endpoint returning 401 without a token, and a labelled pipeline diagram.",
+      "checkpoint": "10-question check including a question to order a web request, plus a 10-minute demo of a token being issued and rejected.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Decode a sample token by hand and write down each claim."
+    },
+    {
+      "n": 14,
+      "module": "M4",
+      "title": "Authorisation: roles, policies and ownership",
+      "theory": [
+        "Roles, claims and policy-based authorisation",
+        "Authorize attributes and RequireAuthorization on route groups",
+        "Resource ownership: a member must only read their own loans",
+        "Broken access control and insecure direct object references",
+        "Token lifetime, refresh and logout tradeoffs",
+        "Returning 401 versus 403, and avoiding messages that reveal which accounts exist"
+      ],
+      "lab": "Create Member, Librarian and Admin roles with a policy for each action. Add an ownership check so one member cannot fetch another member's loan by changing the id, and write a table of every endpoint against every role.",
+      "deliverable": "An authorisation matrix of endpoints by role, code with policies and an ownership check, and a test log with at least twelve allowed and blocked requests.",
+      "checkpoint": "Timed 45-minute task securing a given endpoint with the right policy, plus a 10-question check on 401 and 403.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Find one endpoint in your API an attacker could abuse and describe the fix."
+    },
+    {
+      "n": 15,
+      "module": "M4",
+      "title": "Validation, over-posting and N+1 queries",
+      "theory": [
+        "Validation with data annotations and custom validation rules, and returning all errors together",
+        "Over-posting and mass assignment, and designing input DTOs that expose only allowed fields",
+        "Never trusting client data: length, range, format and business rules on the server",
+        "Fix an N+1 query: recognise it in logs, then use Include or projection",
+        "Pagination, AsNoTracking and selecting only needed columns",
+        "Measuring: counting queries with logging before and after a change"
+      ],
+      "lab": "Add validation rules to every request DTO and a test for over-posting. Then profile the loans list endpoint, count its queries, fix a planted N+1 query and record the counts before and after.",
+      "deliverable": "Validated DTOs, an over-posting test, and a before-and-after query count table with the code change that fixed the N+1 query.",
+      "checkpoint": "Timed 40-minute task fixing an N+1 query in given code and proving it with logs, plus a 10-question check on validation.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write three invalid requests for each endpoint and the response each should give."
+    },
+    {
+      "n": 16,
+      "module": "M4",
+      "title": "Defending the API: attacks, HTTPS and secrets",
+      "theory": [
+        "The OWASP Top 10 as a checklist: injection, broken access control, misconfiguration and others",
+        "SQL injection, why parameterised queries and EF Core protect you and where raw SQL breaks that",
+        "Cross-site scripting, CSRF and when each matters for an API",
+        "HTTPS, HSTS, CORS policy, security headers and rate limiting",
+        "Secrets: user-secrets, environment variables and keeping keys out of source",
+        "Threat modelling a small API in an hour: assets, entry points, abuse cases"
+      ],
+      "lab": "Against your own API on localhost only, with a written scope, try an injection string, an oversized body, a forged token and a missed rate limit. Fix each issue, add rate limiting and move all secrets to user-secrets.",
+      "deliverable": "A signed scope note, an attack log with the request and result before and after each fix, and a one-page threat model.",
+      "checkpoint": "15-question check on attacks and defences plus a trainer viva on two items from your threat model.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Read the secrets in your Git history with a search tool and list any you find."
+    },
+    {
+      "n": 17,
+      "module": "M5",
+      "title": "REST design and status codes, then Git branching",
+      "theory": [
+        "Designing a REST endpoint with DTOs: resources, nouns, request and response shapes and versioning",
+        "Choose HTTP status codes: 200, 201 with Location, 204, 400, 401, 403, 404, 409 and 422 and when each is right",
+        "Consistent error bodies and idempotency of PUT and DELETE",
+        "Git branching, merging and resolving a conflict",
+        "Commit message habits and small, reviewable changes"
+      ],
+      "lab": "Audit every endpoint of your API for resource naming and status codes, fix the mistakes and redesign two endpoints with request and response DTOs. Then create a feature branch, cause a merge conflict with a partner and resolve it.",
+      "deliverable": "An endpoint audit table with old and new status codes, the redesigned DTOs, and a Git log showing a resolved merge conflict.",
+      "checkpoint": "Module 4 assessment: timed task securing an endpoint (40%), a 15-question check including choose-the-status-code items, and a self-attack report review.",
+      "outcomes": [
+        "O4",
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 222,
+          "theory": 89
+        },
+        {
+          "module": "M5",
+          "minutes": 498,
+          "theory": 199
+        }
+      ],
+      "homework": "Rewrite three commit messages from your history so a stranger could follow them."
+    },
+    {
+      "n": 18,
+      "module": "M5",
+      "title": "Layers and xUnit unit tests",
+      "theory": [
+        "Place code in the right layer: endpoint, service, repository and domain, with examples of misplaced code",
+        "Separation of concerns and why business rules do not belong in endpoints",
+        "xUnit: facts, theories, Arrange-Act-Assert and naming tests",
+        "Test doubles: fakes, stubs and mocks, and testing a service with a fake repository",
+        "Testing exceptions, edge cases and the BankAccount rules",
+        "What to test and what not to test, and a first look at code coverage"
+      ],
+      "lab": "Refactor endpoints so business rules live in services. Create a test project and write at least fifteen unit tests for loan rules and the BankAccount class using a fake repository, including edge cases.",
+      "deliverable": "A refactored solution with a layer diagram, a test project with at least fifteen passing tests and a coverage report excerpt.",
+      "checkpoint": "Timed 45-minute task: given five code snippets, say which layer each belongs in, then write tests for one; plus a 10-question check.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Break a rule on purpose and show which test fails."
+    },
+    {
+      "n": 19,
+      "module": "M5",
+      "title": "Integration tests and leaked secrets",
+      "theory": [
+        "Integration tests with WebApplicationFactory and the in-memory test server",
+        "A throwaway test database, seeding for each test and keeping tests independent",
+        "Testing authentication: creating a test user and token",
+        "Respond to a leaked secret: revoke, rotate, remove from code, check logs and tell the owner",
+        "Why deleting a commit does not remove a secret, and secret scanning in a repository host",
+        "Flaky tests and slow tests, and how to keep the suite fast"
+      ],
+      "lab": "Write ten integration tests that call the real pipeline, including a login flow and an ownership failure. Then rehearse a leak: a planted fake key is committed, you detect it, rotate it, clean the history on a practice repository and write the incident note.",
+      "deliverable": "Ten integration tests passing, a leak response incident note with timeline and a before-and-after repository screenshot.",
+      "checkpoint": "10-question check on integration testing and on responding to a leaked secret, plus a trainer review of the incident note.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Add one failing test for a bug you have found, then make it pass."
+    },
+    {
+      "n": 20,
+      "module": "M5",
+      "title": "Automated builds, containers and deployment readiness",
+      "theory": [
+        "Continuous integration: restore, build and test on every push with GitHub Actions",
+        "Caching, test results and failing a build on test failure",
+        "Docker: Dockerfile, image layers, a non-root user and running with environment variables",
+        "Health endpoints, structured logs and configuration per environment",
+        "Deployment checklist: migrations, secrets, HTTPS, backups and rollback"
+      ],
+      "lab": "Add a workflow that restores, builds and tests on every push, write a Dockerfile, run the API as a container against a database container and add a health endpoint that reports database status.",
+      "deliverable": "A passing workflow run, a Dockerfile, a container run screenshot and a completed deployment checklist for your API.",
+      "checkpoint": "Module 5 assessment, part one: timed task writing tests for given code (35%), plus a 15-question check on Git, CI and containers.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Break the build on purpose with a failing test and screenshot the failure."
+    },
+    {
+      "n": 21,
+      "module": "M6",
+      "title": "Pull-request workflow and portfolio project planning",
+      "theory": [
+        "Follow a pull-request workflow: branch, commit, push, open, review, revise, merge",
+        "Giving and receiving code review: what to look for and how to write comments",
+        "Protected branches, required checks and issue linking",
+        "Reading a portfolio project brief, scoping a minimum viable product and acceptance checks",
+        "Architecture sketch, data model, endpoint list and an issue board"
+      ],
+      "lab": "Run a pull-request cycle with a partner: review each other's change and merge with the build passing. Then select a portfolio project brief, write user stories with acceptance checks, sketch the architecture and create the issue board.",
+      "deliverable": "A merged reviewed pull request with comments, a portfolio project plan with user stories, an ER diagram, an endpoint list and an issue board.",
+      "checkpoint": "Pull-request exercise assessed by the trainer, plus a 10-minute plan review of scope and risks.",
+      "outcomes": [
+        "O5",
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 108,
+          "theory": 43
+        },
+        {
+          "module": "M6",
+          "minutes": 612,
+          "theory": 245
+        }
+      ],
+      "homework": "Write acceptance checks for the first three portfolio project stories."
+    },
+    {
+      "n": 22,
+      "module": "M6",
+      "title": "Portfolio project build one: data, endpoints and sign-in",
+      "theory": [
+        "Vertical slices: one story from database to endpoint to test",
+        "Planning migrations for a changing schema and avoiding data loss",
+        "Applying the security checklist while building rather than at the end",
+        "Keeping a changelog and small pull requests",
+        "Daily stand-up habits and estimating with honest buffers"
+      ],
+      "lab": "Build the schema, migrations, seeded data, sign-in and the first three vertical slices of the portfolio project. Each slice gets a branch, tests and a reviewed pull request.",
+      "deliverable": "A repository with the schema, three merged slices, passing tests and a mid-point demo recording of no more than 3 minutes.",
+      "checkpoint": "Milestone check: 10-minute demo of three working slices and a trainer review of tests and pull requests.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Update the issue board and write the three riskiest remaining items."
+    },
+    {
+      "n": 23,
+      "module": "M6",
+      "title": "Portfolio project build two: hardening, tests and deployment",
+      "theory": [
+        "Pre-release review against the OWASP checklist and your threat model",
+        "Production database setup, running migrations on deploy and backups with a restore test",
+        "Deploying to an approved hosting target and configuring secrets there",
+        "Logs, health checks and a first-hour runbook for an incident",
+        "Load and failure basics: what happens with slow queries and bad input"
+      ],
+      "lab": "Finish remaining slices, harden the API, deploy it with its container to the approved target, run migrations there, test a backup and restore, and check logs and the health endpoint after release.",
+      "deliverable": "A deployed API with a reachable health endpoint, a backup and restore note, a security review checklist and a passing pipeline run.",
+      "checkpoint": "Milestone check: trainer smoke test of the deployed API and a 10-question security check.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write the README sections for setup, configuration and running tests."
+    },
+    {
+      "n": 24,
+      "module": "M6",
+      "title": "Portfolio project delivery, documentation and demonstration",
+      "theory": [
+        "Technical README, API documentation, runbook and decision log",
+        "Rehearsing a 5-minute demonstration with a failing case and a recovery",
+        "Peer code review against a rubric",
+        "Reflecting on the course and planning next steps in learning",
+        "Honest limits: what the project does not do and what you would improve first"
+      ],
+      "lab": "Complete the README and runbook, record a 5-minute demonstration, give and receive a peer code review, fix review findings, and present the project to the trainer with a short viva.",
+      "deliverable": "The final repository, deployed link, README with runbook, a recorded demo and a peer review sheet with actions taken.",
+      "checkpoint": "Portfolio project assessment: final demo and viva, code, security and test review against the rubric.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write a one-page reflection on what you would change with another month."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Campus Tool Library API",
+      "problem": "A fictional campus workshop lends tools to members and loses track of who holds what. Build a secure, tested and deployed web API where members borrow and return tools, librarians manage stock, and everyone sees only what they are allowed to see.",
+      "tasks": [
+        "Write user stories with acceptance checks and design the ER diagram, endpoint list and issue board.",
+        "Build an ASP.NET Core API with layered services, DTOs, validation, pagination and correct status codes over an EF Core database with migrations.",
+        "Add sign-in, roles and ownership checks, and remove N+1 queries and over-posting.",
+        "Write xUnit unit tests for the rules and integration tests for the main flows, with an automated build on every push.",
+        "Containerise the API, deploy it to the approved target with a health endpoint, and test a backup and restore.",
+        "Write a README with a runbook and record a 5-minute demonstration, then give and act on a peer code review."
+      ],
+      "sampleInput": "POST /api/loans with a member's token and body {\"toolId\": 12, \"days\": 7}, then GET /api/loans as that member, then the same GET as another member.",
+      "expectedOutput": "201 Created with a Location header and a loan DTO; the first member sees only their own loan; the other member gets an empty list or 403 for the loan id; an invalid body returns 400 with ProblemDetails.",
+      "rubric": [
+        {
+          "criterion": "Working features, data model and deployment",
+          "weight": 30
+        },
+        {
+          "criterion": "Code quality, layering and Git history",
+          "weight": 20
+        },
+        {
+          "criterion": "Security: authentication, authorisation, validation and secrets",
+          "weight": 20
+        },
+        {
+          "criterion": "Tests and automated build",
+          "weight": 20
+        },
+        {
+          "criterion": "README, runbook and demonstration",
+          "weight": 10
+        }
+      ],
+      "extension": "Add a background service that emails overdue reminders to a test mail server, with a test that proves it runs once per day."
+    }
+  ],
+  "lessons": [
+    {
+      "week": 5,
+      "title": "Encapsulation with a BankAccount class",
+      "explain": "Encapsulation means an object protects its own data so that it can never be put into an invalid state. In C# you keep fields private and expose behaviour through methods and properties that check the rules. Instead of letting any code set a balance to a negative number, the class offers Deposit and Withdraw, which validate the amount first. This makes bugs easier to find because only one place changes the balance.",
+      "steps": [
+        "Create a class with a private decimal field for the balance.",
+        "Add a read-only Balance property.",
+        "Write Deposit that throws ArgumentOutOfRangeException when the amount is zero or negative.",
+        "Write Withdraw that rejects amounts larger than the balance.",
+        "Call both methods from Program and handle the exceptions with try/catch."
+      ],
+      "realWorld": "A UPI app never lets any screen edit your balance directly. Every change goes through a controlled transfer operation that checks limits and records the transaction.",
+      "worked": {
+        "problem": "Why is public decimal Balance dangerous in a bank account class?",
+        "solution": "Any code could write account.Balance = -5000 and skip the rules. With a private field and a Withdraw method, the class checks the amount, so an invalid balance is impossible and rule changes happen in one place."
+      },
+      "mistakes": [
+        "Making every field public for convenience.",
+        "Validating in the calling code instead of inside the class, so a caller can forget the check."
+      ],
+      "practice": [
+        "Add a minimum balance rule of Rs 500 to the account.",
+        "Write three unit tests that prove an invalid withdrawal does not change the balance."
+      ],
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "Calling code (Program, API)",
+            "ta": "அழைக்கும் குறியீடு (Program, API)"
+          },
+          {
+            "en": "Public methods: Deposit, Withdraw",
+            "ta": "பொது முறைகள்: Deposit, Withdraw"
+          },
+          {
+            "en": "Validation rules",
+            "ta": "சரிபார்ப்பு விதிகள்"
+          },
+          {
+            "en": "Private balance field",
+            "ta": "தனிப்பட்ட balance புலம்"
+          }
+        ],
+        "alt": {
+          "en": "Calls pass through public methods and validation before reaching the private balance.",
+          "ta": "அழைப்புகள் பொது முறைகள் மற்றும் சரிபார்ப்பு வழியாகத் தனிப்பட்ட balance புலத்தை அடைவதைக் காட்டும் படம்."
+        },
+        "caption": {
+          "en": "Only methods can reach the private data.",
+          "ta": "முறைகள் மூலம் மட்டுமே தனிப்பட்ட தரவை அணுக முடியும்."
+        }
+      }
+    },
+    {
+      "week": 17,
+      "title": "Designing a REST endpoint with DTOs",
+      "explain": "A REST API exposes resources such as courses and students through URLs and uses HTTP methods for the action. POST creates, GET reads, PUT replaces, PATCH changes part and DELETE removes. The API should accept and return DTOs (data transfer objects) rather than database entities, so that internal columns such as password hashes never leak and the database can change without breaking clients. Correct status codes tell the client what happened without reading the body.",
+      "steps": [
+        "Name the resource with a plural noun: /api/courses.",
+        "Create CourseCreateDto with only the fields a client may send.",
+        "Validate the DTO with data annotations.",
+        "Map the DTO to an entity, save it and return 201 Created with a Location header.",
+        "Return 404 when an id does not exist and 400 for invalid input."
+      ],
+      "realWorld": "A shop app lets a customer app create an order with items and an address. The server decides the order id, the price and the time, because the client should not be trusted with those.",
+      "worked": {
+        "problem": "A client posts {\"title\":\"\",\"fee\":-100} to /api/courses. What should the API return?",
+        "solution": "400 Bad Request with a ProblemDetails body listing that Title is required and Fee must be zero or more. Nothing is saved to the database."
+      },
+      "mistakes": [
+        "Returning 200 OK with an error message in the body.",
+        "Exposing the entity class directly so that internal fields leak."
+      ],
+      "practice": [
+        "List the endpoints, verbs and status codes for a Student resource.",
+        "Write a DTO for updating only the course fee and explain why it is safer than reusing the entity."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Client sends JSON",
+            "ta": "கிளையன்ட் JSON அனுப்புகிறது"
+          },
+          {
+            "en": "Model binding to DTO",
+            "ta": "DTO-வில் மாடல் பைண்டிங்"
+          },
+          {
+            "en": "Validation",
+            "ta": "சரிபார்ப்பு"
+          },
+          {
+            "en": "Map to entity and save",
+            "ta": "entity-ஆக மாற்றிச் சேமித்தல்"
+          },
+          {
+            "en": "201 Created or 400",
+            "ta": "201 Created அல்லது 400"
+          }
+        ],
+        "alt": {
+          "en": "Flow of an API request from JSON through validation to a status code.",
+          "ta": "JSON முதல் சரிபார்ப்பு வழியாக நிலைக் குறியீடு வரையிலான API கோரிக்கை ஓட்டம்."
+        },
+        "caption": {
+          "en": "A request becomes a DTO, is validated and is saved.",
+          "ta": "கோரிக்கை DTO ஆகி, சரிபார்க்கப்பட்டு, சேமிக்கப்படுகிறது."
+        }
+      }
+    }
+  ],
+  "assessmentBlueprint": {
+    "weeklyFormat": "Suggested weighting (for academic approval): weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
+    "practical": "Portfolio project output: Working tested software application with source code and technical README. Suggested passing criteria: 70% suggested (60% for entry foundation / short interventions); practical evidence mandatory. Rubric focus: Code quality, security, testing and demonstration. Institute certificate only; external/vendor certification separate.",
+    "rubric": [
+      {
+        "criterion": "Weekly labs",
+        "weight": 25
+      },
+      {
+        "criterion": "Knowledge checks",
+        "weight": 20
+      },
+      {
+        "criterion": "Assignments",
+        "weight": 25
+      },
+      {
+        "criterion": "Portfolio project",
+        "weight": 30
+      }
+    ]
+  },
+  "careerOutcomes": [
+    "Prepares you to apply for entry-level roles such as junior .NET developer trainee or API developer trainee.",
+    "Builds a foundation for further study in cloud and DevOps, full-stack development or software engineering diplomas.",
+    "Lets you show a tested, documented and deployed ASP.NET Core repository with a clean Git history to a trainer or interviewer.",
+    "Helps you explain how a request, a database query, authentication and an automated test fit together in a backend."
+  ],
+  "questions": [
+    {
+      "id": "ddn-s1",
+      "week": 1,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Explain what a program is",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 1,
+      "en": {
+        "q": "Which sentence best describes a computer program?",
+        "options": [
+          "A machine that makes electricity",
+          "A list of clear steps that tells a computer what to do",
+          "A picture shown on the screen"
+        ],
+        "explain": "Like a recipe, a program is a set of step-by-step instructions that a computer follows exactly.",
+        "hint": "Think of a recipe card."
+      },
+      "ta": {
+        "q": "கணினி நிரல் என்பதற்குச் சிறந்த விளக்கம் எது?",
+        "options": [
+          "மின்சாரம் தயாரிக்கும் இயந்திரம்",
+          "கணினி என்ன செய்ய வேண்டும் என்று சொல்லும் தெளிவான படிகளின் பட்டியல்",
+          "திரையில் காட்டப்படும் படம்"
+        ],
+        "explain": "சமையல் குறிப்பைப் போலவே, நிரல் என்பது கணினி அப்படியே பின்பற்றும் படிப்படியான அறிவுறுத்தல்கள்.",
+        "hint": "சமையல் குறிப்பு அட்டையை நினைத்துப் பாருங்கள்."
+      }
+    },
+    {
+      "id": "ddn-s2",
+      "week": 2,
+      "tier": "school",
+      "type": "match",
+      "skill": "Relate programming ideas to daily life",
+      "difficulty": 1,
+      "marks": 3,
+      "en": {
+        "q": "Match each programming idea with an everyday example.",
+        "pairs": [
+          {
+            "l": "Variable",
+            "r": "A labelled box that holds a value"
+          },
+          {
+            "l": "Loop",
+            "r": "Repeating the same chore for every day of the week"
+          },
+          {
+            "l": "if statement",
+            "r": "Taking an umbrella only if it is raining"
+          },
+          {
+            "l": "Method",
+            "r": "A recipe you can use again and again"
+          }
+        ],
+        "explain": "Each idea has an everyday twin: storing, repeating, deciding and reusing."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு நிரலாக்கக் கருத்தையும் அன்றாட எடுத்துக்காட்டுடன் பொருத்துங்கள்.",
+        "pairs": [
+          {
+            "l": "Variable",
+            "r": "மதிப்பை வைத்திருக்கும் பெயரிட்ட பெட்டி"
+          },
+          {
+            "l": "Loop",
+            "r": "வாரத்தின் ஒவ்வொரு நாளும் ஒரே வேலையைத் திரும்பச் செய்வது"
+          },
+          {
+            "l": "if statement",
+            "r": "மழை பெய்தால் மட்டும் குடை எடுத்துச் செல்வது"
+          },
+          {
+            "l": "Method",
+            "r": "மீண்டும் மீண்டும் பயன்படுத்தக்கூடிய சமையல் குறிப்பு"
+          }
+        ],
+        "explain": "ஒவ்வொரு கருத்துக்கும் அன்றாட வாழ்வில் ஒரு உதாரணம் உண்டு: சேமித்தல், திரும்பச் செய்தல், முடிவெடுத்தல், மீண்டும் பயன்படுத்துதல்."
+      }
+    },
+    {
+      "id": "ddn-s3",
+      "week": 9,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Understand a table row",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 0,
+      "en": {
+        "q": "A school keeps a table of students with columns RollNo, Name and Class. What does one row represent?",
+        "options": [
+          "One student's complete record",
+          "One column heading",
+          "The whole school"
+        ],
+        "explain": "Each row holds the details of one item, here one student. Columns describe the kind of detail.",
+        "hint": "Think of one line in the attendance register."
+      },
+      "ta": {
+        "q": "பள்ளி ஒரு மாணவர் அட்டவணையை வைத்திருக்கிறது; அதில் RollNo, Name, Class என்ற நெடுவரிசைகள் உள்ளன. ஒரு வரிசை எதைக் குறிக்கிறது?",
+        "options": [
+          "ஒரு மாணவரின் முழுமையான பதிவு",
+          "ஒரு நெடுவரிசைத் தலைப்பு",
+          "முழுப் பள்ளி"
+        ],
+        "explain": "ஒவ்வொரு வரிசையும் ஒரு பொருளின் விவரங்களை, இங்கே ஒரு மாணவரை, வைத்திருக்கிறது. நெடுவரிசைகள் விவரத்தின் வகையைச் சொல்கின்றன.",
+        "hint": "வருகைப் பதிவேட்டில் ஒரு வரியை நினைத்துப் பாருங்கள்."
+      }
+    },
+    {
+      "id": "ddn-s4",
+      "week": 13,
+      "tier": "school",
+      "type": "sequence",
+      "skill": "Order a web request",
+      "difficulty": 1,
+      "marks": 2,
+      "en": {
+        "q": "You open a school website. Put these steps in the order they happen.",
+        "items": [
+          "You type the address in the browser",
+          "The browser sends a request to the server",
+          "The server prepares the page",
+          "The server sends the response back",
+          "The browser shows the page"
+        ],
+        "explain": "A request always goes first; the server answers with a response that the browser displays."
+      },
+      "ta": {
+        "q": "நீங்கள் ஒரு பள்ளி இணையதளத்தைத் திறக்கிறீர்கள். இந்தப் படிகளை நடக்கும் வரிசையில் அமையுங்கள்.",
+        "items": [
+          "உலாவியில் முகவரியைத் தட்டச்சு செய்கிறீர்கள்",
+          "உலாவி சர்வருக்குக் கோரிக்கையை அனுப்புகிறது",
+          "சர்வர் பக்கத்தைத் தயாரிக்கிறது",
+          "சர்வர் பதிலைத் திருப்பி அனுப்புகிறது",
+          "உலாவி பக்கத்தைக் காட்டுகிறது"
+        ],
+        "explain": "முதலில் கோரிக்கை செல்லும்; சர்வர் பதிலை அனுப்பும், உலாவி அதைக் காட்டும்."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Browser",
+            "ta": "உலாவி"
+          },
+          {
+            "en": "Request",
+            "ta": "கோரிக்கை"
+          },
+          {
+            "en": "Server",
+            "ta": "சர்வர்"
+          },
+          {
+            "en": "Response",
+            "ta": "பதில்"
+          },
+          {
+            "en": "Page shown",
+            "ta": "பக்கம் காட்டப்படுதல்"
+          }
+        ],
+        "alt": {
+          "en": "Browser sends a request to the server, which returns a response.",
+          "ta": "உலாவி சர்வருக்குக் கோரிக்கை அனுப்பி, பதிலைப் பெறுவதைக் காட்டும் படம்."
+        }
+      }
+    },
+    {
+      "id": "ddn-c1",
+      "week": 2,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Predict the output of a loop",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "What does this C# code print?",
+        "scenario": "int total = 0;\nfor (int i = 1; i <= 4; i++)\n{\n    total += i;\n}\nConsole.WriteLine(total);",
+        "options": [
+          "4",
+          "10",
+          "24"
+        ],
+        "explain": "total becomes 1, 3, 6 and finally 10 after i = 4.",
+        "hint": "Add the numbers 1 to 4."
+      },
+      "ta": {
+        "q": "இந்த C# குறியீடு என்ன அச்சிடும்?",
+        "scenario": "குறியீடு:\nint total = 0;\nfor (int i = 1; i <= 4; i++)\n{\n    total += i;\n}\nConsole.WriteLine(total);",
+        "options": [
+          "4",
+          "10",
+          "24"
+        ],
+        "explain": "i = 4 வரை total மதிப்பு 1, 3, 6, இறுதியாக 10 ஆகிறது.",
+        "hint": "1 முதல் 4 வரை கூட்டிப் பாருங்கள்."
+      },
+      "scope": "course"
+    },
+    {
+      "id": "ddn-c2",
+      "week": 3,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Debug a null reference",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "What happens when this code runs?",
+        "scenario": "string? name = null;\nConsole.WriteLine(name.Length);",
+        "options": [
+          "It prints 0",
+          "It prints an empty line",
+          "It throws a NullReferenceException at runtime (and the compiler warns first)"
+        ],
+        "explain": "A null reference has no members, so reading Length fails. Check for null or use name?.Length.",
+        "hint": "What object does name point to?"
+      },
+      "ta": {
+        "q": "இந்தக் குறியீட்டை இயக்கினால் என்ன நடக்கும்?",
+        "scenario": "குறியீடு:\nstring? name = null;\nConsole.WriteLine(name.Length);",
+        "options": [
+          "0 அச்சிடும்",
+          "ஒரு வெற்று வரியை அச்சிடும்",
+          "இயக்கத்தின்போது NullReferenceException வரும் (கம்பைலர் முதலில் எச்சரிக்கும்)"
+        ],
+        "explain": "null குறிப்புக்கு உறுப்புகள் இல்லை, எனவே Length படிக்க முடியாது. null சரிபார்க்கவும் அல்லது name?.Length பயன்படுத்தவும்.",
+        "hint": "name எந்தப் பொருளைச் சுட்டுகிறது?"
+      },
+      "scope": "course"
+    },
+    {
+      "id": "ddn-c3",
+      "week": 11,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Count rows from a LEFT JOIN",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "How many rows does this query return for the tables shown?",
+        "scenario": "SELECT s.Name, e.Course\nFROM Students s\nLEFT JOIN Enrolments e ON e.StudentId = s.Id;",
+        "options": [
+          "3 rows",
+          "4 rows",
+          "5 rows"
+        ],
+        "explain": "Anu has two enrolments (2 rows), Bala has none (1 row with NULL) and Charu has one (1 row): 4 rows in total.",
+        "hint": "A LEFT JOIN keeps students without a match."
+      },
+      "ta": {
+        "q": "காட்டப்பட்ட அட்டவணைகளுக்கு இந்தக் query எத்தனை வரிசைகளைத் தரும்?",
+        "scenario": "குறியீடு:\nSELECT s.Name, e.Course\nFROM Students s\nLEFT JOIN Enrolments e ON e.StudentId = s.Id;",
+        "options": [
+          "3 வரிசைகள்",
+          "4 வரிசைகள்",
+          "5 வரிசைகள்"
+        ],
+        "explain": "அனுவுக்கு இரண்டு பதிவுகள் (2 வரிசை), பாலாவுக்கு இல்லை (NULL உடன் 1 வரிசை), சாருவுக்கு ஒன்று (1 வரிசை): மொத்தம் 4.",
+        "hint": "LEFT JOIN பொருத்தம் இல்லாத மாணவர்களையும் வைத்திருக்கும்."
+      },
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Students.Id",
+          "Name",
+          "Enrolments.StudentId",
+          "Course"
+        ],
+        "rows": [
+          [
+            "1",
+            "Anu",
+            "1",
+            "C#"
+          ],
+          [
+            "2",
+            "Bala",
+            "1",
+            "SQL"
+          ],
+          [
+            "3",
+            "Charu",
+            "3",
+            "C#"
+          ]
+        ],
+        "alt": {
+          "en": "Students 1-3 and enrolments: student 1 has C# and SQL, student 3 has C#.",
+          "ta": "மாணவர்கள் 1-3 மற்றும் பதிவுகள்: மாணவர் 1க்கு C# மற்றும் SQL, மாணவர் 3க்கு C#."
+        }
+      },
+      "scope": "course"
+    },
+    {
+      "id": "ddn-c4",
+      "week": 17,
+      "tier": "college",
+      "type": "multi",
+      "skill": "Choose HTTP status codes",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": [
+        0,
+        1
+      ],
+      "en": {
+        "q": "Which API responses use an appropriate status code?",
+        "options": [
+          "POST creates a new product: 201 Created",
+          "GET for a product id that does not exist: 404 Not Found",
+          "A request fails validation: 200 OK with an error text",
+          "The client sent no token to a protected endpoint: 404 Not Found"
+        ],
+        "explain": "Use 201 for creation and 404 for a missing resource. Validation failure is 400, and a missing token is 401.",
+        "hint": "The code should describe the result, not the body."
+      },
+      "ta": {
+        "q": "எந்த API பதில்கள் பொருத்தமான நிலைக் குறியீட்டைப் பயன்படுத்துகின்றன?",
+        "options": [
+          "POST புதிய பொருளை உருவாக்குகிறது: 201 Created",
+          "இல்லாத product id-க்கு GET: 404 Not Found",
+          "கோரிக்கை சரிபார்ப்பில் தோல்வி: பிழை உரையுடன் 200 OK",
+          "பாதுகாக்கப்பட்ட endpoint-க்கு token அனுப்பவில்லை: 404 Not Found"
+        ],
+        "explain": "உருவாக்கத்துக்கு 201, இல்லாத வளத்துக்கு 404. சரிபார்ப்புத் தோல்விக்கு 400, token இல்லையெனில் 401.",
+        "hint": "குறியீடு முடிவை விவரிக்க வேண்டும், உடலை அல்ல."
+      }
+    },
+    {
+      "id": "ddn-p1",
+      "week": 19,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Respond to a leaked secret",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": 2,
+      "en": {
+        "q": "A teammate commits the JWT signing key in appsettings.json to a public repository. What is the best response?",
+        "options": [
+          "Delete the file in the next commit; the old commit is hidden",
+          "Tell nobody to avoid panic",
+          "Treat the key as compromised: rotate it, move it to user secrets or a secret store, and remove it from history if possible"
+        ],
+        "explain": "Anything pushed publicly must be treated as exposed even if deleted later. Rotating the key is the real fix.",
+        "hint": "History keeps old versions."
+      },
+      "ta": {
+        "q": "ஒரு குழு உறுப்பினர் JWT கையொப்ப விசையை appsettings.json-ல் பொது repository-க்கு commit செய்துவிட்டார். சிறந்த நடவடிக்கை எது?",
+        "options": [
+          "அடுத்த commit-ல் கோப்பை நீக்குவது; பழைய commit மறைந்துவிடும்",
+          "பதற்றம் வேண்டாம் என்று யாருக்கும் சொல்லாமல் இருப்பது",
+          "விசையை வெளிப்பட்டதாகக் கருதி, புதிய விசைக்கு மாற்றி, user secrets அல்லது secret store-ல் வைத்து, முடிந்தால் வரலாற்றிலிருந்தும் நீக்குவது"
+        ],
+        "explain": "பொதுவில் தள்ளப்பட்டது பின்னர் நீக்கினாலும் வெளிப்பட்டதாகவே கருத வேண்டும். விசையை மாற்றுவதே உண்மையான தீர்வு.",
+        "hint": "வரலாறு பழைய பதிப்புகளை வைத்திருக்கும்."
+      },
+      "scope": "course"
+    },
+    {
+      "id": "ddn-p2",
+      "week": 21,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Follow a pull-request workflow",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Order the steps for delivering a new feature in a team.",
+        "items": [
+          "Create a feature branch from main",
+          "Commit the code with tests",
+          "Push and open a pull request",
+          "Address review comments and pass the checks",
+          "Merge the pull request"
+        ],
+        "explain": "Work on a branch, prove it with tests, request a review and merge only when approved and green."
+      },
+      "ta": {
+        "q": "ஒரு குழுவில் புதிய வசதியை வழங்கும் படிகளை வரிசைப்படுத்துங்கள்.",
+        "items": [
+          "main-லிருந்து feature branch உருவாக்குவது",
+          "சோதனைகளுடன் குறியீட்டை commit செய்வது",
+          "push செய்து pull request திறப்பது",
+          "மதிப்பாய்வுக் கருத்துகளுக்குப் பதிலளித்துச் சோதனைகளில் தேர்ச்சி பெறுவது",
+          "pull request-ஐ merge செய்வது"
+        ],
+        "explain": "கிளையில் வேலை செய்து, சோதனைகளால் நிரூபித்து, மதிப்பாய்வு கேட்டு, அனுமதியும் பச்சை நிலையும் வந்த பின்பே merge செய்யுங்கள்."
+      }
+    },
+    {
+      "id": "ddn-p3",
+      "week": 15,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Fix an N+1 query",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": 0,
+      "en": {
+        "q": "The orders page takes 6 seconds. Logs show 1 query for orders and then one query per order for its customer. What is the best fix?",
+        "scenario": "var orders = await db.Orders.ToListAsync();\nforeach (var o in orders)\n{\n    o.Customer = await db.Customers.FindAsync(o.CustomerId);\n}",
+        "options": [
+          "Load the customers in the same query with Include or a projection",
+          "Add more servers",
+          "Cache the whole database in a static list"
+        ],
+        "explain": "This is the N+1 problem. One joined query returns everything in a single round trip.",
+        "hint": "Count the database calls."
+      },
+      "ta": {
+        "q": "ஆர்டர்கள் பக்கம் ஏற்ற 6 வினாடிகள் ஆகிறது. பதிவுகளில் ஆர்டர்களுக்கு 1 query, பிறகு ஒவ்வொரு ஆர்டருக்கும் வாடிக்கையாளருக்கான ஒரு query தெரிகிறது. சிறந்த தீர்வு எது?",
+        "scenario": "குறியீடு:\nvar orders = await db.Orders.ToListAsync();\nforeach (var o in orders)\n{\n    o.Customer = await db.Customers.FindAsync(o.CustomerId);\n}",
+        "options": [
+          "Include அல்லது projection மூலம் வாடிக்கையாளர்களை அதே query-யில் ஏற்றுவது",
+          "மேலும் சர்வர்களைச் சேர்ப்பது",
+          "முழுத் தரவுத்தளத்தையும் static பட்டியலில் cache செய்வது"
+        ],
+        "explain": "இது N+1 சிக்கல். ஒரே இணைந்த query எல்லாவற்றையும் ஒரே முறையில் கொண்டுவரும்.",
+        "hint": "தரவுத்தள அழைப்புகளை எண்ணுங்கள்."
+      },
+      "scope": "course"
+    },
+    {
+      "id": "ddn-p4",
+      "week": 18,
+      "tier": "professional",
+      "type": "match",
+      "skill": "Place code in the right layer",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each responsibility with the layer where it belongs in a layered ASP.NET Core application.",
+        "pairs": [
+          {
+            "l": "Reading route and body, returning status codes",
+            "r": "Controller"
+          },
+          {
+            "l": "Business rules such as seat limits",
+            "r": "Service"
+          },
+          {
+            "l": "Queries and saving data",
+            "r": "DbContext or repository"
+          },
+          {
+            "l": "Stored rows and constraints",
+            "r": "Database"
+          }
+        ],
+        "explain": "Keeping each concern in one layer makes code easier to test and change."
+      },
+      "ta": {
+        "q": "அடுக்கு அமைப்புள்ள ASP.NET Core பயன்பாட்டில் ஒவ்வொரு பொறுப்பையும் அது சேர வேண்டிய அடுக்குடன் பொருத்துங்கள்.",
+        "pairs": [
+          {
+            "l": "route மற்றும் body-யைப் படித்து நிலைக் குறியீடு திருப்புவது",
+            "r": "Controller"
+          },
+          {
+            "l": "இருக்கை வரம்பு போன்ற வணிக விதிகள்",
+            "r": "Service"
+          },
+          {
+            "l": "query-கள் மற்றும் தரவைச் சேமித்தல்",
+            "r": "DbContext அல்லது repository"
+          },
+          {
+            "l": "சேமிக்கப்பட்ட வரிசைகள் மற்றும் கட்டுப்பாடுகள்",
+            "r": "Database"
+          }
+        ],
+        "explain": "ஒவ்வொரு பொறுப்பையும் ஒரே அடுக்கில் வைத்தால் சோதிக்கவும் மாற்றவும் எளிது."
+      },
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "Controller",
+            "ta": "Controller (கட்டுப்படுத்தி)"
+          },
+          {
+            "en": "Service",
+            "ta": "Service (சேவை)"
+          },
+          {
+            "en": "DbContext",
+            "ta": "DbContext (தரவு அணுகல்)"
+          },
+          {
+            "en": "Database",
+            "ta": "Database (தரவுத்தளம்)"
+          }
+        ],
+        "alt": {
+          "en": "Four layers from controller down to database.",
+          "ta": "controller முதல் database வரை நான்கு அடுக்குகள்."
+        }
+      },
+      "scope": "course"
+    }
+  ],
+  "syllabus": {
+    "source": "ADIVAS_2026_2027_All_55_Course_Curriculum_Syllabus.xlsx",
+    "reviewed": "2026-10-13",
+    "status": "ACADEMIC REVIEW DRAFT — NOT AN APPROVED/PUBLISHED REPLACEMENT",
+    "courseCode": "ADV26-020",
+    "subjectArea": "Programming & Software Development",
+    "level": "Intermediate",
+    "positioning": "Extended multi-skill pathway; trainer-selected elective must be documented",
+    "contentStatus": "Existing website listing; detailed syllabus newly proposed",
+    "modules": [
+      {
+        "id": "ADV26-020-M01",
+        "seq": 1,
+        "title": "C# language and OOP",
+        "units": [
+          "Unit 1.1: What a program is, the .NET SDK, dotnet new, top-level statements and the first Git commit",
+          "Unit 1.2: Value types, strings, interpolation, Console input and safe parsing with TryParse",
+          "Unit 1.3: Decisions, switch expressions, for, foreach and while loops, and tracing a loop by hand",
+          "Unit 1.4: Methods, parameters, return values, arrays, List<T> and Dictionary<TKey,TValue>",
+          "Unit 1.5: Classes, constructors, properties, access modifiers and nullable reference types",
+          "Unit 1.6: Exceptions, try/catch/finally, the Visual Studio Code debugger and breakpoints",
+          "Unit 1.7: Inheritance, polymorphism, abstract classes, interfaces and records",
+          "Unit 1.8: Generics, delegates, LINQ queries and when to choose each collection"
+        ],
+        "hours": 40.3,
+        "theory": 16.12,
+        "lab": 24.18,
+        "outcome": "You can write C# programs with classes, interfaces, collections and LINQ, and find defects with the debugger and tests.",
+        "labBrief": "Build a console tool-library desk for a fictional campus. Tool, Member and Loan are classes, an interface defines a repository, a menu loop drives it, and LINQ produces overdue and popularity reports. Use the debugger to fix three planted bugs.",
+        "labId": "ADV26-020-L01",
+        "evidence": "A Git repository with a runnable console program, a short bug log with three defects found using breakpoints, and a history of at least eight meaningful commits.",
+        "assessment": "Timed 90-minute coding task on classes and loops (50%), 15-question check on syntax, nulls and collections (20%), trainer viva on the repository (30%)."
+      },
+      {
+        "id": "ADV26-020-M02",
+        "seq": 2,
+        "title": "ASP.NET Core and HTTP APIs",
+        "units": [
+          "Unit 2.1: HTTP basics, URLs, methods, headers, status codes and calling an API from a browser and from Postman",
+          "Unit 2.2: A first minimal API, the WebApplication builder, Program.cs and routing with MapGet and MapPost",
+          "Unit 2.3: Dependency injection, service lifetimes, interfaces and a BankAccount class with encapsulated rules",
+          "Unit 2.4: Request binding from route, query and body, and JSON serialisation of DTOs",
+          "Unit 2.5: The middleware pipeline, order of middleware, custom middleware and request logging",
+          "Unit 2.6: async and await, Task, cancellation and why blocking calls hurt a server",
+          "Unit 2.7: Errors as ProblemDetails, a global exception handler, TypedResults and route groups",
+          "Unit 2.8: Configuration, environments, appsettings and the OpenAPI document with an interactive viewer",
+          "Unit 2.9: Pagination, filtering and sorting on list endpoints, and CORS for a browser front end"
+        ],
+        "hours": 51.8,
+        "theory": 20.72,
+        "lab": 31.08,
+        "outcome": "You can build a layered ASP.NET Core HTTP API with routing, dependency injection, middleware, DTOs and correct status codes.",
+        "labBrief": "Turn the tool-library desk into an HTTP API with endpoints for tools, members and loans, held in memory behind interfaces. Add a request-timing middleware, ProblemDetails errors, an OpenAPI page and a pagination parameter. Test every endpoint from Postman.",
+        "labId": "ADV26-020-L02",
+        "evidence": "A repository with the running API, an exported Postman collection or .http file covering every endpoint, a screenshot of the OpenAPI page, and a one-page endpoint table with status codes.",
+        "assessment": "Live build task adding two endpoints (40%), 15-question check on HTTP, DI and middleware (20%), Postman collection review (25%), viva on the pipeline (15%)."
+      },
+      {
+        "id": "ADV26-020-M03",
+        "seq": 3,
+        "title": "SQL database and EF Core",
+        "units": [
+          "Unit 3.1: Relational model, tables, rows, columns, and reading a single table row field by field",
+          "Unit 3.2: CREATE TABLE, data types, INSERT, SELECT, WHERE, ORDER BY and LIMIT in SQLite and SQL Server or PostgreSQL",
+          "Unit 3.3: Primary keys, foreign keys, NOT NULL, UNIQUE, CHECK and DEFAULT constraints",
+          "Unit 3.4: ER diagrams, one-to-many and many-to-many, and normalising a flat sheet to third normal form",
+          "Unit 3.5: INNER and LEFT JOIN, GROUP BY, HAVING and counting rows from a join before running it",
+          "Unit 3.6: Transactions, ACID in plain words, indexes and reading a query plan",
+          "Unit 3.7: EF Core DbContext, entities, configuration, migrations and the dotnet ef commands",
+          "Unit 3.8: Relationships in EF Core, LINQ to SQL, Include, projection and change tracking",
+          "Unit 3.9: Repository and unit-of-work thinking, seeding data and connection strings kept out of code"
+        ],
+        "hours": 51.8,
+        "theory": 20.72,
+        "lab": 31.08,
+        "outcome": "You can design a normalised SQL schema, write joins and aggregates, and use EF Core migrations and queries without N+1 problems.",
+        "labBrief": "Redesign a flat spreadsheet of tool loans into a normalised schema, prove the constraints with bad inserts, write five reporting queries, then replace the in-memory store of the API with EF Core and migrations over SQLite.",
+        "labId": "ADV26-020-L03",
+        "evidence": "An ER diagram, a SQL script with constraints and five reports with sample output, an EF Core migrations folder, and an API that keeps its data after a restart.",
+        "assessment": "Timed SQL task with joins and grouping (35%), 15-question check on keys, normal forms and EF Core (20%), migration and query review (30%), viva on schema choices (15%)."
+      },
+      {
+        "id": "ADV26-020-M04",
+        "seq": 4,
+        "title": "Authentication, validation and security",
+        "units": [
+          "Unit 4.1: Authentication versus authorisation, the order of a web request through the pipeline, and sessions versus tokens",
+          "Unit 4.2: ASP.NET Core Identity, users, password hashing, lockout and password rules",
+          "Unit 4.3: Cookies and bearer tokens, JWT contents and expiry, and why tokens are signed and not secret",
+          "Unit 4.4: Roles, claims, authorisation policies and resource ownership checks",
+          "Unit 4.5: Input validation with data annotations, custom rules, over-posting and DTO design",
+          "Unit 4.6: Efficient queries: spotting and fixing an N+1 query, projection, pagination and AsNoTracking",
+          "Unit 4.7: Injection, XSS, CSRF, broken access control and the OWASP Top 10 as a checklist",
+          "Unit 4.8: HTTPS, HSTS, CORS policy, security headers and rate limiting",
+          "Unit 4.9: Secrets with user-secrets and environment variables, logging without leaking personal data, and threat modelling a small API"
+        ],
+        "hours": 51.8,
+        "theory": 20.72,
+        "lab": 31.08,
+        "outcome": "You can add sign-in, roles and ownership rules, validate input and defend an API against common web attacks.",
+        "labBrief": "Secure the tool-library API. Add registration and login, issue tokens, restrict endpoints by role, stop members reading each other's loans, validate DTOs, fix a planted N+1 query and attack your own API with authorised test requests on localhost.",
+        "labId": "ADV26-020-L04",
+        "evidence": "A secured repository, a test log showing blocked and allowed requests for each role, before and after query counts for the N+1 fix, and a one-page threat list with fixes.",
+        "assessment": "Timed task securing a given endpoint (40%), 15-question check on authentication and attacks (20%), self-attack report review (25%), viva on token and ownership design (15%)."
+      },
+      {
+        "id": "ADV26-020-M05",
+        "seq": 5,
+        "title": "Git, unit/integration tests and deployment",
+        "units": [
+          "Unit 5.1: Git branching, merging, resolving conflicts, .gitignore and keeping secrets out of history",
+          "Unit 5.2: Pull requests, code review, commit messages and issue tracking",
+          "Unit 5.3: Layers, separation of concerns and deciding where each piece of code belongs",
+          "Unit 5.4: xUnit unit tests, Arrange-Act-Assert, test doubles and testing exceptions",
+          "Unit 5.5: Integration tests with WebApplicationFactory and a throwaway test database",
+          "Unit 5.6: Reading coverage, flaky tests, and using an AI assistant to suggest tests that you then verify",
+          "Unit 5.7: GitHub Actions to restore, build and test on every push",
+          "Unit 5.8: Dockerfile, container image, environment variables and health checks",
+          "Unit 5.9: Environments, logging, configuration per environment and a deployment checklist"
+        ],
+        "hours": 46.1,
+        "theory": 18.44,
+        "lab": 27.66,
+        "outcome": "You can use Git branches and pull requests, write xUnit unit and integration tests, and run them in an automated build.",
+        "labBrief": "Put the API on GitHub, work through branches and a reviewed pull request, write unit and integration tests, add an automated build, and run the API in a container with a health endpoint.",
+        "labId": "ADV26-020-L05",
+        "evidence": "A GitHub repository with merged pull requests and review comments, a test project with at least twenty passing tests, a passing build log, a Dockerfile and a screenshot of the container running.",
+        "assessment": "Pull-request exercise (25%), timed task writing tests for given code (35%), 15-question check on Git and deployment (20%), review of the build and container (20%)."
+      },
+      {
+        "id": "ADV26-020-M06",
+        "seq": 6,
+        "title": "Deployed .NET web project",
+        "units": [
+          "Unit 6.1: Reading a brief, scoping a minimum viable product and writing user stories with acceptance checks",
+          "Unit 6.2: Architecture sketch, data model, endpoint list and an issue board",
+          "Unit 6.3: Building features in vertical slices with tests, pull requests and weekly demos",
+          "Unit 6.4: Security hardening, secrets handling and a pre-release review against the OWASP checklist",
+          "Unit 6.5: Production database, migrations on deploy, backups and a restore test",
+          "Unit 6.6: Deployment to an approved hosting target, configuration, health checks and logs",
+          "Unit 6.7: Technical README, API documentation, a runbook and a changelog",
+          "Unit 6.8: A recorded 5-minute demonstration, a viva and peer code review"
+        ],
+        "hours": 46.2,
+        "theory": 18.48,
+        "lab": 27.72,
+        "outcome": "You can plan, build, secure, test, containerise, deploy, document and demonstrate a complete .NET web project.",
+        "labBrief": "Deliver the portfolio project: a deployed tool-library or equivalent approved API with sign-in, roles, an EF Core database, tests, a pipeline, a container, a README and a recorded demonstration, built in weekly steps.",
+        "labId": "ADV26-020-L06",
+        "evidence": "A repository with history and pull requests, a live or trainer-hosted deployment, a test and build report, a README with a runbook, and a recorded demonstration.",
+        "assessment": "Weekly milestone checks (30%), final deployment and demo (35%), code, security and test review (25%), viva (10%)."
+      }
+    ],
+    "labs": [
+      {
+        "id": "ADV26-020-L01",
+        "module": 1,
+        "title": "Console tool-library desk in C#",
+        "brief": "Build a console program with Tool, Member and Loan classes, a repository interface, a menu loop and LINQ reports. Find and fix three planted bugs using breakpoints, and commit in small steps.",
+        "evidence": "A Git repository, a bug log with three defects, and a history of at least eight commits.",
+        "tools": ".NET SDK, Visual Studio Code with the C# Dev Kit or an equivalent, and Git.",
+        "rubric": "Working program 35%; class design and null safety 25%; debugging evidence 20%; commit history and clarity 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-020-L02",
+        "module": 2,
+        "title": "Tool-library HTTP API with middleware",
+        "brief": "Turn the desk into an ASP.NET Core API with dependency injection, DTOs, a timing middleware, ProblemDetails errors, pagination and an OpenAPI page, using an in-memory store behind interfaces.",
+        "evidence": "A repository, a Postman collection or .http file for all endpoints, an OpenAPI screenshot and an endpoint and status code table.",
+        "tools": ".NET SDK, Visual Studio Code, Postman or the REST Client, and Git.",
+        "rubric": "Correct endpoints and status codes 35%; pipeline and DI design 25%; error handling 20%; documentation 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-020-L03",
+        "module": 3,
+        "title": "Normalised schema and EF Core persistence",
+        "brief": "Normalise a flat loan sheet to third normal form, prove constraints with bad inserts, write seven reports with joins and an index comparison, then move the API to EF Core with migrations.",
+        "evidence": "An ER diagram, a SQL script with outputs, a migrations folder and an API that keeps data after restart.",
+        "tools": "SQLite, a SQL query tool, Entity Framework Core with the dotnet ef tool, and the .NET SDK.",
+        "rubric": "Schema and constraints 30%; query correctness 30%; EF Core migrations and queries 25%; explanation of choices 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-020-L04",
+        "module": 4,
+        "title": "Securing the API",
+        "brief": "Add Identity sign-in, tokens, roles, ownership checks and DTO validation to the API. Fix an N+1 query and attack your own API on localhost with a written scope, then fix what you find.",
+        "evidence": "A secured repository, an authorisation matrix, an attack log with before and after, query counts for the N+1 fix and a threat list.",
+        "tools": "ASP.NET Core Identity, EF Core, Postman, and the .NET SDK, used only against your own local API.",
+        "rubric": "Authentication and authorisation correct 35%; validation and query fix 25%; attack log and fixes 25%; documentation 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-020-L05",
+        "module": 5,
+        "title": "Git workflow, tests and containers",
+        "brief": "Use branches and a reviewed pull request, write unit and integration tests, add an automated build and run the API in a container with a health endpoint. Rehearse the response to a leaked secret on a practice repository.",
+        "evidence": "A GitHub repository with merged pull requests, at least twenty passing tests, a passing build log, a Dockerfile, a container screenshot and an incident note.",
+        "tools": "Git and GitHub, xUnit, WebApplicationFactory, GitHub Actions, and Docker or Podman.",
+        "rubric": "Tests and coverage of rules 35%; workflow and pull request quality 25%; build and container 25%; incident note 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-020-L06",
+        "module": 6,
+        "title": "Portfolio project build and deployment milestones",
+        "brief": "Build the portfolio project in vertical slices with tests and pull requests, harden it, run migrations on a production database, deploy the container to the approved target and check logs and health.",
+        "evidence": "A repository with merged slices, a deployed health endpoint, a backup and restore note and a security checklist.",
+        "tools": ".NET SDK, EF Core, xUnit, GitHub Actions, Docker or Podman, and the approved hosting target.",
+        "rubric": "Working slices and tests 35%; deployment and operations 30%; security review 20%; planning and issue board 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-020-CAPSTONE",
+        "module": 7,
+        "title": "Integrated portfolio project: deployed .NET web API",
+        "brief": "Deliver the campus tool-library API or an approved equivalent: sign-in, roles, an EF Core database, tests, a pipeline, a container, a README with runbook and a recorded demonstration.",
+        "evidence": "A repository with history and pull requests, a live or trainer-hosted deployment, test and build reports, a README with runbook and a 5-minute recording.",
+        "tools": ".NET SDK, EF Core, xUnit, Git and GitHub with Actions, Docker or Podman, Postman and the approved hosting target.",
+        "rubric": "Working features and deployment 30%; code quality and layering 20%; security 20%; tests and pipeline 20%; documentation and demo 10%",
+        "submission": "Project artefacts + viva + trainer sign-off",
+        "status": "Proposed; trainer to prepare rubric and sample data",
+        "capstone": true
+      }
+    ],
+    "framework": {
+      "weeklyLabsPct": 25,
+      "knowledgePct": 20,
+      "assignmentsPct": 25,
+      "capstonePct": 30,
+      "passing": "70% suggested (60% for entry foundation / short interventions); practical evidence mandatory",
+      "capstoneOutput": "Working tested software application with source code and technical README",
+      "rubricFocus": "Code quality, security, testing and demonstration",
+      "trainer": "Industry software engineer",
+      "certification": "Institute certificate only; external/vendor certification separate"
+    },
+    "reviewActions": [
+      {
+        "action": "Validate lesson scope, trainer capacity, software licences and original assessments before publication.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm which .NET LTS release lab machines and trainers use; the support policy page lists release and support dates, which change, and the course names no version.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Validate the hosting target for deployment weeks and the licensing of SQL Server or PostgreSQL editions, Docker Desktop and Visual Studio Community for institute use.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Check trainer capacity for xUnit, GitHub Actions and Docker topics, and confirm that students may attack only their own localhost API with the written scope.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Week 12 note: validation features and OpenAPI tooling in ASP.NET Core change between releases; trainers should check the current documentation before teaching weeks 7 and 15.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": ".NET support policy",
+      "url": "https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "Tutorial: Create a minimal API with ASP.NET Core",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/tutorials/min-web-api",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "Introduction to Identity on ASP.NET Core",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "Getting Started with EF Core",
+      "url": "https://learn.microsoft.com/en-us/ef/core/get-started/overview/first-app",
+      "checked": "2026-10-14"
+    }
+  ]
+}

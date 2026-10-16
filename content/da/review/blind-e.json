@@ -1,0 +1,545 @@
+[
+ {
+  "id": "ADV-DA-M5-034",
+  "type": "mcq",
+  "question": "A page slicer selects Products[Brand] = \"TL Select\". Which statement about the two measures is correct?",
+  "scenario": "Electronics A =\nCALCULATE ( [Total Sales], Products[Category] = \"Electronics\" )\n\nElectronics B =\nCALCULATE (\n    [Total Sales],\n    FILTER ( ALL ( Products ), Products[Category] = \"Electronics\" )\n)",
+  "options": [
+   "Both return the Electronics sales of the TL Select brand only.",
+   "A ignores the Brand slicer, while B keeps it.",
+   "Both ignore the Brand slicer, because Brand and Category are in the same table.",
+   "A returns Electronics sales of TL Select only; B ignores the Brand slicer and returns Electronics sales of all brands."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-035",
+  "type": "mcq",
+  "question": "A card shows Chennai Sales. A slicer on Branches[Branch Name] has only Madurai selected and nothing else is filtered. What does the card show?",
+  "scenario": "Chennai Sales =\nCALCULATE ( [Total Sales], Branches[Branch Name] = \"Chennai\" )",
+  "options": [
+   "₹26,32,053.10",
+   "₹19,35,383.20",
+   "₹90,39,981.35",
+   "Blank, because the Madurai and Chennai filters conflict"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-036",
+  "type": "mcq",
+  "question": "Every product row in this calculated column shows the same number: the total units of the whole Sales table. Which change gives units per product?",
+  "scenario": "Product Units = SUM ( Sales[Quantity] )",
+  "options": [
+   "Make the Products to Sales relationship bidirectional.",
+   "Replace SUM with SUMX ( Sales, Sales[Quantity] ) and change nothing else.",
+   "Wrap it: CALCULATE ( SUM ( Sales[Quantity] ) ), so the product row becomes a filter on Sales.",
+   "Add ALL ( Products ) inside the formula."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-037",
+  "type": "sequence",
+  "question": "Put the steps in the order DAX performs them for this measure.",
+  "scenario": "Avg Product Sales =\nAVERAGEX ( Products, [Total Sales] )",
+  "items": [
+   "AVERAGEX takes the average of the per-product results.",
+   "Total Sales is calculated on the Sales rows left for that product.",
+   "AVERAGEX steps through the Products table and creates a row context for one product.",
+   "That filter flows through the relationship to the Sales table.",
+   "The reference [Total Sales] acts as if wrapped in CALCULATE, so the current product row becomes a filter."
+  ],
+  "answerFormat": "the items rewritten in the correct order, as an array of the item texts"
+ },
+ {
+  "id": "ADV-DA-M5-038",
+  "type": "multi",
+  "question": "Select all that apply. Which statements about context transition are correct?",
+  "options": [
+   "Context transition turns the column values of the current row into filters.",
+   "A calculated column that contains only SUM ( Sales[Quantity] ) triggers context transition automatically.",
+   "Using a measure such as [Total Sales] where a row context exists behaves as if it were wrapped in CALCULATE.",
+   "A plain row context filters related tables by itself, with no CALCULATE needed.",
+   "In AVERAGEX ( Products, [Total Sales] ), the measure is evaluated once per product with that product filtered."
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M5-039",
+  "type": "multi",
+  "question": "Select all that apply. A matrix lists the five branches with this measure. A slicer on Calendar[Year] is set to 2025. Which statements are true?",
+  "scenario": "Branch Sales Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALL ( Branches ) )\n)",
+  "options": [
+   "The denominator ignores the Year slicer and uses both years.",
+   "The denominator is the 2025 sales of all five branches.",
+   "The denominator also ignores a slicer on Products[Category].",
+   "The total row shows 100%.",
+   "If a Branch Name slicer selects only Chennai, the denominator still covers all five branches."
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M5-040",
+  "type": "mcq",
+  "question": "With no slicers or filters, what does Branch Sales Share % show for Chennai? (Chennai sales are ₹26,32,053.10; all branches together are ₹90,39,981.35.)",
+  "scenario": "Branch Sales Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALL ( Branches ) )\n)",
+  "options": [
+   "55.77%",
+   "29.12%",
+   "70.88%",
+   "100%"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-041",
+  "type": "mcq",
+  "question": "A user picks three of six categories in a category slicer. The shares add up to less than 100%, but the user wants shares among the selected categories. Which change fixes it?",
+  "scenario": "Category Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALL ( Products[Category] ) )\n)",
+  "options": [
+   "Replace DIVIDE with the / operator.",
+   "Replace ALL with REMOVEFILTERS ( Calendar ).",
+   "Move the formula into a calculated column on Products.",
+   "Replace ALL ( Products[Category] ) with ALLSELECTED ( Products[Category] )."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-042",
+  "type": "mcq",
+  "question": "A matrix shows Calendar[Month Short] for 2025 with this measure. November's Sales YTD is ₹42,39,400.20, and December's own sales are ₹4,80,080.50. What does the December row show?",
+  "scenario": "Sales YTD = TOTALYTD ( [Total Sales], Calendar[Date] )",
+  "options": [
+   "₹47,19,480.70",
+   "₹4,80,080.50",
+   "₹42,39,400.20",
+   "₹90,39,981.35"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-043",
+  "type": "mcq",
+  "question": "Sales PY gives errors and wrong values. The Calendar table was built from the distinct Sales[Order Date] values, so days with no sales are missing. What is the best fix?",
+  "scenario": "Sales PY =\nCALCULATE (\n    [Total Sales],\n    SAMEPERIODLASTYEAR ( Calendar[Date] )\n)",
+  "options": [
+   "Make the Sales to Calendar relationship bidirectional.",
+   "Rebuild Calendar with every date from 1 Jan 2024 to 31 Dec 2025, no gaps, and mark it as the date table.",
+   "Change Calendar[Date] to text so missing dates are ignored.",
+   "Replace SAMEPERIODLASTYEAR with a FILTER on Calendar[Year] only."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-044",
+  "type": "mcq",
+  "question": "Sales for 2025 are ₹47,19,480.70 and for 2024 are ₹43,20,500.65. What does Sales YoY % show for the 2025 row?",
+  "scenario": "Sales YoY % =\nDIVIDE ( [Total Sales] - [Sales PY], [Sales PY] )",
+  "options": [
+   "109.23%",
+   "8.45%",
+   "9.23%",
+   "₹3,98,980.05"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-045",
+  "type": "mcq",
+  "question": "The data starts in 2024, so [Sales PY] is blank for the 2024 row. What does Sales YoY % show for 2024?",
+  "scenario": "Sales YoY % =\nDIVIDE ( [Total Sales] - [Sales PY], [Sales PY] )",
+  "options": [
+   "0.00%",
+   "100.00%",
+   "Infinity",
+   "Blank (no value)"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-046",
+  "type": "mcq",
+  "question": "A date slicer on Calendar[Date] selects 1 to 10 December 2025. Which dates does Sales PY use?",
+  "scenario": "Sales PY =\nCALCULATE (\n    [Total Sales],\n    SAMEPERIODLASTYEAR ( Calendar[Date] )\n)",
+  "options": [
+   "All of December 2024",
+   "1 January 2024 to 10 December 2024",
+   "1 to 10 December 2024",
+   "21 to 30 November 2025"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-047",
+  "type": "match",
+  "question": "Match each time intelligence function with what it does.",
+  "left": [
+   "DATESYTD ( Calendar[Date] )",
+   "SAMEPERIODLASTYEAR ( Calendar[Date] )",
+   "DATEADD ( Calendar[Date], -1, MONTH )",
+   "TOTALYTD ( [Total Sales], Calendar[Date] )"
+  ],
+  "right": [
+   "Returns the dates from 1 January up to the last visible date",
+   "Evaluates the measure over the year-to-date dates in one function",
+   "Returns the visible dates shifted back one month",
+   "Returns the visible dates shifted back one year"
+  ],
+  "answerFormat": "an object mapping each left item to its matching right item"
+ },
+ {
+  "id": "ADV-DA-M5-048",
+  "type": "mcq",
+  "question": "November 2025 sales are ₹4,85,242.85 and December 2025 sales are ₹4,80,080.50. What does Sales MoM % show for December 2025?",
+  "scenario": "Sales MoM % =\nVAR PrevMonth =\n    CALCULATE ( [Total Sales], DATEADD ( Calendar[Date], -1, MONTH ) )\nRETURN\n    DIVIDE ( [Total Sales] - PrevMonth, PrevMonth )",
+  "options": [
+   "+1.06%",
+   "-1.08%",
+   "9.23%",
+   "-1.06%"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-049",
+  "type": "mcq",
+  "question": "What does the December 2025 row of this measure show?",
+  "scenario": "Sales Rolling 3M =\nCALCULATE (\n    [Total Sales],\n    DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), -3, MONTH )\n)",
+  "options": [
+   "₹13,59,630.80",
+   "₹4,80,080.50",
+   "₹4,81,402.05",
+   "₹14,44,206.15"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-050",
+  "type": "mcq",
+  "question": "The Rolling 3M for each month shows the following months instead of the latest three months. What is the cause?",
+  "scenario": "Sales Rolling 3M =\nCALCULATE (\n    [Total Sales],\n    DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), 3, MONTH )\n)",
+  "options": [
+   "MAX should be MIN, since the window must start at the first date.",
+   "The interval is +3, so the window moves forward; it should be -3 to look back.",
+   "The measure needs ALL ( Calendar ) so every month is visible.",
+   "MONTH should be DAY, because DATESINPERIOD only supports days."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-051",
+  "type": "multi",
+  "question": "Select all that apply. Sales Rolling 3M uses DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), -3, MONTH ). The Calendar table runs from 1 Jan 2024 to 31 Dec 2025. Which statements are true?",
+  "options": [
+   "January 2024 shows only January sales, because earlier dates do not exist in the model.",
+   "February 2024 shows January plus February 2024.",
+   "The measure returns the average of three months, not their total.",
+   "December 2025 includes October, November and December 2025.",
+   "Every month covers exactly 90 days."
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M5-052",
+  "type": "mcq",
+  "question": "This is created as a measure and fails with a message that a single value cannot be determined. What is the problem and the fix?",
+  "scenario": "Total Cost Check =\nSales[Quantity] * RELATED ( Products[Unit Cost] )",
+  "options": [
+   "A measure has no row context, so the column references cannot be resolved; wrap the expression in SUMX ( Sales, ... ).",
+   "Measures cannot use RELATED at all; use LOOKUPVALUE only.",
+   "The relationship is inactive, so USERELATIONSHIP is needed.",
+   "The columns must be aggregated with AVERAGE and never iterated."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-053",
+  "type": "mcq",
+  "question": "This measure is rejected because the boolean filter uses two columns. Which rewrite works?",
+  "scenario": "Big Line Sales =\nCALCULATE (\n    [Total Sales],\n    Sales[Quantity] * Sales[Unit Price] > 1000\n)",
+  "options": [
+   "Wrap the condition in ALL ( Sales ).",
+   "Replace CALCULATE with CALCULATETABLE.",
+   "Use FILTER ( Sales, Sales[Quantity] * Sales[Unit Price] > 1000 ) as the filter argument.",
+   "Put the condition inside DIVIDE as the denominator."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M5-054",
+  "type": "sequence",
+  "question": "Put the steps for validating Total Sales against the source database in a sensible order.",
+  "items": [
+   "Get both totals under identical conditions: a SQL query on the source that adds quantity x price x (1 - discount) for all rows, and Total Sales in a card with no slicers or filters applied.",
+   "Check relationships, filters and loaded row counts for that slice, then fix the cause.",
+   "If they differ, break both down by year or branch to find where the gap starts.",
+   "Compare the two totals; they should match to the paisa."
+  ],
+  "answerFormat": "the items rewritten in the correct order, as an array of the item texts"
+ },
+ {
+  "id": "ADV-DA-M5-055",
+  "type": "mcq",
+  "question": "What should the analyst check first?",
+  "scenario": "Report card, no slicers on the page: Total Sales = ₹47,19,480.70\nSQL on the source (all rows, 2024 and 2025): ₹90,39,981.35",
+  "options": [
+   "Rounding on the card, because the two figures differ by a few paise.",
+   "The SUMX in Total Sales, because SUMX always drops some rows.",
+   "A hidden report-level or visual-level filter on Calendar[Year] = 2025 in the Filters pane.",
+   "A missing relationship between Sales and Branches."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-001",
+  "type": "mcq",
+  "question": "The owner wants to see how monthly sales moved over the 24 months of 2024 and 2025, including the festival peaks. Which visual fits best?",
+  "options": [
+   "A pie chart with one slice for each of the 24 months",
+   "A card showing Total Sales for the whole period",
+   "A line chart with the month on the axis and Total Sales as the value",
+   "A map with one bubble for each month"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-002",
+  "type": "mcq",
+  "question": "What is the biggest problem with this chart?",
+  "scenario": "Column chart titled 'Sales by branch'. Five columns, one per branch. The value axis runs from ₹9,00,000 to ₹26,50,000. Chennai total sales are ₹26,32,053 and Salem total sales are ₹10,44,556. The Chennai column looks about 12 times taller than the Salem column.",
+  "options": [
+   "The value axis starts at ₹9,00,000 instead of zero, so the size differences between branches look far bigger than they are",
+   "The columns are not drawn in the brand colour",
+   "The chart has too few columns to be useful",
+   "The chart uses columns instead of a line"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-003",
+  "type": "multi",
+  "question": "Select all that apply. Which statements about KPI cards are correct?",
+  "options": [
+   "A card is best for one headline number, such as Total Sales for the selected period",
+   "A card showing only Total Sales is enough to tell whether performance is good",
+   "A card is the best visual to show how a value changed across 24 months",
+   "A card is more useful when it is paired with a comparison, such as the change against the same period last year"
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M6-004",
+  "type": "match",
+  "question": "Match each visual to the business question it answers best.",
+  "left": [
+   "Scatter plot",
+   "Waterfall chart",
+   "Map",
+   "Matrix"
+  ],
+  "right": [
+   "Which towns or regions have the highest sales?",
+   "Sales by branch down the rows and by year across the columns, with totals",
+   "Is there a relationship between two measures, such as price and units sold?",
+   "How does a starting profit rise and fall step by step to an ending profit?"
+  ],
+  "answerFormat": "an object mapping each left item to its matching right item"
+ },
+ {
+  "id": "ADV-DA-M6-005",
+  "type": "mcq",
+  "question": "The finance head wants one visual that starts at last year's Gross Profit, adds or subtracts each branch's change and ends at this year's Gross Profit. Which visual fits?",
+  "options": [
+   "Line chart",
+   "Waterfall chart",
+   "Scatter plot",
+   "Donut chart"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-006",
+  "type": "mcq",
+  "question": "Which conclusion does the scatter plot support?",
+  "scenario": "Scatter plot of the six product categories: x-axis Total Sales, y-axis Profit Margin %. Electronics: sales ₹26,19,335, margin 10.44%. Apparel: sales ₹17,22,418, margin 34.23%. Home & Kitchen has sales ₹22,19,083 and margin 27.52%. Grocery: sales ₹15,59,047, margin 17.07%. Stationery and Personal Care have lower sales and margins above 30%.",
+  "options": [
+   "Apparel has the highest sales and also the highest margin",
+   "Higher sales cause lower margin across the shop",
+   "Grocery is the lowest-margin category",
+   "Electronics has the highest sales but the lowest margin, so high sales alone do not mean high profit"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-007",
+  "type": "mcq",
+  "question": "Which change would make this card most useful?",
+  "scenario": "A dashboard has one card titled 'Total Sales 2025' showing ₹47,19,481. There is no target, no prior-year value and no arrow or colour.",
+  "options": [
+   "Make the number font larger",
+   "Add a comparison with 2024, such as Sales YoY %",
+   "Turn the card into a pie chart",
+   "Show the number with more decimal places"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-008",
+  "type": "mcq",
+  "question": "What is the correct reading of the last two points?",
+  "scenario": "A line chart of monthly Total Sales for 2025. Nov 2025: ₹4,85,243. Dec 2025: ₹4,80,081. A card beside it shows Sales MoM % for December as -1.06%.",
+  "options": [
+   "Sales fell sharply in December and the shop should investigate a collapse",
+   "Sales rose by 1.06% from November to December",
+   "Sales were almost flat: December was slightly lower, a month-on-month change of -1.06%",
+   "Sales fell by about 10.6% because the line goes down"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-009",
+  "type": "mcq",
+  "question": "Which statement best separates a slicer from the Filters pane?",
+  "options": [
+   "A slicer is a visual placed on the report page for readers to click, while the Filters pane keeps filters in a side pane that is usually managed by the report author",
+   "A slicer works only on date columns, while the Filters pane works on text columns",
+   "A slicer changes the data model, while the Filters pane only changes colours",
+   "They are the same feature with two names"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-010",
+  "type": "multi",
+  "question": "Select all that apply. Which statements about visual interactions are correct?",
+  "options": [
+   "Cross-filtering removes the unrelated data from the other visual, while cross-highlighting keeps the full data and emphasises the selected part",
+   "All visuals on a page must always interact in exactly the same way and this cannot be changed",
+   "The author can usually choose, for each pair of visuals, whether a selection filters, highlights or does nothing (see the Edit interactions options in current documentation)",
+   "Setting an interaction to 'none' stops the selected visual from changing that target visual"
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M6-011",
+  "type": "mcq",
+  "question": "A manager on the summary page wants to right-click Chennai and open a separate 'Branch detail' page already filtered to Chennai. Which feature is this?",
+  "options": [
+   "Drill-down, which moves down a hierarchy such as Year to Quarter inside the same visual",
+   "A slicer sync, which only makes two slicers show the same selection",
+   "A theme, which sets the report colours",
+   "Drill-through, which jumps to a detail page carrying the selected value as a filter"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-012",
+  "type": "mcq",
+  "question": "What is a report-page tooltip used for?",
+  "options": [
+   "To change the data in the model when someone hovers",
+   "To move readers to another page when they click",
+   "To show a small extra view, such as a mini chart, when the reader hovers over a data point",
+   "To replace the legend on every chart"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-013",
+  "type": "mcq",
+  "question": "The sales head wants a button that returns the page to a saved 'Festival season' view with the festival months selected and one chart hidden. Which feature is the best fit?",
+  "options": [
+   "A bookmark linked to a button to restore that saved view",
+   "A new DAX measure for festival sales",
+   "A tooltip page",
+   "A change of report theme"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-014",
+  "type": "mcq",
+  "question": "A rule colours a category's Profit Margin % red when it is below 15%. Which categories turn red?",
+  "scenario": "Matrix of Profit Margin % by category (all years). Grocery 17.07%, Home & Kitchen 27.52%, Electronics 10.44%, Apparel 34.23%, Stationery 30.90%, Personal Care 31.81%.",
+  "options": [
+   "Electronics and Grocery",
+   "Electronics only",
+   "Grocery only",
+   "No category"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-015",
+  "type": "mcq",
+  "question": "Why does a team use one report theme across all pages?",
+  "options": [
+   "It makes the data refresh run faster on every page",
+   "It encrypts the report so it cannot be copied",
+   "It replaces the need for writing any measures",
+   "It keeps fonts and colours the same on every page, with changes made in one place"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-016",
+  "type": "mcq",
+  "question": "A chart marks branches 'On target' in green and 'Below target' in red, with no other cue. What is the best fix?",
+  "options": [
+   "Make the red darker",
+   "Add text labels, icons or symbols as well as colour",
+   "Remove the target from the chart",
+   "Make the legend bigger"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-017",
+  "type": "multi",
+  "question": "Select all that apply. Which practices make a report easier to use for more people? (Check Power BI's current documentation for the exact settings.)",
+  "options": [
+   "Add short alt text to the key visuals so screen readers can describe them",
+   "Set the tab order so keyboard users move through visuals in reading order",
+   "Use very light grey text on a white background to look clean",
+   "Give every visual a clear title that says what it shows"
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M6-018",
+  "type": "mcq",
+  "question": "Branch managers read the dashboard on phones. The desktop page has 14 visuals and four slicers. What is the best approach?",
+  "options": [
+   "Shrink the whole desktop page so every visual still fits on a phone screen",
+   "Add more slicers so managers can find things",
+   "Create a phone layout that stacks only the three or four most important visuals vertically, with larger touch-friendly controls",
+   "Remove all titles to save space"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-019",
+  "type": "mcq",
+  "question": "Which page title is the best headline for an executive?",
+  "options": [
+   "Electronics earns the most sales but the thinnest margin, so discounts there need review",
+   "Sales dashboard",
+   "Chart of categories by Total Sales and Profit Margin %",
+   "Branch and category page 2"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M6-020",
+  "type": "multi",
+  "question": "Select all that apply. Which items belong in a good one-page executive summary?",
+  "options": [
+   "The main finding stated first",
+   "The full list of every data-cleaning step taken in Power Query",
+   "Two or three key figures with a comparison, such as last year or target",
+   "A clear recommendation or decision the reader is asked to make"
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ }
+]

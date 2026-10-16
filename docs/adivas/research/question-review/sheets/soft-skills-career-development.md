@@ -1,0 +1,37 @@
+# Question review sheet: soft-skills-career-development
+
+8 weeks. Mark each question: KEEP / FIX (say what) / REPLACE / COURSE-ONLY (add "scope": "course" in the JSON).
+
+## Weekly plan
+
+- **Week 1: How communication works and active listening**: The communication cycle: sender, message, channel, receiver, feedback and noise | Hearing versus listening, and habits that block active listening | Active listening: eye contact, paraphrasing, clarifying questions and short notes | Body language, posture, voice pace and tone, and how they change meaning | Open and closed questions, and giving a clear 30-second spoken message
+- **Week 2: Handling criticism and writing for the reader**: Handling criticism: listen, do not argue, ask for an example, thank and decide | Giving feedback politely: be specific, kind and about the work, not the person | Writing for the reader: purpose, one main point and short sentences with simple words | Grammar that changes meaning: tenses, subject and verb agreement, articles and punctuation | Formal and informal tone and polite phrases, avoiding rude or vague wording | Plain-language check: short words, active voice, headings and lists, and asking a reader w
+- **Week 3: Workplace emails and the structure of a talk**: Email parts: subject line, greeting, body, closing, signature and attachments | Common emails: request, reply, apology, follow-up and a leave application | Proofreading, a read-aloud check and checking an AI assistant's suggested edits | Structure of a talk: hook, three points, examples and a closing call to action | Slide design: one idea per slide, large text, strong contrast and alt text for images | Short chat and phone messages for work, and when to call instead of writing
+- **Week 4: Delivering presentations and group discussion**: Knowing your audience and writing one key message for the talk | Delivery: voice, pace, pauses, eye contact, gestures and using notes without reading | Handling questions and a technical failure during a talk | Group discussion contribution: opening, building on others, polite disagreement and summar | Confidence: breathing, preparation, positive self-talk and learning from a recorded practi
+- **Week 5: Teamwork and resolving conflict**: Teamwork: team roles, shared goals, reliability, sharing information and giving credit | Why conflict happens: different goals, unclear roles, stress and misunderstanding | Match conflict to response: avoid, give way, compete, compromise or solve together | Resolving a conflict with steps: calm down, listen, state the issue, options, agree and fo | Planning your time and solving small problems: priorities, deadlines, saying when you cann
+- **Week 6: Writing a professional email, etiquette and starting interview preparation**: Workplace etiquette: punctuality, dress, phone use, privacy, inclusive language and how to | Email subject line: specific, short and showing the action needed | Reply-all and tone: when to reply to one person, who to copy and how to avoid sounding ang | Your strengths, interests, values and a simple 12-month career goal | A one-page resume: summary, education, projects, skills and no false claims | A 60-second self-introduction in a present, past, future order
+- **Week 7: Interview skills and meeting etiquette**: Common interview questions and the STAR method: situation, task, action and result | Preparing for an interview: researching the organisation, documents, dress and travel | Telephone, video and group interviews, and checking camera, light and connection | After the interview: thank-you email, follow-up and learning from feedback | Meeting etiquette in the room and on video: agenda, camera and mute, turn-taking, and minu | Safe job search: checking profiles and privacy settings, and spotting fake or fee-asking j
+- **Week 8: Observed workplace simulations and portfolio project**: A client or customer call: greeting, listening, clarifying, solving or escalating and clos | Interview question response: listen to the question, answer in structure and recover from  | Giving and receiving feedback with the situation, behaviour and impact method | Reflection: comparing a first recording with a later one and setting two targets | Preparing the portfolio project: the recorded presentation and the workplace role-play | Customer types and needs: listening for the real request and asking for feedback after ser
+
+## Automatic warnings
+
+- school: only 4 questions (aim for at least 8)
+- college: only 4 questions (aim for at least 8)
+- professional: only 4 questions (aim for at least 8)
+
+## Questions
+
+| Id | Level | Week | Course-only | Skill | Question | Correct answer | Your verdict |
+|---|---|---|---|---|---|---|---|
+| ss-c4 | college | 3 |  | Slide design | Which are good practices for presentation slides? | One main idea per slide / Large, readable text and a simple image or chart | |
+| ss-c1 | college | 4 |  | Group discussion contribution | In a group discussion on 'Should phones be allowed in classrooms?' two members keep talking and you have not spoken. What is the best move? | Wait for a pause, then add a relevant point with an example and link it to the previous speaker | |
+| ss-c3 | college | 5 |  | Match conflict to response | Match each team situation with the most helpful response. | Two members disagree on the plan = List each option and choose by agreed criteria; A member misses the deadline = Ask privately what blocked | |
+| ss-c2 | college | 6 |  | Email subject line | You want to ask your HR contact to confirm your interview time on 20 November. Which subject line is best? | Confirmation of interview time on 20 November: Karthik R | |
+| ss-p3 | professional | 5 |  | Resolving a conflict | A colleague criticises your report in front of the team. Order a professional response. | Stay calm and listen to the full point > Thank them and clarify the specific concern > Offer to review the report and fix valid errors > Dis | |
+| ss-p4 | professional | 6 |  | Reply-all and tone | A client sends an angry email with three colleagues in copy. What is the best reply approach? | Reply politely to the client, acknowledge the issue, give a date for the fix and copy only the people who need it | |
+| ss-p1 | professional | 7 |  | Meeting etiquette | You will be 15 minutes late to a client call because of a train delay. What should you do? | Message your manager now, give a new arrival time and ask a colleague to start | |
+| ss-p2 | professional | 8 |  | Interview question response | Role-play: the interviewer says 'Why should we hire you?' Which answer is strongest? | I match your need for customer support: I handled 40 queries a day in my internship, solved most on first contact and I learn tools quickly | |
+| ss-s1 | school | 1 |  | Active listening | A friend is telling you about a problem. Which is the best way to listen? | Look at them, listen fully and repeat the main point to check | |
+| ss-s2 | school | 2 |  | Handling criticism | Your teacher says your handwriting in the project is hard to read. What is the best response? | Thank the teacher and ask for one tip to improve | |
+| ss-s3 | school | 3 |  | Structure of a talk | Arrange the parts of a short talk in a good order. | Greet and say the topic > Share the first key point > Share the second key point > Summarise and thank the audience | |
+| ss-s4 | school | 5 |  | Teamwork | In a group project one member has not done his part. What should the group do first? | Talk to him calmly and ask if he needs help | |

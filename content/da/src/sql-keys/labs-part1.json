@@ -1,0 +1,19 @@
+{
+ "l06_upi_2025_sales": "SELECT round(sum(quantity * unit_price * (100 - discount_pct) / 100.0), 2) FROM sales WHERE order_date >= '2025-01-01' AND order_date <= '2025-12-31' AND payment_method = 'UPI'",
+ "l06_branches_over_10l_2025": "SELECT count(*) FROM (SELECT branch_id FROM sales WHERE order_date >= '2025-01-01' AND order_date <= '2025-12-31' GROUP BY branch_id HAVING sum(quantity * unit_price * (100 - discount_pct) / 100.0) > 1000000) t",
+ "l06_dec2025_lines_disc_over_10": "SELECT count(*) FROM sales WHERE order_date >= '2025-12-01' AND order_date <= '2025-12-31' AND discount_pct > 10",
+ "l06_cash_lines_qty_ge_3": "SELECT count(*) FROM sales WHERE payment_method = 'Cash' AND quantity >= 3",
+ "l06_distinct_customers_diwali_oct_2025": "SELECT count(DISTINCT customer_id) FROM sales WHERE order_date >= '2025-10-01' AND order_date <= '2025-10-31'",
+ "l07_corporate_sales_all": "SELECT round(sum(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) FROM sales s JOIN customers c ON c.customer_id = s.customer_id WHERE c.segment = 'Corporate'",
+ "l07_returns_electronics_refunds": "SELECT sum(r.refund_amount) FROM returns r JOIN sales s ON s.sale_id = r.sale_id JOIN products p ON p.product_id = s.product_id WHERE p.category = 'Electronics'",
+ "l07_products_never_sold": "SELECT count(*) FROM products p LEFT JOIN sales s ON s.product_id = p.product_id WHERE s.sale_id IS NULL",
+ "l07_wrong_cross_rows": "SELECT count(*) FROM customers c LEFT JOIN sales s ON s.customer_id = c.customer_id",
+ "l07_customers_with_returns": "SELECT count(DISTINCT s.customer_id) FROM returns r JOIN sales s ON s.sale_id = r.sale_id",
+ "l08_chennai_return_lines_pct": "SELECT round(100.0 * count(r.return_id) / count(s.sale_id), 2) FROM sales s LEFT JOIN returns r ON r.sale_id = s.sale_id WHERE s.branch_id = 'B01'",
+ "l08_best_profit_branch_2025": "SELECT b.branch_name FROM sales s JOIN branches b ON b.branch_id = s.branch_id JOIN products p ON p.product_id = s.product_id WHERE s.order_date >= '2025-01-01' AND s.order_date <= '2025-12-31' GROUP BY b.branch_name ORDER BY sum(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0 - s.quantity * p.unit_cost) DESC LIMIT 1",
+ "l08_top_product_2025_name": "SELECT p.product_name FROM sales s JOIN products p ON p.product_id = s.product_id WHERE s.order_date >= '2025-01-01' AND s.order_date <= '2025-12-31' GROUP BY p.product_name ORDER BY sum(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) DESC LIMIT 1",
+ "l08_top_product_2025_sales": "SELECT round(sum(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) FROM sales s JOIN products p ON p.product_id = s.product_id WHERE s.order_date >= '2025-01-01' AND s.order_date <= '2025-12-31' GROUP BY p.product_name ORDER BY 1 DESC LIMIT 1",
+ "l08_top5_share_pct_2025": "WITH t AS (SELECT s.product_id, sum(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) AS amt FROM sales s WHERE s.order_date >= '2025-01-01' AND s.order_date <= '2025-12-31' GROUP BY s.product_id), r AS (SELECT amt, row_number() OVER (ORDER BY amt DESC) AS rn FROM t) SELECT round(100.0 * sum(amt) FILTER (WHERE rn <= 5) / sum(amt), 2) FROM r",
+ "l08_madurai_2025_rank_by_sales": "SELECT rk FROM (SELECT b.branch_name, rank() OVER (ORDER BY sum(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) DESC) AS rk FROM sales s JOIN branches b ON b.branch_id = s.branch_id WHERE s.order_date >= '2025-01-01' AND s.order_date <= '2025-12-31' GROUP BY b.branch_name) t WHERE branch_name = 'Madurai'",
+ "l03_clean_qty_total": "SELECT sum(quantity) FROM (SELECT quantity FROM sales WHERE order_date >= '2025-03-01' ORDER BY sale_id LIMIT 300) t"
+}

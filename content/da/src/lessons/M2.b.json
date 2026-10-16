@@ -1,0 +1,883 @@
+[
+ {
+  "id": "M2-L08",
+  "description": "Understand how duplicate rows and missing values arise, find them with counts and formulas, and choose a documented treatment instead of a silent fix.",
+  "objectives": [
+   "Distinguish exact duplicates, key duplicates and near duplicates",
+   "Count rows, distinct keys and blanks with simple Excel formulas",
+   "Choose between removing, flagging, filling and excluding for each kind of problem",
+   "Explain how an uncleaned duplicate or blank changes a business total"
+  ],
+  "explain": "A duplicate is the same real-world event recorded more than once. In sales data the usual cause is an export that was run twice, a file pasted twice or a system retry. A duplicate adds its amount a second time, so sales, order counts and average values are all distorted. In the messy Tamarind Lane sheet {{n:messy.duplicate_rows}} of the {{n:messy.rows_after_duplicates_added}} rows are repeats, which leaves {{n:messy.rows_before}} real sales.\n\nThere are three kinds. An exact duplicate has every field equal. A key duplicate has the same business key (here the Sale ID) but different values in other fields; you cannot just delete one, you must find out which is correct. A near duplicate differs slightly (for example \"Madurai\" and \"Madurai \" in the branch), so Excel does not see it as a repeat until the text is cleaned. Decide what makes two rows the same before you remove anything, and write the rule down.\n\nTo find duplicates, compare the row count with the distinct key count. In Excel, =ROWS(A2:A315) gives the rows and =SUMPRODUCT(1/COUNTIF(A2:A315,A2:A315)) gives the number of distinct keys, which here is {{n:messy.rows_before}}. A helper column with =COUNTIF($A$2:A2,A2)>1 flags the second and later copies and leaves the first. To remove them, use Data, Remove Duplicates and select the columns that define a duplicate. Excel keeps the first occurrence and tells you how many were removed.\n\nA missing value is a blank where a value should exist. Blank is not the same as zero: a blank price means unknown, a price of 0 means free. Missing values appear because a form field was skipped, a join found no match or an export failed. In the messy sheet there are {{n:messy.blank_branch}} blank branches, {{n:messy.blank_customer}} blank customers and {{n:messy.blank_price}} blank prices.\n\nChoose a treatment for each case and record it. Leave and flag when the blank does not affect the question (a blank customer does not change branch sales). Fill from a reliable source when one exists (a branch from a bill). Exclude from a calculation when the value is essential and unknown (a sale without a price cannot give revenue), and say that you excluded it. Never replace a blank with an average or zero without saying so, because that invents data. Whatever you choose, show how many rows were affected so the reader can judge the impact.",
+  "topics": [
+   {
+    "title": "Kinds of duplicates",
+    "points": [
+     "Exact duplicate: every column equal. Key duplicate: same Sale ID but different values. Near duplicate: differs only in spacing or case.",
+     "Define the business key first; remove duplicates only on that definition.",
+     "Remove Duplicates keeps the first row and removes later ones; work on a copy."
+    ]
+   },
+   {
+    "title": "Finding them",
+    "points": [
+     "Rows minus distinct keys equals the number of repeats.",
+     "COUNTIF with an expanding range flags second and later copies.",
+     "Conditional formatting can highlight duplicate values for review."
+    ]
+   },
+   {
+    "title": "Missing values",
+    "points": [
+     "Blank (unknown) is different from zero and from text such as \"NA\".",
+     "Treatments: leave and flag, fill from a trusted source, exclude and disclose.",
+     "Do not fill with averages or zeros silently; always report how many rows were affected."
+    ]
+   }
+  ],
+  "realWorld": "The Coimbatore branch sends its export twice by mistake, so the pasted file contains the same sales again. If the analyst totals it as it is, sales are overstated and the branch looks better than it is. She compares {{n:messy.rows_after_duplicates_added}} rows with {{n:messy.rows_before}} distinct Sale IDs, removes the {{n:messy.duplicate_rows}} repeats on the Sale ID, and notes that {{n:messy.blank_price}} rows still have no price and are excluded from revenue. The report states both numbers so the owner knows exactly what was removed and what was left out.",
+  "steps": [
+   "Think first: write the business key for a sale (Sale ID) and decide whether two rows with the same key but different values would be treated as duplicates.",
+   "Count rows and distinct keys with ROWS and SUMPRODUCT(1/COUNTIF(...)).",
+   "Add a helper flag =COUNTIF($A$2:A2,A2)>1 and filter for TRUE to inspect the repeated rows.",
+   "Count blanks per column with COUNTBLANK and compare with the audit figures.",
+   "Decide a treatment for each case and write it in a one-line rule.",
+   "Apply the treatment on a copy and re-run the counts to confirm."
+  ],
+  "examples": [
+   {
+    "lang": "excel",
+    "title": "Rows versus distinct Sale IDs (messy sheet, IDs in A2:A315)",
+    "code": "=ROWS(A2:A315)\n=SUMPRODUCT(1/COUNTIF(A2:A315,A2:A315))",
+    "note": "The second formula adds 1/n for each key that appears n times, so each distinct key adds exactly 1.",
+    "expected": "{{n:messy.rows_after_duplicates_added}} rows and {{n:messy.rows_before}} distinct Sale IDs; the difference is {{n:messy.duplicate_rows}}."
+   },
+   {
+    "lang": "excel",
+    "title": "Flag second and later copies",
+    "code": "=COUNTIF($A$2:A2,A2)>1",
+    "note": "The range starts locked at $A$2 and ends at the current row, so each row counts how many times its ID has appeared so far.",
+    "expected": "TRUE for {{n:messy.duplicate_rows}} rows and FALSE for the rest."
+   },
+   {
+    "lang": "excel",
+    "title": "Count blanks",
+    "code": "=COUNTBLANK(C2:C315)",
+    "note": "C holds the Branch column in the messy sheet.",
+    "expected": "{{n:messy.blank_branch}}"
+   }
+  ],
+  "worked": {
+   "problem": "A small export shows these amounts with IDs: A101 ₹500, A102 ₹300, A102 ₹300, A103 ₹450, A104 ₹200, A104 ₹200. How much is the total overstated, and by what percentage of the correct total?",
+   "solution": "Raw total: 500 + 300 + 300 + 450 + 200 + 200 = 1,950. Without the repeated A102 and A104 the total is 500 + 300 + 450 + 200 = 1,450. The overstatement is 1,950 - 1,450 = 500. As a percentage of the correct total, 500 / 1,450 = 34.48 percent. Rows: 6 against 4 distinct IDs, so 2 duplicates, found without looking at amounts at all."
+  },
+  "mistakes": [
+   "Removing duplicates on all columns when near duplicates differ by a stray space. They survive, and the total stays inflated. Clean text first, then remove duplicates.",
+   "Using only one column such as branch to remove duplicates. Excel then deletes every later row with the same branch value, which wrecks the data. Choose the business key or a full set of columns.",
+   "Replacing blank prices with zero. Sales then look free and revenue is understated without any warning.",
+   "Deleting rows with a missing branch. They still hold real sales; deleting changes the company total."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Remove Duplicates removed far more rows than expected.",
+    "fix": "Undo, and check which columns were ticked. Select only the columns that define a duplicate (all columns for exact duplicates, or the Sale ID for a key rule)."
+   },
+   {
+    "problem": "The distinct count formula returns #DIV/0!.",
+    "fix": "The range contains a blank cell, which makes COUNTIF return 0. Limit the range to the filled cells, or use UNIQUE and COUNTA in Microsoft 365: =COUNTA(UNIQUE(A2:A315))."
+   }
+  ],
+  "practice": [
+   "Using the six-row example, write the helper-flag formula and say which rows become TRUE.",
+   "A key duplicate: two rows have Sale ID S002800 but different quantities (2 and 20). List two ways you could decide which one is correct.",
+   "For each of the blank branch, blank customer and blank price in the messy sheet, say whether you would leave and flag, fill, or exclude, and why."
+  ],
+  "takeaways": [
+   "Rows minus distinct keys gives the number of duplicates.",
+   "Define the key first; then remove duplicates on that definition, on a copy.",
+   "Blank, zero and \"NA\" mean different things; do not mix them.",
+   "Record the treatment and the number of rows affected."
+  ],
+  "selfCheck": [
+   {
+    "q": "How many real sales does the messy sheet contain?",
+    "a": "{{n:messy.rows_before}}, which is {{n:messy.rows_after_duplicates_added}} rows less {{n:messy.duplicate_rows}} duplicates."
+   },
+   {
+    "q": "Why is a blank price not the same as a price of 0?",
+    "a": "Blank means unknown, while 0 means the item was free; treating blanks as zero understates revenue."
+   },
+   {
+    "q": "What does a key duplicate need that an exact duplicate does not?",
+    "a": "An investigation or rule to decide which row is correct, because the other fields differ."
+   }
+  ],
+  "completion": "You have counted rows against distinct Sale IDs and blanks per column in the messy sheet and written a one-line treatment rule for each kind of problem.",
+  "datasets": [
+   "DS-03"
+  ]
+ },
+ {
+  "id": "M2-L09",
+  "description": "Use conditional formatting rules, data bars, colour scales and formula-based rules to highlight data problems and key results without misleading the reader.",
+  "objectives": [
+   "Apply built-in highlight, top/bottom, data bar, colour scale and icon set rules",
+   "Write a formula-based rule with correct mixed references to highlight whole rows",
+   "Use conditional formatting to spot duplicates, blanks and out-of-range values",
+   "Choose restrained, accessible formatting and know what formatting cannot do"
+  ],
+  "explain": "Conditional formatting changes how a cell looks (fill colour, font, bars or icons) depending on its value. It does not change the value. It helps you scan thousands of cells for what matters: errors in a cleaning task, the top branches in a report, or values that missed a target.\n\nExcel offers several built-in rules under Home, Conditional Formatting. Highlight Cells Rules colour cells that are greater than, less than, between or equal to a value, that contain text, or that are duplicates. Top/Bottom Rules mark the top 10 items or the values above average. Data Bars draw a bar inside the cell proportional to its value. Color Scales shade cells along a gradient from low to high. Icon Sets show arrows or traffic-light symbols according to thresholds. Manage Rules lets you edit, reorder and delete rules, and set the range each applies to.\n\nFor anything the built-in rules cannot express, use New Rule, then \"Use a formula to determine which cells to format\". The formula is written as if for the first cell of the selected range, and Excel adjusts it for every other cell by relative references. To colour a whole row according to one column, lock the column with a dollar sign and leave the row relative. For example, select A2:J315 in the messy sheet and use =OR($I2>100,$I2<0). The $I keeps the test on the Discount % column for every cell of the row, while 2 moves down with each row. Rows with a discount above 100 percent or below zero are then coloured across the row. In the messy sheet that finds {{n:messy.discount_over_100}} rows.\n\nOther formula rules for this sheet: =$C2=\"\" highlights rows with no branch ({{n:messy.blank_branch}} rows); =COUNTIF($A$2:$A$315,$A2)>1 highlights every row whose Sale ID occurs more than once, meaning both copies of each duplicate, twice {{n:messy.duplicate_rows}} rows in all; and =ISTEXT($G2) highlights quantities stored as text, which finds the \"pcs\" entries.\n\nUse formatting with restraint. Too many colours bury the message. About one in twelve men has some colour vision difference, so do not rely on red and green alone; add an icon, a bold font or a text flag. Keep a legend or a note so the meaning of a colour is clear. Remember what formatting cannot do: a coloured cell is still the same number, you cannot sum by colour with a plain formula, and a rule that applies to the wrong range can colour the wrong rows without any warning.",
+  "topics": [
+   {
+    "title": "Built-in rules",
+    "points": [
+     "Highlight Cells Rules, Top/Bottom Rules, Data Bars, Color Scales and Icon Sets.",
+     "Manage Rules shows every rule, its range and its order.",
+     "Use data bars and colour scales on comparable numbers, such as branch sales or margins."
+    ]
+   },
+   {
+    "title": "Formula-based rules",
+    "points": [
+     "Write the formula for the first selected cell; Excel adjusts it for the others.",
+     "$I2 locks the column and lets the row move, so the whole row follows one column.",
+     "Examples: out-of-range discount, blank branch, repeated Sale ID, text quantity."
+    ]
+   },
+   {
+    "title": "Using colour responsibly",
+    "points": [
+     "Few colours, clear meaning, a legend or note.",
+     "Do not depend on red versus green alone; add text, icons or bold.",
+     "Formatting changes appearance only; it does not clean or correct data."
+    ]
+   }
+  ],
+  "realWorld": "The analyst audits the messy Coimbatore export before a review meeting. Instead of scrolling through {{n:messy.rows_after_duplicates_added}} rows, she applies four formula rules: orange for rows with a blank branch ({{n:messy.blank_branch}}), red for discounts above 100 percent ({{n:messy.discount_over_100}}), yellow for text quantities ({{n:messy.qty_as_text_unit}}) and blue for repeated Sale IDs. The coloured rows are a to-do list for cleaning, and each count must match the audit figures. After cleaning, the colours should disappear, which is itself a check.",
+  "steps": [
+   "Open a copy of the messy sheet (DS-03) and select the data range A2:J315.",
+   "Add the formula rule =$C2=\"\" with an orange fill and confirm the number of coloured rows ({{n:messy.blank_branch}}).",
+   "Add the formula rule =OR($I2>100,$I2<0) with a red fill; filter by colour or count to check {{n:messy.discount_over_100}} rows.",
+   "Add =ISTEXT($G2) in yellow and verify it marks the quantities such as \"1 pcs\".",
+   "Add =COUNTIF($A$2:$A$315,$A2)>1 in blue and check that twice {{n:messy.duplicate_rows}} rows are marked.",
+   "Open Manage Rules, check each rule's \"Applies to\" range, and put them in a sensible order.",
+   "Open the clean workbook and apply a colour scale to a branch summary margin column; note whether the colours alone are enough to read it."
+  ],
+  "examples": [
+   {
+    "lang": "excel",
+    "title": "Whole-row rule for impossible discounts",
+    "code": "=OR($I2>100,$I2<0)",
+    "note": "Selected range A2:J315. $I locks the Discount % column; the row number moves with each row.",
+    "expected": "Rows with a discount above 100 or below 0 are filled red: {{n:messy.discount_over_100}} rows in the messy sheet."
+   },
+   {
+    "lang": "excel",
+    "title": "Highlight repeated Sale IDs",
+    "code": "=COUNTIF($A$2:$A$315,$A2)>1",
+    "note": "Both copies of each duplicate are marked, because each has a count of 2 or more.",
+    "expected": "Twice {{n:messy.duplicate_rows}} rows are marked, since each repeated ID appears exactly twice."
+   },
+   {
+    "lang": "excel",
+    "title": "Highlight blank branches",
+    "code": "=$C2=\"\"",
+    "expected": "{{n:messy.blank_branch}} rows are marked."
+   }
+  ],
+  "worked": {
+   "problem": "A learner selected A1:J315 (including the header) and applied =$I2>100 but the colours appear one row too low: the row with discount 120 is not coloured, and the row above it is. What is wrong?",
+   "solution": "The formula is written for the first selected cell, which is A1, but the formula refers to row 2. Excel adjusts it relative to A1, so each cell tests the row below it, and the coloured row is the one above the bad value. Either select the range starting at A2 and keep $I2, or keep the range starting at A1 and write $I1. The first cell of the selection and the first row in the formula must agree."
+  },
+  "mistakes": [
+   "Writing the formula for the wrong first cell, so the colours are shifted by a row.",
+   "Forgetting the $ on the column, so the rule tests a different column in each cell and colours the wrong cells.",
+   "Using many bright colours. The eye cannot find the real issue; use two or three with clear meaning.",
+   "Believing that colour fixes anything. A highlighted bad value is still bad; you must clean or flag it."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The rule highlights nothing even though bad values exist.",
+    "fix": "Check the \"Applies to\" range and the first-cell reference in the formula. Also check types: Excel treats text as larger than any number, so a number stored as text can be coloured by >100 or missed by <0 for the wrong reason. Test with ISTEXT or convert the column to numbers first."
+   },
+   {
+    "problem": "Copy and paste has created dozens of overlapping rules.",
+    "fix": "Open Manage Rules, set \"Show formatting rules for: This Worksheet\", delete duplicates and keep one rule per purpose."
+   }
+  ],
+  "practice": [
+   "Create a rule that colours rows where quantity is negative, and check the number of rows against {{n:messy.negative_qty}}.",
+   "Add data bars to the Amount column of the Summary branch table and explain what the bars let you see at a glance.",
+   "Choose a colour scheme for flagging three severities (information, warning, error) that remains readable without colour, for example by adding a text flag column."
+  ],
+  "takeaways": [
+   "Conditional formatting highlights; it does not change data.",
+   "Formula rules need the correct first cell and a locked column ($I2).",
+   "Use highlights to find duplicates, blanks and out-of-range values during cleaning.",
+   "Use few colours and do not depend on red versus green alone."
+  ],
+  "selfCheck": [
+   {
+    "q": "Why does =$I2>100 colour a whole row if the selection is A2:J315?",
+    "a": "The $ locks the column to I while the row number moves, so every cell in a row tests the same Discount % value."
+   },
+   {
+    "q": "What does conditional formatting not do?",
+    "a": "It does not change or correct the underlying values."
+   },
+   {
+    "q": "Why add an icon or text to a red and green scheme?",
+    "a": "Some people cannot tell red from green, so colour alone may not carry the message."
+   }
+  ],
+  "completion": "You have four formula rules working on the messy sheet and their coloured row counts match the audit figures for blank branches, discounts, text quantities and duplicates.",
+  "datasets": [
+   "DS-03"
+  ]
+ },
+ {
+  "id": "M2-L10",
+  "description": "Guided practice for Lab DA-L03: clean the 314-row messy sales sheet step by step, log each fix with counts, and check the result.",
+  "objectives": [
+   "Remove duplicates, trim and standardise text, and convert text dates, quantities and prices",
+   "Flag impossible and missing values instead of deleting or guessing them",
+   "Record every cleaning step in a log with before and after counts",
+   "Verify the cleaned table with row counts and spot checks"
+  ],
+  "explain": "This is guided practice for Lab DA-L03. You will clean the messy sales sheet (DS-03, sales_messy.xlsx, {{n:messy.rows_after_duplicates_added}} rows) in a repeatable order. The raw sheet is never edited: copy it first, and do all work in the copy.\n\nOrder matters. First make the data a table, so formulas use column names. Then remove exact duplicates, because cleaning duplicated rows twice is wasted work and duplicates distort every count. Next standardise text (branch and product), because the later steps depend on matching values. Then convert types: dates, quantities, prices. Last, flag values that cannot be fixed by formula and decide how to treat them.\n\nWork with helper columns beside the originals rather than overwriting. For example, Branch_Clean =PROPER(TRIM([@Branch])) keeps the original Branch visible, so you can compare. At the end you can copy the clean columns as values into a new Clean sheet.\n\nThe conversions use formulas from earlier lessons. Quantity: =VALUE(SUBSTITUTE([@Qty],\" pcs\",\"\")) turns \"1 pcs\" into 1 and leaves true numbers unchanged. Price: =IF([@[Unit Price]]=\"\",\"\",VALUE(SUBSTITUTE([@[Unit Price]],\"₹\",\"\"))) removes the currency sign and keeps blanks blank. Dates: if the cell is already a date, keep it; if it is text like 02-03-2025 (day-month-year) build the date with DATE; if it is text like 10 Mar 2025 use DATEVALUE, which works with English month names. Check the result with ISNUMBER.\n\nDo not guess. Blank prices ({{n:messy.blank_price}}), blank branches ({{n:messy.blank_branch}}), blank customers ({{n:messy.blank_customer}}), negative quantities ({{n:messy.negative_qty}}) and discounts above 100 ({{n:messy.discount_over_100}}) cannot be repaired from the sheet alone. Add an Issue column that names the problem in each such row. Then decide per case and write the decision in the log: for example, keep a row with a blank customer in sales totals, but exclude rows with a blank price, a negative quantity or an impossible discount from revenue until the owner confirms them.\n\nFinish by checking: {{n:messy.rows_before}} rows remain after duplicates; every date, quantity and price is numeric; the branch column holds only the five real names plus Unassigned (or blanks); and the log counts match the audit.",
+  "topics": [
+   {
+    "title": "Order of cleaning",
+    "points": [
+     "Copy the sheet, convert to a table, remove duplicates, standardise text, convert types, flag problems.",
+     "Use helper columns beside originals so changes can be compared.",
+     "Re-count after each step and note the numbers in the log."
+    ]
+   },
+   {
+    "title": "Formulas used",
+    "points": [
+     "PROPER(TRIM()) for branch; TRIM for product names.",
+     "VALUE(SUBSTITUTE()) for quantities with \"pcs\" and prices with ₹.",
+     "IF, ISNUMBER, DATE and DATEVALUE for dates stored as text."
+    ]
+   },
+   {
+    "title": "Flag, do not guess",
+    "points": [
+     "An Issue column names blank, negative or impossible values.",
+     "Decide a treatment per issue and record who must confirm it.",
+     "Report how many rows are excluded from each total."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane owner receives {{n:messy.rows_after_duplicates_added}} rows from a branch and needs branch sales for March and April. The analyst cleans a copy: {{n:messy.duplicate_rows}} duplicates are removed, {{n:messy.branch_spelling}} branch cells are standardised, {{n:messy.text_dates}} dates are converted, and {{n:messy.qty_as_text_unit}} quantities and {{n:messy.price_as_currency_text}} prices are converted from text. Rows with blank prices, negative quantities or impossible discounts are flagged and listed for the owner to confirm. Her cleaning log lets the owner see exactly what changed and what remains uncertain.",
+  "steps": [
+   "Open DS-03, save a copy named with your name, and rename the original sheet Raw. Duplicate the sheet and call the copy Work.",
+   "Select the data on Work and press Ctrl+T to make a table; name it Messy. Check that the headers are Sale ID, Order Date, Branch, Customer ID, Product, Category, Qty, Unit Price, Discount % and Payment Method.",
+   "Use Data, Remove Duplicates and tick only Sale ID (the business key). In this file the repeats are exact copies, so ticking all columns also gives the same result. Excel should report {{n:messy.duplicate_rows}} duplicates removed and {{n:messy.rows_before}} remaining. Record both numbers.",
+   "Add Branch_Clean =PROPER(TRIM([@Branch])) and Product_Clean =TRIM([@Product]). Filter Branch_Clean and confirm that only the five branch names and blanks appear (Lab DA-L03 labels the blanks Unassigned). Unassigned is a label, not a real branch.",
+   "Add Qty_Clean =VALUE(SUBSTITUTE([@Qty],\" pcs\",\"\")) and Price_Clean =IF([@[Unit Price]]=\"\",\"\",VALUE(SUBSTITUTE([@[Unit Price]],\"₹\",\"\"))).",
+   "Add Date_Clean: =IF(ISNUMBER([@[Order Date]]),[@[Order Date]],IF(MID([@[Order Date]],3,1)=\"-\",DATE(VALUE(RIGHT([@[Order Date]],4)),VALUE(MID([@[Order Date]],4,2)),VALUE(LEFT([@[Order Date]],2))),DATEVALUE([@[Order Date]]))). Format as dd-mmm-yyyy.",
+   "Add Issue: a formula that returns text such as \"Blank branch\", \"Blank price\", \"Negative qty\" or \"Discount > 100\" (use IF and OR on the clean columns, or one nested IF per problem).",
+   "Count each issue with COUNTIF on Issue and compare with the audit figures ({{n:messy.blank_branch}}, {{n:messy.blank_price}}, {{n:messy.negative_qty}}, {{n:messy.discount_over_100}}); count blank customers with COUNTBLANK ({{n:messy.blank_customer}}).",
+   "Check types: =SUMPRODUCT(--NOT(ISNUMBER(Messy[Date_Clean]))) must be 0 for dates; similarly with Messy[Qty_Clean]; Price_Clean is numeric except for the blank prices.",
+   "Write the cleaning log (step, formula or tool, rows affected before, after) and your treatment decision for each flagged problem."
+  ],
+  "examples": [
+   {
+    "lang": "excel",
+    "title": "Convert quantity and price stored as text",
+    "code": "=VALUE(SUBSTITUTE([@Qty],\" pcs\",\"\"))\n=IF([@[Unit Price]]=\"\",\"\",VALUE(SUBSTITUTE([@[Unit Price]],\"₹\",\"\")))",
+    "note": "Qty_Clean and Price_Clean columns in the Messy table. Names with spaces or % need double brackets such as [@[Unit Price]].",
+    "expected": "\"1 pcs\" becomes 1; \"₹864\" becomes 864; true numbers are unchanged; blank prices stay blank ({{n:messy.blank_price}} rows)."
+   },
+   {
+    "lang": "excel",
+    "title": "Convert a mixed date column",
+    "code": "=IF(ISNUMBER([@[Order Date]]),[@[Order Date]],IF(MID([@[Order Date]],3,1)=\"-\",DATE(VALUE(RIGHT([@[Order Date]],4)),VALUE(MID([@[Order Date]],4,2)),VALUE(LEFT([@[Order Date]],2))),DATEVALUE([@[Order Date]])))",
+    "note": "Real dates are kept. Text like 02-03-2025 is read as day-month-year. Text like 10 Mar 2025 is converted by DATEVALUE with English month names.",
+    "expected": "All {{n:messy.rows_before}} rows show a real date, including the {{n:messy.text_dates}} that were text; the earliest in this sheet is 1 March 2025."
+   },
+   {
+    "lang": "excel",
+    "title": "Cleaned branch text",
+    "code": "=PROPER(TRIM([@Branch]))",
+    "expected": "Only Chennai, Coimbatore, Madurai, Tiruchirappalli, Salem and blanks remain ({{n:messy.blank_branch}} blanks)."
+   },
+   {
+    "lang": "text",
+    "title": "Cleaning log (outline)",
+    "code": "Step                         Before                                   After\nRemove duplicates            {{n:messy.rows_after_duplicates_added}} rows                             {{n:messy.rows_before}} rows\nStandardise branch           {{n:messy.branch_spelling}} cells with case/space problems       0\nTrim product names           {{n:messy.trailing_spaces_product}} with trailing spaces                0\nConvert dates                {{n:messy.text_dates}} text dates                         0\nConvert quantity             {{n:messy.qty_as_text_unit}} with \"pcs\"                          0\nConvert price                {{n:messy.price_as_currency_text}} with ₹ text                       0\nFlag only                    {{n:messy.blank_branch}} / {{n:messy.blank_customer}} / {{n:messy.blank_price}} blanks; {{n:messy.negative_qty}} negative; {{n:messy.discount_over_100}} discount > 100   treatment recorded",
+    "expected": "Each Before figure agrees with your own counts; each After figure is confirmed by a check formula."
+   }
+  ],
+  "worked": {
+   "problem": "After cleaning, your Date_Clean column shows 3 February 2025 for a row whose original text was \"02-03-2025\", and the sheet only contains March and April 2025 data. What happened?",
+   "solution": "The date was read as month-day-year (US order). The formula or your Excel regional setting treated 02 as the month. The data covers March and April 2025, so the correct reading of 02-03-2025 is day 2, month 3 (2 March 2025). Use the explicit DATE(year, month, day) construction with LEFT for the day and MID for the month, not DATEVALUE, for text in day-month-year form. Then confirm that every converted date falls between March and April 2025."
+  },
+  "mistakes": [
+   "Cleaning in the raw sheet. You cannot show what changed or restart; always keep Raw untouched.",
+   "Removing duplicates after converting or changing columns inconsistently. Remove exact duplicates first, while the rows are still identical.",
+   "Deleting flagged rows. Rows with a blank branch still hold sales; flag them, exclude from specific totals if necessary and explain.",
+   "Letting Excel guess dates. Day-month text can be read in the wrong order; build dates explicitly."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Remove Duplicates reports fewer than {{n:messy.duplicate_rows}} duplicates.",
+    "fix": "Make sure all columns are ticked and that you have not changed any column before removing. Compare row count with distinct Sale IDs, which should be {{n:messy.rows_before}}."
+   },
+   {
+    "problem": "DATEVALUE returns #VALUE! for \"10 Mar 2025\".",
+    "fix": "DATEVALUE depends on language settings. Build the date with DATE, using the day from LEFT, the year from RIGHT and the month number from MATCH of the month abbreviation in a list of month names."
+   },
+   {
+    "problem": "VALUE(SUBSTITUTE(...)) returns #VALUE! for a few rows.",
+    "fix": "The text may contain a different space (non-breaking) or another symbol. Filter the error rows, inspect them with LEN and CODE, and extend SUBSTITUTE for the extra character."
+   }
+  ],
+  "practice": [
+   "Add a Month_Key helper (yyyy-mm) from Date_Clean and count rows in 2025-03 and 2025-04. They should add up to {{n:messy.rows_before}}.",
+   "Write an Amount_Clean formula that returns blank for rows with an Issue, otherwise Qty_Clean x Price_Clean x (100 - discount) / 100.",
+   "Write two sentences for the owner explaining which flagged rows are excluded from revenue and why the clean sheet cannot be fully repaired without their help."
+  ],
+  "takeaways": [
+   "Clean a copy in a fixed order: duplicates, text, types, flags.",
+   "Helper columns keep the original visible; convert to values only at the end.",
+   "Flag impossible and missing values; do not guess or delete them.",
+   "A log with before and after counts makes cleaning auditable."
+  ],
+  "selfCheck": [
+   {
+    "q": "How many rows should remain after removing duplicates?",
+    "a": "{{n:messy.rows_before}}, because {{n:messy.duplicate_rows}} of the {{n:messy.rows_after_duplicates_added}} rows are repeats."
+   },
+   {
+    "q": "Why build dates with DATE instead of letting Excel guess?",
+    "a": "Excel may read day-month text in month-day order depending on regional settings; DATE uses the parts you specify."
+   },
+   {
+    "q": "What do you do with a row that has a blank price?",
+    "a": "Flag it, exclude it from revenue totals, record the decision and ask the owner for the correct price; do not guess one."
+   }
+  ],
+  "completion": "Your Work sheet has {{n:messy.rows_before}} rows after duplicates, clean branch, product, quantity, price and date columns, an Issue column with counts that match the audit, and a cleaning log.",
+  "datasets": [
+   "DS-03"
+  ]
+ },
+ {
+  "id": "M2-L11",
+  "description": "Build PivotTables and PivotCharts from the Sales table: fields, value settings, grouping, percentages, calculated fields and refresh, with figures you can verify.",
+  "objectives": [
+   "Create a PivotTable from an Excel Table and place fields in Rows, Columns, Values and Filters",
+   "Change value calculations (sum, count, percentage of total) and number formats",
+   "Add a calculated field for margin and explain why it uses totals",
+   "Create a PivotChart and refresh the pivot after the data changes"
+  ],
+  "explain": "A PivotTable summarises a table by dragging fields instead of writing formulas. It is a fast way to answer \"total of this, by that\". Where SUMIFS needs one formula for each cell, a PivotTable builds the whole grid at once, and you can rearrange it in seconds.\n\nTo create one, click a cell inside the Sales table and choose Insert, PivotTable. Use the table as the source (its name Sales is shown), and place the pivot on a new sheet. The field list shows every column. It has four areas. Rows lists the categories down the left side, for example Branch. Columns lists categories across the top, for example Year. Values holds the numbers to calculate, such as Amount. Filters holds fields that narrow the whole pivot, for example Category. Drag Branch to Rows and Amount to Values: you get the sales per branch, with a Grand Total of {{inr:all.sales}}. By default Excel uses Sum for numbers and Count for text. Open Value Field Settings to change this to Sum, Count, Average, Max or Min, and to apply a number format.\n\nValue Field Settings also has Show Values As. \"% of Grand Total\" shows each branch's share of the total, \"% of Column Total\" and \"% of Row Total\" help when you have both rows and columns. Share figures answer questions such as \"How much of sales comes from Electronics?\" without extra formulas.\n\nTo compare years, drag Year to Columns. Add Month_Key to Rows for a monthly trend. Dates can also be grouped inside the PivotTable by month, quarter and year (right-click a date, Group), but a helper column such as Month_Key is explicit and predictable.\n\nA Count of any field counts lines, not orders. To count distinct orders you need the Data Model: tick \"Add this data to the Data Model\" when creating the pivot, then in Value Field Settings choose Distinct Count for order_id. The result for the whole data set is {{n:all.orders}} orders. The Data Model option may differ by Excel version and platform, so check your version; if it is missing, use the Orders figure from SQL later. A PivotTable built on the Data Model cannot use Calculated Field (it offers Measures instead), so build the distinct-order pivot as a separate PivotTable from the margin pivot.\n\nA calculated field creates a new value from existing fields using their sums. To add Margin %, use PivotTable Analyze, Fields, Items & Sets, Calculated Field with the formula =Profit/Amount. It divides the total Profit by the total Amount in each cell, which is the correct way to calculate a margin: for the whole data set that is {{pct:all.margin_pct}}. The same would not be true if you averaged the line margins.\n\nA PivotChart is a chart linked to the PivotTable. Choose PivotTable Analyze, PivotChart, pick a column or bar chart, and the chart follows every change you make to the pivot. A PivotTable does not update itself when the source data changes: right-click and choose Refresh. If you add new rows to the Sales table, refresh the pivot to see them.",
+  "topics": [
+   {
+    "title": "Building a PivotTable",
+    "points": [
+     "Insert, PivotTable from the table; drag fields to Rows, Columns, Values and Filters.",
+     "Value Field Settings changes the calculation, number format and Show Values As percentages.",
+     "Grand Totals must match known totals; check them first."
+    ]
+   },
+   {
+    "title": "Counts, distinct counts and calculated fields",
+    "points": [
+     "Count (Excel's default for text fields) counts lines, not orders; Sum adds numbers; Distinct Count needs the Data Model.",
+     "A calculated field such as =Profit/Amount works on totals, so margins are correct.",
+     "Do not average percentages; build them from totals."
+    ]
+   },
+   {
+    "title": "PivotCharts and refresh",
+    "points": [
+     "A PivotChart is linked to the pivot and changes when you rearrange it.",
+     "Right-click, Refresh after the source data changes.",
+     "Keep pivots on separate sheets from raw data and label them clearly."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane owner wants to know quickly which categories earn the most and which earn the least. The analyst builds a PivotTable with Category in Rows and Amount, Profit and a calculated Margin % in Values. Electronics shows sales of {{inr:category.Electronics.sales}} at a margin of {{pct:category.Electronics.margin_pct}}, Grocery shows a margin of {{pct:category.Grocery.margin_pct}}. A PivotChart makes the contrast visible to the owner in a single glance, and the Grand Total of {{inr:all.sales}} tells the analyst that nothing was lost.",
+  "steps": [
+   "Open your workbook from the Lab DA-L02 practice, with Amount, Cost, Profit, Branch, Category, Year and Month_Key columns in the Sales table. If you built your columns in Lab DA-L02, use its names (amount, branch_name, order_year, order_month) wherever this lesson says Amount, Branch, Year, Month_Key.",
+   "Insert a PivotTable from the Sales table on a new sheet named Pivot_Branch. Put Branch in Rows and Amount in Values.",
+   "Check the Grand Total equals {{inr:all.sales}}; then format the Values with a thousands separator and no decimals.",
+   "Add Year to Columns. Confirm that the 2025 column for Chennai is {{inr:branch2025.Chennai.sales}} (shown to the nearest rupee if you removed decimals).",
+   "Change the Values to Show Values As, % of Grand Total, and note each branch's share; switch back to the normal sum.",
+   "Create a second pivot with Category in Rows and Amount, Profit in Values; add a calculated field Margin % = Profit/Amount and format as a percentage.",
+   "Compare the Electronics and Grocery margins with the expected values and the Grand Total margin with {{pct:all.margin_pct}}.",
+   "Insert a PivotChart (clustered bar) for the category pivot, and then refresh the pivot after changing a number in a copy of the table to see it update."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Field layout for sales by branch and year",
+    "code": "Rows    : Branch\nColumns : Year\nValues  : Sum of Amount\nResult  : one row per branch, a column for 2024, a column for 2025, and a Grand Total\nGrand Total (all branches, both years) = {{inr:all.sales}}\n2025 column total                         = {{inr:y2025.sales}}",
+    "expected": "The Grand Total is {{inr:all.sales}} and the 2025 column total is {{inr:y2025.sales}}."
+   },
+   {
+    "lang": "excel",
+    "title": "Calculated field for margin (PivotTable Analyze, Calculated Field)",
+    "code": "Name: Margin %\nFormula: =Profit/Amount",
+    "note": "The calculated field divides the sum of Profit by the sum of Amount in every cell, so subtotals and totals are correct.",
+    "expected": "The Grand Total shows {{pct:all.margin_pct}}; the Electronics row shows {{pct:category.Electronics.margin_pct}}."
+   },
+   {
+    "lang": "text",
+    "title": "Category pivot checkpoints",
+    "code": "Category          Sum of Amount                                  Margin %\nGrocery           {{inr:category.Grocery.sales}}            {{pct:category.Grocery.margin_pct}}\nHome & Kitchen    {{inr:category.Home & Kitchen.sales}}            {{pct:category.Home & Kitchen.margin_pct}}\nElectronics       {{inr:category.Electronics.sales}}            {{pct:category.Electronics.margin_pct}}\nApparel           {{inr:category.Apparel.sales}}            {{pct:category.Apparel.margin_pct}}\nStationery        {{inr:category.Stationery.sales}}            {{pct:category.Stationery.margin_pct}}\nPersonal Care     {{inr:category.Personal Care.sales}}            {{pct:category.Personal Care.margin_pct}}\nGrand Total       {{inr:all.sales}}            {{pct:all.margin_pct}}",
+    "expected": "Your category pivot matches these values; the six categories sum to the Grand Total."
+   }
+  ],
+  "worked": {
+   "problem": "A learner builds a pivot with Branch in Rows and puts Margin % as an average of a line-level margin column. The Grand Total margin shows a value different from {{pct:all.margin_pct}}. Why, and what is the right approach?",
+   "solution": "Averaging line margins gives each line equal weight, so small lines influence the result as much as large ones. The correct margin is total Profit divided by total Amount. Create a calculated field =Profit/Amount, which divides the sums in every cell, and the Grand Total shows {{pct:all.margin_pct}}. Apply the same logic to every ratio: build it from totals, never average the ratios."
+  },
+  "mistakes": [
+   "Expecting the PivotTable to update by itself. It updates only when you click Refresh, so figures can be out of date.",
+   "Using Count of Amount when you meant Sum. Count shows how many lines, not how much money; check the title \"Sum of Amount\".",
+   "Adding the source range as fixed cells instead of the table name. New rows then fall outside the pivot.",
+   "Typing over values in a PivotTable or placing notes inside it. Keep the pivot clean and put comments beside it."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The Grand Total does not equal {{inr:all.sales}}.",
+    "fix": "Check whether a Filter or slicer is active, whether the Amount field uses Sum (not Count), and whether some rows lack a Branch lookup. Clear filters and re-check."
+   },
+   {
+    "problem": "Amount appears in the pivot as Count of Amount.",
+    "fix": "The field contains text or blanks somewhere. Open Value Field Settings and choose Sum; also check the column for error or text cells."
+   },
+   {
+    "problem": "Distinct Count is missing from Value Field Settings.",
+    "fix": "It needs the Data Model. Create the pivot again with \"Add this data to the Data Model\" ticked, if your Excel version supports it; otherwise use a count of distinct orders from SQL later. Remember that a Data Model pivot has no Calculated Field, so keep it separate from the margin pivot."
+   }
+  ],
+  "practice": [
+   "Build a PivotTable of Payment method by Year with Sum of Amount and show each method as a percentage of the column total.",
+   "Build a monthly trend pivot using Month_Key and check that the December 2025 value is {{inr:month.2025-12.sales}}.",
+   "Create a new PivotTable with \"Add this data to the Data Model\" ticked, put Branch in Rows and Distinct Count of order_id in Values; the Grand Total should be {{n:all.orders}}."
+  ],
+  "takeaways": [
+   "PivotTables summarise by dragging fields; check the Grand Total first.",
+   "Show Values As gives shares; a calculated field builds margins from totals.",
+   "PivotCharts follow the pivot; Refresh updates both after the data changes.",
+   "Distinct counts need the Data Model, and lines are not orders."
+  ],
+  "selfCheck": [
+   {
+    "q": "Which value does the Sum of Amount Grand Total show for all branches and years?",
+    "a": "{{inr:all.sales}}."
+   },
+   {
+    "q": "Why use a calculated field =Profit/Amount for margin?",
+    "a": "It divides total profit by total sales in each cell, so subtotals and grand totals are correct, unlike averaging line margins."
+   },
+   {
+    "q": "What must you do when new rows are added to the source table?",
+    "a": "Refresh the PivotTable (right-click, Refresh) so it includes the new rows."
+   }
+  ],
+  "completion": "You have a branch-by-year pivot and a category pivot with a margin calculated field, and their Grand Totals match {{inr:all.sales}} and {{pct:all.margin_pct}}.",
+  "datasets": [
+   "DS-02"
+  ]
+ },
+ {
+  "id": "M2-L12",
+  "description": "Guided practice for Lab DA-L04: add slicers and a timeline to PivotTables, connect them, and answer business questions with figures you can verify.",
+  "objectives": [
+   "Insert slicers for Year, Branch and Category and connect them to several PivotTables",
+   "Add a timeline for order dates and use it to focus on a period",
+   "Answer business questions by combining slicer selections and read the pivot values",
+   "Verify slicer results against known totals and clear all filters before reporting"
+  ],
+  "explain": "A slicer is a set of buttons that filters a PivotTable. Instead of opening a drop-down list, you click Madurai or 2025 and the pivot updates. Slicers show the current filter clearly, which makes a report friendly for people who do not know PivotTables. A timeline is a similar control for dates, with a scrollable bar for months, quarters or years; it needs a real date column, such as order_date.\n\nTo insert a slicer, click inside a PivotTable and choose PivotTable Analyze, Insert Slicer, then tick the fields: Year, Branch, Category. Click a button to filter; hold Ctrl or use multi-select to choose several; use the clear filter icon to remove the filter. By default a slicer controls only the pivot you inserted it from. To make it control several pivots, right-click the slicer, choose Report Connections, and tick all the PivotTables that should respond. This is how one set of buttons drives a whole dashboard. All connected pivots must be built from the same source table.\n\nThis session is guided practice for Lab DA-L04. You will work from the workbook with Amount, Cost, Profit, Branch, Category, Year and Month_Key columns from the earlier labs, plus a Product column from XLOOKUP on the Products table. Create three PivotTables: sales and profit by branch, sales and profit by category, and top products by sales. Connect the three slicers to all of them.\n\nThe checkpoints are the numbers you already know. With Year set to 2025, the total sales must be {{inr:y2025.sales}} and the margin {{pct:y2025.margin_pct}}. With Year 2025 and Category Electronics, the sales must be {{inr:category2025.Electronics.sales}}. With Year 2025 and Branch Madurai, they must be {{inr:branch2025.Madurai.sales}}. If a number is off, check that every slicer is set as you think. A stray slicer selection is the most common reason for a wrong total.\n\nFor the top products pivot, drag Product to Rows and Amount to Values, then apply a Top 10 value filter (Row Labels drop-down, Value Filters, Top 10). Over the whole two years, the top product is {{raw:top_products.0.name}} with sales of {{inr:top_products.0.sales}}. Remember that slicers and filters combine, so the top products change when you select a year or branch.\n\nAlways clear all slicers before you copy numbers into a report, and state the selection beside any figure you quote.",
+  "topics": [
+   {
+    "title": "Slicers and timelines",
+    "points": [
+     "Slicers are clickable filters for a PivotTable; timelines filter by date period.",
+     "Multi-select with Ctrl; the clear filter button removes the selection.",
+     "Slicer buttons show the current selection, so the reader can see what is filtered."
+    ]
+   },
+   {
+    "title": "Connecting to several pivots",
+    "points": [
+     "Right-click the slicer, Report Connections, tick every PivotTable it should control.",
+     "Connected pivots must use the same source table.",
+     "One slicer set can drive an entire dashboard."
+    ]
+   },
+   {
+    "title": "Verifying and analysing",
+    "points": [
+     "Check pivot totals against known values for the same filter selection.",
+     "Top 10 filters rank items by value; combined with slicers they answer \"top products in 2025 for Madurai\".",
+     "Always state the filter selection beside a quoted number."
+    ]
+   }
+  ],
+  "realWorld": "Before Pongal planning, the Tamarind Lane owner asks, \"How did Electronics do in 2025, and which branch sold the most of it?\" The analyst clicks 2025 and Electronics on the slicers: total Electronics sales are {{inr:category2025.Electronics.sales}}. She then moves through the branch slicer, reads each branch's Electronics sales and notes the highest. She also notes that the overall top product across both years is {{raw:top_products.0.name}} at {{inr:top_products.0.sales}}. The owner sees every answer in seconds, and each figure carries its filter selection.",
+  "steps": [
+   "Open your working copy and add a Product column to the Sales table: =XLOOKUP([@product_id],Products[product_id],Products[product_name]).",
+   "Create three PivotTables on one sheet named Analysis: Branch (Rows) with Sum of Amount and Sum of Profit; Category (Rows) with Sum of Amount and Sum of Profit; Product (Rows) with Sum of Amount. In the branch and category pivots add the calculated field Margin % = Profit/Amount from Lesson M2-L11.",
+   "Insert slicers for Year, Branch and Category from the first pivot, and a timeline for order_date.",
+   "Use Report Connections to connect each slicer and the timeline to all three PivotTables.",
+   "Set Year to 2025 and confirm that the branch pivot total equals {{inr:y2025.sales}}.",
+   "Additionally select Category Electronics and confirm {{inr:category2025.Electronics.sales}}; clear Category and select Branch Madurai to confirm {{inr:branch2025.Madurai.sales}}.",
+   "On the Product pivot apply a Top 10 filter by Sum of Amount and clear the slicers; confirm that the first product is {{raw:top_products.0.name}} with {{inr:top_products.0.sales}}.",
+   "Answer three questions and write each answer with its filter selection: which branch had the highest 2025 sales, which category has the lowest margin, and which of the top five products are in Electronics."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Slicer checkpoints",
+    "code": "Selection                               Expected total (Sum of Amount)\nnone (all years, all branches)          {{inr:all.sales}}\nYear = 2025                             {{inr:y2025.sales}}\nYear = 2025, Category = Electronics     {{inr:category2025.Electronics.sales}}\nYear = 2025, Branch = Madurai           {{inr:branch2025.Madurai.sales}}\nYear = 2025, Branch = Chennai           {{inr:branch2025.Chennai.sales}}",
+    "note": "If your total differs, first check every slicer, then the timeline.",
+    "expected": "Each selection gives the total shown."
+   },
+   {
+    "lang": "text",
+    "title": "Top product (both years, no slicers)",
+    "code": "Product (Row Labels)               Sum of Amount\n{{raw:top_products.0.name}}      {{inr:top_products.0.sales}}\n{{raw:top_products.1.name}}      {{inr:top_products.1.sales}}\n{{raw:top_products.2.name}}      {{inr:top_products.2.sales}}",
+    "note": "The first three rows after a Top 10 filter, sorted from largest.",
+    "expected": "The first row is {{raw:top_products.0.name}}."
+   }
+  ],
+  "worked": {
+   "problem": "You select Year = 2025 and Branch = Madurai, but the Category pivot still shows the total for all branches. What is the likely cause and fix?",
+   "solution": "The slicers are connected to the Branch pivot but not to the Category pivot. Right-click the Branch slicer, open Report Connections and tick the Category pivot (and the Product pivot). Slicers affect only the pivots they are connected to. After connecting, the Category pivot total should equal {{inr:branch2025.Madurai.sales}} for the selection."
+  },
+  "mistakes": [
+   "Leaving a slicer selection active and then quoting totals as if they were company totals. Always clear filters or state the selection.",
+   "Creating pivots from different copies of the data and then trying to connect slicers. Slicers connect only pivots with the same source.",
+   "Using a timeline on a text date column. A timeline needs real dates.",
+   "Reading a Top 10 list over the wrong period because a slicer was set. Check the selection beside the ranking."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Slicer does not appear in the Report Connections list for a pivot.",
+    "fix": "That pivot probably uses a different source or cache. Rebuild it from the Sales table, then connect again."
+   },
+   {
+    "problem": "The timeline is greyed out.",
+    "fix": "The date column is text. Convert it to real dates (the workbook's order_date should already be a date) and refresh the pivot."
+   },
+   {
+    "problem": "The slicer shows old items after you changed the data.",
+    "fix": "Refresh all PivotTables (Data, Refresh All). If old items persist, open PivotTable Options, Data tab, and set \"Number of items to retain per field\" to None."
+   }
+  ],
+  "practice": [
+   "Set Year = 2024 and write the total sales that appears. Compare with {{inr:y2024.sales}}.",
+   "With Year = 2025 and Branch = Salem, record sales and margin and compare with {{inr:branch2025.Salem.sales}}.",
+   "Write a short note listing which slicer selection you used for each answer in your analysis."
+  ],
+  "takeaways": [
+   "Slicers and timelines filter PivotTables with visible buttons.",
+   "Report Connections link one slicer to many pivots built from the same table.",
+   "Verify filtered totals against known values, for example {{inr:y2025.sales}} for 2025.",
+   "State the selection beside every number you quote and clear it before sharing totals."
+  ],
+  "selfCheck": [
+   {
+    "q": "What must a timeline have to work?",
+    "a": "A real date column; text dates do not work."
+   },
+   {
+    "q": "How do you make one slicer control several PivotTables?",
+    "a": "Right-click the slicer, choose Report Connections and tick every PivotTable that should respond."
+   },
+   {
+    "q": "What should the total be with only Year = 2025 selected?",
+    "a": "{{inr:y2025.sales}}."
+   }
+  ],
+  "completion": "You have three connected PivotTables with slicers and a timeline, and your 2025, Electronics 2025 and Madurai 2025 checkpoints match the known totals.",
+  "datasets": [
+   "DS-02"
+  ]
+ },
+ {
+  "id": "M2-L13",
+  "description": "Learn the principles of useful business reports and dashboards: audience, KPIs, layout, chart choice, colour, and context, and judge a draft against them.",
+  "objectives": [
+   "State the purpose and audience of a report before choosing content",
+   "Select a small set of KPIs and arrange them in a logical reading order",
+   "Choose a suitable chart type for comparison, trend and share",
+   "Evaluate a draft dashboard and list concrete improvements"
+  ],
+  "explain": "A report is a document for reading and checking; a dashboard is a single screen that tells a person how things stand and where to look. Both fail when they try to show everything. Good reporting starts with purpose and audience. Who will use it, what decision will they take, and how often will they look? The owner of Tamarind Lane choosing festival stock needs different information from a branch manager checking yesterday's sales.\n\nChoose few measures. Four to six KPIs are enough for one page. Put the most important at the top left, where the eye starts, and group related items together. A common order is: headline KPIs on top, a trend over time in the middle, and breakdowns by branch or category below. Context makes a number meaningful, so show each KPI against a comparison, such as the previous year (2025 sales {{inr0:y2025.sales}} against {{inr0:y2024.sales}} in 2024) or a target.\n\nMatch the chart to the question. Comparing categories is best done with a bar chart. Showing change over time suits a line chart. Showing share of a whole suits a bar of percentages; pie charts work only for a few slices and are hard to read when there are many. Tables are for exact lookups. Avoid three-dimensional effects, decorative images and charts without labels. Start bar charts at zero. Sort bars from largest to smallest unless the order has a meaning, such as months.\n\nUse colour with discipline: one main colour for normal data, one accent for what needs attention, and the same colour for the same meaning everywhere. Make text readable. Label axes and units (₹, %, units) and give the date or period the data covers.\n\nInteractivity helps when it is simple. Slicers for year, branch and category let readers answer their own questions. Keep the number small and place them consistently.\n\nFinally, build trust: show where the data comes from, when it was last refreshed, and how important figures are defined. Check every number against a known value before you share. A beautiful dashboard with a wrong total is worse than a plain one with the right total.",
+  "topics": [
+   {
+    "title": "Purpose and audience",
+    "points": [
+     "Write the decision the report supports and who makes it.",
+     "Choose measures that help that decision; leave out the rest.",
+     "Match detail to the audience: owner summary versus manager detail."
+    ]
+   },
+   {
+    "title": "Layout and chart choice",
+    "points": [
+     "Headline KPIs top left, trend next, breakdowns below; group related items.",
+     "Bars for comparing categories, lines for time, tables for exact values.",
+     "Zero-based bars, sorted, labelled, with units and period shown."
+    ]
+   },
+   {
+    "title": "Trust and usability",
+    "points": [
+     "Show the data source, refresh date and key definitions.",
+     "A few slicers, placed consistently, are better than many controls.",
+     "Verify every figure against a known total before sharing."
+    ]
+   }
+  ],
+  "diagram": {
+   "kind": "compare",
+   "left": {
+    "title": {
+     "en": "Hard to use",
+     "ta": "பயன்படுத்த கடினம்"
+    },
+    "items": [
+     {
+      "en": "Fifteen charts, no clear question",
+      "ta": "பதினைந்து விளக்கப்படங்கள், தெளிவான கேள்வி இல்லை"
+     },
+     {
+      "en": "Bright colours with no meaning",
+      "ta": "அர்த்தமில்லாத பளிச் நிறங்கள்"
+     },
+     {
+      "en": "Axis does not start at zero",
+      "ta": "அச்சு பூஜ்யத்தில் தொடங்கவில்லை"
+     },
+     {
+      "en": "No period, units or source",
+      "ta": "காலம், அலகு, மூலம் இல்லை"
+     }
+    ]
+   },
+   "right": {
+    "title": {
+     "en": "Easy to trust",
+     "ta": "நம்பிக்கை தருவது"
+    },
+    "items": [
+     {
+      "en": "Four to six KPIs for one decision",
+      "ta": "ஒரு முடிவுக்கு நான்கு முதல் ஆறு KPI"
+     },
+     {
+      "en": "One main colour and one accent",
+      "ta": "ஒரு முக்கிய நிறம், ஒரு அழுத்த நிறம்"
+     },
+     {
+      "en": "Bars from zero, sorted and labelled",
+      "ta": "பூஜ்யத்திலிருந்து, வரிசைப்படுத்திய பார்கள்"
+     },
+     {
+      "en": "Period, units, source and refresh date shown",
+      "ta": "காலம், அலகு, மூலம், புதுப்பித்த தேதி காட்டப்படும்"
+     }
+    ]
+   },
+   "alt": {
+    "en": "Two columns comparing a cluttered dashboard with a clear, trustworthy dashboard.",
+    "ta": "குழப்பமான டாஷ்போர்டையும் தெளிவான, நம்பகமான டாஷ்போர்டையும் ஒப்பிடும் இரு பத்திகள்."
+   },
+   "caption": {
+    "en": "Fewer measures, clear context, honest scales.",
+    "ta": "குறைந்த அளவீடுகள், தெளிவான சூழல், நேர்மையான அளவுகோல்."
+   }
+  },
+  "realWorld": "The Tamarind Lane owner asks for a one-page Excel dashboard for the monthly meeting. A first draft by a trainee has twelve charts and a pie chart with six branches and categories mixed together. The analyst proposes four KPI tiles (sales {{inr0:all.sales}}, profit {{inr0:all.profit}}, margin {{pct:all.margin_pct}} and units sold {{n:all.units}}), a monthly line chart, and bar charts by branch and category. She adds Year and Branch slicers and a note giving the source and refresh date. The owner can read the page in under a minute.",
+  "steps": [
+   "Write the purpose in one sentence: who decides what, how often.",
+   "List ten possible measures, then cross out all but four to six that serve the decision.",
+   "Sketch the page on paper: KPI row at top, trend in the middle, breakdowns below, slicers on the left or top.",
+   "For each visual, write the question it answers and choose the chart type.",
+   "Decide the colour rule (one main colour, one accent) and the number format for each KPI.",
+   "List the checks you will make against known values before sharing."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Dashboard plan for the monthly owner meeting",
+    "code": "Purpose   : choose which branches and categories get festival stock\nKPIs      : Sales {{inr0:all.sales}} | Profit {{inr0:all.profit}} | Margin {{pct:all.margin_pct}} | Units {{n:all.units}}\nTrend     : line chart of sales by month (Month_Key)\nBreakdowns: bar chart of sales by branch; bar chart of sales and margin by category\nControls  : slicers for Year and Branch\nFooter    : source (retail workbook), refresh date, margin = profit / sales\nChecks    : total sales = {{inr:all.sales}}; 2025 = {{inr:y2025.sales}}",
+    "expected": "A page plan whose KPI values and checks use the known totals."
+   }
+  ],
+  "worked": {
+   "problem": "A draft dashboard shows a bar chart of branch sales with the vertical axis starting at ₹10,00,000. Chennai looks about 37 times as big as Salem. Is the chart fair, and how do you fix it?",
+   "solution": "It is misleading. The bar length is read as proportional to the value, and a truncated axis exaggerates differences. Chennai sold {{inr0:branch.Chennai.sales}} and Salem {{inr0:branch.Salem.sales}}. With the axis starting at ₹10,00,000, Chennai's bar shows only the part above that line, about 16.3 lakh, and Salem's bar shows about 0.4 lakh, so Chennai looks about 37 times as big, although the true ratio is only about 2.5 times. Set the axis minimum to 0, show values on the bars, and sort bars from largest to smallest. If differences are small, say so in the title."
+  },
+  "mistakes": [
+   "Starting with the charts rather than the decision. The page becomes a collection of unrelated visuals.",
+   "Including every available measure. Readers cannot tell which are important.",
+   "Using a pie chart for many categories or similar values. Bars with sorted labels are easier to compare.",
+   "Not showing the period and source. Readers cannot tell what the numbers cover or how fresh they are."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Readers ask \"is this good or bad?\"",
+    "fix": "Add context: a comparison with last year, a target, or a benchmark. Use an accent colour for results that need action."
+   },
+   {
+    "problem": "The page looks crowded.",
+    "fix": "Remove the least useful visual, shrink decoration, align items to a grid, and move detail to a second sheet or a tooltip-style table."
+   }
+  ],
+  "practice": [
+   "Redesign the plan above for a branch manager who checks daily performance: which four KPIs would you choose, and what comparison would you show?",
+   "Choose a chart type for each: (a) sales by branch, (b) monthly sales over 24 months, (c) payment methods share of lines ({{n:payment.UPI}} UPI, {{n:payment.Card}} Card, {{n:payment.Cash}} Cash, {{n:payment.Credit}} Credit). Justify each choice in one sentence.",
+   "List five checks you would run before sending a dashboard to the owner."
+  ],
+  "takeaways": [
+   "Start with purpose and audience, then choose four to six KPIs.",
+   "Arrange headline KPIs, trend and breakdowns in a logical reading order.",
+   "Use zero-based bars, restrained colour, labels, units and period.",
+   "Show source and refresh date, and verify the numbers before sharing."
+  ],
+  "selfCheck": [
+   {
+    "q": "Why show a KPI next to a comparison?",
+    "a": "A figure alone cannot be called good or bad; a comparison such as last year or a target gives it meaning."
+   },
+   {
+    "q": "Which chart type suits change over 24 months?",
+    "a": "A line chart, because it shows the trend over time."
+   },
+   {
+    "q": "Why must bar charts start at zero?",
+    "a": "Bar length represents value; a truncated axis exaggerates differences."
+   }
+  ],
+  "completion": "You have written the purpose, chosen four to six KPIs, sketched a page plan and listed the checks you will make before sharing."
+ },
+ {
+  "id": "M2-L14",
+  "description": "Guided practice for Lab DA-L05: assemble a one-page Excel sales dashboard from PivotTables, PivotCharts, KPI tiles and slicers, and verify its numbers.",
+  "objectives": [
+   "Create KPI tiles from a PivotTable that respond to slicers",
+   "Build a branch bar chart, a monthly trend line and a category chart from PivotCharts",
+   "Connect shared slicers and arrange a clean one-page layout",
+   "Verify the dashboard against known figures with and without a Year filter"
+  ],
+  "explain": "This is a short guided practice for Lab DA-L05 and has 30 minutes, so work from the workbook you built in the previous labs and follow the order below. You already have Amount, Cost, Profit, Branch, Category, Year and Month_Key columns, and PivotTables from the slicer lab. The task is assembly and checking. If you built your columns in Lab DA-L02, use its names (amount, branch_name, order_year, order_month) wherever this lesson says Amount, Branch, Year, Month_Key.\n\nCreate a new sheet named Dashboard and leave a column or row of cells for KPI tiles at the top. The tiles must react to slicers, so they cannot use a plain =SUM(Sales[Amount]), which ignores slicers. Instead create a small PivotTable with no rows or columns and only Sum of Amount, Sum of Profit and Sum of order units (quantity) in Values. Slicers connected to it filter it. A tile then reads from it with GETPIVOTDATA: type = in a tile cell and click the pivot cell; Excel writes the function for you. The margin tile is the profit tile divided by the sales tile.\n\nNext, add three PivotCharts built from pivots on a separate sheet: sales by branch (bar), sales by Month_Key (line), and sales by category (bar). Move the charts onto the Dashboard. Remove clutter: delete field buttons if they are not needed, give each chart a clear title that says the period and unit, start bars at zero and use one main colour.\n\nAdd slicers for Year, Branch and Category and connect them to every pivot, including the KPI pivot. Align the objects to a grid. Place the KPI tiles top left, the trend line below them, and the two bar charts beside it. At the bottom write a short note with the source (the retail workbook, DS-02), what the margin means (profit divided by sales) and the refresh instruction.\n\nVerification comes last and is not optional. With no slicers, the tiles should show sales {{inr0:all.sales}}, profit {{inr0:all.profit}}, margin {{pct:all.margin_pct}} and units {{n:all.units}}. Select Year 2025: sales must change to {{inr0:y2025.sales}} and margin to {{pct:y2025.margin_pct}}. If a tile does not change with the slicer, it is not connected to the KPI pivot.",
+  "topics": [
+   {
+    "title": "KPI tiles that respond",
+    "points": [
+     "A one-row PivotTable with no row fields holds the totals and responds to slicers.",
+     "GETPIVOTDATA reads a value from the pivot; click the pivot cell while typing = and Excel writes it.",
+     "Margin tile = profit tile / sales tile."
+    ]
+   },
+   {
+    "title": "Charts and slicers",
+    "points": [
+     "PivotCharts for branch, month and category; same colour for the same meaning.",
+     "Report Connections link Year, Branch and Category slicers to every pivot.",
+     "Clear titles with period and unit; bars from zero."
+    ]
+   },
+   {
+    "title": "Layout and verification",
+    "points": [
+     "KPIs top left, trend next, breakdowns beside it; align to a grid.",
+     "Footer with source, definition of margin and refresh note.",
+     "Compare tiles with known totals for no filter and Year 2025."
+    ]
+   }
+  ],
+  "realWorld": "The owner of Tamarind Lane asks for a dashboard she can open on the shop's computer and click through before the monthly meeting. The analyst builds one sheet with four KPI tiles, three charts and three slicers. With no filter the tiles show sales of {{inr0:all.sales}}, profit of {{inr0:all.profit}} and a margin of {{pct:all.margin_pct}}. When the owner clicks 2025, they change to {{inr0:y2025.sales}} and {{pct:y2025.margin_pct}}, and the charts follow. Because the analyst tested these totals against the known figures, the owner can use the dashboard in the meeting without doubting it.",
+  "steps": [
+   "Add a sheet named Dashboard. Create a PivotTable named KPI on a helper sheet with only Values: Sum of Amount, Sum of Profit and Sum of quantity.",
+   "On the Dashboard, make four tiles: Sales, Profit, Units from GETPIVOTDATA (click the pivot cells), and Margin % = Profit tile / Sales tile.",
+   "Format the tiles: ₹ with no decimals for money, 0.00% for margin, and large readable fonts.",
+   "On a Charts sheet, create pivots for sales by Branch, sales by Month_Key and sales by Category, and a PivotChart for each (bar, line, bar).",
+   "Move the three charts to the Dashboard, tidy titles, remove field buttons, start bar axes at zero and use one main colour.",
+   "Insert slicers for Year, Branch and Category and connect them to all four pivots (KPI, branch, month and category) using Report Connections.",
+   "Align everything on a grid, add a footer note with the source, the margin definition and refresh instructions.",
+   "Check without slicers: sales {{inr0:all.sales}}, profit {{inr0:all.profit}}, margin {{pct:all.margin_pct}}, units {{n:all.units}}. Then set Year 2025 and check {{inr0:y2025.sales}} and {{pct:y2025.margin_pct}}."
+  ],
+  "examples": [
+   {
+    "lang": "excel",
+    "title": "KPI tile formulas",
+    "code": "Sales tile  : =GETPIVOTDATA(\"Amount\",KPI!$A$3)\nProfit tile : =GETPIVOTDATA(\"Profit\",KPI!$A$3)\nMargin tile : =C2/B2",
+    "note": "Excel writes the GETPIVOTDATA formula when you click the pivot cell; Let Excel write GETPIVOTDATA by clicking the pivot cell; if you type it, the data field name must match the pivot's field exactly (for example \"Sum of Amount\" as shown in the pivot), otherwise you get #REF!. B2 and C2 stand for the Sales and Profit tiles in your layout.",
+    "expected": "Without filters: sales {{inr0:all.sales}}, profit {{inr0:all.profit}}, margin {{pct:all.margin_pct}}. With Year 2025 selected: sales {{inr0:y2025.sales}}, margin {{pct:y2025.margin_pct}}."
+   },
+   {
+    "lang": "text",
+    "title": "Dashboard layout (one screen)",
+    "code": "Row 1  : Title, period and source\nRow 2  : [Sales] [Profit] [Margin %] [Units]          | Slicers: Year, Branch, Category\nRow 3-4: Monthly sales line chart (24 months)\nRow 5-6: Sales by branch (bar)      | Sales by category (bar)\nFooter : Margin = Profit / Sales. Source: retail workbook. Refresh: Data > Refresh All",
+    "expected": "The page fits on one screen and each visual answers one question."
+   }
+  ],
+  "worked": {
+   "problem": "The Sales tile still shows {{inr0:all.sales}} after you click Year 2025. The charts change correctly. What is wrong?",
+   "solution": "The tile is probably calculated from the Sales table with SUM, or from a pivot that is not connected to the Year slicer. Slicers only affect connected PivotTables. Fix: build the tile from the KPI pivot with GETPIVOTDATA, then right-click the Year slicer, open Report Connections and tick the KPI pivot. Test again; the tile should read {{inr0:y2025.sales}} for 2025."
+  },
+  "mistakes": [
+   "Using =SUM(Sales[Amount]) for KPI tiles. They then ignore the slicers and show the same number whatever the viewer selects.",
+   "Forgetting to refresh pivots after changing the source data, so the dashboard shows old figures.",
+   "Crowding the page with every chart. One page, a few visuals, one question each.",
+   "Not testing slicer combinations. Test at least no filter, one year, and one branch before sharing."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "GETPIVOTDATA returns #REF!.",
+    "fix": "The referenced pivot cell is hidden by a filter or the field name changed. Rebuild the formula by clicking the pivot cell again after clearing filters."
+   },
+   {
+    "problem": "A chart still shows field buttons or cluttered labels.",
+    "fix": "Right-click the chart, choose Hide All Field Buttons on Chart, simplify the legend, and shorten the title."
+   },
+   {
+    "problem": "Slicers overlap charts and hide data.",
+    "fix": "Move them to a column on the left or top, and align them using the Slicer tab, Align options (or Shape Format for charts)."
+   }
+  ],
+  "practice": [
+   "Add a fifth tile, Average discount %, using a pivot value of Average of discount_pct, and state what it tells the owner.",
+   "Test Branch = Salem and Year = 2025 on your dashboard and write down the tile values; compare the sales with {{inr0:branch2025.Salem.sales}}.",
+   "Write a two-line reading guide for the owner: how to read the page and how to reset the slicers."
+  ],
+  "takeaways": [
+   "KPI tiles must read from a slicer-connected pivot, not from a plain SUM.",
+   "Connect every slicer to every pivot and test before sharing.",
+   "One page, four KPIs, three charts, clear titles, source and refresh note.",
+   "Verify tiles against known totals, for example {{inr0:y2025.sales}} for 2025."
+  ],
+  "selfCheck": [
+   {
+    "q": "Why does a tile based on =SUM(Sales[Amount]) not respond to slicers?",
+    "a": "Slicers filter PivotTables only; a plain SUM reads the table directly and ignores them."
+   },
+   {
+    "q": "How do you create a tile from a pivot cell?",
+    "a": "Type = in the tile cell and click the pivot cell; Excel writes a GETPIVOTDATA formula."
+   },
+   {
+    "q": "What should the Sales tile show with Year 2025 selected?",
+    "a": "{{inr0:y2025.sales}}."
+   }
+  ],
+  "completion": "Your Dashboard sheet shows four KPI tiles and three charts, the slicers control all of them, and the tiles match the known totals with no filter and with Year 2025.",
+  "datasets": [
+   "DS-02"
+  ]
+ }
+]

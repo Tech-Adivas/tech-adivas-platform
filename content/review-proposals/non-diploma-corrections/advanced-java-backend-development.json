@@ -1,0 +1,2478 @@
+{
+  "id": "advanced-java-backend-development",
+  "version": "2026.10.15-review",
+  "status": "draft",
+  "oneLineOutcome": "Build, secure, test and demonstrate a Spring Boot REST backend over a MySQL database using JDBC, JPA, Maven and Git.",
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "You can design relational tables and use JDBC with PreparedStatement and transactions to read and write MySQL data safely."
+    },
+    {
+      "id": "O2",
+      "text": "You can explain the HTTP request cycle and build a small servlet, filter and JSP page to see what frameworks hide."
+    },
+    {
+      "id": "O3",
+      "text": "You can build a layered Spring Boot REST API with validation, JSON, correct status codes and a global error handler."
+    },
+    {
+      "id": "O4",
+      "text": "You can map entities with JPA, write Spring Data repositories, avoid N+1 queries and manage transactions."
+    },
+    {
+      "id": "O5",
+      "text": "You can secure an API, test it with JUnit and Mockito, manage it with Git and Maven, and read logs and health checks."
+    },
+    {
+      "id": "O6",
+      "text": "You can plan, build, secure, test, document and demonstrate a complete backend API from a written brief."
+    }
+  ],
+  "audiences": [
+    {
+      "tier": "school",
+      "fit": "Class 12 students with Core Java experience who want to see how real server-side applications are built."
+    },
+    {
+      "tier": "college",
+      "fit": "Final-year students who know Core Java and want a backend project for their portfolio."
+    },
+    {
+      "tier": "professional",
+      "fit": "Working developers or career changers moving into Java backend roles."
+    }
+  ],
+  "prerequisites": [
+    "You know Core Java: classes, interfaces, collections, exceptions, generics and basic file handling, and can run a Maven project in an IDE.",
+    "You can read simple SQL (SELECT, INSERT, WHERE); a week 1 diagnostic on Core Java and SQL decides who needs extra support.",
+    "School learners should have finished a Core Java course or equivalent project work and be comfortable with logical reading.",
+    "Complete the stated entry diagnostic before admission; use a separate bridge and reassessment if required. Later modules require an observed progression checkpoint."
+  ],
+  "tools": [
+    "JDK 17 or 21 (long-term support) to compile and run every program, or an equivalent supported LTS",
+    "IntelliJ IDEA Community or VS Code with Java extensions as the editor and debugger, or an equivalent",
+    "Maven for dependencies, builds and test runs, using the Maven wrapper where available",
+    "MySQL Community Server and MySQL Workbench for schema design and queries, or a MySQL container run with Docker Compose, or an equivalent",
+    "Spring Boot via Spring Initializr, using the current stable release; the official requirements page lists a Java 17 minimum and newer JDKs, so lab machines decide",
+    "JUnit 5 and Mockito for unit tests; Spring Boot test support for slice and integration tests",
+    "Postman or curl to call and inspect HTTP APIs; Docker or an equivalent container tool to build and run the packaged application",
+    "Git for version history and a free hosting account or local remote for the portfolio project",
+    "A free AI assistant used only to explain errors and review code, with no private data and every answer run and checked"
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "JDBC and relational schema integration",
+      "objective": "Design normalised relational tables, write joins and grouped reports, and use JDBC with PreparedStatement and transactions from Java.",
+      "weeks": [
+        1,
+        2
+      ],
+      "hours": 16.8,
+      "theory": 6.72,
+      "practical": 10.08
+    },
+    {
+      "id": "M2",
+      "title": "Servlet/JSP legacy context and HTTP",
+      "objective": "Explain HTTP requests and responses and build a servlet, filter and JSP page to understand what Spring later automates.",
+      "weeks": [
+        2,
+        3,
+        4
+      ],
+      "hours": 21.6,
+      "theory": 8.64,
+      "practical": 12.96
+    },
+    {
+      "id": "M3",
+      "title": "Spring Boot and REST APIs",
+      "objective": "Build a layered Spring Boot REST API with validation, correct status codes, JSON and a global error handler, tested by hand with Postman or curl.",
+      "weeks": [
+        4,
+        5,
+        6
+      ],
+      "hours": 21.6,
+      "theory": 8.64,
+      "practical": 12.96
+    },
+    {
+      "id": "M4",
+      "title": "JPA/Hibernate and transactions",
+      "objective": "Map entities with JPA and Hibernate, query with Spring Data repositories, avoid N+1 queries and manage transactions.",
+      "weeks": [
+        7,
+        8,
+        9
+      ],
+      "hours": 21.6,
+      "theory": 8.64,
+      "practical": 12.96
+    },
+    {
+      "id": "M5",
+      "title": "Authentication, tests, Git/Maven and observability",
+      "objective": "Secure the API with authentication and authorisation, test it at several levels, manage code with Git and Maven, and observe it with logs and health checks.",
+      "weeks": [
+        9,
+        10,
+        11
+      ],
+      "hours": 19.2,
+      "theory": 7.68,
+      "practical": 11.52
+    },
+    {
+      "id": "M6",
+      "title": "Secure backend API project",
+      "objective": "Plan, build, harden, test, document and demonstrate a complete secure backend API from a written brief.",
+      "weeks": [
+        11,
+        12
+      ],
+      "hours": 19.2,
+      "theory": 7.68,
+      "practical": 11.52
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "module": "M1",
+      "title": "Relational design, joins and grouped reports",
+      "theory": [
+        "Table and row idea: primary keys, foreign keys and reading an entity-relationship sketch",
+        "Normalising a flat order sheet into related tables, up to third normal form",
+        "SQL joins for real reports: INNER and LEFT JOIN with aliases and join conditions",
+        "GROUP BY, HAVING and aggregates, with practice to predict the GROUP BY result before running it",
+        "Installing MySQL, using MySQL Workbench and a safe least-privilege database user for the course",
+        "One index on a 10,000-row synthetic table and reading EXPLAIN before and after, so later performance checks have a baseline"
+      ],
+      "lab": "Install the tools, run the Core Java and SQL diagnostic, design a fictional enrolment schema, load synthetic rows, write five join and GROUP BY reports predicting each result first, then add one index and compare EXPLAIN.",
+      "deliverable": "schema.sql, seed.sql and reports.sql with five commented queries, an ER sketch, a predicted versus actual note and an EXPLAIN before-and-after extract.",
+      "checkpoint": "A 10-question check on keys, joins and GROUP BY output, and a short timed task to write one join report from a written question.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Normalise a given flat library-loans sheet into three tables and write one report listing members with overdue loans."
+    },
+    {
+      "n": 2,
+      "module": "M1",
+      "title": "JDBC with PreparedStatement, and the HTTP cycle",
+      "theory": [
+        "The JDBC flow: driver, Connection, Statement, ResultSet, try-with-resources and why a connection pool exists",
+        "Use PreparedStatement with parameters instead of joining strings into SQL",
+        "Recognise SQL injection with a safe demonstration on your own local database",
+        "Transactions in JDBC: commit, rollback and turning auto-commit off",
+        "HTTP in detail: request line, headers, body, methods and status classes seen in browser dev tools",
+        "Keeping database credentials in configuration, and mapping rows into Java records with a small stream pipeline"
+      ],
+      "lab": "Build a Maven JDBC DAO for students and enrolments with PreparedStatement, show a string-built query being injected on the local copy then fixed, and roll back a failed two-step enrolment transaction.",
+      "deliverable": "A Maven project with a DAO class, a before-and-after injection demonstration note, a transaction rollback log and a browser dev-tools screenshot of one HTTP request annotated.",
+      "checkpoint": "A 10-question check on PreparedStatement and SQL injection, and a 5-minute trainer viva on the rollback.",
+      "outcomes": [
+        "O1",
+        "O2"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 408,
+          "theory": 163
+        },
+        {
+          "module": "M2",
+          "minutes": 192,
+          "theory": 77
+        }
+      ],
+      "homework": "Add a DAO method that returns enrolments for one course with a join, using a parameter."
+    },
+    {
+      "n": 3,
+      "module": "M2",
+      "title": "Servlets, forms, sessions and filters",
+      "theory": [
+        "Servlet container, the servlet lifecycle, annotations versus web.xml and the jakarta.servlet package names older tutorials lack",
+        "doGet and doPost, request parameters and HTML forms",
+        "Sessions and cookies with HttpOnly and SameSite flags, and why server code must never trust client data",
+        "Filters, the filter chain and writing a request-logging filter",
+        "Deploying a WAR to Tomcat and reading its logs when something fails"
+      ],
+      "lab": "Build a servlet app that lists courses from the DAO, accepts a form POST to add one with server-side checks, counts visits in the session and logs requests in a filter.",
+      "deliverable": "A WAR or Maven project with servlet and filter, a Tomcat log extract showing three logged requests, and a curl transcript with response headers.",
+      "checkpoint": "A written check on the servlet lifecycle and sessions, with a trainer demo of the form and filter.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Add a simple filter that blocks requests to an admin path unless a session attribute is set, and test it with curl."
+    },
+    {
+      "n": 4,
+      "module": "M2",
+      "title": "JSP, MVC, and the first Spring Boot project",
+      "theory": [
+        "JSP basics, the MVC split and why servlet and JSP are legacy for new projects",
+        "A written note: what a framework handles that you wrote by hand in servlets",
+        "Generating a Spring Boot project with Spring Initializr and reading its starters",
+        "Dependency injection, beans and constructor injection; how auto-configuration turns starters into running beans",
+        "Running the app, the embedded server, application properties, and how Spring MVC's front servlet replaces your hand-written ones"
+      ],
+      "lab": "Add a JSP view to the servlet app, then create a Spring Boot project that serves a hello endpoint and one injected service bean, comparing lines of code and effort with the servlet version.",
+      "deliverable": "The servlet app with a working JSP, a new Spring Boot project that returns JSON from a hello endpoint, and a one-page comparison note.",
+      "checkpoint": "A 10-question check on MVC and dependency injection, and a trainer inspection of the running Spring Boot app.",
+      "outcomes": [
+        "O2",
+        "O3"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 504,
+          "theory": 202
+        },
+        {
+          "module": "M3",
+          "minutes": 96,
+          "theory": 38
+        }
+      ],
+      "homework": "Add a second injected bean that formats a greeting and call it from the controller."
+    },
+    {
+      "n": 5,
+      "module": "M3",
+      "title": "Designing REST endpoints with Spring Boot",
+      "theory": [
+        "API as a waiter: a client orders, the API carries the order to the kitchen and returns the dish",
+        "Designing a REST endpoint with Spring Boot: resources, nouns in URLs and verbs as HTTP methods",
+        "HTTP status codes: 200, 201, 204, 400, 404 and 409 and when each is right",
+        "Flow of a REST request: client, controller, service, repository and back with JSON",
+        "DTOs versus entities and JSON handling with Jackson"
+      ],
+      "lab": "Build course and student CRUD endpoints with an in-memory store, DTOs and the correct status code for each outcome, and trace one request through the layers with log lines.",
+      "deliverable": "A Spring Boot project with CRUD controllers, a Postman collection with saved examples, and a table of endpoint, method and status codes.",
+      "checkpoint": "A 10-question check on REST design and status codes, and a trainer demo of three calls in Postman.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Draw the request flow for POST /courses as a numbered diagram from client to response."
+    },
+    {
+      "n": 6,
+      "module": "M3",
+      "title": "Validation, error handling and API documentation",
+      "theory": [
+        "Bean Validation annotations on DTOs and how to validate input and return 400 with field messages",
+        "Global exception handling with @RestControllerAdvice and a consistent error body, including the standard problem-details shape",
+        "Pagination, sorting and filtering parameters on list endpoints, and the idea of versioning an API (path or header)",
+        "Configuration with application properties and profiles for development and test",
+        "Documenting the API with an OpenAPI description and a Postman collection",
+        "Making the API a good citizen: idempotent PUT and DELETE, safe GET, and what a client may retry"
+      ],
+      "lab": "Add validation rules, a 404 and a 409 handler and a pageable list, return errors in one problem-details shape, test invalid inputs on purpose, and publish a documented collection and OpenAPI description.",
+      "deliverable": "The updated project, a Postman collection with invalid-input examples, and an error-response sheet showing the body for each failure.",
+      "checkpoint": "A timed 30-minute task: add one validated endpoint from a written spec and prove its 400 response.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Write validation rules for an email field and a date of birth, and list three bad values for each."
+    },
+    {
+      "n": 7,
+      "module": "M4",
+      "title": "JPA entities, relationships and Spring Data",
+      "theory": [
+        "Object-relational mapping with Jakarta Persistence annotations: @Entity, @Id, generated keys and column mapping",
+        "@OneToMany, @ManyToOne and @ManyToMany, and which side owns the relationship",
+        "Spring Data repository interfaces: derived query names, @Query and paging",
+        "Replacing the in-memory store with MySQL (local or in a Docker Compose container) and a schema migration script",
+        "A short recap of DTO mapping so entities are not exposed directly"
+      ],
+      "lab": "Connect the API to MySQL, map students, courses and enrolments, write a Spring Data repository with three derived queries and one @Query, and move table creation into a migration.",
+      "deliverable": "The project with entities, repositories and a migration script, plus a screenshot of rows created through the API and shown in MySQL Workbench.",
+      "checkpoint": "A 10-question check on mapping and Spring Data, and a trainer viva on which side owns one relationship.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Add a repository method that finds students enrolled in more than two courses."
+    },
+    {
+      "n": 8,
+      "module": "M4",
+      "title": "Lazy loading, N+1 queries and transactions",
+      "theory": [
+        "Lazy versus eager loading and how a LazyInitializationException happens",
+        "Recognise the N+1 query problem by switching on SQL logging and counting queries",
+        "Fixing N+1 with JOIN FETCH, entity graphs and projections",
+        "@Transactional: boundaries, rollback on runtime exceptions, propagation and isolation basics",
+        "Optimistic locking with @Version and returning 409 on a conflict",
+        "Concurrent bookings: reproduce an overbooking race with parallel requests, then compare optimistic and pessimistic locking"
+      ],
+      "lab": "Expose an N+1 problem, record the query count, fix it, write a transactional enrolment service that rolls back past a seat limit, then fire parallel requests at the last seat and make only one succeed. Any AI suggestion is run and measured.",
+      "deliverable": "SQL log extracts with query counts before and after the fix, a rollback demo, and a parallel-request run showing one 201 and the rest 409.",
+      "checkpoint": "A timed task: given a slow endpoint and its log, find the N+1 cause and fix it, followed by a 5-minute viva.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Explain in six lines why a transaction around a controller method is usually the wrong place."
+    },
+    {
+      "n": 9,
+      "module": "M5",
+      "title": "Version control, Maven and authentication",
+      "theory": [
+        "Why version control: history, branches, review and recovery, with Git commit, branch and merge",
+        "Pull requests, code review habits, merge conflicts and meaningful commit messages",
+        "Maven lifecycle, dependency scopes and checking dependencies for known vulnerabilities",
+        "Authentication versus authorisation and hashing passwords with a PasswordEncoder",
+        "A short recap of @Transactional boundaries from last week's rollback"
+      ],
+      "lab": "Put the project under Git on a feature branch, resolve a planted merge conflict, add user registration with hashed passwords and a basic login, and run a dependency check.",
+      "deliverable": "A Git log showing a feature branch merge and a resolved conflict, a users table with hashed passwords, and a note on any vulnerable dependency found.",
+      "checkpoint": "A 10-question check on Git and hashing, and a trainer inspection of the Git log and password storage.",
+      "outcomes": [
+        "O4",
+        "O5"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 96,
+          "theory": 38
+        },
+        {
+          "module": "M5",
+          "minutes": 504,
+          "theory": 202
+        }
+      ],
+      "homework": "Write a README section on how to clone, configure the database and run the project."
+    },
+    {
+      "n": 10,
+      "module": "M5",
+      "title": "Securing the API and testing it",
+      "theory": [
+        "Spring Security: SecurityFilterChain, roles, method checks; a signed expiring token, and why signing is not encryption",
+        "Common API risks: broken access control, injection, secrets in source and CORS",
+        "Why test software: catching regressions and giving safe room to change code",
+        "Choose backend tests: unit tests with JUnit 5 and Mockito, web-layer slices and integration tests on a throwaway in-memory or container database",
+        "Testing secured endpoints for 401 and 403 responses"
+      ],
+      "lab": "Protect endpoints by admin and student role, then write unit tests for the enrolment service, a web-layer test for one controller and an integration test against a test database.",
+      "deliverable": "A secured API, a test report with at least 15 passing tests, and screenshots of a 401 and a 403 from Postman.",
+      "checkpoint": "A timed task: protect a new endpoint and write one test proving a student cannot call it.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Write a table of five endpoints, the role allowed for each and the test that proves it."
+    },
+    {
+      "n": 11,
+      "module": "M6",
+      "title": "Observability, portfolio project planning and thin slices",
+      "theory": [
+        "Logging levels, structured messages and never logging passwords or tokens",
+        "Actuator health and metrics, a correlation id in every log line, what distributed tracing adds, and a simple CI run on every push",
+        "Reading a portfolio project brief into requirements, entities and endpoints",
+        "Designing the schema and API contract before coding and reviewing it with a peer",
+        "Building in thin vertical slices with a test beside each slice",
+        "Monolith first: why this API is one well-layered service, and what changes when services are split (concept only)"
+      ],
+      "lab": "Add logging and a health endpoint, set up a simple CI build, choose a portfolio project brief, write the API contract and schema, and finish the first vertical slice with its test.",
+      "deliverable": "A portfolio project repository with the contract, schema script, first slice with a passing test, a health endpoint screenshot and a CI run result.",
+      "checkpoint": "A 10-minute design review: a peer and the trainer question the schema and endpoint list, and one question on when splitting into services would be worth it.",
+      "outcomes": [
+        "O5",
+        "O6"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 48,
+          "theory": 19
+        },
+        {
+          "module": "M6",
+          "minutes": 552,
+          "theory": 221
+        }
+      ],
+      "homework": "Complete the second vertical slice and add two tests, including one for an invalid input."
+    },
+    {
+      "n": 12,
+      "module": "M6",
+      "title": "Portfolio project hardening, README and demonstration",
+      "theory": [
+        "A security review checklist: access rules, validation, secrets, error messages and dependencies",
+        "Performance sanity checks: EXPLAIN on the slowest query, N+1 re-check and page size limits",
+        "Packaging an executable JAR and a Dockerfile, environment configuration, and running from a clean machine",
+        "Writing a technical README with setup, endpoint table, sample calls and known limits",
+        "Checking AI-suggested code by reading, running and testing it, and recording the verdict",
+        "Giving a demo and answering viva questions on design, security and tests"
+      ],
+      "lab": "Finish the remaining features, complete the security checklist, run the performance check, build the JAR and container image, write the README, test setup on a second machine and rehearse the demo.",
+      "deliverable": "The final repository with source, migrations, tests, Dockerfile, README, Postman collection, completed checklist and at least ten meaningful commits.",
+      "checkpoint": "Portfolio project demo and viva: run the API, run the tests, show a 403, and explain one design choice and one bug fixed.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Write a short reflection on one security weakness your API still has and how you would close it."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Course booking secure backend API",
+      "problem": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "tasks": [
+        "Write requirements, a schema with migrations and an API contract before coding",
+        "Build course, batch, student and booking endpoints with DTOs, validation and correct status codes",
+        "Map entities with JPA, prevent overbooking with a transaction and remove any N+1 query",
+        "Add registration, hashed passwords, login and admin and student roles on endpoints",
+        "Write at least 20 JUnit and Mockito tests, including 401, 403 and invalid-input cases",
+        "Complete a security checklist, package a JAR with a Dockerfile, write the README and keep at least ten meaningful Git commits",
+        "Demonstrate the API and explain one design choice and one bug fixed",
+        "A clean environment runs the API, applies migrations, rejects a cross-user request and rolls back a failed transfer."
+      ],
+      "sampleInput": "Synthetic seed data of 5 courses, 10 batches and 20 students, plus API calls such as POST /bookings from a student token and POST /courses from an admin token.",
+      "expectedOutput": "A running API where a student booking succeeds with 201, a full batch returns 409, a student creating a course gets 403, an unauthenticated call gets 401, and the test suite passes. Include a changed-input run, a fault diagnosis and an explanation of the checks performed.",
+      "rubric": [
+        {
+          "criterion": "Working features and correct API behaviour",
+          "weight": 30
+        },
+        {
+          "criterion": "Security and access control",
+          "weight": 20
+        },
+        {
+          "criterion": "Tests and test-case choice",
+          "weight": 20
+        },
+        {
+          "criterion": "README, migrations and Git history",
+          "weight": 15
+        },
+        {
+          "criterion": "Demonstration and viva answers",
+          "weight": 15
+        }
+      ],
+      "extension": "Add a waiting list with a scheduled promotion job, or containerise the app and database with a Compose file."
+    }
+  ],
+  "lessons": [
+    {
+      "week": 1,
+      "title": "SQL joins for real reports",
+      "explain": "Relational databases keep data in separate tables to avoid repetition: customers in one table, orders in another. A join connects them using a key, usually a primary key in one table and a foreign key in the other. INNER JOIN keeps only matching rows; LEFT JOIN keeps every row from the left table even when there is no match, which is how you find customers who have never ordered.",
+      "steps": [
+        "Create customers(id, name) and orders(id, customer_id, amount).",
+        "Insert three customers and four orders; leave one customer without orders.",
+        "Write SELECT c.name, o.amount FROM customers c INNER JOIN orders o ON o.customer_id = c.id;",
+        "Change it to LEFT JOIN and notice the extra row with NULL.",
+        "Add GROUP BY c.name and SUM(o.amount) to produce a total per customer."
+      ],
+      "realWorld": "A shop keeps a customer register and a separate bill book. To see what each customer bought, you match the customer number written on each bill with the register.",
+      "worked": {
+        "problem": "Customers: Anu, Ravi, Meena. Orders: Anu 500, Anu 200, Ravi 300. Which query lists customers with no orders?",
+        "solution": "SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL; It returns Meena."
+      },
+      "mistakes": [
+        "Forgetting the ON condition, which produces every combination of rows.",
+        "Using INNER JOIN when the unmatched rows are exactly what you need.",
+        "Selecting columns with the same name from two tables without aliases."
+      ],
+      "practice": [
+        "Write a query that shows each customer and the number of orders (0 included).",
+        "Find the customer with the highest total spend.",
+        "Explain why a foreign key helps data quality."
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "customers.id",
+          "name",
+          "orders.customer_id",
+          "amount"
+        ],
+        "rows": [
+          [
+            "1",
+            "Anu",
+            "1",
+            "500"
+          ],
+          [
+            "1",
+            "Anu",
+            "1",
+            "200"
+          ],
+          [
+            "2",
+            "Ravi",
+            "2",
+            "300"
+          ],
+          [
+            "3",
+            "Meena",
+            "NULL",
+            "NULL"
+          ]
+        ],
+        "alt": {
+          "en": "Result of a LEFT JOIN of customers and orders.",
+          "ta": "customers மற்றும் orders-ன் LEFT JOIN முடிவு."
+        }
+      }
+    },
+    {
+      "week": 5,
+      "title": "Designing a REST endpoint with Spring Boot",
+      "explain": "A REST API exposes resources such as products through URLs and uses HTTP methods for actions: GET reads, POST creates, PUT or PATCH updates and DELETE removes. In Spring Boot a controller class maps a URL and method to a Java method, which calls a service and returns an object that Spring converts to JSON along with a suitable status code. Keeping the controller thin and the rules in a service makes the code easy to test.",
+      "steps": [
+        "Create a Product class with id, name and price.",
+        "Create ProductController annotated with @RestController and @RequestMapping(\"/api/products\").",
+        "Add @GetMapping(\"/{id}\") that calls productService.find(id).",
+        "Return 404 with a clear message when the product does not exist.",
+        "Add @PostMapping that validates the body and returns 201 with the saved product.",
+        "Call the endpoints with curl or Postman and compare the status codes."
+      ],
+      "realWorld": "A restaurant menu app calls the server to read the menu (GET) and to place an order (POST); the server answers with data and a status such as 201 Created.",
+      "worked": {
+        "problem": "A client calls GET /api/products/99 and no product 99 exists. What should the API return?",
+        "solution": "Status 404 Not Found with a short JSON error such as {\"message\":\"Product 99 not found\"}. Returning 200 with an empty body would hide the problem."
+      },
+      "mistakes": [
+        "Putting database or business logic directly in the controller.",
+        "Returning 200 for every outcome, including errors.",
+        "Using verbs in URLs, such as /getProduct, instead of nouns and HTTP methods."
+      ],
+      "practice": [
+        "Design the URLs and methods for customers: list, view, create, update, delete.",
+        "Add a query parameter ?minPrice= to filter products and test it.",
+        "Write the JSON body and expected status for a failed POST with a negative price."
+      ],
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "Client: curl, browser, mobile app",
+            "ta": "Client: curl, உலாவி, மொபைல் செயலி"
+          },
+          {
+            "en": "Controller: URL + HTTP method",
+            "ta": "Controller: URL மற்றும் HTTP முறை"
+          },
+          {
+            "en": "Service: business rules",
+            "ta": "Service: வணிக விதிகள்"
+          },
+          {
+            "en": "Repository: database access",
+            "ta": "Repository: தரவுத்தள அணுகல்"
+          }
+        ],
+        "alt": {
+          "en": "Layers a REST request passes through.",
+          "ta": "REST கோரிக்கை கடந்து செல்லும் அடுக்குகள்."
+        }
+      }
+    },
+    {
+      "week": 1,
+      "title": "Guided workshop: Relational design, joins and grouped reports",
+      "explain": "This instructor-led workshop applies the following course concepts: Table and row idea: primary keys, foreign keys and reading an entity-relationship sketch; Normalising a flat order sheet into related tables, up to third normal form; SQL joins for real reports: INNER and LEFT JOIN with aliases and join conditions; GROUP BY, HAVING and aggregates, with practice to predict the GROUP BY result before running it; Installing MySQL, using MySQL Workbench and a safe least-privilege database user for the course; One index on a 10,000-row synthetic table and reading EXPLAIN before and after, so later performance checks have a baseline. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Table and row idea: primary keys, foreign keys and reading an entity-relationship sketch",
+        "Complete the practical: Install the tools, run the Core Java and SQL diagnostic, design a fictional enrolment schema, load synthetic rows, write five join and GROUP BY reports predicting each result first, then add one index and compare EXPLAIN.",
+        "Compare the result with: A 10-question check on keys, joins and GROUP BY output, and a short timed task to write one join report from a written question.",
+        "Revise errors and submit: schema.sql, seed.sql and reports.sql with five commented queries, an ER sketch, a predicted versus actual note and an EXPLAIN before-and-after extract."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "schema.sql, seed.sql and reports.sql with five commented queries, an ER sketch, a predicted versus actual note and an EXPLAIN before-and-after extract. Verify it using A 10-question check on keys, joins and GROUP BY output, and a short timed task to write one join report from a written question."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Install the tools, run the Core Java and SQL diagnostic, design a fictional enrolment schema, load synthetic rows, write five join and GROUP BY reports predicting each result first, then add one index and compare EXPLAIN.",
+        "Normalise a given flat library-loans sheet into three tables and write one report listing members with overdue loans."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 2,
+      "title": "Guided workshop: JDBC with PreparedStatement, and the HTTP cycle",
+      "explain": "This instructor-led workshop applies the following course concepts: The JDBC flow: driver, Connection, Statement, ResultSet, try-with-resources and why a connection pool exists; Use PreparedStatement with parameters instead of joining strings into SQL; Recognise SQL injection with a safe demonstration on your own local database; Transactions in JDBC: commit, rollback and turning auto-commit off; HTTP in detail: request line, headers, body, methods and status classes seen in browser dev tools; Keeping database credentials in configuration, and mapping rows into Java records with a small stream pipeline. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: The JDBC flow: driver, Connection, Statement, ResultSet, try-with-resources and why a connection pool exists",
+        "Complete the practical: Build a Maven JDBC DAO for students and enrolments with PreparedStatement, show a string-built query being injected on the local copy then fixed, and roll back a failed two-step enrolment transaction.",
+        "Compare the result with: A 10-question check on PreparedStatement and SQL injection, and a 5-minute trainer viva on the rollback.",
+        "Revise errors and submit: A Maven project with a DAO class, a before-and-after injection demonstration note, a transaction rollback log and a browser dev-tools screenshot of one HTTP request annotated."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "A Maven project with a DAO class, a before-and-after injection demonstration note, a transaction rollback log and a browser dev-tools screenshot of one HTTP request annotated. Verify it using A 10-question check on PreparedStatement and SQL injection, and a 5-minute trainer viva on the rollback."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Build a Maven JDBC DAO for students and enrolments with PreparedStatement, show a string-built query being injected on the local copy then fixed, and roll back a failed two-step enrolment transaction.",
+        "Add a DAO method that returns enrolments for one course with a join, using a parameter."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 3,
+      "title": "Guided workshop: Servlets, forms, sessions and filters",
+      "explain": "This instructor-led workshop applies the following course concepts: Servlet container, the servlet lifecycle, annotations versus web.xml and the jakarta.servlet package names older tutorials lack; doGet and doPost, request parameters and HTML forms; Sessions and cookies with HttpOnly and SameSite flags, and why server code must never trust client data; Filters, the filter chain and writing a request-logging filter; Deploying a WAR to Tomcat and reading its logs when something fails. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Servlet container, the servlet lifecycle, annotations versus web.xml and the jakarta.servlet package names older tutorials lack",
+        "Complete the practical: Build a servlet app that lists courses from the DAO, accepts a form POST to add one with server-side checks, counts visits in the session and logs requests in a filter.",
+        "Compare the result with: A written check on the servlet lifecycle and sessions, with a trainer demo of the form and filter.",
+        "Revise errors and submit: A WAR or Maven project with servlet and filter, a Tomcat log extract showing three logged requests, and a curl transcript with response headers."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "A WAR or Maven project with servlet and filter, a Tomcat log extract showing three logged requests, and a curl transcript with response headers. Verify it using A written check on the servlet lifecycle and sessions, with a trainer demo of the form and filter."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Build a servlet app that lists courses from the DAO, accepts a form POST to add one with server-side checks, counts visits in the session and logs requests in a filter.",
+        "Add a simple filter that blocks requests to an admin path unless a session attribute is set, and test it with curl."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 4,
+      "title": "Guided workshop: JSP, MVC, and the first Spring Boot project",
+      "explain": "This instructor-led workshop applies the following course concepts: JSP basics, the MVC split and why servlet and JSP are legacy for new projects; A written note: what a framework handles that you wrote by hand in servlets; Generating a Spring Boot project with Spring Initializr and reading its starters; Dependency injection, beans and constructor injection; how auto-configuration turns starters into running beans; Running the app, the embedded server, application properties, and how Spring MVC's front servlet replaces your hand-written ones. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: JSP basics, the MVC split and why servlet and JSP are legacy for new projects",
+        "Complete the practical: Add a JSP view to the servlet app, then create a Spring Boot project that serves a hello endpoint and one injected service bean, comparing lines of code and effort with the servlet version.",
+        "Compare the result with: A 10-question check on MVC and dependency injection, and a trainer inspection of the running Spring Boot app.",
+        "Revise errors and submit: The servlet app with a working JSP, a new Spring Boot project that returns JSON from a hello endpoint, and a one-page comparison note."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "The servlet app with a working JSP, a new Spring Boot project that returns JSON from a hello endpoint, and a one-page comparison note. Verify it using A 10-question check on MVC and dependency injection, and a trainer inspection of the running Spring Boot app."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Add a JSP view to the servlet app, then create a Spring Boot project that serves a hello endpoint and one injected service bean, comparing lines of code and effort with the servlet version.",
+        "Add a second injected bean that formats a greeting and call it from the controller."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 5,
+      "title": "Guided workshop: Designing REST endpoints with Spring Boot",
+      "explain": "This instructor-led workshop applies the following course concepts: API as a waiter: a client orders, the API carries the order to the kitchen and returns the dish; Designing a REST endpoint with Spring Boot: resources, nouns in URLs and verbs as HTTP methods; HTTP status codes: 200, 201, 204, 400, 404 and 409 and when each is right; Flow of a REST request: client, controller, service, repository and back with JSON; DTOs versus entities and JSON handling with Jackson. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: API as a waiter: a client orders, the API carries the order to the kitchen and returns the dish",
+        "Complete the practical: Build course and student CRUD endpoints with an in-memory store, DTOs and the correct status code for each outcome, and trace one request through the layers with log lines.",
+        "Compare the result with: A 10-question check on REST design and status codes, and a trainer demo of three calls in Postman.",
+        "Revise errors and submit: A Spring Boot project with CRUD controllers, a Postman collection with saved examples, and a table of endpoint, method and status codes."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "A Spring Boot project with CRUD controllers, a Postman collection with saved examples, and a table of endpoint, method and status codes. Verify it using A 10-question check on REST design and status codes, and a trainer demo of three calls in Postman."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Build course and student CRUD endpoints with an in-memory store, DTOs and the correct status code for each outcome, and trace one request through the layers with log lines.",
+        "Draw the request flow for POST /courses as a numbered diagram from client to response."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 6,
+      "title": "Guided workshop: Validation, error handling and API documentation",
+      "explain": "This instructor-led workshop applies the following course concepts: Bean Validation annotations on DTOs and how to validate input and return 400 with field messages; Global exception handling with @RestControllerAdvice and a consistent error body, including the standard problem-details shape; Pagination, sorting and filtering parameters on list endpoints, and the idea of versioning an API (path or header); Configuration with application properties and profiles for development and test; Documenting the API with an OpenAPI description and a Postman collection; Making the API a good citizen: idempotent PUT and DELETE, safe GET, and what a client may retry. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Bean Validation annotations on DTOs and how to validate input and return 400 with field messages",
+        "Complete the practical: Add validation rules, a 404 and a 409 handler and a pageable list, return errors in one problem-details shape, test invalid inputs on purpose, and publish a documented collection and OpenAPI description.",
+        "Compare the result with: A timed 30-minute task: add one validated endpoint from a written spec and prove its 400 response.",
+        "Revise errors and submit: The updated project, a Postman collection with invalid-input examples, and an error-response sheet showing the body for each failure."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "The updated project, a Postman collection with invalid-input examples, and an error-response sheet showing the body for each failure. Verify it using A timed 30-minute task: add one validated endpoint from a written spec and prove its 400 response."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Add validation rules, a 404 and a 409 handler and a pageable list, return errors in one problem-details shape, test invalid inputs on purpose, and publish a documented collection and OpenAPI description.",
+        "Write validation rules for an email field and a date of birth, and list three bad values for each."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 7,
+      "title": "Guided workshop: JPA entities, relationships and Spring Data",
+      "explain": "This instructor-led workshop applies the following course concepts: Object-relational mapping with Jakarta Persistence annotations: @Entity, @Id, generated keys and column mapping; @OneToMany, @ManyToOne and @ManyToMany, and which side owns the relationship; Spring Data repository interfaces: derived query names, @Query and paging; Replacing the in-memory store with MySQL (local or in a Docker Compose container) and a schema migration script; A short recap of DTO mapping so entities are not exposed directly. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Object-relational mapping with Jakarta Persistence annotations: @Entity, @Id, generated keys and column mapping",
+        "Complete the practical: Connect the API to MySQL, map students, courses and enrolments, write a Spring Data repository with three derived queries and one @Query, and move table creation into a migration.",
+        "Compare the result with: A 10-question check on mapping and Spring Data, and a trainer viva on which side owns one relationship.",
+        "Revise errors and submit: The project with entities, repositories and a migration script, plus a screenshot of rows created through the API and shown in MySQL Workbench."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "The project with entities, repositories and a migration script, plus a screenshot of rows created through the API and shown in MySQL Workbench. Verify it using A 10-question check on mapping and Spring Data, and a trainer viva on which side owns one relationship."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Connect the API to MySQL, map students, courses and enrolments, write a Spring Data repository with three derived queries and one @Query, and move table creation into a migration.",
+        "Add a repository method that finds students enrolled in more than two courses."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 8,
+      "title": "Guided workshop: Lazy loading, N+1 queries and transactions",
+      "explain": "This instructor-led workshop applies the following course concepts: Lazy versus eager loading and how a LazyInitializationException happens; Recognise the N+1 query problem by switching on SQL logging and counting queries; Fixing N+1 with JOIN FETCH, entity graphs and projections; @Transactional: boundaries, rollback on runtime exceptions, propagation and isolation basics; Optimistic locking with @Version and returning 409 on a conflict; Concurrent bookings: reproduce an overbooking race with parallel requests, then compare optimistic and pessimistic locking. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Lazy versus eager loading and how a LazyInitializationException happens",
+        "Complete the practical: Expose an N+1 problem, record the query count, fix it, write a transactional enrolment service that rolls back past a seat limit, then fire parallel requests at the last seat and make only one succeed. Any AI suggestion is run and measured.",
+        "Compare the result with: A timed task: given a slow endpoint and its log, find the N+1 cause and fix it, followed by a 5-minute viva.",
+        "Revise errors and submit: SQL log extracts with query counts before and after the fix, a rollback demo, and a parallel-request run showing one 201 and the rest 409."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "SQL log extracts with query counts before and after the fix, a rollback demo, and a parallel-request run showing one 201 and the rest 409. Verify it using A timed task: given a slow endpoint and its log, find the N+1 cause and fix it, followed by a 5-minute viva."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Expose an N+1 problem, record the query count, fix it, write a transactional enrolment service that rolls back past a seat limit, then fire parallel requests at the last seat and make only one succeed. Any AI suggestion is run and measured.",
+        "Explain in six lines why a transaction around a controller method is usually the wrong place."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 9,
+      "title": "Guided workshop: Version control, Maven and authentication",
+      "explain": "This instructor-led workshop applies the following course concepts: Why version control: history, branches, review and recovery, with Git commit, branch and merge; Pull requests, code review habits, merge conflicts and meaningful commit messages; Maven lifecycle, dependency scopes and checking dependencies for known vulnerabilities; Authentication versus authorisation and hashing passwords with a PasswordEncoder; A short recap of @Transactional boundaries from last week's rollback. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Why version control: history, branches, review and recovery, with Git commit, branch and merge",
+        "Complete the practical: Put the project under Git on a feature branch, resolve a planted merge conflict, add user registration with hashed passwords and a basic login, and run a dependency check.",
+        "Compare the result with: A 10-question check on Git and hashing, and a trainer inspection of the Git log and password storage.",
+        "Revise errors and submit: A Git log showing a feature branch merge and a resolved conflict, a users table with hashed passwords, and a note on any vulnerable dependency found."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "A Git log showing a feature branch merge and a resolved conflict, a users table with hashed passwords, and a note on any vulnerable dependency found. Verify it using A 10-question check on Git and hashing, and a trainer inspection of the Git log and password storage."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Put the project under Git on a feature branch, resolve a planted merge conflict, add user registration with hashed passwords and a basic login, and run a dependency check.",
+        "Write a README section on how to clone, configure the database and run the project."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 10,
+      "title": "Guided workshop: Securing the API and testing it",
+      "explain": "This instructor-led workshop applies the following course concepts: Spring Security: SecurityFilterChain, roles, method checks; a signed expiring token, and why signing is not encryption; Common API risks: broken access control, injection, secrets in source and CORS; Why test software: catching regressions and giving safe room to change code; Choose backend tests: unit tests with JUnit 5 and Mockito, web-layer slices and integration tests on a throwaway in-memory or container database; Testing secured endpoints for 401 and 403 responses. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Spring Security: SecurityFilterChain, roles, method checks; a signed expiring token, and why signing is not encryption",
+        "Complete the practical: Protect endpoints by admin and student role, then write unit tests for the enrolment service, a web-layer test for one controller and an integration test against a test database.",
+        "Compare the result with: A timed task: protect a new endpoint and write one test proving a student cannot call it.",
+        "Revise errors and submit: A secured API, a test report with at least 15 passing tests, and screenshots of a 401 and a 403 from Postman."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "A secured API, a test report with at least 15 passing tests, and screenshots of a 401 and a 403 from Postman. Verify it using A timed task: protect a new endpoint and write one test proving a student cannot call it."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Protect endpoints by admin and student role, then write unit tests for the enrolment service, a web-layer test for one controller and an integration test against a test database.",
+        "Write a table of five endpoints, the role allowed for each and the test that proves it."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 11,
+      "title": "Guided workshop: Observability, portfolio project planning and thin slices",
+      "explain": "This instructor-led workshop applies the following course concepts: Logging levels, structured messages and never logging passwords or tokens; Actuator health and metrics, a correlation id in every log line, what distributed tracing adds, and a simple CI run on every push; Reading a portfolio project brief into requirements, entities and endpoints; Designing the schema and API contract before coding and reviewing it with a peer; Building in thin vertical slices with a test beside each slice; Monolith first: why this API is one well-layered service, and what changes when services are split (concept only). Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Logging levels, structured messages and never logging passwords or tokens",
+        "Complete the practical: Add logging and a health endpoint, set up a simple CI build, choose a portfolio project brief, write the API contract and schema, and finish the first vertical slice with its test.",
+        "Compare the result with: A 10-minute design review: a peer and the trainer question the schema and endpoint list, and one question on when splitting into services would be worth it.",
+        "Revise errors and submit: A portfolio project repository with the contract, schema script, first slice with a passing test, a health endpoint screenshot and a CI run result."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "A portfolio project repository with the contract, schema script, first slice with a passing test, a health endpoint screenshot and a CI run result. Verify it using A 10-minute design review: a peer and the trainer question the schema and endpoint list, and one question on when splitting into services would be worth it."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Add logging and a health endpoint, set up a simple CI build, choose a portfolio project brief, write the API contract and schema, and finish the first vertical slice with its test.",
+        "Complete the second vertical slice and add two tests, including one for an invalid input."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 12,
+      "title": "Guided workshop: Portfolio project hardening, README and demonstration",
+      "explain": "This instructor-led workshop applies the following course concepts: A security review checklist: access rules, validation, secrets, error messages and dependencies; Performance sanity checks: EXPLAIN on the slowest query, N+1 re-check and page size limits; Packaging an executable JAR and a Dockerfile, environment configuration, and running from a clean machine; Writing a technical README with setup, endpoint table, sample calls and known limits; Checking AI-suggested code by reading, running and testing it, and recording the verdict; Giving a demo and answering viva questions on design, security and tests. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: A security review checklist: access rules, validation, secrets, error messages and dependencies",
+        "Complete the practical: Finish the remaining features, complete the security checklist, run the performance check, build the JAR and container image, write the README, test setup on a second machine and rehearse the demo.",
+        "Compare the result with: Portfolio project demo and viva: run the API, run the tests, show a 403, and explain one design choice and one bug fixed.",
+        "Revise errors and submit: The final repository with source, migrations, tests, Dockerfile, README, Postman collection, completed checklist and at least ten meaningful commits."
+      ],
+      "realWorld": "A fictional training centre needs a backend where admins manage courses and batches and students register, log in and book seats. Build a secured, tested Spring Boot REST API over MySQL with a README that lets a new developer run it.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "The final repository with source, migrations, tests, Dockerfile, README, Postman collection, completed checklist and at least ten meaningful commits. Verify it using Portfolio project demo and viva: run the API, run the tests, show a 403, and explain one design choice and one bug fixed."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Finish the remaining features, complete the security checklist, run the performance check, build the JAR and container image, write the README, test setup on a second machine and rehearse the demo.",
+        "Write a short reflection on one security weakness your API still has and how you would close it."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    }
+  ],
+  "assessmentBlueprint": {
+    "weeklyFormat": "Suggested weighting (for academic approval): weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
+    "practical": "Portfolio project output: Working tested software application with source code and technical README. Completion is subject to the course-specific proposed policy below; practical evidence is mandatory. Rubric focus: Code quality, security, testing and demonstration. Institute certificate only; external/vendor certification separate. Independent final check: A clean environment runs the API, applies migrations, rejects a cross-user request and rolls back a failed transfer. Proposed completion: 70% overall and 70% in the portfolio practical; critical accuracy, permission and privacy failures require correction and observed reassessment. This policy needs academic approval before use for awards.",
+    "rubric": [
+      {
+        "criterion": "Weekly labs",
+        "weight": 25
+      },
+      {
+        "criterion": "Knowledge checks",
+        "weight": 20
+      },
+      {
+        "criterion": "Assignments",
+        "weight": 25
+      },
+      {
+        "criterion": "Portfolio project",
+        "weight": 30
+      }
+    ]
+  },
+  "careerOutcomes": [
+    "Prepares you to apply for entry-level roles such as junior Java backend developer trainee or API developer trainee.",
+    "Builds a foundation for the Java Full Stack, Cloud and DevOps and Advanced Java diploma courses.",
+    "Lets you show a tested REST API repository with a README, a database script and a Git history to a trainer or interviewer.",
+    "Helps you explain, in an interview, how requests, transactions, authentication and tests fit together in a backend."
+  ],
+  "questions": [
+    {
+      "id": "ja-s1",
+      "week": 1,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Table and row idea",
+      "difficulty": 1,
+      "marks": 1,
+      "en": {
+        "q": "A school keeps a table with columns Roll No, Name and Class. In a database, one row of this table represents…",
+        "options": [
+          "One column heading",
+          "One student record",
+          "The whole school"
+        ],
+        "explain": "Each row is one record, here one student; each column is one kind of information."
+      },
+      "ta": {
+        "q": "ஒரு பள்ளி Roll No, Name, Class என்ற நெடுவரிசைகளுடன் அட்டவணை வைத்துள்ளது. தரவுத்தளத்தில் இந்த அட்டவணையின் ஒரு வரிசை எதைக் குறிக்கிறது?",
+        "options": [
+          "ஒரு நெடுவரிசைத் தலைப்பை",
+          "ஒரு மாணவரின் பதிவை",
+          "முழுப் பள்ளியை"
+        ],
+        "explain": "ஒவ்வொரு வரிசையும் ஒரு பதிவு; இங்கே ஒரு மாணவர். ஒவ்வொரு நெடுவரிசையும் ஒரு வகைத் தகவல்."
+      },
+      "answer": 1
+    },
+    {
+      "id": "ja-s2",
+      "week": 5,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "API as a waiter",
+      "difficulty": 1,
+      "marks": 1,
+      "en": {
+        "q": "In a restaurant, the waiter carries your order to the kitchen and brings the food back. In a web application, what plays a similar role between the app and the server?",
+        "options": [
+          "An API",
+          "A keyboard",
+          "A printer"
+        ],
+        "explain": "An API takes a request to the server (the kitchen) and returns the response."
+      },
+      "ta": {
+        "q": "உணவகத்தில் பணியாளர் உங்கள் ஆர்டரைச் சமையலறைக்குக் கொண்டு சென்று உணவைக் கொண்டு வருகிறார். இணைய பயன்பாட்டில், செயலிக்கும் சர்வருக்கும் இடையே இதே பங்கை எது வகிக்கிறது?",
+        "options": [
+          "API",
+          "விசைப்பலகை",
+          "அச்சுப்பொறி"
+        ],
+        "explain": "API, கோரிக்கையை சர்வருக்கு (சமையலறை) கொண்டு சென்று பதிலைத் திருப்பித் தரும்."
+      },
+      "answer": 0
+    },
+    {
+      "id": "ja-s3",
+      "week": 10,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Why test software",
+      "difficulty": 1,
+      "marks": 1,
+      "en": {
+        "q": "Before printing exam papers, a teacher checks the answer key with sample questions. Why do programmers write tests in the same spirit?",
+        "options": [
+          "To check the code still works correctly after every change",
+          "To make the code look longer",
+          "To avoid saving the code"
+        ],
+        "explain": "Tests quickly show when a change breaks something that used to work."
+      },
+      "ta": {
+        "q": "வினாத்தாள்களை அச்சிடும் முன் ஆசிரியர் மாதிரிக் கேள்விகளால் விடைக் குறிப்பைச் சரிபார்க்கிறார். இதே நோக்கில் நிரலாளர்கள் ஏன் சோதனைகளை எழுதுகிறார்கள்?",
+        "options": [
+          "ஒவ்வொரு மாற்றத்திற்குப் பிறகும் நிரல் இன்னும் சரியாக வேலை செய்கிறதா எனப் பார்க்க",
+          "நிரலை நீளமாகக் காட்ட",
+          "நிரலைச் சேமிக்காமல் இருக்க"
+        ],
+        "explain": "முன்பு வேலை செய்த ஒன்றை ஒரு மாற்றம் உடைத்தால் சோதனைகள் உடனே காட்டும்."
+      },
+      "answer": 0
+    },
+    {
+      "id": "ja-s4",
+      "week": 9,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Why version control",
+      "difficulty": 1,
+      "marks": 1,
+      "en": {
+        "q": "Four friends each write a part of a group project and later combine all parts without losing anyone's work. Which tool does this for source code?",
+        "options": [
+          "Git",
+          "A calculator",
+          "A web browser only"
+        ],
+        "explain": "Git records every change and helps merge different people's work safely."
+      },
+      "ta": {
+        "q": "நான்கு நண்பர்கள் குழுத் திட்டத்தின் ஒவ்வொரு பகுதியை எழுதி, பின்னர் யாருடைய வேலையையும் இழக்காமல் இணைக்கிறார்கள். மூல நிரலுக்கு இதைச் செய்யும் கருவி எது?",
+        "options": [
+          "Git",
+          "கால்குலேட்டர்",
+          "இணைய உலாவி மட்டும்"
+        ],
+        "explain": "Git ஒவ்வொரு மாற்றத்தையும் பதிவு செய்து, பலரின் வேலையைப் பாதுகாப்பாக இணைக்க உதவும்."
+      },
+      "answer": 0
+    },
+    {
+      "id": "ja-c1",
+      "week": 1,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Predict GROUP BY result",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "Using the table shown, what does this query return?",
+        "scenario": "SELECT customer, SUM(amount)\nFROM orders\nGROUP BY customer;",
+        "options": [
+          "Anu 500, Ravi 300, Anu 200",
+          "Anu 700, Ravi 300",
+          "Anu 1000"
+        ],
+        "explain": "GROUP BY combines the rows of each customer. Anu has 500 + 200 = 700; Ravi has 300.",
+        "hint": "Add the amounts per customer."
+      },
+      "ta": {
+        "q": "காட்டப்பட்ட அட்டவணையைக் கொண்டு, இந்த query என்ன தரும்?",
+        "scenario": "நிரல்:\nSELECT customer, SUM(amount)\nFROM orders\nGROUP BY customer;",
+        "options": [
+          "Anu 500, Ravi 300, Anu 200",
+          "Anu 700, Ravi 300",
+          "Anu 1000"
+        ],
+        "explain": "GROUP BY ஒவ்வொரு வாடிக்கையாளரின் வரிசைகளையும் ஒன்றாக்கும். Anu: 500 + 200 = 700; Ravi: 300.",
+        "hint": "ஒவ்வொரு வாடிக்கையாளருக்கும் தொகைகளைக் கூட்டுங்கள்."
+      },
+      "answer": 1,
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "id",
+          "customer",
+          "amount (₹)"
+        ],
+        "rows": [
+          [
+            "1",
+            "Anu",
+            "500"
+          ],
+          [
+            "2",
+            "Ravi",
+            "300"
+          ],
+          [
+            "3",
+            "Anu",
+            "200"
+          ]
+        ],
+        "alt": {
+          "en": "The orders table with three rows.",
+          "ta": "மூன்று வரிசைகள் கொண்ட orders அட்டவணை."
+        }
+      },
+      "scope": "course"
+    },
+    {
+      "id": "ja-c2",
+      "week": 5,
+      "tier": "college",
+      "type": "match",
+      "skill": "HTTP status codes",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each HTTP status code with the situation it should report.",
+        "pairs": [
+          {
+            "l": "200 OK",
+            "r": "The product was found and returned"
+          },
+          {
+            "l": "201 Created",
+            "r": "A new product was saved successfully"
+          },
+          {
+            "l": "404 Not Found",
+            "r": "No product exists with that id"
+          },
+          {
+            "l": "400 Bad Request",
+            "r": "The request body is invalid or incomplete"
+          }
+        ],
+        "explain": "Correct status codes let clients react properly: success, created, missing resource, or invalid input."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு HTTP நிலைக் குறியீட்டையும் அது தெரிவிக்க வேண்டிய சூழலுடன் பொருத்துங்கள்.",
+        "pairs": [
+          {
+            "l": "200 OK",
+            "r": "பொருள் கண்டறியப்பட்டுத் திருப்பி அனுப்பப்பட்டது"
+          },
+          {
+            "l": "201 Created",
+            "r": "புதிய பொருள் வெற்றிகரமாகச் சேமிக்கப்பட்டது"
+          },
+          {
+            "l": "404 Not Found",
+            "r": "அந்த id கொண்ட பொருள் இல்லை"
+          },
+          {
+            "l": "400 Bad Request",
+            "r": "கோரிக்கையின் உள்ளடக்கம் தவறு அல்லது முழுமையற்றது"
+          }
+        ],
+        "explain": "சரியான நிலைக் குறியீடுகள் வெற்றி, உருவாக்கம், இல்லாத வளம், தவறான உள்ளீடு ஆகியவற்றை client சரியாகக் கையாள உதவும்."
+      },
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Method + URL",
+          "Meaning",
+          "Typical status"
+        ],
+        "rows": [
+          [
+            "GET /products/5",
+            "Read product 5",
+            "200 or 404"
+          ],
+          [
+            "POST /products",
+            "Create a product",
+            "201 or 400"
+          ],
+          [
+            "PUT /products/5",
+            "Replace product 5",
+            "200 or 404"
+          ],
+          [
+            "DELETE /products/5",
+            "Remove product 5",
+            "204 or 404"
+          ]
+        ],
+        "alt": {
+          "en": "Common REST requests and their usual status codes.",
+          "ta": "பொதுவான REST கோரிக்கைகளும் அவற்றின் வழக்கமான நிலைக் குறியீடுகளும்."
+        }
+      }
+    },
+    {
+      "id": "ja-c3",
+      "week": 2,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Use PreparedStatement",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "Which is the correct way to run a query with an email typed by a user?",
+        "options": [
+          "\"SELECT * FROM users WHERE email='\" + email + \"'\"",
+          "PreparedStatement with \"SELECT * FROM users WHERE email = ?\" and setString(1, email)",
+          "Build the text with String.format and run it with Statement"
+        ],
+        "explain": "Parameter placeholders keep user input as data, never as part of the SQL command.",
+        "hint": "Which option uses a ? placeholder?"
+      },
+      "ta": {
+        "q": "பயனர் தட்டச்சு செய்த மின்னஞ்சலுடன் query இயக்க சரியான வழி எது?",
+        "options": [
+          "\"SELECT * FROM users WHERE email='\" + email + \"'\"",
+          "\"SELECT * FROM users WHERE email = ?\" உடன் PreparedStatement மற்றும் setString(1, email)",
+          "String.format கொண்டு உரையை உருவாக்கி Statement மூலம் இயக்குவது"
+        ],
+        "explain": "Parameter placeholder-கள் பயனர் உள்ளீட்டை எப்போதும் தரவாகவே வைக்கும்; SQL கட்டளையின் பகுதியாக்காது.",
+        "hint": "? placeholder உள்ள விருப்பம் எது?"
+      },
+      "answer": 1,
+      "scope": "course"
+    },
+    {
+      "id": "ja-c4",
+      "week": 7,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Spring Data repository",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "With Spring Data JPA you write only an interface. Which methods do you get without writing any SQL?",
+        "scenario": "public interface StudentRepository\n        extends JpaRepository<Student, Long> { }",
+        "options": [
+          "None; you must implement everything",
+          "save, findById, findAll and deleteById",
+          "Only methods that start with get"
+        ],
+        "explain": "JpaRepository supplies the common CRUD methods. Spring creates the implementation at run time."
+      },
+      "ta": {
+        "q": "Spring Data JPA-வில் நீங்கள் ஒரு interface மட்டுமே எழுதுகிறீர்கள். SQL எழுதாமலேயே எந்த method-கள் கிடைக்கும்?",
+        "scenario": "நிரல்:\npublic interface StudentRepository\n        extends JpaRepository<Student, Long> { }",
+        "options": [
+          "எதுவும் இல்லை; எல்லாவற்றையும் நீங்களே எழுத வேண்டும்",
+          "save, findById, findAll, deleteById",
+          "get என்று தொடங்கும் method-கள் மட்டும்"
+        ],
+        "explain": "JpaRepository பொதுவான CRUD method-களைத் தரும். செயலாக்கத்தை Spring இயக்க நேரத்தில் உருவாக்கும்."
+      },
+      "answer": 1,
+      "scope": "course"
+    },
+    {
+      "id": "ja-p1",
+      "week": 2,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Recognise SQL injection",
+      "difficulty": 3,
+      "marks": 2,
+      "en": {
+        "q": "A login screen builds this query. A user types   ' OR '1'='1   as the name. What happens and what is the fix?",
+        "scenario": "String sql = \"SELECT * FROM users WHERE name='\" + name + \"'\";",
+        "options": [
+          "Nothing unusual; the query finds no user",
+          "The condition becomes always true and the query may return every user; use a PreparedStatement with parameters",
+          "The database refuses all queries from now on"
+        ],
+        "explain": "The input changes the meaning of the SQL. Parameterised queries treat input purely as a value.",
+        "hint": "Write out the final SQL text."
+      },
+      "ta": {
+        "q": "ஒரு உள்நுழைவுத் திரை இந்த query-ஐ உருவாக்குகிறது. பயனர் பெயராக   ' OR '1'='1   என்று தட்டச்சு செய்கிறார். என்ன நடக்கும், தீர்வு என்ன?",
+        "scenario": "நிரல்:\nString sql = \"SELECT * FROM users WHERE name='\" + name + \"'\";",
+        "options": [
+          "விசேஷம் எதுவும் இல்லை; query எந்த பயனரையும் கண்டறியாது",
+          "நிபந்தனை எப்போதும் உண்மையாகி, query எல்லாப் பயனர்களையும் தரக்கூடும்; parameter உடன் PreparedStatement பயன்படுத்த வேண்டும்",
+          "இனி எல்லா query-களையும் தரவுத்தளம் மறுக்கும்"
+        ],
+        "explain": "உள்ளீடு SQL-ன் பொருளையே மாற்றிவிடுகிறது. Parameterised query-கள் உள்ளீட்டை வெறும் மதிப்பாகவே கருதும்.",
+        "hint": "இறுதி SQL உரையை எழுதிப் பாருங்கள்."
+      },
+      "answer": 1
+    },
+    {
+      "id": "ja-p2",
+      "week": 5,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Flow of a REST request",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Order how a request such as GET /api/products/5 travels through a layered Spring Boot application.",
+        "items": [
+          "Client sends the HTTP request",
+          "The controller receives it and calls the service",
+          "The service applies business rules",
+          "The repository reads the row from MySQL",
+          "The controller returns a JSON response with a status code"
+        ],
+        "explain": "Each layer has one job: controller handles HTTP, service holds rules, repository talks to the database."
+      },
+      "ta": {
+        "q": "GET /api/products/5 போன்ற கோரிக்கை அடுக்கு அமைப்புள்ள Spring Boot பயன்பாட்டில் எப்படிப் பயணிக்கிறது என்பதை வரிசைப்படுத்துங்கள்.",
+        "items": [
+          "Client HTTP கோரிக்கையை அனுப்புகிறது",
+          "Controller அதைப் பெற்று service-ஐ அழைக்கிறது",
+          "Service வணிக விதிகளைப் பயன்படுத்துகிறது",
+          "Repository MySQL-ல் இருந்து வரிசையைப் படிக்கிறது",
+          "Controller நிலைக் குறியீட்டுடன் JSON பதிலைத் தருகிறது"
+        ],
+        "explain": "ஒவ்வொரு அடுக்குக்கும் ஒரே வேலை: controller HTTP-ஐக் கையாளும், service விதிகளை வைத்திருக்கும், repository தரவுத்தளத்துடன் பேசும்."
+      },
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "Controller (HTTP)",
+            "ta": "Controller (HTTP கையாளுதல்)"
+          },
+          {
+            "en": "Service (business rules)",
+            "ta": "Service (வணிக விதிகள்)"
+          },
+          {
+            "en": "Repository (JPA)",
+            "ta": "Repository (JPA தரவு அணுகல்)"
+          },
+          {
+            "en": "MySQL database",
+            "ta": "MySQL தரவுத்தளம்"
+          }
+        ],
+        "alt": {
+          "en": "Layers of a Spring Boot backend from controller to database.",
+          "ta": "controller-ல் இருந்து தரவுத்தளம் வரை Spring Boot பின்புல அடுக்குகள்."
+        }
+      },
+      "scope": "course"
+    },
+    {
+      "id": "ja-p3",
+      "week": 6,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Validate input and return 400",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "A client posts a new product with an empty name. What should the API do?",
+        "options": [
+          "Save it and return 200",
+          "Reject it with 400 Bad Request and a clear message about the name field",
+          "Crash with a 500 error and a stack trace"
+        ],
+        "explain": "Bean Validation plus a central exception handler lets the API return a helpful 400 instead of leaking an internal 500 error.",
+        "hint": "Whose mistake is it: client or server?"
+      },
+      "ta": {
+        "q": "ஒரு client காலிப் பெயருடன் புதிய பொருளை அனுப்புகிறது. API என்ன செய்ய வேண்டும்?",
+        "options": [
+          "சேமித்து 200 தருவது",
+          "400 Bad Request உடன் பெயர் புலம் பற்றிய தெளிவான செய்தியுடன் நிராகரிப்பது",
+          "500 பிழையுடனும் stack trace-உடனும் செயலிழப்பது"
+        ],
+        "explain": "Bean Validation மற்றும் மைய exception handler மூலம் உள் 500 பிழையை வெளிப்படுத்தாமல் பயனுள்ள 400-ஐத் தரலாம்.",
+        "hint": "தவறு client-உடையதா, server-உடையதா?"
+      },
+      "answer": 1
+    },
+    {
+      "id": "ja-p4",
+      "week": 10,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "Choose backend tests",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "You are testing an OrderService and its controller. Which approaches are good practice?",
+        "options": [
+          "Unit test the service with a mocked repository",
+          "Run the tests against the production database",
+          "Use MockMvc to check the controller's status codes and JSON",
+          "Skip tests for error cases because they are rare"
+        ],
+        "explain": "Mocks make service tests fast and isolated, MockMvc checks the web layer, and tests should never touch production data."
+      },
+      "ta": {
+        "q": "ஒரு OrderService-ஐயும் அதன் controller-ஐயும் சோதிக்கிறீர்கள். எவை நல்ல நடைமுறைகள்?",
+        "options": [
+          "Mock செய்த repository உடன் service-க்கு unit சோதனை",
+          "உற்பத்தி (production) தரவுத்தளத்தில் சோதனைகளை இயக்குவது",
+          "controller-ன் நிலைக் குறியீடுகளையும் JSON-ஐயும் சரிபார்க்க MockMvc பயன்படுத்துவது",
+          "பிழை நிலைகள் அரிது என்பதால் அவற்றுக்குச் சோதனை எழுதாமல் விடுவது"
+        ],
+        "explain": "Mock-கள் service சோதனைகளை வேகமாகவும் தனிமைப்படுத்தியும் வைக்கும்; MockMvc web அடுக்கைச் சோதிக்கும்; சோதனைகள் production தரவைத் தொடவே கூடாது."
+      },
+      "answer": [
+        0,
+        2
+      ],
+      "scope": "course"
+    },
+    {
+      "id": "ja-p5",
+      "week": 8,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Recognise the N+1 query problem",
+      "difficulty": 3,
+      "marks": 2,
+      "en": {
+        "q": "Listing 100 orders triggers 1 query for the orders and then 100 more queries, one per customer. What is this and how is it usually fixed?",
+        "options": [
+          "A cache hit; nothing to fix",
+          "The N+1 query problem; fetch the customer together with the orders using a join fetch or entity graph",
+          "A MySQL licensing issue"
+        ],
+        "explain": "Lazy loading inside a loop causes one extra query per row. Fetching the related data in the same query removes the extra round trips.",
+        "hint": "Count the total queries: 1 + 100."
+      },
+      "ta": {
+        "q": "100 ஆர்டர்களைப் பட்டியலிடும்போது ஆர்டர்களுக்கு 1 query-உம், பின் ஒவ்வொரு வாடிக்கையாளருக்கும் ஒன்று என 100 query-களும் நடக்கின்றன. இது என்ன, வழக்கமாக எப்படித் தீர்ப்பார்கள்?",
+        "options": [
+          "Cache hit; சரிசெய்ய எதுவும் இல்லை",
+          "N+1 query சிக்கல்; join fetch அல்லது entity graph கொண்டு ஆர்டர்களுடன் சேர்த்தே வாடிக்கையாளரைப் பெறுவது",
+          "MySQL உரிமச் சிக்கல்"
+        ],
+        "explain": "சுழற்சிக்குள் lazy loading ஒவ்வொரு வரிசைக்கும் கூடுதல் query-ஐ உருவாக்கும். தொடர்புடைய தரவை அதே query-ல் பெற்றால் கூடுதல் பயணங்கள் நீங்கும்.",
+        "hint": "மொத்த query-களை எண்ணுங்கள்: 1 + 100."
+      },
+      "answer": 1,
+      "scope": "course"
+    },
+    {
+      "id": "ja-s5",
+      "week": 1,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Primary key idea",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 0,
+      "en": {
+        "q": "In a student table, no two students may have the same roll number, and it identifies exactly one student. What is such a column called in a database?",
+        "options": [
+          "A primary key",
+          "A table title",
+          "A backup",
+          "A password"
+        ],
+        "explain": "A primary key is a column whose value is unique for every row, so it identifies exactly one record.",
+        "hint": "Unique for every row."
+      },
+      "ta": {
+        "q": "ஒரு மாணவர் அட்டவணையில் இரண்டு மாணவர்களுக்கு ஒரே வரிசை எண் இருக்கக்கூடாது; அது ஒரே ஒரு மாணவரை அடையாளம் காட்டும். தரவுத்தளத்தில் இப்படிப்பட்ட நெடுவரிசையை என்ன என்பார்கள்?",
+        "options": [
+          "முதன்மைத் திறவுகோல் (primary key)",
+          "அட்டவணைத் தலைப்பு",
+          "காப்புப் பிரதி",
+          "கடவுச்சொல்"
+        ],
+        "explain": "primary key என்பது ஒவ்வொரு வரிசையிலும் தனித்துவமான மதிப்புள்ள நெடுவரிசை; அது சரியாக ஒரு பதிவை அடையாளம் காட்டும்.",
+        "hint": "ஒவ்வொரு வரிசைக்கும் தனித்துவம்."
+      }
+    },
+    {
+      "id": "ja-s6",
+      "week": 5,
+      "tier": "school",
+      "type": "sequence",
+      "skill": "Order a restaurant order like an API call",
+      "difficulty": 1,
+      "marks": 2,
+      "en": {
+        "q": "A food order works like an API request. Put the steps in order.",
+        "items": [
+          "The customer gives the order to the waiter",
+          "The waiter carries the order to the kitchen",
+          "The kitchen prepares the food",
+          "The waiter brings the food back to the customer"
+        ],
+        "explain": "The request goes out (order to waiter and kitchen), the work is done, and the response comes back. An API carries requests and responses in the same way.",
+        "hint": "The food cannot be served before it is cooked."
+      },
+      "ta": {
+        "q": "உணவு ஆர்டர் ஒரு API கோரிக்கை போலச் செயல்படுகிறது. படிகளைச் சரியான வரிசையில் அமைக்கவும்.",
+        "items": [
+          "வாடிக்கையாளர் ஆர்டரைப் பரிமாறுபவரிடம் தருதல்",
+          "பரிமாறுபவர் ஆர்டரைச் சமையலறைக்குக் கொண்டு செல்லுதல்",
+          "சமையலறை உணவைத் தயாரித்தல்",
+          "பரிமாறுபவர் உணவை வாடிக்கையாளரிடம் கொண்டு வருதல்"
+        ],
+        "explain": "கோரிக்கை சென்று (ஆர்டர்), வேலை நடந்து, பதில் திரும்பி வருகிறது. API யும் இப்படியே கோரிக்கையையும் பதிலையும் கொண்டு செல்கிறது.",
+        "hint": "சமைக்கும் முன் உணவைப் பரிமாற முடியாது."
+      }
+    },
+    {
+      "id": "ja-s7",
+      "week": 2,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Request and response",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 1,
+      "en": {
+        "q": "When you open a web page, your browser first sends a ___ to a server and then gets a ___ back. Which pair fills the blanks?",
+        "options": [
+          "response, request",
+          "request, response",
+          "password, photo",
+          "file, folder"
+        ],
+        "explain": "The browser sends an HTTP request and the server sends back an HTTP response with the page.",
+        "hint": "Ask first, then receive."
+      },
+      "ta": {
+        "q": "நீங்கள் ஒரு வலைப்பக்கத்தைத் திறக்கும்போது உங்கள் உலாவி முதலில் சர்வருக்கு ஒரு ___ அனுப்பி, பிறகு ஒரு ___ பெறுகிறது. சரியான இணை எது?",
+        "options": [
+          "பதில், கோரிக்கை",
+          "கோரிக்கை, பதில்",
+          "கடவுச்சொல், படம்",
+          "கோப்பு, கோப்புறை"
+        ],
+        "explain": "உலாவி HTTP கோரிக்கையை (request) அனுப்பும்; சர்வர் பக்கத்துடன் HTTP பதிலை (response) திருப்பி அனுப்பும்.",
+        "hint": "முதலில் கேள், பிறகு பெறு."
+      }
+    },
+    {
+      "id": "ja-s8",
+      "week": 9,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Why passwords are not stored as plain text",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 1,
+      "en": {
+        "q": "A website keeps everyone's passwords as readable text in its database. What is the main danger?",
+        "options": [
+          "The website will load more slowly for every visitor",
+          "Anyone who copies the database can read every password",
+          "Users will no longer be able to pick long passwords",
+          "The database will stop accepting any new records"
+        ],
+        "explain": "If the data leaks, readable passwords can be used straight away. Websites store a scrambled one-way hash instead.",
+        "hint": "Think about what happens if the list is stolen."
+      },
+      "ta": {
+        "q": "ஒரு இணையதளம் எல்லோருடைய கடவுச்சொற்களையும் படிக்கக்கூடிய எழுத்தாகவே தரவுத்தளத்தில் வைத்திருக்கிறது. முக்கிய ஆபத்து என்ன?",
+        "options": [
+          "இணையதளம் மெதுவாகத் திறக்கும்",
+          "தரவுத்தளத்தின் நகல் கிடைத்தவர் எல்லா கடவுச்சொற்களையும் படிக்கலாம்",
+          "பயனர்கள் நீண்ட கடவுச்சொல்லை வைக்க முடியாது",
+          "தரவுத்தளம் வேலை செய்யாது"
+        ],
+        "explain": "தரவு கசிந்தால் படிக்கக்கூடிய கடவுச்சொற்களை உடனே பயன்படுத்தலாம். அதனால் இணையதளங்கள் திரும்பப் பெற முடியாத hash ஐச் சேமிக்கின்றன.",
+        "hint": "பட்டியல் திருடப்பட்டால் என்ன ஆகும் என்று நினையுங்கள்."
+      }
+    },
+    {
+      "id": "ja-c5",
+      "week": 8,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Transaction rollback",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "In a @Transactional service method, the debit is saved, then a RuntimeException is thrown before the credit. What happens by default?",
+        "scenario": "@Transactional\npublic void transfer(long from, long to, int amt) {\n    accounts.debit(from, amt);\n    if (amt > 5000) throw new IllegalStateException();\n    accounts.credit(to, amt);\n}",
+        "options": [
+          "The debit stays saved and the credit is skipped",
+          "Spring rolls back the whole transaction, so the debit is undone",
+          "Spring retries the credit until it works",
+          "Nothing is saved and no exception reaches the caller"
+        ],
+        "explain": "By default Spring rolls back a transaction when a RuntimeException leaves the transactional method, so the debit is undone and the data stays consistent. The exception is still thrown to the caller.",
+        "hint": "All or nothing."
+      },
+      "ta": {
+        "q": "In a @Transactional service method, the debit is saved, then a RuntimeException is thrown before the credit. What happens by default?",
+        "scenario": "@Transactional\npublic void transfer(long from, long to, int amt) {\n    accounts.debit(from, amt);\n    if (amt > 5000) throw new IllegalStateException();\n    accounts.credit(to, amt);\n}",
+        "options": [
+          "The debit stays saved and the credit is skipped",
+          "Spring rolls back the whole transaction, so the debit is undone",
+          "Spring retries the credit until it works",
+          "Nothing is saved and no exception reaches the caller"
+        ],
+        "explain": "By default Spring rolls back a transaction when a RuntimeException leaves the transactional method, so the debit is undone and the data stays consistent. The exception is still thrown to the caller.",
+        "hint": "All or nothing."
+      },
+      "scope": "course"
+    },
+    {
+      "id": "ja-c6",
+      "week": 1,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "LEFT JOIN keeps unmatched rows",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Which query lists every student, including students who have no enrolment yet?",
+        "options": [
+          "SELECT s.name, e.course FROM students s INNER JOIN enrolments e ON e.student_id = s.id",
+          "SELECT s.name, e.course FROM students s LEFT JOIN enrolments e ON e.student_id = s.id",
+          "SELECT s.name, e.course FROM enrolments e INNER JOIN students s ON e.student_id = s.id",
+          "SELECT name FROM enrolments"
+        ],
+        "explain": "LEFT JOIN keeps every row of the left table (students) and fills the enrolment columns with NULL when nothing matches. INNER JOIN drops students without an enrolment.",
+        "hint": "Which join keeps rows with no match?"
+      },
+      "ta": {
+        "q": "Which query lists every student, including students who have no enrolment yet?",
+        "options": [
+          "SELECT s.name, e.course FROM students s INNER JOIN enrolments e ON e.student_id = s.id",
+          "SELECT s.name, e.course FROM students s LEFT JOIN enrolments e ON e.student_id = s.id",
+          "SELECT s.name, e.course FROM enrolments e INNER JOIN students s ON e.student_id = s.id",
+          "SELECT name FROM enrolments"
+        ],
+        "explain": "LEFT JOIN keeps every row of the left table (students) and fills the enrolment columns with NULL when nothing matches. INNER JOIN drops students without an enrolment.",
+        "hint": "Which join keeps rows with no match?"
+      },
+      "scope": "course"
+    },
+    {
+      "id": "ja-c7",
+      "week": 5,
+      "tier": "college",
+      "type": "match",
+      "skill": "REST methods and meanings",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each request with its usual meaning in a REST API.",
+        "pairs": [
+          {
+            "l": "GET /students",
+            "r": "List the students"
+          },
+          {
+            "l": "POST /students",
+            "r": "Create a new student"
+          },
+          {
+            "l": "PUT /students/5",
+            "r": "Replace the data of student 5"
+          },
+          {
+            "l": "DELETE /students/5",
+            "r": "Remove student 5"
+          }
+        ],
+        "explain": "GET reads, POST creates, PUT replaces an existing resource and DELETE removes it."
+      },
+      "ta": {
+        "q": "Match each request with its usual meaning in a REST API.",
+        "pairs": [
+          {
+            "l": "GET /students",
+            "r": "List the students"
+          },
+          {
+            "l": "POST /students",
+            "r": "Create a new student"
+          },
+          {
+            "l": "PUT /students/5",
+            "r": "Replace the data of student 5"
+          },
+          {
+            "l": "DELETE /students/5",
+            "r": "Remove student 5"
+          }
+        ],
+        "explain": "GET reads, POST creates, PUT replaces an existing resource and DELETE removes it."
+      }
+    },
+    {
+      "id": "ja-c8",
+      "week": 9,
+      "tier": "college",
+      "type": "multi",
+      "skill": "Good pull request habits",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": [
+        0,
+        1
+      ],
+      "en": {
+        "q": "Which habits make team work with Git smoother?",
+        "options": [
+          "Keep each pull request small and describe it clearly",
+          "Have a teammate review the code before merging",
+          "Commit passwords to the repository for convenience",
+          "Force-push to the main branch to fix history quickly"
+        ],
+        "explain": "Small, clear pull requests that are reviewed are easy to check and to roll back. Secrets must never be committed and force-pushing to a shared main branch can destroy others' work.",
+        "hint": "Think of what a reviewer and a teammate need."
+      },
+      "ta": {
+        "q": "Which habits make team work with Git smoother?",
+        "options": [
+          "Keep each pull request small and describe it clearly",
+          "Have a teammate review the code before merging",
+          "Commit passwords to the repository for convenience",
+          "Force-push to the main branch to fix history quickly"
+        ],
+        "explain": "Small, clear pull requests that are reviewed are easy to check and to roll back. Secrets must never be committed and force-pushing to a shared main branch can destroy others' work.",
+        "hint": "Think of what a reviewer and a teammate need."
+      }
+    },
+    {
+      "id": "ja-p6",
+      "week": 9,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Store passwords safely",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Which way of storing a user password is correct for a Spring Boot application?",
+        "options": [
+          "Keep it as Base64 text so it is not readable at a glance",
+          "Store a hash created with a slow salted algorithm such as BCrypt through the PasswordEncoder",
+          "Encrypt it with a key kept in the same database table",
+          "Store an unsalted MD5 hash"
+        ],
+        "explain": "Passwords should be stored as salted hashes from a slow algorithm such as BCrypt, which a PasswordEncoder produces. Base64 is not protection, a key stored beside the data defeats encryption, and unsalted MD5 is quick to crack.",
+        "hint": "Hashing, not encoding or encryption."
+      },
+      "ta": {
+        "q": "Which way of storing a user password is correct for a Spring Boot application?",
+        "options": [
+          "Keep it as Base64 text so it is not readable at a glance",
+          "Store a hash created with a slow salted algorithm such as BCrypt through the PasswordEncoder",
+          "Encrypt it with a key kept in the same database table",
+          "Store an unsalted MD5 hash"
+        ],
+        "explain": "Passwords should be stored as salted hashes from a slow algorithm such as BCrypt, which a PasswordEncoder produces. Base64 is not protection, a key stored beside the data defeats encryption, and unsalted MD5 is quick to crack.",
+        "hint": "Hashing, not encoding or encryption."
+      }
+    },
+    {
+      "id": "ja-p7",
+      "week": 8,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Optimistic locking and 409",
+      "difficulty": 3,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "Two admins open the same course and both save changes. The entity has a @Version field and the second save fails. Which HTTP status is the most suitable?",
+        "options": [
+          "200 OK",
+          "404 Not Found",
+          "409 Conflict",
+          "201 Created"
+        ],
+        "explain": "With optimistic locking the second save finds that the version has changed, so the update conflicts with newer data. 409 Conflict tells the client to reload and try again.",
+        "hint": "The data changed while the second admin was editing."
+      },
+      "ta": {
+        "q": "Two admins open the same course and both save changes. The entity has a @Version field and the second save fails. Which HTTP status is the most suitable?",
+        "options": [
+          "200 OK",
+          "404 Not Found",
+          "409 Conflict",
+          "201 Created"
+        ],
+        "explain": "With optimistic locking the second save finds that the version has changed, so the update conflicts with newer data. 409 Conflict tells the client to reload and try again.",
+        "hint": "The data changed while the second admin was editing."
+      },
+      "scope": "course"
+    },
+    {
+      "id": "ja-p8",
+      "week": 12,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "Security review checklist",
+      "difficulty": 2,
+      "marks": 3,
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "en": {
+        "q": "Which items belong in the final security review of a Spring Boot API?",
+        "options": [
+          "Every endpoint has an access rule that is tested",
+          "All request bodies are validated",
+          "No secrets are kept in source code or the Git history",
+          "Error responses show the full stack trace to help users"
+        ],
+        "explain": "Check access rules, input validation and secrets. Stack traces in responses reveal internal details and should be logged on the server, not sent to clients.",
+        "hint": "Which item gives attackers information?"
+      },
+      "ta": {
+        "q": "Which items belong in the final security review of a Spring Boot API?",
+        "options": [
+          "Every endpoint has an access rule that is tested",
+          "All request bodies are validated",
+          "No secrets are kept in source code or the Git history",
+          "Error responses show the full stack trace to help users"
+        ],
+        "explain": "Check access rules, input validation and secrets. Stack traces in responses reveal internal details and should be logged on the server, not sent to clients.",
+        "hint": "Which item gives attackers information?"
+      },
+      "scope": "course"
+    }
+  ],
+  "syllabus": {
+    "source": "ADIVAS_2026_2027_All_55_Course_Curriculum_Syllabus.xlsx",
+    "reviewed": "2026-10-13",
+    "status": "Academic review draft — corrected examples and guided workshop briefs; independent delivery validation pending",
+    "courseCode": "ADV26-032",
+    "subjectArea": "Programming & Software Development",
+    "level": "Advanced",
+    "positioning": "Hands-on assessed training with project evidence",
+    "contentStatus": "Existing website listing; detailed syllabus newly proposed",
+    "modules": [
+      {
+        "id": "ADV26-032-M01",
+        "seq": 1,
+        "title": "JDBC and relational schema integration",
+        "units": [
+          "Unit 1.1: Tables, rows, primary keys and foreign keys; reading an entity-relationship sketch",
+          "Unit 1.2: Normalising a flat order sheet to third normal form and creating tables in MySQL Workbench",
+          "Unit 1.3: INNER and LEFT JOIN for real reports, with aliases and join conditions",
+          "Unit 1.4: GROUP BY, HAVING and aggregate functions, predicting a result before running it",
+          "Unit 1.5: The JDBC flow: driver, DataSource or DriverManager, Connection, Statement, ResultSet",
+          "Unit 1.6: PreparedStatement parameters, and how string-built SQL allows SQL injection",
+          "Unit 1.7: Transactions in JDBC: commit, rollback, auto-commit and a transfer example",
+          "Unit 1.8: A small DAO class, try-with-resources and keeping credentials out of source code",
+          "Unit 1.9: One index and reading EXPLAIN on a synthetic table, plus a connection pool and Java records for row mapping"
+        ],
+        "hours": 16.8,
+        "theory": 6.72,
+        "lab": 10.08,
+        "outcome": "You can design relational tables and use JDBC with PreparedStatement and transactions to read and write MySQL data safely.",
+        "labBrief": "Design a fictional course-enrolment schema (students, courses, enrolments), load synthetic rows, write join and GROUP BY reports, then build a JDBC DAO that inserts and reads rows with PreparedStatement and rolls back a failed two-step transaction.",
+        "labId": "ADV26-032-L01",
+        "evidence": "A schema.sql and seed.sql, a reports.sql with five commented queries, a Maven project with a DAO class, and a text log showing one rolled-back transaction.",
+        "assessment": "10-question check on keys, joins and GROUP BY (30%); trainer inspection of the DAO for PreparedStatement use and resource closing (40%); viva on one transaction (30%)."
+      },
+      {
+        "id": "ADV26-032-M02",
+        "seq": 2,
+        "title": "Servlet/JSP legacy context and HTTP",
+        "units": [
+          "Unit 2.1: HTTP in detail: methods, headers, status classes, cookies and a request seen in browser dev tools",
+          "Unit 2.2: Servlet container, web.xml versus annotations, the servlet lifecycle and jakarta.servlet package names",
+          "Unit 2.3: doGet and doPost, request parameters, forms and writing a response",
+          "Unit 2.4: Sessions, cookies and why a server must not trust data from the client",
+          "Unit 2.5: Filters for logging and simple access checks, with the filter chain order",
+          "Unit 2.6: JSP basics and the MVC split, and why JSP is legacy for new work",
+          "Unit 2.7: Packaging a WAR, deploying to an embedded or standalone Tomcat, and reading its logs"
+        ],
+        "hours": 21.6,
+        "theory": 8.64,
+        "lab": 12.96,
+        "outcome": "You can explain the HTTP request cycle and build a small servlet, filter and JSP page to see what frameworks hide.",
+        "labBrief": "Build a small servlet web app that lists courses from the week 1 database through the DAO, takes a form POST to add one, keeps a visit counter in the session, and logs each request in a filter; compare its raw HTTP traffic with curl.",
+        "labId": "ADV26-032-L02",
+        "evidence": "A WAR or Maven project with servlet, filter and JSP, a saved curl transcript showing request and response headers, and a one-page note listing what a framework would handle for you.",
+        "assessment": "Written check on HTTP and the servlet lifecycle (40%); trainer inspection of the servlet and filter behaviour (40%); short note quality (20%)."
+      },
+      {
+        "id": "ADV26-032-M03",
+        "seq": 3,
+        "title": "Spring Boot and REST APIs",
+        "units": [
+          "Unit 3.1: Generating a project with Spring Initializr and reading the starter dependencies",
+          "Unit 3.2: Dependency injection, beans, component scanning and constructor injection",
+          "Unit 3.3: REST design: resources, nouns in URLs, GET, POST, PUT, PATCH and DELETE semantics",
+          "Unit 3.4: Controllers, service and repository layers, DTOs versus entities and JSON with Jackson",
+          "Unit 3.5: Status codes 200, 201, 204, 400, 401, 403, 404 and 409 and when each is correct",
+          "Unit 3.6: Bean Validation annotations and returning a 400 with field errors",
+          "Unit 3.7: Global exception handling with @RestControllerAdvice and a consistent problem-details error body",
+          "Unit 3.8: Configuration with application properties and profiles, pagination and sorting parameters",
+          "Unit 3.9: Documenting with OpenAPI or a Postman collection, and the idea of API versioning"
+        ],
+        "hours": 21.6,
+        "theory": 8.64,
+        "lab": 12.96,
+        "outcome": "You can build a layered Spring Boot REST API with validation, JSON, correct status codes and a global error handler.",
+        "labBrief": "Build a Spring Boot course-and-student API with an in-memory store first: full CRUD endpoints, DTOs, validation with 400 responses, a 404 handler and a pageable list, and a Postman collection that exercises every endpoint.",
+        "labId": "ADV26-032-L03",
+        "evidence": "A Spring Boot project, an exported Postman collection with saved examples, and a status-code table listing each endpoint, method, success code and error codes.",
+        "assessment": "10-question check on REST and status codes (30%); trainer inspection of controller, service and error handler (50%); status-code table review (20%)."
+      },
+      {
+        "id": "ADV26-032-M04",
+        "seq": 4,
+        "title": "JPA/Hibernate and transactions",
+        "units": [
+          "Unit 4.1: Object-relational mapping: @Entity, @Id, generated keys and column mapping",
+          "Unit 4.2: Relationships: @OneToMany, @ManyToOne, @ManyToMany and the owning side",
+          "Unit 4.3: Spring Data repositories: derived queries, @Query and paging",
+          "Unit 4.4: Lazy versus eager loading and the N+1 query problem, with SQL logging to see it",
+          "Unit 4.5: Fixing N+1 with JOIN FETCH, entity graphs and projections",
+          "Unit 4.6: @Transactional: boundaries, rollback rules, propagation and isolation basics",
+          "Unit 4.7: Schema migration with Flyway or Liquibase, and running MySQL in a Docker Compose container",
+          "Unit 4.8: Optimistic locking with @Version and handling a 409 conflict",
+          "Unit 4.9: Concurrent bookings: reproducing an overbooking race, and optimistic versus pessimistic locking"
+        ],
+        "hours": 21.6,
+        "theory": 8.64,
+        "lab": 12.96,
+        "outcome": "You can map entities with JPA, write Spring Data repositories, avoid N+1 queries and manage transactions.",
+        "labBrief": "Connect the REST API to MySQL with JPA: map students, courses and enrolments, write repository queries, switch SQL logging on to expose an N+1 problem and fix it, and add a transactional enrolment service with a tested rollback.",
+        "labId": "ADV26-032-L04",
+        "evidence": "The project with entities and repositories, a migration script, SQL log extracts before and after the N+1 fix with query counts, and a transaction rollback demonstration.",
+        "assessment": "Practical task: add a relationship and a query from a written change request (50%); trainer inspection of the N+1 evidence (30%); viva on @Transactional boundaries (20%)."
+      },
+      {
+        "id": "ADV26-032-M05",
+        "seq": 5,
+        "title": "Authentication, tests, Git/Maven and observability",
+        "units": [
+          "Unit 5.1: Authentication versus authorisation, hashed passwords with a PasswordEncoder and why never to store plain text",
+          "Unit 5.2: Spring Security: the SecurityFilterChain, roles, method security and signed, expiring tokens",
+          "Unit 5.3: Common API risks: broken access control, injection, secrets in source, CORS and rate limiting ideas",
+          "Unit 5.4: Unit tests with JUnit 5 and Mockito for service logic",
+          "Unit 5.5: Web-layer and repository slice tests, and integration tests with a throwaway database",
+          "Unit 5.6: Git workflow: branches, pull requests, merge conflicts and meaningful commit messages",
+          "Unit 5.7: Maven lifecycle, dependency management and checking dependencies for known vulnerabilities",
+          "Unit 5.8: Logging levels, correlation ids, Actuator health and metrics, what tracing adds, and a simple CI run"
+        ],
+        "hours": 19.2,
+        "theory": 7.68,
+        "lab": 11.52,
+        "outcome": "You can secure an API, test it with JUnit and Mockito, manage it with Git and Maven, and read logs and health checks.",
+        "labBrief": "Add login and roles to the API (admin and student), store hashed passwords, protect endpoints by role, write unit, slice and integration tests, work on a feature branch with a merged pull request, and add logging and a health endpoint.",
+        "labId": "ADV26-032-L05",
+        "evidence": "A secured project, a test report showing at least 15 passing tests, a Git log with a feature branch merge, and screenshots of a 401, a 403 and the health endpoint.",
+        "assessment": "Timed task: protect a new endpoint and test it (40%); test quality and coverage of cases (30%); Git history and logging review (30%)."
+      },
+      {
+        "id": "ADV26-032-M06",
+        "seq": 6,
+        "title": "Secure backend API project",
+        "units": [
+          "Unit 6.1: Reading a brief into requirements, entities, endpoints and a delivery plan",
+          "Unit 6.2: Designing the schema and API contract before coding, and reviewing it with a peer",
+          "Unit 6.3: Building features in thin vertical slices with tests alongside",
+          "Unit 6.4: A security review checklist: access rules, validation, secrets, error messages and dependencies",
+          "Unit 6.5: Performance sanity checks: indexes, N+1 re-check and pagination limits",
+          "Unit 6.6: Packaging a JAR and a Dockerfile, environment configuration and running the app from a clean machine",
+          "Unit 6.7: Writing a technical README with setup steps, endpoint table, sample calls and known limits",
+          "Unit 6.8: Demonstrating the system and answering viva questions on design, security and tests"
+        ],
+        "hours": 19.2,
+        "theory": 7.68,
+        "lab": 11.52,
+        "outcome": "You can plan, build, secure, test, document and demonstrate a complete backend API from a written brief.",
+        "labBrief": "Build the portfolio project secure backend API in thin slices, run the security checklist and a performance check, write the README, and rehearse the demo; the portfolio project brief is chosen from a short list given by the trainer.",
+        "labId": "ADV26-032-L06",
+        "evidence": "A repository with source, SQL migrations, tests, README, Postman collection, a completed security checklist and a Git history of at least ten meaningful commits.",
+        "assessment": "Working API against requirements (40%); security checklist and tests (30%); README and Git (15%); demo and viva (15%)."
+      }
+    ],
+    "labs": [
+      {
+        "id": "ADV26-032-L01",
+        "module": 1,
+        "title": "Enrolment schema, reports and JDBC DAO",
+        "brief": "Design a fictional enrolment schema, load synthetic rows, write join and GROUP BY reports, and build a JDBC DAO with PreparedStatement and a rolled-back transaction. Add one index and compare EXPLAIN output.",
+        "evidence": "schema.sql, seed.sql, reports.sql, a Maven DAO project and a log showing one rollback.",
+        "tools": "JDK 17 or 21, Maven, MySQL and MySQL Workbench, and an IDE; data is synthetic.",
+        "rubric": "Correct schema and reports 30%; safe JDBC with PreparedStatement 30%; transaction handling 20%; explanation and notes 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-032-L02",
+        "module": 2,
+        "title": "Servlet, filter and JSP web app",
+        "brief": "Build a servlet app with a form POST, a session visit counter, a logging filter and a JSP view, and capture its raw HTTP traffic with curl.",
+        "evidence": "A WAR or project, a curl transcript with headers, a Tomcat log extract and a framework-comparison note.",
+        "tools": "JDK, Maven, Tomcat (embedded or standalone), curl or Postman, and an IDE.",
+        "rubric": "Correct servlet and filter behaviour 35%; session and form handling 25%; HTTP evidence 20%; note quality 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-032-L03",
+        "module": 3,
+        "title": "Spring Boot course and student API",
+        "brief": "Build CRUD endpoints with DTOs, validation, correct status codes, a global error handler and a pageable list, and test every endpoint in Postman.",
+        "evidence": "A Spring Boot project, a Postman collection with saved examples and an endpoint and status-code table.",
+        "tools": "Spring Boot via Spring Initializr, Maven, JDK, Postman or curl, and an IDE.",
+        "rubric": "Correct endpoints and status codes 35%; validation and error handling 30%; layering and DTO use 20%; documentation 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-032-L04",
+        "module": 4,
+        "title": "JPA persistence, N+1 fix and transactions",
+        "brief": "Map entities to MySQL, write Spring Data queries, expose and fix an N+1 problem using SQL logs, add a transactional enrolment service with a tested rollback, and prove one seat survives parallel bookings.",
+        "evidence": "Entities, repositories, a migration script, SQL logs with query counts before and after, and a rollback demonstration.",
+        "tools": "Spring Data JPA, MySQL, Flyway or Liquibase, JDK, Maven and an IDE.",
+        "rubric": "Correct mapping and queries 30%; N+1 evidence and fix 30%; transaction correctness 25%; explanation 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-032-L05",
+        "module": 5,
+        "title": "Security, tests, Git and observability",
+        "brief": "Add roles, hashed passwords, signed expiring tokens and protected endpoints, write unit, slice and integration tests, work on a merged feature branch, and add logging and a health endpoint.",
+        "evidence": "A secured project, a report with at least 15 passing tests, a Git log with a merge, and screenshots of a 401, a 403 and the health endpoint.",
+        "tools": "Spring Security, JUnit 5, Mockito, Git, Maven, Actuator and Postman.",
+        "rubric": "Correct access control 30%; test quality and coverage of cases 30%; Git history 20%; logging and health 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-032-L06",
+        "module": 6,
+        "title": "Secure backend API build sprint",
+        "brief": "Build the first slices of the chosen portfolio project API from a written contract, with tests and a security checklist started, and review the schema and endpoints with a peer.",
+        "evidence": "A repository with the contract, schema, two vertical slices with passing tests and a partly completed security checklist.",
+        "tools": "JDK, Spring Boot, Maven, MySQL, Git, JUnit 5 and Postman.",
+        "rubric": "Slices meet the contract 35%; tests 25%; schema and API design 20%; Git and notes 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-032-CAPSTONE",
+        "module": 7,
+        "title": "Secure backend API portfolio project",
+        "brief": "Complete the secure backend API as one tested system: MySQL schema with migrations, REST endpoints, role-based security, at least 20 tests, a checklist, README, Dockerfile and Git history, then demonstrate it.",
+        "evidence": "The final repository, test output, README with a sample session, Postman collection, security checklist, Git log and a demo.",
+        "tools": "JDK, Spring Boot, Maven, MySQL, Docker or equivalent, Git, JUnit 5, Mockito, Postman and optionally an AI assistant used only for checked review.",
+        "rubric": "Working features 30%; security 20%; tests 20%; README and Git 15%; demo and viva 15%",
+        "submission": "Project artefacts + viva + trainer sign-off",
+        "status": "Proposed; trainer to prepare rubric and sample data",
+        "capstone": true
+      }
+    ],
+    "framework": {
+      "weeklyLabsPct": 25,
+      "knowledgePct": 20,
+      "assignmentsPct": 25,
+      "capstonePct": 30,
+      "passing": "70% suggested (a separate threshold only where explicitly approved for this course); practical evidence mandatory",
+      "capstoneOutput": "Working tested software application with source code and technical README",
+      "rubricFocus": "Code quality, security, testing and demonstration",
+      "trainer": "Industry software engineer",
+      "certification": "Institute certificate only; external/vendor certification separate"
+    },
+    "reviewActions": [
+      {
+        "action": "Validate lesson scope, trainer capacity, software licences and original assessments before publication.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "The brief names Spring Boot 3.x, but the official page opened today documents a newer major release; confirm which Spring Boot and Spring Security major version the labs will use, since security configuration and some APIs differ.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm that 6 lab hours a week is enough for the portfolio project slices in weeks 11 and 12, and that servlet/JSP content (weeks 3 and 4) is kept as short legacy context.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Validate lab machine capacity for MySQL, Tomcat and an IDE together, and that Flyway or Liquibase and a CI service are available to learners.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm the AI assistant policy for minors (school learners) and for data privacy before publishing.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm that school and college audiences can meet the Core Java and SQL prerequisite or need the Core Java Foundation course first.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Benchmark changes inside existing hours: EXPLAIN and index (wk 1), records and pooling (2), jakarta.servlet (3), auto-configuration (4), problem-details and versioning (6), Docker Compose (7), booking race and locks (8), signed tokens (10), tracing and monolith-first (11), Dockerfile (12).",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Benchmark advice NOT applied (institute decides): hours and weeks kept; intensive pace about 6 weeks, weekend about 15 weeks; microservices and cloud left to other courses.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Docker is now used for MySQL and packaging: confirm lab machines can run it, and that learners can fall back to a local MySQL install.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Move the diagnostic before admission; define catch-up/reassessment. Supply endpoint-role matrix, cross-user denial tests, validation errors, rollback cases and migrations. Keep Servlet/JSP as legacy context rather than a second full implementation track.",
+        "status": "Draft revision prepared; academic acceptance evidence required",
+        "priority": "High",
+        "responsible": "Academic Head and subject trainer"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Spring Boot reference: System Requirements",
+      "url": "https://docs.spring.io/spring-boot/system-requirements.html",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "Jakarta EE learning hub",
+      "url": "https://jakarta.ee/learn/",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "National Qualifications Register: Junior Software Developer (NASSCOM)",
+      "url": "https://www.nqr.gov.in/qualifications/13434",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "National Qualifications Register: Software Product Developer (NASSCOM)",
+      "url": "https://nqr.gov.in/qualifications/13568",
+      "checked": "2026-10-14"
+    }
+  ]
+}

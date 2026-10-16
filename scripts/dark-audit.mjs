@@ -1,0 +1,38 @@
+// Night-mode audit: finds visible text whose colour is too close to the colour behind it (looks "transparent" or black on dark).
+//   node scripts/dark-audit.mjs [path ...]    (local demo only; signs in as the demo roles where a path needs it)
+import puppeteer from 'puppeteer-core';
+const BASE = process.env.BASE || 'http://localhost:3112';
+if (!/localhost|127\.0\.0\.1/.test(BASE)) process.exit(1);
+const PUBLIC = ['/school', '/school/courses', '/school/courses/computer-basics', '/school/courses/dim', '/school/challenge', '/school/career', '/school/path', '/school/how-you-learn', '/school/contact', '/school/placements', '/school/privacy', '/learn', '/verify', '/', '/services', '/contact'];
+const ROLES = {learner: ['/learn/home', '/learn/assignments', '/learn/quiz', '/learn/results', '/learn/certificates', '/learn/passport', '/learn/profile'], academic: ['/admin/studio', '/admin/questions', '/admin/batches'], institute: ['/admin', '/admin/leads']};
+const b = await puppeteer.launch({executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true});
+const scan = () => {
+  const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return {r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1}; };
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
+  const mix = (top, under) => ({r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1});
+  const bgOf = el => { const stack = []; for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.backgroundImage !== 'none' && !/^linear-gradient\(.*(transparent|rgba\([^)]*,\s*0\))/.test(cs.backgroundImage)) return null; const c = parse(cs.backgroundColor); if (c && c.a > 0) { stack.push(c); if (c.a >= 1) break; } } let base = {r: 13, g: 15, b: 25, a: 1}; for (const c of stack.reverse()) base = mix(c, base); return base; };
+  const out = [], seen = new Set();
+  for (const el of document.querySelectorAll('body *')) {
+    if (!el.childNodes.length || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
+    let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; if (op < .05) continue;
+    const bg = bgOf(el); if (!bg) continue; const fg = parse(cs.color); if (!fg) continue; const f = mix({...fg, a: fg.a * op}, bg);
+    const l1 = lum(f), l2 = lum(bg), ratio = (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05), size = parseFloat(cs.fontSize);
+    if (ratio < (size >= 24 ? 3 : 4.5) && ratio < 4.5) { const key = el.tagName + '.' + String(el.className).slice(0, 40) + '|' + el.textContent.trim().slice(0, 30); if (!seen.has(key)) { seen.add(key); out.push({ratio: +ratio.toFixed(2), tag: el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''), text: el.textContent.trim().slice(0, 40), fg: cs.color, bg: `rgb(${Math.round(bg.r)},${Math.round(bg.g)},${Math.round(bg.b)})`}); } }
+  }
+  return out.sort((a, c) => a.ratio - c.ratio);
+};
+const only = process.argv.slice(2);
+async function run(label, paths, email) {
+  const p = await b.newPage(); await p.setViewport({width: 1280, height: 900}); await p.evaluateOnNewDocument(() => { try { localStorage.setItem('theme', 'dark'); } catch {} });
+  if (email) { await p.goto(BASE + '/learn', {waitUntil: 'networkidle2'}); await new Promise(r => setTimeout(r, 600)); await p.evaluate(async e => fetch('/api/portal', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'login', email: e, password: 'adivas@123'})}), email); }
+  for (const path of paths) {
+    try { await p.goto(BASE + path, {waitUntil: 'networkidle2', timeout: 45000}); } catch { console.log(label, path, 'load failed'); continue; }
+    await p.evaluate(() => { document.documentElement.setAttribute('data-theme', 'dark'); }); await new Promise(r => setTimeout(r, 600));
+    const bad = await p.evaluate(scan); console.log(`${label} ${path}: ${bad.length} low-contrast`); for (const x of bad.slice(0, 8)) console.log('   ', x.ratio, x.tag, JSON.stringify(x.text), x.fg, 'on', x.bg);
+  }
+  await p.close();
+}
+try {
+  if (!only.length) { await run('public', PUBLIC); for (const [role, paths] of Object.entries(ROLES)) await run(role, paths, role + '@adivas.test'); } else await run('custom', only, null);
+} finally { await b.close(); }

@@ -1,0 +1,146 @@
+[
+ {
+  "where": "M5-L03 examples[0].expected; worked.solution; explain para 3",
+  "severity": "error",
+  "problem": "The grand-total row of New Customers is claimed to show only 54 and 'not reach 600'. With no Calendar filter in the total row, USERELATIONSHIP has nothing to filter by, so COUNTROWS(Customers) counts all 600 customers. The total row is therefore 600, not the sum of the year rows (54 + blank). The 546 early joiners are only missing from the individual year rows.",
+  "fix": "examples[0].expected: 'Calendar[Year] = 2024 shows 54. 2025 is blank because no customer joined in 2025. The grand-total row shows 600, because with no year selected there is no date filter and every customer is counted; the year rows (54) therefore do not add up to the total.' worked.solution: replace from 'The total row therefore shows only the 54' with 'The total row has no year filter, so it counts all 600 customers. The year rows add up to only 54 because the other 546 joined before 1 January 2024 and fall in no calendar year. So the total (600) is larger than the sum of the rows (54). If the business needs joiners per year for earlier years, extend the Calendar back to the earliest Joined On date (4 January 2018).' explain: delete 'A grand total ... so remember it when you read the total' and use the same wording as the worked fix."
+ },
+ {
+  "where": "M5-L03 examples[2] (Sales By Join Year Check)",
+  "severity": "risky",
+  "problem": "Activating Customers[Joined On] makes two active routes from Calendar to Sales (direct on Order Date, and via Customers). Whether Power BI evaluates this or raises an ambiguity error is version-dependent and not guaranteed; the stated result ('less than 43,20,500.65') is not verified and the example can confuse beginners.",
+  "fix": "Either remove this example, or keep it but add to note: 'If Power BI reports an ambiguous path, that is the same reason the relationship is kept inactive.' and change expected to: 'Either a value lower than ₹43,20,500.65 (sales made in 2024 to customers who joined in 2024) or an ambiguity error. Both illustrate why Joined On stays inactive.'"
+ },
+ {
+  "where": "M5-L02 worked.solution",
+  "severity": "error",
+  "problem": "States that Branches[City] to Customers[City] is many-to-many because 'Branches[City] is not a key'. In this data Branches[City] is unique (5 branches, 5 different cities, all 600 customers live in one of them), so the relationship would be one-to-many (Branches one side). The real fault is the second filter path Branches to Customers to Sales alongside Branches to Sales (ambiguity), and the fact that a customer's home city is not the branch where the sale happened.",
+  "fix": "Replace the first part with: 'Branches now reaches Sales by two routes: directly by Branch ID, and through Customers by City. Two active paths make the model ambiguous, so Power BI deactivates one of them or gives unpredictable results. There is a second problem of meaning: City links a customer's home city to a branch, but a customer can buy at any branch (the 596 buyers are spread over all five branches), so the route does not mean sales at this branch.' Keep the final fix (delete the Branches-to-Customers relationship and use Branch ID on Sales)."
+ },
+ {
+  "where": "M5-L08 practice[1]",
+  "severity": "error",
+  "problem": "Asks for variables named Sales and Orders, but Sales is a table name; the same lesson (topics, troubleshooting) tells learners not to reuse table or column names and a variable named Sales gives an error or confusion.",
+  "fix": "Rewrite the exercise: 'Rewrite Average Order Value with two variables, SalesAmount and OrderCount, and RETURN DIVIDE. Confirm ₹3,046.84.'"
+ },
+ {
+  "where": "M5-L11 mistakes[1]",
+  "severity": "error",
+  "problem": "Says ALL ( Sales ) clears 'the year and every other filter'. ALL(Sales) only removes filters on columns of the Sales table itself; filters coming from Branches, Calendar, Products etc. stay in force, so a share-of-total built on ALL(Sales) still shows 100% on every branch row. Only REMOVEFILTERS() with no arguments (or ALL() on the whole model) removes every filter.",
+  "fix": "'Using ALL ( Sales ) to clear filters for a share of total. It clears only filters on the Sales table, so the Branch filter coming from Branches stays and the share shows 100%. Using REMOVEFILTERS () with no argument clears everything, including the year. Clear only the dimension table or column you want to compare against, for example REMOVEFILTERS ( Branches ).'"
+ },
+ {
+  "where": "M5-L18 examples[2] (Branch Total Check); explain paragraph 3; practice[1]",
+  "severity": "error",
+  "problem": "Branch Total Check uses VALUES ( Branches[Branch Name] ). When some sales have no matching branch, VALUES adds a blank member that holds exactly those sales, so the sum of the rows still equals [Total Sales] and the check returns 0 even though the model is broken. The check cannot detect the fault the text says it detects. The same applies to the Category and Year checks in practice[1].",
+  "fix": "Use DISTINCT, which does not return the blank member added for unmatched keys: Branch Total Check = ROUND ( SUMX ( DISTINCT ( Branches[Branch Name] ), [Total Sales] ) - [Total Sales], 2 ). Add to NOTE: 'DISTINCT is used on purpose: VALUES would include a blank member that hides unmatched sales.' Use DISTINCT ( Products[Category] ) and DISTINCT ( Calendar[Year] ) for the category and year checks."
+ },
+ {
+  "where": "M5-L18 examples[2] (Net Sales Check)",
+  "severity": "minor",
+  "problem": "Net Sales Check = [Net Sales] - ([Total Sales] - [Total Refunds]) repeats the definition of Net Sales, so it is always 0 and proves nothing (no independent evidence).",
+  "fix": "Replace with a check against a control value from SQL, e.g. Net Sales Check = ROUND ( [Net Sales] - 8791675.35, 2 ), and note that the constant comes from the SQL control query (re-enter it after each data refresh)."
+ },
+ {
+  "where": "M5-L18 explain para 2; worked.solution",
+  "severity": "minor",
+  "problem": "Says a column typed 'Fixed decimal' silently rounds and may cause paise differences. Fixed decimal keeps 4 decimal places, so it cannot change two-decimal rupee amounts; Whole number would round decimals, but Unit Price and Discount Pct are integers here, so no data type causes a paise gap in this model. The sentence misleads learners to chase the wrong cause.",
+  "fix": "'...look for rounding applied inside the measure (for example ROUND on each line) or a different row count or date range. A Whole number type truncates real decimals such as a refund amount, so keep Refund Amount as Decimal or Fixed decimal.'"
+ },
+ {
+  "where": "M5-L14 troubleshooting[0]; M5-L15 worked.solution (cause 2)",
+  "severity": "risky",
+  "problem": "Wrong symptom/cause pairing. If the visual has no Calendar field (for example rows are Branches), Sales YTD shows the 2025 year-to-date of the last calendar date (47,19,480.70 for every row), not the same value as Total Sales or the month's own sales. A YTD equal to the month's own sales happens when the visual axis is Sales[Order Date] (a fact-table date) so the visual's own date filter survives, or when the Calendar relationship is missing.",
+  "fix": "M5-L14 troubleshooting[0] fix: 'The visual axis is probably Sales[Order Date] (or another fact-table date) instead of a Calendar field, or the Calendar to Sales relationship is missing or inactive. Use Calendar[Month Short] or Year Month. If the rows are not dates at all, YTD shows the year-to-date of the last date for every row, not Total Sales.' M5-L15 worked: delete cause (2) 'the matrix rows are Branches or Products rather than Calendar fields' or reword it to 'the matrix rows are Branches or Products: every row then shows the same 2025 year-to-date value'."
+ },
+ {
+  "where": "M5-L14 mistakes[0]; M5-L16 mistakes[2]; M5-L15 worked.solution cause (1)",
+  "severity": "risky",
+  "problem": "The stated reason (the fact table has gaps) is only part of the story and the behaviour depends on whether the date table is marked and on the visual. When Calendar is marked as the date table, Power BI treats a related fact-table date column specially, so the exact symptom of using Sales[Order Date] varies. The text claims a specific symptom as certain.",
+  "fix": "Reword: 'Passing Sales[Order Date] to a time-intelligence function. It is not a complete, gap-free date list, so shifted or accumulated dates can be missing, and the result can ignore the period shift. Always pass Calendar[Date] and put Calendar fields in the visual.' In L15 worked cause (1) say 'can produce the month's own sales or blank' instead of describing the mechanism as fact."
+ },
+ {
+  "where": "M5-L15 steps[5]",
+  "severity": "risky",
+  "problem": "Calendar[Quarter] holds the numbers 1 to 4 only (no year). A matrix with Quarter alone merges Q4 2024 and Q4 2025, so Quarter 4 will not show the 2025 values (14,44,206.15 and 21.86%) and DATEADD behaves oddly.",
+  "fix": "'Build a second matrix with Calendar[Year] and Calendar[Quarter] on the rows (Year first, then Quarter) and test Sales QoQ % for Quarter 4 of 2025.' Apply the same wording to M5-L14 practice[2]."
+ },
+ {
+  "where": "M5-L16 explain para 2; examples[0]; DA-L14 steps[6]",
+  "severity": "risky",
+  "problem": "DATESINPERIOD ( ..., MAX(date), -3, MONTH ) steps back by calendar-month arithmetic from the last date. At month ends of 30-day months (and February) the window can start one day early and pick up the last day of an earlier month (e.g. at 30 Nov the start may be 31 Aug). Documented figures use 31-day month ends (Dec, Jan, Mar) so they are right, but learners checking April, June, September or November may see small extra amounts. This is not mentioned and the lesson's own Full Windows measure already uses the safer EOMONTH start.",
+  "fix": "Add to the NOTE of examples[0]: 'At the end of a 30-day month (April, June, September, November) or February check that the window starts on the 1st of the month; if you see an extra day, use DATESBETWEEN ( Calendar[Date], EOMONTH ( MAX ( Calendar[Date] ), -3 ) + 1, MAX ( Calendar[Date] ) ) instead.' Also state in the explain that the figures quoted are for 31-day month ends."
+ },
+ {
+  "where": "M5-L14 explain para 4; examples[3]; practice (Sales FYTD)",
+  "severity": "minor",
+  "problem": "TOTALYTD ( expr, dates, \"3/31\" ) passes the year-end as the third argument, but the documented order is expr, dates, [filter], [year_end_date]; the text format of the year end is also locale-sensitive. It usually works with a string literal but is not the documented position.",
+  "fix": "Prefer the documented DATESYTD form: Sales FYTD = CALCULATE ( [Total Sales], DATESYTD ( Calendar[Date], \"3/31\" ) ), keeping the note to check Microsoft's current documentation for the accepted year-end text formats. If TOTALYTD is kept, add a note that the year-end text is the third argument here, and that the documented order is expression, dates, optional filter, optional year-end date."
+ },
+ {
+  "where": "M5-L09 steps[2]; M5-L06 steps[2]; DA-L12 steps[1]",
+  "severity": "risky",
+  "problem": "All figures are shown with Indian digit grouping (₹90,39,981.35) as if the Power BI card would display them that way. By default Power BI formats numbers with Western grouping (₹9,039,981.35); lakh grouping needs a custom format string. A beginner will think the card is wrong.",
+  "fix": "Add one sentence in M5-L09 steps[2] and DA-L12 steps[1]: 'Power BI cards normally show Western grouping, for example ₹9,039,981.35. The course prints ₹90,39,981.35 for readability; the digits are identical, so compare the digits, not the commas.'"
+ },
+ {
+  "where": "M5-L07 steps[7]",
+  "severity": "minor",
+  "problem": "Asks learners to filter to 'a branch and month with no sales' and observe an error or blank from the / operator. Every branch has sales in every month of this data, so there is no such cell; also x / blank gives Infinity and blank / blank gives blank, not an error.",
+  "fix": "'In a copy, set the denominator to zero with a test measure Division Test = [Total Sales] / 0 and compare it with DIVIDE ( [Total Sales], 0 ). The / version returns Infinity, the DIVIDE version returns blank. Then delete the test measure.'"
+ },
+ {
+  "where": "M5-L10 steps[6]",
+  "severity": "minor",
+  "problem": "Power BI accepts the formula Bad Line Value = Sales[Quantity] * Sales[Unit Price] when it is created; the 'single value cannot be determined' error appears when the measure is used in a visual, not at creation.",
+  "fix": "'Create a measure Bad Line Value = Sales[Quantity] * Sales[Unit Price] and drop it on a card. Read the error message and explain it using the words row context.'"
+ },
+ {
+  "where": "M5-L08 examples[3].expected",
+  "severity": "minor",
+  "problem": "'Zero Test Safe returns blank' is ambiguous: the measure returns the text \"blank\", not BLANK().",
+  "fix": "'Zero Test Safe returns the text \"blank\". For any customer with purchases both measures return has value.'"
+ },
+ {
+  "where": "M5-L04 realWorld; M5-L17 practice[2]",
+  "severity": "minor",
+  "problem": "Says Sales by Month adds up to less than the card because Sunday sales fell into (Blank). In a table or chart, Power BI shows those sales in a (Blank) month row, so the visual total still equals the card; only the rows with a real month add up to less. The story and the exercise's 'missing amount' need that detail.",
+  "fix": "realWorld: '...the monthly rows add up to less than the card, because ₹13,16,371.75 of Sunday sales sit in a (Blank) month row at the bottom of the table.' practice[2]: 'observe the (Blank) month row and compare its value with ₹13,16,371.75.'"
+ },
+ {
+  "where": "M5-L02 realWorld",
+  "severity": "minor",
+  "problem": "Says the 4 customers who never bought 'disappear for good' with a bidirectional filter. They disappear only while some filter reaches Sales (for example a product is selected); with nothing selected all 600 are listed.",
+  "fix": "'...and the 4 customers who never bought drop out of the list whenever any product is selected.'"
+ },
+ {
+  "where": "M5-L11 examples[2] (High Discount Sales (slow)); explain para 5; steps[5]",
+  "severity": "minor",
+  "problem": "Labels the FILTER ( Sales, ... ) version 'slow' and says it filters every column. On 5,000 rows there is no visible difference, and the modern engine optimises simple FILTER conditions; the stronger, safe reason to prefer the Boolean form is readability and that it replaces only that column's filter.",
+  "fix": "Rename the measure to High Discount Sales (FILTER version) and change the NOTE to: 'Same value here. The Boolean form is shorter and clearer; the FILTER over the whole table can be slower on a large fact table and is needed only when the condition involves a measure or several columns.'"
+ },
+ {
+  "where": "DA-L11 steps[2]",
+  "severity": "risky",
+  "problem": "Column distribution in Power Query is by default calculated on the top 1,000 rows only. Sales has 5,000 rows, so Distinct and Unique counts for Sales[Sale ID] (and any larger table) are not for the whole table and can mislead the uniqueness check.",
+  "fix": "Add: 'In the status bar at the bottom of Power Query Editor switch Column profiling from Based on top 1000 rows to Based on entire data set before reading the Distinct and Unique counts.'"
+ },
+ {
+  "where": "DA-L11 steps[6]; expectedOutput; verification (relationships)",
+  "severity": "risky",
+  "problem": "The lab never creates the inactive Customers[Joined On] to Calendar[Date] relationship or the three hierarchies that lessons M5-L03 and M5-L05 require, and the only inactive relationship it expects is Returns[Return Date]. A learner who follows only the lab cannot do the New Customers measure of M5-L03 (USERELATIONSHIP fails when the relationship does not exist).",
+  "fix": "Add to steps[6] or a new step: 'Also relate Customers[Joined On] to Calendar[Date] and leave it inactive (needed for the New Customers measure in Lesson M5-L03).' Update expectedOutput to 'two inactive relationships (Returns[Return Date] and Customers[Joined On])' and make the verification list say 'five active relationships' (inactive ones are extra)."
+ },
+ {
+  "where": "DA-L11 submission.files; DA-L12 submission.files; M5-L05 steps[9]; M5-L09 steps[0]",
+  "severity": "minor",
+  "problem": "File names differ between the lessons (ADV-DA-L11-model.pbix, ADV-DA-L12-measures.pbix) and the labs (Retail_Star_Model.pbix, Core_Measures.pbix); the measures table is called Measures in M5-L09 but Key Measures in DA-L12, and DA-L12 steps[0] allows keeping measures in the Sales table, which M5-L09 lists as a mistake.",
+  "fix": "Use one name per file everywhere (for example ADV-DA-L11-model.pbix), call the table Measures in both, and delete 'or keep the measures in the Sales table' from DA-L12 steps[0]."
+ },
+ {
+  "where": "DA-L13 steps[6]",
+  "severity": "minor",
+  "problem": "Tells learners to check Return Rate % 'for Electronics' but no expected value is given in verification, so the step cannot be self-checked.",
+  "fix": "Either add the expected Electronics return rate to verification (compute it with the SQL query: returns on Electronics lines divided by Electronics lines) or change to 'Check the overall value, 3.00%, then select Electronics and confirm the rate changes.'"
+ }
+]

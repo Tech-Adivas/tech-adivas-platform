@@ -1,0 +1,18 @@
+# Course experience and curriculum drafts — 15 October 2026
+
+Approved scope: correct remaining non-diploma findings, add AI programmes, fix ADSE submission, shorten public course pages and restrict detailed curriculum to enrolled learners.
+
+21 baseline drafts corrected with matching whole-course files in content/review-proposals/non-diploma-corrections. Fixed Python CSV header, duplicate-name SQL aggregation, Excel source-shape ambiguity, CAD text/scale assumptions, misleading effect-size inference and security/operations language. Added course-specific weekly guided workshop briefs, practical acceptance evidence and clearer proposed completion policies. These briefs are instructional drafts, not proof of complete teaching materials, independent lab execution or learner-pilot success. Bank expansion, bilingual subject proofreading, tax-period verification and trainer delivery validation remain academic work. Diploma curriculum files were not revised.
+
+Six recommended AI additions plus separate AI Productivity registered as seven proposed eight-week course drafts. No invented fees or course_fees entries. Migration 035_proposed_ai_programmes.sql only inserts missing courses, with no edits to enrolments or content versions. Existing independently edited/imported Studio bodies are preserved; reconcile corresponding corrected JSON packs through an editable draft and normal independent review. No academic approval or publication was performed.
+
+ADSE defect: submit checked persisted change_summary while the UI note was unsaved. Submit now saves current JSON, note and sources first using optimistic concurrency; validation errors stop submission. Verified in disposable academic login: type note, click Submit without Save, see Waiting for review with exact note. Own-author approval remains disabled.
+
+Public course page uses a small explicit DTO: overview, outcome list, module names, two sample lessons and project title. No full curriculum object is sent to the client. Keyboard-accessible Overview / Sample lessons / Your portfolio tabs replace the long full-content view. /school/courses/[id]/curriculum is dynamic, noindex, and checks learner role plus active course enrolment server-side. Staff use the existing authorised Studio preview. Verified anonymous deny, signed-in non-enrolled deny, enrolled allow with local fixtures.
+
+Validation: all 62 baseline course files pass structural validation; 500 regression tests pass; TypeScript passes. Candidate smoke adivas-school-smoke-9kc4z has four explicit PASS assertions: public DTO excludes detailed syllabus, anonymous curriculum denied, seven AI pages, anonymous Studio denied. Import round-trip now preserves existing review-action metadata. Build 86d234fd-fafd-4cbc-82e9-75c2d09be097 succeeded. Backup 1792048635728 SUCCESSFUL. Migration execution adivas-school-migrate-mvjwx logged Database migrations completed.
+
+Image: asia-south2-docker.pkg.dev/tech-adivas/adivas-images/adivas-education@sha256:8f825d4dfeb3ecc8c5f12fa420ef190bc4a7dab1104fe925b90b98c9ec9f1a64
+School candidate/promoted revision: adivas-education-00084-jod. Previous revision 00082-loh. Only the school service, school migration job and school smoke job were updated. Corporate deployment unchanged.
+
+Final visual correction: explicit white banner heading in light theme. Build 3a81770f-3924-4764-a1c8-84aded71bc04 successful; final image sha256:fc8152212ed86b1d2339024bc0cdeb50f1793e5ba315042145c9080ff5a46beb. Smoke execution adivas-school-smoke-xfzjb: all four assertions PASS. Final live revision adivas-education-00086-huy at 100%; live desktop screenshot verified and saved as course-tabs-live.png. Disposable local demo stopped.

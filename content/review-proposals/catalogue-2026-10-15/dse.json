@@ -1,0 +1,1919 @@
+{
+  "id": "dse",
+  "version": "0.3-curriculum-2026-review-20261015",
+  "status": "draft",
+  "oneLineOutcome": "Build, debug, test and document a team C and C++ application using pointers, classes, STL, files and data structures, with Git history and a security review.",
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "You can write, build and run C programs with functions, arrays, strings, structs and file input and output, using compiler warnings."
+    },
+    {
+      "id": "O2",
+      "text": "You can design C++ classes with constructors, destructors, inheritance and virtual functions, and use pointers and STL containers safely."
+    },
+    {
+      "id": "O3",
+      "text": "You can compare algorithms by cost and build lists, stacks, queues, hash tables, trees and file-backed stores."
+    },
+    {
+      "id": "O4",
+      "text": "You can use Git branches, debuggers, sanitizers and unit tests to find, fix and prevent defects."
+    },
+    {
+      "id": "O5",
+      "text": "You can turn a written need into requirements, a modular design, a test plan and a security review."
+    },
+    {
+      "id": "O6",
+      "text": "You can plan, build, test, document and demonstrate a small team software application with a reviewed Git history."
+    }
+  ],
+  "audiences": [
+    {
+      "tier": "school",
+      "fit": "Class 11-12 students who want to understand how programs and computer memory really work."
+    },
+    {
+      "tier": "college",
+      "fit": "Engineering and science students who want solid C and C++ foundations for placements-style problem solving and later subjects."
+    },
+    {
+      "tier": "professional",
+      "fit": "Working adults and career changers who need systems-level programming fundamentals and good engineering habits."
+    }
+  ],
+  "prerequisites": [
+    "You can use a computer, manage files and folders, and type at a basic speed; no earlier programming is required.",
+    "School learners should be comfortable with arithmetic, percentages and reading simple tables; a week 1 diagnostic checks logical reading and file handling.",
+    "A learner who already knows another language can start at week 1 and use the extra time to try the optional tasks.",
+    "Positioning: C/C++ systems-programming foundations and team software practice. The exit evidence is a tested native application, memory/debugging evidence and a documented handover; it is not the specialist full-stack pathway."
+  ],
+  "tools": [
+    "GCC or Clang, or an equivalent, to compile C and C++ with warnings on (-Wall -Wextra) and to run the build by hand in week 1",
+    "Visual Studio Code with the C/C++ extension, CLion Community, or an equivalent, as the editor and debugger front end",
+    "GDB or LLDB, or an equivalent, for breakpoints, watch points and stack traces",
+    "AddressSanitizer and Valgrind where the system supports them, or an equivalent, to find memory errors",
+    "Make, or an equivalent build tool, to compile several source files and run tests with one command",
+    "doctest or Catch2, or an equivalent single-header C++ test framework, for unit tests",
+    "Git and a free GitHub account, or an equivalent hosted repository, for history, branches, pull requests and a simple automated test run",
+    "A free AI assistant, used only to explain errors, suggest test ideas and review code, with every answer checked by compiling and running it and no private data pasted in"
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "C programming and memory essentials",
+      "objective": "Write, build and run C programs with functions, arrays, strings, structs, files and multi-file builds, reading compiler warnings and the build process stage by stage.",
+      "weeks": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "hours": 40.3,
+      "theory": 16.12,
+      "practical": 24.18
+    },
+    {
+      "id": "M2",
+      "title": "C++ OOP and STL basics",
+      "objective": "Use pointers and C++ classes correctly: references, constructors, destructors, copying, inheritance, virtual functions and the STL containers and algorithms.",
+      "weeks": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "hours": 51.8,
+      "theory": 20.72,
+      "practical": 31.08
+    },
+    {
+      "id": "M3",
+      "title": "Algorithms, data structures and files",
+      "objective": "Compare algorithms by cost, implement core data structures and store records in text and binary files, with recursion and sorting written by hand.",
+      "weeks": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "hours": 51.8,
+      "theory": 20.72,
+      "practical": 31.08
+    },
+    {
+      "id": "M4",
+      "title": "Git, debugging and unit testing",
+      "objective": "Use Git, a debugger, smart pointers, unit tests and static checks to find defects early and keep a project in a known good state.",
+      "weeks": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "hours": 51.8,
+      "theory": 20.72,
+      "practical": 31.08
+    },
+    {
+      "id": "M5",
+      "title": "Requirements, modular design and security",
+      "objective": "Turn a written need into requirements and a modular design, choose data structures for it, review it for security and plan its tests.",
+      "weeks": [
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "hours": 46.1,
+      "theory": 18.44,
+      "practical": 27.66
+    },
+    {
+      "id": "M6",
+      "title": "Software engineering group project",
+      "objective": "Plan and deliver a small team application in short sprints with tests, security fixes, a technical README and a recorded demonstration.",
+      "weeks": [
+        21,
+        22,
+        23,
+        24
+      ],
+      "hours": 46.2,
+      "theory": 18.48,
+      "practical": 27.72
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "module": "M1",
+      "title": "Toolchain and the C build process",
+      "theory": [
+        "Order the build process: preprocess, compile, assemble, link, and what file each stage produces",
+        "Setting up GCC or Clang and an editor, and compiling hello world by hand with gcc -E, -S, -c and -o",
+        "Variables, int, double, char, sizeof and integer limits; printf format specifiers",
+        "Reading compiler errors and turning on -Wall -Wextra; why warnings are fixed, not ignored",
+        "Course ways of working: a notes folder, a Git-ready project layout and a short diagnostic",
+        "Command line basics: moving through folders, running a program, redirecting output to a file and reading the exit status"
+      ],
+      "lab": "Compile one program through each stage by hand and inspect the intermediate files, then write five small programs with printf and scanf (temperature convert, simple interest, bill split) with warnings on.",
+      "deliverable": "A folder of five C programs, the intermediate files from the four stages and a half-page note ordering the build stages in the learner's own words.",
+      "checkpoint": "A 10-question check titled Order the build process plus a 5-minute trainer demo compiling one file by hand.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write a program that prints the limits of int and char and explain the output."
+    },
+    {
+      "n": 2,
+      "module": "M1",
+      "title": "Decisions, loops and functions in C",
+      "theory": [
+        "if, else if, switch, for, while, do-while, break and continue",
+        "Functions: prototypes, parameters passed by value, return values and scope",
+        "Designing small single-purpose functions and testing them with a main that prints expected against actual",
+        "Operator precedence, integer division, the % operator and common off-by-one errors",
+        "Reading input safely: checking the return value of scanf and rejecting bad input"
+      ],
+      "lab": "Write a menu program with functions for prime check, factorial, gcd and a number guessing game with input checking, and a table of expected against actual results for each function.",
+      "deliverable": "One C source file with at least six functions, a menu, and a test table of expected against actual results in a text file.",
+      "checkpoint": "A timed 40-minute task writing two functions from a spoken specification and a 10-question check on loop tracing.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Rewrite the gcd function with a loop and with a different algorithm and compare results."
+    },
+    {
+      "n": 3,
+      "module": "M1",
+      "title": "Arrays, strings and structs for real-world records",
+      "theory": [
+        "Arrays, indexing, bounds and why out-of-range access is undefined behaviour",
+        "C strings, the null terminator, strlen, strcpy, strncpy and snprintf, and their limits",
+        "Relate code ideas to real life: a struct as a form, an array as a row of lockers, a function as a counter job",
+        "Structs, typedef and enums for a record such as a book or a student",
+        "Arrays of structs, sorting them with a hand-written loop and printing a formatted table"
+      ],
+      "lab": "Model a small library shelf: define a Book struct, store twenty fictional books in an array, search by title, sort by year and print a formatted table, with a note mapping each code idea to a real-life object.",
+      "deliverable": "A C program for the shelf with search and sort, and a one-page sheet that relates code ideas to real life for arrays, structs and functions.",
+      "checkpoint": "A 10-question check on strings and bounds, plus a trainer viva: explain what happens when a 10-character name is copied into an 8-character array.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Add a delete function that shifts the array and test it with first, middle and last items."
+    },
+    {
+      "n": 4,
+      "module": "M2",
+      "title": "C files, headers and Makefiles, then first C++ classes",
+      "theory": [
+        "Text files in C: fopen modes, fgets, fprintf, fclose, and checking for NULL and short reads",
+        "Header files, include guards, extern and splitting a program into .c and .h files with a Makefile",
+        "From struct to class: members, member functions, public and private, and the same Book model in C++",
+        "Constructors, initialiser lists and why an object should never be half set up",
+        "iostream, std::string and a first look at how C++ replaces printf and char arrays",
+        "Command-line arguments with argc and argv to pass a file name into a program"
+      ],
+      "lab": "Finish the marks tracker as a multi-file C project that reads and writes a text file, with a Makefile and an include guard. Then rewrite the Book record as a C++ class with a constructor and print function. Read the file name from argv.",
+      "deliverable": "A multi-file C project with Makefile and sample data file, and a C++ file with the Book class compiled with g++ and warnings on.",
+      "checkpoint": "Module 1 assessment: a 15-question check plus a trainer review of the marks tracker against a short checklist.",
+      "outcomes": [
+        "O1",
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 258,
+          "theory": 103
+        },
+        {
+          "module": "M2",
+          "minutes": 462,
+          "theory": 185
+        }
+      ],
+      "homework": "Add a second class Member and print a combined report."
+    },
+    {
+      "n": 5,
+      "module": "M2",
+      "title": "Pointers: addresses, references and the heap",
+      "theory": [
+        "Understand an address: the & operator, the value held by a pointer and printing addresses with %p",
+        "Dereferencing, null pointers, pointer to pointer and pointer arithmetic over arrays",
+        "Predict pointer output: tracing code with swap, array traversal and pointer-to-struct on paper before running",
+        "C++ references and const references compared with pointers, and passing large objects by reference",
+        "new, delete, delete[], stack against heap and the this pointer inside a member function"
+      ],
+      "lab": "Write swap, reverse-array and find-maximum functions in both pointer and reference style, then allocate an array of Book objects with new and delete. Draw each pointer program as a memory diagram before running it.",
+      "deliverable": "A C++ file with the pointer and reference functions and a sheet of memory diagrams, each with the predicted and actual output.",
+      "checkpoint": "A 10-question check titled Understand an address and Predict pointer output, plus a 5-minute trainer demo drawing a pointer diagram.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Explain in six lines why returning a pointer to a local variable is a fault."
+    },
+    {
+      "n": 6,
+      "module": "M2",
+      "title": "Class lifecycle: destructors, RAII and copying",
+      "theory": [
+        "Destructors and RAII: acquiring a resource in the constructor and releasing it in the destructor",
+        "The rule of three and the rule of five: copy constructor, copy assignment, move and destructor",
+        "Shallow and deep copy shown with a class that owns a char array",
+        "Operator overloading for == , << and + on a small Money or Fraction class",
+        "const member functions, static members and keeping data private"
+      ],
+      "lab": "Build a DynamicString or IntBuffer class that owns heap memory, with a correct destructor, copy constructor and copy assignment, plus a Money class with overloaded operators. Show a shallow-copy bug first.",
+      "deliverable": "A C++ project with the owning class, a main that demonstrates the shallow-copy bug and its fix, and the Money class with operator tests.",
+      "checkpoint": "A timed 40-minute task writing a copy constructor and destructor for a given class and a 10-question check on the rule of three.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Add a move constructor to the buffer class and describe when it is called."
+    },
+    {
+      "n": 7,
+      "module": "M2",
+      "title": "Inheritance, polymorphism and finding memory errors",
+      "theory": [
+        "Inheritance, protected access, constructor order and overriding with the override keyword",
+        "Virtual functions, abstract base classes and calling through a base pointer or reference",
+        "Why slicing happens when objects are stored by value in a vector",
+        "Find memory errors: leak, use after free, double free and out-of-bounds read found with AddressSanitizer",
+        "Reading a Valgrind or sanitizer report and linking each line to the source"
+      ],
+      "lab": "Build a Shape or Account hierarchy with an abstract base class. Then run a given faulty program through AddressSanitizer and Valgrind, list each memory error found and fix every one.",
+      "deliverable": "A class hierarchy program, the sanitizer and Valgrind output saved to files and a table of each error, its cause and its fix.",
+      "checkpoint": "A 10-question check titled Find memory errors, where each question shows a short faulty snippet, plus a trainer viva on one fix.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write one program with a memory leak and explain how the tool reports it."
+    },
+    {
+      "n": 8,
+      "module": "M2",
+      "title": "STL containers and the cost of algorithms",
+      "theory": [
+        "vector, string, map and unordered_map: when to choose each and how to iterate",
+        "STL algorithms sort, find, count_if and accumulate with a lambda",
+        "Counting steps and Big-O for linear search, binary search and nested loops",
+        "Binary search on a sorted vector and why it fails on unsorted data",
+        "Timing code with std::chrono and comparing measured time against the expected growth",
+        "Function templates and a first class template, and how STL containers are built on them"
+      ],
+      "lab": "Build a word-frequency counter with a map and a vector, then time linear and binary search on arrays of 1,000, 10,000 and 100,000 generated numbers and record the results in a table. Add a tested function template for max and swap.",
+      "deliverable": "A word-frequency program, a timing program and a results table with a short note linking measured times to Big-O.",
+      "checkpoint": "Module 2 assessment: a 15-question check plus a trainer viva on the Shape hierarchy and the memory error report.",
+      "outcomes": [
+        "O2",
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 486,
+          "theory": 194
+        },
+        {
+          "module": "M3",
+          "minutes": 234,
+          "theory": 94
+        }
+      ],
+      "homework": "Predict then measure the time for a nested loop on 1,000 and 2,000 items."
+    },
+    {
+      "n": 9,
+      "module": "M3",
+      "title": "Sorting algorithms and a method for debugging",
+      "theory": [
+        "Bubble, insertion and merge sort: steps, comparisons and a trace on eight numbers",
+        "Quick sort with a pivot, its worst case and why std::sort is used in production code",
+        "Stability of a sort and sorting records by two keys",
+        "Choose a debugging approach: read the error, reproduce, print statements, a debugger, or bisect the code, and when each fits",
+        "GDB or LLDB basics: break, run, next, step, print, backtrace"
+      ],
+      "lab": "Implement insertion, merge and quick sort, count comparisons for each on generated data, and fix three planted bugs in a provided sorting file, choosing and recording a debugging approach for each.",
+      "deliverable": "Sort implementations with a comparisons table, and a bug log naming the approach chosen for each planted bug and why.",
+      "checkpoint": "A 10-question check titled Choose a debugging approach, plus a timed task tracing merge sort on a given array.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Sort 50 fictional students by marks then name, using a stable sort."
+    },
+    {
+      "n": 10,
+      "module": "M3",
+      "title": "Recursion, dynamic arrays and hash tables",
+      "theory": [
+        "Recursion: base case, recursive case, the call stack and stack overflow on a missing base case",
+        "Recursive and iterative versions of factorial, Fibonacci and binary search compared",
+        "A growing dynamic array: capacity, doubling and amortised cost",
+        "Hash functions, buckets, chaining and the load factor",
+        "Collisions, resizing and comparing your hash table to unordered_map"
+      ],
+      "lab": "Write a dynamic array class that doubles its capacity, then a string-keyed hash table with chaining, and test both with a script of inserts, lookups and deletes, comparing results to the STL.",
+      "deliverable": "A dynamic array class, a hash table class and a test file with an expected against actual table, plus a recursion note with call stack drawings.",
+      "checkpoint": "A timed 40-minute task writing a recursive function and tracing its call stack, and a 10-question check on hashing.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Convert a recursive function into a loop and compare its output on ten inputs."
+    },
+    {
+      "n": 11,
+      "module": "M3",
+      "title": "Text and binary files for records",
+      "theory": [
+        "C++ streams ifstream and ofstream, getline and checking the stream state",
+        "Parsing CSV lines, trimming, converting to numbers and rejecting bad lines with a clear message",
+        "Writing a report file and appending safely, and why a program must not overwrite its input by mistake",
+        "Binary files: write and read, endianness basics and why writing a struct directly is not portable",
+        "A simple record format with a version number and length fields"
+      ],
+      "lab": "Write a loader that reads a fictional inventory CSV with some deliberately bad lines, reports each rejected line, then saves and reloads the data in a versioned binary format.",
+      "deliverable": "A loader and saver program, the sample CSV with bad lines, the reject report and the binary file, with a note on the format.",
+      "checkpoint": "A 10-question check on file modes and parsing, plus a 5-minute demo reloading the binary file and showing identical data.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Add a check that rejects a binary file with an unknown version number."
+    },
+    {
+      "n": 12,
+      "module": "M3",
+      "title": "A polymorphic file-backed record store",
+      "theory": [
+        "Understand virtual destructors: deleting a derived object through a base pointer without one is undefined behaviour",
+        "Designing record types such as Book and Magazine behind one base class and saving each by type",
+        "Error handling with exceptions or return codes when a file is missing or corrupt",
+        "Putting a data structure behind a store class: lookup by id with an unordered_map",
+        "Putting the project under Git: first repository, first commit and the .gitignore for build files"
+      ],
+      "lab": "Build an inventory store holding Book and Magazine objects behind a base class pointer, saving to and loading from a file, with a virtual destructor, clear errors for a missing file and the project put into Git.",
+      "deliverable": "A repository containing the store, a run script, a demonstration of the virtual destructor fault and fix with sanitizer output, and the first commits.",
+      "checkpoint": "Module 3 assessment: a 15-question check including a question on virtual destructors and a trainer review of the store.",
+      "outcomes": [
+        "O3",
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 714,
+          "theory": 286
+        },
+        {
+          "module": "M4",
+          "minutes": 6,
+          "theory": 2
+        }
+      ],
+      "homework": "Write a short note on how the store would change if the file were a database."
+    },
+    {
+      "n": 13,
+      "module": "M4",
+      "title": "Git workflow: history, branches and GitHub",
+      "theory": [
+        "The three areas: working tree, staging area and repository, with status, add, commit and log",
+        "Writing commit messages that say what and why, and making small commits",
+        "Undoing safely with restore, reset on local work and revert for shared history",
+        "Branches, switching and merging, and a fast-forward against a merge commit",
+        "Remotes on GitHub: clone, push, pull and a README on the repository page"
+      ],
+      "lab": "Create a repository for the inventory store, make ten meaningful commits across two branches, merge, push to GitHub and use revert to undo one bad commit.",
+      "deliverable": "A GitHub repository with at least ten commits, two merged branches, one revert and a README with build steps.",
+      "checkpoint": "A 10-question check on Git commands and a 5-minute demo undoing a mistake without losing other work.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Draw the commit graph of your repository and label each branch."
+    },
+    {
+      "n": 14,
+      "module": "M4",
+      "title": "Debugging with GDB and smart pointer ownership",
+      "theory": [
+        "GDB or LLDB in depth: breakpoints with conditions, watch points, stepping into functions and the stack trace",
+        "Reproducing a fault, shrinking it to a small case and finding the first wrong value",
+        "Choose a smart pointer: unique_ptr for sole ownership, shared_ptr for shared ownership and weak_ptr to break a cycle",
+        "make_unique and make_shared, moving a unique_ptr and passing raw pointers or references for non-owning use",
+        "Rewriting a class that uses new and delete to use smart pointers"
+      ],
+      "lab": "Debug a provided crashing program with GDB, recording each breakpoint and the first wrong value. Then convert the inventory store from raw pointers to smart pointers and show a shared_ptr cycle fixed with weak_ptr.",
+      "deliverable": "A debugging log with GDB commands used and the findings, the converted store code and a short table giving the smart pointer chosen for each owner and why.",
+      "checkpoint": "A 10-question check titled Choose a smart pointer, plus a timed task finding a crash cause using a debugger.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "List every raw new in your project and say which can be removed."
+    },
+    {
+      "n": 15,
+      "module": "M4",
+      "title": "Unit testing and test-driven development",
+      "theory": [
+        "Why automated tests matter and what makes a good unit test: small, fast, independent, one reason to fail",
+        "doctest or Catch2: TEST_CASE, CHECK, REQUIRE and running the tests from Make",
+        "Red, green, refactor: writing a failing test first and the smallest code to pass it",
+        "Testing edge cases: empty input, one item, the boundary value and invalid input",
+        "Testing a class with a fixture and avoiding tests that depend on the order of other tests"
+      ],
+      "lab": "Add a test suite to the hash table and the inventory store using test-first for three new features, including an empty input, a boundary value and a bad record, and run it with make test.",
+      "deliverable": "A test folder with at least 25 test cases, a make test target and the commit history showing a failing test before each fix.",
+      "checkpoint": "A timed 40-minute task writing tests first for a described function, and a 10-question check on test design.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write three tests that should fail on a deliberately wrong implementation."
+    },
+    {
+      "n": 16,
+      "module": "M4",
+      "title": "Quality gates: static analysis, sanitizers and automated runs",
+      "theory": [
+        "Compiler warnings as errors, clang-tidy or cppcheck findings and deciding which to fix",
+        "Running unit tests under AddressSanitizer and UndefinedBehaviorSanitizer",
+        "Code coverage as a signal, not a goal, and finding untested branches",
+        "A simple GitHub Actions workflow that builds and runs the tests on every push",
+        "Using an AI assistant to explain a warning or suggest test ideas, and checking its answer by running the code"
+      ],
+      "lab": "Add a quality pipeline to the repository: warnings as errors, a static analysis run, sanitizer-enabled tests and a GitHub Actions workflow, then fix at least five findings and record each.",
+      "deliverable": "A repository with a passing workflow badge or log, a findings table with before and after and the Makefile targets for check and test.",
+      "checkpoint": "Module 4 assessment: a 15-question check plus a trainer review of the repository history, tests and workflow run.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Ask an AI assistant to review one function, then list which of its claims were correct and which were wrong."
+    },
+    {
+      "n": 17,
+      "module": "M5",
+      "title": "Requirements, user stories and linked lists as a module",
+      "theory": [
+        "Linked list: insert at the front, with a node struct, a head pointer and updating the head",
+        "Traversing, searching, deleting a node and freeing a list without leaks",
+        "Choose stack or queue: last in first out for undo, first in first out for a waiting line, from a requirement",
+        "Requirements: stakeholders, functional against non-functional, user stories and acceptance criteria",
+        "Closing module 4: a short revision of tests and sanitizers on the list code"
+      ],
+      "lab": "Implement a linked list module with insert at the front, delete and traversal, then a stack and a queue on top of it, test them and write six user stories with acceptance criteria for a library lending desk.",
+      "deliverable": "A list, stack and queue module with tests and sanitizer output, and a requirements sheet with six user stories each with acceptance criteria.",
+      "checkpoint": "A 10-question check titled Choose stack or queue, plus a timed task tracing insert at the front on paper.",
+      "outcomes": [
+        "O4",
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 222,
+          "theory": 89
+        },
+        {
+          "module": "M5",
+          "minutes": 498,
+          "theory": 199
+        }
+      ],
+      "homework": "Rewrite two of your acceptance criteria so each can be tested yes or no."
+    },
+    {
+      "n": 18,
+      "module": "M5",
+      "title": "Trees and modular design",
+      "theory": [
+        "Binary search tree: insert, search and why a skewed tree is slow",
+        "Trace a BST traversal: inorder, preorder and postorder on a drawn tree, and what each order is used for",
+        "Interfaces in headers: what a module shows and what it hides",
+        "Cohesion and coupling with examples, and a class diagram with associations and inheritance",
+        "Choosing a data structure from a requirement: hash table for id lookup, BST for sorted listing, queue for a waiting list",
+        "Graphs as adjacency lists and breadth-first search to find the fewest-steps route"
+      ],
+      "lab": "Implement a binary search tree for member names with insert, search and three traversals. Then draw a class diagram and a module dependency sketch for the lending desk and justify each data structure choice. Add a small breadth-first search on a fictional branch map.",
+      "deliverable": "A BST module with tests, a class diagram, a dependency sketch and a design note with one paragraph for each data structure choice.",
+      "checkpoint": "A 10-question check titled Trace a BST traversal, plus a 5-minute trainer viva defending one design choice.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Insert the same ten values in sorted and shuffled order and draw both trees."
+    },
+    {
+      "n": 19,
+      "module": "M5",
+      "title": "Secure coding and responsible AI-assisted development",
+      "theory": [
+        "Buffer overflow and integer overflow: how they happen and how safer C++ types prevent them",
+        "Input validation: length, range, format and rejecting rather than repairing bad input",
+        "Keeping secrets out of Git: a .gitignore, environment variables and what to do if a key is committed",
+        "Threat thinking for a small application: assets, entry points, abuse cases and a simple mitigation list",
+        "Using AI assistants responsibly: no private data in prompts, checking generated code, licences and recording what was AI-assisted",
+        "Map each fault to an OWASP Top 10 2025 category and a NIST SSDF practice group, including supply chain and exceptional conditions"
+      ],
+      "lab": "Run a lab-only vulnerable C program written for the course in an isolated machine, demonstrate its overflow, fix it with bounds checks and std::string, then write a threat checklist for the lending desk. Map each finding to an OWASP category.",
+      "deliverable": "The fixed program with before and after notes, a threat checklist with at least eight entries and a short AI use note listing prompts, checks and corrections.",
+      "checkpoint": "A 10-question check on secure coding, plus a code review exercise finding five faults in a 60-line snippet.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Search your repository for any key, password or personal data and record the result."
+    },
+    {
+      "n": 20,
+      "module": "M5",
+      "title": "Teamwork: pull requests, review and merge conflicts",
+      "theory": [
+        "Feature branches, pull requests and a review checklist: clarity, tests, security, naming",
+        "Handle a merge conflict: reading the conflict markers, choosing or combining both sides, then add and commit",
+        "Rebase against merge for a feature branch, and when not to rewrite shared history",
+        "Giving and receiving review comments politely and specifically",
+        "Branch protection ideas, a CONTRIBUTING note and agreeing on a code style"
+      ],
+      "lab": "In pairs, make conflicting edits to the same function on two branches, resolve the conflict, review each other's pull request using a checklist and record the discussion in the pull request.",
+      "deliverable": "A pair repository with a resolved conflict in its history, two reviewed pull requests with comments and a short CONTRIBUTING file.",
+      "checkpoint": "A timed task resolving a prepared merge conflict, and a 10-question check titled Handle a merge conflict.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write a review of a teammate's function with three specific suggestions."
+    },
+    {
+      "n": 21,
+      "module": "M6",
+      "title": "Test plans, traceability and planning the team project",
+      "theory": [
+        "Design test cases: equivalence classes, boundary values and error cases from an acceptance criterion",
+        "A traceability table linking each requirement to design parts and test cases",
+        "Estimating work in small tasks, a backlog and a two-sprint plan",
+        "Team roles, a simple task board and agreeing on a definition of done",
+        "Project kickoff: choosing the lending desk scope and splitting it into modules"
+      ],
+      "lab": "Write a test plan with at least 20 designed test cases and a traceability table for the lending desk, then plan two sprints on a task board and assign modules to teammates.",
+      "deliverable": "A test plan, a traceability table, a task board export and a team agreement with roles and a definition of done.",
+      "checkpoint": "Module 5 assessment: a 15-question check including Design test cases from a short brief, plus a trainer review of the plan.",
+      "outcomes": [
+        "O5",
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 108,
+          "theory": 43
+        },
+        {
+          "module": "M6",
+          "minutes": 612,
+          "theory": 245
+        }
+      ],
+      "homework": "Break your largest task into pieces that each take under half a day."
+    },
+    {
+      "n": 22,
+      "module": "M6",
+      "title": "Sprint 1: build the core modules",
+      "theory": [
+        "Building by feature branch and keeping the main branch always building",
+        "Writing code against an agreed header interface before the other module exists, using a stub",
+        "Daily stand-up: yesterday, today and blockers in two minutes",
+        "Keeping tests passing while adding features and watching the sanitizer output",
+        "Reviewing a teammate's pull request within a day, and revising after review"
+      ],
+      "lab": "Build the first sprint: the record classes, the file store, the lending logic and the first menu, each on a feature branch with tests and a reviewed pull request.",
+      "deliverable": "A team repository with merged feature branches, passing tests and sprint 1 board and review notes.",
+      "checkpoint": "A 10-minute sprint review demo to the trainer and a stand-up log.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Update the backlog and write down what slipped and why."
+    },
+    {
+      "n": 23,
+      "module": "M6",
+      "title": "Sprint 2: integration, hardening and documentation",
+      "theory": [
+        "Integration problems: interface mismatches, ownership confusion and duplicated code",
+        "Finishing features with undo through a stack, a waiting list through a queue and sorted listing through a tree",
+        "A hardening pass: sanitizer runs, bad-input tests, static analysis and the threat checklist",
+        "Writing the technical README: build steps, usage, design summary, tests and known limits",
+        "Fixing review findings and tagging a release in Git"
+      ],
+      "lab": "Complete the second sprint: join the modules, add the remaining features, run the full hardening pass, fix findings and write the README, then tag a release version.",
+      "deliverable": "A tagged release, a README, a hardening log with findings and fixes and the full passing test run.",
+      "checkpoint": "A trainer code walkthrough of one module per learner and a team defect-fix review.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Prepare a five-point script for your part of the demo."
+    },
+    {
+      "n": 24,
+      "module": "M6",
+      "title": "Demonstration, retrospective and portfolio project assessment",
+      "theory": [
+        "Preparing a 10-minute demo: the problem, the design, a live run and the test results",
+        "Answering viva questions about your own code and about where AI assistance was used",
+        "Retrospective: what went well, what to change and what the team would do differently",
+        "Individual contribution evidence from Git history and review comments",
+        "Next steps in the software engineering pathway and a personal portfolio README",
+        "Self-check against SWEBOK knowledge areas you used: requirements, design, construction, testing, security, configuration management"
+      ],
+      "lab": "Rehearse and give the team demonstration, answer viva questions individually, complete the retrospective and submit the final repository link and the portfolio README.",
+      "deliverable": "A final tagged repository, a demo recording or trainer assessment sheet, a retrospective note and a one-page portfolio README.",
+      "checkpoint": "Portfolio project assessment: a 10-minute team demo and a 10-minute individual viva scored with the portfolio project rubric.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Optional: add a feature from the extension list and tag a new version."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Library lending desk",
+      "problem": "A small fictional community library needs a console application to record books and members, lend and return books, keep a waiting list, undo the last action, and save everything to a file. The team builds it in C++ with tests, security checks and documentation.",
+      "tasks": [
+        "Write requirements with user stories and acceptance criteria, and agree the scope with the trainer.",
+        "Design the modules and classes, choosing a hash table, a binary search tree, a stack and a queue with written reasons.",
+        "Implement the records, file storage and lending logic on feature branches with unit tests written first.",
+        "Add undo with a stack, the waiting list with a queue and sorted listing with a tree.",
+        "Run sanitizers, static analysis and bad-input tests, fix the findings and complete a threat checklist.",
+        "Write the technical README, tag a release and prepare a 10-minute demonstration."
+      ],
+      "sampleInput": "A members.csv with 20 fictional members, a books.csv with 40 fictional books, and commands such as lend B012 M004, return B012, waitlist B012 M009, undo and list-by-title.",
+      "expectedOutput": "Correct lending and return messages, a waiting list that serves members in order, a sorted listing, undo restoring the previous state, a clear message for bad input and data that reloads unchanged from the saved file.",
+      "rubric": [
+        {
+          "criterion": "Working features and correct behaviour",
+          "weight": 25
+        },
+        {
+          "criterion": "Design, structures and code quality",
+          "weight": 20
+        },
+        {
+          "criterion": "Unit tests and test plan",
+          "weight": 20
+        },
+        {
+          "criterion": "Security and hardening",
+          "weight": 15
+        },
+        {
+          "criterion": "README, Git history and demonstration",
+          "weight": 20
+        }
+      ],
+      "extension": "Add a command to export an overdue report and a plain text user guide, or replace the file with SQLite and compare the two designs."
+    }
+  ],
+  "lessons": [
+    {
+      "week": 5,
+      "title": "Pointers: variables that hold addresses",
+      "explain": "Every variable lives at an address in memory. A pointer is a variable that stores such an address. The operator & gives the address of a variable and * follows a pointer to reach the value stored there. Pointers let a function change the caller's variable, work with arrays and build structures such as linked lists. They are powerful but dangerous: a pointer that is NULL, uninitialised or pointing to freed memory must never be dereferenced.",
+      "steps": [
+        "Declare int x = 10; and int *p = &x;.",
+        "Print x, &x, p and *p and note which are equal.",
+        "Change *p = 20; and print x.",
+        "Write swap(int *a, int *b) using a temporary variable.",
+        "Call swap(&m, &n) and print both values."
+      ],
+      "realWorld": "A pointer is like a house address on a letter. The address is not the house, but with it you can reach the house, change what is inside or find it is empty.",
+      "worked": {
+        "problem": "What is printed?\nint a = 5, b = 7;\nint *p = &a;\n*p = *p + b;\nprintf(\"%d %d\", a, b);",
+        "solution": "p points to a. *p + b is 5 + 7 = 12, stored into a through p. The output is 12 7."
+      },
+      "mistakes": [
+        "Dereferencing a pointer that was never initialised.",
+        "Confusing p (the address) with *p (the value)."
+      ],
+      "practice": [
+        "Draw boxes and arrows for int x = 3; int *p = &x; int **q = &p;.",
+        "Write a function that returns the largest and smallest of three numbers through pointer parameters."
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Name",
+          "Address",
+          "Value"
+        ],
+        "rows": [
+          [
+            "x",
+            "0x1000",
+            "10"
+          ],
+          [
+            "p",
+            "0x1004",
+            "0x1000"
+          ],
+          [
+            "*p",
+            "(follows p)",
+            "10"
+          ]
+        ],
+        "alt": {
+          "en": "Memory table showing x holding 10 and p holding the address of x.",
+          "ta": "x-ல் 10-உம் p-ல் x-ன் முகவரியும் இருப்பதைக் காட்டும் நினைவக அட்டவணை."
+        },
+        "caption": {
+          "en": "p stores the address of x; *p reaches the value.",
+          "ta": "p, x-ன் முகவரியைச் சேமிக்கிறது; *p மதிப்பை அடைகிறது."
+        }
+      }
+    },
+    {
+      "week": 17,
+      "title": "Linked list: insert at the front",
+      "explain": "A linked list stores items in separate nodes. Each node holds a value and a pointer to the next node, and a head pointer remembers the first node. Inserting at the front is fast because you do not shift elements: create a node, point it to the old head and move head to the new node. Unlike an array, a list can grow one node at a time, but finding the nth item means walking from the head.",
+      "steps": [
+        "Define struct Node { int value; Node* next; };.",
+        "Allocate a new node and set its value.",
+        "Set newNode->next = head.",
+        "Set head = newNode.",
+        "Walk with a cursor until next is nullptr to print the list.",
+        "Delete every node at the end to avoid leaks."
+      ],
+      "realWorld": "A train is a linked list of coaches. You can attach a new coach at the front without moving the others, but to reach coach 7 you must walk through the earlier ones.",
+      "worked": {
+        "problem": "The list is 3 -> 5 -> nullptr. Insert 1 at the front. What are the steps and the result?",
+        "solution": "Create node(1). Set its next to head (the node 3). Set head to node(1). The list is 1 -> 3 -> 5 -> nullptr. If you moved head first, you would lose the old list."
+      },
+      "mistakes": [
+        "Updating head before linking the new node's next, which loses the old list.",
+        "Forgetting to free nodes, causing a memory leak."
+      ],
+      "practice": [
+        "Write insert_back and explain why it is slower than insert_front without a tail pointer.",
+        "Draw the pointer changes when deleting the middle node of a three-node list."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "head",
+            "ta": "head (தலை)"
+          },
+          {
+            "en": "Node 1",
+            "ta": "முனை 1"
+          },
+          {
+            "en": "Node 3",
+            "ta": "முனை 3"
+          },
+          {
+            "en": "Node 5",
+            "ta": "முனை 5"
+          },
+          {
+            "en": "nullptr",
+            "ta": "nullptr (முடிவு)"
+          }
+        ],
+        "alt": {
+          "en": "A chain from head through three nodes to nullptr.",
+          "ta": "head-லிருந்து மூன்று node-கள் வழியாக nullptr வரை செல்லும் சங்கிலி."
+        },
+        "caption": {
+          "en": "Each node points to the next one.",
+          "ta": "ஒவ்வொரு node-உம் அடுத்ததைச் சுட்டுகிறது."
+        }
+      }
+    }
+  ],
+  "assessmentBlueprint": {
+    "weeklyFormat": "Suggested weighting (for academic approval): weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
+    "practical": "Portfolio project output: Working tested software application with source code and technical README. Suggested passing criteria: 70% suggested (60% for entry foundation / short interventions); practical evidence mandatory. Rubric focus: Code quality, security, testing and demonstration. Institute certificate only; external/vendor certification separate.",
+    "rubric": [
+      {
+        "criterion": "Weekly labs",
+        "weight": 25
+      },
+      {
+        "criterion": "Knowledge checks",
+        "weight": 20
+      },
+      {
+        "criterion": "Assignments",
+        "weight": 25
+      },
+      {
+        "criterion": "Portfolio project",
+        "weight": 30
+      }
+    ]
+  },
+  "careerOutcomes": [
+    "Prepares you to apply for entry-level roles such as junior software developer trainee or software tester trainee that need C or C++ reading and writing skills.",
+    "Builds a foundation for the Higher Diploma and Advanced Diploma in Software Engineering and for Advanced C and C++ study.",
+    "Lets you show a tested team project, a technical README and a clear Git history to a trainer or interviewer.",
+    "Helps you with college programming labs, data structures subjects and problem solving in selection tests."
+  ],
+  "questions": [
+    {
+      "id": "dse-s1",
+      "week": 1,
+      "tier": "school",
+      "type": "sequence",
+      "skill": "Order the build process",
+      "difficulty": 1,
+      "marks": 2,
+      "en": {
+        "q": "Put these steps of turning a C program into a running program in order.",
+        "items": [
+          "Write the source code",
+          "Compile it into machine code",
+          "Link it with libraries",
+          "Run the executable"
+        ],
+        "explain": "You write code, the compiler translates it, the linker joins the pieces and then the program can run."
+      },
+      "ta": {
+        "q": "C நிரலை இயங்கும் நிரலாக மாற்றும் படிகளை வரிசைப்படுத்துங்கள்.",
+        "items": [
+          "மூலக் குறியீட்டை எழுதுவது",
+          "இயந்திரக் குறியீடாகக் compile செய்வது",
+          "நூலகங்களுடன் link செய்வது",
+          "executable-ஐ இயக்குவது"
+        ],
+        "explain": "குறியீட்டை எழுதுகிறீர்கள், compiler மொழிபெயர்க்கிறது, linker பகுதிகளை இணைக்கிறது, பிறகு நிரல் இயங்கும்."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source code",
+            "ta": "மூலக் குறியீடு"
+          },
+          {
+            "en": "Compiler",
+            "ta": "Compiler (மொழிபெயர்ப்பி)"
+          },
+          {
+            "en": "Linker",
+            "ta": "Linker (இணைப்பி)"
+          },
+          {
+            "en": "Executable",
+            "ta": "இயக்கக் கோப்பு"
+          }
+        ],
+        "alt": {
+          "en": "Source code passes through compiler and linker to an executable.",
+          "ta": "மூலக் குறியீடு compiler, linker வழியாக இயக்கக் கோப்பாகும் ஓட்டம்."
+        }
+      }
+    },
+    {
+      "id": "dse-s2",
+      "week": 5,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Understand an address",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 1,
+      "en": {
+        "q": "A pointer is most like which everyday thing?",
+        "options": [
+          "The house itself",
+          "A written address of a house",
+          "The colour of the house"
+        ],
+        "explain": "A pointer stores where something is, not the thing itself, just like an address.",
+        "hint": "Where versus what."
+      },
+      "ta": {
+        "q": "pointer என்பது அன்றாட வாழ்வில் எதைப் போன்றது?",
+        "options": [
+          "வீடே",
+          "வீட்டின் முகவரி எழுதிய சீட்டு",
+          "வீட்டின் நிறம்"
+        ],
+        "explain": "pointer ஒரு பொருள் எங்கே இருக்கிறது என்பதைச் சேமிக்கிறது, பொருளையே அல்ல; முகவரியைப் போலவே.",
+        "hint": "எங்கே என்பது, என்ன என்பது அல்ல."
+      }
+    },
+    {
+      "id": "dse-s3",
+      "week": 17,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Choose stack or queue",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 0,
+      "en": {
+        "q": "People stand in a line at a ration shop, and the first person to arrive is served first. Which idea matches?",
+        "options": [
+          "Queue: first in, first out",
+          "Stack: last in, first out",
+          "Array of colours"
+        ],
+        "explain": "A queue serves in arrival order. A stack, like a pile of plates, serves the last item first.",
+        "hint": "Who is served first?"
+      },
+      "ta": {
+        "q": "ரேஷன் கடையில் மக்கள் வரிசையில் நிற்கிறார்கள்; முதலில் வந்தவருக்கு முதலில் வழங்கப்படுகிறது. எந்தக் கருத்து பொருந்தும்?",
+        "options": [
+          "Queue: முதலில் வருபவர் முதலில் வெளியேறுவார்",
+          "Stack: கடைசியில் வருபவர் முதலில் வெளியேறுவார்",
+          "நிறங்களின் array"
+        ],
+        "explain": "queue வந்த வரிசையில் சேவை செய்யும். தட்டுகளின் அடுக்கு போன்ற stack கடைசிப் பொருளை முதலில் தரும்.",
+        "hint": "முதலில் யாருக்குச் சேவை?"
+      }
+    },
+    {
+      "id": "dse-s4",
+      "week": 3,
+      "tier": "school",
+      "type": "match",
+      "skill": "Relate code ideas to real life",
+      "difficulty": 1,
+      "marks": 3,
+      "en": {
+        "q": "Match each C idea with a daily-life example.",
+        "pairs": [
+          {
+            "l": "Function",
+            "r": "A reusable recipe"
+          },
+          {
+            "l": "Array",
+            "r": "A row of numbered lockers"
+          },
+          {
+            "l": "Recursion",
+            "r": "Opening nested boxes one by one"
+          },
+          {
+            "l": "Bug",
+            "r": "A mistake that gives a wrong result"
+          }
+        ],
+        "explain": "Programming ideas often have simple everyday twins."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு C கருத்தையும் அன்றாட எடுத்துக்காட்டுடன் பொருத்துங்கள்.",
+        "pairs": [
+          {
+            "l": "Function",
+            "r": "மீண்டும் பயன்படுத்தும் சமையல் குறிப்பு"
+          },
+          {
+            "l": "Array",
+            "r": "எண் இடப்பட்ட பெட்டகங்களின் வரிசை"
+          },
+          {
+            "l": "Recursion",
+            "r": "உள்ளுக்குள் இருக்கும் பெட்டிகளை ஒவ்வொன்றாகத் திறப்பது"
+          },
+          {
+            "l": "Bug",
+            "r": "தவறான முடிவைத் தரும் பிழை"
+          }
+        ],
+        "explain": "நிரலாக்கக் கருத்துகளுக்கு எளிய அன்றாட உதாரணங்கள் இருக்கும்."
+      }
+    },
+    {
+      "id": "dse-c1",
+      "week": 5,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Predict pointer output",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "What does this program print?",
+        "scenario": "int a = 5, b = 7;\nint *p = &a;\n*p = *p + b;\nprintf(\"%d %d\", a, b);",
+        "options": [
+          "5 7",
+          "12 12",
+          "12 7"
+        ],
+        "explain": "p points to a, so *p = 5 + 7 stores 12 in a. b is unchanged.",
+        "hint": "What does p point to?"
+      },
+      "ta": {
+        "q": "இந்த நிரல் என்ன அச்சிடும்?",
+        "scenario": "குறியீடு:\nint a = 5, b = 7;\nint *p = &a;\n*p = *p + b;\nprintf(\"%d %d\", a, b);",
+        "options": [
+          "5 7",
+          "12 12",
+          "12 7"
+        ],
+        "explain": "p, a-ஐச் சுட்டுகிறது; *p = 5 + 7 என 12 a-ல் சேமிக்கப்படுகிறது. b மாறவில்லை.",
+        "hint": "p எதைச் சுட்டுகிறது?"
+      },
+      "scope": "course"
+    },
+    {
+      "id": "dse-c2",
+      "week": 7,
+      "tier": "college",
+      "type": "multi",
+      "skill": "Find memory errors",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": [
+        0,
+        2
+      ],
+      "en": {
+        "q": "Which problems exist in this code?",
+        "scenario": "int *p = malloc(3 * sizeof(int));\np[3] = 9;\nfree(p);\nprintf(\"%d\", p[0]);",
+        "options": [
+          "Writing past the end of the allocated array (index 3)",
+          "Memory leak because free is missing",
+          "Use after free when reading p[0]",
+          "malloc cannot allocate integers"
+        ],
+        "explain": "Valid indexes are 0 to 2, so p[3] overflows the block. After free(p), reading p[0] is use-after-free. The memory is freed, so there is no leak.",
+        "hint": "Count the allocated elements, then look at the order of free."
+      },
+      "ta": {
+        "q": "இந்தக் குறியீட்டில் உள்ள சிக்கல்கள் எவை?",
+        "scenario": "குறியீடு:\nint *p = malloc(3 * sizeof(int));\np[3] = 9;\nfree(p);\nprintf(\"%d\", p[0]);",
+        "options": [
+          "ஒதுக்கப்பட்ட array-ன் முடிவைத் தாண்டி எழுதுவது (index 3)",
+          "free இல்லாததால் memory leak",
+          "p[0] படிக்கும்போது use after free",
+          "malloc முழு எண்களை ஒதுக்க முடியாது"
+        ],
+        "explain": "செல்லுபடியாகும் index 0 முதல் 2 வரை; எனவே p[3] தொகுதியைத் தாண்டுகிறது. free(p) பிறகு p[0] படிப்பது use-after-free. நினைவகம் விடுவிக்கப்பட்டதால் leak இல்லை.",
+        "hint": "ஒதுக்கப்பட்ட உறுப்புகளை எண்ணுங்கள்; free வரிசையையும் பாருங்கள்."
+      },
+      "scope": "course"
+    },
+    {
+      "id": "dse-c3",
+      "week": 12,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Understand virtual destructors",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": 1,
+      "en": {
+        "q": "What is the risk in this C++ code?",
+        "scenario": "struct Shape { ~Shape() {} };\nstruct Circle : Shape {\n    int* data = new int[100];\n    ~Circle() { delete[] data; }\n};\nShape* s = new Circle();\ndelete s;",
+        "options": [
+          "No risk; Circle's destructor always runs",
+          "Circle's destructor is skipped, so data leaks (undefined behaviour)",
+          "The compiler always refuses this code"
+        ],
+        "explain": "Deleting a derived object through a base pointer needs a virtual base destructor. Otherwise behaviour is undefined and Circle's cleanup may not run.",
+        "hint": "Which destructor is chosen at delete time?"
+      },
+      "ta": {
+        "q": "இந்த C++ குறியீட்டில் உள்ள ஆபத்து என்ன?",
+        "scenario": "குறியீடு:\nstruct Shape { ~Shape() {} };\nstruct Circle : Shape {\n    int* data = new int[100];\n    ~Circle() { delete[] data; }\n};\nShape* s = new Circle();\ndelete s;",
+        "options": [
+          "ஆபத்தில்லை; Circle-ன் destructor எப்போதும் இயங்கும்",
+          "Circle-ன் destructor தவிர்க்கப்பட்டு data கசியும் (வரையறுக்கப்படாத நடத்தை)",
+          "compiler இந்தக் குறியீட்டை எப்போதும் மறுக்கும்"
+        ],
+        "explain": "base pointer மூலம் derived பொருளை delete செய்ய base destructor virtual ஆக இருக்க வேண்டும். இல்லையெனில் நடத்தை வரையறுக்கப்படாது; Circle-ன் சுத்தம் இயங்காமல் போகலாம்.",
+        "hint": "delete நேரத்தில் எந்த destructor தேர்ந்தெடுக்கப்படும்?"
+      },
+      "scope": "course"
+    },
+    {
+      "id": "dse-c4",
+      "week": 18,
+      "tier": "college",
+      "type": "sequence",
+      "skill": "Trace a BST traversal",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "A BST is built by inserting 50, 30, 70, 20, 40 in that order. Which is its in-order traversal?",
+        "items": [
+          "Node 20",
+          "Node 30",
+          "Node 40",
+          "Node 50",
+          "Node 70"
+        ],
+        "explain": "In-order on a BST visits nodes in ascending order: 20, 30, 40, 50, 70."
+      },
+      "ta": {
+        "q": "50, 30, 70, 20, 40 என்ற வரிசையில் செருகி BST உருவாக்கப்படுகிறது. அதன் in-order traversal வரிசை எது?",
+        "items": [
+          "Node 20",
+          "Node 30",
+          "Node 40",
+          "Node 50",
+          "Node 70"
+        ],
+        "explain": "BST-ல் in-order traversal ஏறுவரிசையில் செல்லும்: 20, 30, 40, 50, 70."
+      },
+      "diagram": {
+        "kind": "hub",
+        "center": {
+          "en": "50 (root)",
+          "ta": "50 (வேர்)"
+        },
+        "nodes": [
+          {
+            "en": "30 left",
+            "ta": "30 இடது"
+          },
+          {
+            "en": "70 right",
+            "ta": "70 வலது"
+          },
+          {
+            "en": "20 under 30",
+            "ta": "30-க்குக் கீழ் 20"
+          },
+          {
+            "en": "40 under 30",
+            "ta": "30-க்குக் கீழ் 40"
+          }
+        ],
+        "alt": {
+          "en": "Tree with 50 at the root, 30 and 70 below, and 20 and 40 under 30.",
+          "ta": "வேரில் 50, கீழே 30 மற்றும் 70, 30-க்குக் கீழ் 20 மற்றும் 40 கொண்ட மரம்."
+        }
+      }
+    },
+    {
+      "id": "dse-p1",
+      "week": 9,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Choose a debugging approach",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "A C program crashes only sometimes with 'segmentation fault'. What is the best first approach?",
+        "options": [
+          "Add random printf lines until the crash disappears",
+          "Rewrite the whole program",
+          "Compile with -g and sanitizers, reproduce the crash and read the backtrace"
+        ],
+        "explain": "Sanitizers and a backtrace point to the exact faulty access. Guessing and rewriting waste time and may hide the bug.",
+        "hint": "Collect evidence first."
+      },
+      "ta": {
+        "q": "ஒரு C நிரல் சில நேரங்களில் மட்டும் 'segmentation fault' உடன் செயலிழக்கிறது. சிறந்த முதல் அணுகுமுறை எது?",
+        "options": [
+          "செயலிழப்பு மறையும் வரை தற்செயலாக printf வரிகளைச் சேர்ப்பது",
+          "முழு நிரலையும் மீண்டும் எழுதுவது",
+          "-g மற்றும் sanitizer-களுடன் compile செய்து, செயலிழப்பை மீண்டும் உருவாக்கி, backtrace-ஐப் படிப்பது"
+        ],
+        "explain": "sanitizer-களும் backtrace-உம் பிழையான அணுகலைத் துல்லியமாகக் காட்டும். ஊகிப்பதும் மீண்டும் எழுதுவதும் நேரத்தை வீணாக்கும், பிழையை மறைக்கவும் கூடும்.",
+        "hint": "முதலில் ஆதாரம் சேகரிக்கவும்."
+      },
+      "scope": "course"
+    },
+    {
+      "id": "dse-p2",
+      "week": 21,
+      "tier": "professional",
+      "type": "match",
+      "skill": "Design test cases",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "A function average(const int* a, int n) is being tested. Match each test with its purpose.",
+        "pairs": [
+          {
+            "l": "{2, 4, 6}, n = 3",
+            "r": "Normal case"
+          },
+          {
+            "l": "{5}, n = 1",
+            "r": "Boundary: single element"
+          },
+          {
+            "l": "NULL pointer, n = 0",
+            "r": "Invalid input handling"
+          },
+          {
+            "l": "Very large integers",
+            "r": "Overflow risk"
+          }
+        ],
+        "explain": "Good tests cover normal, boundary, invalid and extreme inputs."
+      },
+      "ta": {
+        "q": "average(const int* a, int n) என்ற function சோதிக்கப்படுகிறது. ஒவ்வொரு சோதனையையும் அதன் நோக்கத்துடன் பொருத்துங்கள்.",
+        "pairs": [
+          {
+            "l": "{2, 4, 6}, n = 3",
+            "r": "சாதாரண நிலை"
+          },
+          {
+            "l": "{5}, n = 1",
+            "r": "எல்லை நிலை: ஒரே உறுப்பு"
+          },
+          {
+            "l": "NULL pointer, n = 0",
+            "r": "தவறான உள்ளீடு கையாளுதல்"
+          },
+          {
+            "l": "மிகப் பெரிய முழு எண்கள்",
+            "r": "overflow ஆபத்து"
+          }
+        ],
+        "explain": "நல்ல சோதனைகள் சாதாரண, எல்லை, தவறான, தீவிர உள்ளீடுகளை உள்ளடக்கும்."
+      }
+    },
+    {
+      "id": "dse-p3",
+      "week": 14,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Choose a smart pointer",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 0,
+      "en": {
+        "q": "A Document object is owned by exactly one Editor and is never shared. Which type should the Editor hold?",
+        "options": [
+          "std::unique_ptr<Document>",
+          "A raw pointer from new, freed by whoever remembers",
+          "std::shared_ptr<Document> for every case"
+        ],
+        "explain": "unique_ptr expresses single ownership and deletes automatically. Use shared_ptr only for genuinely shared ownership.",
+        "hint": "How many owners are there?"
+      },
+      "ta": {
+        "q": "ஒரு Document பொருள் சரியாக ஒரு Editor-க்கு மட்டுமே சொந்தம்; பகிரப்படுவதில்லை. Editor எந்த வகையை வைத்திருக்க வேண்டும்?",
+        "options": [
+          "std::unique_ptr<Document>",
+          "new மூலம் பெற்ற raw pointer, நினைவிருப்பவர் free செய்வார்",
+          "எல்லாச் சூழலிலும் std::shared_ptr<Document>"
+        ],
+        "explain": "unique_ptr ஒற்றை உரிமையை வெளிப்படுத்தி தானாக delete செய்யும். உண்மையிலேயே பகிரப்படும் உரிமைக்கு மட்டுமே shared_ptr.",
+        "hint": "எத்தனை உரிமையாளர்கள்?"
+      },
+      "diagram": {
+        "kind": "compare",
+        "left": {
+          "title": {
+            "en": "unique_ptr",
+            "ta": "unique_ptr (ஒற்றை உரிமை)"
+          },
+          "items": [
+            {
+              "en": "One owner",
+              "ta": "ஒரே உரிமையாளர்"
+            },
+            {
+              "en": "Deleted automatically",
+              "ta": "தானாக நீக்கப்படும்"
+            }
+          ]
+        },
+        "right": {
+          "title": {
+            "en": "shared_ptr",
+            "ta": "shared_ptr (பகிர்ந்த உரிமை)"
+          },
+          "items": [
+            {
+              "en": "Many owners",
+              "ta": "பல உரிமையாளர்கள்"
+            },
+            {
+              "en": "Deleted when last owner leaves",
+              "ta": "கடைசி உரிமையாளர் விலகும்போது நீக்கப்படும்"
+            }
+          ]
+        },
+        "alt": {
+          "en": "Comparison of single-owner and shared-owner smart pointers.",
+          "ta": "ஒற்றை உரிமை மற்றும் பகிர்ந்த உரிமை smart pointer-களின் ஒப்பீடு."
+        }
+      },
+      "scope": "course"
+    },
+    {
+      "id": "dse-p4",
+      "week": 20,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Handle a merge conflict",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Two teammates changed the same lines and Git reports a merge conflict. Order the steps to resolve it.",
+        "items": [
+          "Open the conflicted file and review both versions",
+          "Edit the file to the correct final content",
+          "Build and run the tests",
+          "Stage the resolved file and commit the merge"
+        ],
+        "explain": "Understand both changes, decide the final code, prove it works, then record the resolution."
+      },
+      "ta": {
+        "q": "இரு குழு உறுப்பினர்கள் ஒரே வரிகளை மாற்றியதால் Git merge conflict காட்டுகிறது. அதைத் தீர்க்கும் படிகளை வரிசைப்படுத்துங்கள்.",
+        "items": [
+          "முரண்பாடுள்ள கோப்பைத் திறந்து இரு பதிப்புகளையும் பார்ப்பது",
+          "சரியான இறுதி உள்ளடக்கத்துக்குக் கோப்பைத் திருத்துவது",
+          "build செய்து சோதனைகளை இயக்குவது",
+          "தீர்க்கப்பட்ட கோப்பை stage செய்து merge-ஐ commit செய்வது"
+        ],
+        "explain": "இரு மாற்றங்களையும் புரிந்து, இறுதிக் குறியீட்டை முடிவு செய்து, அது வேலை செய்வதை நிரூபித்து, பின் தீர்வைப் பதிவு செய்யுங்கள்."
+      }
+    }
+  ],
+  "syllabus": {
+    "source": "ADIVAS_2026_2027_All_55_Course_Curriculum_Syllabus.xlsx",
+    "reviewed": "2026-10-13",
+    "status": "ACADEMIC REVIEW DRAFT — NOT AN APPROVED/PUBLISHED REPLACEMENT",
+    "courseCode": "ADV26-014",
+    "subjectArea": "Programming & Software Development",
+    "level": "Intermediate",
+    "positioning": "Positioning: C/C++ systems-programming foundations and team software practice. The exit evidence is a tested native application, memory/debugging evidence and a documented handover; it is not the specialist full-stack pathway.",
+    "contentStatus": "Existing website listing; detailed syllabus newly proposed",
+    "modules": [
+      {
+        "id": "ADV26-014-M01",
+        "seq": 1,
+        "title": "C programming and memory essentials",
+        "units": [
+          "Unit 1.1: Source to program: preprocess, compile, assemble, link; running gcc by hand and reading the output of each stage",
+          "Unit 1.2: Types, operators, integer limits, casting and format specifiers in printf and scanf; warnings with -Wall -Wextra",
+          "Unit 1.3: Decisions, loops, functions, parameters, scope and return values; writing small functions that do one job",
+          "Unit 1.4: Arrays, C strings, the null terminator and bounds, with the standard string functions and their limits",
+          "Unit 1.5: Structs, enums and modelling a real-world record such as a library book or a bank account in code",
+          "Unit 1.6: Text file input and output with fopen, fgets, fprintf and fclose, and checking every return value",
+          "Unit 1.7: Header files, include guards, separate compilation and a first Makefile",
+          "Unit 1.8: Command line basics, redirection, exit status and command-line arguments with argc and argv"
+        ],
+        "hours": 40.3,
+        "theory": 16.12,
+        "lab": 24.18,
+        "outcome": "You can write, build and run C programs with functions, arrays, strings, structs and file input and output, using compiler warnings.",
+        "labBrief": "Build a small multi-file C program, a student marks tracker that reads a text file, stores records in structs and prints a report. Compile with warnings as errors, split it into header and source files and add a Makefile.",
+        "labId": "ADV26-014-L01",
+        "evidence": "A folder with .c and .h files, a Makefile, a sample input file and a one-page note that lists the four build stages and the warnings fixed.",
+        "assessment": "A 15-question check on build stages, types and strings (30%); a timed 45-minute task writing a function and a file reader (40%); a trainer review of the marks tracker (30%)."
+      },
+      {
+        "id": "ADV26-014-M02",
+        "seq": 2,
+        "title": "C++ OOP and STL basics",
+        "units": [
+          "Unit 2.1: Pointers as variables that hold addresses: &, *, null, pointer arithmetic and arrays, in C and C++",
+          "Unit 2.2: References, const correctness, new and delete, and the difference between stack and heap memory",
+          "Unit 2.3: Classes: members, access control, constructors, initialiser lists, the this pointer and member functions",
+          "Unit 2.4: Destructors, RAII, the rule of three and rule of five, copy and move, and operator overloading",
+          "Unit 2.5: Inheritance, virtual functions, abstract classes and polymorphism through base-class pointers and references",
+          "Unit 2.6: Finding memory errors: leaks, use after free, double free and out-of-bounds access, using AddressSanitizer and Valgrind",
+          "Unit 2.7: STL containers vector, string, map and unordered_map, iterators, algorithms such as sort and find, and function and class templates"
+        ],
+        "hours": 51.8,
+        "theory": 20.72,
+        "lab": 31.08,
+        "outcome": "You can design C++ classes with constructors, destructors, inheritance and virtual functions, and use pointers and STL containers safely.",
+        "labBrief": "Build a C++ bank account or library catalogue with a base class, two derived classes and a vector of objects. Add a deliberately faulty version, find its memory errors with AddressSanitizer and fix them.",
+        "labId": "ADV26-014-L02",
+        "evidence": "A repository with the class design, the working program, the faulty version, sanitizer output screenshots with notes and a short fix report.",
+        "assessment": "A 15-question pointer and class check including tracing pointer output (30%); a timed task writing a class with a destructor (35%); a trainer viva on the memory error report (35%)."
+      },
+      {
+        "id": "ADV26-014-M03",
+        "seq": 3,
+        "title": "Algorithms, data structures and files",
+        "units": [
+          "Unit 3.1: Algorithm cost with counted steps and Big-O for linear search, binary search and nested loops",
+          "Unit 3.2: Sorting: bubble, insertion, merge and quick sort, stability, and when to use std::sort instead",
+          "Unit 3.3: Recursion with base cases, the call stack and converting a recursive function to a loop",
+          "Unit 3.4: Dynamic arrays and hash tables with chaining, load factor and collision handling",
+          "Unit 3.5: Text file formats: reading and writing CSV records with C++ streams, parsing and rejecting bad lines",
+          "Unit 3.6: Binary files and serialisation of records, file versions, and the dangers of reading structs directly",
+          "Unit 3.7: A polymorphic record store backed by a file, with virtual destructors and clean error handling"
+        ],
+        "hours": 51.8,
+        "theory": 20.72,
+        "lab": 31.08,
+        "outcome": "You can compare algorithms by cost and build lists, stacks, queues, hash tables, trees and file-backed stores.",
+        "labBrief": "Measure and compare sorting and searching on generated data, build a hash table, then store records through a polymorphic file-backed inventory that reads and writes CSV and a binary format.",
+        "labId": "ADV26-014-L03",
+        "evidence": "A repository with timing tables and a Big-O note, the hash table and file store code, sample CSV and binary files and a short test log.",
+        "assessment": "A 15-question check on Big-O and sorting (30%); a timed task implementing and tracing a data structure (40%); a trainer review of the file store (30%)."
+      },
+      {
+        "id": "ADV26-014-M04",
+        "seq": 4,
+        "title": "Git, debugging and unit testing",
+        "units": [
+          "Unit 4.1: Git basics: init, add, commit, log, diff, .gitignore, writing useful commit messages and undoing safely with restore and revert",
+          "Unit 4.2: Branches, merging, remotes on GitHub, push, pull and cloning a project",
+          "Unit 4.3: Debugging with GDB or LLDB: breakpoints, stepping, watch points, stack traces, and a method for narrowing a fault",
+          "Unit 4.4: Smart pointers unique_ptr, shared_ptr and weak_ptr, and ownership rules for a class design",
+          "Unit 4.5: Unit tests with doctest or Catch2: assertions, test cases, fixtures and writing a test before the code",
+          "Unit 4.6: Warnings, clang-tidy or cppcheck, sanitizers and a simple GitHub Actions run of the test suite",
+          "Unit 4.7: Code review habits: small commits, readable diffs and using an AI assistant to explain or review code while checking its claims"
+        ],
+        "hours": 51.8,
+        "theory": 20.72,
+        "lab": 31.08,
+        "outcome": "You can use Git branches, debuggers, sanitizers and unit tests to find, fix and prevent defects.",
+        "labBrief": "Take a provided buggy C++ module, put it in Git, find faults with the debugger and sanitizers, fix each on a branch with a test that fails first, and set up an automated test run on GitHub.",
+        "labId": "ADV26-014-L04",
+        "evidence": "A GitHub repository with branches, commits, a test suite that passes, a failing-then-passing test for each bug and a one-page defect log.",
+        "assessment": "A 15-question check on Git and debugging (25%); a timed bug-hunt task with a debugger (40%); a trainer review of the repository history and tests (35%)."
+      },
+      {
+        "id": "ADV26-014-M05",
+        "seq": 5,
+        "title": "Requirements, modular design and security",
+        "units": [
+          "Unit 5.1: Gathering requirements: stakeholders, user stories, acceptance criteria and separating needs from solutions",
+          "Unit 5.2: Linked lists as a module, and choosing a stack or queue from a requirement",
+          "Unit 5.3: Binary search trees and traversal orders, used to meet a search requirement",
+          "Unit 5.4: Modular design: interfaces in headers, cohesion, coupling, a class diagram and a dependency sketch",
+          "Unit 5.5: Secure coding: input validation, buffer overflow, integer overflow, safer C++ alternatives and keeping secrets out of Git",
+          "Unit 5.6: Threat thinking for a small application: assets, entry points and simple mitigations, plus responsible AI use and privacy of data",
+          "Unit 5.7: Team workflow: branches, pull requests, code review and resolving merge conflicts",
+          "Unit 5.8: Test planning: a traceability table from requirements to tests and designing test cases with boundaries and bad input",
+          "Unit 5.9: Graphs as adjacency lists and breadth-first search for a fewest-steps route"
+        ],
+        "hours": 46.1,
+        "theory": 18.44,
+        "lab": 27.66,
+        "outcome": "You can turn a written need into requirements, a modular design, a test plan and a security review.",
+        "labBrief": "For a given library lending brief, write requirements and acceptance criteria, produce a modular design with a class diagram, choose data structures, review the design for security and write a test plan.",
+        "labId": "ADV26-014-L05",
+        "evidence": "A requirements document, a class diagram, a design note justifying each data structure, a security checklist and a traceability table.",
+        "assessment": "A 15-question check on design and security (25%); a timed design task from a short brief (35%); a trainer viva on the requirements, design and test plan (40%)."
+      },
+      {
+        "id": "ADV26-014-M06",
+        "seq": 6,
+        "title": "Software engineering group project",
+        "units": [
+          "Unit 6.1: Team roles, a backlog, sprint planning and tracking tasks on a simple board",
+          "Unit 6.2: Building in small increments with feature branches and pull requests reviewed by a teammate",
+          "Unit 6.3: Integration: joining modules, resolving interface mismatches and running the full test suite",
+          "Unit 6.4: Hardening: sanitizer runs, input validation checks, static analysis and fixing review findings",
+          "Unit 6.5: Technical README: build steps, usage, design summary, test results and known limits",
+          "Unit 6.6: Demonstration, retrospective and individual contribution evidence from Git history"
+        ],
+        "hours": 46.2,
+        "theory": 18.48,
+        "lab": 27.72,
+        "outcome": "You can plan, build, test, document and demonstrate a small team software application with a reviewed Git history.",
+        "labBrief": "In a team of two or three, build the library lending desk application in two sprints, review each other's pull requests, harden it, document it and give a 10-minute demonstration.",
+        "labId": "ADV26-014-L06",
+        "evidence": "A team repository, a sprint board export, review comments, a technical README, a passing test run and a recorded or live demo.",
+        "assessment": "Team product and README (40%); individual Git and review contribution (30%); demonstration and viva (30%)."
+      }
+    ],
+    "labs": [
+      {
+        "id": "ADV26-014-L01",
+        "module": 1,
+        "title": "Multi-file C marks tracker",
+        "brief": "Write a C program that reads a fictional marks text file into an array of structs, prints a report with totals and grades, and is split into header and source files with a Makefile. Compile with -Wall -Wextra and fix all warnings.",
+        "evidence": "The project folder, Makefile, sample input and output, and a note listing the build stages and warnings fixed.",
+        "tools": "GCC or Clang, a text editor or VS Code, Make and a terminal, or equivalents.",
+        "rubric": "Correct output 35%; file handling and checks 25%; structure and Makefile 20%; warnings clean 10%; explanation 10%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-014-L02",
+        "module": 2,
+        "title": "C++ class hierarchy and memory error report",
+        "brief": "Build a class hierarchy with a destructor and a vector of objects, then run a faulty version under AddressSanitizer and Valgrind, list each memory error, and fix it. Include a shallow-copy example fixed by the rule of three.",
+        "evidence": "The working and faulty programs, tool output files and a table of errors with causes and fixes.",
+        "tools": "g++ or clang++, AddressSanitizer, Valgrind where available, and a debugger, or equivalents.",
+        "rubric": "Correct class design 30%; memory errors found and fixed 35%; use of tools 20%; explanation 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-014-L03",
+        "module": 3,
+        "title": "Algorithms, data structures and file store",
+        "brief": "Measure sorting and searching costs on generated data, build a dynamic array and a hash table, and store polymorphic records in a CSV and a versioned binary file with clear handling of bad input.",
+        "evidence": "Timing tables, data structure code, sample files, a reject report and a short test log.",
+        "tools": "g++ or clang++, std::chrono, a text editor and a hex or text file viewer, or equivalents.",
+        "rubric": "Correct structures 35%; measurement and Big-O note 20%; file handling and errors 25%; tests 10%; documentation 10%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-014-L04",
+        "module": 4,
+        "title": "Git, debugger and unit test repository",
+        "brief": "Take a buggy C++ module, track it in Git on GitHub, find each fault with a debugger and sanitizers, fix it on a branch with a failing-first unit test, and run the tests automatically on each push.",
+        "evidence": "A GitHub repository with branches, commits, tests, a workflow run and a defect log.",
+        "tools": "Git, GitHub, GDB or LLDB, doctest or Catch2, Make and GitHub Actions, or equivalents.",
+        "rubric": "Bugs fixed correctly 30%; tests quality 25%; Git history and branches 25%; automated run 10%; defect log 10%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-014-L05",
+        "module": 5,
+        "title": "Requirements, design and security review",
+        "brief": "For the library lending desk brief, write user stories with acceptance criteria, a class diagram, a data structure justification, a threat checklist and a traceability table with at least 20 designed test cases.",
+        "evidence": "A requirements document, diagrams, a design note, a threat checklist and a traceability table.",
+        "tools": "A diagram tool such as draw.io or an equivalent, a text editor, Git and a spreadsheet, or equivalents.",
+        "rubric": "Requirements quality 25%; design and structure choices 30%; security review 20%; test cases and traceability 25%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-014-L06",
+        "module": 6,
+        "title": "Team sprints with review and merge",
+        "brief": "In a team of two or three, plan two sprints, build features on branches, review each other's pull requests, resolve at least one real merge conflict and keep the main branch building and tested.",
+        "evidence": "A team repository, board export, pull request reviews, a conflict resolution in history and sprint notes.",
+        "tools": "Git, GitHub with pull requests, a task board such as GitHub Projects, Make and the test framework, or equivalents.",
+        "rubric": "Working increments 30%; reviews and collaboration 30%; Git practice 20%; testing 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-014-CAPSTONE",
+        "module": 7,
+        "title": "Library lending desk: team portfolio project",
+        "brief": "Deliver the integrated library lending desk in C++: records, file storage, search and listing with suitable data structures, undo and waiting list, unit tests, a hardening pass, a technical README and a demonstration with individual viva.",
+        "evidence": "A tagged team repository, README, passing test run, hardening log, demo recording or assessment sheet and individual contribution evidence.",
+        "tools": "g++ or clang++, Make, GDB or LLDB, sanitizers, doctest or Catch2, Git and GitHub, or equivalents.",
+        "rubric": "Working features 25%; code quality and design 20%; testing 20%; security and hardening 15%; README and demo 10%; individual contribution 10%",
+        "submission": "Project artefacts + viva + trainer sign-off",
+        "status": "Proposed; trainer to prepare rubric and sample data",
+        "capstone": true
+      }
+    ],
+    "framework": {
+      "weeklyLabsPct": 25,
+      "knowledgePct": 20,
+      "assignmentsPct": 25,
+      "capstonePct": 30,
+      "passing": "70% suggested (60% for entry foundation / short interventions); practical evidence mandatory",
+      "capstoneOutput": "Working tested software application with source code and technical README",
+      "rubricFocus": "Code quality, security, testing and demonstration",
+      "trainer": "Industry software engineer",
+      "certification": "Institute certificate only; external/vendor certification separate"
+    },
+    "reviewActions": [
+      {
+        "action": "Validate lesson scope, trainer capacity, software licences and original assessments before publication.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "The brief fixes the six module titles as C and C++ topics, so web development and databases are not taught; SQLite appears only as an extension. Confirm this scope against the diploma intent and the planned HDSE and ADSE.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Week 5 teaches pointers inside Module 2 and week 17 teaches the linked list inside Module 5 to match existing lessons; academic team to confirm the sequence.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Validate that the tool choices (GCC or Clang, Valgrind on the lab machines, GitHub Actions) are licensed and available, and confirm the course will not be described as a vendor-certified programme.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "The week 19 vulnerable program must be written by the trainer and run only on isolated lab machines; validate the safe handling note.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "The weights and pass mark in the module assessments should be aligned with the framework percentages (labs 25, knowledge 20, assignments 25, portfolio project 30).",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Benchmark change (docs/adivas/research/benchmark/dse.md): added command line and argv (weeks 1, 4), templates (week 8), graphs with breadth-first search (week 18), OWASP 2025 and NIST SSDF mapping (week 19) and a SWEBOK self-check (week 24), inside existing hours.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Benchmark suggestions NOT applied (institute decides): keep 288 hours and 24 weeks as published; possible 16 h/week weekend pace (18 weeks) and 24 h/week intensive pace (12 weeks); the optional trimming of repeated sorting practice if hours are cut.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "AddressSanitizer (Clang documentation)",
+      "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "C++ Core Guidelines",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "git-merge documentation",
+      "url": "https://git-scm.com/docs/git-merge",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "GCC warning options",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "OWASP Top 10:2025",
+      "url": "https://top10.owasp.org/2025",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "NIST Secure Software Development Framework (SSDF)",
+      "url": "https://csrc.nist.gov/projects/ssdf",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "IEEE Computer Society: SWEBOK Guide",
+      "url": "https://www.computer.org/education/bodies-of-knowledge/software-engineering",
+      "checked": "2026-10-14"
+    }
+  ]
+}

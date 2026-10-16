@@ -1,0 +1,10 @@
+{
+  "q8_fanout_sales": "SELECT SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) FROM sales s JOIN sales o ON o.order_id = s.order_id",
+  "q8_int_div_sales": "SELECT SUM(quantity * unit_price * (100 - discount_pct) / 100) FROM sales",
+  "q8_sum_unit_price": "SELECT SUM(unit_price) FROM sales",
+  "q8_avg_branch_aov": "SELECT ROUND(AVG(a), 2) FROM (SELECT SUM(quantity * unit_price * (100 - discount_pct) / 100.0) / COUNT(DISTINCT order_id) AS a FROM sales GROUP BY branch_id) t",
+  "q8_orders_growth_pct": "SELECT ROUND((COUNT(DISTINCT order_id) FILTER (WHERE order_date >= '2025-01-01')::numeric / COUNT(DISTINCT order_id) FILTER (WHERE order_date < '2025-01-01') - 1) * 100, 2) FROM sales",
+  "q8_profit_growth_pct": "SELECT ROUND(((SELECT SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0 - s.quantity * p.unit_cost) FROM sales s JOIN products p ON p.product_id = s.product_id WHERE s.order_date >= '2025-01-01') / (SELECT SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0 - s.quantity * p.unit_cost) FROM sales s JOIN products p ON p.product_id = s.product_id WHERE s.order_date < '2025-01-01') - 1) * 100, 2)",
+  "q8_never_inner": "SELECT COUNT(*) FROM customers c JOIN sales s ON s.customer_id = c.customer_id WHERE s.sale_id IS NULL",
+  "q8_never_left": "SELECT COUNT(*) FROM customers c LEFT JOIN sales s ON s.customer_id = c.customer_id WHERE s.sale_id IS NULL"
+}

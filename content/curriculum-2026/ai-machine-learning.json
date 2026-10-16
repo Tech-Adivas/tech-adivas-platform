@@ -1,0 +1,604 @@
+{
+ "id": "ai-machine-learning",
+ "oneLineOutcome": "Prepare data, build and compare regression, classification, tree and clustering models, evaluate them without leakage, and explain them in a notebook.",
+ "prerequisites": [
+  "You can write short Python programs with variables, loops, functions, lists and dictionaries; a week 1 diagnostic checks this and the trainer assigns catch-up exercises if needed.",
+  "You are comfortable with school mathematics: percentages, averages, fractions, straight-line graphs (y = mx + c) and reading a table or chart. Senior school learners should have completed class 10 mathematics.",
+  "College and professional learners need no earlier statistics; the course teaches the statistics it uses from first principles."
+ ],
+ "tools": [
+  "Python 3, the current stable release, with Jupyter notebooks or Google Colab (free), or an equivalent",
+  "NumPy and pandas for arrays and tables; matplotlib for charts",
+  "scikit-learn for pipelines, models (including a small MLPClassifier), cross-validation, metrics, calibration and clustering, using the current release",
+  "Free public data sets and institute-supplied synthetic data; no personal or confidential data is used",
+  "Git and VS Code, or an equivalent editor, to version notebooks and the portfolio project",
+  "A free AI assistant used only to explain errors, review code and suggest checks, with every answer verified by running it and never given private data"
+ ],
+ "careerOutcomes": [
+  "Prepares you to apply for entry-level roles such as junior data analyst, machine-learning trainee or data science intern.",
+  "Builds a foundation for the Data Science, Generative AI and deeper machine-learning courses.",
+  "Lets you show a reproducible notebook with a leakage-free evaluation and a plain-language report to a trainer or interviewer.",
+  "Helps you judge a model claim from a colleague or vendor by asking about data, split, metric and baseline."
+ ],
+ "outcomes": [
+  {
+   "id": "O1",
+   "text": "You can load, inspect, clean and encode a tabular data set with pandas and NumPy, and document each step."
+  },
+  {
+   "id": "O2",
+   "text": "You can summarise data with statistics, sample it sensibly and choose train, validation and test splits and metrics."
+  },
+  {
+   "id": "O3",
+   "text": "You can fit, tune and interpret linear, logistic and k-nearest-neighbour models inside leakage-safe pipelines."
+  },
+  {
+   "id": "O4",
+   "text": "You can build trees and ensembles, engineer features, and diagnose overfitting with cross-validation and learning curves."
+  },
+  {
+   "id": "O5",
+   "text": "You can cluster data, explain model behaviour, and check a model for bias, privacy and misuse risks."
+  },
+  {
+   "id": "O6",
+   "text": "You can deliver a reproducible, evaluated predictive-model notebook and report, and defend its choices in a viva."
+  }
+ ],
+ "modules": [
+  {
+   "id": "M1",
+   "objective": "Set up a notebook workflow and use NumPy and pandas to load, inspect, clean, encode and scale a tabular data set while recording every decision.",
+   "units": [
+    "Unit 1.1: What machine learning is: learning from examples, features, labels, and supervised versus unsupervised tasks",
+    "Unit 1.2: Notebook workflow in Jupyter or Colab: cells, restart and run all, folder layout and Git for notebooks",
+    "Unit 1.3: NumPy arrays: shape, dtype, vectorised arithmetic, boolean masks and axis-wise sums",
+    "Unit 1.4: pandas Series and DataFrames: read_csv, head, info, describe, loc and iloc, and reading chained pandas code",
+    "Unit 1.5: Filtering, sorting, groupby, merge and simple charts with matplotlib",
+    "Unit 1.6: Missing values: isna, dropping versus filling, and why the fill value is learned from training data only",
+    "Unit 1.7: Duplicates, wrong types, outliers and inconsistent labels, with a data-cleaning log",
+    "Unit 1.8: Encoding categories (one-hot, ordinal) and scaling numbers (standardise, min-max) with scikit-learn transformers"
+   ],
+   "labBrief": "Take a synthetic loan-applications table with planted problems (missing incomes, duplicate rows, a text column holding numbers, an impossible age). Inspect it, clean it with pandas, encode and scale features, and keep a cleaning log.",
+   "evidence": "A notebook that runs top to bottom, a cleaning log listing each problem found with the action taken and why, and before-and-after summary tables.",
+   "assessment": "10-question check on arrays, pandas and missing data (30%); trainer inspection of the notebook and cleaning log (50%); restart-and-run-all test (20%)."
+  },
+  {
+   "id": "M2",
+   "objective": "Describe data with statistics, reason about samples and uncertainty, and choose splits, baselines and metrics that give an honest estimate of model quality.",
+   "units": [
+    "Unit 2.1: Descriptive statistics: mean, median, mode, spread, standard deviation, quartiles and the IQR rule",
+    "Unit 2.2: Distributions and charts: histogram, box plot, scatter plot, skew and when the mean misleads",
+    "Unit 2.3: Correlation versus causation, covariance, the correlation coefficient and spurious patterns",
+    "Unit 2.4: Probability basics: events, conditional probability, Bayes' rule on a screening-test example",
+    "Unit 2.5: Sampling: random, stratified and biased samples, sample size and sampling error",
+    "Unit 2.6: Estimates and uncertainty: confidence intervals by bootstrap and a first look at hypothesis tests",
+    "Unit 2.7: Train, validation and test splits, random seeds, stratified splitting and simple baselines",
+    "Unit 2.8: Evaluation metrics overview: error measures for numbers and counts for classes, chosen to fit the problem"
+   ],
+   "labBrief": "On a synthetic customer table, compute and plot summary statistics, check correlations, draw random and stratified samples, bootstrap a confidence interval for a mean, then create a seeded train, validation and test split with a baseline score.",
+   "evidence": "A notebook with statistics, charts with one-sentence interpretations, a bootstrap interval, the saved split with its seed, and a baseline result table.",
+   "assessment": "Statistics and sampling quiz (30%); trainer inspection of charts and interpretations (40%); viva on why the split and baseline were chosen (30%)."
+  },
+  {
+   "id": "M3",
+   "objective": "Fit, tune and interpret regression and classification models inside pipelines that keep preprocessing inside the training folds and avoid data leakage.",
+   "units": [
+    "Unit 3.1: Linear regression: line of best fit, coefficients, residuals, MAE, RMSE and R squared",
+    "Unit 3.2: Multiple regression, feature scaling, polynomial terms and regularisation with Ridge and Lasso",
+    "Unit 3.3: Logistic regression: probabilities, the decision threshold and coefficients as odds",
+    "Unit 3.4: k-nearest neighbours and the effect of distance, scaling and the choice of k",
+    "Unit 3.5: Classification metrics: confusion matrix, accuracy, precision, recall, F1 and ROC-AUC",
+    "Unit 3.6: Data leakage: target leakage, train-test contamination and leakage through scaling or imputing",
+    "Unit 3.7: scikit-learn Pipeline and ColumnTransformer to bundle preprocessing with the model",
+    "Unit 3.8: Cross-validation with cross_val_score, and tuning with GridSearchCV on training data only",
+    "Unit 3.9: Gradient descent: loss, learning rate and iterations, checked against the closed-form linear fit"
+   ],
+   "labBrief": "Predict house rents with a regression pipeline and loan default with logistic regression and k-NN on synthetic data. Compare to the baseline, plot residuals, then deliberately create a leaky version, measure the inflated score and fix it with a pipeline.",
+   "evidence": "A notebook with a regression pipeline, a classification pipeline, a metrics table against the baseline, a residual plot, and a leakage demonstration showing the leaky and corrected scores.",
+   "assessment": "10-question check on metrics and leakage (30%); trainer inspection of pipelines and results (50%); five-minute explanation of the leakage example (20%)."
+  },
+  {
+   "id": "M4",
+   "objective": "Build decision trees and ensembles, engineer useful features, tune thresholds by cost, and diagnose overfitting using cross-validation and learning curves.",
+   "units": [
+    "Unit 4.1: Decision trees: splits, Gini impurity or entropy, depth, and reading a small tree",
+    "Unit 4.2: Overfitting and underfitting: bias and variance, depth and min_samples_leaf, validation curves",
+    "Unit 4.3: Ensembles: bagging, random forests and out-of-bag score",
+    "Unit 4.4: Boosting: gradient boosting and HistGradientBoosting, learning rate and early stopping",
+    "Unit 4.5: Feature engineering: ratios, dates, bins, interaction terms, text features with bag-of-words or TF-IDF, and domain features",
+    "Unit 4.6: Categorical encoding choices, rare categories and target encoding done safely inside folds",
+    "Unit 4.7: Imbalanced data: class_weight, resampling inside training folds, and choosing precision or recall by cost",
+    "Unit 4.8: Learning curves, nested thinking about tuning, and keeping a model comparison table",
+    "Unit 4.9: A small neural network (MLP) as a comparison model, and checking probability calibration"
+   ],
+   "labBrief": "Using a synthetic fraud-alert data set with 3 percent positives, fit a tree, a random forest and a gradient-boosted model, engineer five features, handle imbalance, choose a decision threshold from a cost table and compare models by cross-validation.",
+   "evidence": "A notebook with the model comparison table, a learning curve, a feature-engineering log, a precision-recall plot with the chosen threshold and a written cost justification.",
+   "assessment": "Timed task to fit and compare two models from a written brief (40%); trainer inspection of the comparison and threshold reasoning (40%); metrics quiz (20%)."
+  },
+  {
+   "id": "M5",
+   "objective": "Group data with clustering, explain what models learned, and check a model for bias, privacy, safety and misuse before anyone relies on it.",
+   "units": [
+    "Unit 5.1: Unsupervised learning and k-means: centroids, choosing k, inertia and the silhouette score",
+    "Unit 5.2: Hierarchical clustering, dendrograms and DBSCAN for non-round shapes and noise",
+    "Unit 5.3: Dimension reduction with PCA for visualising and compressing features",
+    "Unit 5.4: Judging clusters: stability across seeds, plain-language profiles and when clusters are not real",
+    "Unit 5.5: Explaining models: coefficients, tree feature importance, permutation importance and partial dependence",
+    "Unit 5.6: Fairness checks: representative data, group-wise metrics, proxy features and sensitive attributes",
+    "Unit 5.7: Privacy, consent, data minimisation, model cards and datasheets for data sets",
+    "Unit 5.8: Limits and misuse: distribution shift, over-trust, human review, language models versus these models, checked AI use",
+    "Unit 5.9: Anomaly detection with IsolationForest: scores, contamination and manual review of flagged cases"
+   ],
+   "labBrief": "Segment fictional shop customers with k-means and DBSCAN and profile the groups; then explain the fraud model from module 4 with permutation importance and partial dependence, and run a group-wise fairness check on a synthetic lending data set.",
+   "evidence": "A notebook with cluster profiles and a silhouette comparison, an explanation section with plots, a group-wise metrics table, and a one-page model card draft.",
+   "assessment": "Trainer inspection of clustering and explanations (40%); fairness and model-card review (40%); short viva on one limitation of a method (20%)."
+  },
+  {
+   "id": "M6",
+   "objective": "Plan, build, evaluate, document and present an end-to-end predictive-model project with a leakage-free design, comparing models and reporting honestly.",
+   "units": [
+    "Unit 6.1: Framing a prediction problem: target, users, decision, success metric and a written data plan",
+    "Unit 6.2: Exploring the data and recording an experiment log with seed, split, metric and result",
+    "Unit 6.3: Building the pipeline and baseline, then fitting two to four candidate models",
+    "Unit 6.4: Tuning on training data, a single final test-set run and error analysis of mistakes",
+    "Unit 6.5: Making the notebook reproducible: pinned requirements, fixed seeds, restart and run all",
+    "Unit 6.6: Writing the explanatory report: problem, data, method, results, limits and responsible-use notes",
+    "Unit 6.7: Presenting to a non-technical audience and answering viva questions on leakage and metrics",
+    "Unit 6.8: Saving the fitted pipeline, a tested prediction function and a short monitoring note"
+   ],
+   "labBrief": "Deliver the portfolio project: an end-to-end tabular prediction project on a trainer-approved public or synthetic data set, with data plan, pipeline, model comparison, final test result, error analysis, explanation, model card and report.",
+   "evidence": "A Git repository with the notebook, requirements file, experiment log, report, model card and a recorded or live demo.",
+   "assessment": "Notebook correctness and no-leakage evaluation (40%); report and model card (30%); demo and viva (30%)."
+  }
+ ],
+ "weeks": [
+  {
+   "n": 1,
+   "title": "Learning from examples, Jupyter and NumPy",
+   "theory": [
+    "Learning from examples: features, labels, training data and predicting a new case, versus writing rules by hand",
+    "Supervised versus unsupervised learning, regression versus classification, with fictional examples",
+    "Jupyter and Colab notebooks: cells, kernel, restart and run all, and saving to Git",
+    "NumPy arrays: shape, dtype, vectorised arithmetic and boolean masks",
+    "Safe habits: synthetic data only, no private data in notebooks or AI tools, naming files clearly"
+   ],
+   "lab": "Run the Python diagnostic, set up a notebook and Git repository, then use NumPy on a synthetic marks array to compute averages, masks and a hand-made nearest-example prediction.",
+   "deliverable": "A notebook of NumPy exercises that runs top to bottom, a Git repository with two commits, and a half-page note classifying five fictional problems by task type.",
+   "checkpoint": "A 10-question check on ML vocabulary and NumPy shape and mask operations, with each wrong answer re-run in the notebook.",
+   "homework": "Write a short list of three everyday prediction tasks, naming features, label and whether each is regression or classification."
+  },
+  {
+   "n": 2,
+   "title": "pandas for loading, filtering and grouping data",
+   "theory": [
+    "Series and DataFrames: read_csv, head, info, describe and dtypes",
+    "Selecting with loc, iloc and boolean conditions; sorting and creating new columns",
+    "groupby with agg, value_counts and merge to combine two tables",
+    "Charting with matplotlib: line, bar, histogram and labelled axes",
+    "Reading chained pandas calls step by step and predicting each intermediate result"
+   ],
+   "lab": "Explore a synthetic loan-applications table: summarise by branch and income band, merge in a branch lookup, plot three charts and write one finding under each.",
+   "deliverable": "A notebook with an exploration section, three labelled charts each with a one-sentence finding, and a list of questions the data raised.",
+   "checkpoint": "A timed 25-minute pandas task: from a written question, produce the filtered and grouped table and explain the code.",
+   "homework": "Choose a public CSV from an open-data portal approved by the trainer and write ten exploration questions about it."
+  },
+  {
+   "n": 3,
+   "title": "Cleaning data and first descriptive statistics",
+   "theory": [
+    "Missing values: isna, dropping versus filling, and why fill values must come from training data only",
+    "Duplicates, wrong types, impossible values and inconsistent labels, with a cleaning log",
+    "Encoding categories with one-hot and ordinal codes; scaling with standardisation and min-max",
+    "Mean, median and mode, with a first look at spread",
+    "Reading a histogram to see skew"
+   ],
+   "lab": "Clean the planted problems in the synthetic loan table, encode and scale features with scikit-learn transformers, and compute the mean, median and spread of income.",
+   "deliverable": "A cleaned notebook with a cleaning log (problem, action, reason), before-and-after summary tables and a note on one choice that could be done differently.",
+   "checkpoint": "A 10-question check on missing data, encoding and scaling, plus a short trainer viva on one line of the cleaning log.",
+   "homework": "Find and describe two further data problems in a trainer-supplied table and fix them in the notebook."
+  },
+  {
+   "n": 4,
+   "title": "Reproducible notebooks, spread and distributions",
+   "theory": [
+    "Reproducible notebook: fixed random seeds, pinned requirements, relative paths and restart and run all",
+    "Standard deviation, variance, quartiles and the IQR rule for outliers",
+    "Box plots and histograms; comparing distributions between groups",
+    "Normal-looking and skewed data, and what to do with outliers: keep, cap or investigate",
+    "Writing markdown in a notebook so another person can follow the story"
+   ],
+   "lab": "Rebuild the previous notebook as a clean, reproducible one with a requirements file and seed, then add spread statistics, box plots and an outlier decision note for income and loan amount.",
+   "deliverable": "A notebook that passes restart and run all on a second machine or fresh Colab session, a requirements.txt, and an outlier decision note with charts.",
+   "checkpoint": "A reproducibility check: a classmate runs your notebook from the repository, and the trainer reviews whether results match.",
+   "homework": "Add short markdown explanations above each code section of your notebook."
+  },
+  {
+   "n": 5,
+   "title": "Correlation, probability and Bayes' rule",
+   "theory": [
+    "Covariance and the correlation coefficient, and scatter plots with a trend line",
+    "Correlation versus causation, with examples of spurious patterns",
+    "Probability of events, conditional probability and independence",
+    "Bayes' rule with a screening-test example: why a positive result can still mean low risk",
+    "Using a correlation matrix and heatmap to spot related features"
+   ],
+   "lab": "Compute a correlation matrix on a synthetic customer table, plot a heatmap and two scatter plots, and work a Bayes' rule screening example in code with a table of natural frequencies.",
+   "deliverable": "A notebook with the correlation analysis, a spurious-correlation example you find or build, and a Bayes calculation with a plain-language conclusion.",
+   "checkpoint": "A 10-question check on correlation and conditional probability, plus a 3-minute explanation of the Bayes example to the trainer.",
+   "homework": "Write a paragraph explaining why two correlated features in the data do not prove one causes the other."
+  },
+  {
+   "n": 6,
+   "title": "Sampling, bias and uncertainty with the bootstrap",
+   "theory": [
+    "Population versus sample; random, stratified and convenience samples",
+    "Sampling error, sample size and how the spread of a sample mean shrinks",
+    "Bootstrap resampling to get a confidence interval for a mean or median",
+    "A first look at hypothesis tests: a null idea, a p-value as a measure of surprise, and its common misreadings",
+    "Read pandas code: tracing sample, groupby and value_counts lines to predict their output"
+   ],
+   "lab": "Draw random and stratified samples from a synthetic population table, compare each with the population, bootstrap an interval for mean spend, and run one permutation test comparing two groups.",
+   "deliverable": "A notebook with the sampling comparison table, a bootstrap interval chart and a permutation-test result with a written conclusion that avoids overclaiming.",
+   "checkpoint": "A timed task: read a given block of pandas code, write what it prints, run it and explain any difference.",
+   "homework": "Repeat the bootstrap with sample sizes of 20, 100 and 500 and describe how the interval width changes."
+  },
+  {
+   "n": 7,
+   "title": "Mean versus median, splits and baselines, then linear regression",
+   "theory": [
+    "Mean versus median: when a few extreme values pull the mean, and choosing the summary that fits the question",
+    "Train, validation and test splits: purpose of each, random seeds and stratified splitting",
+    "Baselines: predicting the mean or the majority class, and why a model must beat one",
+    "Linear regression: line of best fit, coefficients, residuals and the idea of least squares",
+    "Regression error measures: MAE, RMSE and R squared, and what each tells you"
+   ],
+   "lab": "Create the seeded split for a synthetic rent data set, score a mean baseline, fit LinearRegression on one then several features, and plot predictions against actual values and residuals.",
+   "deliverable": "A notebook with the saved split and seed, a baseline-versus-model metrics table, and a residual plot with a note on what the pattern shows.",
+   "checkpoint": "A 10-question check on splits, baselines and regression metrics, including a mean-versus-median interpretation question.",
+   "homework": "Explain in four sentences why a model scoring 0.90 R squared on training data may still be poor."
+  },
+  {
+   "n": 8,
+   "title": "Multiple regression, regularisation and feature scaling",
+   "theory": [
+    "Multiple regression with numeric and one-hot features, and reading coefficients carefully",
+    "Why scaling matters for regularised and distance-based models",
+    "Polynomial features for curved relationships, and gradient descent: loss, learning rate and watching the loss fall",
+    "Ridge and Lasso regularisation: the penalty, the alpha setting and shrinking coefficients",
+    "Comparing models on validation data and never touching the test set while tuning"
+   ],
+   "lab": "Extend the rent model with categorical and polynomial features, tune Ridge and Lasso alpha on validation data, compare coefficients, and run gradient descent on one feature in NumPy against LinearRegression.",
+   "deliverable": "A notebook with a validation comparison table, a coefficient chart before and after regularisation, a loss-versus-iteration plot, and a note naming the model you would pick and why.",
+   "checkpoint": "A trainer viva: explain what Ridge does to coefficients and why the test set was left alone.",
+   "homework": "Write down which features you expect to matter for rent, then compare your guess with the Lasso result."
+  },
+  {
+   "n": 9,
+   "title": "Logistic regression, k-NN and classification metrics",
+   "theory": [
+    "Logistic regression: probabilities from a score, the 0.5 default threshold and coefficients as odds",
+    "k-nearest neighbours: distance, the choice of k and why scaling is required",
+    "Confusion matrix cells: true and false positives and negatives",
+    "Accuracy, precision, recall, F1 and the ROC curve with AUC",
+    "Predicting probabilities with predict_proba and checking whether they are sensible"
+   ],
+   "lab": "On a synthetic loan-default set, fit logistic regression and k-NN on scaled features, produce confusion matrices and a classification report, and plot ROC curves for both models.",
+   "deliverable": "A notebook with two classifiers, confusion matrices, a metrics table against the majority-class baseline, a ROC plot and a short comparison note.",
+   "checkpoint": "A 10-question check on confusion-matrix counts and metric formulas, using tables supplied by the trainer.",
+   "homework": "Compute precision and recall by hand from a confusion matrix, then confirm with scikit-learn."
+  },
+  {
+   "n": 10,
+   "title": "Data leakage, pipelines and cross-validation",
+   "theory": [
+    "Splitting data without leakage: split first, then fit scalers, imputers and encoders on training data only",
+    "Spot data leakage: target leakage, duplicates across splits and information from the future",
+    "Pipeline and ColumnTransformer to keep preprocessing inside each training fold",
+    "Cross-validation with cross_val_score, StratifiedKFold and reading the mean and spread of fold scores",
+    "Order of a learning project: frame the problem, split, baseline, build pipeline, tune, test once, report",
+    "Tuning with GridSearchCV on training data only and a single final test-set run"
+   ],
+   "lab": "Rebuild the loan-default model as a Pipeline with ColumnTransformer, show an inflated score from scaling before splitting and a leaky feature, then fix both and tune with GridSearchCV.",
+   "deliverable": "A notebook showing the leaky and corrected scores side by side, a final pipeline with cross-validation results, and a one-page checklist for spotting leakage.",
+   "checkpoint": "A leakage spotting quiz of 10 short code and scenario cases, plus ordering the steps of a learning project.",
+   "homework": "Review a classmate's notebook for leakage using the checklist and write three comments."
+  },
+  {
+   "n": 11,
+   "title": "Decision trees and overfitting",
+   "theory": [
+    "How a tree chooses splits: Gini impurity, information gain and greedy selection",
+    "Reading a small tree with plot_tree and tracing one prediction",
+    "Depth, min_samples_split and min_samples_leaf as brakes on growth",
+    "Overfitting and underfitting in trees: training score versus validation score",
+    "Validation curves to pick a depth, and trees for regression"
+   ],
+   "lab": "Fit decision trees of increasing depth on the loan data, plot a validation curve of training and cross-validated scores, pick a depth and draw the final small tree with a hand-traced prediction.",
+   "deliverable": "A notebook with the validation curve, the chosen depth with reasoning, a printed tree and a worked example tracing one applicant through it.",
+   "checkpoint": "A 10-question check on impurity, depth and overfitting, plus tracing a given small tree for three applicants.",
+   "homework": "Fit a regression tree to the rent data and compare its error to the linear model."
+  },
+  {
+   "n": 12,
+   "title": "Random forests, boosting and threshold by cost",
+   "theory": [
+    "Bagging and random forests: many trees on bootstrap samples, feature subsets and the out-of-bag score",
+    "Gradient boosting and HistGradientBoosting: learning rate, number of iterations and early stopping",
+    "Choose a threshold by cost: a cost for false positives and false negatives, precision-recall curves, then a calibration curve and Brier score",
+    "A small neural network with MLPClassifier: layers, activation, scaling, and why boosted trees often match it on tabular data",
+    "Comparing models fairly with the same folds and seed"
+   ],
+   "lab": "Fit a random forest, a gradient-boosted model and a small MLPClassifier on the fraud-alert data, compare them by cross-validation, check calibration, then choose a decision threshold from a cost table of review time against missed fraud.",
+   "deliverable": "A notebook with a model comparison table including the neural network, a calibration plot, a precision-recall plot with the chosen threshold marked, and a cost calculation justifying that threshold.",
+   "checkpoint": "A timed task: given a cost table and predicted probabilities, choose a threshold and explain it in three sentences.",
+   "homework": "Change the cost ratio and describe how the best threshold moves."
+  },
+  {
+   "n": 13,
+   "title": "Imbalanced data and reading a confusion matrix",
+   "theory": [
+    "Accuracy on imbalanced data: why 97 percent can be worthless when 3 percent are positives",
+    "Reading a confusion matrix: rows, columns, and turning counts into rates",
+    "Precision from a confusion matrix: of the alerts raised, how many were real",
+    "Match metrics to meaning: recall for missed cases, precision for false alarms, F1 and average precision for balance",
+    "class_weight and resampling done inside the training folds only"
+   ],
+   "lab": "On the fraud-alert data, show that a do-nothing model scores high accuracy, then compare class_weight and resampling inside a pipeline, reporting confusion matrices and precision, recall and F1 for each.",
+   "deliverable": "A notebook with a baseline trap demonstration, three imbalance strategies compared in one table, and a written line pairing each metric with its business meaning.",
+   "checkpoint": "A 12-question check: compute precision and recall from given confusion matrices and match each metric to its meaning in a scenario.",
+   "homework": "Write a plain-language message to a manager explaining why accuracy was dropped as the headline metric."
+  },
+  {
+   "n": 14,
+   "title": "Feature engineering, signs of overfitting and starting clustering",
+   "theory": [
+    "Feature engineering: ratios, date parts, binning, interaction terms, domain features, and text turned into numbers with bag-of-words or TF-IDF",
+    "Signs of overfitting: large gap between training and validation scores, unstable folds and learning curves that do not meet",
+    "Learning curves: more data versus a simpler model",
+    "Unsupervised learning and k-means: centroids, assigning points and the inertia measure",
+    "Why k-means needs scaled features and a seed"
+   ],
+   "lab": "Add five engineered features to the loan data, one built from a short synthetic text column, check their value with cross-validation, plot learning curves, then run k-means with several k values on scaled fictional customer data and plot inertia.",
+   "deliverable": "A notebook with a feature log (idea, reason, effect on score), a learning curve with a written diagnosis and an inertia plot for k from 2 to 8.",
+   "checkpoint": "A 10-question check on overfitting signs and feature ideas, plus a trainer viva on one learning curve.",
+   "homework": "Propose three features for a taxi-fare data set and say which could cause leakage."
+  },
+  {
+   "n": 15,
+   "title": "Choosing k, hierarchical clustering, DBSCAN and PCA",
+   "theory": [
+    "The silhouette score and the elbow plot, and why neither gives a single right answer",
+    "Hierarchical clustering: linkage types and reading a dendrogram",
+    "DBSCAN: eps, min_samples, noise points and non-round clusters",
+    "PCA: variance explained, plotting two components and what is lost",
+    "Profiling clusters in plain language and checking stability across seeds",
+    "Anomaly detection without labels: IsolationForest, contamination as a guess, and reviewing flagged cases by hand"
+   ],
+   "lab": "Cluster fictional shop customers with k-means, hierarchical clustering and DBSCAN, view them with PCA, compare silhouette scores, profile each segment, and flag unusual transactions with IsolationForest.",
+   "deliverable": "A notebook with three clusterings compared, a PCA scatter plot, a five-seed stability check, a one-page segment profile sheet and a list of ten flagged transactions with a reviewer note each.",
+   "checkpoint": "A 10-question check on clustering methods and a 5-minute demo explaining why the chosen k was selected.",
+   "homework": "Describe one situation where clusters found by an algorithm would not be useful."
+  },
+  {
+   "n": 16,
+   "title": "Explaining models and feature importance",
+   "theory": [
+    "Global and local explanations, and why explanation is not proof of cause",
+    "Coefficients for linear models and impurity-based importance for trees, with its bias toward many-valued features",
+    "Permutation importance on held-out data and its limits with correlated features",
+    "Partial dependence and individual conditional expectation plots",
+    "Explaining a single decision to a person affected by it, in plain words"
+   ],
+   "lab": "Explain the best fraud or loan model with coefficients, tree importance, permutation importance and a partial dependence plot, compare the rankings and write a plain-language explanation of one prediction.",
+   "deliverable": "A notebook with three importance rankings compared, two partial dependence plots and a short explanation of one individual prediction written for a non-technical reader.",
+   "checkpoint": "A trainer viva: explain why two importance methods disagree and which you would trust for this model.",
+   "homework": "Explain permutation importance in your own words using a classroom marks example."
+  },
+  {
+   "n": 17,
+   "title": "Fairness, privacy and responsible use, then project framing",
+   "theory": [
+    "Representative data: who is missing from the sample, and how that shows up in results for each group",
+    "Proxy features: a postcode or school name that stands in for a sensitive attribute",
+    "Group-wise metrics: comparing recall and false-positive rates across groups on synthetic lending data",
+    "Privacy and consent, data minimisation, model cards and datasheets, and checked use of AI assistants",
+    "Large language models in brief: tokens, next-word prediction, hallucination, and why outputs need checking; the Generative AI course goes deeper",
+    "Framing the portfolio project: target, decision it supports, success metric and data plan"
+   ],
+   "lab": "Run a group-wise fairness check on a synthetic lending data set, test removing a proxy feature, draft a model card section, and write a one-page portfolio project problem statement and data plan.",
+   "deliverable": "A notebook with the group-wise metrics table, a proxy-feature experiment with its effect, a draft model card, and a one-page portfolio project data plan approved by the trainer.",
+   "checkpoint": "A 10-question check on bias, privacy and proxy features, plus trainer sign-off on the portfolio project data plan.",
+   "homework": "Read one public model card and note two stated limits, then list three ways a language model's answer can be wrong and how you would check each."
+  },
+  {
+   "n": 18,
+   "title": "Portfolio project: data exploration, baseline and pipeline",
+   "theory": [
+    "Documenting the data source, licence, columns and known problems before modelling",
+    "Choosing the split strategy: stratified, grouped or time-based, and why random can mislead",
+    "Building the preprocessing pipeline and baseline for the chosen target",
+    "Setting up an experiment log with seed, split, metric and result",
+    "Reviewing each other's data plans in pairs"
+   ],
+   "lab": "Explore the portfolio project data set, document it, create the leakage-safe split, build the baseline and preprocessing pipeline, and start the experiment log in a Git repository.",
+   "deliverable": "A repository with the exploration notebook, a data description, the saved split with its seed, a baseline result and the first experiment log entries.",
+   "checkpoint": "A 10-minute trainer review of the data plan, split design and baseline, with written feedback to act on.",
+   "homework": "Fix every issue raised in the review and commit the changes with clear messages."
+  },
+  {
+   "n": 19,
+   "title": "Portfolio project: modelling, tuning and experiment workflow",
+   "theory": [
+    "Experiment workflow: change one thing at a time, log it, compare on the same folds",
+    "Fitting two to four candidate models and tuning only on training data",
+    "A final single run on the held-out test set and reporting the result as it is",
+    "Error analysis: which cases are wrong, and what they have in common",
+    "Using an AI assistant to review code and suggest checks, then verifying each suggestion yourself"
+   ],
+   "lab": "Fit and tune the candidate models, record every experiment, choose one model, run the test set once, and analyse at least twenty errors by hand.",
+   "deliverable": "A notebook with the completed experiment log, a comparison table, the final test result and an error analysis table with patterns noted.",
+   "checkpoint": "A timed viva: show the experiment log and explain why one model was chosen and the test set was used once.",
+   "homework": "Draft the results and limits sections of the report."
+  },
+  {
+   "n": 20,
+   "title": "Portfolio project: explanation, report, model card and demo",
+   "theory": [
+    "Making the notebook reproducible: pinned requirements, seeds, restart and run all, and a README",
+    "Explaining the final model with permutation importance and partial dependence",
+    "Writing the report: problem, data, method, results, limits and responsible-use notes",
+    "Finishing the model card and stating where the model should not be used",
+    "Saving the fitted pipeline with joblib, a prediction function that validates inputs, and why files from untrusted sources must not be loaded",
+    "Presenting to a non-technical audience and answering viva questions on leakage and metrics"
+   ],
+   "lab": "Finish the explanation section, complete the report and model card, save the pipeline and test a prediction function on three sample rows, check the notebook from a fresh clone, and rehearse the demo.",
+   "deliverable": "The final repository with notebook, requirements, README, report, model card, a saved pipeline with a tested prediction function and a recorded or live five-minute demo.",
+   "checkpoint": "Portfolio project demo and viva: run the notebook from a fresh clone, then explain the split, the metric and one limitation.",
+   "homework": "Write a short reflection on what you would change with more time and better data."
+  }
+ ],
+ "labs": [
+  {
+   "id": "ADV26-048-L01",
+   "title": "Cleaning a loan-applications table",
+   "brief": "Load a synthetic loan table with planted problems, inspect it with pandas, fix missing values, duplicates, wrong types and impossible ages, encode and scale features, and keep a cleaning log.",
+   "evidence": "A notebook that runs top to bottom, a cleaning log with problem, action and reason, and before-and-after summary tables.",
+   "tools": "Python 3, Jupyter or Colab, NumPy, pandas, matplotlib and scikit-learn; the data is synthetic and supplied by the trainer.",
+   "rubric": "Problems found and fixed correctly 40%; cleaning log quality 25%; notebook runs from top to bottom 20%; explanation 15%"
+  },
+  {
+   "id": "ADV26-048-L02",
+   "title": "Statistics, sampling and a baseline split",
+   "brief": "Summarise a synthetic customer table with statistics and charts, compare random and stratified samples, bootstrap a confidence interval, and create a seeded train, validation and test split with a baseline score.",
+   "evidence": "A notebook with statistics, interpreted charts, the bootstrap interval, the saved split with seed and a baseline result table.",
+   "tools": "Python 3, Jupyter or Colab, pandas, NumPy, matplotlib and scikit-learn.",
+   "rubric": "Correct statistics and sampling 35%; interpretations of charts 25%; split and baseline design 25%; explanation 15%"
+  },
+  {
+   "id": "ADV26-048-L03",
+   "title": "Regression, classification and a leakage demonstration",
+   "brief": "Build a rent regression and a loan-default classifier as pipelines, compare each to a baseline, then create a leaky version, measure the inflated score and fix it with a Pipeline and cross-validation.",
+   "evidence": "A notebook with both pipelines, a metrics table against baselines, a residual plot and a leaky versus corrected score comparison.",
+   "tools": "Python 3, Jupyter or Colab, scikit-learn Pipeline, ColumnTransformer, cross_val_score and GridSearchCV on synthetic data.",
+   "rubric": "Correct pipelines and metrics 35%; leakage found and fixed 30%; comparison to baseline 20%; explanation 15%"
+  },
+  {
+   "id": "ADV26-048-L04",
+   "title": "Trees, ensembles and a cost-based threshold",
+   "brief": "Compare a tree, a random forest, a gradient-boosted model and a small neural network on a synthetic fraud-alert set with 3 percent positives, engineer five features, handle imbalance, check calibration and choose a threshold from a cost table.",
+   "evidence": "A notebook with a model comparison table, a learning curve, a feature log, a precision-recall plot and a written cost justification.",
+   "tools": "Python 3, Jupyter or Colab, scikit-learn tree, ensemble, neural-network and calibration tools, matplotlib; synthetic data supplied by the trainer.",
+   "rubric": "Correct comparison by cross-validation 35%; imbalance and threshold reasoning 30%; feature engineering log 20%; explanation 15%"
+  },
+  {
+   "id": "ADV26-048-L05",
+   "title": "Segments, explanations and a fairness check",
+   "brief": "Segment fictional shop customers with k-means and DBSCAN, explain the earlier model with permutation importance and partial dependence, and run a group-wise fairness check with a model card draft.",
+   "evidence": "A notebook with cluster profiles, explanation plots, a group-wise metrics table and a one-page model card draft.",
+   "tools": "Python 3, Jupyter or Colab, scikit-learn clustering, PCA, inspection tools and matplotlib; all data synthetic.",
+   "rubric": "Sound clustering and profiles 30%; explanations correct and caveated 30%; fairness check and model card 25%; explanation 15%"
+  },
+  {
+   "id": "ADV26-048-L06",
+   "title": "Portfolio project build: modelling and experiment log",
+   "brief": "Frame the portfolio project problem, document the data, make a leakage-safe split and baseline, fit and tune candidate models with an experiment log, run the test set once and analyse errors.",
+   "evidence": "A repository with the data plan, notebook, split with seed, experiment log, comparison table and error analysis.",
+   "tools": "Python 3, Jupyter or Colab, pandas, scikit-learn, Git and an editor.",
+   "rubric": "Leakage-free design 35%; experiment log and comparison 30%; error analysis 20%; Git history 15%"
+  },
+  {
+   "id": "ADV26-048-CAPSTONE",
+   "title": "Evaluated predictive-model notebook and report",
+   "brief": "Deliver the integrated project: a reproducible notebook with pipeline, model comparison, one final test result, explanation, error analysis, model card and an explanatory report for a non-technical reader.",
+   "evidence": "The final repository with notebook, requirements, README, report, model card, experiment log, a saved pipeline with a tested prediction function and a five-minute demo.",
+   "tools": "Python 3, Jupyter or Colab, scikit-learn, Git, an editor and optionally an AI assistant used only for checked review.",
+   "rubric": "Correct no-leakage evaluation 35%; model comparison and error analysis 20%; report and model card 20%; reproducibility 10%; demo and viva 15%"
+  }
+ ],
+ "project": {
+  "title": "Evaluated predictive-model notebook and report",
+  "problem": "A fictional lender or retailer wants to predict an outcome, such as loan default or customer churn, from a tabular data set. Build a reproducible notebook that compares models without leakage, reports one honest test result, explains the model and states its limits for a non-technical reader.",
+  "tasks": [
+   "Write a problem statement, target, success metric and data plan, and get trainer approval",
+   "Document the data, clean it and create a seeded, leakage-safe split with a baseline",
+   "Build a pipeline and compare at least two models by cross-validation, logging every experiment",
+   "Choose a metric and threshold suited to the cost of mistakes and run the test set once",
+   "Explain the model, analyse errors and check results across at least one group",
+   "Write the report and model card, save the pipeline with a tested prediction function, and make the notebook pass restart and run all from a fresh clone",
+   "Present a five-minute demo and answer viva questions"
+  ],
+  "sampleInput": "A synthetic or trainer-approved public CSV of about 5,000 rows with ten to twenty columns, a binary target, some missing values, one categorical feature that acts as a possible proxy, and class imbalance.",
+  "expectedOutput": "A notebook that runs top to bottom, a model comparison table, one final test-set result against a baseline, error analysis, explanation plots, a model card and a report with limits.",
+  "rubric": [
+   {
+    "criterion": "Leakage-free evaluation and correct metrics",
+    "weight": 35
+   },
+   {
+    "criterion": "Model comparison, tuning and error analysis",
+    "weight": 20
+   },
+   {
+    "criterion": "Report, explanation and model card",
+    "weight": 20
+   },
+   {
+    "criterion": "Reproducibility and Git history",
+    "weight": 10
+   },
+   {
+    "criterion": "Demo and viva answers",
+    "weight": 15
+   }
+  ],
+  "extension": "Add a simple monitoring plan that says which metric to watch after deployment and what change in the data would trigger a retrain."
+ },
+ "sources": [
+  {
+   "title": "Cross-validation: evaluating estimator performance (scikit-learn documentation)",
+   "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "Metrics and scoring: quantifying the quality of predictions (scikit-learn documentation)",
+   "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "Permutation feature importance (scikit-learn documentation)",
+   "url": "https://scikit-learn.org/stable/modules/permutation_importance.html",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "Working with missing data (pandas documentation)",
+   "url": "https://pandas.pydata.org/docs/user_guide/missing_data.html",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "Probability calibration (scikit-learn documentation)",
+   "url": "https://scikit-learn.org/stable/modules/calibration.html",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "Model persistence (scikit-learn documentation)",
+   "url": "https://scikit-learn.org/stable/model_persistence.html",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "AI-Machine Learning Developer qualification (National Qualifications Register, India)",
+   "url": "https://www.nqr.gov.in/qualifications/14558",
+   "checked": "2026-10-14"
+  }
+ ],
+ "reviewNotes": [
+  "Validate the mathematics prerequisite for school learners and whether Bayes' rule, bootstrap and permutation tests fit their level; a lighter school track may be needed.",
+  "Confirm that 12 hours a week fits the heavy weeks 10, 12 and 13, and that Colab or lab machines have current scikit-learn and pandas releases.",
+  "Check the portfolio project data policy: approved public data sets, licences, and that no real personal data is used in fairness exercises.",
+  "Confirm the AI assistant policy for minors and the wording on responsible AI and model cards against the current guidance the institute follows.",
+  "Check that the pace of M5 (clustering, explainability and fairness in 4 weeks) is realistic and that no outcome or career statement implies placement.",
+  "Benchmark change (docs/adivas/research/benchmark/ai-machine-learning.md): added gradient descent, a small neural network, calibration, text features, anomaly detection, language-model awareness and a saved tested pipeline, all within existing hours (weeks 8, 12, 14, 15, 17, 20).",
+  "Benchmark options NOT applied (institute decides): keep 240 h and 20 weeks; intensive about 24 h a week for 10 weeks; weekend about 8 h a week for 30 weeks; no full deep learning, reinforcement learning or recommender units."
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "m3_madurai_nov2025_lines": "SELECT COUNT(*) FROM sales WHERE branch_id = 'B03' AND order_date >= DATE '2025-11-01' AND order_date < DATE '2025-12-01'",
+ "m3_customers_10plus": "SELECT COUNT(*) FROM (SELECT customer_id FROM sales GROUP BY customer_id HAVING COUNT(DISTINCT order_id) >= 10) t",
+ "m3_orders_last30": "SELECT COUNT(DISTINCT order_id) FROM sales WHERE order_date > DATE '2025-12-31' - 30 AND order_date <= DATE '2025-12-31'",
+ "m3_fanout_total": "WITH order_totals AS (SELECT order_id, SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS order_value FROM sales GROUP BY order_id) SELECT ROUND(SUM(ot.order_value), 2) FROM sales s JOIN order_totals ot ON ot.order_id = s.order_id"
+}

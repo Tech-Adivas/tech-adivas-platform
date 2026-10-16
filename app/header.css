@@ -1,0 +1,104 @@
+/* Signed-in header (app/app-bar.tsx). Loaded last so it settles the layout at every width:
+   menu button and logo sit together on the left, notifications and the account button on the right, and the
+   signed-in person's name stays visible (shortened on small phones). */
+.appbar{position:sticky;top:0;z-index:40;background:var(--ds-surface,#fff);border-bottom:1px solid var(--ds-line,#e5e7eb)}
+.appbar .appbar-top{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:60px;padding:8px 24px;max-width:none}
+.appbar .appbar-menu-toggle{flex:none;margin:0}
+.appbar .appbar-brand{flex:0 1 auto;margin-right:auto;gap:10px}
+.appbar .appbar-brand strong{font-size:1.05rem;letter-spacing:.1em}
+.appbar .appbar-right{flex:0 1 auto;min-width:0;gap:6px}
+.appbar .appbar-bell{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;position:relative}
+.appbar .appbar-bell:hover{background:var(--ds-bg,#f5f6f8)}
+.appbar .appbar-user{min-width:0}
+.appbar .appbar-userbtn{min-width:0;max-width:280px;gap:8px;min-height:42px;padding:3px 10px 3px 3px}
+.appbar .appbar-who{display:grid !important;min-width:0}
+.appbar .appbar-who strong,.appbar .appbar-who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .appbar-avatar{flex:none}
+.appbar .appbar-menu{right:0;max-width:calc(100vw - 24px)}
+
+@media (max-width:900px){
+  .appbar .appbar-top{padding:8px 16px;gap:10px}
+  .appbar .appbar-userbtn{max-width:210px}
+}
+@media (max-width:600px){
+  .appbar .appbar-top{min-height:56px;padding:6px 12px;gap:8px}
+  .appbar .appbar-brand small{display:none}           /* the workspace name moves into the account menu head */
+  .appbar .appbar-brand strong{font-size:.98rem}
+  .appbar .appbar-userbtn{max-width:150px;padding:3px 8px 3px 3px}
+  .appbar .appbar-userbtn>svg{display:none}
+  .appbar .appbar-who small{display:none}             /* role is shown in the account menu */
+  .appbar .appbar-who strong{font-size:.8rem}
+}
+@media (max-width:360px){
+  .appbar .appbar-userbtn{max-width:112px}
+}
+html[data-theme=dark] .appbar{background:#12141f;border-color:#232740}
+
+/* ---- Forms, site-wide (app/form-marks.tsx, app/error-shield.tsx) ---- */
+.req-star{color:#c4271f;font-weight:700}
+/* Specific field wording stays available to screen readers only; sighted users see the red outline and one message per form. */
+.fld-err{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0,0,0,0) !important;white-space:nowrap !important;border:0 !important}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:#c4271f !important;box-shadow:0 0 0 3px rgba(196,39,31,.12) !important}
+.form-generic-err{grid-column:1/-1;margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px solid #f1b5b1;background:#fdf1f0;color:#8f1d16;font-weight:600;font-size:.9rem}
+html[data-theme=dark] .form-generic-err{background:#2a1416;border-color:#6b2a26;color:#ffb4ac}
+
+/* ---- Button rows, site-wide ----
+   Many screens place buttons side by side in a plain container; when the row wraps on narrow screens they touched or overlapped.
+   A container whose children are only buttons, links and small controls becomes a wrapping row with a consistent gap. */
+:is(div,p,span,footer,li):has(> :is(button,.ds-btn,.button,a.ds-btn) ~ :is(button,.ds-btn,.button,a)):not(:has(> :not(button,a,label,select,span,small,svg,input[type=hidden]))):not(.appbar-right,.appbar-user,.bx-seg,.pw-field,[role=tablist],[role=radiogroup],.ds-seg,.ac-status-tabs,.pl-lang){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* Table cells cannot become flex rows without breaking the table, so buttons in them get spacing instead. */
+td > :is(button,.ds-btn,a.ds-btn) + :is(button,.ds-btn,a.ds-btn){margin-left:6px}
+td > :is(button,.ds-btn,a.ds-btn){margin-top:3px;margin-bottom:3px}
+button,.ds-btn{max-width:100%}
+.ds-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:none}
+.ds-actions .ds-btn{min-width:96px}
+
+/* Login / reset / invitation pages on phones and tablets: the brand panel only takes the height it needs
+   (the full-height grid used to share spare height between the two rows, leaving a gap under the logo and above the card). */
+@media (max-width:900px){
+  .au{grid-template-rows:auto 1fr;align-content:start}
+  .au-brand{justify-content:flex-start !important;gap:14px !important;padding:20px 20px 24px !important}
+  .au-brand .au-eyebrow{margin-bottom:6px}
+  .au-main{place-items:start center !important;padding:20px 16px 32px !important}
+}
+
+/* Call / WhatsApp / Directions (app/quick-contact.tsx) */
+.qc-row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.qc-row a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #e3dfda;background:#fff;color:#14161b;font-weight:700;text-decoration:none}
+.qc-row a:hover{border-color:#da0202;color:#da0202}
+.qc-bar{display:none}
+@media (max-width:760px){
+  .qc-bar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;border-top:1px solid #e3dfda;box-shadow:0 -6px 18px rgba(20,22,27,.08);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .qc-bar a{display:grid;justify-items:center;gap:2px;padding:6px 4px;color:#14161b;font-size:.75rem;font-weight:700;text-decoration:none;border-radius:10px}
+  .qc-bar a:first-child{color:#da0202}
+  .education-footer{padding-bottom:84px !important}
+}
+html[data-theme=dark] .qc-row a,html[data-theme=dark] .qc-bar{background:#171a28;border-color:#2f3350;color:#e8eaf4}
+html[data-theme=dark] .qc-bar a{color:#e8eaf4}
+html[data-theme=dark] .qc-bar a:first-child{color:#f26b5b}
+.pl-next{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.pl-enquire{text-decoration:none;display:inline-flex;align-items:center}
+
+/* Login page help area (app/learn/page.tsx) */
+.au-expired{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#fff7e6;border:1px solid #f3d38b;color:#7a4b00;font-weight:600;font-size:.9rem}
+.au-help{margin-top:22px;padding-top:18px;border-top:1px solid #ece7e2;display:grid;gap:10px;text-align:center}
+.au-help-title{margin:0;color:#5b6270;font-size:.9rem;font-weight:600}
+.au-help-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.au-help-actions a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border:1px solid #e3dfda;border-radius:10px;color:#14161b;font-weight:700;font-size:.875rem;text-decoration:none;background:#fff}
+.au-help-actions a:hover{border-color:#da0202;color:#da0202}
+.au-links{display:flex;justify-content:center;gap:18px;margin-top:16px;font-size:.8125rem}
+.au-links a{color:#5b6270;text-decoration:none}
+.au-links a:hover{color:#da0202;text-decoration:underline}
+html[data-theme=dark] .au-help{border-color:#2f3350}
+html[data-theme=dark] .au-help-actions a{background:#171a28;border-color:#2f3350;color:#e8eaf4}
+html[data-theme=dark] .au-help-title,html[data-theme=dark] .au-links a{color:#9aa0b8}
+html[data-theme=dark] .au-expired{background:#2a2312;border-color:#6b5a26;color:#ffd98a}
+
+/* Login / reset / invitation pages on wider screens: logo, pitch and footnote sit together as one block, centred beside the card
+   (the panel used to spread them over the full screen height, leaving large empty gaps). */
+@media (min-width:901px){
+  .au-brand{justify-content:center !important;gap:36px !important;padding:48px 56px !important}
+  .au-brand .au-pitch{margin:0}
+  .au-brand .au-foot{margin:0;padding-top:24px;border-top:1px solid rgba(255,255,255,.22);max-width:520px}
+  .au-main{place-items:center !important}
+}

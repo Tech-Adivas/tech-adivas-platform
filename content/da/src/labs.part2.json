@@ -1,0 +1,1494 @@
+[
+ {
+  "code": "DA-L10",
+  "title": "Power Query: twelve months into one reusable query",
+  "objective": "Combine the twelve monthly 2025 CSV exports (DS-05) into one clean table using a reusable Power Query function, handling three known file quirks without hard-coding anything per month, and prove the result against the known totals.",
+  "difficulty": "Intermediate",
+  "prerequisites": [
+   "Lessons M4-L01 to M4-L10: Power Query Editor, Applied Steps, types, Append, parameters and basic M",
+   "DA-L09 completed: you can import and profile a CSV in Power BI Desktop"
+  ],
+  "software": [
+   {
+    "name": "Power BI Desktop",
+    "note": "Free to download, but it runs on Windows only. Mac learners use the institute's Windows lab PCs or a Windows machine."
+   },
+   {
+    "name": "A plain text editor",
+    "note": "Notepad or any free editor, only to look at the raw CSV files. Do not edit or re-save the files."
+   }
+  ],
+  "datasets": [
+   "DS-05"
+  ],
+  "scenario": "Every month the Tamarind Lane Retail head office emails each branch's sales as one CSV file. The MIS executive has been pasting the twelve 2025 files into one sheet by hand and breaks it whenever a file changes shape. Management wants one Power Query that reads the whole folder, so next year's files only need to be dropped in the folder and refreshed. Three files are known to be different: August has three title lines above the header, October spells the header Order_Date, and December has an extra remarks column and a Total row at the bottom. Your query must cope with all three, and with ordinary months, by the same logic. Naming note: the lessons (Lesson M4-L11) use ParseMonth, Sales2025 and Line Sales, while this lab uses fnCleanMonth, Sales 2025 Combined and Amount; use the lab names for the submission.",
+  "steps": [
+   {
+    "title": "Inspect the raw files",
+    "detail": "Unzip DS-05 into a folder you will keep unchanged. Open sales_2025-01.csv, sales_2025-08.csv, sales_2025-10.csv and sales_2025-12.csv in a text editor. Write down for each: which line holds the header, how the order date header is spelled, how many columns it has and whether the last line is a data row."
+   },
+   {
+    "title": "Create a folder parameter",
+    "detail": "In Power Query Editor create a Text parameter named FolderPath and paste the full path of your DS-05 folder as its current value. Everything that follows must read the folder through this parameter, so the query still works when the folder moves to another PC."
+   },
+   {
+    "title": "List the monthly files",
+    "detail": "Create a new query from the Folder connector using FolderPath. Keep only rows whose Name starts with sales_2025 and ends with .csv, and keep only the Name and Content columns. Check that exactly 12 file rows remain."
+   },
+   {
+    "title": "Prototype on the August file",
+    "detail": "Duplicate the query (or reference it) and keep only the August row. Add a step that reads Content as CSV text (Csv.Document with a comma delimiter and UTF-8 encoding). Because the title lines are shorter than the data rows, tell Csv.Document how many columns to expect (the Columns option). Look at the result: where is the real header row?"
+   },
+   {
+    "title": "Find the header row by its content",
+    "detail": "Do not type 3 as the number of rows to skip, because other months have a different layout. Instead calculate the position of the first row whose first column equals sale_id (ignoring upper or lower case), skip that many rows, then promote the next row to headers. This is the step that makes one query work for August and for the other eleven months."
+   },
+   {
+    "title": "Standardise the header names",
+    "detail": "Transform every column name to lower case and trim spaces so Order_Date becomes order_date. Then select only the ten standard columns (sale_id, order_id, order_date, branch_id, customer_id, product_id, quantity, unit_price, discount_pct, payment_method). This removes the December remarks column. Do not tell the column selection to ignore missing columns: use an ignore-if-missing option only on a rename step, so that a file with a missing required column fails loudly instead of turning into an empty column."
+   },
+   {
+    "title": "Remove the Total row and blank rows",
+    "detail": "Filter out rows where sale_id is null or equals Total. Do this after the header step. The Total row does not cause errors (its quantity is {{n:month.2025-12.units}} and its other fields are empty), so nothing warns you: it just adds one wrong row and {{n:month.2025-12.units}} extra units, which only the row count and the distinct sale_id check will reveal. Keep a note of how many rows you removed from the December file."
+   },
+   {
+    "title": "Set data types",
+    "detail": "Set order_date to Date, quantity, unit_price and discount_pct to Whole Number and the id and payment columns to Text. Open Column quality for each column and confirm 0 errors and 0 empty."
+   },
+   {
+    "title": "Turn the prototype into a function",
+    "detail": "In the Advanced Editor change the first step so the query starts from an input called FileContent (a binary) instead of one fixed file, and rename the query fnCleanMonth. A function is a query that takes an input and returns a table, so you can run the same cleaning on any month."
+   },
+   {
+    "title": "Apply the function to all twelve files",
+    "detail": "In the file-list query add a custom column that calls fnCleanMonth on each Content value. Rename Name to Source File and remove the other columns, keeping Source File and the new column. Expand the new column with the expand button (Table.ExpandTableColumn) so the twelve small tables become one table that still has a Source File column, which lets you trace any row to its file."
+   },
+   {
+    "title": "Add the sales amount",
+    "detail": "Add a custom column named Amount equal to quantity times unit_price times (1 minus discount_pct divided by 100), with data type Fixed decimal number. The sales table has no amount column, so this is the first place the rupee value of a line exists."
+   },
+   {
+    "title": "Name, document and load",
+    "detail": "Name the final query Sales 2025 Combined. Untick Enable load on any helper table query (for example the file list) so only the final table loads; the parameter and the function are not loaded to the model anyway. Write one short description per query (right-click, Properties) that says what it does, then Close and Apply."
+   },
+   {
+    "title": "Validate against the known figures",
+    "detail": "In the report view add a table visual with Source File, a row count and the sum of Amount. Compare every month with the figures in the verification list, then compare the grand total. Investigate any month that disagrees before moving on."
+   },
+   {
+    "title": "Prove it is reusable",
+    "detail": "Copy the DS-05 folder to a different location, change only the FolderPath parameter value, and refresh. The same totals must appear. Then write three sentences: what each quirk was, which step handles it, and what would still break the query (for example a new file whose header does not contain sale_id)."
+   }
+  ],
+  "expectedOutput": "One loaded table named Sales 2025 Combined with {{n:monthly_clean_rows_2025}} rows, the ten standard columns plus Amount (and the source file name), no Total row, no remarks column and no error cells. The sum of Amount is {{inr:y2025.sales}} and the number of distinct order_id values is {{n:y2025.orders}}. The query reads the folder through the FolderPath parameter and the cleaning logic lives in one function, fnCleanMonth.",
+  "verification": [
+   "Row count of the combined table is exactly {{n:monthly_clean_rows_2025}} (not one more: the December Total row must be gone).",
+   "Sum of Amount across all rows is {{inr:y2025.sales}}.",
+   "August has {{n:month.2025-08.lines}} rows and Amount {{inr:month.2025-08.sales}}, even though its file has three title lines.",
+   "October has {{n:month.2025-10.lines}} rows and Amount {{inr:month.2025-10.sales}}; the column is named order_date, not Order_Date.",
+   "December has {{n:month.2025-12.lines}} rows, quantity adds up to {{n:month.2025-12.units}} units and there is no remarks column.",
+   "Distinct order_id count is {{n:y2025.orders}} and distinct sale_id count equals the row count (no duplicates).",
+   "The Column quality bar shows 0% error and 0% empty for every column, and sale_id never contains the word Total.",
+   "After pointing FolderPath at a copied folder and refreshing, the row count and the sum of Amount do not change."
+  ],
+  "submission": {
+   "files": [
+    "Sales_2025_Combined.pbix",
+    "DA-L10_validation_table.png",
+    "DA-L10_notes.pdf"
+   ],
+   "notes": "Submit the .pbix, a screenshot of the validation table (rows and Amount per month plus the total) and a one-page PDF with your three-sentence quirk explanation. Do not include the CSV files."
+  },
+  "rubric": [
+   {
+    "criterion": "Header row located by content, not by a fixed number",
+    "weight": 20,
+    "descriptor": "The skip count is calculated from the position of sale_id. Typing 3 or any other constant scores low even if August works."
+   },
+   {
+    "criterion": "All three quirks handled in one query",
+    "weight": 20,
+    "descriptor": "Title lines, Order_Date and the remarks column plus Total row are all handled by the same logic with no month-specific branch."
+   },
+   {
+    "criterion": "Reusable design: parameter and function",
+    "weight": 20,
+    "descriptor": "Folder path is a parameter, cleaning is a named function and the proof of reuse (moved folder) is shown."
+   },
+   {
+    "criterion": "Types and Amount column",
+    "weight": 15,
+    "descriptor": "Date, whole-number and text types are correct and the Amount formula applies the discount."
+   },
+   {
+    "criterion": "Validation against known figures",
+    "weight": 15,
+    "descriptor": "Rows and totals are checked per month and in total, and any difference is explained."
+   },
+   {
+    "criterion": "Documentation and clarity",
+    "weight": 10,
+    "descriptor": "Queries are named, descriptions are written and the notes explain the quirks and the remaining risks."
+   }
+  ],
+  "competencies": [
+   "Reads a whole folder of files through one parameter",
+   "Finds a header row by its content and promotes it",
+   "Standardises column names so files with different spellings append",
+   "Writes and invokes a custom function in Power Query",
+   "Validates a combined table with row counts and totals"
+  ],
+  "commonProblems": [
+   {
+    "problem": "August loads with a single column or with the title text as the headers.",
+    "fix": "Set the Columns option in the CSV step to the widest file in the set (11, because of December's remarks column) and skip down to the sale_id row before promoting headers."
+   },
+   {
+    "problem": "Expanding the function results shows errors such as column not found.",
+    "fix": "Check that header names are trimmed and lower-cased before you select columns. Do not hide a missing required column by ignoring missing columns in the select step; fix the rename or the header spelling instead."
+   },
+   {
+    "problem": "The combined table has {{sqln:pqfix_rows_with_total}} rows, a sale_id value Total, or December shows {{sqln:pqfix_dec_units_doubled}} units instead of {{n:month.2025-12.units}}.",
+    "fix": "The December Total row is still in the data. Filter out rows where sale_id is Total (and null) inside the cleaning function. The rupee total will not change because that row has no price, so check the row count instead."
+   },
+   {
+    "problem": "Refresh fails after you copy the folder.",
+    "fix": "The path is hard-coded in a step. Replace it with the FolderPath parameter and check that no step still names a drive or user folder."
+   }
+  ],
+  "trainerNote": "Learners often skip the proof of reuse. Insist on the copied-folder test: it is what separates a one-off clean-up from a reusable query. Do not hand out the M code; let learners find the header row logic themselves."
+ },
+ {
+  "code": "DA-L11",
+  "title": "Star-schema semantic model",
+  "objective": "Build the Tamarind Lane Retail star-schema model in Power BI Desktop from the six DS-01 tables: correct names and types, one-to-many relationships, a marked date table, hidden keys, and a validation by row counts.",
+  "difficulty": "Intermediate",
+  "prerequisites": [
+   "Lessons M5-L01 to M5-L04: star schema, keys, relationships, cardinality and date tables",
+   "DA-L09 completed: you can import and profile the retail CSV files"
+  ],
+  "software": [
+   {
+    "name": "Power BI Desktop",
+    "note": "Free to download, but it runs on Windows only. Mac learners use the institute's Windows lab PCs or a Windows machine."
+   }
+  ],
+  "datasets": [
+   "DS-01"
+  ],
+  "scenario": "Tamarind Lane Retail has six CSV tables and no model. Before anyone writes a measure, the analytics lead wants a clean star schema: Sales in the middle, Products, Customers, Branches and Calendar around it, and Returns attached to Sales. A wrong relationship silently gives wrong totals, so you must prove the model by comparing row counts and distinct counts with the source, not by trusting the diagram.",
+  "steps": [
+   {
+    "title": "Load the six tables",
+    "detail": "Import the six DS-01 CSV files into Power BI Desktop and open Power Query Editor. Name the tables Sales, Products, Customers, Branches, Returns and Calendar. Do not merge or append anything: a star schema keeps each subject in its own table."
+   },
+   {
+    "title": "Rename columns and set types",
+    "detail": "Rename every column to Title Case with spaces, for example sale_id becomes Sale ID, order_date becomes Order Date, unit_price becomes Unit Price, discount_pct becomes Discount Pct. Set Order Date, Return Date, Joined On, Opened On and Calendar[Date] to Date, whole-number columns to Whole Number, Refund Amount to Fixed decimal number, and all id columns to Text."
+   },
+   {
+    "title": "Check that dimension keys are unique",
+    "detail": "Before relating, use Column distribution in Power Query to confirm that Products[Product ID], Customers[Customer ID], Branches[Branch ID], Calendar[Date] and Sales[Sale ID] each have as many distinct values as rows. First, in the status bar at the bottom of Power Query Editor, switch Column profiling from Based on top 1000 rows to Based on entire data set; otherwise the Distinct and Unique counts cover only the first 1,000 rows and are misleading for Sales, which has more rows. A one-side key that is not unique makes a one-to-many relationship impossible."
+   },
+   {
+    "title": "Create the five relationships",
+    "detail": "Close and Apply, then open Model view. Make sure there is exactly one relationship each for Sales[Product ID] to Products, Sales[Customer ID] to Customers, Sales[Branch ID] to Branches, Sales[Order Date] to Calendar[Date], and Returns[Sale ID] to Sales[Sale ID]. Delete any extra ones that automatic detection created."
+   },
+   {
+    "title": "Check cardinality and filter direction",
+    "detail": "Open each relationship. The dimension (or Sales for the Returns link) must be the One side, the table that records events the Many side, cross-filter direction Single, and the relationship active. Write down for each of the five which table filters which."
+   },
+   {
+    "title": "Mark the date table",
+    "detail": "Select the Calendar table and mark it as the date table using Calendar[Date]. Power BI checks that the column has no blanks, no duplicates and no gaps. Set Calendar[Month Short] to sort by Calendar[Month Number] so the months appear Jan to Dec and not alphabetically."
+   },
+   {
+    "title": "Handle the second date on Returns",
+    "detail": "Try to relate Returns[Return Date] to Calendar[Date]. Observe what Power BI does (it cannot keep two active paths from Calendar to Returns). Keep it inactive and note in one sentence why Returns is analysed by the date of the original sale in this course. Also relate Customers[Joined On] to Calendar[Date] and leave it inactive: Lesson M5-L03 needs it for the New Customers measure with USERELATIONSHIP."
+   },
+   {
+    "title": "Hide technical columns",
+    "detail": "Hide the foreign key columns in Sales (Product ID, Customer ID, Branch ID) and the key columns that report authors should not drag into visuals. Users should slice by the dimension columns, not by the keys in the fact table."
+   },
+   {
+    "title": "Arrange the diagram",
+    "detail": "In Model view place Sales in the middle, the four dimensions around it and Returns beside Sales, so the star shape is obvious. Create three hierarchies: Calendar Hierarchy (Year, Quarter, Month Name), Product Hierarchy (Category, Subcategory, Product Name) and Branch Hierarchy (Region, City, Branch Name). Add Model view tabs or notes if you wish. Take a screenshot of the finished diagram."
+   },
+   {
+    "title": "Validate row counts",
+    "detail": "Create a temporary page. Add card visuals using the count of rows for each table (add a column field to a card and choose Count) and compare each with the source row counts in the verification list. Row counts that differ from the CSV files mean a load or filter problem."
+   },
+   {
+    "title": "Validate relationships with visuals",
+    "detail": "Build a table of Branches[Branch Name] with the count of Sales[Sale ID], a table of Calendar[Year] with the same count, and a table of Products[Category] with the same count. Each table must add up to the Sales row count, and none may show a (Blank) row. A (Blank) row means some sales have no matching dimension row."
+   },
+   {
+    "title": "Test the Returns relationship",
+    "detail": "Show Branches[Branch Name] with the count of Returns[Return ID]. The filter must travel Branches to Sales to Returns, so the counts differ by branch and add up to the number of returns. Then show Customers[Customer ID] and count rows to see how many customers have no sales."
+   },
+   {
+    "title": "Document the model",
+    "detail": "Write a short table with one row per relationship: from column, to column, cardinality, direction, active or inactive. Add one sentence on why the model is a star and not a single wide table. Save the file."
+   }
+  ],
+  "expectedOutput": "A saved .pbix model with six tables and five active many-to-one or one-to-many relationships, two inactive relationships (Returns[Return Date] and Customers[Joined On]), Calendar marked as the date table, three hierarchies, keys hidden, and a screenshot of a star-shaped Model view. Row counts are Sales {{n:rows.sales}}, Products {{n:rows.products}}, Customers {{n:rows.customers}}, Branches {{n:rows.branches}}, Returns {{n:rows.returns}} and Calendar {{n:rows.calendar}}.",
+  "verification": [
+   "Row counts: Sales {{n:rows.sales}}, Products {{n:rows.products}}, Customers {{n:rows.customers}}, Branches {{n:rows.branches}}, Returns {{n:rows.returns}}, Calendar {{n:rows.calendar}}.",
+   "Sale line counts by branch are Chennai {{n:branch.Chennai.lines}}, Coimbatore {{n:branch.Coimbatore.lines}}, Madurai {{n:branch.Madurai.lines}}, Tiruchirappalli {{n:branch.Tiruchirappalli.lines}} and Salem {{n:branch.Salem.lines}}, and there is no (Blank) branch.",
+   "Sale line counts by year are 2024: {{n:y2024.lines}} and 2025: {{n:y2025.lines}}.",
+   "Electronics has {{n:category.Electronics.lines}} sale lines and Grocery has {{n:category.Grocery.lines}}; all six categories together add to {{n:rows.sales}}.",
+   "Branches filter Returns through Sales: Chennai shows {{n:returns.by_branch.Chennai}} returns, Madurai {{n:returns.by_branch.Madurai}} and Salem {{n:returns.by_branch.Salem}}; the five branches add to {{n:returns.count}}.",
+   "Distinct Customer ID values in Sales number {{n:all.customers}}, so {{n:customers_never_bought}} of the {{n:rows.customers}} customers have never bought.",
+   "Calendar[Date] is marked as the date table and runs from 2024-01-01 to 2025-12-31 with no gaps.",
+   "Model view shows exactly five active relationships, all with single cross-filter direction, and Sales is the only table linked to every dimension. The two inactive relationships (Returns[Return Date] and Customers[Joined On]) are extra and drawn as dashed lines."
+  ],
+  "submission": {
+   "files": [
+    "ADV-DA-L11-model.pbix",
+    "DA-L11_model_diagram.png",
+    "DA-L11_relationship_table.pdf"
+   ],
+   "notes": "Submit the .pbix, a screenshot of Model view and a one-page PDF with the relationship table and your row-count comparison. Keep each file under 10 MB."
+  },
+  "rubric": [
+   {
+    "criterion": "Relationships and cardinality",
+    "weight": 25,
+    "descriptor": "All five relationships exist on the correct key columns with correct One and Many sides, single direction and active state."
+   },
+   {
+    "criterion": "Star-schema shape",
+    "weight": 15,
+    "descriptor": "Sales is the only fact table in the centre, dimensions are not chained to each other, and the diagram makes the star obvious."
+   },
+   {
+    "criterion": "Date table",
+    "weight": 15,
+    "descriptor": "Calendar is marked as the date table on Date and Month Short sorts by Month Number."
+   },
+   {
+    "criterion": "Names, types and hidden keys",
+    "weight": 10,
+    "descriptor": "Table and column names follow the course naming, types are correct and foreign keys are hidden."
+   },
+   {
+    "criterion": "Validation by row counts and visuals",
+    "weight": 20,
+    "descriptor": "Row counts and relationship tests match the source and the learner explains any difference."
+   },
+   {
+    "criterion": "Documentation",
+    "weight": 15,
+    "descriptor": "The relationship table and the answer on the inactive Returns date relationship are clear and accurate."
+   }
+  ],
+  "competencies": [
+   "Builds a star-schema model from CSV tables",
+   "Chooses correct cardinality and filter direction",
+   "Marks and sorts a date table",
+   "Validates a model with row counts instead of trusting the diagram",
+   "Explains why a second date relationship must be inactive"
+  ],
+  "commonProblems": [
+   {
+    "problem": "Power BI cannot create a one-to-many relationship and offers many-to-many.",
+    "fix": "The key on the One side is not unique or has blanks. Fix the key in Power Query (check duplicates and blank rows) rather than accepting many-to-many."
+   },
+   {
+    "problem": "A (Blank) row appears in a branch or category visual.",
+    "fix": "Some Sales values have no matching dimension row. Check that the key columns have the same type (both Text) and the same spelling, and re-check the relationship columns."
+   },
+   {
+    "problem": "Months appear as Apr, Aug, Dec in alphabetical order.",
+    "fix": "Select Calendar[Month Short], then use Sort by column and choose Month Number."
+   },
+   {
+    "problem": "Mark as date table is refused.",
+    "fix": "The Date column must be of type Date with unique values and no blanks. Check the type in Power Query and confirm the table has 731 rows."
+   }
+  ],
+  "trainerNote": "Check that learners validate by counts and do not stop at 'the lines are drawn'. The inactive Returns relationship is a discussion point, not a requirement for marks beyond the explanation."
+ },
+ {
+  "code": "DA-L12",
+  "title": "First business measures in DAX",
+  "objective": "Write the first eight core business measures for Tamarind Lane Retail in DAX, format them correctly, and check every one against the known company totals and under slicers, so the base measures of the dashboard are trustworthy.",
+  "difficulty": "Intermediate",
+  "prerequisites": [
+   "Lessons M5-L06 to M5-L08: measures, SUMX, DISTINCTCOUNT, DIVIDE, variables and BLANK handling",
+   "DA-L11 completed: the star-schema model with marked Calendar table"
+  ],
+  "software": [
+   {
+    "name": "Power BI Desktop",
+    "note": "Free to download, but it runs on Windows only. Mac learners use the institute's Windows lab PCs or a Windows machine."
+   }
+  ],
+  "datasets": [
+   "DS-01"
+  ],
+  "scenario": "The owner of Tamarind Lane Retail asks for a single page that answers eight questions: how much did we sell, what did it cost us, what profit and margin did we make, how many orders, how large is an average order, how many different customers bought and how many units moved. Every later dashboard page reuses these measures, so they must be right before you build any chart. The sales table has no amount column, so each measure has to calculate the rupee value line by line.",
+  "steps": [
+   {
+    "title": "Open the model and create a measures home",
+    "detail": "Open your DA-L11 model. Create a small table named Measures (Enter data with one column, then hide that column). Keep all measures in this table, not in the Sales table, so they are easy to find and document."
+   },
+   {
+    "title": "Write Total Sales",
+    "detail": "Create the measure Total Sales as the sum over Sales of quantity times unit price times one minus discount percentage divided by 100. Use SUMX, because the amount must be calculated row by row before it is added. Format as Currency with 2 decimals (₹). Power BI cards may group digits in the Western way (a comma every three digits) depending on your computer's regional settings, while the course prints Indian grouping; the digits are identical, so compare the digits, not the commas."
+   },
+   {
+    "title": "Write Total Cost and Gross Profit",
+    "detail": "Total Cost is the sum over Sales of quantity times the unit cost of the product, reached with RELATED from Products. Gross Profit is Total Sales minus Total Cost, written by referring to the two measures, not by repeating their code."
+   },
+   {
+    "title": "Write Profit Margin %",
+    "detail": "Profit Margin % is Gross Profit divided by Total Sales. Use DIVIDE so that a branch or month without sales shows blank instead of an error. Format as Percentage with 2 decimals."
+   },
+   {
+    "title": "Write Total Orders and Average Order Value",
+    "detail": "An order has one to three lines, so count distinct Order ID values, not rows. Average Order Value is Total Sales divided by Total Orders, again with DIVIDE. Format as Currency."
+   },
+   {
+    "title": "Write Distinct Customers and Units Sold",
+    "detail": "Distinct Customers counts distinct Customer ID values in Sales. Units Sold adds Sales[Quantity]. Format both as Whole number with thousands separators."
+   },
+   {
+    "title": "Test with eight cards",
+    "detail": "On a new page add eight card visuals, one per measure, with no slicers. Compare every card with the verification list. If Total Sales is wrong, nothing after it can be right, so fix it first."
+   },
+   {
+    "title": "Test with slicers",
+    "detail": "Add a Year slicer (Calendar[Year]) and a Branch slicer (Branches[Branch Name]). Select 2025, then Chennai, then both, and compare the eight cards with the figures in the verification list. The numbers must move with the slicers because the measures respect filter context."
+   },
+   {
+    "title": "Test with a matrix",
+    "detail": "Build a matrix with Products[Category] on rows and the eight measures as values. Check that Total Sales adds up to the overall total, and notice which values do not add (Total Orders, Distinct Customers, Average Order Value, Profit Margin %). Write one sentence explaining why each of those does not simply add."
+   },
+   {
+    "title": "Reproduce the common mistake on purpose",
+    "detail": "Temporarily create a measure that is the sum of Sales[Unit Price]. Compare its value with Total Sales and with the figure in the verification list. Explain in two sentences why it is wrong, then delete it."
+   },
+   {
+    "title": "Document the measures",
+    "detail": "For each of the eight measures write a one-line business definition, the DAX in the formatted style used in the course (one clause per line), and the value it shows with no filters. Save the file."
+   }
+  ],
+  "expectedOutput": "Eight formatted measures in the model and a test page. With no filters the cards show Total Sales {{inr:all.sales}}, Total Cost {{inr:all.cost}}, Gross Profit {{inr:all.profit}}, Profit Margin % {{pct:all.margin_pct}}, Total Orders {{n:all.orders}}, Average Order Value {{inr:all.aov}}, Distinct Customers {{n:all.customers}} and Units Sold {{n:all.units}}. A documentation table lists the definition and DAX of each measure.",
+  "verification": [
+   "No filters: Total Sales {{inr:all.sales}}, Total Cost {{inr:all.cost}} and Gross Profit {{inr:all.profit}}.",
+   "No filters: Profit Margin % is {{pct:all.margin_pct}}, Total Orders {{n:all.orders}} and Average Order Value {{inr:all.aov}}.",
+   "No filters: Distinct Customers {{n:all.customers}} and Units Sold {{n:all.units}}.",
+   "Year 2025 selected: Total Sales {{inr:y2025.sales}}, Gross Profit {{inr:y2025.profit}}, Profit Margin % {{pct:y2025.margin_pct}}, Total Orders {{n:y2025.orders}}.",
+   "Year 2024 selected: Total Sales {{inr:y2024.sales}} and Units Sold {{n:y2024.units}}.",
+   "Branch Chennai selected: Total Sales {{inr:branch.Chennai.sales}}, Total Orders {{n:branch.Chennai.orders}} and Distinct Customers {{n:branch.Chennai.customers}}.",
+   "Year 2025 and Branch Madurai selected: Total Sales {{inr:branch2025.Madurai.sales}} and Average Order Value {{inr:branch2025.Madurai.aov}}.",
+   "Category Electronics in the matrix shows Total Sales {{inr:category.Electronics.sales}} and Profit Margin % {{pct:category.Electronics.margin_pct}}.",
+   "A measure that adds Sales[Unit Price] on its own does not give the sales total; confirm that your Total Sales is not that figure."
+  ],
+  "submission": {
+   "files": [
+    "ADV-DA-L12-measures.pbix",
+    "DA-L12_measure_documentation.pdf"
+   ],
+   "notes": "Submit the .pbix containing the eight measures and the test page, plus a PDF that lists each measure's definition, DAX and no-filter value. Do not paste anyone else's DAX."
+  },
+  "rubric": [
+   {
+    "criterion": "Total Sales and Total Cost are calculated row by row",
+    "weight": 25,
+    "descriptor": "Both use SUMX over Sales (RELATED for the cost) and match the company totals with and without filters."
+   },
+   {
+    "criterion": "Ratios use DIVIDE and measure references",
+    "weight": 20,
+    "descriptor": "Gross Profit, Profit Margin % and Average Order Value refer to other measures and use DIVIDE for safe division."
+   },
+   {
+    "criterion": "Counting measures are correct",
+    "weight": 15,
+    "descriptor": "Total Orders and Distinct Customers use distinct counts and Units Sold uses the quantity column."
+   },
+   {
+    "criterion": "Formatting and naming",
+    "weight": 10,
+    "descriptor": "Measures use the exact course names and sensible formats (currency, percentage, whole number)."
+   },
+   {
+    "criterion": "Testing under slicers and in a matrix",
+    "weight": 20,
+    "descriptor": "Values are tested with year, branch and category filters and the learner explains non-additive measures."
+   },
+   {
+    "criterion": "Documentation",
+    "weight": 10,
+    "descriptor": "Each measure has a clear business definition and its formatted DAX."
+   }
+  ],
+  "competencies": [
+   "Writes SUMX measures that calculate row by row",
+   "Uses DIVIDE and measure references for ratios",
+   "Counts distinct orders and customers correctly",
+   "Tests measures under slicers and in a matrix",
+   "Explains why some measures do not add up in a total"
+  ],
+  "commonProblems": [
+   {
+    "problem": "Total Sales is far smaller than expected.",
+    "fix": "You probably summed one column such as Unit Price. The amount needs quantity, price and discount multiplied for each line before adding, so use SUMX."
+   },
+   {
+    "problem": "Total Cost shows an error about a column name.",
+    "fix": "RELATED needs an active relationship from Sales to Products. Check Model view and the exact column name Products[Unit Cost]."
+   },
+   {
+    "problem": "Total Orders equals the number of sales lines.",
+    "fix": "You counted rows. Orders have one to three lines, so use a distinct count of Sales[Order ID]."
+   },
+   {
+    "problem": "Percentages show as 0.2242 instead of a percent.",
+    "fix": "Set the measure's format to Percentage in Measure tools; do not multiply by 100 in the DAX."
+   }
+  ]
+ },
+ {
+  "code": "DA-L13",
+  "title": "Advanced business measures in DAX",
+  "objective": "Use CALCULATE, REMOVEFILTERS and context transition to build refund, net sales, branch share, a filtered category measure and a return-rate measure, and test how each behaves under slicers.",
+  "difficulty": "Advanced",
+  "prerequisites": [
+   "Lessons M5-L10 to M5-L12: row context, filter context, CALCULATE, ALL, REMOVEFILTERS and context transition",
+   "DA-L12 completed: the eight core measures work and are tested"
+  ],
+  "software": [
+   {
+    "name": "Power BI Desktop",
+    "note": "Free to download, but it runs on Windows only. Mac learners use the institute's Windows lab PCs or a Windows machine."
+   }
+  ],
+  "datasets": [
+   "DS-01"
+  ],
+  "scenario": "The operations head at Tamarind Lane Retail wants to know what returns cost, how large each branch is compared with the whole company, how much Electronics contributes in a single branch, and how often a sold line comes back. These questions need measures that change the filters they are given, for example a branch's sales divided by sales of all branches. Returns are filtered through Sales, so a branch slicer already limits the refunds, and your tests must prove that.",
+  "steps": [
+   {
+    "title": "Write Total Refunds",
+    "detail": "Create Total Refunds as the sum of Returns[Refund Amount]. Put it in a matrix next to Total Sales with Branches[Branch Name] on rows. Because Returns is related to Sales and Sales to Branches, the branch filter reaches Returns without any extra code. Format as Currency."
+   },
+   {
+    "title": "Write Net Sales",
+    "detail": "Net Sales is Total Sales minus Total Refunds, written from the two measures. Check the overall value in the verification list. Write one sentence on which date the refund is attributed to in this model (the sale's date, not the return date)."
+   },
+   {
+    "title": "Write a helper for all-branch sales",
+    "detail": "Create a measure that returns Total Sales while ignoring any filter on the Branches table, using CALCULATE with REMOVEFILTERS on Branches. Show it in the matrix by branch: every row must show the same value. Name it clearly, for example Sales All Branches."
+   },
+   {
+    "title": "Write Branch Sales Share %",
+    "detail": "Branch Sales Share % is Total Sales divided by the helper, using DIVIDE. In the matrix the five branch shares must add up to 100%. Format as Percentage with 2 decimals."
+   },
+   {
+    "title": "Test the share under other slicers",
+    "detail": "Add a Year slicer and select 2025: the denominator must become all branches in 2025, not all years, because REMOVEFILTERS on Branches leaves the year filter alone. Compare Chennai with the figure in the verification list. Then pick one product category and observe what the share now means."
+   },
+   {
+    "title": "Write a category-filtered measure",
+    "detail": "Create Electronics Sales using CALCULATE with Total Sales and a filter on Products[Category] equal to Electronics. This is an extra measure for this lab. Show it by branch and confirm that it responds to the branch slicer but ignores the category in the rows."
+   },
+   {
+    "title": "Write Return Rate %",
+    "detail": "Create Return Rate % as the number of rows in Returns divided by the number of rows in Sales, using DIVIDE with COUNTROWS. It measures returned sale lines per sale line, not rupees. Check the overall value, {{sql:l2_return_rate_pct}}%, then select Electronics and confirm the rate changes."
+   },
+   {
+    "title": "See context transition in a calculated column",
+    "detail": "In the Customers table add a calculated column Lifetime Sales that simply holds the measure Total Sales. Look at a few rows: each customer shows their own total because CALCULATE (implicit in a measure reference) turns the row into a filter. Compare the largest value with the figure in the verification list."
+   },
+   {
+    "title": "Remove the calculated column",
+    "detail": "Delete the Lifetime Sales column and explain in two sentences why a measure used in a visual does the same job without storing 600 extra values in the model. This prepares the optimisation lab."
+   },
+   {
+    "title": "Build a refund and net sales view",
+    "detail": "Create a page with a matrix by branch showing Total Sales, Total Refunds, Net Sales and Branch Sales Share %, with a Year slicer. Add a column chart of Total Refunds by Products[Category]. Check the page with 2024, 2025 and no year selected."
+   },
+   {
+    "title": "Document each measure's filter behaviour",
+    "detail": "For every measure in this lab write one line: what filters it removes or adds, and what it ignores. For example: which slicers change the denominator of Branch Sales Share %. Save the file."
+   }
+  ],
+  "expectedOutput": "Five new measures (Total Refunds, Net Sales, Branch Sales Share %, Electronics Sales, Return Rate %) plus the all-branch helper, on a tested page. Overall Total Refunds is {{inr:returns.refunds}}, Net Sales is {{inr:returns.net_sales}}, Return Rate % is {{sql:l2_return_rate_pct}}% and Electronics Sales is {{inr:category.Electronics.sales}}. The five branch shares add to 100%, Chennai being {{sql:l2_chennai_share_pct}}% over both years.",
+  "verification": [
+   "No filters: Total Refunds {{inr:returns.refunds}} and Net Sales {{inr:returns.net_sales}}.",
+   "Branch Chennai: Total Refunds {{sqlinr:l2_chennai_refunds}}; Branch Madurai: Total Refunds {{sqlinr:l2_madurai_refunds}}.",
+   "Branch Sales Share % for Chennai is {{sql:l2_chennai_share_pct}}% with no year selected and {{sql:l2_chennai_share_2025_pct}}% with Year 2025 selected; the five branches always add to 100.00%.",
+   "The all-branch helper shows {{inr:all.sales}} on every branch row with no year selected, and {{inr:y2025.sales}} on every row with Year 2025.",
+   "Electronics Sales shows {{inr:category.Electronics.sales}} with no filters and {{sqlinr:l2_electronics_chennai_sales}} when the Branch slicer is Chennai.",
+   "Return Rate % overall is {{sql:l2_return_rate_pct}}% ({{n:returns.count}} returns on {{n:rows.sales}} lines).",
+   "The largest Lifetime Sales value in the temporary calculated column is {{sqlinr:l2_top_customer_sales}}.",
+   "Total Refunds filtered by branch Salem or Tiruchirappalli is lower than for Chennai, and the branch refunds add up to {{inr:returns.refunds}}."
+  ],
+  "submission": {
+   "files": [
+    "ADV-DA-L13-measures.pbix",
+    "DA-L13_filter_behaviour_notes.pdf"
+   ],
+   "notes": "Submit the .pbix with the measures and test page and a PDF listing each measure with its filter behaviour in one line. The Lifetime Sales column must not remain in the submitted model."
+  },
+  "rubric": [
+   {
+    "criterion": "Refund and net sales measures are correct",
+    "weight": 15,
+    "descriptor": "Total Refunds and Net Sales match the company totals and respond correctly to branch and year slicers."
+   },
+   {
+    "criterion": "Branch Sales Share % uses REMOVEFILTERS correctly",
+    "weight": 25,
+    "descriptor": "Denominator ignores only the branch filter, the branches add to 100% and the value changes correctly with a year slicer."
+   },
+   {
+    "criterion": "CALCULATE with a column filter",
+    "weight": 15,
+    "descriptor": "Electronics Sales uses a simple column filter in CALCULATE and behaves correctly with other slicers."
+   },
+   {
+    "criterion": "Return Rate % definition",
+    "weight": 10,
+    "descriptor": "Uses COUNTROWS and DIVIDE, and the learner states clearly that it counts lines, not rupees."
+   },
+   {
+    "criterion": "Context transition understanding",
+    "weight": 15,
+    "descriptor": "The temporary column shows per-customer totals, and the learner explains why a measure is preferable."
+   },
+   {
+    "criterion": "Testing evidence",
+    "weight": 10,
+    "descriptor": "Values were checked under year, branch and category slicers."
+   },
+   {
+    "criterion": "Documentation of filter behaviour",
+    "weight": 10,
+    "descriptor": "Each measure's filter behaviour is stated accurately in one line."
+   }
+  ],
+  "competencies": [
+   "Uses REMOVEFILTERS to build a share-of-total measure",
+   "Applies a column filter inside CALCULATE",
+   "Explains context transition in a calculated column",
+   "Understands how filters travel from dimensions through Sales to Returns",
+   "Tests measures under several slicers"
+  ],
+  "commonProblems": [
+   {
+    "problem": "Branch Sales Share % shows 100% on every row.",
+    "fix": "The denominator still has the branch filter. Remove the filter on the Branches table inside CALCULATE, not just on one column of Sales."
+   },
+   {
+    "problem": "Branch shares do not add up to 100% with a year slicer.",
+    "fix": "You removed all filters (including Calendar). Remove only the Branches filter so the year stays in the denominator."
+   },
+   {
+    "problem": "Total Refunds ignores the branch slicer.",
+    "fix": "Check that Returns[Sale ID] relates to Sales[Sale ID] and the filter direction is from Sales to Returns, and that Returns is not related to another table by a second active path."
+   },
+   {
+    "problem": "The Lifetime Sales column shows the same figure in every row.",
+    "fix": "You referred to a column total instead of the measure. Reference the measure by name, so the row context becomes a filter on that customer."
+   }
+  ],
+  "trainerNote": "The Branch Sales Share % denominator is the usual trap. Ask learners to predict the Year 2025 value before they test it."
+ },
+ {
+  "code": "DA-L14",
+  "title": "Time-intelligence measures",
+  "objective": "Build year-to-date, prior-year, year-over-year, month-over-month and rolling three-month measures on the marked Calendar table, and verify them month by month, including the edge months where there is no earlier data.",
+  "difficulty": "Advanced",
+  "prerequisites": [
+   "Lessons M5-L14 to M5-L16: time intelligence functions, previous periods and rolling periods",
+   "DA-L12 completed and Calendar[Date] marked as the date table in DA-L11"
+  ],
+  "software": [
+   {
+    "name": "Power BI Desktop",
+    "note": "Free to download, but it runs on Windows only. Mac learners use the institute's Windows lab PCs or a Windows machine."
+   }
+  ],
+  "datasets": [
+   "DS-01"
+  ],
+  "scenario": "Tamarind Lane Retail wants to know whether business is growing: how much has been sold so far this year, how this year compares with last year, whether December was better or worse than November, and what the smoothed three-month trend looks like (festival months such as Diwali make single months jump). The data covers 2024 and 2025 only, so the first months of 2024 have no earlier data. A good measure shows blank there instead of a false number, and your tests must check those edge months.",
+  "steps": [
+   {
+    "title": "Confirm the date table",
+    "detail": "In Model view check that Calendar[Date] is marked as the date table and that Sales[Order Date] relates to it. Time-intelligence functions need a continuous date column; build every measure on Calendar[Date], never on Sales[Order Date]."
+   },
+   {
+    "title": "Create a test matrix",
+    "detail": "Create a matrix with Calendar[Year] and Calendar[Month Short] on rows (expand the year to see months) and Total Sales as the first value. Check that Month Short sorts Jan to Dec and that the 2025 total equals the figure in the verification list."
+   },
+   {
+    "title": "Write Sales YTD",
+    "detail": "Create Sales YTD as Total Sales evaluated over the dates from 1 January of the year up to the last date in the current filter, using DATESYTD on Calendar[Date] inside CALCULATE. Add it to the matrix: January YTD equals January sales and December YTD equals the full year."
+   },
+   {
+    "title": "Write Sales PY",
+    "detail": "Create Sales PY as Total Sales for the same period one year earlier, using SAMEPERIODLASTYEAR on Calendar[Date]. All 2024 months must show blank, because the model has no 2023 data. Do not replace blanks with zero."
+   },
+   {
+    "title": "Write Sales YoY %",
+    "detail": "Use variables for current sales and prior-year sales, then divide the difference by the prior-year value with DIVIDE. The denominator is the earlier period. For 2024 the result must be blank, not 100% and not an error."
+   },
+   {
+    "title": "Write Sales MoM %",
+    "detail": "Create Sales MoM % as the change from the previous month divided by the previous month's sales. Use a month-shift function such as DATEADD on Calendar[Date] with an interval of minus one month, inside a variable. January 2024 must be blank."
+   },
+   {
+    "title": "Write Sales Rolling 3M",
+    "detail": "Create Sales Rolling 3M as sales over the three months ending at the last date in the current filter, using DATESINPERIOD on Calendar[Date] with an interval of minus three months. Check what it shows for January and February 2024, where fewer than three months exist. At the end of a 30-day month (April, June, September, November) or February, check that the window starts on the 1st of the month; if you see an extra day, use DATESBETWEEN with EOMONTH ( MAX ( Calendar[Date] ), -3 ) + 1 as the start date instead."
+   },
+   {
+    "title": "Check the totals rows",
+    "detail": "Look at the year total rows of the matrix. Decide whether each measure's total makes sense: YTD and rolling measures look back from the last date in the filter, so the year row shows the December value; YoY at year level compares whole years. Note anything that surprises you."
+   },
+   {
+    "title": "Verify against the checkpoints",
+    "detail": "Compare each measure at the months and years listed in the verification list. Where a value disagrees, check that you used Calendar[Date] and that the matrix uses Calendar columns, not Sales[Order Date]."
+   },
+   {
+    "title": "Build a trend chart and a comparison chart",
+    "detail": "Add a line chart with Calendar[Month Short] on the axis and Total Sales and Sales Rolling 3M as the values, with Year as a slicer. Add a clustered column chart with Total Sales and Sales PY by month for 2025. Write two sentences on what each chart shows."
+   },
+   {
+    "title": "Write the interpretation",
+    "detail": "In four or five sentences, using only figures from your matrix, describe what happened between October and December 2025 and whether the year-over-year growth is steady or driven by a few months. Do not state anything your measures do not show. Save the file."
+   }
+  ],
+  "expectedOutput": "Five time-intelligence measures on the Calendar table, a test matrix and two charts. At 30 November 2025 Sales YTD is {{inr:ytd_2025_nov}}; at the end of 2025 it is {{inr:y2025.sales}}. Sales YoY % for 2025 is {{pct:yoy_sales_pct}}, Sales MoM % for December 2025 is {{pct:mom_dec_vs_nov_2025_pct}}, and Sales Rolling 3M for December 2025 is {{inr:rolling3_dec_2025}}. All 2024 months show blank for Sales PY and Sales YoY %.",
+  "verification": [
+   "Sales YTD: November 2025 {{inr:ytd_2025_nov}}, June 2025 {{sqlinr:l2_ytd_jun2025}}, December 2025 {{inr:y2025.sales}}, December 2024 {{inr:y2024.sales}}.",
+   "Sales PY for December 2025 is {{inr:month.2024-12.sales}} (the sales of December 2024); Sales PY for the year 2025 is {{inr:y2024.sales}}.",
+   "Sales PY and Sales YoY % are blank for every month and for the year 2024.",
+   "Sales YoY % for the year 2025 is {{pct:yoy_sales_pct}} and for December 2025 is {{sql:l2_dec25_yoy_pct}}%.",
+   "Sales MoM % is {{pct:mom_dec_vs_nov_2025_pct}} for December 2025 and {{sql:l2_nov25_mom_pct}}% for November 2025; it is blank for January 2024.",
+   "Sales Rolling 3M for December 2025 is {{inr:rolling3_dec_2025}}, the sum of October, November and December 2025.",
+   "Sales Rolling 3M for January 2024 equals that month's sales {{inr:month.2024-01.sales}}; for February 2024 it is {{sqlinr:l2_roll3_feb2024}}; for March 2024 it is {{sqlinr:l2_roll3_mar2024}}.",
+   "No measure uses Sales[Order Date] and none replaces a missing prior period with 0."
+  ],
+  "submission": {
+   "files": [
+    "ADV-DA-L14-time.pbix",
+    "DA-L14_interpretation.pdf"
+   ],
+   "notes": "Submit the .pbix with the five measures and the matrix and charts, plus a PDF with your short interpretation of Oct to Dec 2025 and a table of checkpoint values you tested."
+  },
+  "rubric": [
+   {
+    "criterion": "Sales YTD and Sales PY",
+    "weight": 20,
+    "descriptor": "Both use the Calendar date column with the correct functions and match the checkpoint values."
+   },
+   {
+    "criterion": "Sales YoY % definition and blanks",
+    "weight": 20,
+    "descriptor": "Divides by the prior-year value with DIVIDE and variables, and shows blank where no prior year exists."
+   },
+   {
+    "criterion": "Sales MoM % definition and blanks",
+    "weight": 15,
+    "descriptor": "Compares with the previous month correctly and is blank for the first month of data."
+   },
+   {
+    "criterion": "Sales Rolling 3M",
+    "weight": 20,
+    "descriptor": "Three-month window ends at the current month, edge months behave as described, December 2025 matches."
+   },
+   {
+    "criterion": "Verification at checkpoints",
+    "weight": 15,
+    "descriptor": "A table of tested values with matches and explanations for any difference."
+   },
+   {
+    "criterion": "Interpretation grounded in the data",
+    "weight": 10,
+    "descriptor": "Statements use figures from the model and make no unsupported claim."
+   }
+  ],
+  "competencies": [
+   "Builds year-to-date and prior-period measures from a date table",
+   "Writes growth percentages that divide by the earlier period",
+   "Builds a rolling window measure",
+   "Checks edge months where earlier data does not exist",
+   "Interprets a trend using only measured figures"
+  ],
+  "commonProblems": [
+   {
+    "problem": "Sales PY shows values for 2024 months.",
+    "fix": "The relationship or a non-contiguous date column is being used, or your measure falls back to zero. Check that Calendar[Date] is used and that the prior period genuinely has no sales rows."
+   },
+   {
+    "problem": "Time-intelligence measures return the same value as Total Sales.",
+    "fix": "The matrix uses Sales[Order Date] on rows. Use Calendar columns so the date filter reaches the Calendar table."
+   },
+   {
+    "problem": "Sales YoY % shows 100% for 2024.",
+    "fix": "The prior value is blank and the formula divides current sales by itself or treats blank as zero. Divide the difference by the prior-year value with DIVIDE."
+   },
+   {
+    "problem": "Rolling 3M at the year row differs from your expectation.",
+    "fix": "The window ends at the last date in the current filter, so the 2025 row shows October to December 2025. That is the correct behaviour."
+   }
+  ]
+ },
+ {
+  "code": "DA-L15",
+  "title": "Interactive dashboard: three report pages",
+  "objective": "Build a three-page interactive Power BI report for Tamarind Lane Retail: Executive Performance Dashboard, Sales & Customer Analytics, and Product & Branch Profitability, with consistent design, working slicers and navigation, and figures that match the model's known values.",
+  "difficulty": "Intermediate",
+  "prerequisites": [
+   "Lessons M6-L01 to M6-L08: visual choice, slicers, interactions, bookmarks, themes, accessibility and storytelling",
+   "DA-L12 to DA-L14 completed: the core, advanced and time-intelligence measures exist and are verified"
+  ],
+  "software": [
+   {
+    "name": "Power BI Desktop",
+    "note": "Free to download, but it runs on Windows only. Mac learners use the institute's Windows lab PCs or a Windows machine."
+   }
+  ],
+  "datasets": [
+   "DS-01"
+  ],
+  "scenario": "Tamarind Lane Retail's owner and five branch managers want one report in three pages. The owner needs a one-screen performance summary. The sales team needs to see which customer segments and payment methods drive sales. The merchandising lead needs to know which categories, products and branches earn money, not only sell a lot. Each page must answer its questions in a few seconds, work with slicers, and agree exactly with the numbers in your measures.",
+  "steps": [
+   {
+    "title": "Plan the pages on paper",
+    "detail": "For each page write the three questions it answers, the visuals you will use, and the slicers. Page 1 Executive Performance Dashboard, page 2 Sales & Customer Analytics, page 3 Product & Branch Profitability. Do not start building until the plan fits on one sheet."
+   },
+   {
+    "title": "Set up theme and layout rules",
+    "detail": "Pick one colour for the brand, one neutral and one warning colour, apply a theme, and use the same page size, title position and slicer position on all three pages. Use the same colour for the same branch or category everywhere."
+   },
+   {
+    "title": "Page 1: KPI cards",
+    "detail": "Name the page Executive Performance Dashboard. Add cards for Total Sales, Gross Profit, Profit Margin %, Total Orders and Average Order Value, and a card for Sales YoY %. Add slicers for Calendar[Year] and Branches[Branch Name]."
+   },
+   {
+    "title": "Page 1: trend and branch visuals",
+    "detail": "Add a line chart of Total Sales by Calendar[Month Short] with Year as the legend so 2024 and 2025 can be compared, and a bar chart of Total Sales by branch sorted high to low. Add a short text box with the page's key message, written from the visuals, not before them."
+   },
+   {
+    "title": "Page 2: segments and payment",
+    "detail": "Name the page Sales & Customer Analytics. Add Total Sales by Customers[Segment], a visual of the count of Sales rows by Payment Method, Distinct Customers as a card and a table of the top 10 customers by Total Sales (Top N filter on customer name)."
+   },
+   {
+    "title": "Page 2: drill-down and interactions",
+    "detail": "Add a matrix of Products[Category] with drill-down to Subcategory and Total Sales plus Total Orders. Test cross-filtering: selecting a segment must filter the matrix and the payment visual. Use Edit interactions to stop a visual from filtering another one only where that is clearer."
+   },
+   {
+    "title": "Page 3: profitability by category",
+    "detail": "Name the page Product & Branch Profitability. Add a table or bar chart of Products[Category] with Total Sales, Gross Profit and Profit Margin %. Apply conditional formatting to Profit Margin % so low-margin categories stand out, and explain the rule in a small note."
+   },
+   {
+    "title": "Page 3: branch and product detail",
+    "detail": "Add a matrix of Branches[Branch Name] by Products[Category] showing Profit Margin %, and a top 5 products by Total Sales visual (Top N filter on product name). Add a Year slicer and sync it across the three pages."
+   },
+   {
+    "title": "Add navigation and titles",
+    "detail": "Add simple page-navigation buttons between the three pages, using buttons with a page-navigation action. Give each visual a clear title that says what it shows, and add alt text to every chart for screen readers."
+   },
+   {
+    "title": "Check accessibility and colour",
+    "detail": "Check colour contrast of text on the theme background, make sure no meaning depends on colour alone (add data labels or markers), set a sensible tab order on each page and confirm the report reads well at the size of a laptop screen."
+   },
+   {
+    "title": "Verify every number against the model",
+    "detail": "Set slicers to the states in the verification list and compare each visual with the value given. Record in a table: page, visual, slicer state, value shown, expected value, pass or fail. Fix any failure at its cause (usually a relationship or measure), not by editing the visual."
+   },
+   {
+    "title": "Write the page summaries",
+    "detail": "Under each page's name in your documentation write one paragraph: audience, question answered, the single most important finding with its figure, and one limitation of the page. Save the file and export a screenshot of each page."
+   }
+  ],
+  "expectedOutput": "A three-page .pbix with consistent theme, working slicers and navigation. With no filters page 1 cards show Total Sales {{inr:all.sales}}, Gross Profit {{inr:all.profit}}, Profit Margin % {{pct:all.margin_pct}}, Total Orders {{n:all.orders}} and Average Order Value {{inr:all.aov}}. Page 2 shows segment sales of {{sqlinr:l2_seg_retail_sales}} (Retail), {{sqlinr:l2_seg_wholesale_sales}} (Wholesale) and {{sqlinr:l2_seg_corporate_sales}} (Corporate). Page 3 shows Electronics with the lowest margin, {{pct:category.Electronics.margin_pct}}, and Apparel with the highest, {{pct:category.Apparel.margin_pct}}.",
+  "verification": [
+   "Page 1, Year 2025: Total Sales {{inr:y2025.sales}}, Gross Profit {{inr:y2025.profit}}, Total Orders {{n:y2025.orders}} and Sales YoY % {{pct:yoy_sales_pct}}; with Year 2024 the Sales YoY % card is blank. With no Year selected the Sales YoY % card is not meaningful (it compares the whole range with a shifted range); show it only when one year is selected.",
+   "Page 1, no filters: the branch bar chart ranks Chennai {{inr:branch.Chennai.sales}}, Coimbatore {{inr:branch.Coimbatore.sales}}, Madurai {{inr:branch.Madurai.sales}}, Tiruchirappalli {{inr:branch.Tiruchirappalli.sales}} and Salem {{inr:branch.Salem.sales}}.",
+   "Page 2, no filters: Retail {{sqlinr:l2_seg_retail_sales}}, Wholesale {{sqlinr:l2_seg_wholesale_sales}}, Corporate {{sqlinr:l2_seg_corporate_sales}}; Distinct Customers {{n:all.customers}}.",
+   "Page 2, payment method line counts are UPI {{n:payment.UPI}}, Card {{n:payment.Card}}, Cash {{n:payment.Cash}} and Credit {{n:payment.Credit}}; they add to {{n:rows.sales}}.",
+   "Page 3, no filters: Electronics Total Sales {{inr:category.Electronics.sales}} at {{pct:category.Electronics.margin_pct}}; Apparel Profit Margin % {{pct:category.Apparel.margin_pct}}; Grocery {{pct:category.Grocery.margin_pct}}.",
+   "Page 3, Year 2025: Electronics margin {{pct:category2025.Electronics.margin_pct}} and Apparel {{pct:category2025.Apparel.margin_pct}}; Coimbatore branch margin {{pct:branch2025.Coimbatore.margin_pct}}.",
+   "Page 3, top product by Total Sales is {{raw:top_products.0.name}} with {{inr:top_products.0.sales}}; all five top products belong to the category {{raw:top_products.0.category}}.",
+   "Selecting Branch Madurai on one page and moving to the next keeps Madurai selected (slicers are synced), and the buttons open the correct page."
+  ],
+  "submission": {
+   "files": [
+    "Retail_Dashboard_3_Pages.pbix",
+    "DA-L15_page_screenshots.zip",
+    "DA-L15_verification_table.pdf"
+   ],
+   "notes": "Submit the .pbix, a zip with one screenshot per page and a PDF with your verification table (page, visual, slicer state, value shown, expected, pass or fail) and the three page summaries."
+  },
+  "rubric": [
+   {
+    "criterion": "Page 1: Executive Performance Dashboard",
+    "weight": 20,
+    "descriptor": "KPI cards, trend comparison and branch ranking are present, correct and readable at a glance."
+   },
+   {
+    "criterion": "Page 2: Sales & Customer Analytics",
+    "weight": 20,
+    "descriptor": "Segment, payment, customer and category analysis work together and respond to slicers."
+   },
+   {
+    "criterion": "Page 3: Product & Branch Profitability",
+    "weight": 20,
+    "descriptor": "Margin, not only sales, is shown by category, branch and product; conditional formatting is explained."
+   },
+   {
+    "criterion": "Interactivity and navigation",
+    "weight": 10,
+    "descriptor": "Slicers are synced, cross-filtering is intentional and navigation buttons work."
+   },
+   {
+    "criterion": "Accuracy against the model",
+    "weight": 15,
+    "descriptor": "The verification table is complete and every listed value matches."
+   },
+   {
+    "criterion": "Design, accessibility and summaries",
+    "weight": 15,
+    "descriptor": "Consistent theme, clear titles, alt text, good contrast, and an honest one-paragraph summary per page."
+   }
+  ],
+  "competencies": [
+   "Chooses suitable visuals for each business question",
+   "Builds synced slicers and intentional visual interactions",
+   "Applies conditional formatting with a stated rule",
+   "Adds page navigation and alt text",
+   "Verifies visuals against known model values"
+  ],
+  "commonProblems": [
+   {
+    "problem": "A visual shows a total that does not respond to a slicer.",
+    "fix": "The field comes from a table without a relationship to the slicer's table, or the visual's interaction was switched off. Check the model relationships and Edit interactions."
+   },
+   {
+    "problem": "Top 10 customers shows more than 10 rows.",
+    "fix": "Apply the Top N filter on the customer field in the Filters pane with the measure Total Sales as the By value, and click Apply filter."
+   },
+   {
+    "problem": "Months sort alphabetically in the trend chart.",
+    "fix": "Sort Month Short by Month Number in the model, then use Month Short on the axis."
+   },
+   {
+    "problem": "The Year slicer on page 3 does not follow page 1.",
+    "fix": "Use the sync slicers feature and tick the pages and the slicer visibility you want for each page."
+   }
+  ],
+  "trainerNote": "Assess the three pages separately so that a weak page does not hide a strong one. Check that conditional formatting has a written rule and that no page states a finding that its visuals do not show."
+ },
+ {
+  "code": "DA-L16",
+  "title": "Publishing, sharing and row-level security",
+  "objective": "Prepare a report for publishing, design and test row-level security roles inside Power BI Desktop using View as, observe the Power BI Service steps in a trainer demonstration, and explain licensing and sharing limits, all without buying anything.",
+  "difficulty": "Intermediate",
+  "prerequisites": [
+   "Lessons M7-L01 to M7-L03 and M7-L05: Service, workspaces, sharing, refresh and row-level security",
+   "DA-L15 completed: a verified report and model exist"
+  ],
+  "software": [
+   {
+    "name": "Power BI Desktop",
+    "note": "Free to download, but it runs on Windows only. Mac learners use the institute's Windows lab PCs or a Windows machine."
+   },
+   {
+    "name": "Power BI Service (trainer demonstration)",
+    "note": "Needs a work or school account, and sharing normally needs a paid licence. Learners do not need one: the trainer demonstrates and learners record observations."
+   }
+  ],
+  "datasets": [
+   "DS-01"
+  ],
+  "scenario": "Tamarind Lane Retail will give each branch manager the report, but a manager must see only their own branch. Head office wants to know what has to be done before publishing, how security is set up and tested, and what is needed in the Power BI Service. Your institute may not have paid licences, so you will test security locally with Desktop's View as feature and learn the Service steps from a trainer demonstration.",
+  "steps": [
+   {
+    "title": "Run a pre-publish checklist",
+    "detail": "Open your DA-L15 report and check: no hard-coded file paths (use a parameter), all measures documented, hidden technical columns, page titles, no real personal data. Customer names are fictional here, but decide in writing which columns would be too sensitive to publish with real data."
+   },
+   {
+    "title": "Create the Madurai Manager role",
+    "detail": "In Desktop open Manage roles (Modeling tab), create a role named Madurai Manager and add a table filter on Branches with the rule that Branch Name equals Madurai. Save the role. The filter on the dimension travels to Sales and then to Returns through the relationships."
+   },
+   {
+    "title": "Create two more roles",
+    "detail": "Add Chennai Manager with the same pattern for Chennai. Add a third role, Retail Segment Analyst, that filters Customers[Segment] equal to Retail. Write one sentence per role on which tables are filtered directly and which indirectly."
+   },
+   {
+    "title": "Predict before you test",
+    "detail": "For the Madurai Manager role write down what you expect for Total Sales, Total Orders, Distinct Customers, Total Refunds and Branch Sales Share %. Pay special attention to the share measure that uses REMOVEFILTERS on Branches: what do you expect and why?"
+   },
+   {
+    "title": "Test with View as",
+    "detail": "Use View as (Modeling tab) and select Madurai Manager. Compare your cards with the verification list. Check that the Branch slicer lists only Madurai and that the branch bar chart shows only one bar. Stop viewing as, and confirm you see all branches again."
+   },
+   {
+    "title": "Test the other roles and a combination",
+    "detail": "Repeat with Chennai Manager, then with Retail Segment Analyst, then with both branch roles selected together. When a user belongs to several roles the rows allowed are combined (union), so check that the total for Chennai and Madurai together equals the sum of the two."
+   },
+   {
+    "title": "Find what RLS does not protect",
+    "detail": "Test whether Branch Sales Share % changes under the role and write down why. Then write down why a .pbix file handed to a person is not secure. Check your reasoning in Microsoft's current documentation."
+   },
+   {
+    "title": "Observe the trainer's Service demonstration",
+    "detail": "The trainer publishes the report to a workspace and shows: the workspace and its roles, the semantic model (formerly called dataset) and report, where members are assigned to a role, the Test as role option, and how refresh credentials are configured. Record one observation for each point in your own words."
+   },
+   {
+    "title": "Compare free and paid sharing paths",
+    "detail": "In a short table list the ways to share the report: sending a PDF export or screenshots, handing over the .pbix, a trainer's demonstration, and sharing inside the Service. For each, state what it needs, who can see what and the risk. Say that licence rules and prices change and must be checked in Microsoft's current documentation."
+   },
+   {
+    "title": "Warn about public publishing",
+    "detail": "Write three lines on why a report with company data must never be published to the public web, and what you would do instead (Service workspace with named people or an app). A publish-to-web style link can be opened by anyone who has the link, with no sign-in, and may be found by others; never use it for company data."
+   },
+   {
+    "title": "Write the security test log",
+    "detail": "Create a table: role, rule, test performed, value expected, value seen, pass or fail. Include at least the Madurai, Chennai, combined and Retail roles. Save the .pbix with the roles included."
+   }
+  ],
+  "expectedOutput": "A .pbix with three roles (Madurai Manager, Chennai Manager, Retail Segment Analyst), a security test log, a pre-publish checklist and a sharing comparison table. Viewing as Madurai Manager shows Total Sales {{inr:branch.Madurai.sales}}, Total Orders {{n:branch.Madurai.orders}}, Distinct Customers {{n:branch.Madurai.customers}} and Total Refunds {{sqlinr:l2_madurai_refunds}}.",
+  "verification": [
+   "View as Madurai Manager: Total Sales {{inr:branch.Madurai.sales}}, Total Orders {{n:branch.Madurai.orders}}, Distinct Customers {{n:branch.Madurai.customers}}, Total Refunds {{sqlinr:l2_madurai_refunds}} and Net Sales {{sqlinr:l2_madurai_net_sales}}.",
+   "View as Madurai Manager: the count of Returns rows is {{n:returns.by_branch.Madurai}}, and the Branch slicer offers only Madurai.",
+   "View as Chennai Manager: Total Sales {{inr:branch.Chennai.sales}}, Total Orders {{n:branch.Chennai.orders}} and Total Refunds {{sqlinr:l2_chennai_refunds}}.",
+   "View as both branch roles together: Total Sales {{sqlinr:l2_chennai_madurai_sales}}, the sum of the two branches.",
+   "View as Retail Segment Analyst: Total Sales {{sqlinr:l2_seg_retail_sales}} across all five branches.",
+   "Under Madurai Manager, Branch Sales Share % shows 100.00%, because REMOVEFILTERS cannot remove a security filter; with View as stopped, Madurai's share is back to its normal value.",
+   "With no role selected the cards return to Total Sales {{inr:all.sales}} and Total Orders {{n:all.orders}}.",
+   "Your notes record the trainer's Service steps (workspace, publish, assign members to a role, test as role, refresh credentials) and state that no paid licence was needed for the local tests."
+  ],
+  "submission": {
+   "files": [
+    "Retail_Report_With_RLS.pbix",
+    "DA-L16_security_test_log.pdf"
+   ],
+   "notes": "Submit the .pbix containing the three roles and a PDF with your pre-publish checklist, the security test log, the Service demonstration notes and the sharing comparison table."
+  },
+  "rubric": [
+   {
+    "criterion": "Roles are defined correctly",
+    "weight": 25,
+    "descriptor": "Role filters are on the correct dimension column with the correct rule and no unnecessary filter on Sales."
+   },
+   {
+    "criterion": "Testing evidence with View as",
+    "weight": 25,
+    "descriptor": "The log shows predictions, values seen and checks for single roles and the combined case."
+   },
+   {
+    "criterion": "Understanding of RLS limits",
+    "weight": 15,
+    "descriptor": "Explains why the share measure shows 100% under a role and why a shared .pbix is not secure."
+   },
+   {
+    "criterion": "Pre-publish checklist",
+    "weight": 15,
+    "descriptor": "Checklist covers paths, documentation, sensitive columns and naming with concrete observations."
+   },
+   {
+    "criterion": "Service demonstration notes and licensing honesty",
+    "weight": 20,
+    "descriptor": "Notes accurately describe the demonstrated steps; the sharing table states needs and risks and refers to Microsoft's current documentation without quoting prices."
+   }
+  ],
+  "competencies": [
+   "Creates row-level security roles on a dimension table",
+   "Tests roles using View as in Power BI Desktop",
+   "Explains how roles combine and what RLS does not protect",
+   "Describes publishing and role assignment in the Service",
+   "Compares free and paid ways to share a report"
+  ],
+  "commonProblems": [
+   {
+    "problem": "View as shows all branches for the role.",
+    "fix": "The role rule is on the wrong column or table, or you ticked Other user without a role. Check that the Madurai Manager rule is on Branches[Branch Name] and that the role is ticked in View as."
+   },
+   {
+    "problem": "Refunds do not change under the branch role.",
+    "fix": "The filter is not reaching Returns. Check the Sales to Returns relationship direction and that it is active."
+   },
+   {
+    "problem": "You cannot try the Service steps.",
+    "fix": "That is expected: publishing and sharing normally need a work or school account and a licence. Follow the trainer demonstration and record what you saw; do not use a personal account or pay."
+   },
+   {
+    "problem": "A learner says the .pbix is safe because RLS is defined.",
+    "fix": "Roles take effect for viewers in the Service. Anyone holding the file can open it in Desktop and see all data, so never share a .pbix that contains data they should not see."
+   }
+  ],
+  "trainerNote": "Run the Service demonstration with a fictional dataset only and never with real company data. Do not require any learner to sign in or to buy a licence; if the demonstration is not possible, use screenshots and say so in the notes."
+ },
+ {
+  "code": "DA-L17",
+  "title": "Report and model performance tuning",
+  "objective": "Use Performance Analyzer to find the slowest visuals in the three-page report, improve measures, visuals and the model, and prove that every figure stays the same while the measured times improve or at least do not get worse.",
+  "difficulty": "Intermediate",
+  "prerequisites": [
+   "Lessons M7-L07: Performance Analyzer and report optimisation",
+   "DA-L15 completed: the three-page report is built and verified"
+  ],
+  "software": [
+   {
+    "name": "Power BI Desktop",
+    "note": "Free to download, but it runs on Windows only. Mac learners use the institute's Windows lab PCs or a Windows machine."
+   }
+  ],
+  "datasets": [
+   "DS-01"
+  ],
+  "scenario": "Branch managers say the Tamarind Lane Retail report feels slow when they change a slicer. The model is small (5,000 sales lines), so the gaps you measure may be tiny, but the habits matter because the same patterns become slow when the data grows to millions of rows. Tuning must never change a figure, so after every change you must re-check the totals. Times vary from machine to machine and run to run, so compare your own before and after on the same PC.",
+  "steps": [
+   {
+    "title": "Record the baseline figures",
+    "detail": "Before changing anything note Total Sales {{inr:all.sales}}, Total Orders {{n:all.orders}} and the Electronics Sales value from your DA-L13 measure. Save a copy of the .pbix as the baseline file. Every tuning step is only valid if these figures stay identical."
+   },
+   {
+    "title": "Start Performance Analyzer",
+    "detail": "Open the View tab and turn on Performance analyzer. Start recording, then use Refresh visuals on page 1 and wait for the log. Each visual's time is split into DAX query, Visual display and Other. Repeat for pages 2 and 3 and a slicer change, and copy the figures into a before-table."
+   },
+   {
+    "title": "Find the slowest three visuals",
+    "detail": "Sort or read the log and list the three visuals with the highest total duration. For each decide whether the time is mostly the DAX query (a measure or the data volume) or Visual display (too many marks or too many visuals on the page)."
+   },
+   {
+    "title": "Test a deliberately inefficient measure",
+    "detail": "Create Electronics Sales Slow using CALCULATE with FILTER over the whole Sales table and RELATED to test the category. Create Electronics Sales Fast using CALCULATE with a simple column filter on Products[Category]. Show both in the same table and confirm they return the same value, then compare their DAX query times."
+   },
+   {
+    "title": "Reduce visual load",
+    "detail": "Create a table visual of Sales[Order ID] with Total Sales and record its time: it has one row per order. Replace it by a Top N visual of 10 rows or an aggregated visual that answers the same business question, and compare the times."
+   },
+   {
+    "title": "Remove columns the model does not use",
+    "detail": "List columns that no visual, measure, relationship or sort uses, for example the opening date of a branch. Remove such columns in Power Query. Keep every column that a relationship, measure or filter needs, and check that your verification figures are unchanged."
+   },
+   {
+    "title": "Replace a calculated column with a measure",
+    "detail": "If any calculated column you created stores a value that a measure can produce on demand (for example the Lifetime Sales idea from DA-L13), delete it and rebuild the visual with a measure. Explain how this affects model size and refresh time."
+   },
+   {
+    "title": "Check types, cardinality and the date setting",
+    "detail": "Confirm that key columns are Text or Whole Number, not decimal, and that relationships are one-to-many with single direction. Look in the Data Load options of the current file for the automatic date and time setting and record whether it is on; the Calendar table you marked makes the automatic tables unnecessary."
+   },
+   {
+    "title": "Limit slicers and visuals per page",
+    "detail": "Count visuals on each page. Where a page has many cards or slicers, combine information (for example one multi-row card or a matrix) or move detail to a drill-through or another page. Change one thing at a time so you know what helped."
+   },
+   {
+    "title": "Record the after-table",
+    "detail": "Run Performance Analyzer again on every page with the same actions as the baseline and fill an after-table beside the before-table: visual, DAX query, Visual display, total, before, after, change. Report honestly where nothing changed."
+   },
+   {
+    "title": "Re-verify every figure",
+    "detail": "Compare the baseline figures with the tuned file: Total Sales, Total Orders, the two Electronics measures, the category margins on page 3 and the branch values on page 1. Any difference means a tuning change broke the model and must be undone."
+   },
+   {
+    "title": "Write the optimisation note",
+    "detail": "Write half a page: three changes you made, why each should help on a large dataset, what you measured, and one change you tried that did not help. State that timings depend on the computer and will differ on another one."
+   }
+  ],
+  "expectedOutput": "A tuned .pbix, a before-and-after table from Performance Analyzer for the three pages, and a half-page note. All figures are unchanged: Total Sales {{inr:all.sales}}, Total Orders {{n:all.orders}}, Electronics Sales {{inr:category.Electronics.sales}} and Electronics Profit Margin % {{pct:category.Electronics.margin_pct}}.",
+  "verification": [
+   "Total Sales is {{inr:all.sales}} and Total Orders is {{n:all.orders}} in both the baseline and the tuned file.",
+   "Electronics Sales Slow and Electronics Sales Fast both show {{inr:category.Electronics.sales}} with no filters.",
+   "The Order ID table visual had {{n:all.orders}} rows (one per order) and was replaced by a visual with far fewer marks that answers the same question.",
+   "The page 3 category margins are unchanged: Electronics {{pct:category.Electronics.margin_pct}} and Apparel {{pct:category.Apparel.margin_pct}}.",
+   "Every relationship still works: the branch line counts add to {{n:rows.sales}} and no (Blank) row appears.",
+   "The before-table and after-table each list at least three visuals with DAX query, Visual display and total durations measured on the same computer.",
+   "The note names at least three changes, one of which did not help, and says timings vary between computers."
+  ],
+  "submission": {
+   "files": [
+    "Retail_Dashboard_Tuned.pbix",
+    "DA-L17_before_after_table.xlsx",
+    "DA-L17_optimisation_note.pdf"
+   ],
+   "notes": "Submit the tuned .pbix, an Excel table with the before and after durations and a PDF note. Keep the baseline file for yourself; do not submit it."
+  },
+  "rubric": [
+   {
+    "criterion": "Baseline recorded properly",
+    "weight": 20,
+    "descriptor": "Baseline figures and Performance Analyzer durations are recorded for all pages before any change."
+   },
+   {
+    "criterion": "Measure rewrite is correct",
+    "weight": 20,
+    "descriptor": "The fast measure matches the slow one exactly and the difference is measured, not assumed."
+   },
+   {
+    "criterion": "Visual-level improvements",
+    "weight": 15,
+    "descriptor": "High-cardinality or crowded visuals are replaced by visuals that answer the same question with fewer marks."
+   },
+   {
+    "criterion": "Model-level improvements",
+    "weight": 15,
+    "descriptor": "Unused columns, calculated columns and types are handled without breaking relationships."
+   },
+   {
+    "criterion": "Figures unchanged after tuning",
+    "weight": 20,
+    "descriptor": "All checked values match the baseline exactly; any change is undone and explained."
+   },
+   {
+    "criterion": "Honest reflection",
+    "weight": 10,
+    "descriptor": "The note includes a change that did not help, and states that timings depend on the computer."
+   }
+  ],
+  "competencies": [
+   "Records and reads a Performance Analyzer log",
+   "Distinguishes DAX query time from visual display time",
+   "Rewrites a measure and proves it returns the same values",
+   "Reduces unused columns and heavy visuals safely",
+   "Validates that tuning did not change any figure"
+  ],
+  "commonProblems": [
+   {
+    "problem": "Times differ every time you run the analysis.",
+    "fix": "That is normal. Clear caches by refreshing the visuals, repeat each test three times and compare averages on the same computer with nothing else running."
+   },
+   {
+    "problem": "Removing a column breaks a visual or a relationship.",
+    "fix": "Undo the step and check which measure, relationship, sort-by column or filter used it. Only remove columns that nothing uses."
+   },
+   {
+    "problem": "The slow and fast measures return different values.",
+    "fix": "The filter logic differs. Check that both limit the same column to the same value and that the slow one's FILTER uses the correct related column."
+   },
+   {
+    "problem": "No visible improvement.",
+    "fix": "On 5,000 rows differences can be tiny. Explain which change would help at larger scale and report honestly what you measured."
+   }
+  ]
+ },
+ {
+  "code": "DA-L18",
+  "title": "AI-assisted reporting verification",
+  "objective": "Verify six AI-written drafts (DAX, SQL, Power Query M and a business summary) against the real data, find what is wrong in each, correct it and record the evidence, practising the habit that no AI output is used before it is tested.",
+  "difficulty": "Intermediate",
+  "prerequisites": [
+   "Lessons M8-L01 to M8-L03: AI uses and limits, AI-assisted SQL and Power Query, AI-assisted DAX and insights",
+   "DA-L11 to DA-L14 completed and the retail database from M3 available (DS-06 scripts)"
+  ],
+  "software": [
+   {
+    "name": "Power BI Desktop",
+    "note": "Free to download, but it runs on Windows only. Mac learners use the institute's Windows lab PCs or a Windows machine."
+   },
+   {
+    "name": "PostgreSQL with the retail database",
+    "note": "Free, installed in Module 3. Use any PostgreSQL client you used before, loaded from the DS-06 scripts."
+   }
+  ],
+  "datasets": [
+   "DS-07",
+   "DS-01",
+   "DS-06"
+  ],
+  "scenario": "The reporting team at Tamarind Lane Retail started using an AI assistant for first drafts. The general manager asks you to check six drafts before they reach management: two DAX measures, two SQL queries, a Power Query step and a summary paragraph. Each looks professional and some run without errors. Your job is to treat every draft as unverified: decide what it should return, test it against the data, find where it is wrong, correct it and keep evidence. Use only the fictional data of this course; never paste real customer or company data into a public AI tool.",
+  "steps": [
+   {
+    "title": "Build a reference sheet first",
+    "detail": "Before opening the drafts, write the true figures you will compare against, from your own model and database: total sales, gross profit, margin, 2025 sales and 2024 sales, year-over-year growth, orders and units, number of customers and sale lines, and each branch's total. Having reference figures first prevents you from believing a draft's numbers."
+   },
+   {
+    "title": "Read all six drafts without running them",
+    "detail": "Open ai_drafts_to_verify.txt (DS-07). For each draft write down in one line what it claims to produce and what result you expect. Mark anything that looks suspicious but do not decide yet. Reading first trains you to spot problems from logic, not only from errors."
+   },
+   {
+    "title": "Verify Draft 1 in Power BI",
+    "detail": "Add the measures from Draft 1 to a copy of your model (use different names so your own measures are not overwritten). Compare each with your verified measure in a card with no filters, and under the Year slicer. Write down the values, the difference and the cause."
+   },
+   {
+    "title": "Verify Draft 2 in Power BI",
+    "detail": "Add the measures from Draft 2. Put Year and Month on rows and compare the percentage with your verified Sales YoY %. Check three cells: the year 2025, the year 2024 and December 2025, and compare each with your own calculation by hand."
+   },
+   {
+    "title": "Verify Draft 3 in PostgreSQL",
+    "detail": "Run Draft 3. Then write your own query for the same result from the sales table alone and compare month by month. Explain any difference you find."
+   },
+   {
+    "title": "Verify Draft 4 in PostgreSQL",
+    "detail": "Run Draft 4 and count the rows returned. Compare with what the request asked for and with the customers table, and decide whether the assistant's own note about the query is true."
+   },
+   {
+    "title": "Verify Draft 5 in Power Query",
+    "detail": "Put the M code from Draft 5 into a blank query in a copy of the model using the August file from DS-05. Read the error or the result at every Applied Step. List each problem you find, and judge whether the query would still work for a colleague or after publishing, and rewrite the query so it handles the file correctly."
+   },
+   {
+    "title": "Verify Draft 6 against the data",
+    "detail": "Check each sentence [a] to [g] of Draft 6 with a query or a visual from your model. Mark each as supported or not supported, write the value you found and, where it disagrees, the correct statement. For each sentence that disagrees, work out how the wrong figure was produced and write that down."
+   },
+   {
+    "title": "Write corrected versions",
+    "detail": "For every draft that failed, write a corrected version and run it. A fix only counts when its result matches your reference figure. Keep the original draft text next to the corrected version in your document."
+   },
+   {
+    "title": "Write the verification log",
+    "detail": "Create a table with one row per draft: what it claimed, how you tested it, evidence (values), verdict, the cause in one sentence, and the fix. Keep it factual and short."
+   },
+   {
+    "title": "Write your AI-use rules",
+    "detail": "Write six rules for using AI assistants at work in your own words, covering at least: test every output against the data, never paste real customer or company data into a public AI tool, check joins and denominators, check units and time periods, record where AI was used, and have a second person review before sharing."
+   }
+  ],
+  "expectedOutput": "A verification log covering all six drafts with evidence, corrected code or text for each draft that failed, and a short list of AI-use rules. Reference figures used to check the drafts: Total Sales {{inr:all.sales}}, Gross Profit {{inr:all.profit}}, Profit Margin % {{pct:all.margin_pct}}, 2025 growth {{pct:yoy_sales_pct}}, December 2025 sales {{inr:month.2025-12.sales}}, {{n:rows.customers}} customers and {{n:month.2025-08.lines}} sale lines in the August 2025 file.",
+  "verification": [
+   "Your reference sheet lists Total Sales {{inr:all.sales}}, Gross Profit {{inr:all.profit}} and Profit Margin % {{pct:all.margin_pct}} before you open the drafts.",
+   "A corrected Draft 1 gives Total Sales {{inr:all.sales}} and margin {{pct:all.margin_pct}} with no filters.",
+   "A corrected Draft 2 gives Sales YoY % of {{pct:yoy_sales_pct}} for 2025 and blank for 2024.",
+   "Your corrected monthly query gives December 2025 sales of {{inr:month.2025-12.sales}} and the 12 months add up to {{inr:y2025.sales}}.",
+   "Your corrected customer list returns {{n:rows.customers}} rows.",
+   "Your corrected Power Query for the August file loads {{n:month.2025-08.lines}} rows with sales of {{inr:month.2025-08.sales}}.",
+   "Every sentence [a] to [g] of Draft 6 has a verdict, the value you found and, where it disagrees with the data, a corrected statement with the true figure.",
+   "The log shows evidence (a value or screenshot) for each draft, not only an opinion, and contains no real company or customer data."
+  ],
+  "submission": {
+   "files": [
+    "DA-L18_verification_log.pdf",
+    "DA-L18_corrected_drafts.txt",
+    "DA-L18_evidence_screenshots.zip"
+   ],
+   "notes": "Submit the verification log as PDF, a text file with your corrected versions of each draft, and a zip with screenshots of the evidence (query results, cards, Applied Steps). Do not include real data."
+  },
+  "rubric": [
+   {
+    "criterion": "Reference figures prepared before testing",
+    "weight": 10,
+    "descriptor": "The reference sheet exists first and uses figures from the model or database."
+   },
+   {
+    "criterion": "DAX drafts verified and corrected",
+    "weight": 20,
+    "descriptor": "Both DAX drafts are tested with and without filters, causes are explained and corrected measures match the reference figures."
+   },
+   {
+    "criterion": "SQL drafts verified and corrected",
+    "weight": 25,
+    "descriptor": "Row counts and totals are compared, causes of the join problems are explained precisely and corrected queries match the reference."
+   },
+   {
+    "criterion": "Power Query draft verified and corrected",
+    "weight": 15,
+    "descriptor": "All problems in the M code are found, including portability, and the rewritten query loads the right rows."
+   },
+   {
+    "criterion": "Business summary checked sentence by sentence",
+    "weight": 15,
+    "descriptor": "Every sentence has a verdict and evidence, and wrong statements are corrected with true figures."
+   },
+   {
+    "criterion": "Evidence quality and AI-use rules",
+    "weight": 15,
+    "descriptor": "Evidence is concrete and honest, rules cover verification and confidentiality, and no real data appears."
+   }
+  ],
+  "competencies": [
+   "Tests AI-written code against reference figures",
+   "Finds fan-out and join mistakes by comparing row counts",
+   "Checks DAX denominators and blank handling",
+   "Checks a written summary sentence by sentence against data",
+   "States rules for safe and confidential use of AI tools"
+  ],
+  "commonProblems": [
+   {
+    "problem": "A draft runs without an error, so you assume it is right.",
+    "fix": "Running is not proof. Compare its result with a reference figure computed another way, and check row counts before and after each join."
+   },
+   {
+    "problem": "You cannot tell whether a percentage is right.",
+    "fix": "Recompute it by hand from the two underlying values (for example the two years' sales) and check which value is the denominator."
+   },
+   {
+    "problem": "The M query shows an error at the first step.",
+    "fix": "Point it at your own copy of the DS-05 file for the test, then read each Applied Step to see what the error says."
+   },
+   {
+    "problem": "You are tempted to ask a public AI tool to find the mistakes.",
+    "fix": "Do not paste company or customer data into a public AI tool. This course data is fictional, but the habit must be safe; do the checks yourself and record the evidence."
+   }
+  ],
+  "trainerNote": "The answer key is in the trainer-only file DA-L18-answer-key.md. Do not tell learners how many defects each draft has. Draft 6 deliberately contains three correct statements, so a learner who marks everything wrong should lose marks too."
+ },
+ {
+  "code": "DA-CAP",
+  "title": "Final portfolio project: Multi-Branch Business Intelligence Dashboard",
+  "objective": "Deliver a complete multi-branch business intelligence solution for Tamarind Lane Retail: import and clean the data, build a validated star-schema model with DAX measures, build three interactive report pages, analyse trends, make management recommendations backed by figures, and demonstrate the solution.",
+  "difficulty": "Advanced",
+  "prerequisites": [
+   "All lessons in Modules 1 to 8 completed, including labs DA-L10 to DA-L18",
+   "Portfolio project lessons M9-L01 to M9-L06 completed: brief, design, documentation and viva preparation"
+  ],
+  "software": [
+   {
+    "name": "Power BI Desktop",
+    "note": "Free to download, but it runs on Windows only. Mac learners use the institute's Windows lab PCs or a Windows machine."
+   },
+   {
+    "name": "PostgreSQL and Excel",
+    "note": "PostgreSQL is free; Excel is the application used in Module 2 (use a free alternative that opens .xlsx if you do not have it). SQL is used to validate the figures independently."
+   }
+  ],
+  "datasets": [
+   "DS-01",
+   "DS-05",
+   "DS-06"
+  ],
+  "scenario": "The owner of Tamarind Lane Retail has asked for one business intelligence solution for the five branch managers and head office. It must show how the business performed in 2024 and 2025, which branches, categories, customers and products drive sales and profit, how the trend is moving, and what management should do next. You are given the CSV tables, the twelve monthly 2025 exports and the PostgreSQL scripts. Management will challenge any figure, so every number you show must be validated against an independent source, and every recommendation must rest on a figure your report can show.",
+  "steps": [
+   {
+    "title": "Requirement 1: plan and import",
+    "detail": "Write a one-page brief: audience, six to eight business questions, KPI list with definitions, and a model sketch. Load the DS-01 tables and the DS-05 monthly files into Power BI Desktop (monthly files through your reusable query from DA-L10). Record every source, its row count and any problem you found."
+   },
+   {
+    "title": "Requirement 2: clean the data",
+    "detail": "Handle the known quirks of the monthly files (August title lines, October header spelling, December remarks column and Total row) and set correct types and names for all tables. Show with row counts that the cleaned 2025 monthly data agrees with the 2025 rows of the Sales table from DS-01, and document each cleaning step."
+   },
+   {
+    "title": "Requirement 3: relationships",
+    "detail": "Create the relationships with correct keys, one-to-many cardinality, single filter direction and an active state, and mark Calendar[Date] as the date table. Record each relationship in a table and explain any inactive relationship you keep."
+   },
+   {
+    "title": "Requirement 4: star schema",
+    "detail": "Show a Model view with Sales as the fact table in the centre and Products, Customers, Branches and Calendar as dimensions, with Returns attached to Sales. Write a short paragraph on why this model is better than one wide flat table for this business, and hide keys and unused columns."
+   },
+   {
+    "title": "Requirement 5: KPIs",
+    "detail": "Define at least six KPIs from your brief with name, business meaning, formula in words and the table of its source columns: for example sales, gross profit, margin, orders, average order value, customers, growth and return rate. Mark which page and visual shows each KPI."
+   },
+   {
+    "title": "Requirement 6: DAX measures",
+    "detail": "Build the course core measures (Total Sales, Total Cost, Gross Profit, Profit Margin %, Total Orders, Average Order Value, Distinct Customers, Units Sold, Total Refunds, Net Sales), the time-intelligence measures (Sales YTD, Sales PY, Sales YoY %, Sales MoM %, Sales Rolling 3M) and Branch Sales Share %. Use variables, measure references and DIVIDE, and document each measure."
+   },
+   {
+    "title": "Requirement 7: three interactive pages",
+    "detail": "Build three report pages with a consistent theme and navigation: an executive performance page, a sales and customer analysis page and a product and branch profitability page. Each page needs a title that states its purpose, at least one slicer, cross-filtering that you have tested and alt text on visuals."
+   },
+   {
+    "title": "Requirement 8: appropriate filtering",
+    "detail": "Choose the filters each audience needs (year, branch, category or segment) and apply them with synced slicers, page filters and Top N filters where they help. Write one sentence for each filter on why it is there, and test that selecting a branch changes every visual that should change."
+   },
+   {
+    "title": "Requirement 9: trend analysis",
+    "detail": "Use your year-to-date, previous-year, month-over-month and rolling measures to analyse monthly and yearly trends. Include at least one chart that compares 2024 and 2025 by month and one that smooths the trend. Write four to six sentences, each backed by a figure from the report."
+   },
+   {
+    "title": "Requirement 10: management recommendations",
+    "detail": "Write three to five recommendations for management. Each must state the finding with its figure, the action proposed, the expected benefit and a risk or limit of the data. Do not make promises about future sales or profit, and do not claim causes the data does not show."
+   },
+   {
+    "title": "Requirement 11: validate all figures",
+    "detail": "Write SQL queries in PostgreSQL for each KPI and for sales by branch, year and category, and run them on the retail database. Create a reconciliation table in Excel: KPI, Power BI value, SQL value, difference, status. Investigate and fix any difference. Include the validation of row counts, totals and one filtered case."
+   },
+   {
+    "title": "Requirement 12: demonstrate",
+    "detail": "Prepare a demonstration of about ten minutes, followed by questions, for a manager: the business questions, a walk through the three pages with the slicers, one drill-down, your validation evidence and your recommendations. Prepare to answer questions in a viva about the model, a measure and a figure."
+   },
+   {
+    "title": "Assemble the submission",
+    "detail": "Create the .pbix, the Excel reconciliation workbook, a PDF executive summary (two pages: purpose, key figures, trends, recommendations) and one zip containing the SQL scripts, the Model view diagram, the DAX documentation and page screenshots. Check you have at most five files, each under 10 MB, and that the .pbix opens on another PC."
+   }
+  ],
+  "expectedOutput": "A complete solution: a .pbix with a validated star-schema model, 16 named measures and three interactive pages; an Excel reconciliation of Power BI against PostgreSQL; a bundle of SQL, diagram, DAX documentation and screenshots; and a two-page executive summary with recommendations. The model reproduces the company totals: Total Sales {{inr:all.sales}} (2024: {{inr:y2024.sales}}, 2025: {{inr:y2025.sales}}), Gross Profit {{inr:all.profit}}, Profit Margin % {{pct:all.margin_pct}}, Total Orders {{n:all.orders}}, Average Order Value {{inr:all.aov}} and Net Sales {{inr:returns.net_sales}}.",
+  "verification": [
+   "Row counts: Sales {{n:rows.sales}}, Products {{n:rows.products}}, Customers {{n:rows.customers}}, Branches {{n:rows.branches}}, Returns {{n:rows.returns}}, Calendar {{n:rows.calendar}}; the cleaned combined 2025 monthly data has {{n:monthly_clean_rows_2025}} rows and Amount {{inr:y2025.sales}}.",
+   "Company totals: Total Sales {{inr:all.sales}}, Total Cost {{inr:all.cost}}, Gross Profit {{inr:all.profit}}, Profit Margin % {{pct:all.margin_pct}}, Total Orders {{n:all.orders}}, Average Order Value {{inr:all.aov}}, Distinct Customers {{n:all.customers}} and Units Sold {{n:all.units}}.",
+   "Year 2025: Total Sales {{inr:y2025.sales}} and Gross Profit {{inr:y2025.profit}}; Year 2024: Total Sales {{inr:y2024.sales}}; Sales YoY % for 2025 is {{pct:yoy_sales_pct}} and blank for 2024.",
+   "Branch totals: Chennai {{inr:branch.Chennai.sales}}, Coimbatore {{inr:branch.Coimbatore.sales}}, Madurai {{inr:branch.Madurai.sales}}, Tiruchirappalli {{inr:branch.Tiruchirappalli.sales}}, Salem {{inr:branch.Salem.sales}}; Chennai's Branch Sales Share % is {{sql:l2_chennai_share_pct}}%.",
+   "Category margins: Electronics {{pct:category.Electronics.margin_pct}}, Apparel {{pct:category.Apparel.margin_pct}}, Grocery {{pct:category.Grocery.margin_pct}}; the top product by sales is {{raw:top_products.0.name}} at {{inr:top_products.0.sales}}.",
+   "Returns: Total Refunds {{inr:returns.refunds}} on {{n:returns.count}} returns and Net Sales {{inr:returns.net_sales}}; if you define a return rate as returned lines divided by sales lines it is {{sql:l2_return_rate_pct}}%.",
+   "Time intelligence: Sales YTD at November 2025 is {{inr:ytd_2025_nov}}; Sales Rolling 3M at December 2025 is {{inr:rolling3_dec_2025}}; Sales MoM % for December 2025 is {{pct:mom_dec_vs_nov_2025_pct}}.",
+   "Reconciliation: the Excel table shows every Power BI KPI beside its PostgreSQL value with a difference of 0 (or an explained rounding of at most one paisa).",
+   "Submission contains at most five files of at most 10 MB each: .pbix, .xlsx, one .zip bundle and one .pdf; every recommendation cites a figure that matches the report."
+  ],
+  "submission": {
+   "files": [
+    "Capstone_Dashboard.pbix",
+    "Capstone_Reconciliation.xlsx",
+    "Capstone_Bundle.zip (SQL scripts, model diagram, DAX documentation, page screenshots)",
+    "Capstone_Executive_Summary.pdf"
+   ],
+   "notes": "At most five files of 10 MB each. Use your roll number in each file name. The zip must contain the SQL scripts, a Model view image, the DAX documentation and one screenshot per report page. Do not submit the source CSV files or any real data."
+  },
+  "rubric": [
+   {
+    "criterion": "Import and cleaning (requirements 1 and 2)",
+    "weight": 10,
+    "descriptor": "All sources imported, the monthly quirks are handled by reusable logic and the cleaned rows reconcile to the retail tables."
+   },
+   {
+    "criterion": "Relationships and star schema (requirements 3 and 4)",
+    "weight": 12,
+    "descriptor": "Correct keys, cardinality, direction and date table; a clear star-shaped model with hidden keys and a stated rationale."
+   },
+   {
+    "criterion": "KPIs and DAX measures (requirements 5 and 6)",
+    "weight": 18,
+    "descriptor": "KPIs are defined, measures are correct, use variables and DIVIDE and match the company totals under filters."
+   },
+   {
+    "criterion": "Three interactive pages and filtering (requirements 7 and 8)",
+    "weight": 18,
+    "descriptor": "Three purposeful pages with consistent design, tested interactions, sensible filters and accessible visuals."
+   },
+   {
+    "criterion": "Trend analysis (requirement 9)",
+    "weight": 8,
+    "descriptor": "Trend measures and charts are correct and the written analysis states only what the figures show."
+   },
+   {
+    "criterion": "Management recommendations (requirement 10)",
+    "weight": 10,
+    "descriptor": "Recommendations are specific, tied to figures, state benefits and limits and make no promise."
+   },
+   {
+    "criterion": "Validation of all figures (requirement 11)",
+    "weight": 14,
+    "descriptor": "SQL reconciliation covers KPIs, branch, year and category, differences are resolved and filtered cases are checked."
+   },
+   {
+    "criterion": "Demonstration and documentation (requirement 12)",
+    "weight": 10,
+    "descriptor": "A clear demonstration of the report and complete documentation with a correct submission package."
+   }
+  ],
+  "competencies": [
+   "Delivers an end-to-end Power BI solution from raw files",
+   "Builds and documents a validated star-schema model",
+   "Writes correct business and time-intelligence DAX measures",
+   "Designs interactive, accessible report pages",
+   "Validates a report independently with SQL",
+   "Presents findings and recommendations that rest on data"
+  ],
+  "commonProblems": [
+   {
+    "problem": "Power BI figures differ from the SQL results.",
+    "fix": "Compare row counts first, then totals by branch and year. Check duplicate imports of the same months, a missing relationship, a wrong measure or filter, and the December Total row."
+   },
+   {
+    "problem": "The .pbix is larger than 10 MB.",
+    "fix": "Remove unused columns, do not import files you do not need, and do not include the CSV files inside the bundle. This dataset is small, so a very large file means something is duplicated."
+   },
+   {
+    "problem": "A recommendation cannot be tied to a figure in the report.",
+    "fix": "Add the visual or measure that shows it, or remove the recommendation. State findings and limits, not causes the data cannot show."
+   },
+   {
+    "problem": "The demonstration runs out of time.",
+    "fix": "Practise with a timer. Show the questions, the three pages, one drill-down and the reconciliation table; leave detail for the viva."
+   }
+  ],
+  "trainerNote": "Score against the rubric using the reconciliation table first. Possible findings a learner may reach (do not give them): Electronics leads sales but has the lowest margin, October to December 2025 is the strongest quarter, and sales are concentrated in Chennai. Reject recommendations that predict future sales or invent causes. The portfolio project is mandatory and must be approved by the trainer before the certificate can be issued. It carries 25% of the overall score, which must be at least 70%, with at least 60% in DA-EXAM and a completed viva."
+ }
+]
