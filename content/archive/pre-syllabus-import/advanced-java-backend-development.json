@@ -1,0 +1,1028 @@
+{
+ "id": "advanced-java-backend-development",
+ "version": "0.1",
+ "status": "draft",
+ "oneLineOutcome": "Build a tested Spring Boot REST backend with MySQL, JDBC and JPA, managed with Maven and Git.",
+ "outcomes": [
+  {
+   "id": "O1",
+   "text": "Design a relational schema and write SQL joins and aggregates for reporting."
+  },
+  {
+   "id": "O2",
+   "text": "Access MySQL from Java with JDBC and prevent SQL injection with parameterised queries."
+  },
+  {
+   "id": "O3",
+   "text": "Explain how a servlet container serves requests and build a basic Servlet/JSP page."
+  },
+  {
+   "id": "O4",
+   "text": "Build layered Spring Boot REST APIs with correct HTTP semantics, validation and error handling."
+  },
+  {
+   "id": "O5",
+   "text": "Map entities with JPA and Hibernate, handle relationships, transactions and the N+1 problem."
+  },
+  {
+   "id": "O6",
+   "text": "Use Git branches, pull requests and Maven builds in a team workflow."
+  },
+  {
+   "id": "O7",
+   "text": "Write unit and web-layer tests with JUnit, Mockito and MockMvc."
+  },
+  {
+   "id": "O8",
+   "text": "Deliver a documented backend project with a demo."
+  }
+ ],
+ "audiences": [
+  {
+   "tier": "school",
+   "fit": "Class 12 students with Core Java experience who want to see how real server-side applications are built."
+  },
+  {
+   "tier": "college",
+   "fit": "Final-year students who know Core Java and want a backend project for their portfolio."
+  },
+  {
+   "tier": "professional",
+   "fit": "Working developers or career changers moving into Java backend roles."
+  }
+ ],
+ "prerequisites": [
+  "Core Java: OOP, collections, exceptions and basic file I/O. Completed Core Java or equivalent.",
+  "Basic command line and Git installed."
+ ],
+ "tools": [
+  "JDK 17 or 21 (LTS)",
+  "IntelliJ IDEA Community or VS Code with Java extensions",
+  "Maven",
+  "JUnit 5",
+  "Git",
+  "MySQL Community Server and MySQL Workbench",
+  "Spring Boot 3.x via Spring Initializr",
+  "Postman or curl"
+ ],
+ "modules": [
+  {
+   "id": "M1",
+   "title": "Data layer: SQL, JDBC and the web container",
+   "objective": "Design a database, access it safely from Java and understand how servlets serve pages.",
+   "weeks": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "M2",
+   "title": "Spring Boot and REST",
+   "objective": "Build layered REST APIs with validation and consistent errors.",
+   "weeks": [
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "id": "M3",
+   "title": "Persistence with JPA and Hibernate",
+   "objective": "Map entities, relationships and transactions with Spring Data JPA.",
+   "weeks": [
+    7,
+    8
+   ]
+  },
+  {
+   "id": "M4",
+   "title": "Team workflow and testing",
+   "objective": "Use Git and Maven and test the backend thoroughly.",
+   "weeks": [
+    9,
+    10
+   ]
+  },
+  {
+   "id": "M5",
+   "title": "Backend project",
+   "objective": "Build, harden and present a backend application.",
+   "weeks": [
+    11,
+    12
+   ]
+  }
+ ],
+ "weeks": [
+  {
+   "n": 1,
+   "module": "M1",
+   "title": "SQL for backend developers",
+   "theory": [
+    "Tables, keys and relationships",
+    "SELECT, JOIN and GROUP BY",
+    "Indexes and constraints",
+    "MySQL installation and tools"
+   ],
+   "lab": "Install MySQL, design and create a shop database (products, customers, orders, order_items) with constraints, and write ten queries including joins and totals.",
+   "homework": "Draw an ER diagram for the campus store project.",
+   "deliverable": "schema.sql, seed data and a query sheet.",
+   "outcomes": [
+    "O1"
+   ],
+   "checkpoint": "Predict query results; choose keys and constraints."
+  },
+  {
+   "n": 2,
+   "module": "M1",
+   "title": "JDBC and the DAO pattern",
+   "theory": [
+    "Drivers, Connection, Statement and PreparedStatement",
+    "ResultSet mapping and transactions",
+    "DAO pattern and connection handling",
+    "SQL injection and how to prevent it"
+   ],
+   "lab": "Write a ProductDao with create, read, update and delete using PreparedStatement; demonstrate SQL injection on a concatenated query, then fix it.",
+   "homework": "Add a transaction that moves stock between two products and rolls back on error.",
+   "deliverable": "ProductDao with a security note.",
+   "outcomes": [
+    "O2"
+   ],
+   "checkpoint": "Spot unsafe SQL; order the steps of a JDBC query."
+  },
+  {
+   "n": 3,
+   "module": "M1",
+   "title": "Maven and Servlet/JSP basics",
+   "theory": [
+    "Maven project structure, pom.xml and lifecycle",
+    "How a servlet container handles requests",
+    "Servlets, request/response and JSP views",
+    "Forms and sessions at a basic level"
+   ],
+   "lab": "Create a Maven web project, write a servlet that lists products from the DAO in a JSP and add a form to create a product.",
+   "homework": "Explain the request path from browser to JSP in a diagram.",
+   "deliverable": "Working Servlet/JSP product list.",
+   "outcomes": [
+    "O3"
+   ],
+   "checkpoint": "Describe the servlet lifecycle; read a pom.xml dependency."
+  },
+  {
+   "n": 4,
+   "module": "M2",
+   "title": "Spring Boot foundations",
+   "theory": [
+    "Spring Initializr and project layout",
+    "Inversion of control and dependency injection",
+    "Beans, configuration and application.properties",
+    "Profiles and logging"
+   ],
+   "lab": "Generate a Spring Boot project, create a service bean injected into a controller, read a setting from application.properties and add a dev profile.",
+   "homework": "Explain constructor injection versus creating objects with new.",
+   "deliverable": "Running Spring Boot app with profile config.",
+   "outcomes": [
+    "O4"
+   ],
+   "checkpoint": "Explain dependency injection with an example; locate a startup error."
+  },
+  {
+   "n": 5,
+   "module": "M2",
+   "title": "REST controllers",
+   "theory": [
+    "HTTP methods, status codes and JSON",
+    "RestController, PathVariable, RequestBody",
+    "Resource-oriented URL design",
+    "Testing with curl and Postman"
+   ],
+   "lab": "Build an in-memory product API with GET, POST, PUT and DELETE; test each endpoint and record the status codes.",
+   "homework": "Design URLs and methods for customers.",
+   "deliverable": "Product API and a request/response log.",
+   "outcomes": [
+    "O4"
+   ],
+   "checkpoint": "Match status codes; choose the right method and URL."
+  },
+  {
+   "n": 6,
+   "module": "M2",
+   "title": "Layers, DTOs, validation and errors",
+   "theory": [
+    "Controller, service and repository layers",
+    "DTOs and mapping",
+    "Bean Validation annotations",
+    "Central exception handling with ControllerAdvice"
+   ],
+   "lab": "Refactor the API into layers with request/response DTOs, add validation for name and price, and return consistent JSON errors.",
+   "homework": "List five invalid requests and the status and message you would return for each.",
+   "deliverable": "Layered API with an error catalogue.",
+   "outcomes": [
+    "O4"
+   ],
+   "checkpoint": "Choose 400 versus 404 versus 409; order a request through the layers."
+  },
+  {
+   "n": 7,
+   "module": "M3",
+   "title": "JPA and Hibernate basics",
+   "theory": [
+    "Entities, @Id and column mapping",
+    "Spring Data JPA repositories",
+    "Derived queries and @Query",
+    "MySQL configuration and schema management"
+   ],
+   "lab": "Replace the in-memory store with JPA entities and a repository connected to MySQL; add findByNameContaining and a custom query.",
+   "homework": "Compare the SQL you wrote in week 2 with the SQL Hibernate logs.",
+   "deliverable": "API persisting to MySQL with SQL logging evidence.",
+   "outcomes": [
+    "O5"
+   ],
+   "checkpoint": "Read an entity class; choose repository methods."
+  },
+  {
+   "n": 8,
+   "module": "M3",
+   "title": "Relationships, queries and transactions",
+   "theory": [
+    "@ManyToOne and @OneToMany",
+    "Lazy and eager loading; the N+1 problem",
+    "JPQL, pagination and sorting",
+    "@Transactional"
+   ],
+   "lab": "Add Order and OrderItem entities, list orders with customers, observe an N+1 query in the logs and fix it with a join fetch; add pagination.",
+   "homework": "Write down when a transaction is necessary in the order flow.",
+   "deliverable": "Order model with N+1 before/after evidence.",
+   "outcomes": [
+    "O5"
+   ],
+   "checkpoint": "Identify N+1; predict what a rollback does."
+  },
+  {
+   "n": 9,
+   "module": "M4",
+   "title": "Git workflow and builds",
+   "theory": [
+    "Branches, pull requests and merge conflicts",
+    ".gitignore and keeping secrets out of the repository",
+    "Maven profiles and building a runnable JAR",
+    "Commit message habits"
+   ],
+   "lab": "Create two branches that edit the same line, resolve the conflict, tag a release and build the JAR; load the database password from an environment variable.",
+   "homework": "Write a team branching convention for the project.",
+   "deliverable": "Repository with history, a tag and a conflict-resolution note.",
+   "outcomes": [
+    "O6"
+   ],
+   "checkpoint": "Order a pull-request workflow; resolve a conflict snippet."
+  },
+  {
+   "n": 10,
+   "module": "M4",
+   "title": "Testing backend applications",
+   "theory": [
+    "JUnit 5 and AssertJ",
+    "Mockito for service tests",
+    "MockMvc for controllers and @DataJpaTest",
+    "Test naming and coverage"
+   ],
+   "lab": "Write unit tests for the order service with a mocked repository, MockMvc tests for two endpoints and one repository test using an in-memory test database.",
+   "homework": "Add tests for three error cases (invalid input, missing id, out-of-stock).",
+   "deliverable": "Test suite that passes with mvn test.",
+   "outcomes": [
+    "O7"
+   ],
+   "checkpoint": "Choose what to mock; read a failing test report."
+  },
+  {
+   "n": 11,
+   "module": "M5",
+   "title": "Backend project: build",
+   "theory": [
+    "Requirements and API design",
+    "OpenAPI documentation",
+    "Logging with SLF4J",
+    "Working in small, reviewed increments"
+   ],
+   "lab": "Implement the Campus Store Order API endpoints for products, customers and orders with GST calculation and stock checks.",
+   "homework": "Update the API documentation and add log statements for key events.",
+   "deliverable": "Feature-complete API on a feature branch.",
+   "outcomes": [
+    "O8"
+   ],
+   "checkpoint": "Code review of a classmate's pull request against a checklist."
+  },
+  {
+   "n": 12,
+   "module": "M5",
+   "title": "Hardening and final demo",
+   "theory": [
+    "Pagination, sorting and error cases",
+    "README and Postman collection",
+    "Performance check of slow queries",
+    "Demo and retrospective"
+   ],
+   "lab": "Fix review comments, add pagination, profile one slow endpoint, finalise README and Postman collection and present a demo.",
+   "homework": "Write a short retrospective: what you would improve with more time.",
+   "deliverable": "Final project, demo and retrospective.",
+   "outcomes": [
+    "O8"
+   ],
+   "checkpoint": "Project viva with scenario questions."
+  }
+ ],
+ "projects": [
+  {
+   "title": "Campus Store Order API (Spring Boot, JPA, MySQL)",
+   "problem": "Build a backend REST API for a campus store: products, customers and orders with 18% GST calculation. Use Spring Boot, Spring Data JPA with MySQL, Maven and Git, with validation, consistent error responses and automated tests.",
+   "tasks": [
+    "Design the schema (products, customers, orders, order_items) and draw an ER diagram.",
+    "Implement CRUD endpoints for products and customers with validation and correct status codes.",
+    "Implement POST /api/orders that checks stock, calculates GST and saves the order in one transaction.",
+    "Add a central exception handler that returns JSON errors with 400, 404 and 409 where suitable.",
+    "Write unit tests with Mockito for the order service and MockMvc tests for two controllers.",
+    "Document the API in a README with sample curl calls and keep the work in Git with meaningful commits."
+   ],
+   "sampleInput": "POST /api/orders {\"customerId\":1,\"items\":[{\"productId\":3,\"qty\":2}]}",
+   "expectedOutput": "201 Created with the order total including 18% GST; stock reduced by 2; a request for more than the available stock returns 409 with a clear message.",
+   "rubric": [
+    {
+     "criterion": "Working endpoints and correct business rules",
+     "weight": 25
+    },
+    {
+     "criterion": "Data model, JPA mapping and transactions",
+     "weight": 20
+    },
+    {
+     "criterion": "Validation and error handling",
+     "weight": 15
+    },
+    {
+     "criterion": "Automated tests",
+     "weight": 20
+    },
+    {
+     "criterion": "Git history, README and build",
+     "weight": 20
+    }
+   ],
+   "extension": "Add pagination and sorting for GET /api/products and an endpoint that returns monthly sales totals."
+  }
+ ],
+ "lessons": [
+  {
+   "week": 1,
+   "title": "SQL joins for real reports",
+   "explain": "Relational databases keep data in separate tables to avoid repetition: customers in one table, orders in another. A join connects them using a key, usually a primary key in one table and a foreign key in the other. INNER JOIN keeps only matching rows; LEFT JOIN keeps every row from the left table even when there is no match, which is how you find customers who have never ordered.",
+   "steps": [
+    "Create customers(id, name) and orders(id, customer_id, amount).",
+    "Insert three customers and four orders; leave one customer without orders.",
+    "Write SELECT c.name, o.amount FROM customers c INNER JOIN orders o ON o.customer_id = c.id;",
+    "Change it to LEFT JOIN and notice the extra row with NULL.",
+    "Add GROUP BY c.name and SUM(o.amount) to produce a total per customer."
+   ],
+   "realWorld": "A shop keeps a customer register and a separate bill book. To see what each customer bought, you match the customer number written on each bill with the register.",
+   "worked": {
+    "problem": "Customers: Anu, Ravi, Meena. Orders: Anu 500, Anu 200, Ravi 300. Which query lists customers with no orders?",
+    "solution": "SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL; It returns Meena."
+   },
+   "mistakes": [
+    "Forgetting the ON condition, which produces every combination of rows.",
+    "Using INNER JOIN when the unmatched rows are exactly what you need.",
+    "Selecting columns with the same name from two tables without aliases."
+   ],
+   "practice": [
+    "Write a query that shows each customer and the number of orders (0 included).",
+    "Find the customer with the highest total spend.",
+    "Explain why a foreign key helps data quality."
+   ],
+   "diagram": {
+    "kind": "table",
+    "head": [
+     "customers.id",
+     "name",
+     "orders.customer_id",
+     "amount"
+    ],
+    "rows": [
+     [
+      "1",
+      "Anu",
+      "1",
+      "500"
+     ],
+     [
+      "1",
+      "Anu",
+      "1",
+      "200"
+     ],
+     [
+      "2",
+      "Ravi",
+      "2",
+      "300"
+     ],
+     [
+      "3",
+      "Meena",
+      "NULL",
+      "NULL"
+     ]
+    ],
+    "alt": {
+     "en": "Result of a LEFT JOIN of customers and orders.",
+     "ta": "customers மற்றும் orders-ன் LEFT JOIN முடிவு."
+    }
+   }
+  },
+  {
+   "week": 5,
+   "title": "Designing a REST endpoint with Spring Boot",
+   "explain": "A REST API exposes resources such as products through URLs and uses HTTP methods for actions: GET reads, POST creates, PUT or PATCH updates and DELETE removes. In Spring Boot a controller class maps a URL and method to a Java method, which calls a service and returns an object that Spring converts to JSON along with a suitable status code. Keeping the controller thin and the rules in a service makes the code easy to test.",
+   "steps": [
+    "Create a Product class with id, name and price.",
+    "Create ProductController annotated with @RestController and @RequestMapping(\"/api/products\").",
+    "Add @GetMapping(\"/{id}\") that calls productService.find(id).",
+    "Return 404 with a clear message when the product does not exist.",
+    "Add @PostMapping that validates the body and returns 201 with the saved product.",
+    "Call the endpoints with curl or Postman and compare the status codes."
+   ],
+   "realWorld": "A restaurant menu app calls the server to read the menu (GET) and to place an order (POST); the server answers with data and a status such as 201 Created.",
+   "worked": {
+    "problem": "A client calls GET /api/products/99 and no product 99 exists. What should the API return?",
+    "solution": "Status 404 Not Found with a short JSON error such as {\"message\":\"Product 99 not found\"}. Returning 200 with an empty body would hide the problem."
+   },
+   "mistakes": [
+    "Putting database or business logic directly in the controller.",
+    "Returning 200 for every outcome, including errors.",
+    "Using verbs in URLs, such as /getProduct, instead of nouns and HTTP methods."
+   ],
+   "practice": [
+    "Design the URLs and methods for customers: list, view, create, update, delete.",
+    "Add a query parameter ?minPrice= to filter products and test it.",
+    "Write the JSON body and expected status for a failed POST with a negative price."
+   ],
+   "diagram": {
+    "kind": "layers",
+    "nodes": [
+     {
+      "en": "Client: curl, browser, mobile app",
+      "ta": "Client: curl, உலாவி, மொபைல் செயலி"
+     },
+     {
+      "en": "Controller: URL + HTTP method",
+      "ta": "Controller: URL மற்றும் HTTP முறை"
+     },
+     {
+      "en": "Service: business rules",
+      "ta": "Service: வணிக விதிகள்"
+     },
+     {
+      "en": "Repository: database access",
+      "ta": "Repository: தரவுத்தள அணுகல்"
+     }
+    ],
+    "alt": {
+     "en": "Layers a REST request passes through.",
+     "ta": "REST கோரிக்கை கடந்து செல்லும் அடுக்குகள்."
+    }
+   }
+  }
+ ],
+ "assessmentBlueprint": {
+  "weeklyFormat": "Each week: a quiz mixing SQL result prediction, HTTP/REST scenarios and code reading, a lab committed to Git with a short note on what you observed in the logs.",
+  "practical": "Practical assessment: run the API, call endpoints with Postman or curl, show passing tests, demonstrate one validation error and explain the SQL generated by JPA.",
+  "rubric": [
+   {
+    "criterion": "Working endpoints and rules",
+    "weight": 30
+   },
+   {
+    "criterion": "Database and JPA design",
+    "weight": 20
+   },
+   {
+    "criterion": "Testing",
+    "weight": 20
+   },
+   {
+    "criterion": "Error handling and security hygiene",
+    "weight": 15
+   },
+   {
+    "criterion": "Git, documentation and explanation",
+    "weight": 15
+   }
+  ]
+ },
+ "careerOutcomes": [
+  "Prepares you for junior Java backend and API development tasks.",
+  "Builds a Git-hosted backend project that you can explain in technical discussions."
+ ],
+ "questions": [
+  {
+   "id": "ja-s1",
+   "week": 1,
+   "tier": "school",
+   "type": "mcq",
+   "skill": "Table and row idea",
+   "difficulty": 1,
+   "marks": 1,
+   "en": {
+    "q": "A school keeps a table with columns Roll No, Name and Class. In a database, one row of this table represents…",
+    "options": [
+     "One column heading",
+     "One student record",
+     "The whole school"
+    ],
+    "explain": "Each row is one record, here one student; each column is one kind of information."
+   },
+   "ta": {
+    "q": "ஒரு பள்ளி Roll No, Name, Class என்ற நெடுவரிசைகளுடன் அட்டவணை வைத்துள்ளது. தரவுத்தளத்தில் இந்த அட்டவணையின் ஒரு வரிசை எதைக் குறிக்கிறது?",
+    "options": [
+     "ஒரு நெடுவரிசைத் தலைப்பை",
+     "ஒரு மாணவரின் பதிவை",
+     "முழுப் பள்ளியை"
+    ],
+    "explain": "ஒவ்வொரு வரிசையும் ஒரு பதிவு; இங்கே ஒரு மாணவர். ஒவ்வொரு நெடுவரிசையும் ஒரு வகைத் தகவல்."
+   },
+   "answer": 1
+  },
+  {
+   "id": "ja-s2",
+   "week": 5,
+   "tier": "school",
+   "type": "mcq",
+   "skill": "API as a waiter",
+   "difficulty": 1,
+   "marks": 1,
+   "en": {
+    "q": "In a restaurant, the waiter carries your order to the kitchen and brings the food back. In a web application, what plays a similar role between the app and the server?",
+    "options": [
+     "An API",
+     "A keyboard",
+     "A printer"
+    ],
+    "explain": "An API takes a request to the server (the kitchen) and returns the response."
+   },
+   "ta": {
+    "q": "உணவகத்தில் பணியாளர் உங்கள் ஆர்டரைச் சமையலறைக்குக் கொண்டு சென்று உணவைக் கொண்டு வருகிறார். இணைய பயன்பாட்டில், செயலிக்கும் சர்வருக்கும் இடையே இதே பங்கை எது வகிக்கிறது?",
+    "options": [
+     "API",
+     "விசைப்பலகை",
+     "அச்சுப்பொறி"
+    ],
+    "explain": "API, கோரிக்கையை சர்வருக்கு (சமையலறை) கொண்டு சென்று பதிலைத் திருப்பித் தரும்."
+   },
+   "answer": 0
+  },
+  {
+   "id": "ja-s3",
+   "week": 10,
+   "tier": "school",
+   "type": "mcq",
+   "skill": "Why test software",
+   "difficulty": 1,
+   "marks": 1,
+   "en": {
+    "q": "Before printing exam papers, a teacher checks the answer key with sample questions. Why do programmers write tests in the same spirit?",
+    "options": [
+     "To check the code still works correctly after every change",
+     "To make the code look longer",
+     "To avoid saving the code"
+    ],
+    "explain": "Tests quickly show when a change breaks something that used to work."
+   },
+   "ta": {
+    "q": "வினாத்தாள்களை அச்சிடும் முன் ஆசிரியர் மாதிரிக் கேள்விகளால் விடைக் குறிப்பைச் சரிபார்க்கிறார். இதே நோக்கில் நிரலாளர்கள் ஏன் சோதனைகளை எழுதுகிறார்கள்?",
+    "options": [
+     "ஒவ்வொரு மாற்றத்திற்குப் பிறகும் நிரல் இன்னும் சரியாக வேலை செய்கிறதா எனப் பார்க்க",
+     "நிரலை நீளமாகக் காட்ட",
+     "நிரலைச் சேமிக்காமல் இருக்க"
+    ],
+    "explain": "முன்பு வேலை செய்த ஒன்றை ஒரு மாற்றம் உடைத்தால் சோதனைகள் உடனே காட்டும்."
+   },
+   "answer": 0
+  },
+  {
+   "id": "ja-s4",
+   "week": 9,
+   "tier": "school",
+   "type": "mcq",
+   "skill": "Why version control",
+   "difficulty": 1,
+   "marks": 1,
+   "en": {
+    "q": "Four friends each write a part of a group project and later combine all parts without losing anyone's work. Which tool does this for source code?",
+    "options": [
+     "Git",
+     "A calculator",
+     "A web browser only"
+    ],
+    "explain": "Git records every change and helps merge different people's work safely."
+   },
+   "ta": {
+    "q": "நான்கு நண்பர்கள் குழுத் திட்டத்தின் ஒவ்வொரு பகுதியை எழுதி, பின்னர் யாருடைய வேலையையும் இழக்காமல் இணைக்கிறார்கள். மூல நிரலுக்கு இதைச் செய்யும் கருவி எது?",
+    "options": [
+     "Git",
+     "கால்குலேட்டர்",
+     "இணைய உலாவி மட்டும்"
+    ],
+    "explain": "Git ஒவ்வொரு மாற்றத்தையும் பதிவு செய்து, பலரின் வேலையைப் பாதுகாப்பாக இணைக்க உதவும்."
+   },
+   "answer": 0
+  },
+  {
+   "id": "ja-c1",
+   "week": 1,
+   "tier": "college",
+   "type": "mcq",
+   "skill": "Predict GROUP BY result",
+   "difficulty": 2,
+   "marks": 2,
+   "en": {
+    "q": "Using the table shown, what does this query return?",
+    "scenario": "SELECT customer, SUM(amount)\nFROM orders\nGROUP BY customer;",
+    "options": [
+     "Anu 500, Ravi 300, Anu 200",
+     "Anu 700, Ravi 300",
+     "Anu 1000"
+    ],
+    "explain": "GROUP BY combines the rows of each customer. Anu has 500 + 200 = 700; Ravi has 300.",
+    "hint": "Add the amounts per customer."
+   },
+   "ta": {
+    "q": "காட்டப்பட்ட அட்டவணையைக் கொண்டு, இந்த query என்ன தரும்?",
+    "scenario": "நிரல்:\nSELECT customer, SUM(amount)\nFROM orders\nGROUP BY customer;",
+    "options": [
+     "Anu 500, Ravi 300, Anu 200",
+     "Anu 700, Ravi 300",
+     "Anu 1000"
+    ],
+    "explain": "GROUP BY ஒவ்வொரு வாடிக்கையாளரின் வரிசைகளையும் ஒன்றாக்கும். Anu: 500 + 200 = 700; Ravi: 300.",
+    "hint": "ஒவ்வொரு வாடிக்கையாளருக்கும் தொகைகளைக் கூட்டுங்கள்."
+   },
+   "answer": 1,
+   "diagram": {
+    "kind": "table",
+    "head": [
+     "id",
+     "customer",
+     "amount (₹)"
+    ],
+    "rows": [
+     [
+      "1",
+      "Anu",
+      "500"
+     ],
+     [
+      "2",
+      "Ravi",
+      "300"
+     ],
+     [
+      "3",
+      "Anu",
+      "200"
+     ]
+    ],
+    "alt": {
+     "en": "The orders table with three rows.",
+     "ta": "மூன்று வரிசைகள் கொண்ட orders அட்டவணை."
+    }
+   }
+  },
+  {
+   "id": "ja-c2",
+   "week": 5,
+   "tier": "college",
+   "type": "match",
+   "skill": "HTTP status codes",
+   "difficulty": 2,
+   "marks": 3,
+   "en": {
+    "q": "Match each HTTP status code with the situation it should report.",
+    "pairs": [
+     {
+      "l": "200 OK",
+      "r": "The product was found and returned"
+     },
+     {
+      "l": "201 Created",
+      "r": "A new product was saved successfully"
+     },
+     {
+      "l": "404 Not Found",
+      "r": "No product exists with that id"
+     },
+     {
+      "l": "400 Bad Request",
+      "r": "The request body is invalid or incomplete"
+     }
+    ],
+    "explain": "Correct status codes let clients react properly: success, created, missing resource, or invalid input."
+   },
+   "ta": {
+    "q": "ஒவ்வொரு HTTP நிலைக் குறியீட்டையும் அது தெரிவிக்க வேண்டிய சூழலுடன் பொருத்துங்கள்.",
+    "pairs": [
+     {
+      "l": "200 OK",
+      "r": "பொருள் கண்டறியப்பட்டுத் திருப்பி அனுப்பப்பட்டது"
+     },
+     {
+      "l": "201 Created",
+      "r": "புதிய பொருள் வெற்றிகரமாகச் சேமிக்கப்பட்டது"
+     },
+     {
+      "l": "404 Not Found",
+      "r": "அந்த id கொண்ட பொருள் இல்லை"
+     },
+     {
+      "l": "400 Bad Request",
+      "r": "கோரிக்கையின் உள்ளடக்கம் தவறு அல்லது முழுமையற்றது"
+     }
+    ],
+    "explain": "சரியான நிலைக் குறியீடுகள் வெற்றி, உருவாக்கம், இல்லாத வளம், தவறான உள்ளீடு ஆகியவற்றை client சரியாகக் கையாள உதவும்."
+   },
+   "diagram": {
+    "kind": "table",
+    "head": [
+     "Method + URL",
+     "Meaning",
+     "Typical status"
+    ],
+    "rows": [
+     [
+      "GET /products/5",
+      "Read product 5",
+      "200 or 404"
+     ],
+     [
+      "POST /products",
+      "Create a product",
+      "201 or 400"
+     ],
+     [
+      "PUT /products/5",
+      "Replace product 5",
+      "200 or 404"
+     ],
+     [
+      "DELETE /products/5",
+      "Remove product 5",
+      "204 or 404"
+     ]
+    ],
+    "alt": {
+     "en": "Common REST requests and their usual status codes.",
+     "ta": "பொதுவான REST கோரிக்கைகளும் அவற்றின் வழக்கமான நிலைக் குறியீடுகளும்."
+    }
+   }
+  },
+  {
+   "id": "ja-c3",
+   "week": 2,
+   "tier": "college",
+   "type": "mcq",
+   "skill": "Use PreparedStatement",
+   "difficulty": 2,
+   "marks": 2,
+   "en": {
+    "q": "Which is the correct way to run a query with an email typed by a user?",
+    "options": [
+     "\"SELECT * FROM users WHERE email='\" + email + \"'\"",
+     "PreparedStatement with \"SELECT * FROM users WHERE email = ?\" and setString(1, email)",
+     "Build the text with String.format and run it with Statement"
+    ],
+    "explain": "Parameter placeholders keep user input as data, never as part of the SQL command.",
+    "hint": "Which option uses a ? placeholder?"
+   },
+   "ta": {
+    "q": "பயனர் தட்டச்சு செய்த மின்னஞ்சலுடன் query இயக்க சரியான வழி எது?",
+    "options": [
+     "\"SELECT * FROM users WHERE email='\" + email + \"'\"",
+     "\"SELECT * FROM users WHERE email = ?\" உடன் PreparedStatement மற்றும் setString(1, email)",
+     "String.format கொண்டு உரையை உருவாக்கி Statement மூலம் இயக்குவது"
+    ],
+    "explain": "Parameter placeholder-கள் பயனர் உள்ளீட்டை எப்போதும் தரவாகவே வைக்கும்; SQL கட்டளையின் பகுதியாக்காது.",
+    "hint": "? placeholder உள்ள விருப்பம் எது?"
+   },
+   "answer": 1
+  },
+  {
+   "id": "ja-c4",
+   "week": 7,
+   "tier": "college",
+   "type": "mcq",
+   "skill": "Spring Data repository",
+   "difficulty": 2,
+   "marks": 2,
+   "en": {
+    "q": "With Spring Data JPA you write only an interface. Which methods do you get without writing any SQL?",
+    "scenario": "public interface StudentRepository\n        extends JpaRepository<Student, Long> { }",
+    "options": [
+     "None; you must implement everything",
+     "save, findById, findAll and deleteById",
+     "Only methods that start with get"
+    ],
+    "explain": "JpaRepository supplies the common CRUD methods. Spring creates the implementation at run time."
+   },
+   "ta": {
+    "q": "Spring Data JPA-வில் நீங்கள் ஒரு interface மட்டுமே எழுதுகிறீர்கள். SQL எழுதாமலேயே எந்த method-கள் கிடைக்கும்?",
+    "scenario": "நிரல்:\npublic interface StudentRepository\n        extends JpaRepository<Student, Long> { }",
+    "options": [
+     "எதுவும் இல்லை; எல்லாவற்றையும் நீங்களே எழுத வேண்டும்",
+     "save, findById, findAll, deleteById",
+     "get என்று தொடங்கும் method-கள் மட்டும்"
+    ],
+    "explain": "JpaRepository பொதுவான CRUD method-களைத் தரும். செயலாக்கத்தை Spring இயக்க நேரத்தில் உருவாக்கும்."
+   },
+   "answer": 1
+  },
+  {
+   "id": "ja-p1",
+   "week": 2,
+   "tier": "professional",
+   "type": "mcq",
+   "skill": "Recognise SQL injection",
+   "difficulty": 3,
+   "marks": 2,
+   "en": {
+    "q": "A login screen builds this query. A user types   ' OR '1'='1   as the name. What happens and what is the fix?",
+    "scenario": "String sql = \"SELECT * FROM users WHERE name='\" + name + \"'\";",
+    "options": [
+     "Nothing unusual; the query finds no user",
+     "The condition becomes always true and the query may return every user; use a PreparedStatement with parameters",
+     "The database refuses all queries from now on"
+    ],
+    "explain": "The input changes the meaning of the SQL. Parameterised queries treat input purely as a value.",
+    "hint": "Write out the final SQL text."
+   },
+   "ta": {
+    "q": "ஒரு உள்நுழைவுத் திரை இந்த query-ஐ உருவாக்குகிறது. பயனர் பெயராக   ' OR '1'='1   என்று தட்டச்சு செய்கிறார். என்ன நடக்கும், தீர்வு என்ன?",
+    "scenario": "நிரல்:\nString sql = \"SELECT * FROM users WHERE name='\" + name + \"'\";",
+    "options": [
+     "விசேஷம் எதுவும் இல்லை; query எந்த பயனரையும் கண்டறியாது",
+     "நிபந்தனை எப்போதும் உண்மையாகி, query எல்லாப் பயனர்களையும் தரக்கூடும்; parameter உடன் PreparedStatement பயன்படுத்த வேண்டும்",
+     "இனி எல்லா query-களையும் தரவுத்தளம் மறுக்கும்"
+    ],
+    "explain": "உள்ளீடு SQL-ன் பொருளையே மாற்றிவிடுகிறது. Parameterised query-கள் உள்ளீட்டை வெறும் மதிப்பாகவே கருதும்.",
+    "hint": "இறுதி SQL உரையை எழுதிப் பாருங்கள்."
+   },
+   "answer": 1
+  },
+  {
+   "id": "ja-p2",
+   "week": 5,
+   "tier": "professional",
+   "type": "sequence",
+   "skill": "Flow of a REST request",
+   "difficulty": 2,
+   "marks": 3,
+   "en": {
+    "q": "Order how a request such as GET /api/products/5 travels through a layered Spring Boot application.",
+    "items": [
+     "Client sends the HTTP request",
+     "The controller receives it and calls the service",
+     "The service applies business rules",
+     "The repository reads the row from MySQL",
+     "The controller returns a JSON response with a status code"
+    ],
+    "explain": "Each layer has one job: controller handles HTTP, service holds rules, repository talks to the database."
+   },
+   "ta": {
+    "q": "GET /api/products/5 போன்ற கோரிக்கை அடுக்கு அமைப்புள்ள Spring Boot பயன்பாட்டில் எப்படிப் பயணிக்கிறது என்பதை வரிசைப்படுத்துங்கள்.",
+    "items": [
+     "Client HTTP கோரிக்கையை அனுப்புகிறது",
+     "Controller அதைப் பெற்று service-ஐ அழைக்கிறது",
+     "Service வணிக விதிகளைப் பயன்படுத்துகிறது",
+     "Repository MySQL-ல் இருந்து வரிசையைப் படிக்கிறது",
+     "Controller நிலைக் குறியீட்டுடன் JSON பதிலைத் தருகிறது"
+    ],
+    "explain": "ஒவ்வொரு அடுக்குக்கும் ஒரே வேலை: controller HTTP-ஐக் கையாளும், service விதிகளை வைத்திருக்கும், repository தரவுத்தளத்துடன் பேசும்."
+   },
+   "diagram": {
+    "kind": "layers",
+    "nodes": [
+     {
+      "en": "Controller (HTTP)",
+      "ta": "Controller (HTTP கையாளுதல்)"
+     },
+     {
+      "en": "Service (business rules)",
+      "ta": "Service (வணிக விதிகள்)"
+     },
+     {
+      "en": "Repository (JPA)",
+      "ta": "Repository (JPA தரவு அணுகல்)"
+     },
+     {
+      "en": "MySQL database",
+      "ta": "MySQL தரவுத்தளம்"
+     }
+    ],
+    "alt": {
+     "en": "Layers of a Spring Boot backend from controller to database.",
+     "ta": "controller-ல் இருந்து தரவுத்தளம் வரை Spring Boot பின்புல அடுக்குகள்."
+    }
+   }
+  },
+  {
+   "id": "ja-p3",
+   "week": 6,
+   "tier": "professional",
+   "type": "mcq",
+   "skill": "Validate input and return 400",
+   "difficulty": 2,
+   "marks": 2,
+   "en": {
+    "q": "A client posts a new product with an empty name. What should the API do?",
+    "options": [
+     "Save it and return 200",
+     "Reject it with 400 Bad Request and a clear message about the name field",
+     "Crash with a 500 error and a stack trace"
+    ],
+    "explain": "Bean Validation plus a central exception handler lets the API return a helpful 400 instead of leaking an internal 500 error.",
+    "hint": "Whose mistake is it: client or server?"
+   },
+   "ta": {
+    "q": "ஒரு client காலிப் பெயருடன் புதிய பொருளை அனுப்புகிறது. API என்ன செய்ய வேண்டும்?",
+    "options": [
+     "சேமித்து 200 தருவது",
+     "400 Bad Request உடன் பெயர் புலம் பற்றிய தெளிவான செய்தியுடன் நிராகரிப்பது",
+     "500 பிழையுடனும் stack trace-உடனும் செயலிழப்பது"
+    ],
+    "explain": "Bean Validation மற்றும் மைய exception handler மூலம் உள் 500 பிழையை வெளிப்படுத்தாமல் பயனுள்ள 400-ஐத் தரலாம்.",
+    "hint": "தவறு client-உடையதா, server-உடையதா?"
+   },
+   "answer": 1
+  },
+  {
+   "id": "ja-p4",
+   "week": 10,
+   "tier": "professional",
+   "type": "multi",
+   "skill": "Choose backend tests",
+   "difficulty": 2,
+   "marks": 3,
+   "en": {
+    "q": "You are testing an OrderService and its controller. Which approaches are good practice?",
+    "options": [
+     "Unit test the service with a mocked repository",
+     "Run the tests against the production database",
+     "Use MockMvc to check the controller's status codes and JSON",
+     "Skip tests for error cases because they are rare"
+    ],
+    "explain": "Mocks make service tests fast and isolated, MockMvc checks the web layer, and tests should never touch production data."
+   },
+   "ta": {
+    "q": "ஒரு OrderService-ஐயும் அதன் controller-ஐயும் சோதிக்கிறீர்கள். எவை நல்ல நடைமுறைகள்?",
+    "options": [
+     "Mock செய்த repository உடன் service-க்கு unit சோதனை",
+     "உற்பத்தி (production) தரவுத்தளத்தில் சோதனைகளை இயக்குவது",
+     "controller-ன் நிலைக் குறியீடுகளையும் JSON-ஐயும் சரிபார்க்க MockMvc பயன்படுத்துவது",
+     "பிழை நிலைகள் அரிது என்பதால் அவற்றுக்குச் சோதனை எழுதாமல் விடுவது"
+    ],
+    "explain": "Mock-கள் service சோதனைகளை வேகமாகவும் தனிமைப்படுத்தியும் வைக்கும்; MockMvc web அடுக்கைச் சோதிக்கும்; சோதனைகள் production தரவைத் தொடவே கூடாது."
+   },
+   "answer": [
+    0,
+    2
+   ]
+  },
+  {
+   "id": "ja-p5",
+   "week": 8,
+   "tier": "professional",
+   "type": "mcq",
+   "skill": "Recognise the N+1 query problem",
+   "difficulty": 3,
+   "marks": 2,
+   "en": {
+    "q": "Listing 100 orders triggers 1 query for the orders and then 100 more queries, one per customer. What is this and how is it usually fixed?",
+    "options": [
+     "A cache hit; nothing to fix",
+     "The N+1 query problem; fetch the customer together with the orders using a join fetch or entity graph",
+     "A MySQL licensing issue"
+    ],
+    "explain": "Lazy loading inside a loop causes one extra query per row. Fetching the related data in the same query removes the extra round trips.",
+    "hint": "Count the total queries: 1 + 100."
+   },
+   "ta": {
+    "q": "100 ஆர்டர்களைப் பட்டியலிடும்போது ஆர்டர்களுக்கு 1 query-உம், பின் ஒவ்வொரு வாடிக்கையாளருக்கும் ஒன்று என 100 query-களும் நடக்கின்றன. இது என்ன, வழக்கமாக எப்படித் தீர்ப்பார்கள்?",
+    "options": [
+     "Cache hit; சரிசெய்ய எதுவும் இல்லை",
+     "N+1 query சிக்கல்; join fetch அல்லது entity graph கொண்டு ஆர்டர்களுடன் சேர்த்தே வாடிக்கையாளரைப் பெறுவது",
+     "MySQL உரிமச் சிக்கல்"
+    ],
+    "explain": "சுழற்சிக்குள் lazy loading ஒவ்வொரு வரிசைக்கும் கூடுதல் query-ஐ உருவாக்கும். தொடர்புடைய தரவை அதே query-ல் பெற்றால் கூடுதல் பயணங்கள் நீங்கும்.",
+    "hint": "மொத்த query-களை எண்ணுங்கள்: 1 + 100."
+   },
+   "answer": 1
+  }
+ ]
+}

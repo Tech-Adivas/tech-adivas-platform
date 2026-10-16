@@ -1,0 +1,771 @@
+[
+  {
+    "id": "M5-L01",
+    "description": "Explain fact tables, dimension tables, grain and the star schema, and decide which Tamarind Lane tables are facts and which are dimensions.",
+    "objectives": [
+      "Define a fact table, a dimension table and the grain of a fact table in plain words",
+      "Classify each Tamarind Lane Retail table as fact or dimension and justify the choice",
+      "Compare a flat file, a star schema and a snowflake schema",
+      "Explain why a star schema makes filters, totals and DAX measures predictable"
+    ],
+    "explain": "A data model is the set of tables in your Power BI file and the links between them. Before you write any DAX you must decide what the tables are and how they connect. A good model makes every number trustworthy. A poor model gives totals that nobody can explain.\n\nTables in an analytical model play one of two roles. A fact table records events that happened and can be counted or added: a sale, a refund, a visit. A dimension table describes the things the events are about: which product, which customer, which branch, which date. Facts answer \"how much?\" and \"how many?\". Dimensions answer \"by what?\", \"for whom?\" and \"where?\".\n\nAt Tamarind Lane Retail the Sales table is the main fact table. One row is one sales line: one product on one order. That sentence is the grain of the table. The grain is what one row means. Always write the grain down first, because every measure you build later depends on it. Sales has {{n:rows.sales}} rows, so there are {{n:rows.sales}} sales lines, but only {{n:all.orders}} orders, because an order holds one to three lines. Counting rows of Sales counts lines, not orders. This is the first trap of data modelling.\n\nNotice what Sales does not store. It has no product name, no category, no branch city, no month name and no sales amount. It stores only keys (Branch ID, Customer ID, Product ID, Order Date) and the numbers that belong to the event (Quantity, Unit Price, Discount Pct). Everything descriptive lives in a dimension: Products, Customers, Branches and Calendar. The Returns table is a second, smaller fact table: one row per return, linked to the sale it came from.\n\nDraw the tables with Sales in the middle and the dimensions around it, and the shape looks like a star. This is the star schema. Each dimension connects to the fact table by one relationship, and dimensions do not connect to each other. A filter on Branches[Branch Name] reaches Sales in one step. A filter on Products[Category] reaches Sales in one step. Because there is exactly one path from any dimension to the facts, DAX has no choice to make and the answer is predictable.\n\nThere are two other shapes you will meet. A flat file (one wide table, like the Excel sheets from Module 3) repeats the product name, category and city on every row. It is easy to start with but it wastes space, makes updates risky and makes it hard to count things such as \"products\" or \"branches\" correctly. A snowflake schema splits a dimension into further tables, for example Products to Subcategories to Categories. It saves a little space but adds relationships and slows learners down. For this course and for most business reports, flatten the snowflake: keep Category and Subcategory as columns inside Products.\n\nThe rule of thumb for building a model: put numbers you add up in the fact table, put descriptions you slice by in dimensions, keep every dimension one hop from the fact, and keep dimension rows unique. The next lessons add keys, relationships and a proper date table to this picture.",
+    "topics": [
+      {
+        "title": "Facts and dimensions",
+        "points": [
+          "A fact table stores events (sales lines, returns). Its rows are usually many and grow over time.",
+          "A dimension table stores descriptions (product, customer, branch, date). Its rows are fewer and each is unique.",
+          "Columns you slice, filter or group by belong in dimensions. Columns you add up belong in facts."
+        ]
+      },
+      {
+        "title": "Grain",
+        "points": [
+          "Grain is what one row of a fact table means. For Sales it is one product on one order.",
+          "Counting rows of Sales gives lines ({{n:rows.sales}}), not orders ({{n:all.orders}}). Count orders with DISTINCTCOUNT on Order ID.",
+          "Never mix two grains in one table, for example order totals and line items together."
+        ]
+      },
+      {
+        "title": "Star, flat and snowflake",
+        "points": [
+          "Star: one fact table in the middle, dimensions around it, one relationship each.",
+          "Flat: everything in one wide table. Quick to start, hard to keep correct.",
+          "Snowflake: dimensions split into more tables. Flatten them into one dimension when you can."
+        ]
+      }
+    ],
+    "realWorld": "Madurai branch manager Lakshmi asks why the old Excel report says there were {{n:rows.sales}} sales while the accounts team says {{n:all.orders}} orders. Both numbers are correct. One counts sales lines and the other counts distinct orders, because an order can hold up to three lines. Once the Tamarind Lane model has a clearly defined fact table with a written grain, the Power BI report can show both numbers under separate names, and the argument ends.",
+    "steps": [
+      "Write the grain of the Sales table as one sentence: one row is one product sold on one order.",
+      "List the six tables of the Tamarind Lane model: Sales, Products, Customers, Branches, Calendar, Returns.",
+      "For each table, decide: does a row record something that happened (fact) or describe something (dimension)?",
+      "For each table write its key column: the column that identifies one row.",
+      "Draw Sales in the centre of a sheet of paper and the four dimensions around it. Add Returns beside Sales.",
+      "Mark which columns of Sales are keys that point to a dimension and which are numeric measures of the event.",
+      "Check that no dimension connects directly to another dimension. If you drew such a line, remove it."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "Role of each table in the model",
+        "code": "Table      Role        One row is...                   Key\nSales      Fact       one product on one order        Sale ID\nReturns    Fact       one return of a sale            Return ID\nProducts   Dimension  one product                     Product ID\nCustomers  Dimension  one customer                    Customer ID\nBranches   Dimension  one branch                      Branch ID\nCalendar   Dimension  one calendar day                Date",
+        "note": "Returns is a second fact table that hangs off Sales through Sale ID. Dimensions never connect to each other.",
+        "expected": "Six rows. Two facts (Sales, Returns) and four dimensions (Products, Customers, Branches, Calendar)."
+      },
+      {
+        "lang": "sql",
+        "title": "A fact row holds keys and numbers, not descriptions",
+        "code": "SELECT sale_id, order_id, order_date, branch_id, customer_id, product_id, quantity, unit_price, discount_pct\nFROM sales\nORDER BY sale_id\nLIMIT 3",
+        "note": "There is no product name, city or amount. To describe a sale you must follow a key into a dimension.",
+        "expected": "@run"
+      }
+    ],
+    "worked": {
+      "problem": "A colleague builds a single sheet with 5,000 rows containing sale_id, product_name, category, branch_city, customer_segment, quantity and unit_price repeated on every row. Product P106 is later renamed. Explain what must change in the flat sheet and what must change in a star schema.",
+      "solution": "In the flat sheet, every row that sold product P106 holds the old name, so you must find and edit all of them. If you miss one, the report shows the product under two names and any count of products is wrong. In the star schema the name is stored once, in the Products table, in the row whose Product ID is P106. Sales rows only hold the key P106. You change one cell and every visual updates. This is the practical reason to separate facts from dimensions."
+    },
+    "mistakes": [
+      "Treating row count of Sales as the number of orders. Sales rows are lines. One order has one to three lines, so use DISTINCTCOUNT on Order ID for orders.",
+      "Copying Category or City onto the fact table 'to save a relationship'. This repeats text 5,000 times and breaks the single source of truth for descriptions.",
+      "Connecting two dimensions to each other, for example Customers to Branches by City. That creates a second filter path and the model becomes ambiguous.",
+      "Storing a pre-calculated total in a dimension. Totals belong in measures so that they respond to filters."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "I cannot decide whether a table is a fact or a dimension.",
+        "fix": "Ask: does one row describe an event with a date and numbers (fact), or does it describe a thing that exists independently (dimension)? If the table will keep growing every day, it is almost always a fact."
+      },
+      {
+        "problem": "My model looks like a web, with many lines between dimensions.",
+        "fix": "Remove dimension-to-dimension links. Every dimension should connect only to the fact table. If two dimensions need to be related, the link goes through Sales."
+      }
+    ],
+    "practice": [
+      "Write the grain of the Returns table in one sentence and list two columns that belong to it.",
+      "Suppose Tamarind Lane starts tracking staff attendance, one row per employee per day. State whether it is a fact or dimension, and name two dimensions it would connect to.",
+      "A friend says Products[Category] should also be a column in Sales for speed. Write three sentences explaining why you disagree."
+    ],
+    "takeaways": [
+      "Facts record events and are added up. Dimensions describe the things you slice by.",
+      "Write the grain first: Sales is one row per product per order.",
+      "A star schema has one fact table in the middle and dimensions one relationship away.",
+      "Flatten snowflakes into one dimension and never connect dimensions to each other."
+    ],
+    "selfCheck": [
+      {
+        "q": "Sales has {{n:rows.sales}} rows and the business has {{n:all.orders}} orders. Why are the numbers different?",
+        "a": "The grain of Sales is one line, and an order can have one to three lines, so lines outnumber orders."
+      },
+      {
+        "q": "Which table is the right home for Category: Sales or Products?",
+        "a": "Products. Category describes a product, so it is stored once per product in the dimension."
+      },
+      {
+        "q": "Is Returns a fact or a dimension table, and why?",
+        "a": "A fact table: each row records an event (a return) with a date and numbers (quantity, refund amount)."
+      }
+    ],
+    "completion": "You have written the grain of Sales, classified all six tables as fact or dimension, and drawn the star with Sales in the centre.",
+    "datasets": [
+      "DS-01"
+    ],
+    "diagram": {
+      "kind": "hub",
+      "center": {
+        "en": "Sales (fact)",
+        "ta": "Sales (உண்மை அட்டவணை)"
+      },
+      "nodes": [
+        {
+          "en": "Products",
+          "ta": "Products (பொருட்கள்)"
+        },
+        {
+          "en": "Customers",
+          "ta": "Customers (வாடிக்கையாளர்கள்)"
+        },
+        {
+          "en": "Branches",
+          "ta": "Branches (கிளைகள்)"
+        },
+        {
+          "en": "Calendar",
+          "ta": "Calendar (தேதிகள்)"
+        },
+        {
+          "en": "Returns",
+          "ta": "Returns (திரும்பப் பெறல்)"
+        }
+      ],
+      "alt": {
+        "en": "Star schema with the Sales fact table in the centre and Products, Customers, Branches, Calendar and Returns around it.",
+        "ta": "நடுவில் Sales fact table; சுற்றிலும் Products, Customers, Branches, Calendar, Returns அட்டவணைகள் உள்ள star schema."
+      },
+      "caption": {
+        "en": "Each dimension connects to the fact table once. Dimensions do not connect to each other.",
+        "ta": "ஒவ்வொரு dimension-உம் fact table-உடன் ஒரு முறை மட்டும் இணைகிறது. Dimensions தங்களுக்குள் இணைவதில்லை."
+      }
+    }
+  },
+  {
+    "id": "M5-L02",
+    "description": "Create relationships in Power BI between Sales and its dimensions and set the correct key, cardinality and cross-filter direction for each.",
+    "objectives": [
+      "Identify a primary key and a foreign key and check that a dimension key is unique",
+      "Create one-to-many relationships from each dimension to Sales in Model view",
+      "Choose single or both cross-filter direction and explain the risk of both",
+      "Diagnose an ambiguous or many-to-many relationship before it spoils the totals"
+    ],
+    "explain": "A relationship tells Power BI how two tables are connected so that a filter on one table reaches the other. It is the road along which filters travel. Without it, a Category slicer cannot change Sales.\n\nA relationship joins one column in each table. In a dimension that column is the primary key: it identifies one row and its values never repeat. Products[Product ID] is a primary key. In the fact table the matching column is a foreign key: it points to a dimension row and its values repeat many times. Sales[Product ID] is a foreign key, because the same product appears on many sales lines. The two columns must have the same data type and the same style of values (P106 matches P106, not p106 or \"P106 \").\n\nCardinality describes how many rows on each side can match. The normal case is one-to-many: one row on the dimension side, many rows on the fact side. Customers to Sales is one-to-many because one customer has many sales lines. Power BI draws a 1 at the dimension end and a * at the fact end. A many-to-many relationship means neither column is unique. It is allowed, but it is a warning sign for beginners: it usually means a dimension has duplicate keys. Check the key before you accept it. In SQL you would test it with COUNT(*) against COUNT(DISTINCT key).\n\nCross-filter direction says which way filters flow. Single means the dimension filters the fact table, and that is the direction you want almost always. Choosing a Branch filters Sales. Both means filters also flow back from the fact to the dimension. That sounds helpful, but it has a cost. Tamarind Lane has {{n:rows.customers}} customers but only {{n:all.customers}} have bought anything, so {{n:customers_never_bought}} customers never appear in Sales. With a single direction, a Customer slicer lists all {{n:rows.customers}}. With both directions, a Product slicer would hide customers who did not buy that product and even those four. That can surprise users, and when more than one path exists between two tables Power BI cannot choose and reports an ambiguity. Keep the direction single and solve special cases inside a measure.\n\nA dimension row with no sales is fine. A fact row with no matching dimension row is a problem: Power BI puts those sales under a (Blank) member in visuals. That is called a referential integrity break, and you can detect it by comparing counts.\n\nFinally, each relationship may be active or inactive. Only one active relationship can exist between two tables, and filters travel only along active ones. Lesson M5-L03 covers inactive relationships. For the Tamarind Lane star you need four active, one-to-many, single-direction relationships: Products, Customers, Branches and Calendar to Sales; plus Sales to Returns on Sale ID.",
+    "topics": [
+      {
+        "title": "Keys",
+        "points": [
+          "Primary key: unique, no blanks, identifies one row (Products[Product ID]).",
+          "Foreign key: repeats in the fact table and points to a dimension row (Sales[Product ID]).",
+          "Both columns need the same data type and identical values. Hidden spaces or case differences break matches."
+        ]
+      },
+      {
+        "title": "Cardinality",
+        "points": [
+          "One-to-many is the default and the correct choice for dimension to fact.",
+          "Many-to-many usually means a duplicated key in a dimension. Fix the data before using it.",
+          "One-to-one means both tables could be one table. Merge them unless there is a reason not to."
+        ]
+      },
+      {
+        "title": "Cross-filter direction",
+        "points": [
+          "Single: the dimension filters the fact table. Use this by default.",
+          "Both: filters travel in both directions. It can change slicer lists and create ambiguous paths.",
+          "If you need a reverse filter once, do it inside a measure with CALCULATE rather than in the model."
+        ]
+      }
+    ],
+    "realWorld": "Coimbatore's analyst adds a Product slicer next to a Customer slicer. After switching the Sales-to-Customers relationship to both directions, the customer list shrinks whenever a product is chosen, and the {{n:customers_never_bought}} customers who never bought drop out of the list whenever any product is selected. A supervisor thinks customers are missing from the data. They are not: the model hides them because of the bidirectional filter. Setting the direction back to single restores all {{n:rows.customers}} customers in the list.",
+    "steps": [
+      "Open Model view and arrange Sales in the centre with the dimensions around it.",
+      "Before connecting, confirm each dimension key is unique: the row count should equal the distinct count of the key.",
+      "Drag Products[Product ID] onto Sales[Product ID]. Double-click the line and confirm One to many, Single direction and Make this relationship active.",
+      "Repeat for Customers[Customer ID] to Sales[Customer ID] and Branches[Branch ID] to Sales[Branch ID].",
+      "Connect Calendar[Date] to Sales[Order Date].",
+      "Connect Sales[Sale ID] to Returns[Sale ID]. The one side is Sales, the many side is Returns.",
+      "Check every line: the 1 sits at the dimension, the * sits at the fact, the arrow points from dimension to fact.",
+      "Create a test table visual with Branches[Branch Name] and the sum of Sales[Quantity]. The branch rows should add to {{n:all.units}} units."
+    ],
+    "examples": [
+      {
+        "lang": "sql",
+        "title": "Is the dimension key unique?",
+        "code": "SELECT COUNT(*) AS rows_in_customers,\n       COUNT(DISTINCT customer_id) AS distinct_keys\nFROM customers",
+        "note": "If the two numbers differ, the key is duplicated and a one-to-many relationship will be rejected or misleading.",
+        "expected": "@run"
+      },
+      {
+        "lang": "sql",
+        "title": "Does every sale have a matching product?",
+        "code": "SELECT COUNT(*) AS sales_without_product\nFROM sales s\nLEFT JOIN products p ON p.product_id = s.product_id\nWHERE p.product_id IS NULL",
+        "expected": "@run",
+        "note": "Zero means no referential integrity break for the product relationship."
+      },
+      {
+        "lang": "text",
+        "title": "The relationships in the Tamarind Lane model",
+        "code": "From (one side)           To (many side)         Cardinality  Direction  Active\nProducts[Product ID]      Sales[Product ID]      1 : *        Single     Yes\nCustomers[Customer ID]    Sales[Customer ID]     1 : *        Single     Yes\nBranches[Branch ID]       Sales[Branch ID]       1 : *        Single     Yes\nCalendar[Date]            Sales[Order Date]      1 : *        Single     Yes\nSales[Sale ID]            Returns[Sale ID]       1 : *        Single     Yes",
+        "expected": "Five lines in Model view, every arrow pointing from the 1 side to the * side."
+      }
+    ],
+    "worked": {
+      "problem": "You connect Branches[City] to Customers[City] because you want to see customers by branch city. Then you also keep Branches[Branch ID] to Sales[Branch ID] and Customers[Customer ID] to Sales[Customer ID]. Explain what is wrong.",
+      "solution": "Branches now reaches Sales by two routes: directly by Branch ID, and through Customers by City. Two active paths make the model ambiguous, so Power BI deactivates one of them or gives unpredictable results. There is a second problem of meaning: City links a customer's home city to a branch, but a customer can buy at any branch, so the route does not mean 'sales at this branch'. The fix is to delete the Branches-to-Customers relationship. If you need customers by branch, use the Branch ID on Sales: customers who bought at Chennai is a distinct count of Customer ID in Sales filtered by Branches[Branch Name]."
+    },
+    "mistakes": [
+      "Setting cross-filter direction to Both 'to make slicers work'. It can hide rows from slicers and create ambiguous paths. Use single direction and fix the specific case in DAX.",
+      "Joining on a column that looks like a key but is not unique, such as Customers[City], where many customers share one city. A key must identify exactly one row.",
+      "Creating the relationship backwards so the 1 is on Sales. Dimension rows would then be filtered by facts, and the model would not behave as a star.",
+      "Ignoring a yellow warning about many-to-many. It usually means duplicated keys in the dimension, and totals will be wrong."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Power BI says the relationship cannot be created because one of the columns must have unique values.",
+        "fix": "The column you picked as the one side has duplicates. Check it with a distinct count, remove duplicate rows in Power Query, or choose the real key column."
+      },
+      {
+        "problem": "A table visual shows the same Total Sales on every row.",
+        "fix": "The dimension column you used is not connected to Sales, or the relationship is inactive. Open Model view and check that an active line joins that dimension to Sales."
+      },
+      {
+        "problem": "A (Blank) row appears in a visual with a value.",
+        "fix": "Some Sales rows have a key with no match in the dimension. Find the unmatched keys by comparing the two tables and fix the source or the dimension."
+      }
+    ],
+    "practice": [
+      "For each of the five Tamarind Lane relationships write the one side, the many side and the key column on each. Then draw the arrows.",
+      "Create a table visual with Customers[Segment] and the sum of Sales[Quantity] and change the Sales-Customers direction to Both, then back to Single. Describe in two sentences whether the numbers changed and why.",
+      "Run the SQL checks for the other three dimension keys (products, branches, and the calendar date) and record whether each key is unique."
+    ],
+    "takeaways": [
+      "A relationship joins a unique key on the dimension to a repeating foreign key on the fact.",
+      "The right cardinality for a dimension to Sales is one-to-many with single direction.",
+      "Both-direction filters can hide slicer values and create ambiguous paths. Avoid them by default.",
+      "Test every new relationship with a visual and a count check before you build measures."
+    ],
+    "selfCheck": [
+      {
+        "q": "Which side of the Customers-to-Sales relationship is the one side?",
+        "a": "Customers. Customer ID is unique there and repeats in Sales."
+      },
+      {
+        "q": "Why can a Customer slicer show {{n:rows.customers}} names when only {{n:all.customers}} customers appear in Sales?",
+        "a": "Dimension rows with no matching fact rows still exist in the dimension and still appear in slicers when the direction is single."
+      },
+      {
+        "q": "What is the safest default cross-filter direction and why?",
+        "a": "Single, from the dimension to the fact, because it gives one clear filter path and does not hide slicer values."
+      }
+    ],
+    "completion": "Your Model view shows five active one-to-many, single-direction relationships and the Branch test visual adds up to {{n:all.units}} units.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L03",
+    "description": "Use inactive relationships with USERELATIONSHIP for a second date, and build hierarchies for drill-down on dates, products and branches.",
+    "objectives": [
+      "Explain why Power BI allows only one active relationship between two tables",
+      "Write a measure that activates an inactive relationship with USERELATIONSHIP",
+      "Create a hierarchy for Calendar, Products and Branches and use it for drill-down",
+      "Sort a text column by a numeric column so months appear in calendar order"
+    ],
+    "explain": "Sometimes two tables are connected by more than one column pair. Tamarind Lane has an example. Customers has a Joined On date, and Sales has an Order Date. Both are dates, so both could connect to Calendar[Date]. But Power BI keeps only one active relationship between any two tables or paths, because a filter needs one clear route. The Order Date relationship is active, because \"sales by date\" is the main question. The Joined On relationship is created but inactive, drawn as a dashed line.\n\nWhy not make both active? Imagine the Joined On relationship were active. A filter for 2024 on Calendar would then select customers who joined in 2024 and, through Customers, would also limit Sales to those customers. Sales in 2024 would no longer mean sales made in 2024. That is why an inactive relationship is not a mistake, but a safety choice.\n\nYou switch on an inactive relationship for one measure only, using USERELATIONSHIP inside CALCULATE. For example, New Customers counts Customers by Joined On date: CALCULATE ( COUNTROWS ( Customers ), USERELATIONSHIP ( Customers[Joined On], Calendar[Date] ) ). Inside that calculation the Joined On line is active and the other relationships stay as they were. The calculation applies to the year selected in the report, and everywhere else the model is untouched. The customers table has {{sqln:m5_customers_joined_2024}} customers who joined in 2024, so a 2024 row shows that number. Our Calendar starts on 1 January 2024, so the {{sqln:m5_customers_before_2024}} customers who joined earlier have no calendar day and never appear in any year row. The grand-total row has no year filter, so it counts all {{n:rows.customers}} customers, and the year rows (here only {{sqln:m5_customers_joined_2024}}) do not add up to it.\n\nA second common use is a Returns[Return Date]. Be careful there: Returns also reaches Calendar through Sales, so activating a second path can apply two date filters at once. Use inactive relationships when the second path does not overlap, as with Customers[Joined On].\n\nA hierarchy is a named drill-down path made from columns of one table, ordered from broad to narrow. Calendar can have Year, Quarter, Month Name; Products can have Category, Subcategory, Product Name; Branches can have Region, City, Branch Name. Hierarchies let a user click the drill-down arrow in a chart instead of choosing fields again. They are a convenience for the report; they do not change any calculation.\n\nMonth names sort alphabetically by default, so April comes before January. Fix this with Sort by column: sort Calendar[Month Name] by Calendar[Month Number], and Month Short the same way. After that the axis follows calendar order.",
+    "topics": [
+      {
+        "title": "Active versus inactive",
+        "points": [
+          "Only one relationship between two tables can be active at a time. It is drawn as a solid line.",
+          "An inactive relationship is dashed. It does nothing until a measure switches it on.",
+          "Keep the relationship you use most (Order Date) active and use inactive ones for secondary dates."
+        ]
+      },
+      {
+        "title": "USERELATIONSHIP",
+        "points": [
+          "It is a CALCULATE modifier: CALCULATE ( [measure], USERELATIONSHIP ( ManySideColumn, OneSideColumn ) ).",
+          "It activates the relationship only inside that CALCULATE. The model default is unchanged.",
+          "The relationship must already exist in the model, otherwise DAX returns an error."
+        ]
+      },
+      {
+        "title": "Hierarchies and sort order",
+        "points": [
+          "A hierarchy is an ordered list of columns from one table, broad to narrow (Year, Quarter, Month).",
+          "Build them in Model view or the Data pane by dragging a column onto another.",
+          "Sort Month Name by Month Number so the axis shows January to December."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane marketing team wants to know how many customers joined in each year, next to sales for the same year. Sales must use Order Date, but the join count must use Joined On. A single active relationship cannot serve both, so the analyst keeps Order Date active and adds a New Customers measure with USERELATIONSHIP. In 2024 the measure shows {{sqln:m5_customers_joined_2024}}. Sales in the same row still equal {{inr:y2024.sales}}, unchanged.",
+    "steps": [
+      "In Model view, drag Customers[Joined On] onto Calendar[Date]. Set the relationship to inactive (clear Make this relationship active), because Sales already has the active route to Calendar.",
+      "Double-click the line and confirm it is inactive and many-to-one from Customers to Calendar.",
+      "Create a measure called New Customers that uses COUNTROWS on Customers with USERELATIONSHIP to Calendar[Date].",
+      "Put Calendar[Year] and New Customers in a table. Check that 2024 shows {{sqln:m5_customers_joined_2024}} and 2025 is blank.",
+      "Add [Total Sales] beside it and confirm it still equals {{inr:y2024.sales}} for 2024, to prove the Sales path is untouched.",
+      "Select Calendar[Month Name], choose Sort by column and pick Month Number. Do the same for Month Short.",
+      "Create a hierarchy Calendar Hierarchy: Year, Quarter, Month Name. Create Product Hierarchy: Category, Subcategory, Product Name.",
+      "Place the Calendar hierarchy on a column chart and use the drill-down controls to move from year to quarter to month."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Count customers by Joined On date",
+        "code": "New Customers =\nCALCULATE (\n    COUNTROWS ( Customers ),\n    USERELATIONSHIP ( Customers[Joined On], Calendar[Date] )\n)",
+        "note": "The first argument of USERELATIONSHIP is the many-side column, the second is the one-side column.",
+        "expected": "Calendar[Year] = 2024 shows {{sqln:m5_customers_joined_2024}}. 2025 is blank because no customer in the data joined in 2025. The grand-total row shows {{n:rows.customers}}, because with no year selected there is no date filter and every customer is counted; the year rows therefore do not add up to the total."
+      },
+      {
+        "lang": "text",
+        "title": "Hierarchies for Tamarind Lane",
+        "code": "Calendar Hierarchy : Calendar[Year] > Calendar[Quarter] > Calendar[Month Name]\nProduct Hierarchy  : Products[Category] > Products[Subcategory] > Products[Product Name]\nBranch Hierarchy   : Branches[Region] > Branches[City] > Branches[Branch Name]",
+        "expected": "Each hierarchy appears as a folder in the Data pane and can be dragged as one item onto a visual."
+      },
+      {
+        "lang": "dax",
+        "title": "Same measure in the same row, two relationships",
+        "code": "Sales By Join Year Check =\nCALCULATE (\n    [Total Sales],\n    USERELATIONSHIP ( Customers[Joined On], Calendar[Date] )\n)",
+        "note": "Experiment only. Calendar now filters Customers by Joined On and Sales by Order Date at the same time, so the figure means 'sales made in the year to customers who also joined in that year'. It is not a plain sales-by-date figure. If Power BI reports an ambiguous path, that is the same reason the relationship is kept inactive.",
+        "expected": "Either a value lower than {{inr:y2024.sales}} (sales made in 2024 to customers who joined in 2024) or an ambiguity error. Both illustrate why Joined On stays inactive."
+      }
+    ],
+    "worked": {
+      "problem": "A table shows Calendar[Year] with Total Sales and New Customers. For 2024 the row says New Customers = {{sqln:m5_customers_joined_2024}}. A colleague adds the total row and is surprised that it shows {{n:rows.customers}}, far more than the year rows. Explain.",
+      "solution": "New Customers counts customers through the calendar. The Calendar table covers 1 January 2024 to 31 December 2025, so a customer needs a Joined On date inside that range to be counted in a year row. {{sqln:m5_customers_before_2024}} customers joined earlier and have no matching calendar day, so no year row includes them. The total row has no year filter, so USERELATIONSHIP has nothing to filter by and COUNTROWS ( Customers ) counts all {{n:rows.customers}} customers. The total ({{n:rows.customers}}) is therefore larger than the sum of the year rows ({{sqln:m5_customers_joined_2024}}). If the business needs joiners per year for the earlier years, extend the Calendar back to the earliest Joined On date."
+    },
+    "mistakes": [
+      "Trying to make two relationships active between the same tables. Power BI keeps only one active, so the second must stay inactive and be switched on with USERELATIONSHIP.",
+      "Writing the arguments of USERELATIONSHIP in the wrong table order or using a column from a table that is not related. The relationship must exist in the model first.",
+      "Forgetting that a calendar shorter than the data silently drops rows from every year. Check that Calendar covers the full range of every date column you relate.",
+      "Building a hierarchy and expecting measures to change. A hierarchy only changes how users drill; the filter context rules are the same."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "USERELATIONSHIP returns an error about a missing relationship.",
+        "fix": "Create the relationship in Model view first, set it inactive, then reference exactly those two columns."
+      },
+      {
+        "problem": "Months on the chart appear as Apr, Aug, Dec, Feb ...",
+        "fix": "The text column sorts alphabetically. Select Month Name, use Sort by column and choose Month Number."
+      },
+      {
+        "problem": "The drill-down arrow is missing on a chart.",
+        "fix": "The chart axis holds a single column. Drag the whole hierarchy to the axis, or add the other hierarchy levels to the axis well."
+      }
+    ],
+    "practice": [
+      "Create the inactive Customers[Joined On] relationship and the New Customers measure. Record the 2024 and 2025 values and explain the 2025 result.",
+      "Build the Branch Hierarchy and a table of Region, City and Branch Name. Write which level you would use to compare branches, and why.",
+      "Explain in four sentences why USERELATIONSHIP is used inside a measure instead of making Joined On an active relationship."
+    ],
+    "takeaways": [
+      "Only one relationship between two tables is active. Others are inactive and used by name in a measure.",
+      "USERELATIONSHIP inside CALCULATE switches on an inactive relationship for that measure only.",
+      "A Calendar shorter than your date columns silently drops rows. Check its range.",
+      "Hierarchies give drill-down paths; Sort by column fixes month order."
+    ],
+    "selfCheck": [
+      {
+        "q": "Why is Customers[Joined On] to Calendar[Date] kept inactive?",
+        "a": "If it were active, a calendar filter would also filter Sales through Customers, making sales by date wrong."
+      },
+      {
+        "q": "What does the New Customers measure return for 2025 in this data?",
+        "a": "Blank, because no customer has a Joined On date in 2025 (the latest is in 2024)."
+      },
+      {
+        "q": "Which column should Calendar[Month Name] be sorted by?",
+        "a": "Calendar[Month Number], so the months run January to December instead of alphabetically."
+      }
+    ],
+    "completion": "You have an inactive Customers-to-Calendar relationship, a New Customers measure showing {{sqln:m5_customers_joined_2024}} for 2024, sorted month columns and at least two working hierarchies.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L04",
+    "description": "Mark Calendar as the date table, check that it is complete, and validate the model with row counts, totals and relationship tests.",
+    "objectives": [
+      "State the requirements of a date table and mark Calendar[Date] as the date table",
+      "Detect a gap in the Calendar and explain how it breaks time intelligence",
+      "Build a Calendar with DAX when no calendar table exists",
+      "Validate row counts, relationships and totals in a finished model"
+    ],
+    "explain": "Time intelligence functions such as year-to-date and previous-year only work correctly when the model has a proper date table. A date table is a dimension with exactly one row per calendar day, from the first day of data to the last, with no gaps and no duplicates. Tamarind Lane's Calendar has {{n:rows.calendar}} rows for 1 January 2024 to 31 December 2025: 366 days in 2024 (a leap year) plus 365 in 2025.\n\nPower BI can work with the Calendar only if it knows which column holds the dates. Select the Calendar table, choose Mark as date table, and pick Calendar[Date]. The column must be a Date data type, unique and free of blanks. Marking tells Power BI which column is the official list of days, so time intelligence functions can rely on it.\n\nWhy can a gap hurt? Time intelligence works by shifting a set of dates. SAMEPERIODLASTYEAR moves each date back a year and then looks in Calendar for it. If the Calendar had no Sundays, there would be {{sqln:m5_calendar_sundays}} missing days out of {{n:rows.calendar}}. Sales made on a Sunday ({{sqlinr:m5_sunday_sales}} in this data) would have no matching calendar row, would show under (Blank) in visuals, and would be left out of a year-to-date. The totals would look plausible but be wrong, which is the dangerous kind of error.\n\nIf you do not have a Calendar, you can create one with a DAX calculated table. CALENDAR ( start, end ) returns a table of consecutive dates, and ADDCOLUMNS adds the descriptive columns. CALENDARAUTO is an alternative that scans the model for dates, but it works in whole years and can overreach, so a fixed CALENDAR is easier to control.\n\nModel validation is the last part of building a model. Never trust a model because it loaded without errors. Run four kinds of check. First, row counts: Sales {{n:rows.sales}}, Products {{n:rows.products}}, Customers {{n:rows.customers}}, Branches {{n:rows.branches}}, Returns {{n:rows.returns}}, Calendar {{n:rows.calendar}}. Second, relationships: every dimension is one-to-many, single direction, active. Third, flow tests: a table of a dimension column against a quantity should add up to the same grand total, with no (Blank) row. Fourth, control totals: the quantity sold should equal {{n:all.units}} units, compared with the source.",
+    "topics": [
+      {
+        "title": "Date table requirements",
+        "points": [
+          "One row per day, from the first to the last date in the data, with no gaps.",
+          "A Date column of type Date, unique and with no blanks.",
+          "Marked as date table. Related to the fact table's date column, one-to-many."
+        ]
+      },
+      {
+        "title": "Creating a Calendar in DAX",
+        "points": [
+          "CALENDAR ( DATE ( 2024, 1, 1 ), DATE ( 2025, 12, 31 ) ) makes a table with one column of consecutive days.",
+          "ADDCOLUMNS adds Year, Month Number, Month Short and similar columns.",
+          "Choose the range to cover all data. A calendar shorter than the sales dates hides rows."
+        ]
+      },
+      {
+        "title": "Validation checklist",
+        "points": [
+          "Row counts of each table match the source files.",
+          "Relationship types, directions and active status match the design.",
+          "Dimension-by-quantity tests add up to the grand total with no (Blank) category.",
+          "Totals match an independent source, such as a SQL query on the same data."
+        ]
+      }
+    ],
+    "realWorld": "A trainee at Tamarind Lane builds a Calendar with weekdays only, thinking weekends are not needed. A week later the finance head notices that the monthly rows of Sales by Month add up to less than the card at the top of the page. The missing amount is {{sqlinr:m5_sunday_sales}} of Sunday sales that matched no calendar row and sit in a (Blank) month row at the bottom of the table. Rebuilding the Calendar with all {{n:rows.calendar}} days fixes the report, and a validation check is added so the gap cannot return.",
+    "steps": [
+      "Open Table view and click the Calendar table. Confirm there are {{n:rows.calendar}} rows and that Date is a Date type.",
+      "Choose Mark as date table and select Calendar[Date] as the date column. Accept the validation message.",
+      "Sort Month Name and Month Short by Month Number, if not already done.",
+      "Create a measure Calendar Gap Check that compares the number of rows with the number of days between the first and last date. A healthy Calendar returns 0.",
+      "Create the six row-count checks as measures or cards: one COUNTROWS card per table. Compare them with {{n:rows.sales}}, {{n:rows.products}}, {{n:rows.customers}}, {{n:rows.branches}}, {{n:rows.returns}} and {{n:rows.calendar}}.",
+      "Build a table with Branches[Branch Name] and the sum of Sales[Quantity]. The rows must add to {{n:all.units}} and there must be no (Blank) row.",
+      "Repeat the table test with Products[Category], Customers[Segment] and Calendar[Year].",
+      "Write down which checks passed. Anything that fails is a model problem, not a DAX problem."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "A Calendar built with DAX",
+        "code": "Calendar =\nADDCOLUMNS (\n    CALENDAR ( DATE ( 2024, 1, 1 ), DATE ( 2025, 12, 31 ) ),\n    \"Year\", YEAR ( [Date] ),\n    \"Quarter\", ROUNDUP ( MONTH ( [Date] ) / 3, 0 ),\n    \"Month Number\", MONTH ( [Date] ),\n    \"Month Short\", FORMAT ( [Date], \"MMM\" ),\n    \"Year Month\", YEAR ( [Date] ) & \"-\" & FORMAT ( MONTH ( [Date] ), \"00\" )\n)",
+        "note": "Use this when your source has no calendar. In this course use the supplied Calendar table instead, to match the CSV columns.",
+        "expected": "A calculated table with {{n:rows.calendar}} rows, one per day from 2024-01-01 to 2025-12-31."
+      },
+      {
+        "lang": "dax",
+        "title": "Gap check on the Calendar",
+        "code": "Calendar Gap Check =\nCOUNTROWS ( Calendar )\n    - ( DATEDIFF ( MIN ( Calendar[Date] ), MAX ( Calendar[Date] ), DAY ) + 1 )",
+        "note": "DATEDIFF counts the days between the first and last date. Adding 1 includes both end dates.",
+        "expected": "0. Rows ({{n:rows.calendar}}) equal the span of days, so there are no missing dates. A negative number would mean missing days."
+      },
+      {
+        "lang": "dax",
+        "title": "Row-count control measures",
+        "code": "Sales Lines = COUNTROWS ( Sales )\nProduct Count = COUNTROWS ( Products )\nCustomer Count = COUNTROWS ( Customers )",
+        "expected": "Sales Lines = {{n:rows.sales}}, Product Count = {{n:rows.products}}, Customer Count = {{n:rows.customers}}. These are rows, not business facts: only {{n:all.customers}} customers have bought anything."
+      }
+    ],
+    "worked": {
+      "problem": "Your Calendar table has {{n:rows.calendar}} rows. The first date is 2024-01-01 and the last is 2025-12-31. Verify by hand that the table has no gaps.",
+      "solution": "Count the days. 2024 is a leap year, so it has 366 days. 2025 has 365 days. 366 + 365 = 731, which equals {{n:rows.calendar}}. Because the first and last dates are known and the row count equals the day span, there is no missing date and no duplicate (a duplicate would raise the count above the span, a gap would lower it). The Calendar Gap Check measure automates this arithmetic and returns 0."
+    },
+    "mistakes": [
+      "Building a Calendar without weekends or holidays. The calendar must list every day. Flag holidays with a column instead of deleting rows.",
+      "Using a calendar that ends before the last sales date, so recent sales show as (Blank). Always cover the full data range.",
+      "Skipping the mark-as-date-table step and then relying on time intelligence. Mark it and test with a known year total.",
+      "Validating only that the report 'looks right'. Compare against row counts and an independent total."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Mark as date table raises an error that the column contains duplicate or blank values.",
+        "fix": "A date table needs unique, non-blank dates. Remove duplicate or blank rows in Power Query, then try again."
+      },
+      {
+        "problem": "The Calendar Gap Check returns a negative number.",
+        "fix": "Days are missing. Rebuild the Calendar so it has one row for every day between the first and last date."
+      },
+      {
+        "problem": "A (Blank) category appears in a Branch or Category table visual.",
+        "fix": "Some Sales rows have a key with no dimension match. Compare distinct keys in Sales and the dimension and correct the source."
+      }
+    ],
+    "practice": [
+      "Mark the Calendar as a date table and write the exact steps in your own words.",
+      "Create the Calendar Gap Check measure and confirm it returns 0. Then explain what would change if the Calendar skipped every Sunday.",
+      "Create the six control counts and write a one-line pass or fail for each against its expected value.",
+      "Build the Calendar table with DAX in a scratch copy of the file and compare its row count with the supplied one."
+    ],
+    "takeaways": [
+      "A date table has one row per day, no gaps, no duplicates, and is marked as the date table.",
+      "Missing dates make time intelligence and by-month totals wrong without any error message.",
+      "Validate the model with row counts, relationship checks, dimension tests and control totals.",
+      "Fix model problems in the model, not with workaround measures."
+    ],
+    "selfCheck": [
+      {
+        "q": "How many rows should the Tamarind Lane Calendar have and why?",
+        "a": "{{n:rows.calendar}}: 366 days in leap year 2024 plus 365 days in 2025, with no gaps."
+      },
+      {
+        "q": "What happens to a sale made on a day that is missing from Calendar?",
+        "a": "It has no matching date row, so it appears under (Blank) by date and is left out of date-based calculations such as year-to-date."
+      },
+      {
+        "q": "A quantity-by-branch table adds up to {{n:all.units}}. What have you just confirmed?",
+        "a": "That the Branches relationship covers every Sales row: nothing falls into (Blank) and the grand total equals the source total."
+      }
+    ],
+    "completion": "Calendar is marked as the date table, the Gap Check shows 0, and your six row counts match {{n:rows.sales}}, {{n:rows.products}}, {{n:rows.customers}}, {{n:rows.branches}}, {{n:rows.returns}} and {{n:rows.calendar}}.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L05",
+    "description": "Lab DA-L11: load the six retail tables, build the star-schema model with correct relationships, a marked date table and hierarchies, then validate it.",
+    "objectives": [
+      "Build the Tamarind Lane star schema from the six CSV files in Power BI Desktop",
+      "Set up keys, relationships, sort orders and hierarchies exactly as designed",
+      "Mark Calendar as the date table and hide technical key columns",
+      "Validate the finished model with counts, control totals and test visuals"
+    ],
+    "explain": "This lab turns the design of the previous four lessons into a working model. You will not write measures yet. The goal is a model that is correct, so that every later formula can be trusted. Power BI Desktop runs on Windows only, so Mac users should do this lab on the institute's Windows lab PCs or on a Windows machine. Everything in this lab is free to do.\n\nWork in a fixed order. First load the six tables from the retail CSV pack (DS-01) and rename them Sales, Products, Customers, Branches, Returns and Calendar. Keep the column names from the CSV files but display them in Title Case, for example Order Date. Check the data types: dates must be Date, quantity and prices whole numbers or decimals, and ID columns text. Next, use Model view to create the five relationships from Lesson M5-L02, and the inactive Customers[Joined On] relationship from Lesson M5-L03. Mark Calendar[Date] as the date table and sort the month columns.\n\nThen add usability. Hide the key columns that report users should not drag into visuals (Sales[Product ID], Sales[Customer ID], Sales[Branch ID], Sales[Sale ID] and the other foreign keys), because Products[Product ID] and the rest exist in the dimension where they belong. Hide the Calendar columns you do not need. Create the three hierarchies. Add descriptions to tables if you like; they show as tooltips.\n\nFinally, validate. A model that loads is not a model that is right. You will test row counts, relationship flow and a control total. You will use a test page with a table visual of dimension columns against the sum of Sales[Quantity]. Every table must add up to {{n:all.units}} units with no (Blank) row. Each branch should show its own unit total, for example Chennai {{n:branch.Chennai.units}}.\n\nSave the file as ADV-DA-L11-model.pbix. Do not delete the test page: the next lab reuses this model.",
+    "topics": [
+      {
+        "title": "Build",
+        "points": [
+          "Load six CSV files, rename tables, check types, remove nothing yet.",
+          "Create five active relationships and one inactive Customers-to-Calendar relationship.",
+          "Mark Calendar as the date table and sort Month Name and Month Short."
+        ]
+      },
+      {
+        "title": "Make it usable",
+        "points": [
+          "Hide foreign keys and technical columns in the fact table.",
+          "Create Calendar, Product and Branch hierarchies.",
+          "Use clear singular or plural names consistently and keep the Title Case column names."
+        ]
+      },
+      {
+        "title": "Validate",
+        "points": [
+          "Row counts for six tables.",
+          "Dimension-by-quantity tests with no (Blank) rows.",
+          "Control total of {{n:all.units}} units sold and per-branch totals."
+        ]
+      }
+    ],
+    "realWorld": "A new analyst at Tamarind Lane receives six CSV exports and a deadline to produce monthly dashboards. Instead of building reports first, the team lead insists on a validated model. After the lab the analyst can show that Sales has {{n:rows.sales}} lines, that units by branch add up to {{n:all.units}}, and that no sale is unmatched. Every dashboard that follows rests on a model that has already passed these checks.",
+    "steps": [
+      "Open Power BI Desktop and use Get data, Text/CSV, to load sales, products, customers, branches, returns and calendar from the DS-01 pack.",
+      "Rename the tables Sales, Products, Customers, Branches, Returns and Calendar. Rename the columns to Title Case, for example order_date to Order Date.",
+      "Set data types: Order Date, Date, Return Date, Joined On and Opened On as Date; Quantity and Quantity Returned as whole numbers; Unit Price and Unit Cost as whole numbers; Refund Amount as a decimal.",
+      "In Model view create the five active relationships (Products, Customers, Branches, Calendar to Sales; Sales to Returns) and the inactive Customers[Joined On] to Calendar[Date] relationship.",
+      "Mark Calendar[Date] as the date table. Sort Month Name and Month Short by Month Number.",
+      "Hide Sales[Sale ID], Sales[Branch ID], Sales[Customer ID], Sales[Product ID] and similar key columns from Report view.",
+      "Create three hierarchies: Calendar Hierarchy, Product Hierarchy and Branch Hierarchy.",
+      "Create the validation page: six cards for COUNTROWS of each table, and four tables (Branch, Category, Segment, Year) against the sum of Sales[Quantity].",
+      "Compare every card and every table total with the expected values in the verification list.",
+      "Save the file as ADV-DA-L11-model.pbix and note any check that failed and how you fixed it."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "Validation checklist for the finished model",
+        "code": "Check                                   Expected\nRows in Sales                           {{n:rows.sales}}\nRows in Products                        {{n:rows.products}}\nRows in Customers                       {{n:rows.customers}}\nRows in Branches                        {{n:rows.branches}}\nRows in Returns                         {{n:rows.returns}}\nRows in Calendar                        {{n:rows.calendar}}\nSum of Quantity by Branch, total row    {{n:all.units}}\nSum of Quantity, Chennai                {{n:branch.Chennai.units}}\nSum of Quantity, Salem                  {{n:branch.Salem.units}}\n(Blank) rows in any dimension table     none",
+        "expected": "Every row passes. Any difference means a load, type or relationship problem to fix before moving on."
+      },
+      {
+        "lang": "dax",
+        "title": "A quick row-count measure for the validation cards",
+        "code": "Sales Lines = COUNTROWS ( Sales )",
+        "note": "Repeat with Products, Customers, Branches, Returns and Calendar in the table argument.",
+        "expected": "{{n:rows.sales}}"
+      },
+      {
+        "lang": "sql",
+        "title": "Independent control total from the database",
+        "code": "SELECT SUM(quantity) AS units_sold, COUNT(*) AS sales_lines, COUNT(DISTINCT order_id) AS orders\nFROM sales",
+        "note": "The model's Sum of Quantity and row count must match this query.",
+        "expected": "@run"
+      }
+    ],
+    "worked": {
+      "problem": "On your validation page the Branch table shows a (Blank) row with some units and the five real branches add to less than {{n:all.units}}. List the possible causes and how you would find the real one.",
+      "solution": "A (Blank) row means some Sales rows have a Branch ID that finds no row in Branches. Possible causes: the key columns have different data types (text versus number), leading or trailing spaces, different capitalisation, or a Branch ID that really is missing from the Branches file. To find the cause, create a table of Sales[Branch ID] with a count and compare the list with Branches[Branch ID]. The unmatched values stand out. Fix them in Power Query (trim, change type) or in the source, then refresh and check that the (Blank) row disappears and the total returns to {{n:all.units}}. In the supplied dataset this problem does not exist, so a Blank row in your model points to a mistake in your steps."
+    },
+    "mistakes": [
+      "Leaving Order Date as text. The relationship to Calendar then cannot be created, or silently fails to match. Set the data type to Date first.",
+      "Creating relationships without checking which side is the one side. If the 1 sits on Sales, filters will flow the wrong way.",
+      "Hiding the dimension key columns instead of the fact-table foreign keys. Hide the foreign keys on Sales. Keep dimension attributes visible.",
+      "Moving on after a failed check. A model with one mismatch will give wrong numbers in every later measure."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Calendar cannot be marked as a date table.",
+        "fix": "Check that Calendar[Date] has a Date type, no blanks and no duplicates. Remove any extra Total or footer rows from the source."
+      },
+      {
+        "problem": "Power BI created a relationship automatically that I did not want.",
+        "fix": "Open Manage relationships, delete the unwanted one and recreate it manually. Check that the direction and cardinality match the design."
+      },
+      {
+        "problem": "Unit counts by branch are not {{n:all.units}} in total.",
+        "fix": "A relationship is missing, inactive or points the wrong way. Fix Model view, then refresh the page."
+      }
+    ],
+    "practice": [
+      "Without looking at your notes, redraw the model on paper and compare it with Model view. Fix any difference.",
+      "Break the model on purpose: change Sales[Branch ID] to text in Power Query, refresh and describe the symptom. Then restore it.",
+      "Add a Returns validation: a table of Branches[Branch Name] against the count of Returns[Return ID], and compare with the figures {{raw:returns.by_branch.Chennai}} (Chennai) and {{raw:returns.by_branch.Salem}} (Salem)."
+    ],
+    "takeaways": [
+      "Model first, measures second. Validate before you build reports.",
+      "Relationships, types, date table and hidden keys are all part of a finished model.",
+      "Control totals from an independent source prove the model is correct.",
+      "Keep the validated file: the next labs build measures on it."
+    ],
+    "selfCheck": [
+      {
+        "q": "Which columns do you hide in the fact table and why?",
+        "a": "The foreign keys (Product ID, Customer ID, Branch ID, Sale ID) because users should slice by dimension attributes, not by IDs."
+      },
+      {
+        "q": "A table of Branch against Sum of Quantity ends with a total of {{n:all.units}}. What does that prove?",
+        "a": "That every Sales row is matched to a branch and the relationship is complete."
+      },
+      {
+        "q": "What is the first thing to check if a relationship cannot be created?",
+        "a": "The data types and uniqueness of the two key columns: they must match and the one-side column must be unique."
+      }
+    ],
+    "completion": "ADV-DA-L11-model.pbix opens with six related tables, a marked Calendar, three hierarchies and a validation page where all checks pass.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L06",
+    "description": "Understand what DAX is and when to use a measure, a calculated column or a calculated table, with correct syntax and naming.",
+    "objectives": [
+      "Describe DAX as a formula language for columns, measures and tables",
+      "Distinguish measures from calculated columns by when and where they are calculated",
+      "Write a measure, a calculated column and a calculated table for Tamarind Lane",
+      "Choose the right object type for a requirement and format DAX readably"
+    ],
+    "explain": "DAX stands for Data Analysis Expressions. It is the formula language of Power BI. If you know Excel formulas, many functions will look familiar (SUM, IF, AVERAGE), but the way DAX works is different. An Excel formula works on a cell. A DAX formula works on whole columns and tables, and its answer depends on the filters in place when it runs.\n\nDAX can create three kinds of objects. A calculated column adds a new column to an existing table. It is computed once for every row when the data is loaded or refreshed, and the result is stored in the file like any other column. A measure is a calculation that is not stored. It runs when a visual needs it and uses whatever filters apply to that visual. A calculated table creates a whole new table from a formula and stores the result.\n\nThe difference between a column and a measure is the most important idea in this module. A calculated column answers a question about one row. For example, Sales[Line Sales] = Sales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 ) gives the value of each line. A measure answers a question about a group of rows: the sales for Chennai, for 2025, or for the grand total. Total Sales is a measure, because it must change when the user selects a branch or year.\n\nBeginners often add a calculated column and then drop it into a visual, where Power BI sums it. This works for additive values. It breaks for ratios. If you create a column Margin % for each line and then average or sum it, the answer is not the margin of the business. Across all lines the average of line margins is {{sql:m5_avg_line_margin_pct}}%, but the true Profit Margin % is {{pct:all.margin_pct}}, calculated from total profit divided by total sales. For ratios always write a measure.\n\nUse these rules of thumb. Use a measure for anything you aggregate, or that must respond to slicers: totals, counts, ratios, rankings. Use a calculated column when you need a value per row to slice, group or filter by, such as a band (Low, Medium, High) or a Weekend flag. Use a calculated table for helper tables you cannot get from the source, such as a parameter table. Where you can, create columns in Power Query instead, because it keeps heavy transformations at load time, and creating them in DAX is better for results that depend on the model.\n\nMeasure names are written in square brackets when referenced: [Total Sales]. Columns are written as Table[Column], for example Sales[Quantity]. Always write the table name before a column and never before a measure. This habit makes it easy to tell them apart when you read a formula. The course measures are kept in a dedicated table so they are easy to find.\n\nFormat DAX so it can be read: one clause per line, spaces inside brackets, and a space around operators. A comment starts with // and is ignored. Readable formulas are easier to check and to hand over.",
+    "topics": [
+      {
+        "title": "Three object types",
+        "points": [
+          "Measure: calculated at query time for the current filters. Not stored. Use for totals, counts and ratios.",
+          "Calculated column: calculated per row at refresh, stored in the table. Use for row-level labels and flags.",
+          "Calculated table: a stored table built from a formula. Use for helper tables."
+        ]
+      },
+      {
+        "title": "Syntax basics",
+        "points": [
+          "Columns: Table[Column]. Measures: [Measure Name] without a table prefix.",
+          "A measure is defined as Name = expression. The expression returns a single value.",
+          "Use // for comments. Format with one clause per line and spaces inside parentheses."
+        ]
+      },
+      {
+        "title": "Why ratios must be measures",
+        "points": [
+          "Summing or averaging a per-row ratio gives a wrong result for the whole group.",
+          "A ratio measure divides total by total: DIVIDE ( [Gross Profit], [Total Sales] ).",
+          "The average of line margins ({{sql:m5_avg_line_margin_pct}}%) differs from the business margin ({{pct:all.margin_pct}})."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane finance lead asks for a Margin % per product line. A trainee adds a calculated column on Sales and puts it on a card, with the average aggregation. The card shows {{sql:m5_avg_line_margin_pct}}% while the finance statement says {{pct:all.margin_pct}}. The trainee has computed an average of line percentages, not the margin of the whole business. Replacing the column with the measure Profit Margin % = DIVIDE ( [Gross Profit], [Total Sales] ) gives {{pct:all.margin_pct}}, matching the statement.",
+    "steps": [
+      "Think about the question first: is the answer one number for a group of rows (measure) or a value on each row (column)?",
+      "Create a calculated column Sales[Line Sales] using Quantity, Unit Price and Discount Pct. Check that a few rows look right.",
+      "Create a measure Total Sales with SUMX. Place it on a card and compare it with {{inr:all.sales}}. Compare the digits, not the commas: the course prints Indian grouping and Power BI may group digits differently.",
+      "Create a measure Total Sales From Column = SUM ( Sales[Line Sales] ). Compare it with Total Sales. They match.",
+      "Create a calculated table Customer Segments = DISTINCT ( Customers[Segment] ). Count its rows: three.",
+      "Add a bad column Sales[Line Margin %] and put its average on a card. Compare it with Profit Margin % and explain the difference.",
+      "Delete the demonstration objects you do not need, keeping Total Sales. Keep your measure names exactly as in the course."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Calculated column: value on each row",
+        "code": "Line Sales =\nSales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 )",
+        "note": "This is a calculated column on Sales. Each of the {{n:rows.sales}} rows gets its own value.",
+        "expected": "A new numeric column on Sales. Its sum over all rows is {{inr:all.sales}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Measure: total that responds to filters",
+        "code": "Total Sales =\nSUMX (\n    Sales,\n    Sales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 )\n)",
+        "expected": "A card shows {{inr:all.sales}}. In a matrix by branch, Chennai shows {{inr:branch.Chennai.sales}} and Salem {{inr:branch.Salem.sales}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Calculated table: a helper table",
+        "code": "Customer Segments = DISTINCT ( Customers[Segment] )",
+        "expected": "A table with 3 rows: Retail, Wholesale and Corporate."
+      },
+      {
+        "lang": "dax",
+        "title": "Why a ratio must be a measure",
+        "code": "Profit Margin % =\nDIVIDE ( [Gross Profit], [Total Sales] )",
+        "note": "A calculated column of line-level margin, averaged, would not give this answer.",
+        "expected": "{{pct:all.margin_pct}}. The average of line margins is {{sql:m5_avg_line_margin_pct}}%, which is not the margin of the business."
+      }
+    ],
+    "worked": {
+      "problem": "You need (a) the sales of each line, (b) the sales of Chennai in 2025 that changes with slicers, and (c) a list of the three customer segments. State the object type for each and give a one-line reason.",
+      "solution": "(a) Calculated column, because it needs a value on every Sales row and does not change with slicers. (b) Measure, because it must respond to the Branch and Year filters, and because it aggregates many rows. For Chennai in 2025 the value is {{inr:branch2025.Chennai.sales}}. (c) Calculated table (or a distinct list from Power Query), because it is a new small table that the source does not provide."
+    },
+    "mistakes": [
+      "Using a calculated column for a ratio and then summing or averaging it. Ratios belong in measures that divide totals.",
+      "Writing [Total Sales] with a table prefix such as Sales[Total Sales]. A measure is referenced by name only. A table prefix signals a column.",
+      "Creating many calculated columns for things that can be one measure. Each column is stored and increases file size.",
+      "Writing a measure that returns a table or a whole column. A measure returns one value."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "My measure gives the same number on every row of a table visual.",
+        "fix": "The field on the rows is not related to the table the measure aggregates, or the measure ignores filters. Check relationships first, then the formula."
+      },
+      {
+        "problem": "A formula says a column cannot be found.",
+        "fix": "Check the spelling and the table name. Columns are written Table[Column]. Hidden columns can still be used in formulas."
+      }
+    ],
+    "practice": [
+      "Create Sales[Line Sales] as a calculated column and a measure Total Sales From Column that sums it. Prove both equal {{inr:all.sales}}.",
+      "Add a calculated column Calendar[Is Weekend Day] that returns Yes when Calendar[Day Of Week] is 6 or 7 and No otherwise. Sales on weekend days total {{sqlinr:m5_weekend_sales}}; confirm it with a measure filtered to Yes after you know CALCULATE (Lesson M5-L11).",
+      "Explain in your own words why the average of line margins is not the same as the business margin."
+    ],
+    "takeaways": [
+      "A measure is calculated when the visual asks for it and responds to filters.",
+      "A calculated column is calculated per row at refresh and stored in the table.",
+      "Ratios must be measures: divide total by total, never average per-row percentages.",
+      "Reference columns as Table[Column] and measures as [Measure]."
+    ],
+    "selfCheck": [
+      {
+        "q": "Is Total Sales better as a measure or a calculated column?",
+        "a": "A measure, because it must respond to slicers and aggregates many rows."
+      },
+      {
+        "q": "Why does the average of line margins ({{sql:m5_avg_line_margin_pct}}%) differ from {{pct:all.margin_pct}}?",
+        "a": "The average gives every line equal weight, while the margin of the business divides total profit by total sales, so large lines count more."
+      },
+      {
+        "q": "What does a calculated table store?",
+        "a": "The result of a DAX table expression, saved as a new table in the model."
+      }
+    ],
+    "completion": "You have created one calculated column, one measure and one calculated table, and you can explain why Profit Margin % is a measure.",
+    "datasets": [
+      "DS-01"
+    ]
+  }
+]

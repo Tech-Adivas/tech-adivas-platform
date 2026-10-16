@@ -1,10 +1,24 @@
+import {logFailure} from '@/app/api/_http';
+import {Denied,isAdminRole} from '@/lib/rbac';
+import {setExtraRoles} from '@/lib/roles';
+import {Invalid} from '@/lib/invalid';
+import {saveEnquiry} from '@/lib/enquiry';
 import {currentStudent,database,digest,equalHash,isAdmin,staffIdentity,limited,passwordHash,randomToken,passwordIterations} from '@/lib/security';
+import {passwordProblem} from '@/lib/passwords';
 import {networkKey} from '@/lib/platform';
 import {auditEvent} from '@/lib/lms';
+import {allRoles} from '@/lib/rbac';
+import {publicBaseUrl,sameOrigin} from '@/lib/origin';
+import {inviteUser,resendInvite,adminResetLink,mayCreateRole} from '@/lib/invite';
+import {mfaEnabled,mfaPolicyOn,needsMfa} from '@/lib/mfa';
+import * as V from '@/lib/validate';
+import {bulkInvite} from '@/lib/bulk-invite';
+import {cleanStrings} from '@/lib/safe-input';
 export const dynamic='force-dynamic';
 const cookie=(token:string,age=604800)=>`adivas_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
-function json(data:unknown,status=200,headers:Record<string,string>={}){return Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',...headers}});}
+function json(data:unknown,status=200,headers:Record<string,string>={}){logFailure(status,data);return Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',...headers}});}
 const text=(value:unknown,max=500)=>typeof value==='string'?value.trim().slice(0,max):'';
+const profileRules=(b:Record<string,unknown>,roleDefault:string)=>V.check({name:V.name(b.name),email:V.email(b.email),phone:V.phone(b.phone),place:V.placeName(b.place,'Place'),role:V.oneOf(text(b.role)||roleDefault,allRoles as readonly string[],'Account role'),audience:V.oneOf(text(b.audience)||(roleDefault?'college':''),['school','college','professional'] as const,'Learner pathway')});
 const validEmail=(value:string)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)&&value.length<=200;
 export async function GET(request:Request){try{
  if(process.env.APP_SURFACE==='engineering')return json({error:'Not found.'},404);
@@ -16,58 +30,69 @@ export async function GET(request:Request){try{
  const completed=(await database().prepare('SELECT lesson_id FROM progress WHERE student_id=?').bind(student.id).all<{lesson_id:string}>()).results.map(x=>x.lesson_id);
  const attempts=(await database().prepare('SELECT id,week,created FROM attempts WHERE student_id=? ORDER BY created DESC').bind(student.id).all()).results;
  return json({student,completed,attempts,admin:await isAdmin()});
- }catch{return json({error:'The portal is temporarily unavailable.'},503);}}
+ }catch(e){console.error('API error portal:',e instanceof Error?e.message:'unknown');return json({error:'The portal is temporarily unavailable.'},503);}}
 export async function POST(request:Request){try{
- if(request.headers.get('origin')!==new URL(request.url).origin)return json({error:'Request origin is not allowed.'},403);
+ if(!sameOrigin(request))return json({error:'Request origin is not allowed.'},403);
  if(!request.headers.get('content-type')?.includes('application/json'))return json({error:'Use a JSON request.'},415);
- const raw=await request.text();if(raw.length>8192)return json({error:'The request is too large.'},413);let b:any;try{b=JSON.parse(raw);}catch{return json({error:'Invalid request.'},400);}if(!b||typeof b!=='object'||Array.isArray(b))return json({error:'Invalid request.'},400);
+ const raw=await request.text();if(raw.length>200000)return json({error:'The request is too large.'},413);let b:any;try{b=JSON.parse(raw);}catch(e){console.error('API error portal:',e instanceof Error?e.message:'unknown');return json({error:'Invalid request.'},400);}if(!b||typeof b!=='object'||Array.isArray(b))return json({error:'Invalid request.'},400);if(!cleanStrings(b))return json({error:'The request contains characters that are not allowed.'},400);if(raw.length>8192&&b.action!=='admin-bulk-invite')return json({error:'The request is too large.'},413);
  const action=text(b.action,30),db=database(),ip=networkKey(request);
  if(process.env.APP_SURFACE==='engineering'&&(action!=='enquiry'||b.education))return json({error:'Not found.'},404);
  if(action==='quiz')return json({error:'Use the assigned assessment. Reports are private to authorised staff.'},410);
  if(action==='login'){
   const email=text(b.email,200).toLowerCase(),password=typeof b.password==='string'?b.password:'';
   if(!validEmail(email)||password.length>128||!password)return json({error:'Enter your email and password.'},400);
-  if(await limited('login-ip:'+ip,['anonymous','gateway'].includes(ip)?300:30)||await limited('login:'+email,10))return json({error:'Too many attempts. Try again in 15 minutes.'},429);
+  if(await limited('login-ip:'+ip,['anonymous','gateway'].includes(ip)?3000:30)||await limited('login:'+email,10))return json({error:'Too many attempts. Try again in 15 minutes.'},429);
   const row=await db.prepare('SELECT * FROM students WHERE email=?').bind(email).first<any>();const hash=await passwordHash(password,row?.salt||'adivas-unknown-user-salt',row?.hash_iterations||passwordIterations);
   if(!row||!row.active||!equalHash(hash,row.password_hash))return json({error:'Email or password is incorrect. Contact the institute if you need access.'},401);
   const token=randomToken(),age=row.role==='learner'?604800:28800;
-  await db.batch([db.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()),db.prepare('INSERT INTO sessions(hash,student_id,expires) VALUES(?,?,?)').bind(await digest(token),row.id,Date.now()+age*1000)]);
-  return json({ok:true},200,{'Set-Cookie':cookie(token,age)});
+  const enrolled=mfaPolicyOn()&&await mfaEnabled(db,row.id),mfa=enrolled?'required':needsMfa(row.role)?'setup':null,ttl=mfa?900:age;   // a pending session lasts 15 minutes
+  await db.batch([db.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()),db.prepare('INSERT INTO sessions(hash,student_id,expires,mfa_ok,last_seen) VALUES(?,?,?,?,?)').bind(await digest(token),row.id,Date.now()+ttl*1000,mfa?0:1,Date.now()),
+   // at most five live sessions per account: signing in on a sixth device ends the least recently used one
+   db.prepare('DELETE FROM sessions WHERE student_id=? AND hash NOT IN (SELECT hash FROM sessions WHERE student_id=? ORDER BY last_seen DESC LIMIT 5)').bind(row.id,row.id)]);
+  return json({ok:true,mfa},200,{'Set-Cookie':cookie(token,ttl)});
  }
  if(action==='logout'){const token=request.headers.get('cookie')?.match(/(?:^|;\s*)adivas_session=([^;]+)/)?.[1];if(token)await db.prepare('DELETE FROM sessions WHERE hash=?').bind(await digest(token)).run();return json({ok:true},200,{'Set-Cookie':cookie('',0)});}
  if(action==='enquiry'){
   if(text(b.website))return json({ok:true});if(await limited('enquiry:'+(process.env.APP_SURFACE||'sites')+':'+ip,ip==='gateway'?100:5,3600000))return json({error:'Please try again later or contact us by email.'},429);
-  const name=text(b.name,100),email=text(b.email,200).toLowerCase(),phone=text(b.phone,30),interest=text(b.interest,100),message=text(b.message,2000);
-  if(!name||!validEmail(email)||!message||!interest||!/^\+?[0-9 ()-]{7,25}$/.test(phone))return json({error:'Add a name, valid email and phone number, and a short message.'},400);
-  await db.prepare('INSERT INTO enquiries(id,name,email,phone,interest,message,created) VALUES(?,?,?,?,?,?,?)').bind(crypto.randomUUID(),name,email,phone,(b.education?'ADIVAS: ':'Engineering: ')+interest,message,Date.now()).run();return json({ok:true});
+  await saveEnquiry(db,b,!!b.education);return json({ok:true});
  }
  if(action.startsWith('admin-')){
-  const staff=await staffIdentity();if(staff?.role!=='admin')return json({error:'Administrator access is required.'},403);
+  const staff=await staffIdentity();if(!isAdminRole(staff?.role))return json({error:'Administrator access is required.'},403);
+  if(action==='admin-invite'){return json(await inviteUser(db,staff,b as any,publicBaseUrl(request)))}
+  if(action==='admin-bulk-invite'){return json(await bulkInvite(db,staff,b.text,publicBaseUrl(request),b.commit===true))}
+  if(action==='admin-resend-invite'){return json(await resendInvite(db,staff,text(b.id,80),publicBaseUrl(request)))}
   if(action==='admin-create'){
-   const name=text(b.name,100),email=text(b.email,200).toLowerCase(),phone=text(b.phone,30),place=text(b.place,100),role=text(b.role)||'learner',audience=text(b.audience)||'college';
-   if(!name||!validEmail(email)||!place||!/^\+?[0-9 ()-]{7,25}$/.test(phone)||!['admin','trainer','counsellor','learner'].includes(role)||!['school','college','professional'].includes(audience))return json({error:'Add valid details and choose an account role.'},400);
+   if(!mayCreateRole(staff!.role,text(b.role)||'learner'))return json({error:'Only a super administrator can create administrator accounts.'},403);
+   const v=profileRules(b,'learner');if(!v.ok)return json({error:Object.values(v.errors)[0],fields:v.errors},400);
+   const {name,email,phone,place,role,audience}=v.values;
+   {const w=V.workEmail(email,role,V.staffDomains(process.env.STAFF_EMAIL_DOMAINS));if(!w.ok)return json({error:w.error,fields:{email:w.error}},400);}
    if(await db.prepare('SELECT id FROM students WHERE email=?').bind(email).first())return json({error:'An account with this email already exists.'},409);
    const password=randomToken(10),salt=randomToken(16),id=crypto.randomUUID();
    await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,role,audience,hash_iterations,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)').bind(id,name,email,phone,place,await passwordHash(password,salt),salt,role,audience,passwordIterations,Date.now()).run();await auditEvent(staff,'account-create',id);return json({ok:true,password,email,id});
   }
+  if(action==='admin-set-roles'){try{return json({ok:true,...await setExtraRoles(db,{id:staff.id,role:staff.role},text(b.id,80),b.roles)});}catch(e){if(e instanceof Invalid)return json({error:e.message,fields:e.fields},400);if(e instanceof Denied)return json({error:e.message},e.status);throw e;}}
   const id=text(b.id,80),target=await db.prepare('SELECT id,role,audience FROM students WHERE id=?').bind(id).first<any>();if(!target)return json({error:'Account not found.'},404);
   if(staff.id===id)return json({error:'Another administrator must manage your access.'},400);
+  if(!mayCreateRole(staff.role,target.role))return json({error:'Only a super administrator can manage administrator accounts.'},403);
   if(action==='admin-update'){
-   const name=text(b.name,100),email=text(b.email,200).toLowerCase(),phone=text(b.phone,30),place=text(b.place,100),role=text(b.role),audience=text(b.audience);
-   if(!name||!validEmail(email)||!place||!/^\+?[0-9 ()-]{7,25}$/.test(phone)||!['admin','trainer','counsellor','learner'].includes(role)||!['school','college','professional'].includes(audience))return json({error:'Add valid profile details, a role and a learner pathway.'},400);
+   if((target.role==='recruiter')!==(text(b.role)==='recruiter'))return json({error:'Recruiter accounts cannot be converted to or from another role. Create a new account instead.',fields:{role:'Recruiter accounts cannot be converted.'}},400);
+   if(!mayCreateRole(staff.role,text(b.role)))return json({error:'Only a super administrator can assign administrator roles.'},403);
+   const v=profileRules(b,'');if(!v.ok)return json({error:Object.values(v.errors)[0],fields:v.errors},400);
+   const {name,email,phone,place,role,audience}=v.values;
+   {const w=V.workEmail(email,role,V.staffDomains(process.env.STAFF_EMAIL_DOMAINS));if(!w.ok)return json({error:w.error,fields:{email:w.error}},400);}
    if(await db.prepare('SELECT id FROM students WHERE email=? AND id<>?').bind(email,id).first())return json({error:'This email already belongs to another account.'},409);
    const roleChanged=role!==target.role,audienceChanged=audience!==target.audience;
    const statements=[db.prepare('UPDATE students SET name=?,email=?,phone=?,place=?,role=?,audience=?,must_change=CASE WHEN ?=1 THEN 1 ELSE must_change END,consent=CASE WHEN ?=1 THEN 0 ELSE consent END,consent_note=CASE WHEN ?=1 THEN ? ELSE consent_note END WHERE id=?').bind(name,email,phone,place,role,audience,roleChanged?1:0,audienceChanged?1:0,audienceChanged?1:0,'',id),db.prepare('DELETE FROM sessions WHERE student_id=?').bind(id)];
    if(roleChanged)statements.push(db.prepare('DELETE FROM teaching WHERE staff_id=?').bind(id),db.prepare('DELETE FROM counselling WHERE staff_id=? OR student_id=?').bind(id,id),db.prepare('UPDATE enrolments SET active=0 WHERE student_id=?').bind(id));
    await db.batch(statements);await auditEvent(staff,'account-profile-and-role-update',id);return json({ok:true});
   }
-  if(action==='admin-toggle'){await db.batch([db.prepare('UPDATE students SET active=? WHERE id=?').bind(b.active===true?1:0,id),db.prepare('DELETE FROM sessions WHERE student_id=?').bind(id)]);await auditEvent(staff,'account-access-change',id);return json({ok:true});}
-  if(action==='admin-reset'){const password=randomToken(10),salt=randomToken(16);await db.batch([db.prepare('UPDATE students SET password_hash=?,salt=?,hash_iterations=?,must_change=1 WHERE id=?').bind(await passwordHash(password,salt),salt,passwordIterations,id),db.prepare('DELETE FROM sessions WHERE student_id=?').bind(id)]);await auditEvent(staff,'account-password-reset',id);return json({ok:true,password});}
+  if(action==='admin-toggle'){if(typeof b.active!=='boolean')return json({error:'Say whether the account should be active or not.'},400);await db.batch([db.prepare('UPDATE students SET active=? WHERE id=?').bind(b.active===true?1:0,id),db.prepare('DELETE FROM sessions WHERE student_id=?').bind(id)]);await auditEvent(staff,'account-access-change',id);return json({ok:true});}
+  if(action==='admin-reset'){return json(await adminResetLink(db,staff,id,publicBaseUrl(request)))}
   return json({error:'Unknown operation.'},400);
  }
  const student=await currentStudent();if(!student)return json({error:'Sign in to continue.'},401);
  if(action==='password'){
-  const password=typeof b.password==='string'?b.password:'';if(password.length<12||password.length>128)return json({error:'Use a password between 12 and 128 characters.'},400);
+  const password=typeof b.password==='string'?b.password:'';{const bad=passwordProblem(password);if(bad)return json({error:bad},400);}
   if(!student.must_change){const old=typeof b.currentPassword==='string'?b.currentPassword:'';if(!old||old.length>128||await limited('password:'+student.id,10))return json({error:'Enter your current password.'},400);const row=await db.prepare('SELECT salt,password_hash,hash_iterations FROM students WHERE id=?').bind(student.id).first<any>();if(!equalHash(await passwordHash(old,row.salt,row.hash_iterations),row.password_hash))return json({error:'Current password is incorrect.'},401);}
   const salt=randomToken(16),token=randomToken(),age=student.role==='learner'?604800:28800;
   await db.batch([db.prepare('UPDATE students SET password_hash=?,salt=?,hash_iterations=?,must_change=0 WHERE id=?').bind(await passwordHash(password,salt),salt,passwordIterations,student.id),db.prepare('DELETE FROM sessions WHERE student_id=?').bind(student.id),db.prepare('INSERT INTO sessions(hash,student_id,expires) VALUES(?,?,?)').bind(await digest(token),student.id,Date.now()+age*1000)]);return json({ok:true},200,{'Set-Cookie':cookie(token,age)});
@@ -80,4 +105,4 @@ export async function POST(request:Request){try{
   await db.prepare('INSERT INTO progress(student_id,lesson_id,completed) VALUES(?,?,?) ON CONFLICT(student_id,lesson_id) DO NOTHING').bind(student.id,lessonId,Date.now()).run();return json({ok:true});
  }
  return json({error:'Unknown operation.'},400);
- }catch{return json({error:'The request could not be completed. Please try again.'},503);}}
+ }catch(e){if(e instanceof Denied)return json({error:e.message,...((e as any).fields?{fields:(e as any).fields}:{})},e.status);console.error('API error portal:',e instanceof Error?e.message:'unknown');return json({error:'The request could not be completed. Please try again.'},503);}}

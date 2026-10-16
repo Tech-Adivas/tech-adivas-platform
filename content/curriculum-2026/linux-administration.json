@@ -1,0 +1,423 @@
+{
+ "id": "linux-administration",
+ "oneLineOutcome": "Install and run a lab Linux server: manage users, permissions, services, SSH and a firewall, automate with Bash, back up data and fix faults.",
+ "prerequisites": [
+  "You can use a computer, install a program, save files in folders and type at a basic speed; no command-line experience is needed.",
+  "A laptop with 8 GB RAM and room for a virtual machine is recommended; a short diagnostic in week 1 checks file handling and logical reading.",
+  "School learners should be comfortable with reading instructions carefully and with basic numbers such as 7, 5 and 4 added in different ways."
+ ],
+ "tools": [
+  "VirtualBox or an equivalent free hypervisor, to run isolated lab servers that you can snapshot and rebuild",
+  "A current Ubuntu Server LTS or Debian stable image, installed in the virtual machine without a desktop",
+  "A terminal with the OpenSSH client (ssh, scp, ssh-keygen) to log in to the lab server",
+  "nano, or vim if you prefer, to edit configuration files and scripts",
+  "Bash, ufw or nftables, systemd tools (systemctl, journalctl) and tar/rsync that ship with the server image",
+  "Git for keeping scripts and configuration in a repository, or an equivalent",
+  "Docker or Podman from the official repositories, for one short container demonstration in week 8",
+  "A free AI assistant, used only to explain a command or an error, with every answer tested in the lab VM first"
+ ],
+ "careerOutcomes": [
+  "Prepares you to apply for entry-level roles such as junior Linux administrator trainee, IT support engineer or server support assistant.",
+  "Builds a foundation for the Cloud & DevOps course, cloud computing and networking courses, and container work.",
+  "Lets you show a documented lab server, a set of tested Bash scripts and a Git history to a trainer or interviewer.",
+  "Helps you manage your own test servers, such as a small web or file server for a school or small business, in a safe and recoverable way."
+ ],
+ "outcomes": [
+  {
+   "id": "O1",
+   "text": "You can work in the Linux shell and filesystem: navigate, search, edit files, use pipes and read manual pages."
+  },
+  {
+   "id": "O2",
+   "text": "You can create users and groups, set file permissions and sudo rules, and apply least privilege to a shared folder."
+  },
+  {
+   "id": "O3",
+   "text": "You can install and update software safely, inspect and stop processes, and run services under systemd."
+  },
+  {
+   "id": "O4",
+   "text": "You can configure and test networking, harden SSH with keys, and restrict access with a host firewall."
+  },
+  {
+   "id": "O5",
+   "text": "You can write Bash scripts, read system logs, schedule jobs and take and restore backups."
+  },
+  {
+   "id": "O6",
+   "text": "You can build, secure, monitor, document and recover a small Linux server and explain your choices."
+  }
+ ],
+ "modules": [
+  {
+   "id": "M1",
+   "objective": "Explain what an operating system and the Linux server do, and work in the shell and the filesystem with confidence on a lab virtual machine.",
+   "units": [
+    "Unit 1.1: What an operating system does: kernel, shell, processes, files; Linux distributions and server versus desktop",
+    "Unit 1.2: Installing Ubuntu Server or Debian in VirtualBox, a first login, snapshots and the safe-lab rules",
+    "Unit 1.3: The filesystem hierarchy: /, /etc, /home, /var, /tmp, /usr, /bin and what each folder is for",
+    "Unit 1.4: Navigation and file commands: pwd, ls -l, cd, cp, mv, rm, mkdir, ln -s for a symbolic link, and why rm has no recycle bin",
+    "Unit 1.5: Viewing and searching: cat, less, head, tail, grep, find, wc and man pages",
+    "Unit 1.6: Pipes and redirection: |, >, >>, 2>, tee, and the text tools sort, uniq, cut and awk in a short pipeline",
+    "Unit 1.7: Editing with nano, and a first use of an AI assistant to explain a command, then testing it"
+   ],
+   "labBrief": "Install a server VM, take a snapshot, then explore the filesystem hierarchy. Build a folder tree for a fictional office, search the system for files with find and grep, and chain commands with pipes to answer questions about a sample log.",
+   "evidence": "A screenshot of the installed server with a note of the snapshot name, a filesystem map listing ten folders and their purpose, and a text file of 12 commands with the output of each.",
+   "assessment": "10-question check on commands and folder purposes (40%); trainer inspection of the command log and filesystem map (60%)."
+  },
+  {
+   "id": "M2",
+   "objective": "Create and manage users and groups, read and set permissions, and apply least privilege with sudo and shared folders.",
+   "units": [
+    "Unit 2.1: Users and the files /etc/passwd, /etc/shadow and /etc/group; UID, GID and home folders",
+    "Unit 2.2: Creating, locking and removing accounts with useradd or adduser, passwd, usermod and userdel",
+    "Unit 2.3: Groups and primary versus supplementary membership; id and groups commands",
+    "Unit 2.4: Permission bits rwx for user, group and others; reading ls -l and octal modes such as 640 and 755",
+    "Unit 2.5: chmod, chown and chgrp; umask; directories need the x bit; setgid for a shared folder",
+    "Unit 2.6: sudo and /etc/sudoers.d with visudo; why not to work as root; password policy and locked accounts",
+    "Unit 2.7: Least privilege in practice: contractor and read-only accounts, setfacl for one extra reader, and reviewing who can do what"
+   ],
+   "labBrief": "For a fictional company, create five users in three groups, set up a shared project folder with the right group and setgid bit, give a contractor read-only access, grant one limited sudo command, and prove each rule by logging in as that user and testing.",
+   "evidence": "A permissions matrix of users against folders, the commands used, ls -l output before and after, and a test table showing each allowed and denied action with the actual result.",
+   "assessment": "Timed task: set permissions from a written requirement in 30 minutes (50%); trainer viva on reading octal modes and a least-privilege decision (50%)."
+  },
+  {
+   "id": "M3",
+   "objective": "Install, update and remove software safely, inspect and control processes, and run services under systemd.",
+   "units": [
+    "Unit 3.1: Package managers: apt, repositories, signed packages, apt update versus apt upgrade and dpkg",
+    "Unit 3.2: Safe package practice: trusted sources only, reading what will be installed, removing unused software, unattended security updates",
+    "Unit 3.3: Processes: ps, top or htop, PID and PPID, foreground and background jobs, signals and kill",
+    "Unit 3.4: Resource use: free, df, du, uptime and load average; finding what is using memory or disk",
+    "Unit 3.5: systemd basics: units, systemctl start, stop, status, enable and disable",
+    "Unit 3.6: Reading a service with journalctl -u, writing a simple unit file with ExecStart and Restart, and limiting it with User= and NoNewPrivileges",
+    "Unit 3.7: Installing and controlling one real service, such as nginx or Apache, and testing it with curl"
+   ],
+   "labBrief": "Update the lab server, install a web server and a monitoring tool from the official repositories, find and stop a runaway process you start on purpose, write a systemd unit for a tiny script, and show it restarts after a crash and after a reboot.",
+   "evidence": "A package log with commands and what changed, a process investigation note, the unit file, and systemctl status and journalctl output after a forced crash and a reboot.",
+   "assessment": "10-question check on packages, processes and units (40%); practical task: bring a stopped service back and make it persistent (60%)."
+  },
+  {
+   "id": "M4",
+   "objective": "Read and configure a server's network settings, test connectivity, secure SSH with keys and restrict access with a host firewall.",
+   "units": [
+    "Unit 4.1: Network basics on a server: IP address, subnet, gateway, DNS, ports and the VirtualBox modes NAT, bridged and host-only",
+    "Unit 4.2: Inspecting the network: ip addr, ip route, ping, traceroute, ss -tulpn, dig or nslookup and curl",
+    "Unit 4.3: A static address with netplan or the distribution's network files, and checking name resolution",
+    "Unit 4.4: SSH: how a login works, ssh and scp, host keys and the first-connection warning",
+    "Unit 4.5: Key-based login: ssh-keygen, authorized_keys, file permissions, and sshd_config options for disabling root and password login",
+    "Unit 4.6: A host firewall with ufw or nftables: default deny, allow SSH and HTTP, rule order; on Ubuntu, aa-status for AppArmor",
+    "Unit 4.7: Testing safely: from a second lab VM only, on your own network, with a written scope"
+   ],
+   "labBrief": "Using two VMs on a host-only network, set a static address on the server, prove connectivity with ping, ss and curl, log in by SSH key and turn off password and root login, then enable a firewall that allows only SSH and HTTP and test each rule from the second VM.",
+   "evidence": "A network diagram with addresses, command output for each test, the changed sshd_config lines, ufw status output and a test table of allowed and blocked connections.",
+   "assessment": "10-question check on networking commands and ports (40%); practical task: lock down a given server and show the tests (60%)."
+  },
+  {
+   "id": "M5",
+   "objective": "Automate tasks with Bash scripts, read system logs, schedule jobs, and take and restore backups.",
+   "units": [
+    "Unit 5.1: Script basics: shebang, variables, quoting, arguments $1 and $@, exit codes and chmod +x",
+    "Unit 5.2: if, case, for and while in Bash, test conditions and reading the exit status with $?",
+    "Unit 5.3: Safe scripting habits: set -euo pipefail, checking input, no hard-coded secrets and shellcheck",
+    "Unit 5.4: Logs: /var/log, journalctl filters by unit and time, keeping the journal across reboots, rotating logs and spotting repeated failed logins",
+    "Unit 5.5: Scheduling with cron and systemd timers, and capturing script output to a log file",
+    "Unit 5.6: Backups with tar and rsync: what to back up, full versus incremental, compression and keeping a copy off the server",
+    "Unit 5.7: Verifying a backup: listing, checksums, restoring to a test folder and the 3-2-1 rule"
+   ],
+   "labBrief": "Write a Bash script that reports disk, memory and service status, a second script that backs up /etc and a data folder with tar or rsync into dated archives, schedule both, then delete a file and restore it from the archive to prove the backup works.",
+   "evidence": "The scripts, a cron or timer entry, a log of two scheduled runs, a checksum list and a restore test showing the recovered file.",
+   "assessment": "10-question check on script output prediction and backups (30%); practical scripting task (40%); trainer inspection of the restore evidence (30%)."
+  },
+  {
+   "id": "M6",
+   "objective": "Combine all skills to build, secure, monitor, document and recover a small Linux server and explain the design.",
+   "units": [
+    "Unit 6.1: From a written brief to a build plan: users, services, ports, backups and a recovery target",
+    "Unit 6.2: A repeatable build: an idempotent setup script, configuration in Git, a changelog, and why cloud-init and Ansible exist",
+    "Unit 6.3: Monitoring the server: a health script, disk and memory thresholds, service checks and log review",
+    "Unit 6.4: A calm method for troubleshooting a failing service: describe, check status and logs, test the cause, fix and verify",
+    "Unit 6.5: Disk problems and mounts: lsblk, df, du, ncdu, a spare disk in /etc/fstab, deleted-but-open files and inodes",
+    "Unit 6.6: Failure and recovery drills: break a service, a permission and a firewall rule, then restore from snapshot or backup",
+    "Unit 6.7: Containers in context: shared host kernel; run one web container with Docker or Podman and compare it with a VM",
+    "Unit 6.8: A short runbook and a five-minute demonstration with viva questions"
+   ],
+   "labBrief": "Build a documented server for a fictional small office with a web service, a limited user set, SSH keys, a firewall, scheduled backups and a health script. Keep scripts and configuration in Git, run a failure drill and recover, then demonstrate and explain it.",
+   "evidence": "A Git repository with scripts and configuration, a runbook, a health-check log, a failure-drill report and a recorded or live demonstration.",
+   "assessment": "Portfolio project server checked against the brief (50%); recovery drill and documentation (30%); five-minute demo and viva (20%)."
+  }
+ ],
+ "weeks": [
+  {
+   "n": 1,
+   "title": "Operating systems, installing Linux and the shell",
+   "theory": [
+    "What an operating system does: kernel, shell, process, file and device management, and where Linux fits",
+    "Distributions, server versus desktop, long-term support releases and why servers run without a GUI",
+    "Installing a server in VirtualBox, a first login, snapshots and the rules for a safe lab",
+    "Navigation and file commands: pwd, ls -l, cd, cp, mv, rm, mkdir, and why rm cannot be undone",
+    "Viewing and searching with cat, less, head, tail, grep, find and man; pipes, > redirection, sort, uniq and cut"
+   ],
+   "lab": "Install an Ubuntu Server or Debian VM and snapshot it. Create an office folder tree, find files with find and grep, and answer five questions about a sample log using pipes.",
+   "deliverable": "A screenshot of the installed server with the snapshot name, and a text file of at least 12 commands with their output and a one-line explanation each.",
+   "checkpoint": "A 10-question check on what an operating system does and on basic commands, with each wrong answer re-run in the VM.",
+   "homework": "Read the man page for ls and list three options you have not used, with one example of each."
+  },
+  {
+   "n": 2,
+   "title": "Filesystem layout, editing, users and groups",
+   "theory": [
+    "The filesystem hierarchy: /etc, /home, /var, /tmp, /usr and /bin; relate folder names to purposes; links with ln -s",
+    "Editing with nano and checking changes with diff; asking an AI assistant to explain a command and testing it first",
+    "Users and the files /etc/passwd, /etc/shadow and /etc/group; UID, GID and home folders",
+    "Creating, locking and removing accounts with adduser, passwd, usermod and userdel",
+    "Primary and supplementary groups, and the id and groups commands",
+    "Password habits: strong passwords, locking unused accounts and never sharing a login"
+   ],
+   "lab": "Finish the filesystem map with ten folders and their purposes. Create five fictional users and three groups, set their passwords, lock one account and check each with id.",
+   "deliverable": "A filesystem map table of ten folders and their purpose, and a users and groups sheet with the commands used and id output for each user.",
+   "checkpoint": "A 10-question check on folder purposes and user commands, plus a 5-minute demo of creating and locking an account.",
+   "homework": "Write a one-page note on why /etc/shadow is readable only by root."
+  },
+  {
+   "n": 3,
+   "title": "Permissions, least privilege and package management",
+   "theory": [
+    "Permission bits rwx for user, group and others; read octal permissions such as 640, 644 and 755",
+    "chmod, chown, chgrp, umask and setgid on a shared folder",
+    "Explain least privilege and apply it for contractors: read-only access, setfacl for one extra reader, one limited sudo command with visudo",
+    "Package managers: apt, repositories, signed packages and apt update versus apt upgrade",
+    "Installing, inspecting with apt show and dpkg -L, and removing a package"
+   ],
+   "lab": "Create a shared project folder with the right group and setgid bit, give a contractor read-only access, grant one limited sudo command, and test every allowed and denied action. Then install and remove a small package and log it.",
+   "deliverable": "A permissions matrix with ls -l output, a test table of allowed and denied actions with actual results, and an apt log of the package change.",
+   "checkpoint": "A timed 30-minute task setting permissions from a written requirement, plus three octal-mode reading questions.",
+   "homework": "Explain in a short note why a contractor should not be given a full sudo account, with two safer alternatives."
+  },
+  {
+   "n": 4,
+   "title": "Safe packages, processes and systemd services",
+   "theory": [
+    "Choose safe package management practice: trusted repositories, reading what will change, removing unused software and unattended security updates",
+    "Processes: ps, top or htop, PID and PPID, background jobs, signals and kill versus kill -9",
+    "Resource checks with free, df, du, uptime and load average",
+    "systemd units: systemctl start, stop, status, enable and disable",
+    "Reading service logs with journalctl -u, and a simple unit file with ExecStart and Restart",
+    "Installing a real service such as nginx and testing it with curl"
+   ],
+   "lab": "Update the server, install nginx and a monitoring tool, start and stop a runaway process on purpose, write a systemd unit for a tiny script and show it restarts after being killed.",
+   "deliverable": "A package log, a process investigation note, the unit file and journalctl output showing the restart after the process was killed.",
+   "checkpoint": "A 10-question check on packages, processes and units, plus a practical task: bring a stopped service back.",
+   "homework": "Find the three processes using the most memory on your VM and note what each one is."
+  },
+  {
+   "n": 5,
+   "title": "Services at boot, IP networking and ports",
+   "theory": [
+    "Order the steps of starting a service: boot, systemd, unit loaded, ExecStart, status, logs",
+    "Make a service survive reboot and crashes: enable, Restart=on-failure, a reboot test and systemd-analyze security with two hardening options",
+    "IP address, subnet, gateway, DNS and ports; VirtualBox NAT, bridged and host-only networks",
+    "Inspecting the network with ip addr, ip route, ss -tulpn, ping and dig",
+    "A static address with netplan or the distribution's network files, and confirming name resolution"
+   ],
+   "lab": "Set up a server and a client VM on a host-only network. Set a static address, enable nginx at boot, add two hardening options to its unit, reboot, and prove the service and its port with ss and curl.",
+   "deliverable": "A network diagram with addresses, the netplan or network file, the hardened unit, and command output showing the service running after reboot and after a forced crash.",
+   "checkpoint": "A 10-question check on services and network settings, plus ordering the steps of starting a service.",
+   "homework": "Draw the packet path from the client to the nginx page, naming each address and port involved."
+  },
+  {
+   "n": 6,
+   "title": "SSH, firewalls and first Bash scripts",
+   "theory": [
+    "Match networking commands to tasks: ping, traceroute, ss, ip, dig and curl, and what each answers",
+    "How an SSH login works, host keys and the first-connection warning",
+    "Secure SSH access: ssh-keygen, authorized_keys permissions, and sshd_config for no root login and no password login",
+    "A host firewall with ufw or nftables: default deny, allow SSH and HTTP, rule order, testing from the second VM; on Ubuntu, aa-status for AppArmor",
+    "Auditing your own server: list listening ports, sudo rules and authorized_keys; test only inside the lab, with a written scope",
+    "Bash basics: shebang, variables, quoting, arguments and exit codes"
+   ],
+   "lab": "Log in by key from the client VM, disable password and root login, enable the firewall and test each rule. Then write a first Bash script that prints host name, date and disk use.",
+   "deliverable": "The changed sshd_config lines, ufw status output, a test table of allowed and blocked connections and the first script with its output.",
+   "checkpoint": "A 10-question check matching commands to tasks, plus a practical: lock down SSH on a given server and show the tests.",
+   "homework": "Keep a note of which ports are open on your server and why each one needs to be open."
+  },
+  {
+   "n": 7,
+   "title": "Scripts, logs, schedules and backups",
+   "theory": [
+    "if, case, for and while in Bash, test conditions, and predict shell script output by tracing variables and $?",
+    "Safe scripting: set -euo pipefail, checking input, no secrets in scripts and checking with shellcheck",
+    "Logs: /var/log, journalctl filters by unit and time, keeping the journal across reboots, and spotting repeated failed logins",
+    "Scheduling with cron and systemd timers, and capturing script output to a log",
+    "Backups with tar and rsync, full versus incremental, checksums, restore tests and the 3-2-1 rule",
+    "Reading the portfolio project brief; an idempotent setup script and configuration in Git; why cloud-init and Ansible exist for many servers"
+   ],
+   "lab": "Write a status script and a dated backup script, schedule both, review the logs from two runs, delete a file and restore it from the archive. Draft the portfolio project build plan and commit the scripts to Git.",
+   "deliverable": "Both scripts, the schedule entry, a log of two runs, a checksum list, a restore test showing the recovered file and a portfolio project build plan.",
+   "checkpoint": "A 10-question check on script output prediction, plus a trainer inspection of the restore evidence.",
+   "homework": "Add an argument check to the backup script so it stops with a clear message when no folder is given."
+  },
+  {
+   "n": 8,
+   "title": "Portfolio project build, troubleshooting and recovery",
+   "theory": [
+    "Containers in context: a container shares the host kernel; run one web container with Docker or Podman and compare it with a VM and a service",
+    "A calm method for troubleshooting a failing service: describe, check status and logs, test one cause, fix, verify",
+    "Diagnose a full disk: df, du, ncdu, a large log directory, deleted-but-open files and inodes; lsblk and /etc/fstab for a spare virtual disk",
+    "Monitoring with a health script and thresholds, and log review",
+    "Failure and recovery drills: restore from a snapshot or backup, update the Git changelog and write a short runbook",
+    "Presenting a five-minute demo and answering viva questions on design and recovery"
+   ],
+   "lab": "Finish the office server and mount a spare virtual disk by fstab. Fill a test disk on purpose and diagnose it, break a service and a firewall rule and fix them, run one web container, write the runbook and rehearse the demo.",
+   "deliverable": "The portfolio project Git repository with scripts, configuration and runbook, a failure-drill report, and a recorded or live five-minute demo.",
+   "checkpoint": "Portfolio project demo and viva: show the services, firewall and backup, run a recovery, and explain one design choice and one fault you fixed.",
+   "homework": "Write a short reflection on what would be needed to make this server ready for real users."
+  }
+ ],
+ "labs": [
+  {
+   "id": "ADV26-046-L01",
+   "title": "Server install and filesystem exploration",
+   "brief": "Install a server VM, take a snapshot, build an office folder tree, search with find and grep, and use pipes to answer questions about a sample log.",
+   "evidence": "A screenshot with the snapshot name, a filesystem map of ten folders and a command log of at least 12 commands with outputs.",
+   "tools": "VirtualBox or an equivalent, an Ubuntu Server or Debian image, a terminal and nano.",
+   "rubric": "Correct commands and output 40%; filesystem understanding 25%; documentation 20%; explanation 15%"
+  },
+  {
+   "id": "ADV26-046-L02",
+   "title": "Users, groups and permissions for a small office",
+   "brief": "Create five users in three groups, build a shared folder with setgid, give a contractor read-only access, add one limited sudo rule and test each rule by logging in as that user.",
+   "evidence": "A permissions matrix, ls -l output before and after, and a table of allowed and denied tests with real results.",
+   "tools": "The lab server VM, useradd or adduser, chmod, chown, visudo and a terminal.",
+   "rubric": "Correct permissions 35%; least-privilege reasoning 25%; tests 25%; documentation 15%"
+  },
+  {
+   "id": "ADV26-046-L03",
+   "title": "Packages, processes and a persistent service",
+   "brief": "Install a web server from the official repositories, investigate a runaway process, write a systemd unit and prove it restarts after a crash and a reboot.",
+   "evidence": "A package log, a process note, the unit file and systemctl and journalctl output after a crash and a reboot.",
+   "tools": "The lab server VM, apt, ps, top, systemctl, journalctl and curl.",
+   "rubric": "Working persistent service 35%; safe package practice 20%; process investigation 25%; documentation 20%"
+  },
+  {
+   "id": "ADV26-046-L04",
+   "title": "Static network, SSH keys and firewall",
+   "brief": "On two VMs in a host-only network, set a static address, log in by SSH key, disable password and root login and enable a default-deny firewall with SSH and HTTP allowed, then test each rule.",
+   "evidence": "A network diagram, command output for each test, the sshd_config changes and ufw status with a table of allowed and blocked tests.",
+   "tools": "Two VMs on a host-only network, ip, ss, ping, curl, ssh-keygen, sshd_config and ufw or nftables; all tests only inside the lab.",
+   "rubric": "Secure SSH setup 30%; firewall rules and tests 30%; network diagnosis 20%; documentation 20%"
+  },
+  {
+   "id": "ADV26-046-L05",
+   "title": "Scripts, scheduled jobs and a tested restore",
+   "brief": "Write a status script and a dated backup script using tar or rsync, schedule them, review the logs, then delete a file and restore it from the archive.",
+   "evidence": "Both scripts, a schedule entry, a log of two runs, a checksum list and a restore test.",
+   "tools": "Bash, cron or systemd timers, tar, rsync, sha256sum, shellcheck and journalctl.",
+   "rubric": "Working scripts 30%; safe scripting habits 20%; verified restore 30%; documentation 20%"
+  },
+  {
+   "id": "ADV26-046-L06",
+   "title": "Troubleshooting a failing server",
+   "brief": "Diagnose three planted faults on a lab server: a stopped service, a full disk and a wrong permission, using a written method and logs, and record the fix and verification for each.",
+   "evidence": "A troubleshooting log with symptom, checks, cause, fix and verification for three faults, and the commands used.",
+   "tools": "The lab server VM, systemctl, journalctl, df, du, ls -l and a terminal.",
+   "rubric": "Correct diagnosis 35%; method followed 30%; fix verified 20%; documentation 15%"
+  },
+  {
+   "id": "ADV26-046-CAPSTONE",
+   "title": "Office server build, monitor and recover",
+   "brief": "Build a documented office server with a hardened web service, limited users, SSH keys, a firewall, a mounted data disk, scheduled backups and a health script. Keep it in Git, run a failure drill, recover and demonstrate it.",
+   "evidence": "A Git repository with scripts, configuration and runbook, a health-check log, a failure-drill report and a five-minute demo.",
+   "tools": "VirtualBox, Ubuntu Server or Debian, Bash, systemd, ufw or nftables, tar or rsync, Git and a terminal.",
+   "rubric": "Working and secure configuration 30%; recoverability and backup test 25%; monitoring and documentation 20%; cost and resource choices 5%; demo and viva 20%"
+  }
+ ],
+ "project": {
+  "title": "Office Linux server: build, monitor and recover",
+  "problem": "A fictional small office needs a lab Linux server with a web page, three user roles, remote access by SSH keys and daily backups. Build it in a VM, keep scripts and configuration in Git, show it is monitored, then break and recover it.",
+  "tasks": [
+   "Write a build plan listing users, groups, services, open ports, backup schedule and a recovery target",
+   "Create the users, groups and a shared folder with least-privilege permissions and one limited sudo rule",
+   "Install and enable a web service as a systemd unit with two hardening options, and secure SSH with keys and a default-deny firewall",
+   "Write a health script and a dated backup script, schedule them and prove a restore from the archive",
+   "Break the service, a permission and a firewall rule on purpose, then diagnose and fix each with a logged method",
+   "Commit scripts and configuration to Git, write a short runbook and demonstrate the server"
+  ],
+  "sampleInput": "A fresh Ubuntu Server or Debian VM, a written office brief with three roles, one web page, a daily backup and a recovery target of one hour, and a second VM acting as the client.",
+  "expectedOutput": "A running server with the web page after reboot, SSH key login only, firewall status, a backup archive with a successful restore test, a health-check log, a drill report and a Git history.",
+  "rubric": [
+   {
+    "criterion": "Working and secure configuration",
+    "weight": 30
+   },
+   {
+    "criterion": "Backups and tested recovery",
+    "weight": 25
+   },
+   {
+    "criterion": "Monitoring, scripts and Git history",
+    "weight": 20
+   },
+   {
+    "criterion": "Runbook and documentation",
+    "weight": 10
+   },
+   {
+    "criterion": "Demonstration and viva answers",
+    "weight": 15
+   }
+  ],
+  "extension": "Add a second service, such as a file share or a database, with its own limited user and backup, and compare resource use before and after."
+ },
+ "sources": [
+  {
+   "title": "Ubuntu Server documentation",
+   "url": "https://ubuntu.com/server/docs/",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "OpenSSH manual pages",
+   "url": "https://www.openssh.org/manual.html",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "systemd project documentation",
+   "url": "https://systemd.io/",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "LPI exam 101 objectives",
+   "url": "https://www.lpi.org/our-certifications/exam-101-objectives/",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "Linux Foundation LFCS exam page",
+   "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "Linux Foundation LFS207 course page",
+   "url": "https://training.linuxfoundation.org/training/linux-system-administration-essentials-lfs207/",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "Red Hat RH124 course page",
+   "url": "https://www.redhat.com/en/services/training/rh124-red-hat-system-administration-i",
+   "checked": "2026-10-14"
+  },
+  {
+   "title": "O*NET Network and Computer Systems Administrators",
+   "url": "https://www.onetonline.org/link/summary/15-1244.00",
+   "checked": "2026-10-14"
+  }
+ ],
+ "reviewNotes": [
+  "Confirm which Ubuntu Server LTS or Debian release and VirtualBox version the lab machines run; the text says 'current' on purpose, and the network file layout (netplan) may differ between releases.",
+  "Check that learner laptops can run two VMs at once with 8 GB RAM; add a one-VM fallback for week 5 and 6 labs if not.",
+  "Validate week 5: the question bank ties service start order and persistence to week 5, so it is kept there and tied to networking by serving nginx on its port after reboot; week 4 introduces the unit file.",
+  "Decide the AI assistant policy for school learners and whether the portfolio project cost criterion should refer to cloud costs or only to lab resources.",
+  "Confirm the sources checked: the pages listed were opened on 2026-10-14; systemd.io has no unit or timer guide on its front page, so cite the systemd manual pages if the team wants them.",
+  "Changed after the benchmark: added unit hardening with systemd-analyze security, AppArmor on Ubuntu, links and setfacl, text tools, a spare disk with fstab, a container demonstration, an idempotent setup script and Git earlier, all inside the same hours; storage and LVM remain light.",
+  "Benchmark hours and weeks suggestions NOT applied (the institute decides): keep 96 h and 8 weeks; offer intensive (4 weeks at 24 h) and weekend (8 weeks of two 6-hour days, or 16 weeks of one) pace options; consider a later course for LVM, RAID and SELinux."
+ ]
+}

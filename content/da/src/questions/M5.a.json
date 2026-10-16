@@ -1,0 +1,966 @@
+[
+ {
+  "lessonRef": "M5-L01",
+  "style": "matching",
+  "tier": "college",
+  "type": "match",
+  "skill": "Fact vs dimension table roles",
+  "difficulty": 1,
+  "marks": 1,
+  "en": {
+   "q": "Match each Tamarind Lane table with its role in the star schema.",
+   "pairs": [
+    {
+     "l": "Sales",
+     "r": "Fact table: one row per sale line, with quantity and price"
+    },
+    {
+     "l": "Products",
+     "r": "Dimension: one row per product, describing what was sold"
+    },
+    {
+     "l": "Calendar",
+     "r": "Date dimension: one row per day"
+    },
+    {
+     "l": "Returns",
+     "r": "Second fact table: one row per return, filtered through Sales"
+    }
+   ],
+   "explain": "A fact table records events and numbers (a sale line, a return). A dimension describes the who, what, where and when (product, branch, day). Returns is event data too, so it is a fact table, but it reaches the dimensions through Sales."
+  },
+  "ta": {
+   "q": "ஒவ்வொரு Tamarind Lane table-ஐயும் star schema-வில் அதன் பங்குடன் பொருத்துங்கள்.",
+   "pairs": [
+    {
+     "l": "Sales",
+     "r": "Fact table: ஒவ்வொரு sale line-க்கும் ஒரு row; quantity, price இருக்கும்"
+    },
+    {
+     "l": "Products",
+     "r": "Dimension: ஒவ்வொரு product-க்கும் ஒரு row; விற்கப்பட்டது என்ன என்பதை விவரிக்கும்"
+    },
+    {
+     "l": "Calendar",
+     "r": "Date dimension: ஒவ்வொரு நாளுக்கும் ஒரு row"
+    },
+    {
+     "l": "Returns",
+     "r": "இரண்டாவது fact table: ஒவ்வொரு return-க்கும் ஒரு row; Sales வழியாக filter ஆகும்"
+    }
+   ],
+   "explain": "Fact table என்பது நிகழ்வுகளையும் எண்களையும் (sale line, return) பதிவு செய்கிறது. Dimension என்பது யார், என்ன, எங்கே, எப்போது என்பதை விவரிக்கிறது (product, branch, நாள்). Returns-உம் நிகழ்வுத் தரவு என்பதால் fact table; ஆனால் அது dimension-களை Sales வழியாகவே அடைகிறது."
+  }
+ },
+ {
+  "lessonRef": "M5-L01",
+  "style": "ordering",
+  "tier": "college",
+  "type": "sequence",
+  "skill": "Steps to design a star schema",
+  "difficulty": 2,
+  "marks": 1,
+  "en": {
+   "q": "Put the steps for designing a star schema in a sensible order.",
+   "items": [
+    "Choose the business process and its grain, for example one row per sale line",
+    "Separate the measurable numbers (quantity, price) from the descriptive columns (name, city, category)",
+    "Move the descriptive columns into dimension tables, each with a unique key",
+    "Keep only the keys and the numbers in the fact table",
+    "Relate each dimension key to the matching fact column, one-to-many",
+    "Check that visual totals match the source totals"
+   ],
+   "explain": "The grain comes first because it decides what one row means. Only then can you decide which columns are numbers and which describe. Dimensions are built before relationships, and validation comes last, once everything is connected."
+  },
+  "ta": {
+   "q": "Star schema வடிவமைக்கும் படிகளை சரியான வரிசையில் அடுக்குங்கள்.",
+   "items": [
+    "Business process-ஐயும் அதன் grain-ஐயும் தேர்ந்தெடுக்கவும்; எ.கா. ஒரு sale line-க்கு ஒரு row",
+    "அளவிடக்கூடிய எண்களை (quantity, price) விவரிக்கும் columns-இலிருந்து (பெயர், city, category) பிரிக்கவும்",
+    "விவரிக்கும் columns-ஐ dimension tables-க்கு மாற்றவும்; ஒவ்வொன்றுக்கும் தனித்துவமான key இருக்க வேண்டும்",
+    "Fact table-இல் keys-ஐயும் எண்களையும் மட்டும் வைக்கவும்",
+    "ஒவ்வொரு dimension key-யையும் fact table-இன் பொருந்தும் column-உடன் one-to-many ஆக இணைக்கவும்",
+    "Visual totals source totals-உடன் ஒத்துப்போகிறதா என்று சரிபார்க்கவும்"
+   ],
+   "explain": "Grain முதலில் வரும்; ஏனெனில் ஒரு row என்பது எதைக் குறிக்கிறது என்பதை அதுவே தீர்மானிக்கிறது. அதன் பிறகே எவை எண்கள், எவை விவரங்கள் என்று பிரிக்க முடியும். Relationships-க்கு முன் dimensions உருவாக்கப்படும்; எல்லாம் இணைந்த பிறகே validation."
+  }
+ },
+ {
+  "lessonRef": "M5-L01",
+  "style": "scenario",
+  "tier": "college",
+  "type": "multi",
+  "skill": "Benefits of moving attributes to dimensions",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": [
+   0,
+   1,
+   3
+  ],
+  "en": {
+   "q": "An analyst keeps Product Name, Category and Branch City as columns inside a 5,000-row sales table. The trainer suggests dimension tables instead. Select all that apply as real benefits.",
+   "options": [
+    "A wrong category name is corrected once, in Products, instead of in many sales rows",
+    "One Branches slicer can filter every fact table that is related to Branches",
+    "Relationships are no longer needed anywhere in the model",
+    "Long text is stored once per product or branch, not repeated on every sale line",
+    "Totals are always correct, so validation can be skipped"
+   ],
+   "explain": "Dimensions store each attribute once (benefits 1, 2 and 4: easier fixes, shared slicers, a smaller model). Relationships are still needed; they are how the dimension filters the fact table. A star schema never removes the need to check totals against the source."
+  },
+  "ta": {
+   "q": "ஒரு analyst 5,000 row உள்ள sales table-க்குள்ளேயே Product Name, Category, Branch City columns-ஐ வைத்திருக்கிறார். Trainer dimension tables பயன்படுத்தச் சொல்கிறார். உண்மையான நன்மைகள் அனைத்தையும் தேர்ந்தெடுக்கவும்.",
+   "options": [
+    "தவறான category பெயரை பல sales rows-இல் அல்லாமல் Products-இல் ஒரே இடத்தில் திருத்தலாம்",
+    "ஒரு Branches slicer, Branches-உடன் இணைந்த எல்லா fact tables-ஐயும் filter செய்யும்",
+    "Model-இல் இனி relationships எங்குமே தேவையில்லை",
+    "நீண்ட text ஒவ்வொரு sale line-இலும் திரும்பத் திரும்ப இல்லாமல், ஒரு product அல்லது branch-க்கு ஒரு முறை மட்டும் சேமிக்கப்படும்",
+    "Totals தானாகவே சரியாக இருக்கும்; எனவே validation தேவையில்லை"
+   ],
+   "explain": "Dimension-கள் ஒவ்வொரு attribute-ஐயும் ஒரே முறை சேமிக்கின்றன (நன்மைகள் 1, 2, 4: எளிதான திருத்தம், பகிரப்பட்ட slicers, சிறிய model). Relationships இன்னும் தேவை; அவை மூலமே dimension, fact table-ஐ filter செய்கிறது. Star schema இருந்தாலும் totals-ஐ source-உடன் சரிபார்க்க வேண்டும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L02",
+  "style": "matching",
+  "tier": "college",
+  "type": "match",
+  "skill": "Cardinality and filter-direction vocabulary",
+  "difficulty": 1,
+  "marks": 1,
+  "en": {
+   "q": "Match each relationship term with its meaning.",
+   "pairs": [
+    {
+     "l": "One-to-many",
+     "r": "One Products row matches many Sales rows"
+    },
+    {
+     "l": "Many-to-many",
+     "r": "The key repeats on both sides, so neither side is a clean \"one\""
+    },
+    {
+     "l": "Single filter direction",
+     "r": "A dimension filters the fact table, but the fact table does not filter the dimension"
+    },
+    {
+     "l": "Bidirectional filter",
+     "r": "Filters flow both ways, which can create ambiguous paths"
+    }
+   ],
+   "explain": "In a star schema the usual relationship is one-to-many with a single direction from the dimension (one side) to the fact (many side). Many-to-many and bidirectional filters are exceptions that need a clear reason."
+  },
+  "ta": {
+   "q": "ஒவ்வொரு relationship சொல்லையும் அதன் பொருளுடன் பொருத்துங்கள்.",
+   "pairs": [
+    {
+     "l": "One-to-many",
+     "r": "Products-இன் ஒரு row, Sales-இன் பல rows-உடன் பொருந்தும்"
+    },
+    {
+     "l": "Many-to-many",
+     "r": "Key இரு பக்கமும் திரும்பத் திரும்ப வருவதால், எந்தப் பக்கமும் தெளிவான \"one\" அல்ல"
+    },
+    {
+     "l": "Single filter direction",
+     "r": "Dimension, fact table-ஐ filter செய்யும்; fact table, dimension-ஐ filter செய்யாது"
+    },
+    {
+     "l": "Bidirectional filter",
+     "r": "Filter இரு திசையிலும் செல்லும்; இதனால் தெளிவற்ற பாதைகள் உருவாகலாம்"
+    }
+   ],
+   "explain": "Star schema-வில் வழக்கமான relationship one-to-many; dimension (one பக்கம்) இலிருந்து fact (many பக்கம்) நோக்கி single direction. Many-to-many மற்றும் bidirectional filter விதிவிலக்குகள்; அவற்றுக்குத் தெளிவான காரணம் வேண்டும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L02",
+  "style": "data_interpretation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Following filter flow through a chain",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "A table visual shows Branches[Branch Name] with SUM ( Returns[Refund Amount] ). Does each branch show its own refunds?",
+   "scenario": "All relationships are one-to-many, single direction (one side filters many side):\nCalendar[Date] -> Sales[Order Date]\nProducts[Product ID] -> Sales[Product ID]\nBranches[Branch ID] -> Sales[Branch ID]\nSales[Sale ID] -> Returns[Sale ID]",
+   "options": [
+    "No. Returns has no direct link to Branches, so every row shows the grand total",
+    "Only if the Branches to Sales relationship is made bidirectional",
+    "Yes. Branches filters Sales, and Sales filters Returns along the chain",
+    "No. Returns must be related to Calendar first"
+   ],
+   "explain": "Filters travel along relationships from the one side to the many side, and they can pass through a table in the middle: Branches filters Sales, and Sales filters Returns. No direct Branches-Returns link and no bidirectional setting are needed."
+  },
+  "ta": {
+   "q": "ஒரு table visual-இல் Branches[Branch Name] உடன் SUM ( Returns[Refund Amount] ) காட்டப்படுகிறது. ஒவ்வொரு branch-உம் தனது சொந்த refunds-ஐக் காட்டுமா?",
+   "scenario": "எல்லா relationships-உம் one-to-many, single direction (one பக்கம் many பக்கத்தை filter செய்யும்):\nCalendar[Date] -> Sales[Order Date]\nProducts[Product ID] -> Sales[Product ID]\nBranches[Branch ID] -> Sales[Branch ID]\nSales[Sale ID] -> Returns[Sale ID]",
+   "options": [
+    "இல்லை. Returns-க்கு Branches-உடன் நேரடி link இல்லை; எனவே ஒவ்வொரு row-உம் grand total-ஐக் காட்டும்",
+    "Branches-Sales relationship bidirectional ஆக இருந்தால் மட்டுமே",
+    "ஆம். Branches, Sales-ஐ filter செய்கிறது; Sales, Returns-ஐ filter செய்கிறது; இப்படி சங்கிலியாகச் செல்கிறது",
+    "இல்லை. Returns முதலில் Calendar-உடன் இணைக்கப்பட வேண்டும்"
+   ],
+   "explain": "Filter relationships வழியே one பக்கத்திலிருந்து many பக்கத்துக்குச் செல்லும்; நடுவில் உள்ள table வழியாகவும் கடக்கும்: Branches, Sales-ஐ filter செய்கிறது; Sales, Returns-ஐ filter செய்கிறது. Branches-Returns நேரடி link-உம் bidirectional அமைப்பும் தேவையில்லை."
+  }
+ },
+ {
+  "lessonRef": "M5-L02",
+  "style": "dax_troubleshooting",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Missing relationship gives the same total",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 3,
+  "en": {
+   "q": "Why does every category show the same number, and what is the best fix?",
+   "scenario": "Total Returned Units =\nSUM ( Returns[Quantity Returned] )\n\nA matrix has Products[Category] on rows. Every row shows the grand total. In Model view, Returns has no relationship line to any table.",
+   "options": [
+    "SUM ignores filters; replace it with SUMX over Returns",
+    "Wrap the measure in ALL ( Products ) so each category is read separately",
+    "Make the Calendar to Sales relationship bidirectional",
+    "Returns is disconnected, so category filters cannot reach it; relate Returns[Sale ID] to Sales[Sale ID], one-to-many from Sales"
+   ],
+   "explain": "A filter on Products[Category] reaches Sales through the relationship, but with no relationship Returns never receives it, so SUM sees every Returns row. SUMX would behave the same, ALL removes filters rather than adding a path, and Calendar is unrelated to the problem."
+  },
+  "ta": {
+   "q": "ஏன் ஒவ்வொரு category-உம் ஒரே எண்ணைக் காட்டுகிறது? சிறந்த தீர்வு என்ன?",
+   "scenario": "Total Returned Units =\nSUM ( Returns[Quantity Returned] )\n\nஒரு matrix-இல் rows-ஆக Products[Category] உள்ளது. ஒவ்வொரு row-உம் grand total-ஐக் காட்டுகிறது. Model view-இல் Returns-க்கு எந்த table-உடனும் relationship கோடு இல்லை.",
+   "options": [
+    "SUM filters-ஐப் புறக்கணிக்கும்; அதற்குப் பதிலாக Returns மேல் SUMX பயன்படுத்தவும்",
+    "ஒவ்வொரு category-யையும் தனியாகப் படிக்க measure-ஐ ALL ( Products ) உள்ளே வைக்கவும்",
+    "Calendar-Sales relationship-ஐ bidirectional ஆக்கவும்",
+    "Returns இணைக்கப்படவில்லை; எனவே category filter அதை அடைய முடியாது. Returns[Sale ID]-ஐ Sales[Sale ID]-உடன், Sales பக்கம் \"one\" ஆக, இணைக்கவும்"
+   ],
+   "explain": "Products[Category] filter, relationship வழியாக Sales-ஐ அடைகிறது. ஆனால் relationship இல்லாததால் Returns-க்கு அது போய்ச் சேராது; SUM எல்லா Returns rows-ஐயும் பார்க்கிறது. SUMX-உம் அதே முடிவைத் தரும்; ALL filters-ஐ நீக்குமே தவிர பாதையைச் சேர்க்காது; Calendar-க்கும் இந்தச் சிக்கலுக்கும் தொடர்பில்லை."
+  }
+ },
+ {
+  "lessonRef": "M5-L02",
+  "style": "concept",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Risk of bidirectional filters",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 0,
+  "en": {
+   "q": "A colleague sets every relationship in the model to bidirectional \"to be safe\". What is the main problem?",
+   "options": [
+    "It can create ambiguous filter paths and slower, surprising results, so use it only where a need is clear",
+    "Power BI Desktop forbids bidirectional filters on a fact table",
+    "It silently converts each relationship to many-to-many",
+    "The dimension key stops being unique"
+   ],
+   "explain": "Bidirectional filtering lets filters flow from the fact back to the dimensions and then onward to other tables. That can make two paths between the same tables, change totals unexpectedly and slow the model. It is allowed and does not change cardinality or keys."
+  },
+  "ta": {
+   "q": "ஒரு சக ஊழியர் \"பாதுகாப்புக்காக\" model-இன் எல்லா relationships-ஐயும் bidirectional ஆக்குகிறார். முக்கியப் பிரச்சனை என்ன?",
+   "options": [
+    "தெளிவற்ற filter பாதைகளும், மெதுவான, எதிர்பாராத முடிவுகளும் உருவாகலாம்; தெளிவான தேவை இருக்கும் இடத்தில் மட்டும் பயன்படுத்த வேண்டும்",
+    "Fact table-இல் bidirectional filter-ஐ Power BI Desktop அனுமதிக்காது",
+    "ஒவ்வொரு relationship-ஐயும் அது அமைதியாக many-to-many ஆக மாற்றிவிடும்",
+    "Dimension key தனித்துவமாக இருப்பது நின்றுவிடும்"
+   ],
+   "explain": "Bidirectional filtering, filter-ஐ fact-இலிருந்து dimensions-க்கும் அங்கிருந்து மற்ற tables-க்கும் செல்ல விடுகிறது. இதனால் ஒரே tables-க்கு இடையே இரு பாதைகள் உருவாகலாம்; totals எதிர்பாராமல் மாறலாம்; model மெதுவாகலாம். இது அனுமதிக்கப்பட்டதே; cardinality-யையோ keys-ஐயோ மாற்றாது."
+  }
+ },
+ {
+  "lessonRef": "M5-L03",
+  "style": "concept",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "USERELATIONSHIP with an inactive relationship",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "What does this measure do?",
+   "scenario": "Kovai Books: Calendar[Date] has an active relationship to Orders[Order Date] and an inactive one to Orders[Delivery Date].\n\nSales by Delivery Date =\nCALCULATE (\n    [Total Sales],\n    USERELATIONSHIP ( Calendar[Date], Orders[Delivery Date] )\n)",
+   "options": [
+    "It makes the Delivery Date relationship active for the whole report",
+    "It uses the Delivery Date relationship instead of the Order Date one, only inside this measure",
+    "It adds the Order Date result and the Delivery Date result together",
+    "It deletes the Order Date relationship while the measure runs"
+   ],
+   "explain": "USERELATIONSHIP, used as a filter argument of CALCULATE, switches to the named inactive relationship for that calculation only. Other measures and visuals keep using the active Order Date relationship. Nothing is deleted or added together."
+  },
+  "ta": {
+   "q": "இந்த measure என்ன செய்கிறது?",
+   "scenario": "Kovai Books: Calendar[Date]-க்கு Orders[Order Date]-உடன் active relationship-உம், Orders[Delivery Date]-உடன் inactive relationship-உம் உள்ளன.\n\nSales by Delivery Date =\nCALCULATE (\n    [Total Sales],\n    USERELATIONSHIP ( Calendar[Date], Orders[Delivery Date] )\n)",
+   "options": [
+    "Delivery Date relationship-ஐ முழு report-க்கும் active ஆக்குகிறது",
+    "Order Date relationship-க்குப் பதிலாக Delivery Date relationship-ஐ, இந்த measure-க்குள் மட்டும் பயன்படுத்துகிறது",
+    "Order Date முடிவையும் Delivery Date முடிவையும் கூட்டுகிறது",
+    "Measure ஓடும்போது Order Date relationship-ஐ நீக்கிவிடுகிறது"
+   ],
+   "explain": "CALCULATE-இன் filter argument-ஆகப் பயன்படுத்தும்போது, USERELATIONSHIP பெயரிட்ட inactive relationship-க்கு அந்தக் கணக்கீட்டுக்கு மட்டும் மாறுகிறது. மற்ற measures, visuals தொடர்ந்து active Order Date relationship-ஐப் பயன்படுத்தும். எதுவும் நீக்கப்படவோ கூட்டப்படவோ இல்லை."
+  }
+ },
+ {
+  "lessonRef": "M5-L03",
+  "style": "concept",
+  "tier": "college",
+  "type": "multi",
+  "skill": "Facts about active and inactive relationships",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": [
+   0,
+   1,
+   4
+  ],
+  "en": {
+   "q": "Select all statements about active and inactive relationships that are correct.",
+   "options": [
+    "Two tables can have several relationships, but only one of them can be active at a time",
+    "An inactive relationship filters nothing unless a calculation asks for it",
+    "USERELATIONSHIP makes the relationship active permanently for all visuals",
+    "Deleting an inactive relationship changes every existing total",
+    "USERELATIONSHIP is written as a filter argument inside CALCULATE"
+   ],
+   "explain": "Only one active relationship can exist between two tables; others are inactive and ignored until USERELATIONSHIP, inside CALCULATE, switches to one for a single calculation. It never changes the stored active setting, and deleting an inactive one cannot change totals that never used it."
+  },
+  "ta": {
+   "q": "Active மற்றும் inactive relationships பற்றிய சரியான கூற்றுகள் அனைத்தையும் தேர்ந்தெடுக்கவும்.",
+   "options": [
+    "இரு tables-க்கு இடையே பல relationships இருக்கலாம்; ஆனால் ஒரு நேரத்தில் ஒன்று மட்டுமே active ஆக இருக்கும்",
+    "ஒரு கணக்கீடு கேட்காத வரை, inactive relationship எதையும் filter செய்யாது",
+    "USERELATIONSHIP, அந்த relationship-ஐ எல்லா visuals-க்கும் நிரந்தரமாக active ஆக்கிவிடும்",
+    "Inactive relationship-ஐ நீக்கினால் ஏற்கனவே உள்ள எல்லா totals-உம் மாறும்",
+    "USERELATIONSHIP, CALCULATE-க்குள் filter argument-ஆக எழுதப்படுகிறது"
+   ],
+   "explain": "இரு tables-க்கு இடையே ஒரு active relationship மட்டுமே இருக்கலாம்; மற்றவை inactive ஆகி, CALCULATE-க்குள் USERELATIONSHIP அவற்றில் ஒன்றுக்கு ஒரு கணக்கீட்டுக்கு மட்டும் மாற்றும் வரை புறக்கணிக்கப்படும். சேமிக்கப்பட்ட active அமைப்பை அது மாற்றாது; பயன்படுத்தாத inactive relationship-ஐ நீக்கினால் totals மாறாது."
+  }
+ },
+ {
+  "lessonRef": "M5-L04",
+  "style": "concept",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Requirements of a date table",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 3,
+  "en": {
+   "q": "Which description fits a Calendar table that is ready to be marked as the date table and used for time intelligence?",
+   "options": [
+    "One row per month, with the month name stored as text",
+    "Only the dates on which at least one sale happened",
+    "A copy of Sales[Order Date], duplicates included",
+    "One row per day, every day from the first to the last date, unique values in a Date-type column"
+   ],
+   "explain": "Time intelligence needs a unique Date column covering every day in the range, with no gaps, so a missing day cannot break \"same period last year\" or year-to-date logic. Dates with sales only leaves gaps; duplicates and month-level rows are not valid."
+  },
+  "ta": {
+   "q": "Date table-ஆகக் குறிக்கவும் (mark as date table), time intelligence-க்குப் பயன்படுத்தவும் தயாரான Calendar table-க்குப் பொருந்தும் விளக்கம் எது?",
+   "options": [
+    "ஒரு மாதத்துக்கு ஒரு row; மாதப் பெயர் text-ஆக",
+    "குறைந்தது ஒரு sale நடந்த தேதிகள் மட்டும்",
+    "Sales[Order Date]-இன் நகல்; duplicates உட்பட",
+    "ஒரு நாளுக்கு ஒரு row; முதல் தேதியிலிருந்து கடைசி தேதி வரை ஒவ்வொரு நாளும்; Date வகை column-இல் தனித்துவமான மதிப்புகள்"
+   ],
+   "explain": "Time intelligence-க்கு, வரம்பிலுள்ள ஒவ்வொரு நாளையும் உள்ளடக்கிய, இடைவெளி இல்லாத, தனித்துவமான Date column வேண்டும்; அப்போதுதான் ஒரு நாள் விடுபட்டால் \"கடந்த ஆண்டின் அதே காலம்\" அல்லது year-to-date தர்க்கம் உடையாது. Sales உள்ள தேதிகள் மட்டும் இருந்தால் இடைவெளி விழும்; duplicates-உம் மாத அளவு rows-உம் செல்லாது."
+  }
+ },
+ {
+  "lessonRef": "M5-L04",
+  "style": "dax_troubleshooting",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Gaps in a date table break time intelligence",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 0,
+  "en": {
+   "q": "Sales PY gives errors or wrong values. What is the root cause and fix?",
+   "scenario": "The Calendar table was built from the distinct order dates found in Sales, so days with no sales are missing. It was never marked as a date table.\n\nSales PY =\nCALCULATE (\n    [Total Sales],\n    SAMEPERIODLASTYEAR ( Calendar[Date] )\n)",
+   "options": [
+    "The Date column has gaps; build a Calendar with every day from first to last date and mark it as the date table",
+    "SAMEPERIODLASTYEAR needs SUMX instead of [Total Sales]",
+    "Calendar should be related to Sales in both directions",
+    "Total Sales should use DISTINCTCOUNT so the dates are unique"
+   ],
+   "explain": "Time-intelligence functions assume a complete, continuous date column. Missing days make the shifted period unreliable. The fix is a full date table, marked as the date table. The measure body, relationship direction and DISTINCTCOUNT are not the cause."
+  },
+  "ta": {
+   "q": "Sales PY பிழையையோ தவறான மதிப்புகளையோ தருகிறது. மூல காரணமும் தீர்வும் என்ன?",
+   "scenario": "Calendar table, Sales-இல் உள்ள தனித்துவமான order dates-இலிருந்து உருவாக்கப்பட்டது; எனவே sales இல்லாத நாட்கள் இல்லை. அது date table-ஆகக் குறிக்கப்படவும் இல்லை.\n\nSales PY =\nCALCULATE (\n    [Total Sales],\n    SAMEPERIODLASTYEAR ( Calendar[Date] )\n)",
+   "options": [
+    "Date column-இல் இடைவெளிகள் உள்ளன; முதல் தேதி முதல் கடைசி தேதி வரை எல்லா நாட்களும் உள்ள Calendar உருவாக்கி, அதை date table-ஆகக் குறிக்கவும்",
+    "SAMEPERIODLASTYEAR-க்கு [Total Sales]-க்குப் பதிலாக SUMX தேவை",
+    "Calendar-ஐ Sales-உடன் இரு திசையிலும் இணைக்க வேண்டும்",
+    "Dates தனித்துவமாக இருக்க Total Sales DISTINCTCOUNT பயன்படுத்த வேண்டும்"
+   ],
+   "explain": "Time-intelligence functions முழுமையான, தொடர்ச்சியான date column-ஐ எதிர்பார்க்கின்றன. நாட்கள் விடுபட்டால் நகர்த்தப்பட்ட காலம் நம்பகமற்றதாகும். தீர்வு: முழு date table-ஐ உருவாக்கி அதை date table-ஆகக் குறிப்பது. Measure உடல், relationship திசை, DISTINCTCOUNT ஆகியவை காரணமல்ல."
+  }
+ },
+ {
+  "lessonRef": "M5-L04",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Row count of a continuous calendar",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "The Tamarind Lane data runs from 2024-01-01 to 2025-12-31. How many rows does a continuous Calendar table with one row per day have?",
+   "options": [
+    "730",
+    "{{n:rows.sales}}",
+    "{{n:rows.calendar}}",
+    "732"
+   ],
+   "explain": "2024 is a leap year with 366 days and 2025 has 365, so 366 + 365 gives the number of days in the range. 730 forgets the extra leap day. The sales table has one row per sale line, not per day."
+  },
+  "ta": {
+   "q": "Tamarind Lane தரவு 2024-01-01 முதல் 2025-12-31 வரை உள்ளது. ஒரு நாளுக்கு ஒரு row கொண்ட தொடர்ச்சியான Calendar table-இல் எத்தனை rows இருக்கும்?",
+   "options": [
+    "730",
+    "{{n:rows.sales}}",
+    "{{n:rows.calendar}}",
+    "732"
+   ],
+   "explain": "2024 லீப் ஆண்டு (366 நாட்கள்); 2025-இல் 365 நாட்கள்; எனவே 366 + 365 என்பது வரம்பிலுள்ள நாட்களின் எண்ணிக்கை. 730 என்பது கூடுதல் லீப் நாளை விட்டுவிடுகிறது. Sales table-இல் ஒரு sale line-க்கு ஒரு row; ஒரு நாளுக்கு அல்ல."
+  }
+ },
+ {
+  "lessonRef": "M5-L05",
+  "style": "data_interpretation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Diagnosing a wrong filter direction in the model",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 0,
+  "en": {
+   "q": "Choosing Madurai in a Branches[City] slicer does not change the Total Sales card, but a Products[Category] slicer does. What is the cause?",
+   "scenario": "Model view after the lab:\nProducts -> Sales (single direction, Products filters Sales)\nCalendar -> Sales (single direction)\nCustomers -> Sales (single direction)\nSales -> Branches (single direction, Sales filters Branches)",
+   "options": [
+    "The Branches relationship points the wrong way; Branches should filter Sales, not the reverse",
+    "Branches[City] is text, and slicers need numeric columns",
+    "Total Sales must be a calculated column to respond to slicers",
+    "Products and Branches cannot both filter the same fact table"
+   ],
+   "explain": "A slicer filters the table it is built on, and the filter reaches other tables only along relationship directions. Products and Calendar filter Sales correctly, but Branches only receives filters from Sales, so a Branches slicer cannot reach it. Fix the direction."
+  },
+  "ta": {
+   "q": "Branches[City] slicer-இல் Madurai-ஐத் தேர்ந்தெடுத்தால் Total Sales card மாறவில்லை; ஆனால் Products[Category] slicer மாற்றுகிறது. காரணம் என்ன?",
+   "scenario": "Lab-க்குப் பிறகு Model view:\nProducts -> Sales (single direction, Products, Sales-ஐ filter செய்யும்)\nCalendar -> Sales (single direction)\nCustomers -> Sales (single direction)\nSales -> Branches (single direction, Sales, Branches-ஐ filter செய்யும்)",
+   "options": [
+    "Branches relationship தவறான திசையில் உள்ளது; Branches தான் Sales-ஐ filter செய்ய வேண்டும், மாறாக அல்ல",
+    "Branches[City] text; slicers-க்கு எண் columns வேண்டும்",
+    "Slicers-க்குப் பதிலளிக்க Total Sales calculated column ஆக இருக்க வேண்டும்",
+    "Products-ம் Branches-ம் ஒரே fact table-ஐ filter செய்ய முடியாது"
+   ],
+   "explain": "Slicer தான் உருவாக்கப்பட்ட table-ஐ filter செய்கிறது; அந்த filter மற்ற tables-க்கு relationship திசைகள் வழியாக மட்டுமே செல்லும். Products, Calendar சரியாக Sales-ஐ filter செய்கின்றன; ஆனால் Branches, Sales-இடமிருந்து மட்டுமே filter பெறுவதால் Branches slicer Sales-ஐ அடைய முடியாது. திசையைச் சரிசெய்ய வேண்டும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L06",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Ratio of sums vs average of row ratios",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 0,
+  "en": {
+   "q": "What does Profit Margin % = DIVIDE ( [Gross Profit], [Total Sales] ) return over both lines?",
+   "scenario": "Line | Line Amount | Line Cost\nA | 100 | 80\nB | 400 | 240\n\nA calculated column Sales[Line Margin %] holds 20% for line A and 40% for line B.",
+   "options": [
+    "36%",
+    "30%",
+    "60%",
+    "64%"
+   ],
+   "explain": "Gross Profit = (100 + 400) - (80 + 240) = 180 and Total Sales = 500, so 180 / 500 = 36%. 30% is the average of 20% and 40%, which ignores that line B is four times larger. 60% adds ratios. 64% is cost divided by sales (320 / 500)."
+  },
+  "ta": {
+   "q": "Profit Margin % = DIVIDE ( [Gross Profit], [Total Sales] ) இரு lines-க்கும் சேர்த்து என்ன தரும்?",
+   "scenario": "Line | Line Amount | Line Cost\nA | 100 | 80\nB | 400 | 240\n\nSales[Line Margin %] என்ற calculated column-இல் line A-க்கு 20%, line B-க்கு 40% உள்ளது.",
+   "options": [
+    "36%",
+    "30%",
+    "60%",
+    "64%"
+   ],
+   "explain": "Gross Profit = (100 + 400) - (80 + 240) = 180; Total Sales = 500; எனவே 180 / 500 = 36%. 30% என்பது 20%, 40% இரண்டின் சராசரி; line B நான்கு மடங்கு பெரியது என்பதை அது புறக்கணிக்கிறது. 60% என்பது ratios-ஐக் கூட்டுவது. 64% என்பது cost-ஐ sales-ஆல் வகுத்தது (320 / 500)."
+  }
+ },
+ {
+  "lessonRef": "M5-L06",
+  "style": "dax_troubleshooting",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Row context in a calculated column",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 2,
+  "en": {
+   "q": "Every branch shows the same value, equal to all units sold. Why?",
+   "scenario": "Branches[Branch Units] =\nSUM ( Sales[Quantity] )\n\nThis is a calculated column added to the Branches table. Branches and Sales have an active one-to-many relationship.",
+   "options": [
+    "The relationship is inactive, so it must be activated",
+    "A calculated column must use SUMX instead of SUM",
+    "A calculated column runs in row context, which does not filter Sales, so SUM sees every row; use CALCULATE or, better, a measure",
+    "DAX caches the first branch's result and reuses it"
+   ],
+   "explain": "Row context only points at the current Branches row; it does not filter another table by itself. SUM ( Sales[Quantity] ) therefore adds all sales rows. Wrapping it in CALCULATE turns the row into a filter (context transition). A measure is usually better, as it also reacts to slicers."
+  },
+  "ta": {
+   "q": "ஒவ்வொரு branch-உம் விற்கப்பட்ட மொத்த units-க்குச் சமமான அதே மதிப்பைக் காட்டுகிறது. ஏன்?",
+   "scenario": "Branches[Branch Units] =\nSUM ( Sales[Quantity] )\n\nஇது Branches table-இல் சேர்க்கப்பட்ட calculated column. Branches-க்கும் Sales-க்கும் இடையே active one-to-many relationship உள்ளது.",
+   "options": [
+    "Relationship inactive; அதை activate செய்ய வேண்டும்",
+    "Calculated column-இல் SUM-க்குப் பதிலாக SUMX பயன்படுத்த வேண்டும்",
+    "Calculated column row context-இல் இயங்குகிறது; அது Sales-ஐ filter செய்யாது; எனவே SUM எல்லா rows-ஐயும் பார்க்கிறது. CALCULATE அல்லது இன்னும் சிறப்பாக measure பயன்படுத்தவும்",
+    "DAX முதல் branch-இன் முடிவை cache செய்து மீண்டும் பயன்படுத்துகிறது"
+   ],
+   "explain": "Row context தற்போதைய Branches row-ஐ மட்டும் குறிக்கிறது; தானாக வேறு table-ஐ filter செய்யாது. அதனால் SUM ( Sales[Quantity] ) எல்லா sales rows-ஐயும் கூட்டுகிறது. CALCULATE-இல் வைத்தால் அந்த row ஒரு filter ஆக மாறும் (context transition). Slicers-க்கும் பதிலளிப்பதால் measure பொதுவாகச் சிறந்தது."
+  }
+ },
+ {
+  "lessonRef": "M5-L06",
+  "style": "concept",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Calculated table evaluated at refresh",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 3,
+  "en": {
+   "q": "What is this DAX object, and when is it calculated?",
+   "scenario": "Calendar =\nCALENDAR (\n    DATE ( 2024, 1, 1 ),\n    DATE ( 2025, 12, 31 )\n)",
+   "options": [
+    "A measure, calculated each time a visual uses it",
+    "A calculated column, calculated once per Sales row",
+    "A Power Query step, run before the data is loaded",
+    "A calculated table, calculated when the data is refreshed and then stored in the model"
+   ],
+   "explain": "A named expression that returns a table is a calculated table. Its rows are computed at refresh time and stored, unlike a measure, which is computed on demand in the current filter context. It is written in DAX in the model, not in Power Query."
+  },
+  "ta": {
+   "q": "இந்த DAX பொருள் எது? இது எப்போது கணக்கிடப்படுகிறது?",
+   "scenario": "குறியீடு / table:\nCalendar =\nCALENDAR (\n    DATE ( 2024, 1, 1 ),\n    DATE ( 2025, 12, 31 )\n)",
+   "options": [
+    "ஒரு measure; ஒரு visual பயன்படுத்தும் ஒவ்வொரு முறையும் கணக்கிடப்படும்",
+    "ஒரு calculated column; ஒவ்வொரு Sales row-க்கும் ஒருமுறை கணக்கிடப்படும்",
+    "ஒரு Power Query step; data load ஆவதற்கு முன் இயங்கும்",
+    "ஒரு calculated table; data refresh ஆகும்போது கணக்கிடப்பட்டு, model-இல் சேமிக்கப்படும்"
+   ],
+   "explain": "ஒரு table-ஐத் தரும் பெயரிடப்பட்ட expression, calculated table ஆகும். அதன் rows refresh நேரத்தில் கணக்கிடப்பட்டுச் சேமிக்கப்படும்; ஆனால் measure தேவைப்படும்போது, தற்போதைய filter context-இல் கணக்கிடப்படும். இது model-இல் DAX-ஆக எழுதப்படுகிறது; Power Query-இல் அல்ல."
+  }
+ },
+ {
+  "lessonRef": "M5-L07",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "SUMX row-by-row vs SUM times SUM",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 2,
+  "caseGroup": "m5a-tiny",
+  "en": {
+   "q": "What does this measure return for the Sales table above it?",
+   "scenario": "Order ID | Customer ID | Quantity | Unit Price | Discount Pct\nO1 | C1 | 2 | 100 | 0\nO1 | C1 | 1 | 300 | 10\nO2 | C1 | 3 | 50 | 0\nO3 | C2 | 4 | 25 | 50\n\nTotal Sales =\nSUMX (\n    Sales,\n    Sales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 )\n)",
+   "options": [
+    "750",
+    "4,750",
+    "670",
+    "475"
+   ],
+   "explain": "SUMX multiplies line by line: 200 + 270 + 150 + 50 = 670. 750 ignores the discounts (200 + 300 + 150 + 100). 4,750 is SUM ( Quantity ) = 10 times SUM ( Unit Price ) = 475, which multiplies totals instead of rows. 475 is only the sum of prices."
+  },
+  "ta": {
+   "q": "மேலே உள்ள Sales table-க்கு இந்த measure என்ன மதிப்பைத் தரும்?",
+   "scenario": "குறியீடு / table:\nOrder ID | Customer ID | Quantity | Unit Price | Discount Pct\nO1 | C1 | 2 | 100 | 0\nO1 | C1 | 1 | 300 | 10\nO2 | C1 | 3 | 50 | 0\nO3 | C2 | 4 | 25 | 50\n\nTotal Sales =\nSUMX (\n    Sales,\n    Sales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 )\n)",
+   "options": [
+    "750",
+    "4,750",
+    "670",
+    "475"
+   ],
+   "explain": "SUMX ஒவ்வொரு line-ஆக பெருக்கும்: 200 + 270 + 150 + 50 = 670. 750 என்பது discounts-ஐப் புறக்கணிக்கிறது (200 + 300 + 150 + 100). 4,750 என்பது SUM ( Quantity ) = 10 ஐ SUM ( Unit Price ) = 475 ஆல் பெருக்கியது; rows-க்குப் பதிலாக totals பெருக்கப்படுகிறது. 475 என்பது விலைகளின் கூட்டுத்தொகை மட்டுமே."
+  }
+ },
+ {
+  "lessonRef": "M5-L07",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "DISTINCTCOUNT vs COUNTROWS for orders",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 3,
+  "caseGroup": "m5a-tiny",
+  "en": {
+   "q": "Which expression gives Total Orders, and what value does it return?",
+   "scenario": "Use the same Sales table:\nOrder ID | Customer ID | Quantity | Unit Price | Discount Pct\nO1 | C1 | 2 | 100 | 0\nO1 | C1 | 1 | 300 | 10\nO2 | C1 | 3 | 50 | 0\nO3 | C2 | 4 | 25 | 50",
+   "options": [
+    "COUNTROWS ( Sales ) = 4",
+    "DISTINCTCOUNT ( Sales[Customer ID] ) = 2",
+    "SUM ( Sales[Quantity] ) = 10",
+    "DISTINCTCOUNT ( Sales[Order ID] ) = 3"
+   ],
+   "explain": "An order can have several lines. O1 has two lines, so COUNTROWS counts lines (4), not orders. DISTINCTCOUNT of Order ID counts each order once: O1, O2, O3 = 3. Counting distinct Customer ID gives customers (2), and SUM of Quantity gives units (10)."
+  },
+  "ta": {
+   "q": "எந்த expression Total Orders-ஐத் தரும்? அது என்ன மதிப்பைத் தரும்?",
+   "scenario": "அதே Sales table:\nOrder ID | Customer ID | Quantity | Unit Price | Discount Pct\nO1 | C1 | 2 | 100 | 0\nO1 | C1 | 1 | 300 | 10\nO2 | C1 | 3 | 50 | 0\nO3 | C2 | 4 | 25 | 50",
+   "options": [
+    "COUNTROWS ( Sales ) = 4",
+    "DISTINCTCOUNT ( Sales[Customer ID] ) = 2",
+    "SUM ( Sales[Quantity] ) = 10",
+    "DISTINCTCOUNT ( Sales[Order ID] ) = 3"
+   ],
+   "explain": "ஒரு order-இல் பல lines இருக்கலாம். O1-இல் இரண்டு lines உள்ளதால் COUNTROWS lines-ஐ (4) எண்ணுகிறது, orders-ஐ அல்ல. Order ID-இன் DISTINCTCOUNT ஒவ்வொரு order-ஐயும் ஒருமுறை எண்ணும்: O1, O2, O3 = 3. Customer ID-இன் distinct count customers-ஐத் (2) தரும்; Quantity-இன் SUM units-ஐத் (10) தரும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L07",
+  "style": "concept",
+  "tier": "college",
+  "type": "multi",
+  "skill": "DIVIDE and division by zero",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": [
+   0,
+   1
+  ],
+  "en": {
+   "q": "Select all statements that are correct.",
+   "options": [
+    "DIVIDE ( 10, 0 ) returns BLANK",
+    "DIVIDE ( 10, 0, 0 ) returns 0",
+    "10 / 0 returns BLANK, exactly like DIVIDE",
+    "DIVIDE ( 10, 0 ) shows an error and stops the visual"
+   ],
+   "explain": "DIVIDE returns BLANK when the denominator is zero, or the alternate result you give as the third argument (here 0). The / operator does not do that: 10 / 0 returns Infinity in DAX. DIVIDE does not raise an error for division by zero."
+  },
+  "ta": {
+   "q": "சரியான கூற்றுகள் அனைத்தையும் தேர்ந்தெடுக்கவும்.",
+   "options": [
+    "DIVIDE ( 10, 0 ) BLANK-ஐத் தரும்",
+    "DIVIDE ( 10, 0, 0 ) 0-ஐத் தரும்",
+    "10 / 0 என்பது DIVIDE போலவே BLANK-ஐத் தரும்",
+    "DIVIDE ( 10, 0 ) பிழையைக் காட்டி visual-ஐ நிறுத்தும்"
+   ],
+   "explain": "வகுக்கும் எண் பூஜ்யமாக இருந்தால் DIVIDE BLANK-ஐத் தரும்; மூன்றாவது argument கொடுத்தால் அந்த மாற்று முடிவை (இங்கே 0) தரும். / operator அப்படிச் செய்யாது: DAX-இல் 10 / 0 Infinity-ஐத் தரும். பூஜ்யத்தால் வகுப்பதற்கு DIVIDE பிழையை எழுப்பாது."
+  }
+ },
+ {
+  "lessonRef": "M5-L07",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "AVERAGE over rows vs average of averages",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "Avg Line = AVERAGE ( Sales[Line Amount] ) with no branch filter returns what?",
+   "scenario": "Sales[Line Amount] is a calculated column. Branch X has one line of 100. Branch Y has three lines of 200 each.",
+   "options": [
+    "150",
+    "175",
+    "233.33",
+    "700"
+   ],
+   "explain": "AVERAGE works on all four rows: (100 + 200 + 200 + 200) / 4 = 700 / 4 = 175. 150 is the average of the two branch averages (100 and 200), which gives branch X the same weight as branch Y despite having a third of the lines. 233.33 divides by 3 and 700 is the sum."
+  },
+  "ta": {
+   "q": "Branch filter இல்லாமல் Avg Line = AVERAGE ( Sales[Line Amount] ) என்ன தரும்?",
+   "scenario": "Sales[Line Amount] ஒரு calculated column. Branch X-இல் 100 மதிப்புள்ள ஒரு line உள்ளது. Branch Y-இல் தலா 200 மதிப்புள்ள மூன்று lines உள்ளன.",
+   "options": [
+    "150",
+    "175",
+    "233.33",
+    "700"
+   ],
+   "explain": "AVERAGE நான்கு rows-ஐயும் எடுக்கும்: (100 + 200 + 200 + 200) / 4 = 700 / 4 = 175. 150 என்பது இரு branch சராசரிகளின் (100, 200) சராசரி; இதில் branch X-க்கு, மூன்றில் ஒரு பங்கு lines மட்டுமே இருந்தும், branch Y-க்குச் சமமான எடை கிடைக்கிறது. 233.33 என்பது 3-ஆல் வகுத்தது; 700 என்பது கூட்டுத்தொகை."
+  }
+ },
+ {
+  "lessonRef": "M5-L08",
+  "style": "dax_troubleshooting",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "SWITCH TRUE order of conditions",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 1,
+  "en": {
+   "q": "A branch with Total Sales of 1,50,000 is labelled \"Medium\". Why?",
+   "scenario": "Branch Size =\nSWITCH (\n    TRUE (),\n    [Total Sales] >= 50000, \"Medium\",\n    [Total Sales] >= 100000, \"Large\",\n    \"Small\"\n)",
+   "options": [
+    "SWITCH evaluates every test and returns the last one that is TRUE",
+    "SWITCH returns the result of the first test that is TRUE; >= 50000 is TRUE first, so test the larger threshold first",
+    "TRUE () should be FALSE () when comparing a measure to numbers",
+    "SWITCH cannot compare a measure with numbers"
+   ],
+   "explain": "SWITCH ( TRUE (), ... ) checks the tests from top to bottom and stops at the first TRUE one. 1,50,000 passes the 50,000 test, so the \"Large\" test is never reached. Put the highest threshold first, then the lower ones, with \"Small\" as the final default."
+  },
+  "ta": {
+   "q": "Total Sales 1,50,000 உள்ள ஒரு branch \"Medium\" என்று குறிக்கப்படுகிறது. ஏன்?",
+   "scenario": "குறியீடு / table:\nBranch Size =\nSWITCH (\n    TRUE (),\n    [Total Sales] >= 50000, \"Medium\",\n    [Total Sales] >= 100000, \"Large\",\n    \"Small\"\n)",
+   "options": [
+    "SWITCH எல்லா tests-ஐயும் சோதித்து, கடைசியாக TRUE ஆனதன் முடிவைத் தரும்",
+    "SWITCH முதலில் TRUE ஆகும் test-இன் முடிவைத் தரும்; >= 50000 முதலில் TRUE ஆவதால், பெரிய threshold-ஐ முதலில் சோதிக்க வேண்டும்",
+    "Measure-ஐ எண்களுடன் ஒப்பிடும்போது TRUE () என்பதற்குப் பதிலாக FALSE () வேண்டும்",
+    "SWITCH ஒரு measure-ஐ எண்களுடன் ஒப்பிட முடியாது"
+   ],
+   "explain": "SWITCH ( TRUE (), ... ) tests-ஐ மேலிருந்து கீழாகச் சோதித்து, முதல் TRUE-இல் நின்றுவிடும். 1,50,000 என்பது 50,000 test-ஐ கடப்பதால், \"Large\" test-க்குப் போகவே இல்லை. மிக உயர்ந்த threshold-ஐ முதலில் வைத்து, பின் குறைவானவற்றை வைத்து, கடைசியில் \"Small\" என்ற default வைக்கவும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L08",
+  "style": "dax_troubleshooting",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "VAR is evaluated once, before CALCULATE",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 1,
+  "en": {
+   "q": "In a table with Branches[Branch Name] on rows, what does the Madurai row show?",
+   "scenario": "Branch Base =\nVAR Base = [Total Sales]\nRETURN\n    CALCULATE ( Base, ALL ( Branches ) )",
+   "options": [
+    "{{inr:all.sales}}",
+    "{{inr:branch.Madurai.sales}}",
+    "{{inr:branch.Chennai.sales}}",
+    "BLANK"
+   ],
+   "explain": "A variable is evaluated once, in the filter context where it is defined, and its value is reused. Base already holds Madurai's sales, so ALL ( Branches ) inside CALCULATE cannot change it. To get the grand total, put the expression itself inside CALCULATE: CALCULATE ( [Total Sales], ALL ( Branches ) )."
+  },
+  "ta": {
+   "q": "Rows-ஆக Branches[Branch Name] உள்ள ஒரு table-இல், Madurai row என்ன காட்டும்?",
+   "scenario": "குறியீடு / table:\nBranch Base =\nVAR Base = [Total Sales]\nRETURN\n    CALCULATE ( Base, ALL ( Branches ) )",
+   "options": [
+    "{{inr:all.sales}}",
+    "{{inr:branch.Madurai.sales}}",
+    "{{inr:branch.Chennai.sales}}",
+    "BLANK"
+   ],
+   "explain": "ஒரு variable, அது வரையறுக்கப்பட்ட filter context-இல் ஒருமுறை மட்டும் மதிப்பிடப்பட்டு, அந்த மதிப்பே மீண்டும் பயன்படுத்தப்படும். Base ஏற்கனவே Madurai-இன் sales-ஐக் கொண்டுள்ளதால், CALCULATE-க்குள் உள்ள ALL ( Branches ) அதை மாற்ற முடியாது. Grand total வேண்டுமெனில், expression-ஐயே CALCULATE-க்குள் வைக்கவும்: CALCULATE ( [Total Sales], ALL ( Branches ) )."
+  }
+ },
+ {
+  "lessonRef": "M5-L08",
+  "style": "dax_troubleshooting",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "BLANK vs 0 in visuals",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 0,
+  "en": {
+   "q": "Salem has no returns under the current filters, and its row is missing. Why, and how can the row show 0?",
+   "scenario": "Refund Count =\nCOUNTROWS ( Returns )\n\nA table visual lists Branches[Branch Name] and Refund Count.",
+   "options": [
+    "COUNTROWS of no rows is BLANK, and a table drops rows where every measure is BLANK; use COUNTROWS ( Returns ) + 0 to show 0",
+    "The filter has deleted Salem from the Branches table",
+    "COUNTROWS cannot count a table reached through another relationship",
+    "BLANK () = 0 is FALSE, so Salem is excluded"
+   ],
+   "explain": "No Returns rows remain for Salem, so COUNTROWS returns BLANK, not 0, and the visual hides rows with only BLANK values. Adding + 0 turns BLANK into 0. Note that BLANK () = 0 is actually TRUE in DAX, so use ISBLANK when you must tell the two apart."
+  },
+  "ta": {
+   "q": "தற்போதைய filters-இல் Salem-க்கு returns இல்லை; அதன் row காணாமல் போகிறது. ஏன்? அந்த row 0 எனக் காட்ட என்ன செய்யலாம்?",
+   "scenario": "Refund Count =\nCOUNTROWS ( Returns )\n\nஒரு table visual-இல் Branches[Branch Name], Refund Count உள்ளன.",
+   "options": [
+    "Rows இல்லாத COUNTROWS BLANK ஆகும்; எல்லா measures-உம் BLANK ஆக இருக்கும் rows-ஐ table நீக்கும்; 0 காட்ட COUNTROWS ( Returns ) + 0 பயன்படுத்தவும்",
+    "Filter, Salem-ஐ Branches table-இலிருந்து நீக்கிவிட்டது",
+    "வேறு relationship வழியாக அடையும் table-ஐ COUNTROWS எண்ண முடியாது",
+    "BLANK () = 0 என்பது FALSE; அதனால் Salem விலக்கப்படுகிறது"
+   ],
+   "explain": "Salem-க்கு Returns rows எதுவும் மிஞ்சவில்லை; எனவே COUNTROWS 0 அல்ல, BLANK-ஐத் தருகிறது; BLANK மதிப்புகள் மட்டுமே உள்ள rows-ஐ visual மறைக்கும். + 0 சேர்த்தால் BLANK, 0 ஆக மாறும். DAX-இல் BLANK () = 0 உண்மையில் TRUE; எனவே இரண்டையும் வேறுபடுத்த ISBLANK பயன்படுத்தவும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L09",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "AOV is sales per order, not per line",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 3,
+  "en": {
+   "q": "A learner builds the second measure below by mistake. Which figure does the correct Average Order Value show for the whole company?",
+   "scenario": "Average Order Value =\nDIVIDE ( [Total Sales], [Total Orders] )\n\nAOV Wrong =\nDIVIDE ( [Total Sales], COUNTROWS ( Sales ) )",
+   "options": [
+    "{{sqlinr:q5a_sales_per_customer}}",
+    "{{sqlinr:q5a_sales_per_line}}",
+    "{{inr:all.sales}}",
+    "{{inr:all.aov}}"
+   ],
+   "explain": "Average Order Value is sales per order. COUNTROWS ( Sales ) counts sale lines, and one order has 1 to 3 lines, so AOV Wrong gives sales per line, a smaller figure. Dividing by distinct customers gives sales per customer, and the total sales is not an average at all."
+  },
+  "ta": {
+   "q": "ஒரு learner தவறுதலாக கீழுள்ள இரண்டாவது measure-ஐ உருவாக்கினார். முழு நிறுவனத்துக்கும் சரியான Average Order Value எந்த மதிப்பைக் காட்டும்?",
+   "scenario": "குறியீடு / table:\nAverage Order Value =\nDIVIDE ( [Total Sales], [Total Orders] )\n\nAOV Wrong =\nDIVIDE ( [Total Sales], COUNTROWS ( Sales ) )",
+   "options": [
+    "{{sqlinr:q5a_sales_per_customer}}",
+    "{{sqlinr:q5a_sales_per_line}}",
+    "{{inr:all.sales}}",
+    "{{inr:all.aov}}"
+   ],
+   "explain": "Average Order Value என்பது ஒரு order-க்கான sales. COUNTROWS ( Sales ) sale lines-ஐ எண்ணும்; ஒரு order-இல் 1 முதல் 3 lines இருக்கும்; எனவே AOV Wrong ஒரு line-க்கான sales என்ற சிறிய மதிப்பைத் தரும். Distinct customers-ஆல் வகுத்தால் ஒரு customer-க்கான sales கிடைக்கும்; மொத்த sales சராசரியே அல்ல."
+  }
+ },
+ {
+  "lessonRef": "M5-L09",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Profit Margin % as ratio of sums",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 0,
+  "en": {
+   "q": "Which value should a card showing Profit Margin % display for the whole company?",
+   "scenario": "Profit Margin % =\nDIVIDE ( [Gross Profit], [Total Sales] )",
+   "options": [
+    "{{raw:all.margin_pct}}%",
+    "{{sql:q5a_avg_line_margin}}%",
+    "{{sql:q5a_cost_pct}}%",
+    "{{raw:y2025.margin_pct}}%"
+   ],
+   "explain": "The measure divides total gross profit by total sales over all years. The average of line-level margins gives every line equal weight, so it differs. The cost percentage is the complement of the margin, and the 2025 figure covers one year only."
+  },
+  "ta": {
+   "q": "Profit Margin % காட்டும் card, முழு நிறுவனத்துக்கும் எந்த மதிப்பைக் காட்ட வேண்டும்?",
+   "scenario": "குறியீடு / table:\nProfit Margin % =\nDIVIDE ( [Gross Profit], [Total Sales] )",
+   "options": [
+    "{{raw:all.margin_pct}}%",
+    "{{sql:q5a_avg_line_margin}}%",
+    "{{sql:q5a_cost_pct}}%",
+    "{{raw:y2025.margin_pct}}%"
+   ],
+   "explain": "இந்த measure எல்லா ஆண்டுகளுக்குமான மொத்த gross profit-ஐ மொத்த sales-ஆல் வகுக்கிறது. Line-level margins-இன் சராசரி ஒவ்வொரு line-க்கும் சம எடை தருவதால் மாறுபடும். Cost சதவீதம் margin-இன் மீதியாகும்; 2025 மதிப்பு ஓராண்டை மட்டுமே உள்ளடக்கும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L09",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Branch Sales Share % with ALL",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "In an unfiltered table with one row per branch, what does the Chennai row of this measure show?",
+   "scenario": "Branch Sales Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALL ( Branches ) )\n)",
+   "options": [
+    "{{sql:q5a_chennai_order_share}}%",
+    "{{sql:q5a_chennai_share}}%",
+    "{{sql:q5a_chennai_line_share}}%",
+    "{{raw:branch.Chennai.margin_pct}}%"
+   ],
+   "explain": "The numerator is Chennai's sales and the denominator removes the branch filter, giving the company total, so the result is Chennai's share of sales. The order share and line share count orders and lines instead of rupees, and Chennai's margin is a different ratio."
+  },
+  "ta": {
+   "q": "ஒரு branch-க்கு ஒரு row உள்ள, filter இல்லாத table-இல், இந்த measure-இன் Chennai row என்ன காட்டும்?",
+   "scenario": "குறியீடு / table:\nBranch Sales Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALL ( Branches ) )\n)",
+   "options": [
+    "{{sql:q5a_chennai_order_share}}%",
+    "{{sql:q5a_chennai_share}}%",
+    "{{sql:q5a_chennai_line_share}}%",
+    "{{raw:branch.Chennai.margin_pct}}%"
+   ],
+   "explain": "எண் (numerator) Chennai-இன் sales; வகுக்கும் எண் (denominator) branch filter-ஐ நீக்கி நிறுவனத்தின் மொத்தத்தைத் தருகிறது; எனவே முடிவு Chennai-இன் sales பங்கு. Order பங்கும் line பங்கும் ரூபாய்க்குப் பதிலாக orders, lines-ஐ எண்ணுகின்றன; Chennai-இன் margin வேறு ஒரு விகிதம்."
+  }
+ },
+ {
+  "lessonRef": "M5-L09",
+  "style": "matching",
+  "tier": "college",
+  "type": "match",
+  "skill": "Core measure definitions",
+  "difficulty": 1,
+  "marks": 1,
+  "en": {
+   "q": "Match each Tamarind Lane measure with its definition.",
+   "pairs": [
+    {
+     "l": "Total Orders",
+     "r": "DISTINCTCOUNT ( Sales[Order ID] )"
+    },
+    {
+     "l": "Gross Profit",
+     "r": "[Total Sales] - [Total Cost]"
+    },
+    {
+     "l": "Profit Margin %",
+     "r": "DIVIDE ( [Gross Profit], [Total Sales] )"
+    },
+    {
+     "l": "Average Order Value",
+     "r": "DIVIDE ( [Total Sales], [Total Orders] )"
+    }
+   ],
+   "explain": "Orders are counted by distinct Order ID because an order can have several lines. Gross Profit subtracts cost from sales. The two ratios use DIVIDE with measures: margin divides profit by sales, and AOV divides sales by orders."
+  },
+  "ta": {
+   "q": "ஒவ்வொரு Tamarind Lane measure-ஐயும் அதன் வரையறையுடன் பொருத்துங்கள்.",
+   "pairs": [
+    {
+     "l": "Total Orders",
+     "r": "DISTINCTCOUNT ( Sales[Order ID] )"
+    },
+    {
+     "l": "Gross Profit",
+     "r": "[Total Sales] - [Total Cost]"
+    },
+    {
+     "l": "Profit Margin %",
+     "r": "DIVIDE ( [Gross Profit], [Total Sales] )"
+    },
+    {
+     "l": "Average Order Value",
+     "r": "DIVIDE ( [Total Sales], [Total Orders] )"
+    }
+   ],
+   "explain": "ஒரு order-இல் பல lines இருக்கலாம் என்பதால் orders, தனித்துவமான Order ID மூலம் எண்ணப்படுகின்றன. Gross Profit என்பது sales-இலிருந்து cost-ஐக் கழிப்பது. இரண்டு விகிதங்களும் measures-உடன் DIVIDE பயன்படுத்துகின்றன: margin = profit / sales; AOV = sales / orders."
+  }
+ },
+ {
+  "lessonRef": "M5-L09",
+  "style": "ordering",
+  "tier": "college",
+  "type": "sequence",
+  "skill": "Order of building dependent measures",
+  "difficulty": 2,
+  "marks": 1,
+  "en": {
+   "q": "Put the steps for building the profit measures in a sensible order.",
+   "items": [
+    "Create Total Sales with SUMX over quantity, price and discount",
+    "Create Total Cost with SUMX and RELATED ( Products[Unit Cost] )",
+    "Create Gross Profit as [Total Sales] - [Total Cost]",
+    "Create Profit Margin % with DIVIDE ( [Gross Profit], [Total Sales] )",
+    "Format Profit Margin % as a percentage and check it against a known total"
+   ],
+   "explain": "Each measure refers to the ones before it: Gross Profit needs Total Sales and Total Cost, and Profit Margin % needs Gross Profit. Building in dependency order keeps each step easy to test, and formatting and checking come last."
+  },
+  "ta": {
+   "q": "Profit measures உருவாக்கும் படிகளை சரியான வரிசையில் அடுக்குங்கள்.",
+   "items": [
+    "Quantity, price, discount மீது SUMX பயன்படுத்தி Total Sales உருவாக்கவும்",
+    "SUMX மற்றும் RELATED ( Products[Unit Cost] ) பயன்படுத்தி Total Cost உருவாக்கவும்",
+    "Gross Profit-ஐ [Total Sales] - [Total Cost] ஆக உருவாக்கவும்",
+    "DIVIDE ( [Gross Profit], [Total Sales] ) கொண்டு Profit Margin % உருவாக்கவும்",
+    "Profit Margin %-ஐ சதவீத வடிவில் அமைத்து, தெரிந்த மொத்தத்துடன் சரிபார்க்கவும்"
+   ],
+   "explain": "ஒவ்வொரு measure-உம் முந்தையவற்றைச் சார்ந்தது: Gross Profit-க்கு Total Sales, Total Cost தேவை; Profit Margin %-க்கு Gross Profit தேவை. சார்பு வரிசையில் உருவாக்கினால் ஒவ்வொரு படியையும் எளிதில் சோதிக்கலாம்; வடிவமைப்பும் சரிபார்ப்பும் கடைசியில்."
+  }
+ }
+]

@@ -1,0 +1,62 @@
+import type {Db} from './db-types';
+
+/**
+ * Deny-by-default permission model. Every protected action calls require(); UI hiding is never relied on.
+ * "admin" is the legacy institute-administrator role kept so existing accounts keep working.
+ */
+export type Role = 'super_admin' | 'institute_admin' | 'admin' | 'finance_admin' | 'academic_head' | 'trainer' | 'counsellor' | 'learner' | 'parent' | 'recruiter';
+export const staffRoles: Role[] = ['super_admin', 'institute_admin', 'admin', 'finance_admin', 'academic_head', 'trainer', 'counsellor'];
+export const allRoles: Role[] = [...staffRoles, 'learner', 'parent', 'recruiter'];
+
+export type Permission =
+  | 'fees.read' | 'fees.propose' | 'fees.approve' | 'fees.quote'
+  | 'invoices.read_all' | 'invoices.write'
+  | 'leads.read_all' | 'leads.read_assigned' | 'leads.write' | 'leads.assign'
+  | 'questions.write' | 'content.approve' | 'quizzes.manage' | 'quizzes.assign' | 'announcements.post' | 'grades.override' | 'analytics.read'
+  | 'batches.manage' | 'attendance.mark' | 'assignments.manage' | 'assignments.review' | 'progress.read' | 'certificates.issue' | 'guardians.manage' | 'content.edit' | 'content.publish' | 'placement.manage' | 'recommendations.manage'
+  | 'permissions.grant' | 'audit.read';
+
+/** Permissions that can be granted to an individual user on top of their role (explicit, audited). */
+export const grantable: Permission[] = ['fees.quote'];
+
+const academic: Permission[] = ['questions.write', 'content.approve', 'quizzes.manage', 'quizzes.assign', 'announcements.post', 'grades.override', 'analytics.read', 'batches.manage', 'attendance.mark', 'assignments.manage', 'assignments.review', 'progress.read', 'certificates.issue', 'guardians.manage', 'content.edit', 'content.publish', 'placement.manage', 'recommendations.manage'];
+const admin: Permission[] = [...academic, 'fees.read', 'fees.propose', 'fees.approve', 'fees.quote', 'leads.read_all', 'leads.write', 'leads.assign', 'permissions.grant', 'audit.read'];
+export const roleMatrix: Record<Role, Permission[]> = {
+  super_admin: [...admin, 'invoices.read_all', 'invoices.write'],
+  institute_admin: admin,
+  admin,
+  finance_admin: ['fees.read', 'fees.propose', 'fees.quote', 'invoices.read_all', 'invoices.write'],
+  academic_head: academic,
+  // Trainers get these only for courses they are assigned to (checked in lib/quiz.ts).
+  trainer: ['questions.write', 'quizzes.assign', 'announcements.post', 'grades.override', 'analytics.read', 'attendance.mark', 'assignments.manage', 'assignments.review', 'progress.read', 'content.edit'],   // trainers draft questions and edit content, assign approved quizzes to their own batches, and mark; they never author, approve or publish quizzes
+  counsellor: ['leads.read_assigned', 'leads.write'],
+  learner: [],
+  parent: [],
+  recruiter: [],   // an employer's sign-in: no institute permissions at all; lib/recruiter.ts checks the employer link on every call
+};
+
+export type Actor = {id: string; role: Role};
+
+export class Denied extends Error {
+  constructor(public status: 400 | 403 | 404 | 409 | 429 | 503 = 403, message = 'You do not have permission to do this.') { super(message); }
+}
+
+export async function can(db: Db, actor: Actor | null, permission: Permission): Promise<boolean> {
+  if (!actor || !allRoles.includes(actor.role)) return false;
+  if (roleMatrix[actor.role].includes(permission)) return true;
+  if (!grantable.includes(permission)) return false;
+  return !!await db.prepare('SELECT 1 AS ok FROM user_permissions WHERE user_id=? AND permission=?').bind(actor.id, permission).first();
+}
+
+export async function requirePermission(db: Db, actor: Actor | null, permission: Permission): Promise<Actor> {
+  if (!actor) throw new Denied(403, 'Sign in to continue.');
+  if (!await can(db, actor, permission)) throw new Denied(403);
+  return actor;
+}
+
+export async function audit(db: Db, actor: Actor | {id: string; role: string}, action: string, resource: string) {
+  await db.prepare('INSERT INTO audit(id,actor,role,action,resource,created) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(), actor.id, actor.role, action, resource, Date.now()).run();
+}
+
+/** Roles that hold full institute-administrator powers in the older (pre-RBAC) staff routes. */
+export const isAdminRole = (role: string | undefined) => role === 'admin' || role === 'institute_admin' || role === 'super_admin';

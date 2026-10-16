@@ -1,0 +1,863 @@
+[
+ {
+  "id": "M4-L01",
+  "description": "Describe the parts of the Power BI ecosystem, name the three views in Power BI Desktop and say what each is for, and know how to get Desktop or use the institute's lab PCs.",
+  "objectives": [
+   "Name the main parts of Power BI (Desktop, the online service and the mobile app) and say what each is used for",
+   "Describe the purpose of Report view, Table view and Model view in Power BI Desktop",
+   "State the licensing and platform facts that matter to a learner: Desktop is free but runs on Windows only",
+   "Place Power BI Desktop in the retail analytics workflow from source data to a published report"
+  ],
+  "explain": "Power BI is Microsoft's business intelligence product family. 'Business intelligence' simply means turning raw data into reports that managers can use. Power BI is not one program. It is a few connected parts, and beginners get confused when they mix them up.\n\nPower BI Desktop is the program you install on a Windows computer. This is where an analyst builds things: connects to data, cleans it, builds the data model, writes measures and designs report pages. A file saved from Desktop has the extension .pbix. Desktop is free to download. It runs on Windows only, so Mac learners use the institute's Windows lab PCs (or a Windows computer they have access to). This course never requires you to buy anything. Everything in this module can be done in Desktop with the DS-01 and DS-05 data packs.\n\nThe Power BI service is the online side. You publish a finished report from Desktop to the service so that other people can open it in a browser, and the service can refresh the data on a schedule. Publishing normally needs a work or school account, and sharing with other people normally needs a paid licence or capacity. Check Microsoft's current documentation for the exact rules, because licensing changes. We study the service in Module 7. There is also a Power BI mobile app for reading reports on a phone. A learner builds in Desktop; most colleagues only read.\n\nInside Desktop you work in views, which you switch from the icons on the left edge. Report view is the canvas where you place visuals such as charts and tables. Table view shows the rows of one table of the data model, so you can look at the actual values. Model view shows all tables as boxes with lines between them (the relationships). In this module you will spend most of your time in a fourth place that is a separate window: Power Query Editor, opened from the Home tab using the Transform data button. Power Query is where data is cleaned before it reaches the model. Newer versions of Desktop may show more icons on the left (for example a DAX query view); this course uses Report, Table and Model views and the separate Power Query Editor.\n\nA useful way to remember the workflow is: Get data, then Transform (Power Query), then Model (relationships and measures), then Report (visuals), then Publish. This module covers the first two steps. Module 5 covers modelling and DAX, and Module 6 covers visuals.\n\nAt Tamarind Lane Retail the source data lives in CSV files, an Excel workbook and a PostgreSQL database. Power BI can connect to all of these, which is why a single report can combine them.",
+  "topics": [
+   {
+    "title": "The parts of Power BI",
+    "points": [
+     "Power BI Desktop is the authoring tool installed on Windows; its files end in .pbix.",
+     "The Power BI service is the online part used to publish, share and schedule refresh. It normally needs a work or school account.",
+     "The mobile app is mainly for reading reports on a phone or tablet."
+    ]
+   },
+   {
+    "title": "Views in Desktop",
+    "points": [
+     "Report view: the canvas for visuals, slicers and page design.",
+     "Table view: shows the rows and columns of a table in the model, useful for checking values and data types.",
+     "Model view: shows tables as boxes and relationships as lines; used for building the star schema in Module 5."
+    ]
+   },
+   {
+    "title": "Getting Desktop and the lab fallback",
+    "points": [
+     "Desktop is free to download, and it runs only on Windows.",
+     "If you have a Mac, book a session on an institute Windows lab PC and save your .pbix to your own storage.",
+     "Do not rely on a browser-only workaround for this module; the Power Query work in Desktop is the learning target."
+    ]
+   }
+  ],
+  "realWorld": "Tamarind Lane Retail has five branches and keeps 2025 sales as twelve monthly CSV exports from the billing system. The finance manager currently opens each file in Excel and pastes them together by hand every month. The 2025 data holds {{n:y2025.lines}} sales lines worth {{inr0:y2025.sales}}. An analyst who knows the Power BI workflow can connect to the folder once, clean the data once and reuse it every month, instead of repeating the manual work.",
+  "steps": [
+   "List on paper the four stages of the Power BI workflow: get data, transform, model, report. Put the Power BI part (Desktop, Power Query, Model view, Report view) next to each.",
+   "Open Power BI Desktop on a lab PC or Windows computer and find the three view icons at the left edge of the window.",
+   "Click each icon in turn and write one sentence about what the screen shows when the file is still empty.",
+   "On the Home tab, find the Transform data button and the Get data button. Do not click yet; just note where they are.",
+   "Decide where you will work: write down whether you have a Windows machine at home or will use a lab PC, and how you will save your .pbix file safely.",
+   "Write three things that Desktop does and two things that only the service does."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "The Power BI workflow for Tamarind Lane",
+    "code": "Source files (CSV, Excel, PostgreSQL)\n  -> Get data (Power BI Desktop)\n  -> Transform (Power Query Editor)\n  -> Model (Model view: tables, relationships, measures)\n  -> Report (Report view: visuals and pages)\n  -> Publish (Power BI service)",
+    "expected": "Five stages in order. This module covers the first two; each later module covers one more stage.",
+    "note": "The same order applies to every project in this course, including the portfolio project."
+   }
+  ],
+  "worked": {
+   "problem": "A colleague with a MacBook says, 'I will just install Power BI Desktop at home and follow along.' Explain what is wrong and what the practical options are.",
+   "solution": "Power BI Desktop is free but runs on Windows only, so it cannot be installed on a Mac directly. The practical options are: use an institute Windows lab PC for practical sessions, or use a Windows computer that the learner has legitimate access to. The learner should save the .pbix file and the data pack to personal storage so work can continue between sessions. The learner should not buy anything: the course is designed so that every Desktop activity works on the free application. Publishing to the service is a separate step, and it is covered in Module 7 with a free alternative."
+  },
+  "mistakes": [
+   "Treating Power BI Desktop and the Power BI service as the same thing. Desktop is where you build; the service is where you publish and share. Reports can be built and tested without ever publishing.",
+   "Assuming Desktop works on a Mac. It is Windows only, so a Mac user who waits until the exam to find this out loses lab time.",
+   "Doing data cleaning in the report visuals instead of Power Query. Cleaning belongs in Power Query so it is applied the same way at every refresh."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The Power BI Desktop icons look different or the window has fewer tabs than expected.",
+    "fix": "Menus and layouts change between releases. Look for the Home tab and the view icons at the left; if a button has moved, use the search or hover tips and ask the trainer rather than relying on screenshots."
+   },
+   {
+    "problem": "You cannot sign in to the Power BI service with a personal email address.",
+    "fix": "This is common. The service normally needs a work or school account. You do not need to sign in to complete the Desktop work in this module."
+   }
+  ],
+  "practice": [
+   "Draw a simple diagram showing the path of a monthly sales file from the billing system to a manager's phone, naming each Power BI part.",
+   "Write a two-sentence answer for a friend who asks 'Is Power BI free?' that is accurate about Desktop and about sharing.",
+   "Open Desktop and take a screenshot of each of the three views for your notes; add one sentence beside each."
+  ],
+  "takeaways": [
+   "Power BI has several parts: Desktop for building, the service for publishing and sharing, and the mobile app for reading.",
+   "Desktop is free but Windows only; use the institute lab PCs if you do not have Windows.",
+   "Report, Table and Model are the three views; Power Query Editor is a separate window for cleaning data.",
+   "The workflow order is get data, transform, model, report, publish."
+  ],
+  "selfCheck": [
+   {
+    "q": "Which view would you open to check the actual rows of the Sales table?",
+    "a": "Table view. It shows the rows and columns of one table in the model."
+   },
+   {
+    "q": "A learner wants to share a report with the owner by browser link. Which part of Power BI does that, and what does it normally need?",
+    "a": "The Power BI service. Publishing normally needs a work or school account, and sharing usually needs a paid licence or capacity; check Microsoft's current documentation."
+   },
+   {
+    "q": "Where should data cleaning be done: in a report visual or in Power Query?",
+    "a": "In Power Query, because the same steps are re-applied on every refresh."
+   }
+  ],
+  "completion": "You have opened Power BI Desktop (or booked a lab PC), identified the three views and the Transform data button, and written the five-stage workflow in your own words.",
+  "datasets": [
+   "DS-01"
+  ],
+  "diagram": {
+   "kind": "flow",
+   "nodes": [
+    {
+     "en": "Source data",
+     "ta": "மூலத் தரவு"
+    },
+    {
+     "en": "Get data and Power Query",
+     "ta": "Get data மற்றும் Power Query"
+    },
+    {
+     "en": "Model in Desktop",
+     "ta": "Desktop-ல் Model"
+    },
+    {
+     "en": "Report pages",
+     "ta": "Report பக்கங்கள்"
+    },
+    {
+     "en": "Publish to the service",
+     "ta": "Service-ல் Publish"
+    }
+   ],
+   "alt": {
+    "en": "Five stages from source data to publishing.",
+    "ta": "மூலத் தரவிலிருந்து publish வரை ஐந்து நிலைகள்."
+   },
+   "caption": {
+    "en": "The Power BI workflow used throughout the course.",
+    "ta": "இந்தப் பாடநெறி முழுவதும் பயன்படுத்தும் Power BI பணிப்பாய்வு."
+   }
+  }
+ },
+ {
+  "id": "M4-L02",
+  "description": "Explain Import and DirectQuery storage modes, get an overview of DirectLake, and choose a mode for a given business situation with clear reasons.",
+  "objectives": [
+   "Explain what Import mode does and why reports in Import mode are usually fast",
+   "Explain what DirectQuery does and name two trade-offs of using it",
+   "Describe DirectLake at overview level and say why it is not used in this course",
+   "Choose a storage mode for a described scenario and justify the choice"
+  ],
+  "explain": "A storage mode decides where Power BI keeps the data and when it reads it. Choosing a mode is one of the first design decisions in a project, so it is worth understanding even for a beginner.\n\nImport mode copies the data into the Power BI file (the data model) when you refresh. After that, visuals are answered from that stored copy inside Power BI, which is usually quick, and the report still works when the source is offline. The costs are that the data is only as fresh as the last refresh, and the model uses memory and file size. For Tamarind Lane, with {{n:rows.sales}} sales lines in DS-01, Import is the natural choice: the data is small, and sales are loaded once a day at most.\n\nDirectQuery does not copy the data. Each time someone opens a page or clicks a slicer, Power BI sends queries to the source (for example PostgreSQL) and shows the answer. The advantage is that the data is current and very large sources can stay where they are. The costs are that every click depends on the speed and availability of the source database, some Power Query steps and DAX functions are restricted, and many users clicking at once means many queries hitting the database. Because of these limits, DirectQuery is used on purpose, not by default.\n\nDirectLake is a mode associated with Microsoft Fabric, a separate Microsoft data platform. In outline, it reads data stored in a Fabric lakehouse or warehouse without a full copy-in step and without sending a query to a database for each click. It needs Fabric capacity, which is outside what a beginner course can assume you have. In this course, DirectLake is an overview topic only. You will not build with it, and you should check Microsoft's current documentation if you ever need its exact requirements.\n\nThere is also a mix called a composite model, where some tables are Import and others are DirectQuery. We only mention it here so the name is familiar.\n\nHow to choose in practice: start with Import. Move away only when there is a clear reason such as data too big to import, a business need for near-real-time numbers, or a rule that data must not be copied. Always ask three questions: how big is the data, how fresh must it be, and can the source cope with many report users?",
+  "topics": [
+   {
+    "title": "Import mode",
+    "points": [
+     "Data is copied into the model at refresh time.",
+     "Fast visuals, works offline from the source, supports the full range of Power Query and DAX.",
+     "Data is as old as the last refresh."
+    ]
+   },
+   {
+    "title": "DirectQuery mode",
+    "points": [
+     "Queries are sent to the source whenever a visual needs data.",
+     "Gives current data and avoids copying very large tables.",
+     "Slower visuals possible, load on the source system, and some features are limited."
+    ]
+   },
+   {
+    "title": "DirectLake overview",
+    "points": [
+     "Linked to Microsoft Fabric; reads data stored in the Fabric lakehouse or warehouse.",
+     "Needs Fabric capacity, so it is not used in this course.",
+     "Know the name and the idea; verify details in Microsoft's current documentation."
+    ]
+   },
+   {
+    "title": "Choosing a mode",
+    "points": [
+     "Default to Import unless size, freshness or policy says otherwise.",
+     "Test with the real number of users and check the source can handle the load.",
+     "Document the choice and the reason in the project notes."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane owner asks whether the dashboard can show 'sales right now' during the festival rush. The data pack has {{n:rows.sales}} lines and the billing system loads into PostgreSQL overnight. The analyst explains that Import with a daily refresh gives fast pages and is enough for {{n:y2025.orders}} orders a year, while DirectQuery would show newer rows but make every click depend on the billing database. The owner decides that yesterday's figures are enough for management and keeps Import.",
+  "steps": [
+   "Write one sentence defining Import mode in your own words.",
+   "Write one sentence defining DirectQuery mode and underline the word 'each time'.",
+   "List two advantages and two disadvantages of each mode in a four-row table.",
+   "Read the three scenarios in the example below and pick a mode for each.",
+   "Write one sentence on what DirectLake is and why you will not use it in this course.",
+   "For the portfolio project dataset (DS-01), write the storage mode you will use and the reason."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Choosing a storage mode: three scenarios",
+    "code": "Scenario A: 5,000 sales lines in CSV files, refreshed once a day, 10 managers.\nScenario B: a 400-crore transaction table in a data warehouse, needs data within minutes.\nScenario C: policy says customer rows must not be copied out of the PostgreSQL server.\n\nSuggested answers:\nA -> Import (small, daily refresh is enough).\nB -> DirectQuery or another near-real-time approach, after testing source speed.\nC -> DirectQuery, because the data stays in the source.",
+    "expected": "A: Import. B: DirectQuery (or a platform option such as DirectLake if the organisation uses Fabric). C: DirectQuery.",
+    "note": "These are teaching answers; in a real project you test performance before you commit."
+   }
+  ],
+  "worked": {
+   "problem": "A branch manager wants a report on the 2025 sales lines (DS-05 monthly CSV files). Can DirectQuery be used with those files? Which mode should be used?",
+   "solution": "DirectQuery is meant for sources that can answer queries, such as databases. CSV files are plain files and are loaded in Import mode. So the report uses Import: Power BI reads the twelve files during refresh and stores the result in the model. If the files change, you press Refresh to bring in the new content. This is why a clean, reusable Power Query is more important than the storage mode for file-based projects."
+  },
+  "mistakes": [
+   "Choosing DirectQuery 'to be modern' with a small dataset. It makes pages slower and adds limits, and gives no benefit when the data is small and refreshed daily.",
+   "Assuming Import mode shows live data. It shows the data as of the last refresh until you refresh again.",
+   "Describing DirectLake as 'faster Import' without checking requirements. It belongs to the Fabric platform and needs capacity that learners usually do not have.",
+   "Forgetting that DirectQuery depends on the source being online and responsive."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "You cannot find a place to choose DirectQuery when connecting to a CSV file.",
+    "fix": "That is expected. Files are loaded with Import. DirectQuery choices appear only for sources that support it, such as database connectors."
+   },
+   {
+    "problem": "A teammate says the report is 'live' but yesterday's sale is missing.",
+    "fix": "Check the storage mode. In Import mode the report is a stored copy and needs a refresh. Confirm when the last refresh happened."
+   }
+  ],
+  "practice": [
+   "Write a short guideline (five lines) for the Tamarind Lane IT team on when to prefer Import and when to consider DirectQuery.",
+   "For each of these, choose a mode and give a reason: a yearly HR report, a stock-level screen that must be current, and a 50-row budget table in Excel.",
+   "In two sentences explain the difference between 'refresh' in Import mode and 'live query' in DirectQuery."
+  ],
+  "takeaways": [
+   "Import copies data into the model; it is fast and the default choice.",
+   "DirectQuery queries the source at each interaction; it gives current data but depends on the source and has limits.",
+   "DirectLake is a Fabric-related mode, known here at overview level only.",
+   "Choose by data size, freshness need and source capacity, and write the decision down."
+  ],
+  "selfCheck": [
+   {
+    "q": "Which storage mode keeps a stored copy of the data inside the Power BI model?",
+    "a": "Import. The data is copied during refresh and visuals read the stored copy."
+   },
+   {
+    "q": "Name one reason a team might choose DirectQuery.",
+    "a": "The data is too large to import, must be very current, or must stay in the source system."
+   },
+   {
+    "q": "Why do we not build with DirectLake in this course?",
+    "a": "It is linked to Microsoft Fabric and needs Fabric capacity that learners cannot be assumed to have; we study it at overview level only."
+   }
+  ],
+  "completion": "You have written a two-line definition of Import, DirectQuery and DirectLake, and recorded a storage-mode decision with a reason for the DS-01 portfolio project data.",
+  "datasets": [
+   "DS-01"
+  ]
+ },
+ {
+  "id": "M4-L03",
+  "description": "Connect Power BI Desktop to an Excel workbook, CSV files, a PostgreSQL database and a folder of files, and choose between Load and Transform data.",
+  "objectives": [
+   "Connect to a CSV file and an Excel workbook using Get data",
+   "Connect to the PostgreSQL retail database using server and database details",
+   "Connect to a folder of monthly files and read the Folder file list",
+   "Choose between the Load and Transform data buttons in the Navigator and explain the difference"
+  ],
+  "explain": "Every Power BI project starts with Get data. This button, on the Home tab of Power BI Desktop, opens a list of connectors. A connector is a small piece of Power BI that knows how to read one type of source. For this course you need four: Text/CSV, Excel workbook, PostgreSQL database and Folder.\n\nFor a CSV file, choose Text/CSV and pick the file, for example one table from DS-01 such as sales.csv. Power BI shows a preview and a few detected settings such as the file origin and the delimiter (the character that separates columns, a comma in our files). You then choose Load, which sends the data straight to the model, or Transform Data, which opens Power Query Editor first. As a rule, always choose Transform Data when learning, so you can look at the data before it goes in.\n\nFor an Excel workbook such as retail_workbook.xlsx from DS-02, choose Excel workbook. The Navigator window lists what the file contains: worksheets and Excel Tables. Excel Tables (like Sales, Products) are usually better than raw sheets because they have clean column names and a defined range. Tick the tables you want.\n\nFor PostgreSQL, choose PostgreSQL database and enter the server name and the database name that you created in Module 3, Lesson 2. If the server runs on your own computer, the server is normally localhost; if it uses a non-standard port, ask your trainer how your lab expects it to be written. You then choose Import or DirectQuery (use Import) and give a user name and password on the Database tab. Never type passwords into files or share them. If Power BI asks for a driver or provider, follow the on-screen message and ask the trainer, because lab PCs differ.\n\nFor a folder of files such as the twelve DS-05 monthly exports, choose Folder and select the folder path. Power BI shows a list with one row per file and columns such as Content, Name, Extension and Folder Path. The Content column holds the file itself in binary form. From here you can use Combine, which Lesson M4-L11 explains in depth. The big benefit of connecting to a folder is that a new file dropped into the folder is picked up on the next refresh.\n\nAfter a connection is made, the source is saved in the file together with the path. If you move the files later, refresh will fail until you update the source. Lesson M4-L09 shows how a parameter makes the path easy to change.",
+  "topics": [
+   {
+    "title": "Text/CSV and Excel",
+    "points": [
+     "Text/CSV: choose the file, check the delimiter and preview, then Load or Transform Data.",
+     "Excel workbook: the Navigator lists sheets and tables; prefer tables.",
+     "Use DS-01 (CSV) and DS-02 (workbook) for practice."
+    ]
+   },
+   {
+    "title": "PostgreSQL database",
+    "points": [
+     "Enter server and database; use Import mode.",
+     "Credentials are entered in the Database tab, not typed into the report.",
+     "Use the retail database from Module 3 (DS-06 scripts build it)."
+    ]
+   },
+   {
+    "title": "Folder connector",
+    "points": [
+     "Choose the Folder connector and select the folder holding the DS-05 monthly files.",
+     "The result is one row per file, with the file content in the Content column.",
+     "New files in the folder are included at the next refresh."
+    ]
+   },
+   {
+    "title": "Load versus Transform Data",
+    "points": [
+     "Load sends the data to the model as it is.",
+     "Transform Data opens Power Query Editor for cleaning first.",
+     "When in doubt, choose Transform Data."
+    ]
+   }
+  ],
+  "realWorld": "Tamarind Lane's sales analyst receives three kinds of input: the master tables as CSV (DS-01, {{n:rows.sales}} sales lines), the finance workbook as Excel (DS-02), and the billing database in PostgreSQL. Instead of copying values between them, she connects to each directly. The same Power BI file also points at the 2025 monthly export folder, which gets one new file every month.",
+  "steps": [
+   "Open a new Power BI Desktop file and save it as retail-m4.pbix in a folder you control.",
+   "On the Home tab click Get data, choose Text/CSV, and select sales.csv from DS-01. In the preview check that the first row is shown as column names.",
+   "Click Transform Data (not Load) and look at the query listed on the left of Power Query Editor. Close and keep the query for now.",
+   "Use Get data again, choose Excel workbook, select retail_workbook.xlsx and tick the Products table in the Navigator; click Transform Data.",
+   "Use Get data, choose PostgreSQL database, enter your server and database names, choose Import, sign in on the Database tab and tick the branches table.",
+   "Use Get data, choose Folder, select the folder with the twelve DS-05 files and click Transform Data; note the number of rows in the file list.",
+   "Open each query in turn and write down its source type and what the first applied step is called."
+  ],
+  "examples": [
+   {
+    "lang": "m",
+    "title": "What a CSV connection records in Power Query",
+    "code": "let\n    Source = Csv.Document(File.Contents(\"C:\\ADIVAS\\DS-01\\sales.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.None]),\n    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true])\nin\n    PromotedHeaders",
+    "expected": "After refresh the query returns a table with {{n:rows.sales}} rows and 10 columns (sale_id, order_id, order_date, branch_id, customer_id, product_id, quantity, unit_price, discount_pct, payment_method).",
+    "note": "The folder path is only an example; use the real location of your files. Power BI writes similar code for you when you use the dialog."
+   },
+   {
+    "lang": "m",
+    "title": "What a Folder connection records",
+    "code": "let\n    Source = Folder.Files(\"C:\\ADIVAS\\DS-05\")\nin\n    Source",
+    "expected": "A table with 12 rows, one per monthly file, with columns including Content, Name, Extension and Folder Path."
+   }
+  ],
+  "worked": {
+   "problem": "You connect to the DS-05 folder and the list shows 13 files instead of 12. What would you check first, and how could you filter the list safely?",
+   "solution": "Look at the Name and Extension columns: a stray file such as a notes document or a temporary file may have been saved in the same folder. Filter the Extension column to .csv, and if needed also filter Name to the pattern of the monthly files. Filtering the file list before combining protects the combined result from unexpected files. Confirm the final list has 12 rows."
+  },
+  "mistakes": [
+   "Choosing Load immediately and then discovering wrong data types in the model. Use Transform Data to inspect first.",
+   "Connecting to the Excel sheet range instead of the table. Sheets can contain extra rows; tables give cleaner columns.",
+   "Typing the PostgreSQL password into a text file or sharing the .pbix with saved credentials. Credentials are handled in the sign-in dialog and should not be shared.",
+   "Leaving non-data files in the folder. The folder connector reads everything it finds."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Power BI cannot connect to PostgreSQL: it reports that it cannot reach the server.",
+    "fix": "Check that PostgreSQL is running, that the server and database names are right and that the port is correct for your lab. Ask the trainer whether a driver or provider must be installed on that PC."
+   },
+   {
+    "problem": "The CSV preview shows odd characters in text columns.",
+    "fix": "Change the File Origin (encoding) in the preview dialog. The DS-01 files use UTF-8."
+   },
+   {
+    "problem": "The folder list is empty.",
+    "fix": "Check the folder path and that the files are really in that folder and not in a sub-folder."
+   }
+  ],
+  "practice": [
+   "Connect to products.csv and customers.csv from DS-01 and write down, for each, the number of rows shown in the preview.",
+   "Connect to the Excel workbook DS-02 and list the tables shown in the Navigator.",
+   "Connect to the PostgreSQL database and compare the rows count of the branches table with the branches.csv file."
+  ],
+  "takeaways": [
+   "Get data on the Home tab opens connectors; Text/CSV, Excel, PostgreSQL and Folder cover this course.",
+   "Use Transform Data to look at data before loading it.",
+   "The Folder connector lists files; the real data sits inside the Content column.",
+   "The source path is stored in the query; moving files breaks refresh until the source is updated."
+  ],
+  "selfCheck": [
+   {
+    "q": "What does the Folder connector return when you choose a folder of twelve CSV files?",
+    "a": "A table with one row per file, with columns such as Content, Name, Extension and Folder Path."
+   },
+   {
+    "q": "Why choose Transform Data rather than Load while learning?",
+    "a": "It opens Power Query Editor so you can check data types and values before the data enters the model."
+   },
+   {
+    "q": "Where should the PostgreSQL password be entered?",
+    "a": "In the sign-in dialog on the Database tab, never in a file or in the query text."
+   }
+  ],
+  "completion": "You have connected to a CSV file, the Excel workbook, the PostgreSQL database and the DS-05 folder, and recorded the source type and first step of each query.",
+  "datasets": [
+   "DS-01",
+   "DS-02",
+   "DS-05",
+   "DS-06"
+  ]
+ },
+ {
+  "id": "M4-L04",
+  "description": "Use Power Query Editor to profile data with column quality, distribution and profile, and read and edit the Applied Steps list.",
+  "objectives": [
+   "Open Power Query Editor and name its main areas: query list, ribbon, preview grid, Query Settings and formula bar",
+   "Turn on column quality, column distribution and column profile and read what they show",
+   "Explain how Applied Steps record every transformation in order",
+   "Delete, reorder and rename steps safely and say when reordering breaks a query"
+  ],
+  "explain": "Power Query Editor is a separate window where you shape data before it is loaded. You open it from Desktop with Transform data on the Home tab. The Editor has a list of queries on the left, a ribbon with tabs such as Home, Transform and Add Column at the top, the data preview grid in the middle, and a Query Settings pane on the right. The formula bar above the grid shows the M code of the selected step. If the formula bar or the Query Settings pane is hidden, the View tab lets you switch them on.\n\nBefore you change anything, profile the data. Profiling means measuring what is in each column. On the View tab (in the Data Preview group) you can switch on Column quality, Column distribution and Column profile. Column quality shows, for each column, the share of values that are Valid, Error and Empty. Column distribution draws a small bar chart that shows how many distinct values and how many unique values the column has. Column profile opens a panel below the grid with detailed statistics and a value distribution for the selected column. By default the profile uses only the first 1,000 rows. There is a setting in the status bar at the bottom of the window that lets you profile the whole data set instead; for our data, which is small, profiling the whole data set is sensible.\n\nWhat should you look for? A column that should be a number but has errors. A key column such as sale_id that is expected to be unique but shows duplicates. A column with empty values where the business says every row should have a value. A column that contains only one distinct value, which may be useless.\n\nThe Applied Steps list in Query Settings is the heart of Power Query. Each action you take adds a step, and steps run in order from top to bottom. The first step is usually Source, then Navigation or Promoted Headers, then your changes. Click a step to see the data as it looked at that moment, which is a powerful way of finding where something went wrong. You can rename a step (right-click and choose Rename) so it explains what it does, for example 'Removed total row'. You can delete a step with the X beside it. You can drag steps to a new order, but be careful: if a later step uses a column that an earlier step creates, moving things breaks it and shows an error.\n\nBecause Power Query records steps, not results, it can repeat the same cleaning on next month's data automatically. That is the main reason it is better than cleaning by hand in Excel.",
+  "topics": [
+   {
+    "title": "The Editor window",
+    "points": [
+     "Query list on the left, ribbon on top, preview grid in the centre, Query Settings on the right.",
+     "The formula bar shows the M code of the selected step.",
+     "Use the View tab to turn the formula bar and Query Settings on or off."
+    ]
+   },
+   {
+    "title": "Data profiling",
+    "points": [
+     "Column quality: percentage Valid, Error and Empty for each column.",
+     "Column distribution: distinct and unique value counts and a small bar chart.",
+     "Column profile: statistics and a value distribution for the selected column; check the profiling scope setting in the status bar."
+    ]
+   },
+   {
+    "title": "Applied Steps",
+    "points": [
+     "Each action adds a step; steps run from top to bottom.",
+     "Click an earlier step to see the data at that point.",
+     "Rename steps so they describe the action; reorder only when the later steps do not depend on the earlier ones."
+    ]
+   },
+   {
+    "title": "Reading problems from the profile",
+    "points": [
+     "Errors in a numeric column suggest a text value or wrong format.",
+     "Duplicates in a key column mean the key is not unique.",
+     "Many empty values may be genuine or a data-capture problem; ask the business."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane analyst loads the DS-01 sales table and immediately switches on column quality and distribution. She expects {{n:rows.sales}} rows, 100 percent valid values in sale_id and a distinct count for sale_id equal to the row count. She also checks that discount_pct stays in a believable range. Five minutes of profiling here saves her from reporting a wrong figure to the owner later.",
+  "steps": [
+   "In Desktop, open the DS-01 sales query with Transform data to start Power Query Editor.",
+   "On the View tab turn on Column quality, Column distribution and Column profile.",
+   "Look at the status bar and set profiling to cover the entire data set if the choice is offered.",
+   "Find the sale_id column and compare its distinct and unique counts with the row count; write down the result.",
+   "Click the discount_pct column and read its value distribution; write the smallest and largest values.",
+   "In Query Settings, rename the step Promoted Headers to something that explains it and click an earlier step to see the data before it.",
+   "Make a note of one column that would need cleaning and say why."
+  ],
+  "examples": [
+   {
+    "lang": "m",
+    "title": "One Applied Step per action (what the formula bar shows)",
+    "code": "let\n    Source = Csv.Document(File.Contents(\"C:\\ADIVAS\\DS-01\\sales.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.None]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\", {{\"quantity\", Int64.Type}})\nin\n    #\"Changed Type\"",
+    "expected": "The query returns {{n:rows.sales}} rows. Each line inside let is one Applied Step, and Query Settings lists Source, Promoted Headers and Changed Type.",
+    "note": "A step name that contains spaces is written as #\"Promoted Headers\" in M."
+   }
+  ],
+  "worked": {
+   "problem": "While profiling the October file you see a column named Order_Date, while the other months have order_date. What is the profile telling you, and which step fixes it?",
+   "solution": "Profiling shows the column names of each query. A different spelling means the same field is stored under two names, so a combine will treat them as two columns and fill one with nulls. The fix is a rename step that changes Order_Date to order_date for the October file (or in the function that processes every file). The place to add it is after the header is promoted and before the files are combined."
+  },
+  "mistakes": [
+   "Judging quality only from the first screen of rows. The default profile may use only the first 1,000 rows, so later errors can be missed.",
+   "Deleting a middle step without checking later steps. The later steps may refer to a column that the deleted step created.",
+   "Leaving default step names like Changed Type1, Changed Type2. A reviewer cannot tell what the cleaning does."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "You see an error in a step and cannot tell which step caused it.",
+    "fix": "Click the earlier steps one by one. The first step where an error appears in the data (or the first step that shows an error message) is the cause."
+   },
+   {
+    "problem": "The Applied Steps pane has disappeared.",
+    "fix": "Open the View tab and turn on Query Settings; the Applied Steps are listed inside it."
+   }
+  ],
+  "practice": [
+   "Profile the DS-01 products table and list the column that should be unique, with its distinct count.",
+   "Turn on Column quality for the customers table and report the percentage of valid values in each column.",
+   "Rename three of your Applied Steps so each step name begins with a verb, such as 'Removed' or 'Changed'."
+  ],
+  "takeaways": [
+   "Power Query Editor shows queries, ribbon, preview, formula bar and Query Settings.",
+   "Profile first: column quality, distribution and profile show errors, empties and duplicates.",
+   "Applied Steps run in order and can be inspected one by one.",
+   "Rename steps so a reader can follow the cleaning."
+  ],
+  "selfCheck": [
+   {
+    "q": "What does column quality show?",
+    "a": "The percentages of Valid, Error and Empty values in each column."
+   },
+   {
+    "q": "What happens if you drag a step above the step that creates a column it uses?",
+    "a": "The later step cannot find the column and the query shows an error."
+   },
+   {
+    "q": "Why is profiling the whole data set sometimes better than the default?",
+    "a": "The default may use only the first 1,000 rows, so problems further down can go unnoticed."
+   }
+  ],
+  "completion": "You have switched on column quality, distribution and profile for a DS-01 table, written down one finding for each of three columns, and renamed at least three Applied Steps.",
+  "datasets": [
+   "DS-01",
+   "DS-05"
+  ]
+ },
+ {
+  "id": "M4-L05",
+  "description": "Clean data in Power Query by changing data types, removing duplicates, handling missing values, splitting columns and replacing text, and verify each cleaning step.",
+  "objectives": [
+   "Change column data types correctly and explain why type affects calculations",
+   "Remove duplicate rows by choosing the right key columns",
+   "Handle missing values by replacing, filtering or flagging them",
+   "Split a column by delimiter and replace values or trim text",
+   "Check the row count and quality after each cleaning step"
+  ],
+  "explain": "Cleaning is where a project is won or lost. A report can look beautiful and still be wrong if quantities are text, dates are text or the same sale appears twice. This lesson covers the five most common cleaning actions in Power Query. You will practise them on the messy sales sheet (DS-03 workbook or DS-04 CSV), which was built with deliberate faults. The fault counts are known: {{n:messy.duplicate_rows}} duplicate rows, {{n:messy.blank_branch}} blank branches, {{n:messy.text_dates}} dates stored as text and {{n:messy.trailing_spaces_product}} product names with trailing spaces.\n\nFirst, data types. Each column has a type such as Text, Whole Number, Decimal Number, Date or True/False. The small icon at the left of each column header shows the type. A type decides what you can do with the column: you can sum numbers but not text, and you can build a calendar relationship only on real dates. Use Transform tab, Data Type, or the icon in the header. If a value cannot be converted, the cell shows Error. An error in a type step is not a bug in Power BI; it is information about the data. Look at the offending values with Home > Keep Rows > Keep Errors (applied to the selected column), then delete that step again after you have looked, and decide how to treat them. Money columns that carry a currency symbol (for example '₹1,250') must be cleaned of the symbol and the separator before a number type works.\n\nSecond, duplicates. Remove Duplicates keeps the first of each repeated row. By default it compares only the columns you select, so first select the columns that define a duplicate. If you select every column, only exact full-row repeats are removed. In a sales table the business key is the sale id (the Sale ID column in the messy sheet), so select that column and remove duplicates. Always compare the row count before and after: in the messy sheet the count falls from {{n:messy.rows_after_duplicates_added}} to {{n:messy.rows_before}}.\n\nThird, missing values. A missing value shows as null. There are three common treatments: Replace Values (turn null into a standard word such as 'Unknown'), Fill Down (carry the value above into null cells below, only when the data really is grouped that way) and filtering out rows with null in a column that must have a value. Never silently replace a missing price with zero, because zero is a real number and will hide the problem.\n\nFourth, splitting. Split Column by Delimiter turns one column into several, for example 'Basmati Rice - 5 kg' into a name and a size. Choose the delimiter and whether to split at the left-most, right-most or each occurrence.\n\nFifth, replacing and tidying text. Replace Values handles spelling variants such as 'Chennai ' or 'chennai' (use Trim and Capitalize Each Word, found under Transform, Format, for these). Trailing spaces silently stop two identical-looking names from matching.",
+  "topics": [
+   {
+    "title": "Data types",
+    "points": [
+     "Check the icon at the left of each header to see the type.",
+     "Dates must be Date type, quantities Whole Number, prices Decimal or Fixed Decimal.",
+     "An Error cell after conversion means the value does not fit the type; inspect it, do not hide it."
+    ]
+   },
+   {
+    "title": "Duplicates",
+    "points": [
+     "Select the key columns first, then Remove Duplicates.",
+     "Compare row counts before and after the step.",
+     "Exact duplicates and key duplicates are different problems."
+    ]
+   },
+   {
+    "title": "Missing values",
+    "points": [
+     "null means no value; check whether it is a data entry problem or genuinely not applicable.",
+     "Replace with a clear label for text, filter out for key columns, flag for review for prices.",
+     "Do not replace a missing price with zero."
+    ]
+   },
+   {
+    "title": "Splitting and replacing",
+    "points": [
+     "Split Column by Delimiter turns one text column into several.",
+     "Format options trim whitespace and fix case.",
+     "Replace Values handles known spelling variants; keep a list of what you replaced."
+    ]
+   },
+   {
+    "title": "Checking the result",
+    "points": [
+     "Look at column quality after each step.",
+     "Write the row count after every filtering step in your notes.",
+     "Name each step so the cleaning can be reviewed."
+    ]
+   }
+  ],
+  "realWorld": "A Tamarind Lane branch manager sends the analyst the messy sales sheet. It has {{n:messy.rows_after_duplicates_added}} rows with {{n:messy.duplicate_rows}} repeated, branch names such as 'chennai ' with trailing spaces and {{n:messy.text_dates}} dates stored as text. If the analyst loaded it as it is, duplicate rows would inflate sales and 'chennai ' would appear as a separate branch. A cleaned query, with the checks written down, shows the manager exactly what was fixed.",
+  "steps": [
+   "Connect to the messy sales file (DS-04 CSV or DS-03 workbook) with Transform Data and write down the row count.",
+   "Switch on column quality and distribution and list the columns that show errors or empty values.",
+   "Change the Qty column to Whole Number and check whether any errors appear; keep errors to inspect them if they do.",
+   "For the date column, convert text dates to Date and confirm that no errors remain; if some remain, note the formats.",
+   "Select the column that identifies a sale (the sale id) and use Remove Duplicates; compare the row count with your earlier note.",
+   "Use Trim and Capitalize Each Word on the branch column, and replace any remaining spelling variants with Replace Values.",
+   "Decide what to do about missing branch values: replace with 'Unknown' or filter, and write down the reason.",
+   "Rename each step so it describes its action, and write the final row count."
+  ],
+  "examples": [
+   {
+    "lang": "m",
+    "title": "Cleaning steps written as M",
+    "code": "let\n    Source = Csv.Document(File.Contents(\"C:\\ADIVAS\\DS-04\\sales_messy.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.None]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    QtyClean = Table.ReplaceValue(Promoted, \" pcs\", \"\", Replacer.ReplaceText, {\"Qty\"}),\n    Typed = Table.TransformColumnTypes(QtyClean, {{\"Qty\", Int64.Type}}),\n    NoDuplicates = Table.Distinct(Typed, {\"Sale ID\"}),\n    TrimmedBranch = Table.TransformColumns(NoDuplicates, {{\"Branch\", each Text.Proper(Text.Trim(_)), type text}}),\n    FilledBranch = Table.ReplaceValue(TrimmedBranch, null, \"Unknown\", Replacer.ReplaceValue, {\"Branch\"})\nin\n    FilledBranch",
+    "expected": "The result has no repeated Sale ID values, branch names are trimmed and in proper case, and blank branches show Unknown. Compare with the facts: the sheet had {{n:messy.rows_after_duplicates_added}} rows before and {{n:messy.rows_before}} after removing {{n:messy.duplicate_rows}} duplicates. Qty values such as '1 pcs' ({{n:messy.qty_as_text_unit}} rows) convert to numbers only because the text pcs is removed first; without the QtyClean step those rows show Error.",
+    "note": "The messy file has headers such as Sale ID, Branch and Qty; check the header names in your copy before using this code. Column names in M are case-sensitive. Unit Price has its own problem (values such as ₹864); clean the symbol before converting that column."
+   }
+  ],
+  "worked": {
+   "problem": "A small table has three rows: S1 with quantity '2', S2 with quantity 'three' and S3 with quantity '4'. You change the type to Whole Number. What happens and what should you do?",
+   "solution": "S1 becomes 2 and S3 becomes 4. S2 becomes Error because 'three' is not a number. Do not delete the error blindly. First find the rows with errors (Keep Errors), then decide: if the true quantity can be found in the source, correct it with Replace Values; if not, remove or flag that row and document the decision. After the fix, column quality shows 100 percent valid and the sum of quantity can be checked against the source."
+  },
+  "mistakes": [
+   "Removing duplicates with every column selected when the business key is the sale id. Rows that differ only in a trivial column will not be removed.",
+   "Replacing blank prices with 0. The price then looks valid and reduces sales silently.",
+   "Changing a type before cleaning symbols. '₹1,250' will become an error until the symbol and comma are replaced.",
+   "Not trimming text. Two branch names that look the same but have a trailing space become two categories in a chart."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Changed Type gives Error in a date column.",
+    "fix": "The text may be in a format the current locale does not read, or some values are not dates. Use Change Type with Locale for formats such as dd-mm-yyyy, and inspect the rows that still fail."
+   },
+   {
+    "problem": "Remove Duplicates did not reduce the row count.",
+    "fix": "The rows may differ in some column (for example trailing spaces). Trim text first, then select the key column and remove duplicates again."
+   },
+   {
+    "problem": "After Replace Values the column still shows nulls.",
+    "fix": "Null is not the same as an empty text. Use Replace Values with null in the Value to Find box (type null), or filter the column for null."
+   }
+  ],
+  "practice": [
+   "Clean the messy sheet: remove duplicate sales, trim and fix the branch names, and write the final row count.",
+   "Choose a column that has missing values and explain, in a note, which of replace, fill down or filter you chose and why.",
+   "Split a product name column that contains ' - ' into a name column and a size column and check three rows by eye."
+  ],
+  "takeaways": [
+   "Correct data types are essential for calculations and relationships.",
+   "Remove duplicates by the business key and compare row counts.",
+   "Treat missing values deliberately; never turn missing prices into zero.",
+   "Trim and standardise text so equal names match.",
+   "Document each cleaning step and the counts."
+  ],
+  "selfCheck": [
+   {
+    "q": "Why can a numeric column that contains one text value show an error after type change?",
+    "a": "Power Query cannot convert the text value to a number, so that cell becomes Error."
+   },
+   {
+    "q": "Which columns should you select before Remove Duplicates on a sales table?",
+    "a": "The column or columns that identify a sale, such as the sale id (Sale ID in the messy sheet)."
+   },
+   {
+    "q": "Why should a missing price not be replaced with zero?",
+    "a": "Zero looks like a real price and hides the problem, which distorts totals."
+   }
+  ],
+  "completion": "You have produced a cleaned query from the messy sales data with correct types, duplicates removed, text trimmed and missing values handled, and recorded the row counts before and after.",
+  "datasets": [
+   "DS-03",
+   "DS-04"
+  ]
+ },
+ {
+  "id": "M4-L06",
+  "description": "Import the DS-01 retail tables into Power BI Desktop, profile every table, fix types and record the row counts to prove the import is complete.",
+  "objectives": [
+   "Import all six DS-01 tables with Transform Data and name the queries consistently",
+   "Profile each table and record keys, distinct counts and empty values",
+   "Set correct data types on dates, whole numbers and money columns",
+   "Verify row counts against the known counts and document the import"
+  ],
+  "explain": "This is the first of the two Power Query labs, DA-L09. The aim is simple: get all six retail tables into Power BI correctly and prove that nothing was lost. 'Prove' matters. In analytics, loading data is not finished until you have compared what arrived with what you expected.\n\nThe six tables are sales, products, customers, branches, returns and calendar. The known row counts are {{n:rows.sales}} sales, {{n:rows.products}} products, {{n:rows.customers}} customers, {{n:rows.branches}} branches, {{n:rows.returns}} returns and {{n:rows.calendar}} calendar days. These counts are your checklist.\n\nName the queries in the Power BI style used by the rest of the course: Sales, Products, Customers, Branches, Returns and Calendar. Query names become table names in the model, and Module 5 depends on them. Do not rename columns yet unless the lab asks; the model-building lessons use names like Sales[Unit Price], which Lesson M4-L11 and Module 5 prepare for.\n\nFor each table, profile it. Check that the key column (sale_id, product_id, customer_id, branch_id, return_id, date) is valid and has as many distinct values as the table has rows. Check that quantity, unit_price and discount_pct are numbers, that order_date and the other date columns are Date type, and that nothing is shown as Error. Power Query often detects types for CSV files automatically, but verify every one, because automatic detection uses a sample of rows and can be wrong.\n\nWhen you are done, choose Close & Apply on the Home tab of the Editor. Power BI loads the tables into the model. Then use Table view to compare the number of rows, or put a count in a card. The lab asks you to write a short import log: the table, the rows loaded, the key column and what you fixed. That log is the evidence a reviewer will read.",
+  "topics": [
+   {
+    "title": "Import all six tables",
+    "points": [
+     "Connect to the DS-01 CSV files with Transform Data.",
+     "Name the queries Sales, Products, Customers, Branches, Returns and Calendar.",
+     "Keep the columns as they are in the files."
+    ]
+   },
+   {
+    "title": "Profile every table",
+    "points": [
+     "Check key columns for distinct counts equal to the row count.",
+     "Check numeric and date columns for errors.",
+     "Write one finding per table."
+    ]
+   },
+   {
+    "title": "Prove the import",
+    "points": [
+     "Compare each loaded row count with the known count.",
+     "Use Close & Apply to load, then check in Table view.",
+     "Write the import log."
+    ]
+   },
+   {
+    "title": "Common surprises",
+    "points": [
+     "A date column left as text prevents the calendar relationship later.",
+     "A numeric column typed as text will not sum.",
+     "Extra blank rows at the end of a file show as empty values."
+    ]
+   }
+  ],
+  "realWorld": "The new analyst at Tamarind Lane is asked to prepare the 'single source of truth' file for the quarterly review. Before any report page is drawn, the finance manager asks one question: 'Did all {{n:rows.sales}} sales lines arrive?' An import log with row counts, keys and type fixes answers that question in one glance and avoids a long argument about missing sales later.",
+  "steps": [
+   "Open a new Power BI Desktop file and save it as retail-da-l09.pbix.",
+   "Use Get data, Text/CSV to connect to sales.csv; choose Transform Data. Repeat for products, customers, branches, returns and calendar (or use Get data, Folder and keep only the six files).",
+   "Rename each query to Sales, Products, Customers, Branches, Returns and Calendar.",
+   "For every table switch on column quality and distribution and record the key column and its distinct count.",
+   "Set the data types: dates as Date, quantity, discount_pct, unit_price and unit_cost as Whole Number, refund_amount as Decimal Number, quantity_returned and the Calendar columns year, quarter, month_number, iso_week and day_of_week as Whole Number, and all other columns as Text (keys such as S000001 stay Text).",
+   "Check that no column shows errors, and fix or document any that do.",
+   "Choose Close & Apply and check the number of rows of each table in Table view.",
+   "Write the import log with the six tables, their loaded row counts and what you changed."
+  ],
+  "examples": [
+   {
+    "lang": "text",
+    "title": "Import log (structure to follow)",
+    "code": "Table      | Rows expected | Rows loaded | Key column  | Distinct keys | Changes made\nSales      | 5,000         | ?           | sale_id     | ?             | types: quantity, unit_price, discount_pct, order_date\nProducts   | 250           | ?           | product_id  | ?             | unit_price, unit_cost -> whole number\nCustomers  | 600           | ?           | customer_id | ?             | joined_on -> date\nBranches   | 5             | ?           | branch_id   | ?             | opened_on -> date\nReturns    | 150           | ?           | return_id   | ?             | return_date -> date; refund_amount -> decimal\nCalendar   | 731           | ?           | date        | ?             | date -> date",
+    "expected": "Each question mark is replaced by your own result; every loaded row count should equal the expected count ({{n:rows.sales}}, {{n:rows.products}}, {{n:rows.customers}}, {{n:rows.branches}}, {{n:rows.returns}} and {{n:rows.calendar}}) and every distinct-key count should equal the table's row count.",
+    "note": "Fill in the question marks from what you see in your own file."
+   }
+  ],
+  "worked": {
+   "problem": "After loading, Sales shows 5,001 rows in Table view but the file has 5,000 data rows. What is the most likely cause and how do you confirm?",
+   "solution": "A common cause is that headers were not promoted, so the header text counts as a data row (5,000 data rows plus the header line is 5,001). Check the Applied Steps: there should be a Promoted Headers step and the column names should be sale_id and so on, not Column1. If the headers appear as the first row of data, promote the first row to headers and confirm that the row count drops to 5,000."
+  },
+  "mistakes": [
+   "Skipping the row count check because the data 'looks fine'. Missing rows are not visible on screen.",
+   "Leaving the date columns as text. The Calendar relationship in Module 5 needs the date type.",
+   "Setting a key column to number and losing a leading zero or letter prefix; keys like S000001 must stay Text.",
+   "Renaming columns inconsistently between tables so that the model later has confusing names."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The sales table shows column names Column1, Column2 and so on.",
+    "fix": "Promote the first row to headers using Use First Row as Headers on the Home tab, then check the types again."
+   },
+   {
+    "problem": "Close & Apply is slow or fails.",
+    "fix": "Check the Applied Steps for an error step. Fix errors first, then apply again; ask the trainer if the lab PC is short of memory."
+   },
+   {
+    "problem": "Table view shows the right number of rows but order_date is left aligned.",
+    "fix": "Left alignment usually means text. Return to Power Query and change the column type to Date."
+   }
+  ],
+  "practice": [
+   "Add the DS-01 branches table only and check that city and region have no empty values.",
+   "Write a one-paragraph summary of what profiling told you about the Returns table.",
+   "Reload the data after changing one type and confirm that the row counts do not change."
+  ],
+  "takeaways": [
+   "Loading is not complete until the row counts are verified.",
+   "Name queries Sales, Products, Customers, Branches, Returns and Calendar.",
+   "Check every type, especially dates and numbers.",
+   "The import log is your proof."
+  ],
+  "selfCheck": [
+   {
+    "q": "How many rows should Sales have after a correct import of DS-01?",
+    "a": "{{n:rows.sales}} rows."
+   },
+   {
+    "q": "A key column such as sale_id has a distinct count lower than its row count. What does it mean?",
+    "a": "Some keys repeat, so the key is not unique and there may be duplicates."
+   },
+   {
+    "q": "Why must keys such as S000001 stay as Text?",
+    "a": "They contain letters; converting to a number would turn them into errors."
+   }
+  ],
+  "completion": "You have loaded all six DS-01 tables, set data types, verified every row count, and written an import log with the row counts, keys and changes made.",
+  "datasets": [
+   "DS-01"
+  ]
+ },
+ {
+  "id": "M4-L07",
+  "description": "Combine tables with Merge Queries (a join) and Append Queries (stacking), choose the right join kind, and verify row counts after each operation.",
+  "objectives": [
+   "Explain the difference between merging (side by side) and appending (stacked)",
+   "Merge Sales with Products using the matching key column and expand the columns needed",
+   "Choose between Left Outer, Inner and other join kinds and predict the effect on row counts",
+   "Append two monthly tables and verify the combined row count",
+   "Check a merge for unmatched rows"
+  ],
+  "explain": "Real projects need data from more than one table. Power Query gives two different ways to combine them, and the most common beginner error is using the wrong one.\n\nAppend stacks tables on top of each other. Use it when the tables have the same columns and different rows, such as January's sales and February's sales. The result has all the rows of the first table followed by all the rows of the second. The number of rows is the sum of the rows in both. In the ribbon, Home tab, Combine group, choose Append Queries (or Append Queries as New to keep the original queries as they are). Columns are matched by name, not by position, so spelling differences create extra columns filled with null. This is why standardising column names is important, which we deal with in the monthly files lab.\n\nMerge adds columns by looking up matching rows in another table. It is the same idea as a SQL JOIN, or XLOOKUP in Excel. Choose Merge Queries, pick the first table and the second table, click the matching column in each (for Sales and Products, product_id in both) and choose a join kind. The default is Left Outer: keep every row from the first table, and bring in matching data from the second. The new column holds a nested table. You click the expand icon in the column header to choose which columns to bring in, for example product_name and category from Products. Untick 'Use original column name as prefix' if you want clean names.\n\nThe join kind decides which rows survive. Left Outer keeps all rows of the first table, filling nulls where there is no match. Inner keeps only the rows with a match in both. Full Outer keeps everything from both. Left Anti keeps the first-table rows that have no match, useful for finding sales with a product that does not exist. If a key is duplicated in the second table, a merge multiplies the first table's rows, so always check the count.\n\nImportant: the matching columns need the same data type and the same format. Text '1' and number 1 do not match, and 'P001' and 'p001 ' do not match. In the retail data the keys are clean, so a left merge of Sales to Products keeps {{n:rows.sales}} rows. If your count is higher, the second table has repeated keys; if it is lower after an Inner merge, some keys have no match.\n\nDo not do a merge in Power Query when the model can do the job. In a star schema (Module 5) you usually keep tables separate and relate them, and use merges mostly for preparation, such as adding a lookup column that does not exist in the model. For learning, the Merge in this lesson is how you check the keys.",
+  "topics": [
+   {
+    "title": "Append: stacking rows",
+    "points": [
+     "Use when tables have the same columns, for example two months of sales.",
+     "Row count of the result equals the sum of the inputs.",
+     "Matches columns by name; different names create extra null columns."
+    ]
+   },
+   {
+    "title": "Merge: adding columns",
+    "points": [
+     "Pick matching columns in both tables; they must have the same type and format.",
+     "The result column holds a nested table; expand to choose columns.",
+     "Behaves like a SQL join or XLOOKUP."
+    ]
+   },
+   {
+    "title": "Join kinds",
+    "points": [
+     "Left Outer: all rows from the first table. Inner: only matching rows.",
+     "Full Outer: all rows from both. Left Anti and Right Anti: only the unmatched rows.",
+     "Check the row count against the expected result."
+    ]
+   },
+   {
+    "title": "Checking the result",
+    "points": [
+     "After a left merge the row count should equal the first table unless the second table has repeated keys.",
+     "Look for null in the expanded columns to find unmatched rows.",
+     "Write the counts down before and after."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane merchandising head wants a sales listing with the product name and category next to each of the {{n:rows.sales}} sales lines, because the billing export only has product_id. The analyst merges Sales with Products on product_id. She checks that the row count is still {{n:rows.sales}} and that no category is null. She also appends the January and February 2025 monthly files to check a two-month view; January has {{n:month.2025-01.lines}} lines and February has {{n:month.2025-02.lines}}.",
+  "steps": [
+   "Load the DS-01 Sales and Products queries (from Lesson M4-L06) and open Power Query Editor.",
+   "Select the Sales query and choose Merge Queries as New from the Home tab; this creates a new query and leaves the original unchanged.",
+   "In the dialog pick Sales as the first table and Products as the second; click the product_id column in each.",
+   "Leave the join kind as Left Outer and click OK.",
+   "Click the expand icon in the new column's header, tick product_name and category only, and untick the prefix option.",
+   "Check the row count equals {{n:rows.sales}}, then filter the category column for null to confirm there are no unmatched rows.",
+   "Load the DS-05 January and February files as two queries, then use Append Queries as New and check that the number of rows is the sum of the two months' line counts.",
+   "Write the join kind and the row counts in your notes."
+  ],
+  "examples": [
+   {
+    "lang": "m",
+    "title": "Merge Sales with Products and expand two columns",
+    "code": "let\n    Source = Table.NestedJoin(Sales, {\"product_id\"}, Products, {\"product_id\"}, \"ProductData\", JoinKind.LeftOuter),\n    Expanded = Table.ExpandTableColumn(Source, \"ProductData\", {\"product_name\", \"category\"}, {\"product_name\", \"category\"})\nin\n    Expanded",
+    "expected": "The result has {{n:rows.sales}} rows (same as Sales), with product_name and category added as two new columns at the right. No category is null.",
+    "note": "Sales and Products must be existing queries in the same file; the dialog writes this M for you."
+   },
+   {
+    "lang": "m",
+    "title": "Append two monthly queries",
+    "code": "let\n    Combined = Table.Combine({Jan, Feb})\nin\n    Combined",
+    "expected": "The number of rows equals the sum of the January and February line counts ({{n:month.2025-01.lines}} and {{n:month.2025-02.lines}}). The columns are the same as in the inputs.",
+    "note": "Jan and Feb are example query names; use the names of your own queries."
+   }
+  ],
+  "worked": {
+   "problem": "Sales has 6 rows. Products has 4 rows, and product P2 appears twice by mistake. If you left-merge Sales to Products on product_id, and 2 of the 6 sales lines are for P2, how many rows does the merge give?",
+   "solution": "A left merge keeps every Sales row, but each Sales row for P2 now matches two Products rows, so each of those Sales rows appears twice. The 4 other rows appear once. The result has 4 + (2 x 2) = 8 rows, not 6. This is a sign that the second table's key is not unique. The fix is to remove the duplicate product row (Remove Duplicates on product_id) and merge again to get back to 6 rows."
+  },
+  "mistakes": [
+   "Appending when you need a merge (or the opposite). Append adds rows; merge adds columns.",
+   "Merging on columns of different types, so every row is unmatched and every expanded column is null.",
+   "Not checking the row count after the merge, so a duplicate key quietly multiplies sales.",
+   "Expanding every column from the second table, leaving a wide table full of columns that are never used."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "After the merge every expanded value is null.",
+    "fix": "The keys do not match. Check data types in both queries and trim spaces and fix case in the key columns, then merge again."
+   },
+   {
+    "problem": "The merged table has more rows than the first table.",
+    "fix": "The second table has repeated keys. Profile the key column, remove duplicates if they are errors, and merge again."
+   },
+   {
+    "problem": "The append result has extra columns that are mostly null.",
+    "fix": "Column names differ between the tables (for example Order_Date and order_date). Rename to the same name in both queries before appending."
+   }
+  ],
+  "practice": [
+   "Merge Sales with Branches on branch_id and expand branch_name and city; check the row count is still {{n:rows.sales}}.",
+   "Do a Left Anti merge between Sales and Products and explain what zero rows means.",
+   "Append the DS-05 March query to the January and February append and check that the row count is the sum of the three months."
+  ],
+  "takeaways": [
+   "Append stacks rows; merge adds columns.",
+   "Left Outer keeps every row of the first table; Inner keeps only the matches.",
+   "Key columns must have the same type and format on both sides.",
+   "Verify row counts and null values after every merge."
+  ],
+  "selfCheck": [
+   {
+    "q": "What is the difference between Merge and Append?",
+    "a": "Merge adds columns by matching keys (like a join); Append stacks rows from tables that share columns."
+   },
+   {
+    "q": "Which join kind keeps every row of the first table?",
+    "a": "Left Outer."
+   },
+   {
+    "q": "A left merge makes the table longer than before. What is the usual cause?",
+    "a": "The second table has repeated values in the key column, so rows are duplicated."
+   }
+  ],
+  "completion": "You have merged Sales with Products and verified the row count and null values, and appended two monthly queries and verified that the row count equals the sum of the two.",
+  "datasets": [
+   "DS-01",
+   "DS-05"
+  ]
+ }
+]

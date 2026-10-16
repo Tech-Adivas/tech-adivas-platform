@@ -1,0 +1,152 @@
+[
+ {
+  "where": "M4-L13 worked",
+  "severity": "error",
+  "problem": "Claims the Total row in December causes a DataFormat.Error in the quantity column. In the real file the Total row is 'Total,,,,,,737,,,' : quantity is 737 (a valid number) and every other field is empty (null), and null converts to null without error. The word Total sits in sale_id, which is Text and is never converted to a number. So no error appears at all. The row silently adds 1 to the row count (2,613), adds 737 extra units (equal to the sum of December quantities) and adds 'Total' as a distinct sale_id; Line Sales for that row is null so the rupee total does not change.",
+  "fix": "Replace problem with: 'After combining, the table has 2,613 rows instead of 2,612, one sale_id is the word Total, and the quantity total is too high by 737 units. No error is shown. Where does the row come from and what is the correct fix?' Replace solution with: 'The December export adds a summary row under the data: sale_id is Total, quantity is 737 (the sum of December units) and all other fields are empty. It converts to null/737 without any error, so it is easy to miss. It makes the row count 2,613, adds 737 units twice over, and Line Sales for that row is null so the rupee total does not change. The correct fix is to filter out sale_id equal to Total inside the per-file function; do not delete the last row by position and do not just ignore it. After the fix the row count is 2,612 and the checks pass.'"
+ },
+ {
+  "where": "M4-L13 explain",
+  "severity": "error",
+  "problem": "Says a type conversion error appears 'such as the word Total in a number column'. The word Total is in sale_id (Text), not in a number column, and the December Total row does not produce conversion errors (see worked example).",
+  "fix": "Replace with: 'such as the text \"two\" or \"N/A\" in a quantity or price column'. Where the December Total row is mentioned, say: 'The December Total row does not cause an error; it silently adds one extra row and 737 extra units, which is why you check the row count and the distinct sale_id count.'"
+ },
+ {
+  "where": "DA-L10 steps[6]",
+  "severity": "error",
+  "problem": "Step says the Total row must be removed before changing types 'otherwise the Total row turns the quantity column into errors'. This is false: the Total row has quantity 737 and empty other fields, so type conversion gives no errors. The reason to remove it is that it is an extra data row (row count 2,613, 737 extra units, distinct sale_id includes 'Total').",
+  "fix": "Replace the sentence 'Do this after the header step and before changing types, otherwise the Total row turns the quantity column into errors.' with 'Do this after the header step. The Total row does not cause errors (its quantity is 737 and its other fields are empty), so nothing warns you: it just adds one wrong row and 737 extra units, which only the row count and the distinct sale_id check will reveal.'"
+ },
+ {
+  "where": "DA-L10 commonProblems[2]",
+  "severity": "error",
+  "problem": "Says the total is higher by a small amount or that quantity shows errors in December when the Total row is still present. Neither is true: Amount for the Total row is null (unit_price and discount_pct are empty) so the rupee total is unchanged, and quantity shows no errors. The visible symptoms are 2,613 rows and quantity 1,474 for December instead of 737.",
+  "fix": "problem: 'The combined table has 2,613 rows, a sale_id value Total, or December shows 1,474 units instead of 737.' fix: 'The December Total row is still in the data. Filter out rows where sale_id is Total (and null) inside the cleaning function, before types are set. The rupee total will not change because that row has no price.'"
+ },
+ {
+  "where": "M4-L11 explain",
+  "severity": "minor",
+  "problem": "Says an uncleaned Total row 'inflates your totals' and that Order_Date gives 'a separate Order_Date column full of nulls'. The Total row adds a row and 737 units but no rupees; the stray Order_Date column holds October's dates while order_date is null for October rows (and the reverse for other months).",
+  "fix": "Replace with: '...a separate Order_Date column that holds only October's dates while order_date is null for those rows, a remarks column and an extra row (the Total row) that adds one wrong line and 737 extra units.'"
+ },
+ {
+  "where": "M4-L11 examples[0]",
+  "severity": "error",
+  "problem": "ParseMonth ends its column selection with MissingField.UseNull, which silently creates an all-null column when a required column is absent. This defeats the troubleshooting and clinic exercises (M4-L11 troubleshooting[2], M4-L13 Case 2) that expect a 'column not found' message, and it lets a renamed unit_price turn into a null column with a wrong total and no error. MissingField.Ignore/UseNull is only needed for the optional Order_Date rename, not for selecting the ten required columns (the remarks column is dropped by SelectColumns whatever the option).",
+  "fix": "In the Standard step use the default (error on missing): 'Standard = Table.SelectColumns(Renamed, {\"sale_id\", \"order_id\", \"order_date\", \"branch_id\", \"customer_id\", \"product_id\", \"quantity\", \"unit_price\", \"discount_pct\", \"payment_method\"})'. Keep MissingField.Ignore only on the Table.RenameColumns step. Update the troubleshooting[2] fix to: 'A column you select is missing in those files. Fix the rename step (use MissingField.Ignore only on renames for columns that are optional) rather than hiding the missing column.'"
+ },
+ {
+  "where": "M4-L11 examples[0]",
+  "severity": "risky",
+  "problem": "HeaderPos uses List.PositionOf(Raw[Column1], \"sale_id\"), which is case-sensitive and exact, while DA-L10 step 5 tells learners to ignore upper/lower case. A header such as 'Sale_ID' or a trailing space would return -1 and Table.Skip would fail.",
+  "fix": "HeaderPos = List.PositionOf(List.Transform(Raw[Column1], each Text.Lower(Text.Trim(_))), \"sale_id\"),  (Text.Trim/Text.Lower return null for null cells, so the blank line in August is safe.) Optionally add: 'If HeaderPos is -1 the file has no sale_id header; stop with error \"sale_id header not found\".'"
+ },
+ {
+  "where": "M4-L11 examples[0]",
+  "severity": "minor",
+  "problem": "Note says the ten-column files get an empty eleventh column 'which the Standard step then drops'. Accurate, but it does not say why Columns = 11: 11 is the widest file in the set (December), not August's width (August has 10 fields). A learner who reads 'widest row' in DA-L10 commonProblems may set 11 for the wrong reason or choose 10 and lose December's remarks field handling.",
+  "fix": "Note: 'Columns = 11 is the widest row in the twelve files (December, with remarks). Rows with fewer fields, such as the August title lines and the ten-column files, are padded with null, and the Standard step keeps only the ten required columns.'"
+ },
+ {
+  "where": "M4-L11 practice[1]",
+  "severity": "minor",
+  "problem": "'Add a column Source File to the combined table before combining' is contradictory (the table does not exist before combining) and no code is given; Table.Combine on Parsed[Data] loses the file name.",
+  "fix": "Replace with: 'In the Parsed step keep the file name with each table, for example Parsed = Table.AddColumn(CsvOnly, \"Data\", each let n = [Name] in Table.AddColumn(ParseMonth([Content]), \"Source File\", each n, type text)); then explain how the Source File column helps you trace one row to its file.'"
+ },
+ {
+  "where": "M4-L11 steps[7]",
+  "severity": "risky",
+  "problem": "Lab DA-L10 and lesson M4-L11 describe different solutions for the same lab: M4-L11 uses function ParseMonth, query Sales2025, column Line Sales and Title Case renaming; DA-L10 uses fnCleanMonth, query 'Sales 2025 Combined', column Amount, lower_case names and a Source File column, and its verification text refers to 'Source File' and 'Amount'. A learner following both will not find the names that the other text expects.",
+  "fix": "Align the names. Recommended: in DA-L10 use ParseMonth, Sales2025, 'Line Sales' and Title Case names (Sale ID, Order Date, ...), and keep Source File; or add a sentence to DA-L10 scenario: 'Naming in the lessons (ParseMonth, Sales2025, Line Sales) and in this lab (fnCleanMonth, Sales 2025 Combined, Amount) may differ; use the lab names for the submission.' Also update DA-L10 expectedOutput and verification to the same column names."
+ },
+ {
+  "where": "M4-L13 steps[3]",
+  "severity": "error",
+  "problem": "Case 2 renames unit_price to price in the February copy and expects 'the column not found message'. With the lesson's ParseMonth (MissingField.UseNull on Table.SelectColumns) no error appears: unit_price silently becomes a null column, Line Sales becomes null for February and only the total check reveals it. The proposed fix 'renaming in the function with MissingField.Ignore' is fine, but the symptom is wrong unless the select step uses the default error behaviour.",
+  "fix": "After fixing M4-L11 examples[0] (default MissingField.Error in SelectColumns), keep the step and say: 'Refresh and read the message: Expression.Error: The column \"unit_price\" of the table wasn't found (in the Standard step). Fix it by adding {\"price\", \"unit_price\"} to the Table.RenameColumns list with MissingField.Ignore.' Add one sentence: 'If your select step used MissingField.UseNull, there is no error: look at the Checks query and the null prices instead.'"
+ },
+ {
+  "where": "DA-L10 steps[5]",
+  "severity": "risky",
+  "problem": "Says that selecting the ten standard columns 'and tell Power Query to ignore any that are missing' is what 'removes the December remarks column without breaking the other months'. That is a misconception: selecting only the ten columns removes remarks whatever the missing-field option is. Ignoring missing columns would hide a genuinely missing required column (the file then simply lacks it and after combining it is full of nulls).",
+  "fix": "Replace the last two sentences with: 'Then select only the ten standard columns. This removes the December remarks column. Use the ignore-if-missing option only on the rename step (for the Order_Date rename), not on the column selection, so that a file with a missing required column fails loudly.'"
+ },
+ {
+  "where": "DA-L10 steps[9]",
+  "severity": "minor",
+  "problem": "Step says to add a custom column calling the function, 'remove the other columns' and expand, and then 'add a column that keeps the source file name'; the file name column has already been removed. Expanding needs the column names too.",
+  "fix": "Rewrite: 'In the file-list query add a custom column that calls fnCleanMonth on each Content value. Rename Name to Source File and remove the other columns (keep Source File and the new column). Expand the new column with Table.ExpandTableColumn / the expand button so the twelve small tables become one table with a Source File column.'"
+ },
+ {
+  "where": "DA-L10 steps[12]",
+  "severity": "minor",
+  "problem": "'Disable load for FolderPath's helper queries and the function': a parameter and a function are never loaded to the model as tables, so there is nothing to disable for them; only helper table queries (for example a file list kept as a separate query) need Enable load unticked.",
+  "fix": "Replace with: 'Untick Enable load on any helper table query (for example the file list) so only the final table loads; parameters and functions are not loaded anyway.'"
+ },
+ {
+  "where": "DA-L10 commonProblems[0]",
+  "severity": "minor",
+  "problem": "'Set the Columns option in the CSV step to the widest row (11 here)': August's own widest row has 10 fields; 11 is only right for the function that must also read December.",
+  "fix": "Replace with: 'Set the Columns option in the CSV step to the widest file in the set (11, because of December's remarks column) and skip down to the sale_id row before promoting headers.'"
+ },
+ {
+  "where": "M4-L09 examples[2]",
+  "severity": "minor",
+  "problem": "The first line 'FolderPath: \"C:\\ADIVAS\\DS-05\" meta [...]' is not valid M (a colon label is not M syntax); the Advanced Editor shows the parameter as '\"C:\\ADIVAS\\DS-05\" meta [IsParameterQuery = true, Type = \"Text\", IsParameterQueryRequired = true]' with no name prefix (the name is the query name).",
+  "fix": "Code: '// Query named FolderPath (a parameter):\\n\"C:\\ADIVAS\\DS-05\" meta [IsParameterQuery = true, Type = \"Text\", IsParameterQueryRequired = true]\\n\\n// In another query:\\nSource = Folder.Files(FolderPath)'. Expected text: 'The first line is how the Advanced Editor shows a text parameter whose query name is FolderPath.'"
+ },
+ {
+  "where": "M4-L09 troubleshooting[0]",
+  "severity": "minor",
+  "problem": "Expression.SyntaxError wording is not exact: a comma before 'in' gives 'Token Identifier expected', and a missing comma between steps gives 'Token Comma expected' (or 'Token Eof expected'). Listing them as one message misleads beginners who search for the exact text.",
+  "fix": "Split: 'Token Comma expected -> a comma is missing between two steps or a bracket is not closed. Token Identifier expected -> an extra comma remains after the last step, just before in. Wording varies by version; read the line number.'"
+ },
+ {
+  "where": "M4-L10 steps[2]",
+  "severity": "risky",
+  "problem": "Asks learners to add a custom column with 'a text function' and expect View Native Query to become unavailable. Several text functions (for example Text.Upper, Text.Trim, Text.Length) can fold to PostgreSQL with current connectors, so learners may see the option still available and conclude folding is broken or the lesson is wrong.",
+  "fix": "Replace step 3 with: 'Add a step that is known to stop folding, such as Table.Buffer in the Advanced Editor or an Index column (Add Column > Index Column), and check View Native Query again; note that it is greyed out at and after that step. Some text functions fold on some connector versions, so do not use them as the test.' Update the matching sentence in explain/troubleshooting that lists 'certain text and type conversions' as 'some functions the connector cannot translate'."
+ },
+ {
+  "where": "M4-L05 explain",
+  "severity": "minor",
+  "problem": "'Look at the offending values with the Keep Errors option from the column's right-click menu': Keep Errors is on Home > Keep Rows (or the table-corner menu), the column right-click menu offers Remove Errors/Replace Errors, not Keep Errors.",
+  "fix": "Replace with: 'Look at the offending values with Home > Keep Rows > Keep Errors (applied to the selected column), then delete that step again after you have looked.' Same fix in M4-L13 where Keep Errors is mentioned if it implies the right-click menu."
+ },
+ {
+  "where": "M4-L05 examples[0]",
+  "severity": "risky",
+  "problem": "Typed step converts Qty to Int64 but the real messy CSV has 10 values like '1 pcs', '3 pcs' (qty_as_text_unit) and the Unit Price has values like '₹864'. The example's 'expected' says the result is clean, but the Typed step leaves Error cells in Qty; nothing in the lesson tells the learner how to remove ' pcs' first, and the lesson only warns about the rupee symbol.",
+  "fix": "Add before Typed: 'QtyClean = Table.ReplaceValue(Promoted, \" pcs\", \"\", Replacer.ReplaceText, {\"Qty\"}),' and use QtyClean in Typed. Add to expected: 'Qty values such as 1 pcs are converted after the text pcs is removed; without that step ten rows show Error.' (check the exact count against facts.messy.qty_as_text_unit)."
+ },
+ {
+  "where": "M4-L06 steps[4]",
+  "severity": "minor",
+  "problem": "'everything else as Text unless it is a key' would make Calendar year, quarter, month_number, iso_week and day_of_week Text, which sorts and aggregates incorrectly in Module 5.",
+  "fix": "Replace with: '... refund_amount as Decimal Number, quantity_returned and the Calendar columns year, quarter, month_number, iso_week and day_of_week as Whole Number, and all other columns as Text (keys such as S000001 stay Text).'"
+ },
+ {
+  "where": "DA-L09 steps[1]",
+  "severity": "minor",
+  "problem": "DA-L09 leaves queries named after the files (sales, products ...) while M4-L06, the same lab's lesson, tells learners to rename them Sales, Products, Customers, Branches, Returns and Calendar for Module 5.",
+  "fix": "Add to DA-L09 step 2 or 11: 'Rename the six queries Sales, Products, Customers, Branches, Returns and Calendar, as Module 5 expects.' And in step 11 screenshot instruction refer to 'the Sales query'."
+ },
+ {
+  "where": "M4-L04 worked",
+  "severity": "minor",
+  "problem": "Wording 'the column quality for order_date missing from the other months' result' is garbled and does not describe what profiling shows.",
+  "fix": "Replace problem with: 'While profiling the October file you see a column named Order_Date, while the other months have order_date. What is the profile telling you, and which step fixes it?'"
+ },
+ {
+  "where": "M4-L08 troubleshooting[0]",
+  "severity": "minor",
+  "problem": "'Some combination of the row has more than one value' is unclear; the usual cause is that several rows have the same group of values for the pivot headers and no aggregation was chosen (message: 'There are too many elements in the enumeration to complete the operation').",
+  "fix": "Replace fix with: 'More than one row falls into the same cell and Don't Aggregate was used. In the Pivot dialog open Advanced options and choose an aggregation such as Sum.'"
+ },
+ {
+  "where": "M4-L01 explain",
+  "severity": "minor",
+  "problem": "Presents Report, Table and Model as the only views. Newer Power BI Desktop releases also show other views (for example DAX query view) on the left bar, so a learner may see more than three icons.",
+  "fix": "Add after the view paragraph: 'Newer versions of Desktop may show more icons (for example a DAX query view); this course uses Report, Table and Model views and the separate Power Query Editor.'"
+ }
+]

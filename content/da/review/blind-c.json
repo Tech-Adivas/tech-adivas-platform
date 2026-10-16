@@ -1,0 +1,550 @@
+[
+ {
+  "id": "ADV-DA-M3-030",
+  "type": "mcq",
+  "question": "In PostgreSQL, subtracting one date from another gives a whole number of days. What does avg_days show?",
+  "scenario": "SELECT ROUND(AVG(r.return_date - s.order_date), 1) AS avg_days\nFROM returns r\nJOIN sales s ON s.sale_id = r.sale_id;",
+  "options": [
+   "150",
+   "16.5",
+   "30",
+   "3"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M3-031",
+  "type": "mcq",
+  "question": "How many sales lines have an amount above the overall average line amount?",
+  "scenario": "SELECT COUNT(*) AS big_lines\nFROM sales\nWHERE quantity * unit_price * (100 - discount_pct) / 100.0 >\n      (SELECT AVG(quantity * unit_price * (100 - discount_pct) / 100.0)\n       FROM sales);",
+  "options": [
+   "3,432",
+   "1,749",
+   "1,568"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M3-032",
+  "type": "mcq",
+  "question": "Which WHERE condition contains a correlated subquery, one that must be re-evaluated for each row of the outer query?",
+  "options": [
+   "WHERE s.unit_price > (SELECT AVG(unit_price) FROM sales)",
+   "WHERE s.unit_price > (SELECT AVG(s2.unit_price) FROM sales s2 WHERE s2.branch_id = s.branch_id)",
+   "WHERE s.product_id IN (SELECT product_id FROM products WHERE category = 'Electronics')",
+   "WHERE s.order_date >= (SELECT MIN(order_date) FROM sales WHERE branch_id = 'B01')"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M3-033",
+  "type": "mcq",
+  "question": "4 customers have never bought anything, yet this query returns 0 rows. Why?",
+  "scenario": "SELECT customer_id\nFROM customers\nWHERE customer_id NOT IN (\n  SELECT s.customer_id\n  FROM customers c\n  LEFT JOIN sales s ON s.customer_id = c.customer_id\n);",
+  "options": [
+   "The LEFT JOIN makes the subquery return NULL for customers with no sales, and NOT IN against a list that contains NULL is never true.",
+   "NOT IN works only with numeric columns, and customer_id is text.",
+   "The LEFT JOIN removes customers without sales, so the subquery list is empty and nothing is excluded.",
+   "The subquery must first be written as a CTE before NOT IN can use it."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M3-034",
+  "type": "mcq",
+  "question": "The CTE b is used twice: in FROM and inside the subquery. What share_pct does Madurai get?",
+  "scenario": "WITH b AS (\n  SELECT branch_id,\n         SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS amt\n  FROM sales\n  GROUP BY branch_id\n)\nSELECT br.branch_name,\n       ROUND(100 * b.amt / (SELECT SUM(amt) FROM b), 2) AS share_pct\nFROM b\nJOIN branches br ON br.branch_id = b.branch_id;",
+  "options": [
+   "29.12",
+   "23.35",
+   "₹19,35,383.20",
+   "21.41"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M3-035",
+  "type": "multi",
+  "question": "Select all that apply: which statements about a common table expression (WITH ... AS) are true?",
+  "options": [
+   "It gives an intermediate result a name, so a long query reads as a few short steps.",
+   "It is saved in the database, so tomorrow's queries can use it without repeating WITH.",
+   "It can be referenced more than once inside the same statement.",
+   "It always runs faster than the same logic written as a subquery.",
+   "It exists only for the one statement that contains the WITH clause."
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M3-036",
+  "type": "mcq",
+  "question": "How many rows does this query return, and what does branch_total hold?",
+  "scenario": "SELECT branch_id, order_id,\n       SUM(quantity * unit_price * (100 - discount_pct) / 100.0)\n         OVER (PARTITION BY branch_id) AS branch_total\nFROM sales;",
+  "options": [
+   "5 rows, one total per branch, because SUM collapses each branch to one row.",
+   "2,967 rows, one per order, with each order's own total.",
+   "5,000 rows, one per sales line; every line shows the total of its own branch, so lines of one branch repeat the same value.",
+   "5,000 rows, with branch_total growing line by line as a running total."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M3-037",
+  "type": "mcq",
+  "question": "The manager asks for the top 4 customers by number of orders. How many customers does this query return?",
+  "scenario": "SELECT customer_id, orders\nFROM (\n  SELECT customer_id,\n         COUNT(DISTINCT order_id) AS orders,\n         RANK() OVER (ORDER BY COUNT(DISTINCT order_id) DESC) AS rk\n  FROM sales\n  GROUP BY customer_id\n) t\nWHERE rk <= 4;",
+  "options": [
+   "5",
+   "4",
+   "13",
+   "596"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M3-038",
+  "type": "multi",
+  "question": "Select all that apply: which statements about the result are true? B and C have the same value.",
+  "scenario": "Scores (value DESC):\nA 500, B 400, C 400, D 300\n\nSELECT p,\n  ROW_NUMBER() OVER (ORDER BY v DESC) AS rn,\n  RANK()       OVER (ORDER BY v DESC) AS rk,\n  DENSE_RANK() OVER (ORDER BY v DESC) AS dr\nFROM scores;",
+  "options": [
+   "ROW_NUMBER gives B and C the same number.",
+   "RANK gives D the rank 4.",
+   "DENSE_RANK gives D the rank 4.",
+   "DENSE_RANK gives D the rank 3.",
+   "RANK gives B and C the same rank, 2."
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M3-039",
+  "type": "sequence",
+  "question": "Put the parts of a SELECT query in the order in which PostgreSQL logically evaluates them.",
+  "items": [
+   "FROM (and JOINs)",
+   "GROUP BY",
+   "ORDER BY, then LIMIT",
+   "SELECT",
+   "HAVING",
+   "WHERE"
+  ],
+  "answerFormat": "the items rewritten in the correct order, as an array of the item texts"
+ },
+ {
+  "id": "ADV-DA-M3-040",
+  "type": "mcq",
+  "question": "The five branch totals add up to ₹27,57,78,116.35, but the known company total is ₹90,39,981.35. What is wrong?",
+  "scenario": "SELECT b.branch_name,\n       SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) AS sales\nFROM sales s\nJOIN branches b ON b.branch_id = s.branch_id\nJOIN calendar c ON c.year_month = to_char(s.order_date, 'YYYY-MM')\nGROUP BY b.branch_name;",
+  "options": [
+   "GROUP BY branch_name instead of branch_id counts every branch twice.",
+   "The inner JOIN to branches drops some sales lines and should be a LEFT JOIN.",
+   "to_char returns text, so SUM adds the sales amounts as text.",
+   "calendar is joined on year_month, which is not unique there, so each sale matches every day of its month and rows multiply (about 30.5 times)."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-001",
+  "type": "mcq",
+  "question": "Which statement about Power BI Desktop is correct?",
+  "options": [
+   "It is a browser-only tool, so nothing needs to be installed.",
+   "It is a free Windows application used to connect to data, transform it, model it and build reports.",
+   "It runs on both Windows and macOS, so Mac learners can install it directly.",
+   "It is used only to view reports that other people have already published."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-002",
+  "type": "match",
+  "question": "Match each part of Power BI Desktop to its main purpose.",
+  "left": [
+   "Report view",
+   "Table view",
+   "Model view",
+   "Transform data (Power Query Editor)"
+  ],
+  "right": [
+   "Place visuals on pages and format them",
+   "See and edit the relationships between tables",
+   "Clean and shape data before it is loaded",
+   "Inspect the rows and columns loaded into each table"
+  ],
+  "answerFormat": "an object mapping each left item to its matching right item"
+ },
+ {
+  "id": "ADV-DA-M4-003",
+  "type": "mcq",
+  "question": "At overview level, which description of DirectLake mode is the most accurate?",
+  "options": [
+   "A mode for reading CSV files stored on a single analyst's laptop, folder by folder.",
+   "A Microsoft Fabric-linked mode that reads data held in Fabric's lake storage, not an imported copy.",
+   "A mode that replaces Power Query as the place where data is cleaned and reshaped.",
+   "Another name for Import mode."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-004",
+  "type": "mcq",
+  "question": "Which storage mode fits best for this analyst?",
+  "scenario": "A Tamarind Lane analyst has the twelve monthly 2025 CSV exports (DS-05) on a laptop. The files are cleaned once and the report is reviewed at the end of each month. There is no database to query.",
+  "options": [
+   "DirectQuery, so the report is always live.",
+   "DirectLake, because the data is large.",
+   "Import, loading the cleaned data into the model and refreshing when new files arrive.",
+   "Any mode; the choice makes no difference to refresh or speed."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-005",
+  "type": "mcq",
+  "question": "Which choice is most reasonable, and what is its main trade-off?",
+  "scenario": "Tamarind Lane's PostgreSQL sales table grows every few minutes. The owner wants a report card that stays current without waiting for a scheduled refresh. The table is too big to copy into the report, and the database server handles query load well.",
+  "options": [
+   "Import with a yearly refresh; there is no trade-off.",
+   "Import mode; the report is automatically live because Power BI refreshes by itself.",
+   "DirectLake, because it reads PostgreSQL tables directly.",
+   "DirectQuery; each visual sends queries to PostgreSQL, so speed depends on the database and the model has some limitations."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-006",
+  "type": "multi",
+  "question": "Select all that apply: compared with Import mode, which statements about DirectQuery are true?",
+  "options": [
+   "The report file holds a full copy of the table, so it works even when the source is switched off.",
+   "Visuals send queries to the source, so report speed depends partly on the source database.",
+   "Every Power Query step and DAX function behaves exactly as in Import mode, with no limits.",
+   "Data can be current without waiting for a scheduled refresh of a stored copy."
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M4-007",
+  "type": "multi",
+  "question": "Select all that apply: the twelve monthly 2025 CSV files (DS-05) sit in one folder and you connect with the Folder connector. Which statements are true?",
+  "options": [
+   "Power BI fixes the October header spelling Order_Date for you when the files are combined.",
+   "The Folder connector lists each file as a row, with details such as its name and its content.",
+   "The files you combine should share the same column layout, or the result needs extra clean-up.",
+   "The three title lines at the top of the August file are skipped automatically."
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M4-008",
+  "type": "mcq",
+  "question": "What does the Applied Steps list in Power Query Editor record?",
+  "options": [
+   "Only the errors found when the data was loaded.",
+   "The visuals added to the report pages.",
+   "Only the final result, with earlier states discarded once the query loads.",
+   "Each transformation as a step in order; selecting an earlier step shows the data as it was at that point."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-009",
+  "type": "mcq",
+  "question": "What is the safest conclusion?",
+  "scenario": "A Sales query has 5,000 rows. The profile for Customer ID shows Valid 100%, Error 0%, Empty 0%. The status bar says the column profiling is based on the top 1,000 rows.",
+  "options": [
+   "Rows after the first 1,000 may still hold blanks; switch to profiling the entire data set before concluding.",
+   "All 5,000 rows definitely have a customer ID.",
+   "Power Query has already cleaned the column.",
+   "Only 1,000 rows will be loaded into the model."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-010",
+  "type": "sequence",
+  "question": "Put these steps for cleaning the August CSV (three title lines above the header) in a sensible order.",
+  "items": [
+   "Set the data types, for example Order Date as a date",
+   "Connect to the August CSV file",
+   "Remove the top 3 title rows",
+   "Close & Apply to load the table into the model",
+   "Promote the first remaining row to column headers"
+  ],
+  "answerFormat": "the items rewritten in the correct order, as an array of the item texts"
+ },
+ {
+  "id": "ADV-DA-M4-011",
+  "type": "mcq",
+  "question": "What is the most reliable fix?",
+  "scenario": "6 cells in the messy sheet's price column hold text such as ₹1,250. After the step Changed Type to Whole Number, some cells show:\nDataFormat.Error: We couldn't convert to Number.",
+  "options": [
+   "Use Remove Errors so the sheet keeps only the rows that converted.",
+   "Change the type to Text and add up the column in the report.",
+   "Replace the ₹ symbol and thousand separators in the text, then change the type to a number.",
+   "Delete the price column and ask the branch to send the file again."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-012",
+  "type": "mcq",
+  "question": "Why does the query fail, and what causes it?",
+  "scenario": "let\n    Source = Csv.Document(File.Contents(\"C:\\Data\\sales_2025.csv\"), [Delimiter = \",\", Encoding = 65001]),\n    Promoted = Table.PromoteHeaders(Source),\n    Renamed = Table.RenameColumns(Promoted, {{\"unit_price\", \"Price\"}}),\n    Typed = Table.TransformColumnTypes(Renamed, {{\"unit_price\", type number}})\nin\n    Typed\n\nError: Expression.Error: The column 'unit_price' of the table wasn't found.",
+  "options": [
+   "The delimiter is wrong, so the file produced no columns.",
+   "The Typed step still uses the old name unit_price, which no longer exists after the Renamed step.",
+   "The CSV file was moved, so File.Contents cannot open it.",
+   "Table.PromoteHeaders must run after the types are set."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-013",
+  "type": "multi",
+  "question": "Select all that apply: which are sensible cleaning steps for the messy sales sheet (DS-03)?",
+  "options": [
+   "Replace every blank price with 0 so that the totals show no gaps.",
+   "Use Trim on the product name column, because 20 names carry trailing spaces.",
+   "Delete the discount column because 4 values are over 100.",
+   "Use Remove Duplicates on all columns to drop the 14 repeated rows, which are exact copies."
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M4-014",
+  "type": "mcq",
+  "question": "How many rows does the result have?",
+  "scenario": "The Sales query holds all 5,000 sale lines, with 1 to 3 lines per order. The analyst selects only the order_id column and removes duplicates, which is the step:\nTable.Distinct(Source, {\"order_id\"})",
+  "options": [
+   "5,000",
+   "596",
+   "150",
+   "2,967"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-015",
+  "type": "mcq",
+  "question": "For the order_id column of the loaded Sales table (all sale lines), what does the Distinct count in column distribution show?",
+  "options": [
+   "2,967",
+   "5,000",
+   "596",
+   "250"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-016",
+  "type": "multi",
+  "question": "Select all that apply: which checks help confirm that the Sales import matches the source file?",
+  "options": [
+   "Column quality for order_id is 100% valid, which proves every order total is right.",
+   "The row count of the Sales query equals 5,000, the number of lines in the source.",
+   "order_id Distinct equals the row count, because each order has exactly one line.",
+   "sale_id shows Distinct and Unique both equal to the row count, as expected for a key column."
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M4-017",
+  "type": "mcq",
+  "question": "What does the appended table look like, and what is the right fix?",
+  "scenario": "The twelve monthly 2025 queries are appended into one table. Eleven files have the header order_date. October's file spells it Order_Date (DS-05 quirk).",
+  "options": [
+   "Power Query raises an error and refuses to append the October query.",
+   "Power Query matches columns by position, so October loads correctly.",
+   "The result has two date columns, order_date and Order_Date, each null for the rows from the other files. Rename the column in the October query before appending.",
+   "October is silently dropped from the result."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-018",
+  "type": "mcq",
+  "question": "Sales is the first table in a Merge Queries step with Returns, matching on Sale ID. How many rows result with the Left Anti join kind?",
+  "scenario": "Sales: 5,000 lines. Returns: 150 rows, and each return matches one sale line. Join kinds in the dialog include Left Outer, Inner and Left Anti.",
+  "options": [
+   "150",
+   "4,850",
+   "5,000",
+   "2,967"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-019",
+  "type": "match",
+  "question": "Match each Merge join kind to what it returns.",
+  "left": [
+   "Inner",
+   "Left Outer",
+   "Full Outer",
+   "Left Anti"
+  ],
+  "right": [
+   "Only rows whose key appears in both tables",
+   "All rows from both tables, matched where possible",
+   "Only first-table rows with no match in the second",
+   "All rows of the first table, plus matches from the second"
+  ],
+  "answerFormat": "an object mapping each left item to its matching right item"
+ },
+ {
+  "id": "ADV-DA-M4-020",
+  "type": "mcq",
+  "question": "What is the most likely cause, and what is the fix?",
+  "scenario": "A messy sales query is merged with Products on the product name using Left Outer. After expanding the Category column, Category is null on the rows whose product names have a trailing space (20 rows).",
+  "options": [
+   "Left Outer drops unmatched rows, so the nulls are rows that will disappear later.",
+   "Category is missing in the Products table for those products.",
+   "Merge needs both key columns sorted before it can match them.",
+   "Merge compares values exactly, so a name with a trailing space is not equal to the clean name; Trim the key column first."
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-021",
+  "type": "mcq",
+  "question": "A branch report has the columns Branch, Jan, Feb and Mar, with one sales number under each month. You want one row per branch per month, with columns Branch, Month and Sales. Which Power Query transformation do you use?",
+  "options": [
+   "Pivot Column on the Branch column",
+   "Unpivot Columns on Jan, Feb and Mar",
+   "Group By on the Branch column",
+   "Transpose the whole table"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-022",
+  "type": "mcq",
+  "question": "What does the Grouped step return?",
+  "scenario": "Source table:\nbranch | qty\nChennai | 4\nMadurai | 3\nChennai | 6\nMadurai | 2\nSalem | 5\n\nGrouped = Table.Group(Source, {\"branch\"}, {{\"qty_total\", each List.Sum([qty]), type number}})",
+  "options": [
+   "5 rows, the same as Source, each with its own qty_total",
+   "3 rows with qty_total: Chennai 3, Madurai 2, Salem 1",
+   "2 rows: Chennai 10 and Madurai 5 (Salem is dropped)",
+   "3 rows with qty_total: Chennai 10, Madurai 5, Salem 5"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-023",
+  "type": "match",
+  "question": "Match each Power Query operation with what it does.",
+  "left": [
+   "Pivot Column",
+   "Unpivot Columns",
+   "Group By",
+   "Remove Duplicates"
+  ],
+  "right": [
+   "Turns the values of one column into new column headers",
+   "Collapses many rows into one row per key with an aggregate such as Sum",
+   "Keeps one row from each set of identical rows",
+   "Turns selected column headers into a column of values, one row per header"
+  ],
+  "answerFormat": "an object mapping each left item to its matching right item"
+ },
+ {
+  "id": "ADV-DA-M4-024",
+  "type": "multi",
+  "question": "Select all statements that are true about Pivot Column in Power Query.",
+  "options": [
+   "The unique values of the chosen column become new column headers",
+   "Every original row is always kept as its own row in the result",
+   "You choose a values column, and an aggregation such as Sum can combine the numbers that land in the same cell",
+   "It only works when the column being pivoted holds numbers"
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ },
+ {
+  "id": "ADV-DA-M4-025",
+  "type": "mcq",
+  "question": "Meena built a report on her PC. When a colleague opens the file on another PC and clicks Refresh, Power Query says it cannot find the file. What is the cause and the best fix?",
+  "scenario": "Source = Csv.Document(File.Contents(\"C:\\Users\\Meena\\Downloads\\sales_2025_01.csv\"))",
+  "options": [
+   "The CSV is corrupt; ask Meena to save it again as Excel",
+   "Refresh is switched off in the file; turn it on in the Home tab",
+   "The path is typed into the step and exists only on Meena's PC; store the folder in a text parameter, use it in the Source step, and set each PC's value",
+   "The query name is wrong; rename the query on the second PC"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-026",
+  "type": "mcq",
+  "question": "In this M script, what does the line after the word in do?",
+  "scenario": "let\n  Source = Csv.Document(File.Contents(FolderPath & \"sales_2025_01.csv\")),\n  Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n  Typed = Table.TransformColumnTypes(Promoted, {{\"quantity\", Int64.Type}})\nin\n  Typed",
+  "options": [
+   "It names the step whose result is returned as the output of the query",
+   "It starts a new step called Typed",
+   "It makes all the steps above run at the same time",
+   "It saves the query to a CSV file"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-027",
+  "type": "mcq",
+  "question": "How many rows does the Filtered step return, and which ones?",
+  "scenario": "Table:\nsale_id | quantity\n101 | 3\n102 | 0\n103 | -1\n104 | 5\n\nFiltered = Table.SelectRows(Typed, each [quantity] > 0)",
+  "options": [
+   "1 row: sale 104, the largest quantity",
+   "2 rows: sales 101 and 104",
+   "3 rows: sales 101, 102 and 104",
+   "4 rows: the step only marks rows and removes nothing"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-028",
+  "type": "mcq",
+  "question": "The analyst expected neither the Total row nor the remarks column in the result (assume the word Total sits in the sale_id column). What does the query actually return?",
+  "scenario": "let\n  Source = Csv.Document(File.Contents(FolderPath & \"sales_2025_12.csv\")),\n  Step1 = Table.PromoteHeaders(Source),\n  Step2 = Table.RemoveColumns(Step1, {\"remarks\"}),\n  Step3 = Table.SelectRows(Step1, each [sale_id] <> \"Total\")\nin\n  Step3",
+  "options": [
+   "An error, because the sale_id column does not exist",
+   "Both the Total row and the remarks column are gone",
+   "The Total row is gone, but the remarks column is still there",
+   "The Total row is still there, but the remarks column is gone"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-029",
+  "type": "mcq",
+  "question": "What is query folding in Power Query?",
+  "options": [
+   "Power Query saves a compressed copy of the data inside the report file",
+   "Power Query joins two tables into one by matching a key",
+   "Power Query turns your steps into a query that the data source itself runs, so the source does the work",
+   "Power Query hides the Applied Steps list to save space"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-030",
+  "type": "mcq",
+  "question": "Which of these data sources is most likely to support query folding for filter and column-selection steps?",
+  "options": [
+   "A PostgreSQL database table",
+   "A folder of monthly CSV files",
+   "A single Excel workbook on a shared drive",
+   "A text file with the product list"
+  ],
+  "answerFormat": "the 0-based index of the single best option"
+ },
+ {
+  "id": "ADV-DA-M4-031",
+  "type": "multi",
+  "question": "Select all statements that are true about query folding.",
+  "options": [
+   "CSV files have a query engine, so most steps in a CSV query fold",
+   "When a step folds, the source does that work, so fewer rows need to travel to Power BI",
+   "Folding changes the numbers that the report shows",
+   "Once a step cannot be folded, the steps after it usually run inside Power Query on your own PC"
+  ],
+  "answerFormat": "an array of the 0-based indexes of ALL correct options"
+ }
+]

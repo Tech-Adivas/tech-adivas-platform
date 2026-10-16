@@ -1,0 +1,713 @@
+[
+ {
+  "lessonRef": "M4-L08",
+  "style": "concept",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Choose Unpivot for month-per-column data",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "A branch report has the columns Branch, Jan, Feb and Mar, with one sales number under each month. You want one row per branch per month, with columns Branch, Month and Sales. Which Power Query transformation do you use?",
+   "options": [
+    "Pivot Column on the Branch column",
+    "Unpivot Columns on Jan, Feb and Mar",
+    "Group By on the Branch column",
+    "Transpose the whole table"
+   ],
+   "explain": "Unpivot Columns turns the selected column headers (Jan, Feb, Mar) into values of a new column (Attribute, which you rename to Month) and the numbers into a Value column (rename to Sales). Pivot does the opposite: it turns values into headers. Group By collapses rows and would not create the Month column. Transpose swaps rows and columns of the entire table and keeps neither a Month column nor the Branch labels as a proper key.",
+   "hint": "You are turning column headers into rows."
+  },
+  "ta": {
+   "q": "ஒரு branch report-ல் Branch, Jan, Feb, Mar என்ற columns உள்ளன; ஒவ்வொரு மாதத்தின் கீழும் ஒரு sales எண் உள்ளது. Branch, Month, Sales என்ற columns-உடன் ஒரு branch-க்கு ஒரு மாதத்திற்கு ஒரு row வேண்டும். எந்த Power Query transformation பயன்படுத்துவீர்கள்?",
+   "options": [
+    "Branch column-ல் Pivot Column",
+    "Jan, Feb, Mar columns-ல் Unpivot Columns",
+    "Branch column-ல் Group By",
+    "முழு table-ஐயும் Transpose செய்வது"
+   ],
+   "explain": "Unpivot Columns தேர்ந்தெடுத்த column headers-ஐ (Jan, Feb, Mar) ஒரு புதிய column-ன் (Attribute, இதை Month என மாற்றலாம்) values ஆக மாற்றும்; எண்கள் Value column-க்கு (Sales என மாற்றலாம்) செல்லும். Pivot இதற்கு நேர்மாறானது: values-ஐ headers ஆக்கும். Group By rows-ஐ ஒன்றாக்கும், Month column உருவாக்காது. Transpose முழு table-ன் rows, columns-ஐ இடம் மாற்றும்; முறையான Month column தராது.",
+   "hint": "Column headers-ஐ rows ஆக மாற்றுகிறீர்கள்."
+  }
+ },
+ {
+  "lessonRef": "M4-L08",
+  "style": "data_interpretation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Read a Table.Group step and predict its output",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 3,
+  "en": {
+   "q": "What does the Grouped step return?",
+   "scenario": "Source table:\nbranch | qty\nChennai | 4\nMadurai | 3\nChennai | 6\nMadurai | 2\nSalem | 5\n\nGrouped = Table.Group(Source, {\"branch\"}, {{\"qty_total\", each List.Sum([qty]), type number}})",
+   "options": [
+    "5 rows, the same as Source, each with its own qty_total",
+    "3 rows with qty_total: Chennai 3, Madurai 2, Salem 1",
+    "2 rows: Chennai 10 and Madurai 5 (Salem is dropped)",
+    "3 rows with qty_total: Chennai 10, Madurai 5, Salem 5"
+   ],
+   "explain": "Table.Group collapses the rows to one row per value of the key column branch. List.Sum adds the qty values inside each group: Chennai 4+6=10, Madurai 3+2=5, Salem 5. So there are 3 rows. The option with 3, 2, 1 shows row counts (what Count Rows would give), not sums. Salem is not dropped because a group with a single row still appears.",
+   "hint": "One output row per distinct branch; add the qty numbers inside each group."
+  },
+  "ta": {
+   "q": "Grouped step என்ன தருகிறது?",
+   "scenario": "கீழே உள்ள code / table-ஐப் பாருங்கள்:\nSource table:\nbranch | qty\nChennai | 4\nMadurai | 3\nChennai | 6\nMadurai | 2\nSalem | 5\n\nGrouped = Table.Group(Source, {\"branch\"}, {{\"qty_total\", each List.Sum([qty]), type number}})",
+   "options": [
+    "Source போலவே 5 rows, ஒவ்வொன்றுக்கும் அதன் சொந்த qty_total",
+    "3 rows; qty_total: Chennai 3, Madurai 2, Salem 1",
+    "2 rows: Chennai 10, Madurai 5 (Salem நீக்கப்படும்)",
+    "3 rows; qty_total: Chennai 10, Madurai 5, Salem 5"
+   ],
+   "explain": "Table.Group, key column ஆன branch-ன் ஒவ்வொரு தனித்த மதிப்புக்கும் ஒரு row ஆக rows-ஐ சுருக்கும். List.Sum ஒவ்வொரு group-க்குள் qty-ஐ கூட்டும்: Chennai 4+6=10, Madurai 3+2=5, Salem 5. எனவே 3 rows. 3, 2, 1 என்ற option row எண்ணிக்கையை (Count Rows தருவது) காட்டுகிறது, கூட்டுத்தொகையை அல்ல. ஒரே ஒரு row உள்ள group-ம் தோன்றும், அதனால் Salem நீக்கப்படாது.",
+   "hint": "ஒவ்வொரு தனித்த branch-க்கும் ஒரு output row; group-க்குள் qty-ஐ கூட்டுங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M4-L08",
+  "style": "matching",
+  "tier": "college",
+  "type": "match",
+  "skill": "Match Pivot, Unpivot, Group By, Remove Duplicates",
+  "difficulty": 1,
+  "marks": 1,
+  "en": {
+   "q": "Match each Power Query operation with what it does.",
+   "pairs": [
+    {
+     "l": "Pivot Column",
+     "r": "Turns the values of one column into new column headers"
+    },
+    {
+     "l": "Unpivot Columns",
+     "r": "Turns selected column headers into a column of values, one row per header"
+    },
+    {
+     "l": "Group By",
+     "r": "Collapses many rows into one row per key with an aggregate such as Sum"
+    },
+    {
+     "l": "Remove Duplicates",
+     "r": "Keeps one row from each set of identical rows"
+    }
+   ],
+   "explain": "Pivot spreads values across as headers; Unpivot does the reverse and gathers headers down into rows. Group By summarises rows per key using an aggregate. Remove Duplicates only deletes repeated rows and does not aggregate."
+  },
+  "ta": {
+   "q": "ஒவ்வொரு Power Query operation-ஐயும் அது செய்வதுடன் பொருத்துங்கள்.",
+   "pairs": [
+    {
+     "l": "Pivot Column",
+     "r": "ஒரு column-ன் values-ஐ புதிய column headers ஆக மாற்றும்"
+    },
+    {
+     "l": "Unpivot Columns",
+     "r": "தேர்ந்த column headers-ஐ values-ன் ஒரு column ஆக மாற்றும்; ஒரு header-க்கு ஒரு row"
+    },
+    {
+     "l": "Group By",
+     "r": "பல rows-ஐ ஒரு key-க்கு ஒரு row ஆக, Sum போன்ற aggregate உடன் சுருக்கும்"
+    },
+    {
+     "l": "Remove Duplicates",
+     "r": "ஒரே மாதிரியான rows-ல் ஒன்றை மட்டும் வைத்திருக்கும்"
+    }
+   ],
+   "explain": "Pivot values-ஐ headers ஆக பரப்பும்; Unpivot அதற்கு நேர்மாறாக headers-ஐ rows ஆக திரட்டும். Group By ஒவ்வொரு key-க்கும் aggregate மூலம் rows-ஐ சுருக்கும். Remove Duplicates திரும்பிய rows-ஐ மட்டும் நீக்கும், aggregate செய்யாது."
+  }
+ },
+ {
+  "lessonRef": "M4-L08",
+  "style": "concept",
+  "tier": "professional",
+  "type": "multi",
+  "skill": "Describe how Pivot Column works",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": [
+   0,
+   2
+  ],
+  "en": {
+   "q": "Select all statements that are true about Pivot Column in Power Query.",
+   "options": [
+    "The unique values of the chosen column become new column headers",
+    "Every original row is always kept as its own row in the result",
+    "You choose a values column, and an aggregation such as Sum can combine the numbers that land in the same cell",
+    "It only works when the column being pivoted holds numbers"
+   ],
+   "explain": "Pivot turns the distinct values of one column (for example Month names) into headers, and you pick which column supplies the numbers and how to combine them (for example Sum). Rows are usually combined, so the row count normally falls rather than staying the same. The column being pivoted is typically text (month or category names); the values column holds the numbers.",
+   "hint": "Think of Month names becoming the header row."
+  },
+  "ta": {
+   "q": "Power Query-ல் Pivot Column பற்றி சரியான எல்லா கூற்றுகளையும் தேர்ந்தெடுங்கள் (Select all that apply).",
+   "options": [
+    "தேர்ந்த column-ன் தனித்த values புதிய column headers ஆகும்",
+    "ஒவ்வொரு original row-ம் result-ல் தனி row ஆகவே எப்போதும் இருக்கும்",
+    "நீங்கள் values column-ஐ தேர்வு செய்வீர்கள்; ஒரே cell-ல் சேரும் எண்களை Sum போன்ற aggregation மூலம் சேர்க்கலாம்",
+    "Pivot செய்யும் column-ல் எண்கள் இருந்தால் மட்டுமே இது வேலை செய்யும்"
+   ],
+   "explain": "Pivot ஒரு column-ன் தனித்த values-ஐ (எ.கா. Month பெயர்கள்) headers ஆக்கும்; எந்த column எண்களைத் தருகிறது, அவற்றை எப்படி சேர்ப்பது (எ.கா. Sum) என்பதை நீங்கள் தேர்வு செய்வீர்கள். Rows பொதுவாக ஒன்றாக்கப்படும், எனவே row எண்ணிக்கை பொதுவாக குறையும். Pivot செய்யப்படும் column பொதுவாக text (மாதம் அல்லது category பெயர்கள்); எண்கள் values column-ல் இருக்கும்.",
+   "hint": "Month பெயர்கள் header வரிசையாக மாறுவதை நினைத்துப் பாருங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M4-L09",
+  "style": "scenario",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Fix a hard-coded file path with a parameter",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "Meena built a report on her PC. When a colleague opens the file on another PC and clicks Refresh, Power Query says it cannot find the file. What is the cause and the best fix?",
+   "scenario": "Source = Csv.Document(File.Contents(\"C:\\Users\\Meena\\Downloads\\sales_2025_01.csv\"))",
+   "options": [
+    "The CSV is corrupt; ask Meena to save it again as Excel",
+    "Refresh is switched off in the file; turn it on in the Home tab",
+    "The path is typed into the step and exists only on Meena's PC; store the folder in a text parameter, use it in the Source step, and set each PC's value",
+    "The query name is wrong; rename the query on the second PC"
+   ],
+   "explain": "A hard-coded path points to C:\\Users\\Meena\\Downloads, which does not exist on the colleague's machine, so the file cannot be found. A parameter (for example FolderPath) keeps the location in one named place; the Source step uses it, and each PC only changes the parameter value. The file is not corrupt, and renaming the query does not change where the file is read from.",
+   "hint": "Look at the folder name inside the quotation marks."
+  },
+  "ta": {
+   "q": "Meena தன் PC-ல் ஒரு report உருவாக்கினார். வேறு ஒரு PC-ல் சக ஊழியர் அந்த file-ஐ திறந்து Refresh அழுத்தும்போது, file கிடைக்கவில்லை என்று Power Query சொல்கிறது. காரணம் மற்றும் சிறந்த தீர்வு எது?",
+   "scenario": "கீழே உள்ள code / table-ஐப் பாருங்கள்:\nSource = Csv.Document(File.Contents(\"C:\\Users\\Meena\\Downloads\\sales_2025_01.csv\"))",
+   "options": [
+    "CSV பழுதடைந்துள்ளது; Meena அதை Excel ஆக மீண்டும் சேமிக்க வேண்டும்",
+    "File-ல் Refresh அணைக்கப்பட்டுள்ளது; Home tab-ல் இயக்க வேண்டும்",
+    "Path, step-க்குள் நேரடியாக எழுதப்பட்டுள்ளது; அது Meena-வின் PC-ல் மட்டுமே உள்ளது. Folder-ஐ ஒரு text parameter-ல் வைத்து Source step-ல் பயன்படுத்தி, ஒவ்வொரு PC-க்கும் அதன் மதிப்பை அமைக்க வேண்டும்",
+    "Query பெயர் தவறு; இரண்டாவது PC-ல் query-ஐ rename செய்ய வேண்டும்"
+   ],
+   "explain": "நேரடியாக எழுதிய path C:\\Users\\Meena\\Downloads என்பதைக் காட்டுகிறது; அந்த folder சக ஊழியரின் கணினியில் இல்லை, எனவே file கிடைக்காது. Parameter (எ.கா. FolderPath) இடத்தை ஒரே பெயரிட்ட இடத்தில் வைக்கும்; Source step அதைப் பயன்படுத்தும்; ஒவ்வொரு PC-யும் parameter மதிப்பை மட்டும் மாற்றும். File பழுதடையவில்லை; query-ஐ rename செய்தால் file படிக்கும் இடம் மாறாது.",
+   "hint": "Quotation marks-க்குள் உள்ள folder பெயரைப் பாருங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M4-L09",
+  "style": "concept",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Explain the let ... in structure of M",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 0,
+  "en": {
+   "q": "In this M script, what does the line after the word in do?",
+   "scenario": "let\n  Source = Csv.Document(File.Contents(FolderPath & \"sales_2025_01.csv\")),\n  Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n  Typed = Table.TransformColumnTypes(Promoted, {{\"quantity\", Int64.Type}})\nin\n  Typed",
+   "options": [
+    "It names the step whose result is returned as the output of the query",
+    "It starts a new step called Typed",
+    "It makes all the steps above run at the same time",
+    "It saves the query to a CSV file"
+   ],
+   "explain": "A let expression lists named steps, and the expression after in gives the final result. Here the query returns whatever the Typed step produced. It does not create a step (steps are defined between let and in), it does not control the order of calculation, and it does not write a file.",
+   "hint": "The last line decides what the query hands back."
+  },
+  "ta": {
+   "q": "இந்த M script-ல் in என்ற சொல்லுக்குப் பிறகு உள்ள வரி என்ன செய்கிறது?",
+   "scenario": "கீழே உள்ள code / table-ஐப் பாருங்கள்:\nlet\n  Source = Csv.Document(File.Contents(FolderPath & \"sales_2025_01.csv\")),\n  Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n  Typed = Table.TransformColumnTypes(Promoted, {{\"quantity\", Int64.Type}})\nin\n  Typed",
+   "options": [
+    "எந்த step-ன் result query-ன் output ஆக திரும்ப வேண்டும் என்பதை அது குறிக்கிறது",
+    "Typed என்ற புதிய step-ஐ தொடங்குகிறது",
+    "மேலே உள்ள எல்லா steps-ஐயும் ஒரே நேரத்தில் ஓடச் செய்கிறது",
+    "Query-ஐ CSV file ஆக சேமிக்கிறது"
+   ],
+   "explain": "let expression பெயரிட்ட steps-ஐ பட்டியலிடும்; in-க்கு பிறகு உள்ள expression இறுதி result-ஐ தரும். இங்கே Typed step உருவாக்கியதையே query திருப்பித் தரும். இது புதிய step உருவாக்காது (steps let, in-க்கு இடையே வரும்), கணக்கிடும் வரிசையை கட்டுப்படுத்தாது, file எழுதாது.",
+   "hint": "கடைசி வரி query எதை திருப்பித் தரும் என்பதை தீர்மானிக்கும்."
+  }
+ },
+ {
+  "lessonRef": "M4-L09",
+  "style": "data_interpretation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Predict the rows kept by Table.SelectRows",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "How many rows does the Filtered step return, and which ones?",
+   "scenario": "Table:\nsale_id | quantity\n101 | 3\n102 | 0\n103 | -1\n104 | 5\n\nFiltered = Table.SelectRows(Typed, each [quantity] > 0)",
+   "options": [
+    "1 row: sale 104, the largest quantity",
+    "2 rows: sales 101 and 104",
+    "3 rows: sales 101, 102 and 104",
+    "4 rows: the step only marks rows and removes nothing"
+   ],
+   "explain": "Table.SelectRows keeps the rows for which the condition is true. The condition is quantity greater than 0, so 3 and 5 pass; 0 is not greater than 0, and -1 fails. That leaves sales 101 and 104. Keeping 0 would need >= 0. The step really removes rows; it does not just mark them.",
+   "hint": "Is 0 greater than 0?"
+  },
+  "ta": {
+   "q": "Filtered step எத்தனை rows-ஐ, எவற்றை திருப்பித் தருகிறது?",
+   "scenario": "கீழே உள்ள code / table-ஐப் பாருங்கள்:\nTable:\nsale_id | quantity\n101 | 3\n102 | 0\n103 | -1\n104 | 5\n\nFiltered = Table.SelectRows(Typed, each [quantity] > 0)",
+   "options": [
+    "1 row: sale 104, அதிகபட்ச quantity",
+    "2 rows: sales 101 மற்றும் 104",
+    "3 rows: sales 101, 102 மற்றும் 104",
+    "4 rows: இந்த step rows-ஐ குறிக்கும் மட்டுமே, எதையும் நீக்காது"
+   ],
+   "explain": "Table.SelectRows நிபந்தனை உண்மையாக உள்ள rows-ஐ வைத்துக்கொள்ளும். நிபந்தனை quantity > 0; எனவே 3, 5 தேர்ச்சி பெறும்; 0 என்பது 0-ஐ விட பெரியது அல்ல; -1 தோல்வி. மீதம் sales 101, 104. 0-ஐயும் வைக்க >= 0 வேண்டும். இந்த step உண்மையில் rows-ஐ நீக்கும், குறிக்க மட்டும் செய்யாது.",
+   "hint": "0, 0-ஐ விட பெரியதா?"
+  }
+ },
+ {
+  "lessonRef": "M4-L09",
+  "style": "pq_troubleshooting",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Spot a step that reads the wrong earlier step",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 2,
+  "en": {
+   "q": "The analyst expected neither the Total row nor the remarks column in the result (assume the word Total sits in the sale_id column). What does the query actually return?",
+   "scenario": "let\n  Source = Csv.Document(File.Contents(FolderPath & \"sales_2025_12.csv\")),\n  Step1 = Table.PromoteHeaders(Source),\n  Step2 = Table.RemoveColumns(Step1, {\"remarks\"}),\n  Step3 = Table.SelectRows(Step1, each [sale_id] <> \"Total\")\nin\n  Step3",
+   "options": [
+    "An error, because the sale_id column does not exist",
+    "Both the Total row and the remarks column are gone",
+    "The Total row is gone, but the remarks column is still there",
+    "The Total row is still there, but the remarks column is gone"
+   ],
+   "explain": "Each step normally reads the one before it, but Step3 reads Step1, not Step2. So the work done in Step2 (removing remarks) is skipped, and the query returns Step3, which only filtered the Total row out of Step1. The columns exist after promoting headers, so there is no error. The fix is to write Table.SelectRows(Step2, ...).",
+   "hint": "Check which step name sits inside the brackets of Step3."
+  },
+  "ta": {
+   "q": "Result-ல் Total row-ம் remarks column-ம் இருக்கக்கூடாது என்று analyst எதிர்பார்த்தார் (Total என்ற சொல் sale_id column-ல் உள்ளது என்று வைத்துக்கொள்ளுங்கள்). இந்த query உண்மையில் என்ன திருப்புகிறது?",
+   "scenario": "கீழே உள்ள code / table-ஐப் பாருங்கள்:\nlet\n  Source = Csv.Document(File.Contents(FolderPath & \"sales_2025_12.csv\")),\n  Step1 = Table.PromoteHeaders(Source),\n  Step2 = Table.RemoveColumns(Step1, {\"remarks\"}),\n  Step3 = Table.SelectRows(Step1, each [sale_id] <> \"Total\")\nin\n  Step3",
+   "options": [
+    "Error; ஏனெனில் sale_id column இல்லை",
+    "Total row-ம் remarks column-ம் இரண்டும் நீங்கிவிடும்",
+    "Total row நீங்கும், ஆனால் remarks column இருக்கும்",
+    "Total row இருக்கும், ஆனால் remarks column நீங்கும்"
+   ],
+   "explain": "ஒவ்வொரு step-ம் பொதுவாக அதற்கு முந்தைய step-ஐ படிக்கும்; ஆனால் Step3, Step2-க்கு பதிலாக Step1-ஐ படிக்கிறது. எனவே Step2-ல் செய்த வேலை (remarks நீக்கம்) தவிர்க்கப்படும்; query Step3-ஐ திருப்புகிறது, அது Step1-லிருந்து Total row-ஐ மட்டும் வடிகட்டியது. Headers promote ஆன பிறகு columns உள்ளன, எனவே error இல்லை. தீர்வு: Table.SelectRows(Step2, ...) என்று எழுதுங்கள்.",
+   "hint": "Step3-ன் அடைப்புக்குறிக்குள் எந்த step பெயர் உள்ளது என்று பாருங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M4-L10",
+  "style": "concept",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Define query folding",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "What is query folding in Power Query?",
+   "options": [
+    "Power Query saves a compressed copy of the data inside the report file",
+    "Power Query joins two tables into one by matching a key",
+    "Power Query turns your steps into a query that the data source itself runs, so the source does the work",
+    "Power Query hides the Applied Steps list to save space"
+   ],
+   "explain": "Folding means Power Query translates its steps back into the source's own query language (for example SQL for a database), so the source filters or summarises the data and sends back less. Compression is a different idea, joining is what Merge does, and hiding steps has nothing to do with folding.",
+   "hint": "The word 'fold' here means pushing steps back to where the data lives."
+  },
+  "ta": {
+   "q": "Power Query-ல் query folding என்றால் என்ன?",
+   "options": [
+    "Report file-க்குள் தரவின் compressed நகலை Power Query சேமிப்பது",
+    "ஒரு key-ஐ பொருத்தி இரண்டு tables-ஐ ஒன்றாக இணைப்பது",
+    "உங்கள் steps-ஐ data source-ஏ இயக்கும் ஒரு query ஆக Power Query மாற்றுவது; வேலையை source செய்யும்",
+    "இடத்தை மிச்சப்படுத்த Applied Steps பட்டியலை மறைப்பது"
+   ],
+   "explain": "Folding என்றால் Power Query தன் steps-ஐ source-ன் சொந்த query மொழியில் (எ.கா. database-க்கு SQL) மாற்றும்; source தரவை வடிகட்டி அல்லது சுருக்கி குறைவான தரவை அனுப்பும். Compression வேறு கருத்து; இணைப்பது Merge செய்வது; steps-ஐ மறைப்பதற்கும் folding-க்கும் தொடர்பில்லை.",
+   "hint": "இங்கே fold என்றால் steps-ஐ தரவு இருக்கும் இடத்திற்கே தள்ளுவது."
+  }
+ },
+ {
+  "lessonRef": "M4-L10",
+  "style": "concept",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Judge which source is likely to support folding",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 0,
+  "en": {
+   "q": "Which of these data sources is most likely to support query folding for filter and column-selection steps?",
+   "options": [
+    "A PostgreSQL database table",
+    "A folder of monthly CSV files",
+    "A single Excel workbook on a shared drive",
+    "A text file with the product list"
+   ],
+   "explain": "Folding needs a source that can run queries of its own. A database such as PostgreSQL can accept a SQL query built from your steps. Plain files (CSV, text, Excel) have no query engine, so Power Query reads the file and applies the steps itself. Exact behaviour depends on the connector and the step, so check it in the tool rather than assume.",
+   "hint": "Which source can answer a question written in SQL?"
+  },
+  "ta": {
+   "q": "Filter மற்றும் column தேர்வு steps-க்கு query folding ஆதரிக்க வாய்ப்பு அதிகம் உள்ள data source எது?",
+   "options": [
+    "PostgreSQL database table",
+    "மாதாந்திர CSV files உள்ள folder",
+    "பகிர்ந்த drive-ல் உள்ள ஒரு Excel workbook",
+    "Product பட்டியல் உள்ள ஒரு text file"
+   ],
+   "explain": "Folding-க்கு தனக்கே query இயக்கக்கூடிய source வேண்டும். PostgreSQL போன்ற database, உங்கள் steps-லிருந்து உருவாகும் SQL query-ஐ ஏற்கும். CSV, text, Excel போன்ற plain files-ல் query engine இல்லை; Power Query file-ஐ படித்து steps-ஐ தானே செய்யும். சரியான நடத்தை connector மற்றும் step-ஐ பொறுத்தது; அனுமானிக்காமல் tool-ல் சரிபாருங்கள்.",
+   "hint": "SQL-ல் எழுதிய கேள்விக்கு எந்த source பதில் சொல்லும்?"
+  }
+ },
+ {
+  "lessonRef": "M4-L10",
+  "style": "concept",
+  "tier": "professional",
+  "type": "multi",
+  "skill": "Reason about folded and non-folded steps",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": [
+   1,
+   3
+  ],
+  "en": {
+   "q": "Select all statements that are true about query folding.",
+   "options": [
+    "CSV files have a query engine, so most steps in a CSV query fold",
+    "When a step folds, the source does that work, so fewer rows need to travel to Power BI",
+    "Folding changes the numbers that the report shows",
+    "Once a step cannot be folded, the steps after it usually run inside Power Query on your own PC"
+   ],
+   "explain": "Folding moves work to the source, so less data is transferred and refresh is usually faster. After a step that cannot be folded, the remaining steps typically run in Power Query itself. Folding does not change results; it changes only where the work is done. CSV files have no query engine, so they do not fold.",
+   "hint": "Folding changes where the work happens, not the answer."
+  },
+  "ta": {
+   "q": "Query folding பற்றி சரியான எல்லா கூற்றுகளையும் தேர்ந்தெடுங்கள் (Select all that apply).",
+   "options": [
+    "CSV files-க்கு query engine உண்டு, எனவே CSV query-ல் பெரும்பாலான steps fold ஆகும்",
+    "ஒரு step fold ஆகும்போது அந்த வேலையை source செய்யும்; எனவே குறைவான rows Power BI-க்கு வரும்",
+    "Folding report காட்டும் எண்களை மாற்றும்",
+    "ஒரு step fold ஆக முடியாவிட்டால், அதற்குப் பிறகு உள்ள steps பொதுவாக உங்கள் PC-ல் Power Query-க்குள்ளேயே ஓடும்"
+   ],
+   "explain": "Folding வேலையை source-க்கு மாற்றும்; எனவே குறைவான தரவு மாற்றப்படும், refresh பொதுவாக வேகமாகும். Fold ஆகாத step-க்கு பிறகு மீதமுள்ள steps பொதுவாக Power Query-க்குள் ஓடும். Folding முடிவுகளை மாற்றாது; வேலை எங்கே நடக்கிறது என்பதை மட்டுமே மாற்றும். CSV files-ல் query engine இல்லை; அவை fold ஆகாது.",
+   "hint": "Folding வேலை நடக்கும் இடத்தை மாற்றும், விடையை அல்ல."
+  }
+ },
+ {
+  "lessonRef": "M4-L10",
+  "style": "pq_troubleshooting",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Improve refresh by reordering steps to protect folding",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 1,
+  "en": {
+   "q": "Refresh is slow because every row of the sales table is pulled to the PC before the filter runs. What is the best first improvement?",
+   "scenario": "Applied Steps (PostgreSQL source):\n1. Source\n2. Navigation\n3. Custom step that Power Query cannot fold\n4. Filtered Rows: keep order_date in 2025 only",
+   "options": [
+    "Add more visuals to the report so refresh can run in parallel",
+    "If the logic allows, move the Filtered Rows step before the custom step so the source can apply the filter",
+    "Replace the PostgreSQL source with a CSV export so folding can start",
+    "Delete the filter and load all years"
+   ],
+   "explain": "Steps after a non-folded step usually run locally, so the filter here cannot be pushed to PostgreSQL. Applying the filter earlier lets the source return only 2025 rows, and the custom step then works on fewer rows. This only works if the custom step does not need the rows being filtered out. Visuals do not affect refresh, CSV files cannot fold at all, and loading more years makes refresh slower.",
+   "hint": "Filter early, while the source can still help."
+  },
+  "ta": {
+   "q": "Filter ஓடுவதற்கு முன்பே sales table-ன் எல்லா rows-உம் PC-க்கு இழுக்கப்படுவதால் refresh மெதுவாக உள்ளது. சிறந்த முதல் மேம்பாடு எது?",
+   "scenario": "கீழே உள்ள code / table-ஐப் பாருங்கள்:\nApplied Steps (PostgreSQL source):\n1. Source\n2. Navigation\n3. Custom step that Power Query cannot fold\n4. Filtered Rows: keep order_date in 2025 only",
+   "options": [
+    "Refresh இணையாக ஓட report-ல் மேலும் visuals சேர்ப்பது",
+    "Logic அனுமதித்தால், Filtered Rows step-ஐ custom step-க்கு முன் நகர்த்துவது; இதனால் source filter-ஐ செய்யும்",
+    "Folding தொடங்க PostgreSQL source-ஐ CSV export ஆக மாற்றுவது",
+    "Filter-ஐ நீக்கி எல்லா ஆண்டுகளையும் load செய்வது"
+   ],
+   "explain": "Fold ஆகாத step-க்கு பிறகுள்ள steps பொதுவாக உள்ளூரில் ஓடும்; எனவே இங்கே filter PostgreSQL-க்கு அனுப்பப்படாது. Filter-ஐ முன்னதாக வைத்தால் source 2025 rows-ஐ மட்டும் தரும்; custom step குறைவான rows-ல் வேலை செய்யும். வடிகட்டப்படும் rows custom step-க்கு தேவையில்லை என்றால் மட்டுமே இது சரி. Visuals refresh-ஐ பாதிக்காது; CSV fold ஆகவே ஆகாது; அதிக ஆண்டுகள் load செய்தால் refresh மேலும் மெதுவாகும்.",
+   "hint": "Source உதவ முடிந்த போதே, முன்னதாக filter செய்யுங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M4-L11",
+  "style": "data_interpretation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Predict the row count of the combined twelve-month query",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 3,
+  "en": {
+   "q": "You combine the twelve monthly 2025 files (DS-05) into one query, one row per sales line, after fixing every quirk, including removing the December Total row. How many rows should the result hold?",
+   "options": [
+    "{{n:rows.sales}}",
+    "{{sqln:q4b_rows_plus_one}}",
+    "{{n:y2025.orders}}",
+    "{{n:monthly_clean_rows_2025}}"
+   ],
+   "explain": "After cleaning, the combined table holds one row per 2025 sales line, which is {{n:monthly_clean_rows_2025}}. {{sqln:q4b_rows_plus_one}} is what you would get if the Total row was left in (one extra row). {{n:rows.sales}} is the full two-year sales table (2024 and 2025), and {{n:y2025.orders}} counts distinct orders, not lines.",
+   "hint": "One row per line, for 2025 only, with no Total row."
+  },
+  "ta": {
+   "q": "பன்னிரண்டு மாதாந்திர 2025 files-ஐ (DS-05) ஒரே query ஆக இணைக்கிறீர்கள்; ஒரு sales line-க்கு ஒரு row; எல்லா quirks-உம் சரிசெய்யப்பட்டு, December Total row நீக்கப்பட்டுள்ளது. Result-ல் எத்தனை rows இருக்க வேண்டும்?",
+   "options": [
+    "{{n:rows.sales}}",
+    "{{sqln:q4b_rows_plus_one}}",
+    "{{n:y2025.orders}}",
+    "{{n:monthly_clean_rows_2025}}"
+   ],
+   "explain": "சுத்தம் செய்த பிறகு, இணைந்த table-ல் 2025-ன் ஒவ்வொரு sales line-க்கும் ஒரு row இருக்கும்: {{n:monthly_clean_rows_2025}}. Total row நீக்காமல் விட்டால் ஒரு row கூடுதலாக {{sqln:q4b_rows_plus_one}} கிடைக்கும். {{n:rows.sales}} இரண்டு ஆண்டுகளின் (2024, 2025) முழு sales table; {{n:y2025.orders}} தனித்த orders-ஐ எண்ணுகிறது, lines-ஐ அல்ல.",
+   "hint": "2025-க்கு மட்டும், ஒரு line-க்கு ஒரு row, Total row இல்லாமல்."
+  }
+ },
+ {
+  "lessonRef": "M4-L12",
+  "style": "data_interpretation",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Diagnose a validation mismatch from a known total",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 3,
+  "en": {
+   "q": "Which cause best explains the validation result?",
+   "scenario": "Expected units sold in 2025: {{n:y2025.units}}\nSum of Quantity in the combined query: {{sqln:q4b_units_with_total}}\nDifference: {{sqln:q4b_dec_units}}, which is exactly the units sold in December.\n(Assume the December Total row shows the December quantity total.)",
+   "options": [
+    "August's three title lines were not removed",
+    "October's Order_Date header was not renamed",
+    "December's extra remarks column was left in",
+    "December's Total row was left in, so December's quantity is counted twice"
+   ],
+   "explain": "The extra amount equals December's units, so something carrying December's quantity total was added once more: the Total row. With the Total row included, December's rows plus the Total row double the December quantity. Un-renamed headers or extra columns do not change the Quantity sum, and unskipped title lines would not add exactly December's units. Fix: filter the Total row out and re-check the sum.",
+   "hint": "What in December's file holds a quantity total?"
+  },
+  "ta": {
+   "q": "இந்த validation முடிவை எந்த காரணம் சிறப்பாக விளக்குகிறது?",
+   "scenario": "2025-ல் எதிர்பார்க்கப்படும் units: {{n:y2025.units}}\nஇணைந்த query-ல் Quantity கூட்டுத்தொகை: {{sqln:q4b_units_with_total}}\nவேறுபாடு: {{sqln:q4b_dec_units}}, இது December-ல் விற்ற units-க்கு சரியாக சமம்.\n(December Total row, December-ன் quantity மொத்தத்தை காட்டுகிறது என்று வைத்துக்கொள்ளுங்கள்.)",
+   "options": [
+    "August-ன் மூன்று title lines நீக்கப்படவில்லை",
+    "October-ன் Order_Date header rename செய்யப்படவில்லை",
+    "December-ன் கூடுதல் remarks column விடப்பட்டுள்ளது",
+    "December-ன் Total row விடப்பட்டுள்ளது; எனவே December quantity இரண்டு முறை எண்ணப்படுகிறது"
+   ],
+   "explain": "கூடுதல் அளவு December-ன் units-க்கு சமம்; எனவே December-ன் quantity மொத்தம் உள்ள ஒன்று மீண்டும் ஒருமுறை சேர்ந்துள்ளது: Total row. Total row இருந்தால் December rows + Total row சேர்ந்து December quantity இரட்டிப்பாகும். Rename செய்யாத header அல்லது கூடுதல் column Quantity கூட்டுத்தொகையை மாற்றாது; நீக்காத title lines சரியாக December units-ஐ சேர்க்காது. தீர்வு: Total row-ஐ filter செய்து, கூட்டுத்தொகையை மீண்டும் சரிபாருங்கள்.",
+   "hint": "December file-ல் quantity மொத்தத்தை வைத்திருப்பது எது?"
+  }
+ },
+ {
+  "lessonRef": "M4-L12",
+  "style": "concept",
+  "tier": "professional",
+  "type": "multi",
+  "skill": "Choose valid checks for the combined query",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": [
+   0,
+   1,
+   3
+  ],
+  "en": {
+   "q": "Select all checks that help you validate the combined twelve-month query.",
+   "options": [
+    "Compare the row count with the expected {{n:monthly_clean_rows_2025}} rows",
+    "Compare the total of Quantity with {{n:y2025.units}}, the known units sold in 2025",
+    "Trust the result because Applied Steps show no red error messages",
+    "Look for blanks in key columns such as order_date and sale_id, and for the word Total in them",
+    "Check only that the query loads quickly"
+   ],
+   "explain": "A good validation compares the result with figures you already know (row count and total units) and scans key columns for blanks or leftover Total labels. A query without error messages can still give wrong data, for example when a Total row is counted as data. Load speed says nothing about correctness.",
+   "hint": "Prefer checks against known figures."
+  },
+  "ta": {
+   "q": "இணைந்த பன்னிரண்டு மாத query-ஐ சரிபார்க்க உதவும் எல்லா சோதனைகளையும் தேர்ந்தெடுங்கள் (Select all that apply).",
+   "options": [
+    "Row எண்ணிக்கையை எதிர்பார்க்கும் {{n:monthly_clean_rows_2025}} rows உடன் ஒப்பிடுவது",
+    "Quantity கூட்டுத்தொகையை 2025-ல் விற்ற அறியப்பட்ட units ஆன {{n:y2025.units}} உடன் ஒப்பிடுவது",
+    "Applied Steps-ல் சிவப்பு error செய்திகள் இல்லை என்பதால் result சரி என்று நம்புவது",
+    "order_date, sale_id போன்ற key columns-ல் blanks உள்ளதா, Total என்ற சொல் உள்ளதா என்று பார்ப்பது",
+    "Query வேகமாக load ஆகிறதா என்று மட்டும் பார்ப்பது"
+   ],
+   "explain": "நல்ல validation, ஏற்கனவே தெரிந்த எண்களுடன் (row எண்ணிக்கை, மொத்த units) result-ஐ ஒப்பிடும்; key columns-ல் blanks அல்லது மீதமுள்ள Total குறிகளையும் தேடும். Error செய்தி இல்லாத query-யும் தவறான தரவு தரலாம், எ.கா. Total row தரவாக எண்ணப்படுவது. Load வேகம் சரியா என்பதைச் சொல்லாது.",
+   "hint": "அறியப்பட்ட எண்களுடன் ஒப்பிடும் சோதனைகளை விரும்புங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M4-L11",
+  "style": "ordering",
+  "tier": "college",
+  "type": "sequence",
+  "skill": "Order the repair of the August file",
+  "difficulty": 2,
+  "marks": 1,
+  "en": {
+   "q": "Put the steps for repairing and using the August file (three title lines above the header) in a sensible order.",
+   "items": [
+    "Read the August CSV with the Source step",
+    "Remove the top 3 rows (the title lines)",
+    "Promote the first remaining row to column headers",
+    "Set data types, such as order_date as date and quantity as whole number",
+    "Append the result with the other monthly queries"
+   ],
+   "explain": "You must remove the title lines before promoting headers, otherwise a title line becomes the header. Types are set after the real headers exist, and appending comes last, once the August columns match the other months."
+  },
+  "ta": {
+   "q": "August file-ஐ (header-க்கு மேலே மூன்று title lines) சரிசெய்து பயன்படுத்தும் steps-ஐ சரியான வரிசையில் வையுங்கள்.",
+   "items": [
+    "Source step மூலம் August CSV-ஐ படிப்பது",
+    "மேல் 3 rows-ஐ (title lines) நீக்குவது",
+    "மீதமுள்ள முதல் row-ஐ column headers ஆக promote செய்வது",
+    "order_date-ஐ date ஆகவும் quantity-ஐ whole number ஆகவும் data types அமைப்பது",
+    "முடிவை மற்ற மாதாந்திர queries உடன் Append செய்வது"
+   ],
+   "explain": "Headers promote செய்வதற்கு முன் title lines-ஐ நீக்க வேண்டும்; இல்லையெனில் ஒரு title line header ஆகிவிடும். உண்மையான headers வந்த பிறகே types அமைக்கப்படும்; August columns மற்ற மாதங்களுடன் பொருந்திய பிறகு, கடைசியாக Append செய்யப்படும்."
+  }
+ },
+ {
+  "lessonRef": "M4-L13",
+  "style": "matching",
+  "tier": "college",
+  "type": "match",
+  "skill": "Match each DS-05 quirk with its fix",
+  "difficulty": 2,
+  "marks": 1,
+  "en": {
+   "q": "Match each quirk in the DS-05 monthly files with the right fix.",
+   "pairs": [
+    {
+     "l": "Three title lines above the header (August)",
+     "r": "Remove the top rows, then promote the first row to headers"
+    },
+    {
+     "l": "Header spelled Order_Date (October)",
+     "r": "Rename the column to order_date before appending"
+    },
+    {
+     "l": "Extra remarks column (December)",
+     "r": "Remove the remarks column"
+    },
+    {
+     "l": "Total row at the bottom (December)",
+     "r": "Filter the Total row out of the data"
+    }
+   ],
+   "explain": "Title lines must be removed before headers are promoted. A header spelled differently must be renamed so Append matches it with the other months. An unwanted column is removed, and a summary row is filtered out so it is not counted as data."
+  },
+  "ta": {
+   "q": "DS-05 மாதாந்திர files-ல் உள்ள ஒவ்வொரு quirk-ஐயும் சரியான தீர்வுடன் பொருத்துங்கள்.",
+   "pairs": [
+    {
+     "l": "Header-க்கு மேல் மூன்று title lines (August)",
+     "r": "மேல் rows-ஐ நீக்கி, முதல் row-ஐ headers ஆக promote செய்வது"
+    },
+    {
+     "l": "Header Order_Date என எழுதப்பட்டுள்ளது (October)",
+     "r": "Append செய்வதற்கு முன் column-ஐ order_date என rename செய்வது"
+    },
+    {
+     "l": "கூடுதல் remarks column (December)",
+     "r": "remarks column-ஐ நீக்குவது"
+    },
+    {
+     "l": "கீழே Total row (December)",
+     "r": "Total row-ஐ data-விலிருந்து filter செய்து நீக்குவது"
+    }
+   ],
+   "explain": "Headers promote செய்வதற்கு முன் title lines-ஐ நீக்க வேண்டும். வேறுவிதமாக எழுதிய header-ஐ rename செய்தால்தான் Append அதை மற்ற மாதங்களுடன் பொருத்தும். தேவையற்ற column நீக்கப்படும்; சுருக்க row தரவாக எண்ணப்படாமல் இருக்க filter செய்யப்படும்."
+  }
+ },
+ {
+  "lessonRef": "M4-L13",
+  "style": "pq_troubleshooting",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Fix split columns after Append caused by header spelling",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 0,
+  "en": {
+   "q": "What is the cause, and what is the right fix?",
+   "scenario": "After Append of the twelve queries, the table has both order_date and Order_Date columns.\nRows from October have a value in Order_Date and null in order_date.\nRows from the other months have a value in order_date and null in Order_Date.",
+   "options": [
+    "Append matches columns by name, and October's header is spelled differently; rename Order_Date to order_date in October's query before appending",
+    "Dates are stored as text; run Remove Duplicates on the combined table",
+    "The data type of order_date is wrong; change it to Any in the combined table",
+    "Headers were promoted twice; promote headers again in every query"
+   ],
+   "explain": "Append lines up columns by their names, so a differently spelled name (Order_Date versus order_date) is treated as a separate column and each part is filled with nulls. Renaming it in October's query, before the append, merges the two into one column. Remove Duplicates, changing a type or promoting headers again do not join the two columns.",
+   "hint": "Look at how the two column names are written."
+  },
+  "ta": {
+   "q": "இதன் காரணம் என்ன, சரியான தீர்வு எது?",
+   "scenario": "பன்னிரண்டு queries-ஐ Append செய்த பிறகு, table-ல் order_date மற்றும் Order_Date என இரண்டு columns உள்ளன.\nOctober rows-ல் Order_Date-ல் மதிப்பும் order_date-ல் null-உம் உள்ளது.\nமற்ற மாத rows-ல் order_date-ல் மதிப்பும் Order_Date-ல் null-உம் உள்ளது.",
+   "options": [
+    "Append columns-ஐ பெயரால் பொருத்தும்; October header வேறுவிதமாக எழுதப்பட்டுள்ளது; Append செய்வதற்கு முன் October query-ல் Order_Date-ஐ order_date என rename செய்வது",
+    "Dates text ஆக உள்ளன; இணைந்த table-ல் Remove Duplicates செய்வது",
+    "order_date-ன் data type தவறு; இணைந்த table-ல் அதை Any ஆக மாற்றுவது",
+    "Headers இரண்டு முறை promote ஆகிவிட்டன; ஒவ்வொரு query-லும் மீண்டும் promote செய்வது"
+   ],
+   "explain": "Append columns-ஐ பெயரால் பொருத்தும்; எனவே வேறுவிதமாக எழுதிய பெயர் (Order_Date, order_date) தனி column ஆக கருதப்பட்டு, ஒவ்வொரு பகுதியிலும் null நிரம்பும். Append-க்கு முன் October query-ல் rename செய்தால் இரண்டும் ஒரே column ஆகும். Remove Duplicates, type மாற்றம், மீண்டும் promote செய்வது இரண்டு columns-ஐ இணைக்காது.",
+   "hint": "இரண்டு column பெயர்களும் எப்படி எழுதப்பட்டுள்ளன என்று பாருங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M4-L13",
+  "style": "pq_troubleshooting",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Predict promoted headers when title lines are not removed",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "The analyst runs Promote Headers directly on the August Source step without removing the title lines. What typically happens?",
+   "scenario": "August file as read by the Source step (3 title lines, then the header):\nLine 1: Tamarind Lane Retail - Monthly export\nLine 2: Month: August 2025\nLine 3: Generated by MIS\nLine 4: sale_id, order_date, quantity, ...\nLine 5 onward: data rows",
+   "options": [
+    "Power Query ignores the title lines and finds the real header automatically",
+    "Power Query refuses to promote and shows an error",
+    "The first title line becomes the column names, and the real header row sits in the data as an ordinary row",
+    "Only the Total row is affected, not the headers"
+   ],
+   "explain": "Promote Headers uses the first row of the table, whatever it contains. If title lines are still on top, they supply the column names, and the true header words appear as a data row, which also stops data types and appended columns from lining up. Fix: remove the top 3 rows first, then promote headers. Power Query does not detect title lines on its own.",
+   "hint": "Promote Headers takes the very first row."
+  },
+  "ta": {
+   "q": "Title lines-ஐ நீக்காமல், August Source step-ல் நேரடியாக Promote Headers இயக்குகிறார் analyst. பொதுவாக என்ன நடக்கும்?",
+   "scenario": "Source step படித்த August file (3 title lines, பிறகு header):\nLine 1: Tamarind Lane Retail - Monthly export\nLine 2: Month: August 2025\nLine 3: Generated by MIS\nLine 4: sale_id, order_date, quantity, ...\nLine 5 முதல்: data rows",
+   "options": [
+    "Title lines-ஐ Power Query புறக்கணித்து உண்மையான header-ஐ தானே கண்டுபிடிக்கும்",
+    "Power Query promote செய்ய மறுத்து error காட்டும்",
+    "முதல் title line column பெயர்கள் ஆகும்; உண்மையான header row சாதாரண data row ஆக தரவில் இருக்கும்",
+    "Total row மட்டும் பாதிக்கப்படும், headers அல்ல"
+   ],
+   "explain": "Promote Headers table-ன் முதல் row-ஐ, அதில் என்ன இருந்தாலும், பயன்படுத்தும். Title lines மேலே இருந்தால் அவையே column பெயர்களை தரும்; உண்மையான header சொற்கள் data row ஆக தோன்றும்; இதனால் data types, Append செய்யும் columns பொருந்தாது. தீர்வு: முதலில் மேல் 3 rows-ஐ நீக்கி, பிறகு headers promote செய்யுங்கள். Title lines-ஐ Power Query தானாகக் கண்டறியாது.",
+   "hint": "Promote Headers முதல் row-ஐயே எடுக்கும்."
+  }
+ },
+ {
+  "lessonRef": "M4-L12",
+  "style": "concept",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Choose good documentation habits for a query",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 0,
+  "en": {
+   "q": "Which habit best documents a Power Query transformation so another analyst can understand and maintain it?",
+   "options": [
+    "Give each Applied Step a clear name and a short description of why it exists, and keep a note of the source files and the checks you ran",
+    "Keep the default step names such as Changed Type1 and rely on your memory",
+    "Delete the Applied Steps after the data loads so the file stays small",
+    "Describe the changes only in an email that is not kept with the file"
+   ],
+   "explain": "Meaningful step names and short descriptions, plus a note of sources and validation checks, let someone else follow the logic. Default names tell a reader nothing about intent, and deleting the steps removes the refreshable recipe. A separate email is easily lost.",
+   "hint": "Think about the next person who opens your file."
+  },
+  "ta": {
+   "q": "இன்னொரு analyst புரிந்து பராமரிக்க, Power Query transformation-ஐ ஆவணப்படுத்த சிறந்த பழக்கம் எது?",
+   "options": [
+    "ஒவ்வொரு Applied Step-க்கும் தெளிவான பெயர், அது ஏன் உள்ளது என்ற சிறு விளக்கம், மூல files மற்றும் செய்த சோதனைகள் பற்றிய குறிப்பு வைப்பது",
+    "Changed Type1 போன்ற default step பெயர்களை வைத்து நினைவை நம்புவது",
+    "Data load ஆன பிறகு file சிறியதாக இருக்க Applied Steps-ஐ நீக்குவது",
+    "மாற்றங்களை file-உடன் வைக்கப்படாத ஒரு email-ல் மட்டும் விவரிப்பது"
+   ],
+   "explain": "பொருள் தரும் step பெயர்கள், சிறு விளக்கங்கள், மூலங்கள் மற்றும் சரிபார்ப்பு சோதனைகளின் குறிப்பு ஆகியவை வேறொருவர் logic-ஐ பின்தொடர உதவும். Default பெயர்கள் நோக்கத்தை சொல்லாது; steps-ஐ நீக்கினால் refresh செய்யக்கூடிய செய்முறையே போய்விடும். தனி email எளிதில் தொலைந்துவிடும்.",
+   "hint": "அடுத்து file-ஐ திறக்கும் நபரை நினைத்துப் பாருங்கள்."
+  }
+ }
+]

@@ -1,0 +1,82 @@
+[
+ {
+  "lab": "DA-L01",
+  "field": "steps[0].detail",
+  "newText": "Copy DS-03 (sales_messy.xlsx, sheet Sales export) to your lab folder and open the copy. Save it as a workbook named DA-L01_audit.xlsx. Use the CSV (DS-04) only to see the raw text, for example in a plain text editor, because Excel converts dates and prices when it opens a CSV and the type checks would give different counts. Never edit the original download. Do not delete or change any value in this lab: you are auditing, not cleaning."
+ },
+ {
+  "lab": "DA-L01",
+  "field": "steps[4].detail",
+  "newText": "Filter the Branch column and read the list of values. Excel treats Chennai and CHENNAI as the same in a filter list, so also use a LEN comparison: compare LEN of the cell with LEN of TRIM of the cell to find hidden leading or trailing spaces. LEN and TRIM find spaces only; for capitals use =EXACT([@Branch],PROPER(TRIM([@Branch]))), where FALSE marks a case or space problem. Count branch cells that are spelled with different capitals or padded with spaces (expect 18 branch cells in total), and do the same for the Product column (trailing spaces only)."
+ },
+ {
+  "lab": "DA-L01",
+  "field": "steps[5].detail",
+  "newText": "Check Order Date in DS-03: real dates are right-aligned and accept a date format; text dates are left-aligned. Use ISNUMBER on the Order Date column to count text dates. Repeat for Qty and Unit Price (text such as \"4 pcs\" or a price typed with the rupee sign). Record each count with an example."
+ },
+ {
+  "lab": "DA-L02",
+  "field": "steps[4].detail",
+  "newText": "Add a sheet named Summary. In A2:A5 write Total Sales, Total Cost, Gross Profit, Profit Margin %. In B2 put =SUM(Sales[amount]), in B3 =SUM(Sales[cost]), in B4 =B2-B3 and in B5 =IF(B2=0,\"\",B4/B2). Format money with the rupee symbol and B5 as a percentage with two decimals."
+ },
+ {
+  "lab": "DA-L02",
+  "field": "steps[5].detail",
+  "newText": "Starting at A8 write headers Branch, Sales 2024, Sales 2025, Cost 2025, Profit 2025, Margin 2025. List the five branch names (type them or copy from Branches). In B9 use =SUMIFS(Sales[amount],Sales[branch_name],$A9,Sales[order_year],2024) and in C9 the same with 2025. Fill down. In D9 use the same SUMIFS pattern on Sales[cost] for 2025, in E9 enter =C9-D9 for profit, and in F9 enter =IF(C9=0,\"\",E9/C9) for margin."
+ },
+ {
+  "lab": "DA-L02",
+  "field": "steps[9].detail",
+  "newText": "Test divisions for zero explicitly (done for margin) instead of hiding errors with IFERROR, because a zero margin would silently hide a missing total. Scan the sheet for any #N/A or #DIV/0! values and fix the cause rather than hiding it. Format the sheet clearly and save."
+ },
+ {
+  "lab": "DA-L03",
+  "field": "steps[3].detail",
+  "newText": "The branch of a sale cannot be guessed from this file. Fill blank Branch cells with the text Unassigned and blank Customer ID with the text Unknown. Do not invent a branch. Unassigned and Unknown are labels, not real branches or customers; exclude Unknown when counting distinct customers. Record the counts in the Log and note that reports must show these rows separately."
+ },
+ {
+  "lab": "DA-L03",
+  "field": "steps[5].detail",
+  "newText": "For Qty use =VALUE(SUBSTITUTE([@Qty],\" pcs\",\"\")) wrapped so that numeric cells pass through unchanged. For Unit Price remove the rupee sign and commas with SUBSTITUTE, then VALUE. Negative quantities (5) cannot be confirmed from the file: they may be sign typos or genuine returns. Do not change them; add Row Status = \"Negative qty\" and exclude these rows from amount totals until the owner confirms. Explain this decision in the Log."
+ },
+ {
+  "lab": "DA-L03",
+  "field": "steps[6].detail",
+  "newText": "Do not guess prices. Add a column Row Status and set it to \"Price missing\" for blank Unit Price and \"Discount invalid\" when Discount % is above 100 (the negative-quantity rows were marked \"Negative qty\" in the previous step). Do not overwrite the values: keep the original Unit Price (blank) and Discount %, set Row Status as above and keep the rows. Report that these rows must be excluded from amount calculations until the source is checked."
+ },
+ {
+  "lab": "DA-L03",
+  "field": "steps[7].detail",
+  "newText": "Paste the fixed helper columns as values over the originals, delete the helpers, and set clear data types: dates as dates, Qty, Unit Price and Discount % as numbers. Re-sort by Sale ID. Add a column Line Amount =IF(OR([@[Unit Price]]=\"\",[@[Discount %]]>100,[@Qty]<0),\"\",[@Qty]*[@[Unit Price]]*(100-[@[Discount %]])/100)."
+ },
+ {
+  "lab": "DA-L03",
+  "field": "expectedOutput",
+  "newText": "A Clean sheet with {{n:messy.rows_before}} unique sales lines (down from {{n:messy.rows_after_duplicates_added}}), correct data types in every column, five branch names plus Unassigned, and a Log whose counts match the problems injected in the file. Total Qty after cleaning with the negative quantities left unchanged is 787; it is {{sqln:l03_clean_qty_total}} only if the owner confirms the negatives are sign typos and ABS is applied."
+ },
+ {
+  "lab": "DA-L03",
+  "field": "verification[5]",
+  "newText": "{{n:messy.negative_qty}} negative quantities are left unchanged and marked Row Status \"Negative qty\"; the total Qty of the cleaned sheet is 787 ({{sqln:l03_clean_qty_total}} if the owner confirms sign typos and ABS is applied)."
+ },
+ {
+  "lab": "DA-L03",
+  "field": "verification[6]",
+  "newText": "{{n:messy.blank_price}} rows show Price missing, {{n:messy.discount_over_100}} rows show Discount invalid and {{n:messy.negative_qty}} rows show Negative qty; none of these rows has a Line Amount."
+ },
+ {
+  "lab": "DA-L03",
+  "field": "commonProblems[0].fix",
+  "newText": "You probably ticked only one non-key column such as Branch. Untick all and tick Sale ID, because a repeated sale is the same Sale ID. In this file the repeats are exact copies, so ticking every column also gives the same count."
+ },
+ {
+  "lab": "DA-L05",
+  "field": "steps[3].detail",
+  "newText": "Create four cells on the Dashboard that read from the totals pivot with GETPIVOTDATA. Let Excel write the formula by typing = and clicking the pivot cell; if you type it, the data field name must match the pivot's field exactly, for example =GETPIVOTDATA(\"Sum of amount\",Calc!$A$3) when the pivot shows Sum of amount. Show Total Sales, Gross Profit, Units Sold and Profit Margin % (=IFERROR(profit/sales,0)). Format each as a large number in a bordered cell with a label above."
+ },
+ {
+  "lab": "DA-L05",
+  "field": "commonProblems[0].fix",
+  "newText": "The field name or cell reference does not match the pivot. Let Excel write GETPIVOTDATA by clicking the pivot value cell while typing the formula; if you type it, the data field name must match the pivot's field exactly (for example \"Sum of amount\" as shown in the pivot)."
+ }
+]

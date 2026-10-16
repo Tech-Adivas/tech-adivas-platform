@@ -1,0 +1,10 @@
+{
+  "m2_weekend_sales": "SELECT ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) FROM sales s JOIN calendar c ON c.date = s.order_date WHERE c.is_weekend = 'Yes'",
+  "m2_band_high": "SELECT COUNT(*) FROM sales WHERE quantity * unit_price * (100 - discount_pct) / 100.0 >= 10000",
+  "m2_band_medium": "SELECT COUNT(*) FROM sales WHERE quantity * unit_price * (100 - discount_pct) / 100.0 >= 2000 AND quantity * unit_price * (100 - discount_pct) / 100.0 < 10000",
+  "m2_band_low": "SELECT COUNT(*) FROM sales WHERE quantity * unit_price * (100 - discount_pct) / 100.0 < 2000",
+  "m2_madurai_electronics_sales": "SELECT ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) FROM sales s JOIN products p ON p.product_id = s.product_id JOIN branches b ON b.branch_id = s.branch_id WHERE b.branch_name = 'Madurai' AND p.category = 'Electronics'",
+  "m2_madurai_electronics_lines": "SELECT COUNT(*) FROM sales s JOIN products p ON p.product_id = s.product_id JOIN branches b ON b.branch_id = s.branch_id WHERE b.branch_name = 'Madurai' AND p.category = 'Electronics'",
+  "m2_upi_2025_sales": "SELECT ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) FROM sales WHERE payment_method = 'UPI' AND order_date >= DATE '2025-01-01'",
+  "m2_band_wrong_medium": "SELECT COUNT(*) FROM sales WHERE quantity * unit_price * (100 - discount_pct) / 100.0 >= 2000"
+}

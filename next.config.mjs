@@ -3,7 +3,17 @@ const headers=[
  {key:'Referrer-Policy',value:'strict-origin-when-cross-origin'},
  {key:'Permissions-Policy',value:'camera=(), microphone=(), geolocation=()'},
  {key:'X-Frame-Options',value:'DENY'},
- {key:'Strict-Transport-Security',value:'max-age=31536000'},
- {key:'Content-Security-Policy',value:"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"}
+ {key:'Strict-Transport-Security',value:'max-age=31536000; includeSubDomains'},
+ {key:'Cross-Origin-Opener-Policy',value:'same-origin'},
+ {key:'Cross-Origin-Resource-Policy',value:'same-site'},
+ {key:'X-Permitted-Cross-Domain-Policies',value:'none'},
+ {key:'Content-Security-Policy',value:"default-src 'self'; script-src 'self' 'unsafe-inline'"+(process.env.NODE_ENV==='production'?'':" 'unsafe-eval'")+"; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"}
 ];
-export default {output:'standalone',outputFileTracingRoot:process.cwd(),poweredByHeader:false,serverExternalPackages:['pg'],async headers(){return [{source:'/:path*',headers}]}};
+// Public marketing pages are identical for every visitor (who is signed in, and any staff-only notes, are fetched by the browser after the page loads), so a shared cache
+// such as Cloud CDN may keep them briefly. Browsers always revalidate (max-age=0) so nobody holds old page scripts after a release. Never listed here: sign-in, workspaces,
+// /verify/<code>, /passport/<token>, APIs and anything else that differs per person.
+const publicCache='public, max-age=0, s-maxage=120, stale-while-revalidate=300';
+export const publicPages=['/','/services','/readiness','/contact','/privacy','/school','/school/courses','/school/courses/:id','/school/how-you-learn','/school/career','/school/challenge','/school/path','/school/placements','/school/contact','/school/privacy','/school/sample'];
+// The certificate PDF (/api/certs?op=pdf) may be shown inside our own pages (an inline viewer) but nowhere else.
+// Downloaded user files (/api/files) get a sandboxing policy so they can never run script in our origin.
+export default {output:'standalone',experimental:{proxyClientMaxBodySize:'30mb'},agentRules:false,outputFileTracingRoot:process.cwd(),poweredByHeader:false,serverExternalPackages:['pg','nodemailer'],async redirects(){return [{source:'/school/courses/complete-beginner-complete-beginner-office-programme',destination:'/school/courses/office-office-skills-word-excel-powerpoint',permanent:true}]},async headers(){return [{source:'/:path*',headers},...publicPages.map(source=>({source,headers:[{key:'Cache-Control',value:publicCache}]})),{source:'/api/files',headers:[{key:'Content-Security-Policy',value:"default-src 'none'; sandbox"}]},{source:'/api/certs',headers:[{key:'X-Frame-Options',value:'SAMEORIGIN'},{key:'Content-Security-Policy',value:"frame-ancestors 'self'"}]}]}};

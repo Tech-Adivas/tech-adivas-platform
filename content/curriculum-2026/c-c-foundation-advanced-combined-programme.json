@@ -1,0 +1,511 @@
+{
+  "id": "c-c-foundation-advanced-combined-programme",
+  "oneLineOutcome": "Write, test and debug C and C++ from first programs to pointers, linked lists, STL and unique_ptr, and deliver one tested C++ application.",
+  "prerequisites": [
+    "You can use a computer, save files in folders and type at a basic speed; no earlier programming is needed.",
+    "School learners should be comfortable with arithmetic, remainders and simple algebra such as solving x + 5 = 12.",
+    "A short diagnostic in week 1 checks typing, file handling and logical reading, so the trainer can pair learners who need extra help."
+  ],
+  "tools": [
+    "GCC or Clang (MinGW-w64 on Windows) to compile C and C++ from the terminal, or an equivalent",
+    "Visual Studio Code with a C/C++ extension, or Code::Blocks, as the editor, or an equivalent",
+    "GDB, or the editor's debugger, to set breakpoints, step through code and read a backtrace",
+    "AddressSanitizer and UndefinedBehaviorSanitizer (compiler flags), or Valgrind on Linux or WSL, to find memory errors",
+    "make and plain assert checks, or a small test framework such as Catch2 or GoogleTest, to run tests",
+    "Git to save every working stage of the project, or an equivalent",
+    "A free AI assistant used only to explain compiler or sanitizer messages and review code, with every answer compiled and tested before use"
+  ],
+  "careerOutcomes": [
+    "Prepares you to apply for entry-level roles such as junior developer trainee or embedded and systems programming trainee that need C or C++.",
+    "Builds a foundation for data-structure and algorithm study, operating-system subjects, Core Java and the Software Engineering diplomas.",
+    "Lets you show a tested C++ project with a sanitizer-clean run, a README and a Git history to a trainer or interviewer.",
+    "Helps you read, debug and fix memory-related crashes in existing C and C++ code."
+  ],
+  "outcomes": [
+    { "id": "O1", "text": "You can write, compile and run C programs with types, decisions, loops, functions, arrays, strings and structs, and debug them." },
+    { "id": "O2", "text": "You can use pointers, pointer parameters and C file handling safely, and build programs split across several source files." },
+    { "id": "O3", "text": "You can design C++ classes with encapsulation, inheritance and virtual functions, and read and write files with streams." },
+    { "id": "O4", "text": "You can trace sorting algorithms, manage heap memory without leaks, and find memory faults with GDB and sanitizers." },
+    { "id": "O5", "text": "You can build linked lists, stacks, queues and binary search, reason about their cost, and guard them with tests and Git." },
+    { "id": "O6", "text": "You can use templates, STL containers and unique_ptr to design, test, document and demonstrate a C++ application." }
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "objective": "Write, compile and run C programs that read input, make decisions and are split into tested functions, from a clear algorithm.",
+      "units": [
+        "Unit 1.1: Algorithms as ordered steps, flowcharts, pseudocode and the structure of a C program",
+        "Unit 1.2: Compiling with gcc and -Wall, reading a compiler error and running the executable",
+        "Unit 1.3: Types int, float, double and char, variables, constants and printf and scanf format specifiers",
+        "Unit 1.4: Operators and precedence, integer division and %, and the = versus == mistake",
+        "Unit 1.5: Decisions with if, else if and switch, and checking the value returned by scanf",
+        "Unit 1.6: Functions: prototypes, parameters, return values, scope and pass by value",
+        "Unit 1.7: Designing boundary test cases for a function and writing them as a test table"
+      ],
+      "labBrief": "Build a fictional canteen bill program: draw a flowchart, read item code and quantity with scanf and check its result, use switch for the menu, and put the line total and discount in functions with a boundary test table.",
+      "evidence": "canteen.c compiled with -Wall without warnings, a flowchart sheet, a table of five predicted against actual integer-division results and a boundary test table.",
+      "assessment": "10-question check on types, operators and integer division (40%); trainer inspection of canteen.c for a clean build, correct output and function design (60%)."
+    },
+    {
+      "id": "M2",
+      "objective": "Process data with loops, arrays, strings and structs, use pointer parameters, and read and write text files with every open checked.",
+      "units": [
+        "Unit 2.1: One-dimensional arrays, zero-based indexes and sizeof for length",
+        "Unit 2.2: Loops with trace tables: for, while, do-while, nested loops and finding an infinite loop",
+        "Unit 2.3: Array algorithms: sum, maximum, linear search and the off-by-one bug",
+        "Unit 2.4: Two-dimensional arrays as rows and columns, such as a marks table",
+        "Unit 2.5: C strings, fgets, strlen, strcmp and safe copying with snprintf",
+        "Unit 2.6: Address-of, pointer parameters and swapping through pointers",
+        "Unit 2.7: Structs, arrays of structs and passing a struct by pointer",
+        "Unit 2.8: Text files with fopen, fprintf, fgets and fclose, and checking fopen for NULL"
+      ],
+      "labBrief": "Write a marks analyser for 5 fictional students and 4 subjects in a 2D array, add fgets name search, a pointer swap function, and save and load the records with a text file, handling a missing file.",
+      "evidence": "marks.c, strings.c and records.c files, three trace tables, a boundary-case table (empty name, full buffer, all equal marks) and a run showing the missing-file message.",
+      "assessment": "Timed task: write an array function from a written problem in 30 minutes (50%); trainer viva tracing a pointer swap, a loop and a string copy (50%)."
+    },
+    {
+      "id": "M3",
+      "objective": "Move from C to C++ and design classes with private data, constructors, inheritance and virtual functions, using streams and basic STL containers.",
+      "units": [
+        "Unit 3.1: From C to C++: iostream, references, bool, compiling with g++ and the build steps",
+        "Unit 3.2: Pointer notation with objects: p->name, *p, this and new and delete",
+        "Unit 3.3: Classes, access specifiers, constructors, destructors and const member functions",
+        "Unit 3.4: Encapsulation: validating setters, protected invariants and changing internals safely",
+        "Unit 3.5: File streams ifstream and ofstream, is_open and fail checks, and getline for CSV-like lines",
+        "Unit 3.6: std::string, std::vector and std::map used to hold and count records",
+        "Unit 3.7: Inheritance, protected members, constructor order, virtual functions and polymorphism"
+      ],
+      "labBrief": "Model a fictional bank: an Account class with private balance and validated deposit and withdraw, a SavingsAccount with a virtual describe function, and a vector of account pointers loaded from a CSV file with checked streams.",
+      "evidence": "account.h, account.cpp and main.cpp, a class sketch, a CSV with two bad lines, and a run showing a rejected deposit, a failed file open and virtual dispatch.",
+      "assessment": "Timed task: write a class from a written description in 30 minutes (50%); trainer viva on encapsulation, constructor order and virtual functions (50%)."
+    },
+    {
+      "id": "M4",
+      "objective": "Trace simple algorithms, explain addresses and lifetimes, manage heap memory without leaks, and find faults with GDB and sanitizers.",
+      "units": [
+        "Unit 4.1: A method for debugging: reproduce, read the message, isolate and change one thing",
+        "Unit 4.2: GDB: compile with -g, break, run, next, step, print, backtrace and watch",
+        "Unit 4.3: Sorting by hand: selection and insertion sort, counting comparisons and tracing swaps",
+        "Unit 4.4: Memory as numbered bytes: addresses, pointer arithmetic, array decay and predicting pointer writes",
+        "Unit 4.5: Stack frames and the dangling pointer to a local variable",
+        "Unit 4.6: Heap memory: malloc, calloc, realloc, free, and new, delete and delete[]",
+        "Unit 4.7: Memory bugs: leak, double free, use-after-free, overflow and uninitialised reads",
+        "Unit 4.8: AddressSanitizer, UndefinedBehaviorSanitizer and Valgrind reports"
+      ],
+      "labBrief": "Take a provided C program with a dangling pointer, a leak and a use-after-free. Trace pointer writes on paper, find each fault with GDB and a sanitizer, fix it, and write a growing dynamic int array with realloc.",
+      "evidence": "A pointer trace sheet, a bug log with symptom, tool, cause and fix for three faults, sanitizer reports before and after, and dyn_array.c with a growth test.",
+      "assessment": "10-question pointer-prediction check (40%); timed debugging task on an unseen program (40%); quality of the bug log and tool use (20%)."
+    },
+    {
+      "id": "M5",
+      "objective": "Build linked lists, stacks, queues and binary search, compare their cost, and guard them with unit tests, sanitizer builds and Git history.",
+      "units": [
+        "Unit 5.1: Singly linked list: node struct, insert at head, tail insert, search and traversal",
+        "Unit 5.2: Deleting a node, the empty list and one-node cases, and freeing the whole list",
+        "Unit 5.3: Stack as array and list, queue as array and list, with overflow and underflow checks",
+        "Unit 5.4: Unit tests with assert or a framework, using normal, boundary, empty and invalid cases",
+        "Unit 5.5: Binary search on a sorted array and its off-by-one traps",
+        "Unit 5.6: Reasoning about cost: O(1), O(log n), O(n) and O(n squared), and matching complexity to an algorithm",
+        "Unit 5.7: A Makefile with warning, sanitizer and test targets",
+        "Unit 5.8: Git: init, add, commit, branch, merge and reading the log"
+      ],
+      "labBrief": "Implement a linked list of student records with insert, search and delete, a stack and a queue, and binary search with comparison counts. Run a test file under AddressSanitizer through a Makefile and commit each stage to Git.",
+      "evidence": "list.c, stack_queue.c and bsearch.c with a test file, a table of empty, single-node and duplicate cases, a comparison-count table and a Git log with at least five commits.",
+      "assessment": "Timed task: write and trace a list deletion in 30 minutes (50%); trainer inspection of tests, sanitizer-clean run and Git history (50%)."
+    },
+    {
+      "id": "M6",
+      "objective": "Use templates, STL containers and unique_ptr to design, build, test, document and demonstrate one integrated C++ application.",
+      "units": [
+        "Unit 6.1: Reading and writing function templates and class templates, and reading template error messages",
+        "Unit 6.2: Choosing an STL container: vector, deque, map, unordered_map and set, by lookup, insertion and order",
+        "Unit 6.3: Algorithms and lambdas: sort, find_if, count_if and accumulate",
+        "Unit 6.4: Ownership with std::unique_ptr, make_unique, std::move and RAII",
+        "Unit 6.5: Turning a written brief into requirements, classes, a test plan and a build file",
+        "Unit 6.6: Building tests first for a working version, then adding features in small Git commits",
+        "Unit 6.7: Debugging a crash with tools: sanitizer report, GDB backtrace and a regression test",
+        "Unit 6.8: Technical README, a five-minute demo and viva, and checked use of an AI assistant"
+      ],
+      "labBrief": "Build the campus library desk: Book and Library classes, a vector and unordered_map index, a hand-written waiting-list queue with unique_ptr nodes, a templated helper, CSV file storage, tests and a sanitizer-clean build.",
+      "evidence": "A project folder with source, Makefile, sample data, tests, a bug log for one crash fixed with tools, a README and a Git log of at least eight commits.",
+      "assessment": "Application checked against requirements (50%); tests, sanitizer run and code quality (30%); five-minute demo and viva (20%)."
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "title": "Algorithms, first C programs and data types",
+      "theory": [
+        "Order the steps of an algorithm: finding the largest of three numbers with a flowchart and pseudocode",
+        "The structure of a C program: #include, main, statements, semicolons and return 0",
+        "Compiling with gcc and -Wall, running the executable and reading a first error message",
+        "Types int, float, double and char, constants, and printf specifiers %d, %f and %c",
+        "Arithmetic operators, precedence and reading input with scanf"
+      ],
+      "lab": "Install the compiler and editor, build hello.c, then draw a flowchart and write a C program for a temperature and unit converter with formatted output; take the short diagnostic.",
+      "deliverable": "A project folder with hello.c and converter.c, a flowchart sheet, and a terminal screenshot of compile and run with a one-line note.",
+      "checkpoint": "A 10-question quiz on types and format specifiers, plus an exercise to order the shuffled steps of an algorithm, with each wrong answer re-run in the editor.",
+      "homework": "Write a flowchart and a C program that converts a given number of minutes into hours and minutes."
+    },
+    {
+      "n": 2,
+      "title": "Variables, integer division and decisions",
+      "theory": [
+        "Idea of a variable: a named place in memory, assignment and what changes on reassignment",
+        "Predict integer division: 7 / 2, 7 % 2, mixing int and float, and when to use a cast",
+        "if, else if and else, nested decisions and comparison and logical operators",
+        "The switch statement with break and a default case for a menu",
+        "Checking the value returned by scanf and rejecting bad input"
+      ],
+      "lab": "Write a canteen menu program using switch and if with checked scanf input, and predict then check five integer-division expressions in a short test file.",
+      "deliverable": "canteen.c compiled without -Wall warnings, a table of five predicted against actual division results, and a sample-run text file.",
+      "checkpoint": "A 10-question check on variables and integer division, plus a 20-minute task: write if-else code that returns a ticket price by age band.",
+      "homework": "Write a program that classifies a triangle from three side lengths and test it on five inputs."
+    },
+    {
+      "n": 3,
+      "title": "Functions, the = bug, boundary tests and first arrays",
+      "theory": [
+        "Debug = versus ==: why if (x = 5) compiles, what -Wall reports and how to fix it",
+        "Functions: prototypes, parameters, return values and scope of local variables",
+        "Design boundary test cases: first, last, zero, negative and just-over-the-limit values",
+        "One-dimensional arrays: declaration, initialiser lists and sizeof for the length",
+        "Zero-based indexing and printing an array element by element"
+      ],
+      "lab": "Move the canteen line total and discount into functions, write a boundary test table for them, then store five item prices in an array and print them with their index.",
+      "deliverable": "canteen.c with functions, a boundary-test table with expected and actual results, and prices.c printing an array.",
+      "checkpoint": "A timed 25-minute task: find and fix a planted = versus == bug in a function and list five boundary cases for a discount rule.",
+      "homework": "Write a function that returns whether a year is a leap year and test it on five years including 1900 and 2000."
+    },
+    {
+      "n": 4,
+      "title": "Loops, trace tables and 2D arrays",
+      "theory": [
+        "Idea of a loop: initialise, test, update, and counting how many times the body runs",
+        "Trace a for loop line by line with columns for i, sum and the condition",
+        "Nested loops and trace tables for a number triangle, and finding an infinite loop",
+        "Array algorithms with loops: sum, maximum and linear search",
+        "Two-dimensional arrays as rows and columns, such as a marks table for 5 students"
+      ],
+      "lab": "Complete trace tables on paper for three loops, then code and run them to confirm; build the marks analyser with totals, subject averages and top scorer.",
+      "deliverable": "Three completed trace tables with the program output beside each, and marks.c computing totals, averages and the top scorer.",
+      "checkpoint": "A 10-question trace-the-loop quiz, plus a viva: trace a given nested loop on the board and say how many times the body runs.",
+      "homework": "Trace and then code a loop that prints the first ten terms of the Fibonacci series."
+    },
+    {
+      "n": 5,
+      "title": "Strings, pass by value and pointer parameters",
+      "theory": [
+        "C strings: char arrays ending in a null byte, fgets, strlen and strcmp",
+        "Safe string handling: buffer sizes, snprintf, and why an unchecked strcpy overflows",
+        "Pass by value: why a function that swaps two ints does nothing to the caller",
+        "The address-of operator & and %p, and pointer parameters that change a caller's variable",
+        "Why scanf needs &x for a number but not for a string name"
+      ],
+      "lab": "Write swap_by_value and swap_by_pointer to compare, read names with fgets and search them with strcmp, and format a full name safely with snprintf.",
+      "deliverable": "swap.c, strings.c, and a note on one overflow risk found and fixed with the buffer size involved.",
+      "checkpoint": "A 10-question check on pass by value and string handling, plus a 5-minute viva tracing the swap with a memory diagram.",
+      "homework": "Write a function that reverses a C string in place and test it on an empty string and a one-letter string."
+    },
+    {
+      "n": 6,
+      "title": "Out-of-bounds bugs, structs, C files and the jump to C++",
+      "theory": [
+        "Array index starts at zero: why an array of 5 has no a[5], and how a loop with <= goes wrong",
+        "Spot an out-of-bounds loop in code, and what -fsanitize=address reports for it",
+        "Structs, arrays of structs and passing a struct by pointer with the arrow operator",
+        "Text files in C: fopen, fprintf, fgets, fclose, and checking fopen for NULL with perror",
+        "From C to C++: iostream, cin and cout, references and compiling with g++"
+      ],
+      "lab": "Save and load student structs from a text file with a handled missing file, fix a planted out-of-bounds loop, then rewrite one small program in C++ with cin and cout.",
+      "deliverable": "records.c with save and load, a run showing the missing-file message, a note on the out-of-bounds fix, and hello.cpp plus a C++ version of one program.",
+      "checkpoint": "A timed 25-minute task: make a given program survive a missing file with a clear message, shown by two handled runs.",
+      "homework": "Add a delete-record function to records.c and test it on the first and last entries."
+    },
+    {
+      "n": 7,
+      "title": "C++ classes, pointer notation and object lifetime",
+      "theory": [
+        "Pointer notation with objects: p->name versus (*p).name, and a pointer to a struct or class",
+        "Classes and objects: private data, public member functions and const member functions",
+        "Constructors, default arguments and destructors, and when each runs in an object's life",
+        "The this pointer, new and delete for objects, and why delete[] is used for arrays",
+        "References against pointers: when a function should take const T& instead"
+      ],
+      "lab": "Write a Student class with private fields, a constructor, a destructor message and const getters, then create objects on the stack and with new and print through p->.",
+      "deliverable": "student.h, student.cpp and main.cpp, a run showing constructor and destructor order, and a half-page note on stack against heap objects.",
+      "checkpoint": "A 10-question check on pointer notation and constructors, plus a viva: say when each destructor message prints in a given main.",
+      "homework": "Add a copy of the Student class that uses a reference parameter and explain the difference from a pointer parameter."
+    },
+    {
+      "n": 8,
+      "title": "C++ file streams, vector, string and map",
+      "theory": [
+        "File streams ifstream and ofstream: check file open result with is_open and fail",
+        "Reading CSV-like lines with getline, and rejecting a malformed line with a message",
+        "std::string and std::vector: push_back, size, at versus [], range-based for and auto",
+        "std::map counting: a word-frequency count and iterating over key and value pairs",
+        "Comparing the C fopen NULL check with the C++ stream check"
+      ],
+      "lab": "Read a CSV of 10 fictional student records with ifstream into a vector of Student objects, report bad lines, and count grades with a map.",
+      "deliverable": "records.cpp, an input CSV with two bad lines, the output with a message naming the rejected lines, and the grade counts.",
+      "checkpoint": "A 10-question check on stream failure checks and vector against raw arrays, plus a 5-minute demo of the bad-line messages.",
+      "homework": "Count how often each word appears in a short paragraph with a map and print the three most frequent."
+    },
+    {
+      "n": 9,
+      "title": "Encapsulation, inheritance and virtual functions",
+      "theory": [
+        "Benefits of encapsulation: hiding data, validating setters and keeping invariants true",
+        "Inheritance: base and derived classes, protected members and constructor and destructor order",
+        "Virtual functions and polymorphism through a base-class pointer or reference",
+        "Why a base destructor must be virtual, and what slicing does to a derived object",
+        "Overloading functions and a simple operator such as operator<<"
+      ],
+      "lab": "Build the bank Account class with a validating deposit and withdraw, derive SavingsAccount with a virtual describe function, and call both through base pointers stored in a vector.",
+      "deliverable": "account.h, account.cpp and main.cpp, a class sketch, and a run showing a rejected negative deposit and virtual dispatch for two account types.",
+      "checkpoint": "A timed 30-minute task: write a class from a written description, then a viva on what happens if describe is not virtual.",
+      "homework": "Add a CurrentAccount class with an overdraft limit and test it through a base pointer."
+    },
+    {
+      "n": 10,
+      "title": "Systematic debugging with GDB, and sorting by hand",
+      "theory": [
+        "Systematic debugging: reproduce, read the message, shrink the failing case and change one thing at a time",
+        "GDB: compile with -g, break, run, next, step, print, backtrace and watch",
+        "Selection sort and insertion sort traced on 6 numbers, counting comparisons and swaps",
+        "Writing a test that fails first, then fixing the code so the test passes",
+        "Using an AI assistant to explain an error, without private data, and compiling and testing its answer"
+      ],
+      "lab": "Debug three planted logic bugs in a sort program using GDB breakpoints and a bug log, then implement selection and insertion sort and print comparison counts for 10 and 100 numbers.",
+      "deliverable": "A bug log with symptom, cause, tool and fix for three bugs, sorts.c, a comparison-count table and one AI explanation note with your verdict.",
+      "checkpoint": "A timed 30-minute task: debug an unseen program with GDB, assessed on method as well as the final fix.",
+      "homework": "Trace insertion sort on a reversed list of 5 numbers and compare your count with the program's."
+    },
+    {
+      "n": 11,
+      "title": "Addresses, pointer arithmetic and stack lifetimes",
+      "theory": [
+        "Idea of an address / pointer: memory as numbered bytes, & and *, and printing with %p",
+        "Predict pointer write: tracing what *p = 5 changes, with a memory diagram on paper",
+        "Pointer arithmetic, arrays as pointers, and why sizeof of a decayed array is the pointer size",
+        "Stack frames and automatic lifetime: a function that returns the address of a local variable",
+        "Function pointers and qsort with a comparison function"
+      ],
+      "lab": "Trace ten short pointer programs on paper before running them, then fix a function that returns a pointer to a local and sort an int array with qsort.",
+      "deliverable": "A trace sheet with predicted and actual outputs for ten programs, dangling.c with fixed version, and qsort.c with a comparison function.",
+      "checkpoint": "A 10-question check where you predict the output of pointer programs, then run each one to verify.",
+      "homework": "Write a function that swaps two integers through pointers and draw the memory diagram before and after the call."
+    },
+    {
+      "n": 12,
+      "title": "Heap memory, leaks, use-after-free and sanitizers",
+      "theory": [
+        "Dynamic memory and leak-free code: malloc, calloc, free and a free on every path",
+        "Spot use-after-free and double free by reading code, and why setting a freed pointer to NULL helps",
+        "What AddressSanitizer finds: heap overflow, use-after-free and leaks, and how to read its report",
+        "UndefinedBehaviorSanitizer and Valgrind memcheck: definitely lost against still reachable",
+        "realloc growth, the lost original pointer and checking every allocation result"
+      ],
+      "lab": "Compile a faulty program with -fsanitize=address, read each report and fix a leak, an overflow and a use-after-free; then write a dynamic int array that grows with realloc.",
+      "deliverable": "The faulty and fixed program with the sanitizer reports before and after, and dyn_array.c with a test growing from 2 to 16 elements.",
+      "checkpoint": "A 10-question check that includes five snippets where you spot the use-after-free or leak and name the line.",
+      "homework": "Predict the sanitizer report for three given faulty snippets, then run them and compare."
+    },
+    {
+      "n": 13,
+      "title": "C++ dynamic memory and linked lists, step by step",
+      "theory": [
+        "new, delete and delete[] in C++, and the rule that every new has one matching delete",
+        "Linked lists step by step: node struct, malloc for each node and the head pointer",
+        "Insert at head of a linked list, tail insert, search and traversal",
+        "Deleting a node, the empty list, one-node case and freeing the whole list without losing next",
+        "Checking a list with assert-based tests and an AddressSanitizer build"
+      ],
+      "lab": "Implement a singly linked list of student records in C with insert at head, tail insert, search, delete and free-all, then run the test driver under AddressSanitizer.",
+      "deliverable": "list.c, a test driver, and a table of empty, single-node and duplicate cases with expected and actual results and a clean sanitizer run.",
+      "checkpoint": "A timed 30-minute task: write delete-by-roll-number for the list and trace it on a three-node example.",
+      "homework": "Add a function that reverses the list in place and draw the pointers after each step."
+    },
+    {
+      "n": 14,
+      "title": "Stacks, queues, unit tests and Git",
+      "theory": [
+        "Stack idea (LIFO): push, pop and peek on an array and on a list, with overflow and underflow checks",
+        "Queue idea (FIFO): enqueue and dequeue on a circular array and a list with a tail pointer",
+        "Unit tests with assert or a framework: normal, boundary, empty and invalid cases",
+        "A regression test for every fixed bug, run from a make test target",
+        "Git: init, add, commit with a clear message, reading git log and undoing a mistake with restore"
+      ],
+      "lab": "Build an int stack and a queue in C with checks, use the stack for bracket matching, write tests in a Makefile target and commit each working stage.",
+      "deliverable": "stack_queue.c, brackets.c, a tests file with at least eight tests, a Makefile and a Git log of at least three commits.",
+      "checkpoint": "A 10-question check on LIFO and FIFO, plus a 5-minute demo of the bracket checker and the passing test run.",
+      "homework": "Write four more tests for empty and full cases and commit them with a message that says what they guard."
+    },
+    {
+      "n": 15,
+      "title": "Binary search, cost of algorithms and Git branches",
+      "theory": [
+        "Binary search idea on a sorted array, with the off-by-one traps in low, high and mid",
+        "Match complexity to algorithm: linear scan, binary search, sort then search, and nested loops",
+        "Reading O(1), O(log n), O(n) and O(n squared) from a loop, and counting comparisons",
+        "Branches and merges in Git for a small feature, and resolving one conflict",
+        "A Makefile with -Wall -Wextra, -g and a sanitizer target"
+      ],
+      "lab": "Write binary search, count comparisons against linear search for 1,000 and 1,000,000 sorted numbers, and add a sanitizer target to the Makefile and a Git branch for the feature.",
+      "deliverable": "bsearch.c, a table of comparison counts, the Makefile with a sanitizer target, and a Git log showing one branch merged.",
+      "checkpoint": "A 10-question check matching complexity to an algorithm, plus a trainer viva on one binary search trace.",
+      "homework": "State the complexity of five given code fragments and justify each in one sentence."
+    },
+    {
+      "n": 16,
+      "title": "Templates, STL containers and the project design",
+      "theory": [
+        "Read a function template: spot the type parameter, the deduced type and the failing line in an error",
+        "Class templates: writing Stack<T> and testing with int and std::string",
+        "Choose an STL container: a decision table on lookup, insertion, order and memory layout",
+        "std::sort with a lambda, find_if, count_if and accumulate",
+        "The portfolio project brief: requirements, class list, test plan and the first Git commit of the project"
+      ],
+      "lab": "Write Stack<T> with tests, build a decision table that picks a container for five tasks, then write the library desk requirements, class list and test plan.",
+      "deliverable": "stack.hpp with tests for int and std::string, a container decision table, and a one-page project plan with a class list.",
+      "checkpoint": "A 10-question check on templates and containers, plus a viva: explain which container you chose for the book index and why.",
+      "homework": "Add a templated max_of function and explain the compiler error you get when you pass two different types."
+    },
+    {
+      "n": 17,
+      "title": "Ownership, unique_ptr and building the library desk",
+      "theory": [
+        "Understand unique_ptr ownership: make_unique, std::move and a moved-from pointer being null",
+        "RAII: a class whose destructor releases the file or memory, even when an exception is thrown",
+        "A hand-written waiting-list queue whose nodes are owned by unique_ptr",
+        "Building tests first for a working version, then adding features in small commits",
+        "Keeping the build warning-free and sanitizer-clean while the code grows"
+      ],
+      "lab": "Build the library desk core: Book and Library classes, vector storage with an unordered_map index, and a unique_ptr waiting-list queue, with tests and a sanitizer build at every commit.",
+      "deliverable": "Project source for add, search, issue and return, a waiting-list queue, a tests file and a Git log of at least five commits.",
+      "checkpoint": "A 10-question check on unique_ptr ownership, plus a viva on who owns each node in the waiting list.",
+      "homework": "Add CSV save and load to the library desk, checking every stream."
+    },
+    {
+      "n": 18,
+      "title": "Debugging a crash with tools, README and demonstration",
+      "theory": [
+        "Debug a crash with tools: reproduce, run under a sanitizer, take a GDB backtrace and isolate the cause",
+        "Writing a regression test for the crash before fixing it",
+        "A technical README: purpose, build and run steps, sample session, tests and limits",
+        "Checking AI suggestions: compile, test and read the change before accepting any of it",
+        "A five-minute demo and viva on design, memory safety and testing"
+      ],
+      "lab": "Fix a planted crash in the library desk using the sanitizer and GDB, finish features and tests, write the README, make the final commits and rehearse the demo with a partner.",
+      "deliverable": "The final project folder with source, Makefile, sample data, tests, bug log, README and Git log, and a live or recorded five-minute demo.",
+      "checkpoint": "Portfolio project demo and viva: build, run the tests, show a sanitizer-clean run, and explain one ownership choice and one bug you fixed.",
+      "homework": "Write a short reflection on one limit of the project and how you would add that feature."
+    }
+  ],
+  "labs": [
+    {
+      "id": "ADV26-036-L01",
+      "title": "Canteen bill program",
+      "brief": "Draw a flowchart first, then write a C program that reads item code and quantity with scanf, checks scanf's result, uses a switch menu, and puts line total and discount in functions with a boundary test table.",
+      "evidence": "canteen.c compiled with -Wall without warnings, a flowchart sheet, a predicted against actual division table and a boundary test table.",
+      "tools": "GCC or Clang, a code editor and a terminal for compiling and running the program, or equivalents.",
+      "rubric": "Correct output 35%; clean build and layout 20%; function design 20%; boundary tests 15%; explanation 10%"
+    },
+    {
+      "id": "ADV26-036-L02",
+      "title": "Marks analyser, strings and record files",
+      "brief": "Store marks for 5 students and 4 subjects in a 2D array, compute totals and averages, read names with fgets, swap values through pointers and save and load records with a checked fopen.",
+      "evidence": "marks.c, strings.c, records.c, trace tables, a boundary-case table and a run showing the missing-file message.",
+      "tools": "GCC or Clang with -Wall, a code editor and a terminal; the marks are fictional and supplied by the trainer.",
+      "rubric": "Correct results 30%; trace tables and boundary tests 25%; safe string, pointer and file use 30%; explanation 15%"
+    },
+    {
+      "id": "ADV26-036-L03",
+      "title": "Bank accounts with classes and streams",
+      "brief": "Write an Account class with private balance, validating deposit and withdraw, a derived SavingsAccount with a virtual describe function, and load accounts from a CSV with checked streams.",
+      "evidence": "account.h, account.cpp and main.cpp, a class sketch, a CSV with two bad lines and a run showing rejected input and virtual dispatch.",
+      "tools": "g++ or Clang++, a code editor and a terminal; account data is fictional.",
+      "rubric": "Correct class behaviour 30%; encapsulation and validation 25%; inheritance and virtual functions 25%; stream checks 10%; explanation 10%"
+    },
+    {
+      "id": "ADV26-036-L04",
+      "title": "Debugging and memory faults",
+      "brief": "Trace pointer writes by hand, then find a dangling pointer, a leak and a use-after-free in a provided C program with GDB and AddressSanitizer, fix each and write a growing dynamic array.",
+      "evidence": "A trace sheet, a bug log, sanitizer reports before and after, and dyn_array.c with a growth test.",
+      "tools": "GCC or Clang with -fsanitize=address, GDB, an editor and a terminal on Linux or WSL, and a free AI assistant with no private data.",
+      "rubric": "Faults found and fixed 35%; pointer traces 20%; allocation checks and tests 20%; bug log quality 15%; checked AI note 10%"
+    },
+    {
+      "id": "ADV26-036-L05",
+      "title": "Linked list, stack, queue and search",
+      "brief": "Implement a linked list of student records, a stack, a queue and binary search, test empty, single-node and duplicate cases under a sanitizer through a Makefile, and commit each stage to Git.",
+      "evidence": "list.c, stack_queue.c, bsearch.c, a test file, a comparison-count table and a Git log with at least five commits.",
+      "tools": "GCC or Clang, make, AddressSanitizer, GDB, Git, an editor and a terminal; the student data is synthetic.",
+      "rubric": "Correct operations 35%; edge-case tests 25%; no leaks or invalid access 20%; Git history 10%; explanation 10%"
+    },
+    {
+      "id": "ADV26-036-L06",
+      "title": "Library desk core with STL and ownership",
+      "brief": "Build the library desk core with Book and Library classes, a vector and unordered_map index, a unique_ptr waiting-list queue and a templated helper, keeping tests green and the build sanitizer-clean.",
+      "evidence": "Project source, a tests file, a container-choice note, an ownership sketch and a Git log of at least five commits.",
+      "tools": "A current C++ compiler, AddressSanitizer, Git, make, an editor and a terminal.",
+      "rubric": "Correct features 35%; container and template choices 20%; ownership and memory safety 25%; tests and Git 20%"
+    },
+    {
+      "id": "ADV26-036-CAPSTONE",
+      "title": "Campus library desk portfolio project",
+      "brief": "Deliver the library desk as one tested C++ application: add, search, issue and return books, a waiting-list queue, CSV storage, validation, tests, a sanitizer-clean build, a README, Git history and a demonstration.",
+      "evidence": "The final project folder, a test table with results, a sanitizer run, a bug log for one crash, a README with a sample session, the Git log and a five-minute demo.",
+      "tools": "g++ or Clang++, AddressSanitizer, GDB, make, Git, a code editor, a terminal and optionally an AI assistant used only for checked review.",
+      "rubric": "Working features 30%; tests and sanitizer-clean run 20%; code quality and ownership 20%; README and Git 15%; demo and viva 15%"
+    }
+  ],
+  "project": {
+    "title": "Campus library desk",
+    "problem": "A fictional school library tracks books on paper and wants a console program to add and search books, issue and return them, keep a waiting list and save data between runs. Build a tested C++ application with a README that a new user can build and run from a terminal.",
+    "tasks": [
+      "Write requirements, a class list, a container choice and a test plan before coding",
+      "Build Book and Library classes with private data, validated operations and a vector with an id index",
+      "Add a menu with add, search, issue, return and list, and a waiting-list queue with unique_ptr nodes",
+      "Save and load books in a CSV file, checking every stream and rejecting malformed lines with a message",
+      "Write at least ten tests covering normal, boundary, empty and invalid cases, and run a sanitizer build",
+      "Fix one planted crash using a sanitizer and GDB, keep a bug log and add a regression test",
+      "Write a README, make at least eight Git commits and demonstrate the program"
+    ],
+    "sampleInput": "A books.csv with fields id, title, author and status, including two bad lines (a missing id and a non-numeric id), plus menu choices typed in a session.",
+    "expectedOutput": "A menu that works repeatedly, a list showing issued and available books, a message naming the two rejected lines, a test table with results and a clean AddressSanitizer run.",
+    "rubric": [
+      { "criterion": "Working features and correct output", "weight": 30 },
+      { "criterion": "Tests, test-case choice and sanitizer-clean run", "weight": 20 },
+      { "criterion": "Code quality, encapsulation, ownership and memory safety", "weight": 20 },
+      { "criterion": "README, bug log and Git history", "weight": 15 },
+      { "criterion": "Demonstration and viva answers", "weight": 15 }
+    ],
+    "extension": "Add a due-date field with an overdue report sorted with a lambda, or compare map and unordered_map lookup timings."
+  },
+  "sources": [
+    {
+      "title": "GCC Instrumentation Options (AddressSanitizer and UndefinedBehaviorSanitizer)",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "Get Started with C++ (Standard C++ Foundation)",
+      "url": "https://isocpp.org/get-started",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "std::unique_ptr (cppreference)",
+      "url": "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+      "checked": "2026-10-14"
+    }
+  ],
+  "reviewNotes": [
+    "Confirm the module-to-week order: the fixed skeleton puts C++ classes and encapsulation in weeks 7 to 9, linked lists, stacks, queues and binary search in weeks 13 to 15 under module 5, and templates and unique_ptr in weeks 16 and 17.",
+    "Check scope against the separate Foundation and Advanced courses: this programme omits hash tables, binary search trees, shared_ptr and weak_ptr, move constructors and profiling; decide whether these should be added or left to Advanced C & C++.",
+    "Confirm which compiler, C++ standard mode, editor, GDB and sanitizer or Valgrind setup the lab machines have; the text avoids version numbers.",
+    "Decide the test framework (assert, Catch2 or GoogleTest) and whether learners may install it offline, and whether Git is acceptable for learners without a personal account.",
+    "Validate that 8.45 hours a week is enough for weeks 13 to 15 (linked lists, stacks, queues, tests, Git) and the portfolio project, and confirm the AI assistant policy including minors and parental consent for school learners."
+  ]
+}

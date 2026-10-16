@@ -1,7 +1,8 @@
+import {alignedWeeklyDefinition} from './weekly-papers';
 import { catalogue } from './catalogue';
 import { assessmentBank } from './assessments';
-export type Question={id:string;q:string;ta:string;type:'choice'|'interest'|'text';options?:string[];answer?:number;why?:string;dimension?:string;rubric?:string;max?:number};
-export type Definition={questions:Question[];instructions:string;method:string};
+export type Question={id:string;q:string;ta:string;type:'choice'|'interest'|'text';options?:string[];answer?:number;why?:string;dimension?:string;rubric?:string;max?:number;bankRef?:string};
+export type Definition={questions:Question[];instructions:string;method:string;alignment?:{courseId:string;week:number;weekTitle:string;curriculumVersion:string;topics:string[];sourceQuestionIds:string[]}};
 const interests:[string,string,string][]=[
  ['R','I enjoy making or repairing a useful object.','பயனுள்ள பொருளை உருவாக்குவது அல்லது சரிசெய்வது எனக்குப் பிடிக்கும்.'],
  ['R','I would like to work with equipment and understand how it operates.','சாதனங்களுடன் வேலை செய்து அவை எப்படி இயங்குகின்றன என்பதை அறிய விரும்புகிறேன்.'],
@@ -41,6 +42,7 @@ const domainChecks:Record<string,[string,string,string[],number,string][]>={
 };
 function area(title:string){if(/tally|account/i.test(title))return 'accounting';if(/security|hardware|network/i.test(title))return 'security';if(/cloud|linux|devops/i.test(title))return 'cloud';if(/data science|analytics|machine learning|power bi/i.test(title))return 'data';if(/design|cad|publishing|multimedia/i.test(title))return 'design';if(/soft skills|resume|interview|teacher/i.test(title))return 'career';if(/java|python|programming|software|mern|frontend|\.net|computer science/i.test(title))return 'programming';return 'general';}
 export function weeklyDefinition(course:typeof catalogue[number],week:number):Definition {
+ const aligned=alignedWeeklyDefinition(course.id,week);if(aligned)return aligned;
  if(course.id==='computer-basics')return {instructions:'Complete the questions and describe your practice. Reports are private to authorised institute staff. / கேள்விகளுக்குப் பதிலளித்து உங்கள் பயிற்சியை விவரிக்கவும். அறிக்கையை அங்கீகரிக்கப்பட்ட பணியாளர்கள் மட்டுமே பார்க்கலாம்.',method:'Computer fundamentals knowledge check with trainer-reviewed practice.',questions:[...assessmentBank[week].map((q,i)=>({...q,id:'knowledge-'+i,type:'choice' as const})),{id:'practice',q:'Describe an activity you completed this week, the steps you followed and how you checked the result.',ta:'இந்த வாரம் செய்த ஒரு செயல், பின்பற்றிய படிகள் மற்றும் முடிவைச் சரிபார்த்த முறையை விவரிக்கவும்.',type:'text',max:3000,rubric:'0–2 each: task completion, explanation, verification, safe practice and reflection. Maximum 10.'}]};
  const topic=course.topics[Math.min(course.topics.length-1,Math.floor((week-1)*course.topics.length/course.weeks))];
  const phase=['Explore and explain','Apply in a guided example','Test and improve','Demonstrate independently'][(week-1)%4];

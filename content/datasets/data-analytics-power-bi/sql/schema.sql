@@ -1,0 +1,10 @@
+-- Tamarind Lane Retail (fictional) - retail database for the ADIVAS Data Analytics & Power BI course.
+-- PostgreSQL. Run this file first, then load the CSV files with load_psql.sql, or run retail_inserts.sql instead.
+DROP TABLE IF EXISTS returns, sales, calendar, customers, products, branches CASCADE;
+CREATE TABLE branches  (branch_id text PRIMARY KEY, branch_name text NOT NULL, city text NOT NULL, region text NOT NULL, opened_on date NOT NULL);
+CREATE TABLE products  (product_id text PRIMARY KEY, product_name text NOT NULL UNIQUE, category text NOT NULL, subcategory text NOT NULL, brand text NOT NULL, unit_price integer NOT NULL CHECK (unit_price > 0), unit_cost integer NOT NULL CHECK (unit_cost > 0));
+CREATE TABLE customers (customer_id text PRIMARY KEY, customer_name text NOT NULL, city text NOT NULL, segment text NOT NULL, joined_on date NOT NULL);
+CREATE TABLE calendar  (date date PRIMARY KEY, year integer NOT NULL, quarter integer NOT NULL, month_number integer NOT NULL, month_name text NOT NULL, month_short text NOT NULL, year_month text NOT NULL, iso_week integer NOT NULL, day_of_week integer NOT NULL, day_name text NOT NULL, is_weekend text NOT NULL, financial_year text NOT NULL);
+CREATE TABLE sales     (sale_id text PRIMARY KEY, order_id text NOT NULL, order_date date NOT NULL REFERENCES calendar(date), branch_id text NOT NULL REFERENCES branches, customer_id text NOT NULL REFERENCES customers, product_id text NOT NULL REFERENCES products, quantity integer NOT NULL CHECK (quantity > 0), unit_price integer NOT NULL CHECK (unit_price > 0), discount_pct integer NOT NULL CHECK (discount_pct BETWEEN 0 AND 100), payment_method text NOT NULL);
+CREATE TABLE returns   (return_id text PRIMARY KEY, sale_id text NOT NULL REFERENCES sales, return_date date NOT NULL, quantity_returned integer NOT NULL CHECK (quantity_returned > 0), reason text NOT NULL, refund_amount numeric(12,2) NOT NULL CHECK (refund_amount >= 0));
+CREATE INDEX sales_date_idx ON sales (order_date); CREATE INDEX sales_branch_idx ON sales (branch_id); CREATE INDEX sales_product_idx ON sales (product_id); CREATE INDEX sales_customer_idx ON sales (customer_id);

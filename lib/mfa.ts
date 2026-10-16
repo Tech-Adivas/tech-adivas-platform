@@ -1,0 +1,120 @@
+import {createCipheriv, createDecipheriv, createHmac, randomBytes} from 'node:crypto';
+import type {Db} from './db-types';
+import {digest} from './passwords';
+import {Denied, audit, type Role} from './rbac';
+
+/** Roles that must use multi-factor authentication. Learners, parents and counsellors may enrol but are not forced. */
+export const mfaRequiredRoles: Role[] = ['super_admin', 'institute_admin', 'admin', 'finance_admin', 'academic_head'];
+/**
+ * Two-step sign-in (authenticator app with a QR code) is built and tested but SWITCHED OFF by default: sign-in uses email and password only.
+ * To turn it on, set MFA_REQUIRED=1 on the service (and keep MFA_ENCRYPTION_KEY set). Nothing else needs to change: administrator-level
+ * roles are then asked to set up an authenticator, and anyone who has enrolled is asked for a code at every sign-in.
+ */
+export const mfaPolicyOn = () => process.env.MFA_REQUIRED === '1';
+export const needsMfa = (role: string) => mfaPolicyOn() && (mfaRequiredRoles as string[]).includes(role);
+
+// ---- TOTP (RFC 6238, HMAC-SHA1, 30 s, 6 digits) --------------------------------------------------------------------------
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+export function base32Encode(buf: Buffer): string {
+  let bits = 0, value = 0, out = '';
+  for (const byte of buf) { value = (value << 8) | byte; bits += 8; while (bits >= 5) { out += B32[(value >>> (bits - 5)) & 31]; bits -= 5; } }
+  if (bits > 0) out += B32[(value << (5 - bits)) & 31];
+  return out;
+}
+export function base32Decode(s: string): Buffer {
+  let bits = 0, value = 0; const out: number[] = [];
+  for (const c of s.replace(/=+$/, '').toUpperCase()) { const i = B32.indexOf(c); if (i < 0) throw new Error('bad base32'); value = (value << 5) | i; bits += 5; if (bits >= 8) { out.push((value >>> (bits - 8)) & 255); bits -= 8; } }
+  return Buffer.from(out);
+}
+export function hotp(secret: Buffer, counter: number, digits = 6): string {
+  const msg = Buffer.alloc(8); msg.writeBigUInt64BE(BigInt(counter));
+  const h = createHmac('sha1', secret).update(msg).digest(), o = h[h.length - 1] & 15;
+  const code = ((h[o] & 0x7f) << 24 | h[o + 1] << 16 | h[o + 2] << 8 | h[o + 3]) % 10 ** digits;
+  return String(code).padStart(digits, '0');
+}
+export const timeStep = (ms: number, step = 30) => Math.floor(ms / 1000 / step);
+/** Returns the matching time step (within +-1 step of clock drift) that is newer than lastStep, or null. */
+export function verifyTotp(secret: Buffer, code: string, nowMs: number, lastStep = 0): number | null {
+  if (!/^\d{6}$/.test(code)) return null;
+  const now = timeStep(nowMs);
+  for (const s of [now - 1, now, now + 1]) if (s > lastStep && hotp(secret, s) === code) return s;
+  return null;
+}
+
+// ---- secret encryption at rest (AES-256-GCM) ------------------------------------------------------------------------------
+export function keyFromEnv(): Buffer {
+  const hex = process.env.MFA_ENCRYPTION_KEY || '';
+  if (!/^[0-9a-f]{64}$/i.test(hex)) throw new Denied(403, 'Multi-factor authentication is not configured on this server.');   // fail closed
+  return Buffer.from(hex, 'hex');
+}
+export function encryptSecret(plain: Buffer, key: Buffer): string {
+  const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key, iv), data = Buffer.concat([c.update(plain), c.final()]);
+  return [iv, c.getAuthTag(), data].map(b => b.toString('base64')).join(':');
+}
+export function decryptSecret(blob: string, key: Buffer): Buffer {
+  const [iv, tag, data] = blob.split(':').map(p => Buffer.from(p, 'base64'));
+  const d = createDecipheriv('aes-256-gcm', key, iv); d.setAuthTag(tag);
+  return Buffer.concat([d.update(data), d.final()]);
+}
+
+// ---- service --------------------------------------------------------------------------------------------------------------
+export const ISSUER = 'ADIVAS';
+export async function mfaEnabled(db: Db, userId: string) {
+  return !!await db.prepare('SELECT 1 AS ok FROM mfa_secrets WHERE user_id=? AND enabled=1').bind(userId).first();
+}
+
+export async function startSetup(db: Db, userId: string, email: string, key: Buffer = keyFromEnv()) {
+  if (await mfaEnabled(db, userId)) throw new Denied(409, 'Multi-factor authentication is already on for this account.');
+  const secret = randomBytes(20);
+  await db.prepare('INSERT INTO mfa_secrets(user_id,secret_enc,enabled,last_step,created) VALUES(?,?,0,0,?) ON CONFLICT(user_id) DO UPDATE SET secret_enc=EXCLUDED.secret_enc,enabled=0,last_step=0,created=EXCLUDED.created')
+    .bind(userId, encryptSecret(secret, key), Date.now()).run();
+  const b32 = base32Encode(secret);
+  return {secret: b32, uri: `otpauth://totp/${ISSUER}:${encodeURIComponent(email)}?secret=${b32}&issuer=${ISSUER}&algorithm=SHA1&digits=6&period=30`};
+}
+
+const newRecoveryCode = () => { const h = randomBytes(5).toString('hex'); return `${h.slice(0, 5)}-${h.slice(5)}`; };
+const normalise = (c: string) => c.trim().toLowerCase().replace(/\s+/g, '');
+
+/** Confirms the first code from the authenticator app, turns MFA on and returns one-time recovery codes (shown once). */
+export async function confirmSetup(db: Db, userId: string, code: string, key: Buffer = keyFromEnv(), now = Date.now()) {
+  const row = await db.prepare('SELECT secret_enc,enabled FROM mfa_secrets WHERE user_id=?').bind(userId).first<any>();
+  if (!row || row.enabled) throw new Denied(409, 'Start setup first.');
+  const step = verifyTotp(decryptSecret(row.secret_enc, key), String(code), now, 0);
+  if (step === null) throw new Denied(400, 'That code is not correct. Check the time on your phone and try again.');
+  const codes = Array.from({length: 8}, newRecoveryCode);
+  await db.batch([
+    db.prepare('UPDATE mfa_secrets SET enabled=1,last_step=? WHERE user_id=?').bind(step, userId),
+    db.prepare('DELETE FROM mfa_recovery WHERE user_id=?').bind(userId),
+    ...(await Promise.all(codes.map(async c => db.prepare('INSERT INTO mfa_recovery(user_id,code_hash) VALUES(?,?)').bind(userId, await digest(normalise(c)))))),
+  ]);
+  await audit(db, {id: userId, role: 'user'}, 'mfa-enabled', userId);
+  return {recoveryCodes: codes};
+}
+
+/** Verifies a login code (TOTP or one recovery code). A TOTP code works once; a recovery code works once. */
+export async function verifyLogin(db: Db, userId: string, input: string, key: Buffer = keyFromEnv(), now = Date.now()) {
+  const row = await db.prepare('SELECT secret_enc,last_step FROM mfa_secrets WHERE user_id=? AND enabled=1').bind(userId).first<any>();
+  if (!row) throw new Denied(409, 'Multi-factor authentication is not set up.');
+  const code = input.trim();
+  if (/^\d{6}$/.test(code)) {
+    const step = verifyTotp(decryptSecret(row.secret_enc, key), code, now, Number(row.last_step));
+    if (step !== null) {
+      const r = await db.prepare('UPDATE mfa_secrets SET last_step=? WHERE user_id=? AND last_step<?').bind(step, userId, step).run();   // atomic: a replayed code changes nothing
+      if (r.meta.changes) return {ok: true, recovery: false};
+    }
+    return {ok: false, recovery: false};
+  }
+  const r = await db.prepare('UPDATE mfa_recovery SET used=1 WHERE user_id=? AND code_hash=? AND used=0').bind(userId, await digest(normalise(code))).run();
+  if (r.meta.changes) { await audit(db, {id: userId, role: 'user'}, 'mfa-recovery-used', userId); return {ok: true, recovery: true}; }
+  return {ok: false, recovery: false};
+}
+
+export async function recoveryCodesLeft(db: Db, userId: string) {
+  return (await db.prepare('SELECT count(*)::int AS n FROM mfa_recovery WHERE user_id=? AND used=0').bind(userId).first<{n: number}>())!.n;
+}
+
+/** Break-glass reset by an administrator (or the CLI): the user must enrol again at next sign-in. */
+export async function resetMfa(db: Db, byUserId: string, byRole: string, userId: string) {
+  await db.batch([db.prepare('DELETE FROM mfa_recovery WHERE user_id=?').bind(userId), db.prepare('DELETE FROM mfa_secrets WHERE user_id=?').bind(userId), db.prepare('DELETE FROM sessions WHERE student_id=?').bind(userId)]);
+  await audit(db, {id: byUserId, role: byRole}, 'mfa-reset', userId);
+}

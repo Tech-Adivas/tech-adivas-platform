@@ -1,0 +1,67 @@
+[
+ {
+  "lab": "DA-L11",
+  "field": "steps[2].detail",
+  "newText": "Before relating, use Column distribution in Power Query to confirm that Products[Product ID], Customers[Customer ID], Branches[Branch ID], Calendar[Date] and Sales[Sale ID] each have as many distinct values as rows. First, in the status bar at the bottom of Power Query Editor, switch Column profiling from Based on top 1000 rows to Based on entire data set; otherwise the Distinct and Unique counts cover only the first 1,000 rows and are misleading for Sales, which has more rows. A one-side key that is not unique makes a one-to-many relationship impossible."
+ },
+ {
+  "lab": "DA-L11",
+  "field": "steps[6].detail",
+  "newText": "Try to relate Returns[Return Date] to Calendar[Date]. Observe what Power BI does (it cannot keep two active paths from Calendar to Returns). Keep it inactive and note in one sentence why Returns is analysed by the date of the original sale in this course. Also relate Customers[Joined On] to Calendar[Date] and leave it inactive: Lesson M5-L03 needs it for the New Customers measure with USERELATIONSHIP."
+ },
+ {
+  "lab": "DA-L11",
+  "field": "steps[8].detail",
+  "newText": "In Model view place Sales in the middle, the four dimensions around it and Returns beside Sales, so the star shape is obvious. Create three hierarchies: Calendar Hierarchy (Year, Quarter, Month Name), Product Hierarchy (Category, Subcategory, Product Name) and Branch Hierarchy (Region, City, Branch Name). Add Model view tabs or notes if you wish. Take a screenshot of the finished diagram."
+ },
+ {
+  "lab": "DA-L11",
+  "field": "expectedOutput",
+  "newText": "A saved .pbix model with six tables and five active many-to-one or one-to-many relationships, two inactive relationships (Returns[Return Date] and Customers[Joined On]), Calendar marked as the date table, three hierarchies, keys hidden, and a screenshot of a star-shaped Model view. Row counts are Sales {{n:rows.sales}}, Products {{n:rows.products}}, Customers {{n:rows.customers}}, Branches {{n:rows.branches}}, Returns {{n:rows.returns}} and Calendar {{n:rows.calendar}}."
+ },
+ {
+  "lab": "DA-L11",
+  "field": "verification[7]",
+  "newText": "Model view shows exactly five active relationships, all with single cross-filter direction, and Sales is the only table linked to every dimension. The two inactive relationships (Returns[Return Date] and Customers[Joined On]) are extra and drawn as dashed lines."
+ },
+ {
+  "lab": "DA-L11",
+  "field": "submission.files[0]",
+  "newText": "ADV-DA-L11-model.pbix"
+ },
+ {
+  "lab": "DA-L12",
+  "field": "steps[0].detail",
+  "newText": "Open your DA-L11 model. Create a small table named Measures (Enter data with one column, then hide that column). Keep all measures in this table, not in the Sales table, so they are easy to find and document."
+ },
+ {
+  "lab": "DA-L12",
+  "field": "steps[1].detail",
+  "newText": "Create the measure Total Sales as the sum over Sales of quantity times unit price times one minus discount percentage divided by 100. Use SUMX, because the amount must be calculated row by row before it is added. Format as Currency with 2 decimals (₹). Power BI cards may group digits in the Western way (a comma every three digits) depending on your computer's regional settings, while the course prints Indian grouping; the digits are identical, so compare the digits, not the commas."
+ },
+ {
+  "lab": "DA-L12",
+  "field": "submission.files[0]",
+  "newText": "ADV-DA-L12-measures.pbix"
+ },
+ {
+  "lab": "DA-L13",
+  "field": "steps[6].detail",
+  "newText": "Create Return Rate % as the number of rows in Returns divided by the number of rows in Sales, using DIVIDE with COUNTROWS. It measures returned sale lines per sale line, not rupees. Check the overall value, {{sql:l2_return_rate_pct}}%, then select Electronics and confirm the rate changes."
+ },
+ {
+  "lab": "DA-L13",
+  "field": "submission.files[0]",
+  "newText": "ADV-DA-L13-measures.pbix"
+ },
+ {
+  "lab": "DA-L14",
+  "field": "steps[6].detail",
+  "newText": "Create Sales Rolling 3M as sales over the three months ending at the last date in the current filter, using DATESINPERIOD on Calendar[Date] with an interval of minus three months. Check what it shows for January and February 2024, where fewer than three months exist. At the end of a 30-day month (April, June, September, November) or February, check that the window starts on the 1st of the month; if you see an extra day, use DATESBETWEEN with EOMONTH ( MAX ( Calendar[Date] ), -3 ) + 1 as the start date instead."
+ },
+ {
+  "lab": "DA-L14",
+  "field": "submission.files[0]",
+  "newText": "ADV-DA-L14-time.pbix"
+ }
+]

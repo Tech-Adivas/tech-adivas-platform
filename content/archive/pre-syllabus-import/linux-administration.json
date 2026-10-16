@@ -1,0 +1,918 @@
+{
+ "id": "linux-administration",
+ "version": "0.1",
+ "status": "draft",
+ "oneLineOutcome": "Install and run a Linux server: manage users, permissions, services and networking, automate with shell scripts and troubleshoot faults.",
+ "outcomes": [
+  {
+   "id": "O1",
+   "text": "Install a Linux distribution in a virtual machine, partition a disk and explain the boot process."
+  },
+  {
+   "id": "O2",
+   "text": "Navigate the file system and manage files, text and processes with command-line tools."
+  },
+  {
+   "id": "O3",
+   "text": "Create users and groups and set file permissions and sudo access using least privilege."
+  },
+  {
+   "id": "O4",
+   "text": "Install, update and remove software with the package manager and manage services with systemd."
+  },
+  {
+   "id": "O5",
+   "text": "Configure IP networking, DNS and SSH key login, and apply a basic firewall."
+  },
+  {
+   "id": "O6",
+   "text": "Write shell scripts with variables, conditions and loops to automate routine admin tasks and backups."
+  },
+  {
+   "id": "O7",
+   "text": "Read logs, monitor disk, memory and CPU, and troubleshoot a failing service step by step."
+  }
+ ],
+ "audiences": [
+  {
+   "tier": "school",
+   "fit": "Senior school students curious about how servers and free operating systems work; no prior command-line knowledge needed."
+  },
+  {
+   "tier": "college",
+   "fit": "Computer science, IT and diploma students who want hands-on server skills before cloud, DevOps or networking courses."
+  },
+  {
+   "tier": "professional",
+   "fit": "Support engineers, hardware and network technicians and developers who need to administer Linux servers at work."
+  }
+ ],
+ "prerequisites": [
+  "Basic computer skills: files, folders, installing software.",
+  "Ability to read simple technical English; no programming needed."
+ ],
+ "tools": [
+  "VirtualBox or another free hypervisor",
+  "A current Ubuntu Server or Debian LTS image",
+  "Terminal and OpenSSH client",
+  "nano or vim text editor",
+  "A laptop with 8 GB RAM recommended"
+ ],
+ "modules": [
+  {
+   "id": "M1",
+   "title": "Install and explore",
+   "objective": "Install Linux in a virtual machine and work comfortably with the file system and commands.",
+   "weeks": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "M2",
+   "title": "Users, permissions and software",
+   "objective": "Control who can do what, and manage packages and processes safely.",
+   "weeks": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "M3",
+   "title": "Services and networking",
+   "objective": "Run services with systemd and configure networking, SSH and a firewall.",
+   "weeks": [
+    5,
+    6
+   ]
+  },
+  {
+   "id": "M4",
+   "title": "Automate and troubleshoot",
+   "objective": "Automate tasks with shell scripts and diagnose faults using logs and monitoring tools.",
+   "weeks": [
+    7,
+    8
+   ]
+  }
+ ],
+ "weeks": [
+  {
+   "n": 1,
+   "module": "M1",
+   "title": "Linux installation and first boot",
+   "theory": [
+    "What Linux is: kernel, distribution, shell",
+    "Virtualisation and choosing a server distribution",
+    "Disk partitions, file system types and the boot process"
+   ],
+   "lab": "Create a VirtualBox VM, install Ubuntu Server with a separate home partition, log in and run uname -a, lsblk and df -h to record what was installed.",
+   "homework": "Write half a page on the boot sequence from power button to login prompt, and take a snapshot of the VM.",
+   "deliverable": "A working VM with a snapshot named 'clean-install' and a one-page install record.",
+   "outcomes": [
+    "O1"
+   ],
+   "checkpoint": "Sequence the boot stages; short practical: show disk layout with lsblk and explain each line."
+  },
+  {
+   "n": 2,
+   "module": "M1",
+   "title": "File system and command line",
+   "theory": [
+    "Directory layout: /etc, /var, /home, /usr",
+    "Navigation, copy, move, remove, find and links",
+    "Viewing and searching text: cat, less, grep, head, tail, pipes and redirection"
+   ],
+   "lab": "Build a practice directory tree, search /etc for settings with grep, count lines with wc, and chain commands with pipes and redirection into a report file.",
+   "homework": "Use the man pages to find three new options for ls, find and grep and document one example each.",
+   "deliverable": "A commands cheat sheet with 20 tested commands and a sample output of each.",
+   "outcomes": [
+    "O2"
+   ],
+   "checkpoint": "Command-line practical: find all .conf files modified in the last day and count the lines in each."
+  },
+  {
+   "n": 3,
+   "module": "M2",
+   "title": "Users, groups and permissions",
+   "theory": [
+    "Users, groups, /etc/passwd and /etc/shadow",
+    "Read, write, execute and octal permission notation",
+    "chmod, chown, umask and sudo with least privilege"
+   ],
+   "lab": "Create a team of three users in two groups, make a shared project folder where only the group can write, and give one user limited sudo rights using a drop-in file.",
+   "homework": "Audit your home directory for files that are world-writable and fix them.",
+   "deliverable": "A permissions matrix for the shared folder with commands used and test results.",
+   "outcomes": [
+    "O3"
+   ],
+   "checkpoint": "Scenario: a user cannot edit a file; identify the owner, group and mode problem and fix it."
+  },
+  {
+   "n": 4,
+   "module": "M2",
+   "title": "Packages, processes and storage",
+   "theory": [
+    "apt and package repositories, updates and removing packages",
+    "Processes, signals, ps, top and kill",
+    "Mounting disks, fstab and checking free space"
+   ],
+   "lab": "Install nginx and htop with apt, find and stop a runaway process created by a test loop, add a second virtual disk, format it and mount it persistently through fstab.",
+   "homework": "Write a safe update routine: refresh package lists, review upgrades, apply them and record what changed.",
+   "deliverable": "A tested document showing the package, process and mount steps with outputs.",
+   "outcomes": [
+    "O4"
+   ],
+   "checkpoint": "Match commands to tasks; practical: add and mount a new disk without breaking boot."
+  },
+  {
+   "n": 5,
+   "module": "M3",
+   "title": "Services with systemd",
+   "theory": [
+    "Units, targets and the systemctl command",
+    "Starting, enabling, masking and reading service status",
+    "Writing a simple custom service unit and restart policy"
+   ],
+   "lab": "Run a small web page with nginx, write a systemd unit for a tiny script, make it start at boot and restart on failure, then kill it to prove it recovers.",
+   "homework": "Document how to disable an unneeded service and why that reduces the attack surface.",
+   "deliverable": "A custom service unit file with a screenshot of it recovering after a forced stop.",
+   "outcomes": [
+    "O4"
+   ],
+   "checkpoint": "Troubleshoot a service that is enabled but failed; read systemctl status and fix the cause."
+  },
+  {
+   "n": 6,
+   "module": "M3",
+   "title": "Networking, SSH and firewall",
+   "theory": [
+    "IP address, subnet mask, gateway and DNS in Linux",
+    "ip, ping, ss, dig and curl for diagnosis",
+    "SSH key login, disabling password login and a basic ufw firewall"
+   ],
+   "lab": "Give the VM a static address with netplan, connect from the host using SSH keys, disable password authentication, and allow only SSH and HTTP through ufw.",
+   "homework": "Test which ports are open from the host and explain each open port in writing.",
+   "deliverable": "A network configuration record, SSH key setup notes and the final firewall rule list.",
+   "outcomes": [
+    "O5"
+   ],
+   "checkpoint": "Diagram question on the path of a web request; practical: diagnose a VM that cannot resolve names."
+  },
+  {
+   "n": 7,
+   "module": "M4",
+   "title": "Shell scripting and automation",
+   "theory": [
+    "Variables, arguments, conditions and exit codes",
+    "Loops and functions; quoting and safe habits",
+    "Scheduling with cron and a simple backup with tar and rsync"
+   ],
+   "lab": "Write a backup script that archives a folder with a dated name, keeps only the last five archives, logs success or failure, and schedule it with cron.",
+   "homework": "Extend the script to check free disk space before running and exit with a clear message if it is low.",
+   "deliverable": "A commented script, its cron entry and a log showing three successful runs.",
+   "outcomes": [
+    "O6"
+   ],
+   "checkpoint": "Read a short script and predict its output; fix a script with a quoting bug."
+  },
+  {
+   "n": 8,
+   "module": "M4",
+   "title": "Monitoring, logs and troubleshooting project",
+   "theory": [
+    "journalctl and /var/log, reading errors in order",
+    "Monitoring CPU, memory and disk with top, free, df and iostat",
+    "A systematic troubleshooting method: observe, hypothesise, test, fix, document"
+   ],
+   "lab": "Trainer breaks the server in four ways (full disk, wrong permission, stopped service, blocked port); find and fix each, using logs and a written fault record.",
+   "homework": "Write a one-page runbook describing how to respond to a full-disk alert.",
+   "deliverable": "The final server build and troubleshooting report presented to the class.",
+   "outcomes": [
+    "O7",
+    "O3",
+    "O5"
+   ],
+   "checkpoint": "End-of-course practical: fix two injected faults in 30 minutes and explain the reasoning."
+  }
+ ],
+ "projects": [
+  {
+   "title": "Small Office Server Build",
+   "problem": "A small Madurai coaching centre needs a Linux file and web server for its staff. Build it from scratch in a virtual machine, secure it sensibly and prove it can recover from faults.",
+   "tasks": [
+    "Install the server, create three staff users in two groups with a shared folder that only the group can write.",
+    "Install nginx, run it as an enabled service and serve a notice page; open only SSH and HTTP in the firewall.",
+    "Set up SSH key login for one user and disable password login.",
+    "Write a cron-scheduled backup script that keeps five dated archives and logs each run.",
+    "Break and fix the server twice and record both faults in a troubleshooting log."
+   ],
+   "sampleInput": "Users: anitha, murugan, kavya; groups: office, trainers; shared folder /srv/centre",
+   "expectedOutput": "Only group members can write in /srv/centre; the web page loads on port 80; password SSH login is refused; five backup archives exist; the troubleshooting log has two entries with cause and fix.",
+   "rubric": [
+    {
+     "criterion": "Users, groups and permissions correct",
+     "weight": 20
+    },
+    {
+     "criterion": "Services and firewall configured securely",
+     "weight": 25
+    },
+    {
+     "criterion": "Backup script and cron working",
+     "weight": 20
+    },
+    {
+     "criterion": "Troubleshooting log quality",
+     "weight": 20
+    },
+    {
+     "criterion": "Documentation and clear explanation",
+     "weight": 15
+    }
+   ],
+   "extension": "Add a script that emails or logs a warning when disk use passes 80 percent, and document how you would restore from a backup."
+  }
+ ],
+ "lessons": [
+  {
+   "week": 3,
+   "title": "File permissions and least privilege",
+   "explain": "Every Linux file has an owner, a group and three permission sets: for the owner, for the group and for everyone else. Each set can allow read (r), write (w) and execute (x). Permissions are written as letters like rwxr-x--- or as numbers: r is 4, w is 2 and x is 1, so rwx is 7, r-x is 5 and no access is 0. Least privilege means giving each person only the access they need, so a mistake or a stolen account cannot do much damage.",
+   "steps": [
+    "Run ls -l to see the owner, group and mode of a file.",
+    "Create a group with groupadd and add a user with usermod -aG.",
+    "Change the group of a folder with chown :groupname folder.",
+    "Set the mode with chmod 770 or chmod g+w.",
+    "Test by switching user with su or sudo -u and trying to read and write."
+   ],
+   "realWorld": "In an office, accounts staff need to edit the salary sheet but trainers must not even read it. A group for accounts with a folder set to 770 lets one team work and keeps everyone else out.",
+   "worked": {
+    "problem": "File report.txt has mode 640, owner anitha and group office. Can user murugan (in group office) write to it? Can user guest (not in office) read it?",
+    "solution": "640 means owner rw-, group r--, others ---. Murugan is in the group so he can read but not write. Guest is in 'others' with no permission, so guest cannot read it."
+   },
+   "mistakes": [
+    "Using chmod 777 to make an error go away, which gives everyone full access.",
+    "Forgetting that a user must log in again for a new group membership to take effect."
+   ],
+   "practice": [
+    "Convert rwxr-x--- to octal and explain who can do what.",
+    "Create a folder where the group can add files but only the owner can delete them (hint: sticky bit)."
+   ],
+   "diagram": {
+    "kind": "table",
+    "head": [
+     "Who",
+     "r (4)",
+     "w (2)",
+     "x (1)"
+    ],
+    "rows": [
+     [
+      "Owner (u)",
+      "yes",
+      "yes",
+      "yes"
+     ],
+     [
+      "Group (g)",
+      "yes",
+      "no",
+      "yes"
+     ],
+     [
+      "Others (o)",
+      "no",
+      "no",
+      "no"
+     ]
+    ],
+    "alt": {
+     "en": "A permission table showing mode 750 for owner, group and others.",
+     "ta": "உரிமையாளர், குழு, பிறருக்கான 750 அனுமதியைக் காட்டும் அட்டவணை."
+    },
+    "caption": {
+     "en": "Mode 750: owner rwx, group r-x, others none.",
+     "ta": "750 முறை: உரிமையாளர் rwx, குழு r-x, பிறருக்கு எதுவும் இல்லை."
+    }
+   }
+  },
+  {
+   "week": 8,
+   "title": "A calm method for troubleshooting a failing service",
+   "explain": "When a service fails, guessing makes things worse. A reliable method is to observe first, then form one idea, test it, fix it and write it down. On Linux, observation means checking whether the service is running, reading its recent log lines, and checking the basics of disk space, permissions and network ports. Most faults are found in the first error line of the log, not in the last one.",
+   "steps": [
+    "Run systemctl status servicename and note the state and the last log lines.",
+    "Read more detail with journalctl -u servicename -n 50.",
+    "Check disk space with df -h and ports with ss -tulpn.",
+    "Change one thing, restart the service and check again.",
+    "Write the cause, fix and how to prevent it in your fault log."
+   ],
+   "realWorld": "A shop's billing web page stops at 10 am. The admin finds nginx failed because the disk was full of old log files; clearing them and adding log rotation fixes it and prevents a repeat.",
+   "worked": {
+    "problem": "nginx fails to start and the log says 'bind() to 0.0.0.0:80 failed (98: Address already in use)'. What do you do?",
+    "solution": "Another process is already using port 80. Run ss -tulpn | grep :80 to find it. If it is a duplicate web server, stop and disable it, then start nginx again and confirm with systemctl status."
+   },
+   "mistakes": [
+    "Restarting the service again and again without reading the log.",
+    "Changing several settings at once so you cannot tell which one fixed the fault."
+   ],
+   "practice": [
+    "List the first four commands you would run when a website on your server is not loading.",
+    "Write a fault record for a service that failed because of a wrong file permission."
+   ],
+   "diagram": {
+    "kind": "cycle",
+    "nodes": [
+     {
+      "en": "Observe the symptoms and logs",
+      "ta": "அறிகுறிகளையும் பதிவுகளையும் கவனியுங்கள்"
+     },
+     {
+      "en": "Form one hypothesis",
+      "ta": "ஒரு யூகத்தை உருவாக்குங்கள்"
+     },
+     {
+      "en": "Test and fix one change",
+      "ta": "ஒரு மாற்றத்தை சோதித்துச் சரிசெய்யுங்கள்"
+     },
+     {
+      "en": "Verify and document",
+      "ta": "சரிபார்த்து ஆவணப்படுத்துங்கள்"
+     }
+    ],
+    "alt": {
+     "en": "A troubleshooting cycle of observe, hypothesise, fix and document.",
+     "ta": "கவனி, யூகி, சரிசெய், ஆவணப்படுத்து என்ற சிக்கல் தீர்க்கும் சுழற்சி."
+    },
+    "caption": {
+     "en": "Change one thing at a time and record it.",
+     "ta": "ஒரு நேரத்தில் ஒன்றை மட்டும் மாற்றி, பதிவு செய்யுங்கள்."
+    }
+   }
+  }
+ ],
+ "assessmentBlueprint": {
+  "weeklyFormat": "Each week: six short questions (concepts, command prediction and one diagram question), one timed command-line task in the lab VM and a short lab note recording the commands used and what was learned.",
+  "practical": "Learners build and fix systems in their own virtual machine; the trainer checks outcomes with a command checklist (users, permissions, service state, firewall, backups) and reviews the lab notes.",
+  "rubric": [
+   {
+    "criterion": "Working, correct configuration",
+    "weight": 40
+   },
+   {
+    "criterion": "Security and least-privilege choices",
+    "weight": 20
+   },
+   {
+    "criterion": "Troubleshooting method and logs",
+    "weight": 20
+   },
+   {
+    "criterion": "Documentation and explanation",
+    "weight": 20
+   }
+  ]
+ },
+ "careerOutcomes": [
+  "Prepares you for junior Linux support and system administration tasks.",
+  "Builds the foundation for cloud, DevOps and network engineering courses."
+ ],
+ "questions": [
+  {
+   "id": "la-s1",
+   "week": 1,
+   "tier": "school",
+   "type": "mcq",
+   "skill": "Understand what an operating system does",
+   "difficulty": 1,
+   "marks": 1,
+   "answer": 1,
+   "en": {
+    "q": "A school librarian lends books and records who took which book. In a computer, which part does a similar job of sharing the machine's resources among programs?",
+    "options": [
+     "The monitor",
+     "The operating system",
+     "The mouse"
+    ],
+    "explain": "The operating system, such as Linux, decides which program uses the processor, memory and files, like a librarian managing books and members.",
+    "hint": "Think of the manager, not a tool you point at."
+   },
+   "ta": {
+    "q": "பள்ளி நூலகர் புத்தகங்களைக் கொடுத்து யார் எந்தப் புத்தகம் எடுத்தார் என்று பதிவு செய்கிறார். கணினியில் நிரல்களுக்கு இடையே வளங்களைப் பகிர்ந்து தரும் இதே போன்ற பகுதி எது?",
+    "options": [
+     "மானிட்டர்",
+     "இயங்குதளம்",
+     "மவுஸ்"
+    ],
+    "explain": "Linux போன்ற இயங்குதளம் எந்த நிரல் செயலி, நினைவகம், கோப்புகளைப் பயன்படுத்தும் என்று முடிவு செய்கிறது; நூலகர் புத்தகங்களையும் உறுப்பினர்களையும் நிர்வகிப்பது போல.",
+    "hint": "சுட்டிக்காட்டும் கருவி அல்ல, நிர்வகிப்பவரை நினைத்துப் பாருங்கள்."
+   }
+  },
+  {
+   "id": "la-s2",
+   "week": 2,
+   "tier": "school",
+   "type": "match",
+   "skill": "Relate folder names to purposes",
+   "difficulty": 1,
+   "marks": 2,
+   "en": {
+    "q": "Linux keeps things in standard folders. Match each folder to its everyday meaning.",
+    "pairs": [
+     {
+      "l": "/home",
+      "r": "Each person's own files"
+     },
+     {
+      "l": "/etc",
+      "r": "Settings and configuration"
+     },
+     {
+      "l": "/var/log",
+      "r": "Diary of what happened"
+     },
+     {
+      "l": "/tmp",
+      "r": "Short-term scratch space"
+     }
+    ],
+    "explain": "Standard folders mean an administrator always knows where to look for settings, logs and user files."
+   },
+   "ta": {
+    "q": "Linux பொருட்களை வழக்கமான கோப்புறைகளில் வைக்கிறது. ஒவ்வொரு கோப்புறையையும் அதன் அன்றாடப் பொருளுடன் பொருத்துங்கள்.",
+    "pairs": [
+     {
+      "l": "/home",
+      "r": "ஒவ்வொருவரின் சொந்தக் கோப்புகள்"
+     },
+     {
+      "l": "/etc",
+      "r": "அமைப்புகள் மற்றும் கட்டமைப்பு"
+     },
+     {
+      "l": "/var/log",
+      "r": "என்ன நடந்தது என்ற நாட்குறிப்பு"
+     },
+     {
+      "l": "/tmp",
+      "r": "குறுகிய கால தற்காலிக இடம்"
+     }
+    ],
+    "explain": "நிலையான கோப்புறைகள் இருப்பதால் அமைப்புகள், பதிவுகள், பயனர் கோப்புகளை எங்கே தேடுவது என்று நிர்வாகிக்குத் தெரியும்."
+   }
+  },
+  {
+   "id": "la-s3",
+   "week": 3,
+   "tier": "school",
+   "type": "mcq",
+   "skill": "Explain least privilege",
+   "difficulty": 1,
+   "marks": 1,
+   "answer": 2,
+   "en": {
+    "q": "In a school, only teachers can open the exam question cupboard. Which idea does this match?",
+    "options": [
+     "Everyone gets the key to be fair",
+     "The key is hidden in the staff room drawer",
+     "Only the people who need access get access"
+    ],
+    "explain": "Giving only the needed people access is the least privilege idea used for Linux file permissions.",
+    "hint": "Who really needs the key?"
+   },
+   "ta": {
+    "q": "பள்ளியில் தேர்வு வினாத்தாள் அலமாரியை ஆசிரியர்கள் மட்டுமே திறக்க முடியும். இது எந்த யோசனையைக் குறிக்கிறது?",
+    "options": [
+     "நியாயத்துக்காக எல்லோருக்கும் சாவி கொடுப்பது",
+     "சாவியை ஆசிரியர் அறை இழுப்பறையில் மறைப்பது",
+     "தேவைப்படுபவர்களுக்கு மட்டுமே அணுகல் தருவது"
+    ],
+    "explain": "தேவையானவர்களுக்கு மட்டும் அணுகல் தருவது Linux கோப்பு அனுமதிகளில் பயன்படுத்தப்படும் குறைந்தபட்ச சிறப்புரிமை என்ற யோசனை.",
+    "hint": "உண்மையில் யாருக்குச் சாவி தேவை?"
+   }
+  },
+  {
+   "id": "la-s4",
+   "week": 5,
+   "tier": "school",
+   "type": "sequence",
+   "skill": "Order the steps of starting a service",
+   "difficulty": 1,
+   "marks": 2,
+   "en": {
+    "q": "A canteen opens each morning. Put these steps of opening a canteen in order, like a service starting on a server.",
+    "items": [
+     "Unlock the door",
+     "Switch on the stove and lights",
+     "Check that everything is ready",
+     "Start serving customers"
+    ],
+    "explain": "A server service also starts, prepares and checks itself before it accepts requests from users."
+   },
+   "ta": {
+    "q": "கேண்டீன் தினமும் காலை திறக்கிறது. சர்வரில் சேவை தொடங்குவது போல, கேண்டீன் திறக்கும் படிகளை வரிசைப்படுத்துங்கள்.",
+    "items": [
+     "கதவைத் திறப்பது",
+     "அடுப்பையும் விளக்குகளையும் இயக்குவது",
+     "எல்லாம் தயாரா என்று சரிபார்ப்பது",
+     "வாடிக்கையாளர்களுக்குப் பரிமாறத் தொடங்குவது"
+    ],
+    "explain": "சர்வரில் சேவையும் பயனர் கோரிக்கைகளை ஏற்கும் முன் தொடங்கி, தயாராகி, தன்னைச் சரிபார்த்துக்கொள்ளும்."
+   },
+   "diagram": {
+    "kind": "flow",
+    "nodes": [
+     {
+      "en": "Start",
+      "ta": "தொடக்கம்"
+     },
+     {
+      "en": "Prepare",
+      "ta": "தயாராதல்"
+     },
+     {
+      "en": "Check",
+      "ta": "சரிபார்த்தல்"
+     },
+     {
+      "en": "Serve",
+      "ta": "சேவை"
+     }
+    ],
+    "alt": {
+     "en": "Start, prepare, check and serve in order.",
+     "ta": "தொடக்கம், தயாராதல், சரிபார்த்தல், சேவை என்ற வரிசை."
+    }
+   }
+  },
+  {
+   "id": "la-c1",
+   "week": 3,
+   "tier": "college",
+   "type": "mcq",
+   "skill": "Read octal permissions",
+   "difficulty": 2,
+   "marks": 2,
+   "answer": 1,
+   "en": {
+    "q": "A file has mode 640. What can members of the file's group do?",
+    "options": [
+     "Read and write",
+     "Read only",
+     "Read, write and execute",
+     "Nothing"
+    ],
+    "explain": "640 means owner rw- (6), group r-- (4) and others --- (0), so the group can only read.",
+    "hint": "Take the middle digit: 4 is read."
+   },
+   "ta": {
+    "q": "ஒரு கோப்பின் முறை 640 ஆகும். அந்தக் கோப்பின் குழு உறுப்பினர்கள் என்ன செய்யலாம்?",
+    "options": [
+     "படிக்கவும் எழுதவும்",
+     "படிக்க மட்டும்",
+     "படிக்க, எழுத, இயக்க",
+     "எதுவும் இல்லை"
+    ],
+    "explain": "640 என்றால் உரிமையாளர் rw- (6), குழு r-- (4), பிறர் --- (0); எனவே குழு படிக்க மட்டுமே முடியும்.",
+    "hint": "நடுவில் உள்ள இலக்கத்தைப் பாருங்கள்: 4 என்றால் படிப்பது."
+   }
+  },
+  {
+   "id": "la-c2",
+   "week": 4,
+   "tier": "college",
+   "type": "multi",
+   "skill": "Choose safe package management practice",
+   "difficulty": 2,
+   "marks": 2,
+   "answer": [
+    0,
+    2
+   ],
+   "en": {
+    "q": "You must install software on an Ubuntu Server. Which are good practices?",
+    "options": [
+     "Refresh package lists, then install from the official repository",
+     "Download a random installer script from a forum and run it as root",
+     "Review the list of packages to be upgraded before confirming",
+     "Disable updates so nothing ever changes"
+    ],
+    "explain": "Official repositories and reviewing changes keep the system trusted and predictable. Blind scripts and disabled updates both create risk."
+   },
+   "ta": {
+    "q": "நீங்கள் Ubuntu Server-இல் மென்பொருள் நிறுவ வேண்டும். எவை நல்ல நடைமுறைகள்?",
+    "options": [
+     "தொகுப்புப் பட்டியலைப் புதுப்பித்து அதிகாரப்பூர்வ repository-இலிருந்து நிறுவுவது",
+     "ஒரு மன்றத்திலிருந்து தெரியாத நிறுவல் script-ஐ எடுத்து root ஆக இயக்குவது",
+     "உறுதி செய்யும் முன் மேம்படுத்தப்படவுள்ள தொகுப்புகளின் பட்டியலைப் பார்ப்பது",
+     "எதுவும் மாறக்கூடாது என்று புதுப்பிப்புகளை நிறுத்தி வைப்பது"
+    ],
+    "explain": "அதிகாரப்பூர்வ repository-யும் மாற்றங்களைப் பார்ப்பதும் அமைப்பை நம்பகமாக வைக்கும். தெரியாத script-ம் நிறுத்தப்பட்ட புதுப்பிப்புகளும் ஆபத்து."
+   }
+  },
+  {
+   "id": "la-c3",
+   "week": 6,
+   "tier": "college",
+   "type": "match",
+   "skill": "Match networking commands to tasks",
+   "difficulty": 2,
+   "marks": 3,
+   "en": {
+    "q": "Match each command to what it is used for.",
+    "pairs": [
+     {
+      "l": "ip addr",
+      "r": "Show the machine's IP addresses"
+     },
+     {
+      "l": "ping",
+      "r": "Test whether a host replies"
+     },
+     {
+      "l": "dig",
+      "r": "Look up a DNS record"
+     },
+     {
+      "l": "ss -tulpn",
+      "r": "List listening ports and their programs"
+     }
+    ],
+    "explain": "Knowing the right tool for each layer (address, reachability, name, port) makes diagnosis faster."
+   },
+   "ta": {
+    "q": "ஒவ்வொரு கட்டளையையும் அதன் பயன்பாட்டுடன் பொருத்துங்கள்.",
+    "pairs": [
+     {
+      "l": "ip addr",
+      "r": "கணினியின் IP முகவரிகளைக் காட்டும்"
+     },
+     {
+      "l": "ping",
+      "r": "ஒரு host பதில் தருகிறதா என்று சோதிக்கும்"
+     },
+     {
+      "l": "dig",
+      "r": "DNS பதிவைத் தேடும்"
+     },
+     {
+      "l": "ss -tulpn",
+      "r": "கேட்கும் போர்ட்களையும் அவற்றின் நிரல்களையும் காட்டும்"
+     }
+    ],
+    "explain": "ஒவ்வொரு அடுக்குக்கும் (முகவரி, அடைதல், பெயர், போர்ட்) சரியான கருவியை அறிந்தால் சிக்கலை வேகமாகக் கண்டறியலாம்."
+   },
+   "diagram": {
+    "kind": "layers",
+    "nodes": [
+     {
+      "en": "Application (curl, browser)",
+      "ta": "பயன்பாடு (curl, உலாவி)"
+     },
+     {
+      "en": "Name lookup (dig)",
+      "ta": "பெயர் தேடல் (dig)"
+     },
+     {
+      "en": "Port (ss)",
+      "ta": "போர்ட் (ss)"
+     },
+     {
+      "en": "IP reachability (ping)",
+      "ta": "IP அடைவு (ping)"
+     },
+     {
+      "en": "Interface address (ip addr)",
+      "ta": "இடைமுக முகவரி (ip addr)"
+     }
+    ],
+    "alt": {
+     "en": "Layers to check when a service is unreachable.",
+     "ta": "சேவை அடைய முடியாதபோது சரிபார்க்க வேண்டிய அடுக்குகள்."
+    }
+   }
+  },
+  {
+   "id": "la-c4",
+   "week": 7,
+   "tier": "college",
+   "type": "mcq",
+   "skill": "Predict shell script output",
+   "difficulty": 2,
+   "marks": 2,
+   "answer": 0,
+   "en": {
+    "q": "What does this script print?\ncount=0\nfor f in a.txt b.txt c.txt; do\n  count=$((count+1))\ndone\necho \"Files: $count\"",
+    "options": [
+     "Files: 3",
+     "Files: 0",
+     "Files: a.txt b.txt c.txt",
+     "An error"
+    ],
+    "explain": "The loop runs once for each of the three names and adds 1 each time, so count ends at 3.",
+    "hint": "Count the loop passes."
+   },
+   "ta": {
+    "q": "இந்த script என்ன அச்சிடும்?\ncount=0\nfor f in a.txt b.txt c.txt; do\n  count=$((count+1))\ndone\necho \"Files: $count\"",
+    "options": [
+     "Files: 3",
+     "Files: 0",
+     "Files: a.txt b.txt c.txt",
+     "பிழை"
+    ],
+    "explain": "மூன்று பெயர்களுக்கும் ஒவ்வொரு முறை loop இயங்கி ஒவ்வொரு முறையும் 1 கூட்டுவதால் count 3 ஆகும்.",
+    "hint": "loop எத்தனை முறை இயங்குகிறது என்று எண்ணுங்கள்."
+   }
+  },
+  {
+   "id": "la-p1",
+   "week": 6,
+   "tier": "professional",
+   "type": "sequence",
+   "skill": "Secure SSH access",
+   "difficulty": 3,
+   "marks": 3,
+   "en": {
+    "q": "You must move a server from password SSH login to key-based login safely. Order the steps.",
+    "items": [
+     "Generate a key pair on your laptop",
+     "Copy the public key to the server user's authorized_keys",
+     "Test key login in a new terminal while keeping the old session open",
+     "Disable password authentication and reload sshd"
+    ],
+    "explain": "Test key login before disabling passwords, in a second session, so a mistake does not lock you out."
+   },
+   "ta": {
+    "q": "ஒரு சர்வரில் கடவுச்சொல் SSH உள்நுழைவில் இருந்து விசை அடிப்படையிலான உள்நுழைவுக்குப் பாதுகாப்பாக மாற வேண்டும். படிகளை வரிசைப்படுத்துங்கள்.",
+    "items": [
+     "உங்கள் லேப்டாப்பில் key pair உருவாக்குவது",
+     "பொது விசையை சர்வர் பயனரின் authorized_keys-இல் சேர்ப்பது",
+     "பழைய அமர்வைத் திறந்து வைத்துக்கொண்டு புதிய terminal-இல் விசை உள்நுழைவைச் சோதிப்பது",
+     "கடவுச்சொல் அங்கீகாரத்தை நிறுத்தி sshd-ஐ reload செய்வது"
+    ],
+    "explain": "கடவுச்சொல்லை நிறுத்தும் முன் இரண்டாவது அமர்வில் விசை உள்நுழைவைச் சோதித்தால் தவறு நடந்தாலும் பூட்டப்பட மாட்டீர்கள்."
+   }
+  },
+  {
+   "id": "la-p2",
+   "week": 8,
+   "tier": "professional",
+   "type": "mcq",
+   "skill": "Diagnose a full disk",
+   "difficulty": 3,
+   "marks": 3,
+   "answer": 2,
+   "en": {
+    "q": "A web application on your server shows errors. df -h reports / is 100% full and the application writes logs to /var/log/app. What is the best first fix?",
+    "options": [
+     "Reboot the server",
+     "Delete everything under /var",
+     "Find the largest log files, archive or truncate old ones, and add log rotation",
+     "Reinstall the application"
+    ],
+    "explain": "Find what is filling the disk, free space safely, then prevent a repeat with log rotation. Deleting all of /var can break the system.",
+    "hint": "Fix the cause, then prevent it."
+   },
+   "ta": {
+    "q": "உங்கள் சர்வரில் உள்ள வலைப் பயன்பாடு பிழைகளைக் காட்டுகிறது. df -h என்பது / 100% நிரம்பியுள்ளது என்றும், பயன்பாடு /var/log/app-இல் பதிவுகளை எழுதுகிறது என்றும் காட்டுகிறது. சிறந்த முதல் தீர்வு எது?",
+    "options": [
+     "சர்வரை reboot செய்வது",
+     "/var-இன் கீழ் உள்ள அனைத்தையும் அழிப்பது",
+     "பெரிய பதிவுக் கோப்புகளைக் கண்டறிந்து, பழையவற்றை archive அல்லது truncate செய்து, log rotation சேர்ப்பது",
+     "பயன்பாட்டை மீண்டும் நிறுவுவது"
+    ],
+    "explain": "எது இடத்தை நிரப்புகிறது என்று கண்டறிந்து பாதுகாப்பாக இடம் விடுவித்து, log rotation மூலம் மீண்டும் நிகழாமல் தடுக்கவும். /var முழுவதையும் அழித்தால் அமைப்பு பாதிக்கலாம்.",
+    "hint": "காரணத்தைச் சரிசெய்து, பின் மீண்டும் நிகழாமல் தடுங்கள்."
+   },
+   "diagram": {
+    "kind": "flow",
+    "nodes": [
+     {
+      "en": "df -h shows 100% used",
+      "ta": "df -h 100% என்று காட்டுகிறது"
+     },
+     {
+      "en": "du finds large log files",
+      "ta": "du பெரிய பதிவுக் கோப்புகளைக் காண்கிறது"
+     },
+     {
+      "en": "Archive or truncate old logs",
+      "ta": "பழைய பதிவுகளை archive/truncate செய்வது"
+     },
+     {
+      "en": "Add log rotation",
+      "ta": "log rotation சேர்ப்பது"
+     }
+    ],
+    "alt": {
+     "en": "Steps from finding a full disk to preventing it again.",
+     "ta": "நிரம்பிய டிஸ்கைக் கண்டறிவதிலிருந்து மீண்டும் நிகழாமல் தடுப்பது வரையிலான படிகள்."
+    }
+   }
+  },
+  {
+   "id": "la-p3",
+   "week": 3,
+   "tier": "professional",
+   "type": "multi",
+   "skill": "Apply least privilege for contractors",
+   "difficulty": 3,
+   "marks": 3,
+   "answer": [
+    1,
+    3
+   ],
+   "en": {
+    "q": "A contractor needs to restart the web service on your production server only. Which approaches follow least privilege?",
+    "options": [
+     "Share the root password with them",
+     "Give a named account and allow only the specific restart command through a sudoers drop-in",
+     "Add them to the admin group so it is easier",
+     "Remove their access and review the sudo log when the work ends"
+    ],
+    "explain": "Named accounts with narrowly scoped sudo rights, plus removal and review after the job, keep access minimal and traceable. Shared root passwords and broad groups do not."
+   },
+   "ta": {
+    "q": "ஒரு ஒப்பந்தப் பணியாளர் உங்கள் production சர்வரில் வலைச் சேவையை மட்டும் restart செய்ய வேண்டும். எந்த அணுகுமுறைகள் குறைந்தபட்ச சிறப்புரிமையைப் பின்பற்றுகின்றன?",
+    "options": [
+     "root கடவுச்சொல்லை அவருடன் பகிர்வது",
+     "பெயரிட்ட கணக்கு கொடுத்து, sudoers drop-in மூலம் அந்தக் குறிப்பிட்ட restart கட்டளையை மட்டும் அனுமதிப்பது",
+     "எளிதாக இருக்க அவரை admin குழுவில் சேர்ப்பது",
+     "பணி முடிந்ததும் அவரது அணுகலை நீக்கி, sudo பதிவை மதிப்பாய்வு செய்வது"
+    ],
+    "explain": "குறிப்பிட்ட sudo உரிமையுடன் பெயரிட்ட கணக்கும், பணிக்குப் பின் நீக்கலும் மதிப்பாய்வும் அணுகலைக் குறைவாகவும் கண்காணிக்கக்கூடியதாகவும் வைக்கும். பகிரப்பட்ட root கடவுச்சொல்லும் பரந்த குழுக்களும் அப்படி அல்ல."
+   }
+  },
+  {
+   "id": "la-p4",
+   "week": 5,
+   "tier": "professional",
+   "type": "mcq",
+   "skill": "Make a service survive reboot and crashes",
+   "difficulty": 2,
+   "marks": 2,
+   "answer": 0,
+   "en": {
+    "q": "Your custom application service stops after every reboot and when it crashes. Which change fixes both?",
+    "options": [
+     "Run systemctl enable and set Restart=on-failure in the unit file",
+     "Add the command to your personal notes",
+     "Ask users to start it manually each morning",
+     "Run it inside a terminal window left open"
+    ],
+    "explain": "enable starts the unit at boot and Restart=on-failure brings it back after a crash. Manual steps and open terminals are not reliable."
+   },
+   "ta": {
+    "q": "உங்கள் தனிப்பயன் பயன்பாட்டுச் சேவை ஒவ்வொரு reboot-க்குப் பிறகும், crash ஆகும்போதும் நின்றுவிடுகிறது. இரண்டையும் சரிசெய்யும் மாற்றம் எது?",
+    "options": [
+     "systemctl enable இயக்கி, unit கோப்பில் Restart=on-failure அமைப்பது",
+     "கட்டளையை உங்கள் தனிப்பட்ட குறிப்புகளில் சேர்ப்பது",
+     "ஒவ்வொரு காலையும் பயனர்கள் கைமுறையாகத் தொடங்கச் சொல்வது",
+     "terminal சாளரத்தைத் திறந்தே வைத்து அதில் இயக்குவது"
+    ],
+    "explain": "enable boot-இல் unit-ஐத் தொடங்கும்; Restart=on-failure crash-க்குப் பின் மீண்டும் இயக்கும். கைமுறைப் படிகளும் திறந்த terminal-களும் நம்பகமானவை அல்ல."
+   }
+  }
+ ]
+}
