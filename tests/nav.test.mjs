@@ -22,7 +22,9 @@ test('links never point learners or parents at staff areas, and staff roles get 
   assert.deepEqual(nav.linksFor('counsellor').map(l => l.href), ['/admin/leads']);
   assert.ok(!nav.linksFor('trainer').some(l => l.href === '/admin/fees'), 'trainers get no fee link');
   assert.ok(!nav.linksFor('academic_head').some(l => l.href === '/admin/fees' || l.href === '/admin/leads'), 'academic heads get no fee or lead link');
-  assert.ok(nav.linksFor('institute_admin').some(l => l.href === '/admin/fees'));
+  assert.ok(!nav.linksFor('institute_admin').some(l => l.href === '/admin/fees'), 'institute administrators get no fee link');
+  assert.ok(!nav.linksFor('admin').some(l => l.href === '/admin/fees'), 'administrators get no fee link');
+  assert.ok(nav.linksFor('super_admin').some(l => l.href === '/admin/fees'), 'the super administrator keeps the fee link');
   const hrefs = nav.linksFor('admin').map(l => l.href); assert.equal(new Set(hrefs).size, hrefs.length, 'no duplicate links');
 });
 
@@ -70,7 +72,7 @@ test('the staff sidebar covers every destination of a role, in sensible groups, 
   }
   for (const role of ['learner', 'parent', null]) assert.deepEqual(nav.staffGroups(role), []);
   const tabs = r => nav.staffGroups(r).flatMap(g => g.items).filter(i => i.href.includes('?tab=')).map(i => i.href);
-  assert.equal(tabs('admin').length, 5); assert.deepEqual(tabs('counsellor'), []); assert.deepEqual(tabs('finance_admin'), []); assert.deepEqual(tabs('academic_head'), []); assert.equal(tabs('trainer').length, 2);
+  assert.equal(tabs('admin').length, 4); assert.deepEqual(tabs('counsellor'), []); assert.deepEqual(tabs('finance_admin'), []); assert.deepEqual(tabs('academic_head'), []); assert.equal(tabs('trainer').length, 1);
   assert.ok(!nav.staffGroups('trainer').flatMap(g => g.items).some(i => /fees|leads|accounts/i.test(i.href)), 'a trainer is offered no fees, leads or accounts');
   assert.ok(nav.staffGroups('admin', {corporateQueries: true}).flatMap(g => g.items).some(i => i.href === '/admin/corporate-queries')); assert.ok(!nav.staffGroups('admin').flatMap(g => g.items).some(i => i.href === '/admin/corporate-queries'));
   assert.ok(!nav.staffGroups('counsellor', {corporateQueries: true}).flatMap(g => g.items).some(i => i.href === '/admin/corporate-queries'));
@@ -125,6 +127,6 @@ test('a recruiter has their own small workspace and cannot be sent to any other 
   assert.deepEqual(nav.staffGroups('recruiter'), []);
 });
 
-test('assessment and gradebook entry points are available only to the appropriate workspaces',()=>{for(const role of ['admin','super_admin','institute_admin','academic_head','trainer'])for(const href of ['/admin/assessments','/trainer/gradebook','/trainer/quizzes'])assert.ok(nav.linksFor(role).some(l=>l.href===href),role+':'+href);assert.ok(nav.linksFor('learner').some(l=>l.href==='/learn/gradebook'));for(const role of ['finance_admin','counsellor','parent','recruiter'])assert.ok(!nav.linksFor(role).some(l=>l.href.includes('gradebook')||l.href==='/admin/assessments'));});
+test('assessments are one menu item per workspace, and gradebook entry points reach the appropriate roles',()=>{const A=['/admin/assessments','/trainer/quizzes','/admin/questions'];for(const role of ['admin','super_admin','institute_admin','academic_head','trainer']){const links=nav.linksFor(role);assert.equal(links.filter(l=>A.includes(l.href)).length,1,role+': one Assessments item');assert.ok(links.some(l=>A.includes(l.href)&&l.label==='Assessments'),role);assert.ok(links.some(l=>l.href==='/trainer/gradebook'),role+':gradebook');}assert.ok(nav.linksFor('trainer').some(l=>l.href==='/trainer/quizzes'),'trainers land on assigning');assert.ok(nav.linksFor('learner').some(l=>l.href==='/learn/gradebook'));for(const role of ['finance_admin','counsellor','parent','recruiter'])assert.ok(!nav.linksFor(role).some(l=>l.href.includes('gradebook')||A.includes(l.href)));for(const p of A)assert.ok(nav.staffItemActive(nav.linksFor('admin').find(l=>A.includes(l.href)).href,p,null),'Assessments is current on '+p);});
 
 test('written assignments are absent from navigation and shortcuts for every portal role',()=>{for(const role of ['learner','trainer','academic_head','admin','institute_admin','super_admin','parent']){const paths=nav.workspaceGroups(role).flatMap(g=>g.items.map(i=>i.href));assert.ok(!paths.includes('/learn/assignments'));assert.ok(!paths.includes('/trainer/assignments'));}});

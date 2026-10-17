@@ -35,7 +35,7 @@ async function login(role) {
 }
 async function chooseCourse(p) {
   // the Question bank's course chooser is a search box (role=combobox): type, then pick the option
-  await waitText(p, /Question bank/); await p.waitForSelector('input[aria-label="Search and select a course"]', {timeout: 30000}).catch(() => {});
+  await waitText(p, /Question bank|Questions/); await p.waitForSelector('input[aria-label="Search and select a course"]', {timeout: 30000}).catch(() => {});
   for (let k = 0; k < 4; k++) {
     if (!(await p.$('input[aria-label="Search and select a course"]'))) return false;
     await p.evaluate(() => { const i = document.querySelector('input[aria-label="Search and select a course"]'); i.scrollIntoView({block: 'center'}); i.focus(); i.select?.(); });
@@ -64,7 +64,7 @@ step(drafts.length + approvedBefore >= 5, `${drafts.length + approvedBefore} imp
 
 // ---- 1. academic head writes a question through the form ----
 const ac = await login('academic'); await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'});
-step(await chooseCourse(ac), 'the academic head opens the Question bank for Computer Basics');
+step(await chooseCourse(ac), 'the academic head opens Assessments → Questions for Computer Basics');
 await ac.evaluate(() => { const d = [...document.querySelectorAll('details')].find(x => /Add or import questions/.test(x.querySelector('summary')?.textContent || '')); if (d) d.open = true; });   // the authoring tools sit in a collapsible panel
 await clickText(ac, 'summary', 'Write a new question'); await ac.waitForSelector('form.qf');
 await clickText(ac, 'button', 'Save as draft', 'form.qf');
@@ -104,7 +104,7 @@ await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await
 step(await rowClick(ac, T, 'Publish for assignment') && await waitText(ac, /Quiz published|Ready to assign|Published/), 'the academic head publishes it');
 
 // ---- 5. trainer assigns it to a batch ----
-const tr = await login('trainer'); await tr.goto(BASE + '/trainer/quizzes', {waitUntil: 'domcontentloaded'}); step(await waitText(tr, /Batch assessments|Quizzes for my batches/) && await waitText(tr, /CB-MORNING/), 'the trainer sees their batch on the Quizzes page');
+const tr = await login('trainer'); await tr.goto(BASE + '/trainer/quizzes', {waitUntil: 'domcontentloaded'}); step(await waitText(tr, /Assign to batches|Batch assessments|Quizzes for my batches/) && await waitText(tr, /CB-MORNING/), 'the trainer sees their batch on the Quizzes page');
 const own = await tr.evaluate(() => !!document.querySelector('a[href="/admin/questions"]') && /Question bank and quizzes|Create a quiz/.test(document.body?.innerText || '')); step(!own, 'the trainer is not offered quiz authoring');
 await sleep(500); const optVal = await tr.evaluate(t => { const o = [...document.querySelectorAll('select[name=quizId] option, form select[required] option')].find(x => x.textContent.includes(t)); return o?.value || null; }, T); step(!!optVal, 'the published quiz is offered for assignment');
 await tr.evaluate(v => { const s = document.querySelector('select[name=quizId]') || [...document.querySelectorAll('form select[required]')].find(x => [...x.options].some(o => o.value === v)); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, v); s.dispatchEvent(new Event('change', {bubbles: true})); }, optVal);

@@ -24,7 +24,7 @@ export async function quoteFee(db: Db, actor: Actor | null, courseId: string) {
 
 /** Approved fees on course pages are restricted to administrator roles. Other staff, even with a quotation grant, receive no amounts. */
 export async function staffFeeNotes(db: Db, actor: Actor | null) {
-  if (!actor || !['super_admin', 'institute_admin', 'admin', 'finance_admin'].includes(actor.role) || !await can(db, actor, 'fees.read')) return {fees: [] as {course_id: string; amount: number}[]};
+  if (!actor || !['super_admin', 'finance_admin'].includes(actor.role) || !await can(db, actor, 'fees.read')) return {fees: [] as {course_id: string; amount: number}[]};
   const fees = (await db.prepare('SELECT course_id,amount FROM course_fees').all()).results as {course_id: string; amount: number}[];
   // One audit row per person per ten minutes: every public page view asks for these notes, and a row each time would bury the log.
   if (!await db.prepare("SELECT 1 AS ok FROM audit WHERE actor=? AND action='fee-notes' AND created>?").bind(actor.id, Date.now() - 600_000).first()) await audit(db, actor, 'fee-notes', 'public-pages');

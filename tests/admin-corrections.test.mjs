@@ -10,7 +10,7 @@ const load = await loadLib(['rbac', 'mailer', 'notifications', 'passwords', 'gra
 const rbac = await load('rbac'), P = await load('placement'), quiz = await load('quiz'), G = await load('guardians'), F = await load('fees');
 const {db, pg} = await newDb();
 const now = Date.now(), DAY = 86400_000;
-const users = {ah: 'academic_head', ad: 'institute_admin', f1: 'finance_admin', t1: 'trainer', t2: 'trainer', l1: 'learner', kid: 'learner', c1: 'counsellor'};
+const users = {ah: 'academic_head', ad: 'institute_admin', sa: 'super_admin', f1: 'finance_admin', t1: 'trainer', t2: 'trainer', l1: 'learner', kid: 'learner', c1: 'counsellor'};
 for (const [id, role] of Object.entries(users)) await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role,audience) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id, 'Name ' + id, id + '@x.in', '9000000000', 'Madurai', 'h', 's', now, role, id === 'kid' ? 'school' : 'college').run();
 await pg.exec(`INSERT INTO courses(id,title,category,summary,duration,fee,weeks) VALUES ('cb','Computer Basics','x','s','6w',0,6);
  INSERT INTO teaching(staff_id,course_id) VALUES ('t1','cb');
@@ -153,15 +153,15 @@ test('guardian links: relationship, phone and email can be corrected on a live l
 // ---- fees -------------------------------------------------------------------------------------------------------------------
 test('fee proposals: only the proposer withdraws, only while pending; the row is kept', async () => {
   const {id} = await F.proposeFee(db, as('f1'), 'cb', 12000, 'New syllabus adds a lab week');
-  await denied(F.withdrawFeeProposal(db, as('ad'), id), 403, /Only the person/);
+  await denied(F.withdrawFeeProposal(db, as('sa'), id), 403, /Only the person/);
   await denied(F.withdrawFeeProposal(db, as('t1'), id), 403);
   await F.withdrawFeeProposal(db, as('f1'), id);
   const p = await one('SELECT status,decided_by,decided_at FROM fee_proposals WHERE id=$1', id);
   assert.equal(p.status, 'withdrawn'); assert.equal(p.decided_by, null); assert.ok(p.decided_at);
   await denied(F.withdrawFeeProposal(db, as('f1'), id), 409);
-  await denied(F.decideFee(db, as('ad'), id, true), 409);
-  assert.equal((await F.feeSchedule(db, as('ad'))).proposals.length, 0, 'a withdrawn proposal is no longer pending');
+  await denied(F.decideFee(db, as('sa'), id, true), 409);
+  assert.equal((await F.feeSchedule(db, as('sa'))).proposals.length, 0, 'a withdrawn proposal is no longer pending');
   const again = (await F.proposeFee(db, as('f1'), 'cb', 13000, 'Revised after the withdrawal')).id;   // the course is free for a new proposal
-  await F.decideFee(db, as('ad'), again, true);
+  await F.decideFee(db, as('sa'), again, true);
   await denied(F.withdrawFeeProposal(db, as('f1'), again), 409, /already been decided/);
 });

@@ -1,4 +1,4 @@
-import {ArrowUpRight, Compass, Languages, Layers, Route, ShieldCheck, Target, Users, BookOpen, FlaskConical, BadgeCheck, MonitorCheck} from 'lucide-react';
+import {ArrowUpRight, Compass, Languages, Layers, Route, ShieldCheck, Target, Users, BookOpen, FlaskConical, BadgeCheck, MonitorCheck, FileText, MessagesSquare} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
 import {RouteHero} from './route-hero';
 import {FutureLabLazy} from './future-lab-lazy';
@@ -99,6 +99,18 @@ export async function SchoolHome() {
         </div>
       </section>
 
+      <section className="sh-sec sh-alt" aria-labelledby="sh-place">
+        <div className="sh-wrap">
+          <p className="sh-eyebrow">Placement assistance</p>
+          <h2 id="sh-place">From learning to your first job.</h2>
+          <ul className="sh-why">
+            <li><FileText size={24} strokeWidth={1.7} aria-hidden="true" /><h3>Job-ready resume</h3><p>An ATS-friendly resume built around your projects, reviewed one to one.</p></li>
+            <li><MessagesSquare size={24} strokeWidth={1.7} aria-hidden="true" /><h3>Mock interviews</h3><p>AI-supported practice interviews, then feedback from a person.</p></li>
+            <li><BadgeCheck size={24} strokeWidth={1.7} aria-hidden="true" /><h3>Skill Passport and openings</h3><p>A verified record employers can check, and introductions to openings shared with ADIVAS.</p></li>
+          </ul>
+          <p style={{marginTop: 24}}><a className="sh-btn red" href="/school/placements">See placement assistance <ArrowUpRight size={16} aria-hidden="true" /></a></p>
+        </div>
+      </section>
       <section className="sh-sec sh-trust-wrap">
         <div className="sh-wrap sh-trust">
           <ShieldCheck size={30} strokeWidth={1.7} aria-hidden="true" />

@@ -58,7 +58,7 @@ async function makeUser(role, name) {
   return {c, id: created.json.id, email, password};
 }
 const U = {};
-for (const [k, role] of [['trainer', 'trainer'], ['counsellor1', 'counsellor'], ['counsellor2', 'counsellor'], ['finance', 'finance_admin'], ['admin2', 'institute_admin'], ['learner1', 'learner'], ['learner2', 'learner'], ['academic', 'academic_head']]) U[k] = await makeUser(role, k);
+for (const [k, role] of [['trainer', 'trainer'], ['counsellor1', 'counsellor'], ['counsellor2', 'counsellor'], ['finance', 'finance_admin'], ['admin2', 'institute_admin'], ['sup', 'super_admin'], ['sup2', 'super_admin'], ['learner1', 'learner'], ['learner2', 'learner'], ['academic', 'academic_head']]) U[k] = await makeUser(role, k);
 const anon = new Client();
 
 console.log('Pricing security');
@@ -66,12 +66,14 @@ for (const [name, who] of [['anonymous', anon], ['learner', U.learner1.c], ['tra
   ok([401, 403].includes((await who.get('/api/fees?op=schedule')).status), `${name}: fee schedule refused`);
   ok([401, 403].includes((await who.get('/api/fees?op=quote&id=cloud-devops')).status), `${name}: fee quotation refused`);
 }
-const sched = await admin.get('/api/fees?op=schedule');
-ok(sched.status === 200 && sched.json.fees.length >= 50, 'administrator can read the fee schedule for every course');
+for (const [name, who] of [['administrator', admin], ['institute administrator', U.admin2.c]]) ok((await who.get('/api/fees?op=schedule')).status === 403, `${name}: fee schedule refused (fees are for Finance and the Super administrator)`);
+const sched = await U.sup.c.get('/api/fees?op=schedule');
+ok(sched.status === 200 && sched.json.fees.length >= 50, 'super administrator can read the fee schedule for every course');
 ok(sched.json.fees.find(f => f.course_id === 'cloud-devops')?.amount === 34900, 'Cloud & DevOps fee is preserved at 34,900');
 ok((await U.finance.c.get('/api/fees?op=schedule')).status === 200, 'finance administrator can read the schedule');
 { const notes = async c => (await c.get('/api/fees?op=staff-notes')).json.fees || [];
-  ok((await notes(U.admin2.c)).length > 0 && (await notes(U.finance.c)).length > 0, 'administrators and finance see the approved fees as a staff-only note on the public course pages');
+  ok((await notes(U.sup.c)).length > 0 && (await notes(U.finance.c)).length > 0, 'super administrators and finance see the approved fees as a staff-only note on the public course pages');
+  ok((await notes(U.admin2.c)).length === 0, 'institute administrators do not see fee notes');
   ok((await notes(anon)).length === 0 && (await notes(U.learner1.c)).length === 0 && (await notes(U.trainer.c)).length === 0 && (await notes(U.counsellor1.c)).length === 0, 'visitors, learners, trainers and counsellors without the quote grant get no fees from it'); }
 
 const staffView = await U.trainer.c.get('/api/lms?op=staff');
@@ -85,11 +87,12 @@ ok(prop.status === 200, 'finance administrator can propose a fee change');
 ok((await U.finance.c.post('/api/fees', {action: 'decide', proposalId: prop.json.id, approve: true})).status === 403, 'proposer (finance) cannot approve');
 ok((await U.learner1.c.post('/api/fees', {action: 'decide', proposalId: prop.json.id, approve: true})).status === 403, 'learner cannot approve');
 ok((await anon.post('/api/fees', {action: 'decide', proposalId: prop.json.id, approve: true})).status === 403, 'anonymous cannot approve');
-const own = await admin.post('/api/fees', {action: 'propose', courseId: 'dcad', amount: 18900, reason: 'Admin proposal for approval by peer'});
-ok((await admin.post('/api/fees', {action: 'decide', proposalId: own.json.id, approve: true})).status === 403, 'administrator cannot approve their own proposal');
-ok((await admin.post('/api/fees', {action: 'decide', proposalId: prop.json.id, approve: true})).status === 200, 'a different administrator approves the finance proposal');
-ok((await admin.get('/api/fees?op=schedule')).json.fees.find(f => f.course_id === 'dca').amount === 13900, 'approved fee is applied');
-ok((await U.admin2.c.post('/api/fees', {action: 'decide', proposalId: own.json.id, approve: false})).status === 200, 'second administrator rejects the other proposal');
+ok((await U.admin2.c.post('/api/fees', {action: 'decide', proposalId: prop.json.id, approve: true})).status === 403, 'institute administrator cannot approve fees');
+const own = await U.sup.c.post('/api/fees', {action: 'propose', courseId: 'dcad', amount: 18900, reason: 'Super admin proposal for approval by peer'});
+ok((await U.sup.c.post('/api/fees', {action: 'decide', proposalId: own.json.id, approve: true})).status === 403, 'super administrator cannot approve their own proposal');
+ok((await U.sup.c.post('/api/fees', {action: 'decide', proposalId: prop.json.id, approve: true})).status === 200, 'a super administrator approves the finance proposal');
+ok((await U.sup.c.get('/api/fees?op=schedule')).json.fees.find(f => f.course_id === 'dca').amount === 13900, 'approved fee is applied');
+ok((await U.sup2.c.post('/api/fees', {action: 'decide', proposalId: own.json.id, approve: false})).status === 200, 'second super administrator rejects the other proposal');
 
 console.log('Counsellor quote grant');
 ok((await U.counsellor1.c.post('/api/fees', {action: 'grant-quote', userId: U.counsellor1.id})).status === 403, 'counsellor cannot grant themselves access');

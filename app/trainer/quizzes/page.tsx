@@ -3,6 +3,7 @@ import {BatchAssignmentForm} from './batch-assignment-form';
 import {useRef, useState} from 'react';
 import {Gate, Msg, api, useLoad} from '@/app/portal-kit';
 import {PageHeader} from '@/app/ds';
+import {AssessmentTabs} from '@/app/assessment-tabs';
 
 const when = (t: number) => t ? new Date(t).toLocaleString('en-IN', {dateStyle: 'medium', timeStyle: 'short'}) : '';
 const stamp = (v: FormDataEntryValue | null) => v ? new Date(String(v)).getTime() : 0;
@@ -17,7 +18,8 @@ export default function TrainerQuizzes() {
 
   return (
     <>      <main id="main" className="st">
-        <PageHeader eyebrow="Teaching" title="Batch assessments" />
+        <PageHeader eyebrow="Assessments" title="Assign to batches" />
+        <AssessmentTabs current="assign" />
         <p className="cc-note">Assign published quizzes to your batches. Academic approval and publication happen before batch assignment.</p>
         <Msg m={msg} />
         <Gate state={data.state} error={data.error} who="staff">{data.data && (batches.length ? batches.map(b => {
@@ -39,7 +41,7 @@ export default function TrainerQuizzes() {
                 : <p className="cc-note" role="status">{courseQuizzes.length ? 'All published assessments for this course are already assigned to this batch. No further assignment is needed.' : `There is no published assessment for ${b.course_title} yet. Ask the academic head to publish one.`}</p>}
             </section>);
         }) : <p className="cc-note" role="status">You have no active batches yet. An administrator assigns you to a course and a batch (Administration, then Assignments and Batches).</p>)}</Gate>
-        {data.data?.canAuthor && <p className="cc-note">As academic staff you can also write and publish quizzes in the <a href="/admin/questions">Question bank</a>.</p>}
+        {data.data?.canAuthor && <p className="cc-note">As academic staff you can also write and publish quizzes under <a href="/admin/questions">Assessments → Questions</a>.</p>}
       </main>
     </>
   );

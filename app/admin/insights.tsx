@@ -41,7 +41,7 @@ export function Insights({title, subtitle, eyebrow}: {title: string; subtitle: s
         <Card title="Admissions funnel" action={<a className="ds-link" href="/admin/leads">Open pipeline →</a>}>
           <Bars items={LEAD.map(([k, l]) => ({label: l, value: lead(k), tone: k === 'enrolled' ? 'ok' : 'brand'}))} />
         </Card>
-        <Card title="Question bank" action={<a className="ds-link" href="/admin/questions">Open →</a>}>
+        <Card title="Questions" action={<a className="ds-link" href="/admin/questions">Open →</a>}>
           <div style={{display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14}}><Chip tone="neutral">Draft {q('draft')}</Chip><Chip tone="warn">In review {q('under_review')}</Chip><Chip tone="ok">Approved {q('approved') + q('published')}</Chip></div>
           <p className="ds-note"><BookOpenCheck size={14} aria-hidden="true" style={{verticalAlign: '-2px'}} /> Every quiz draws exactly 20 questions. A question needs a different person to approve it before it can be used.</p>
           <p style={{margin: 0}}><ClipboardCheck size={14} aria-hidden="true" style={{verticalAlign: '-2px'}} /> <a className="ds-link" href="/admin/questions">Import or write questions</a></p>

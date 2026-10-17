@@ -1,4 +1,5 @@
 'use client';
+import {AssessmentTabs} from '@/app/assessment-tabs';
 import './question-bank.css';
 import {QuestionForm} from './question-form';
 import {BulkImport} from './bulk-import';
@@ -7,7 +8,7 @@ import {QuizBuilder} from './quiz-builder';
 import {QuestionReview} from './question-review';
 import {CoursePicker} from './course-picker';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {ArrowUpRight,Search} from 'lucide-react';
+import {Search} from 'lucide-react';
 import {PageHeader} from '@/app/ds';
 
 async function api(url:string,body?:unknown){
@@ -31,8 +32,8 @@ export default function QuestionBank(){
  const run=async(body:unknown,ok:string)=>{setBusy(true);try{await api('/api/quiz',body);if(activeCourse.current!==course)return;setMsg({t:'ok',m:ok});await refresh();}catch(e){if(activeCourse.current===course)setMsg({t:'err',m:(e as Error).message});}finally{setBusy(false);}};
  const selectCourse=(id:string)=>{if(id===course)return;activeCourse.current=id;version.current++;setCourse(id);setQuestions([]);setQuizzes([]);setLoading(true);setWeekFilter('');setTypeFilter('');setSearch('');setPage(1);setAiEdit(null);setMsg(null);};
  const afterSaved=(message:string)=>{if(activeCourse.current!==course)return;setMsg({t:'ok',m:message});setStatus('draft');setPage(1);void refresh();};
- if(denied)return <main id="main" className="st qbank-page"><PageHeader eyebrow="Teaching" title="Question bank"/><p role="alert">You do not have access to the question bank.</p></main>;
- if(!courses)return <main id="main" className="st qbank-page"><PageHeader eyebrow="Teaching" title="Question bank"/><p role="status">Loading your courses…</p></main>;
+ if(denied)return <main id="main" className="st qbank-page"><PageHeader eyebrow="Assessments" title="Questions"/><p role="alert">You do not have access to the question bank.</p></main>;
+ if(!courses)return <main id="main" className="st qbank-page"><PageHeader eyebrow="Assessments" title="Questions"/><p role="status">Loading your courses…</p></main>;
  const selected=courses.find(c=>c.id===course),approved=questions.filter(q=>['approved','published'].includes(q.review_status));
  const counts=(s:string)=>questions.filter(q=>s==='approved'?['approved','published'].includes(q.review_status):q.review_status===s).length;
  const words=search.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -40,13 +41,14 @@ export default function QuestionBank(){
  const pages=Math.max(1,Math.ceil(shown.length/PAGE_SIZE)),currentPage=Math.min(page,pages),offset=(currentPage-1)*PAGE_SIZE;
  const tabs=canAuthor?['questions','assessments']:['questions'];
  return <main id="main" className="st qbank-page">
-  <div className="qb-page-heading"><PageHeader eyebrow="Teaching · Assessment studio" title="Question bank" subtitle="Find a course, review its questions and prepare weekly assessments."/><a className="qb-shortcut" href="/admin/assessments">Assessment Centre <ArrowUpRight size={16} aria-hidden="true"/></a></div>
+  <div className="qb-page-heading"><PageHeader eyebrow="Assessments" title="Questions" subtitle="Write, import and review the questions for each course. Approved questions are used to build quizzes."/></div>
+  <AssessmentTabs current="questions"/>
   {msg&&<p className={'st-msg '+msg.t} role={msg.t==='err'?'alert':'status'}>{msg.m}</p>}
   {!courses.length?<p className="cc-note" role="status">Your assigned courses will appear here once an administrator adds you to a course.</p>:<>
    <section className="qb-course-panel" aria-label="Course selection"><CoursePicker courses={courses} value={course} onChange={selectCourse}/><div className="qb-course-caption"><span>COURSE WORKSPACE</span><strong>{selected?.title}</strong><small>{selected?.weeks} weekly plans · {size} questions per quiz</small></div></section>
    <dl className="qb-stats"><div><dt>Awaiting review</dt><dd>{loading?'—':counts('under_review')}</dd></div><div><dt>Approved questions</dt><dd>{loading?'—':counts('approved')}</dd></div><div><dt>Draft questions</dt><dd>{loading?'—':counts('draft')}</dd></div>{canAuthor&&<div><dt>Weekly assessments</dt><dd>{loading?'—':quizzes.filter(q=>q.kind==='weekly').length}</dd></div>}</dl>
    <details className="qb-help"><summary>How questions become a learner quiz</summary><p>Write or import questions, then send them for independent academic review. Only approved questions can be added to a quiz. After the quiz is approved and published, assign it to a batch. The author cannot approve their own work. School-level Tamil questions also need language review.</p></details>
-   <div className="qb-main-tabs" role="tablist" aria-label="Question bank sections">{tabs.map((name,i)=><button key={name} ref={el=>{tabRefs.current[i]=el;}} id={'qb-tab-'+name} type="button" role="tab" aria-selected={view===name} aria-controls={'qb-panel-'+name} tabIndex={view===name?0:-1} onClick={()=>setView(name)} onKeyDown={e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;setView(tabs[n]);tabRefs.current[n]?.focus();}}}>{name==='questions'?'Questions':'Weekly assessments'}<span>{name==='questions'?questions.length:quizzes.filter(q=>q.kind==='weekly').length}</span></button>)}</div>
+   <div className="qb-main-tabs" role="tablist" aria-label="Question sections">{tabs.map((name,i)=><button key={name} ref={el=>{tabRefs.current[i]=el;}} id={'qb-tab-'+name} type="button" role="tab" aria-selected={view===name} aria-controls={'qb-panel-'+name} tabIndex={view===name?0:-1} onClick={()=>setView(name)} onKeyDown={e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;setView(tabs[n]);tabRefs.current[n]?.focus();}}}>{name==='questions'?'Questions':'Weekly assessments'}<span>{name==='questions'?questions.length:quizzes.filter(q=>q.kind==='weekly').length}</span></button>)}</div>
    <section id="qb-panel-questions" role="tabpanel" aria-labelledby="qb-tab-questions" hidden={view!=='questions'}>
     <details className="qb-tools"><summary>Add or import questions</summary><div className="qb-author-tools">
      <details className="cc-mod"><summary>Write a new question</summary><QuestionForm key={course} course={course} weeks={selected?.weeks||1} onSave={async q=>{try{await api('/api/quiz',{action:'create-question',...(q as object)});afterSaved('Question saved as a draft. Send it for review when it is ready.');}catch(e){if(activeCourse.current===course)setMsg({t:'err',m:(e as Error).message});throw e;}}}/></details>
