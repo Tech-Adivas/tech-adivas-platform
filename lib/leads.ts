@@ -59,7 +59,7 @@ export async function createLead(db: Db, input: LeadInput) {
   const touch = async (existing: any) => {
     const merged = (existing.message + (message ? '\n---\n' + message : '')).slice(0, 2000);
     const bumped = priorityFor(requestType, courseId, source);   // a repeat request can only raise the priority
-    await db.prepare("UPDATE leads SET updated=?,message=?,request_type=CASE WHEN request_type='enquiry' THEN ? ELSE request_type END,priority=CASE WHEN ?>(CASE priority WHEN 'hot' THEN 2 WHEN 'warm' THEN 1 ELSE 0 END) THEN ? ELSE priority END,organisation=CASE WHEN organisation='' THEN ? ELSE organisation END,place=CASE WHEN place='' THEN ? ELSE place END,email_verified=CASE WHEN ?>0 AND email=? THEN ? ELSE email_verified END WHERE id=?").bind(now, merged, requestType, rankOf[bumped], bumped, organisation, place, emailVerified, email, emailVerified, existing.id).run();
+    await db.prepare("UPDATE leads SET updated=?,message=?,request_type=CASE WHEN request_type='enquiry' THEN ? ELSE request_type END,priority=CASE WHEN ?>(CASE priority WHEN 'hot' THEN 2 WHEN 'warm' THEN 1 ELSE 0 END) THEN ? ELSE priority END,organisation=CASE WHEN organisation='' THEN ? ELSE organisation END,place=CASE WHEN place='' THEN ? ELSE place END,email_verified=CASE WHEN ?::bigint>0 AND email=? THEN ?::bigint ELSE email_verified END WHERE id=?").bind(now, merged, requestType, rankOf[bumped], bumped, organisation, place, emailVerified, email, emailVerified, existing.id).run();
   };
   const existing = await open();
   if (existing) { await touch(existing); return {ok: true}; }

@@ -1,3 +1,4 @@
+import '../styles/for-corporate.css';
 import type {Metadata} from 'next';
 import {Footer, Header} from '../corp-chrome';
 import {ReadinessClient} from '../readiness-client';

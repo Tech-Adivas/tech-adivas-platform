@@ -23,7 +23,7 @@ export function PassportView({courses, verifyBase = '/verify/'}: {courses: Passp
             <div>{s.text}</div>
             <div style={{display: 'flex', alignItems: 'center', gap: 10, marginTop: 6}}>
               <span role="img" aria-label={`${label[s.level]}: step ${rank[s.level]} of 4`} style={{display: 'inline-flex', gap: 3}}>
-                {[1, 2, 3, 4].map(i => <span key={i} aria-hidden="true" style={{width: 22, height: 8, borderRadius: 4, background: i <= rank[s.level] ? '#b91c2c' : '#e4e4e7'}} />)}
+                {[1, 2, 3, 4].map(i => <span key={i} aria-hidden="true" style={{width: 22, height: 8, borderRadius: 4, background: i <= rank[s.level] ? 'var(--color-brand, #b91c2c)' : '#e4e4e7'}} />)}
               </span>
               <strong>{label[s.level]}</strong>
             </div>

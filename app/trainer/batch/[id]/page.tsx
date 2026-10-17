@@ -21,7 +21,7 @@ export default function BatchPage() {
   const now = Date.now();
   return (
     <>      <main id="main" className="st">
-        <p><a href="/trainer">← My batches</a></p>
+        <p><a className="ds-back" href="/trainer">← My batches</a></p>
         <Gate state={roster.state} error={roster.error} who="staff">{roster.data && <>
           <h1>{roster.data.batch.code} · {roster.data.batch.course_title}</h1>
           <p className="cc-note">Download for your records: <a href={`/api/exports?op=roster&batch=${roster.data.batch.id}`} download>roster</a> · <a href={`/api/exports?op=attendance&batch=${roster.data.batch.id}`} download>attendance</a> · <a href={`/api/exports?op=results&batch=${roster.data.batch.id}`} download>results</a> (CSV, opens in Excel)</p>

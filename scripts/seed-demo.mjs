@@ -100,6 +100,16 @@ if (emp.status === 200) {
   }
 }
 
+// 2b. Records behind pages that need an id, so the UI checks can open them (scripts/audit-plan.mjs): a certificate, a passport share link and a
+//     content draft. Each is optional; a failure only means that page is checked in its not-found state.
+const demoLinks = {};
+try { const c = await admin.post('/api/certs', {action: 'issue', studentId: meena.id, courseId: 'computer-basics', overrideReason: 'Demo certificate for the local test site'});
+  if (c.status === 200 && (c.json.code || c.json.verifyCode)) demoLinks.verify = '/verify/' + (c.json.code || c.json.verifyCode); else console.log('demo certificate not issued:', c.json?.error || c.status); } catch (e) { console.log('demo certificate:', e.message); }
+try { const sh = await meena.c.post('/api/passport', {action: 'share', courseIds: ['computer-basics'], showName: true, days: 30});
+  if (sh.status === 200 && sh.json.path) demoLinks.passport = sh.json.path; else console.log('demo passport link not created:', sh.json?.error || sh.status); } catch (e) { console.log('demo passport link:', e.message); }
+try { const d = await academic.c.post('/api/studio', {action: 'start', courseId: 'computer-basics'});
+  const id = d.json?.id || d.json?.version?.id; if (d.status === 200 && id) demoLinks.preview = '/admin/studio/preview?id=' + id; else console.log('demo content draft not started:', d.json?.error || d.status); } catch (e) { console.log('demo content draft:', e.message); }
+
 // 3. Stable logins for manual testing (LOCAL database only): the same password for every demo account and a fixed authenticator secret per
 //    account, so a login or an authenticator entry made once keeps working every time the demo is restarted. Never applies to a non-local database.
 const FIXED_PASSWORD = process.env.DEMO_PASSWORD || 'adivas@123';
@@ -136,5 +146,5 @@ ${accounts.some(x => x.secret) ? 'Staff accounts must enter a 6-digit authentica
 ${rows.join('\n')}
 `;
 writeFileSync('.local/test-credentials.md', md);
-writeFileSync('.local/test-credentials.json', JSON.stringify({base: BASE, accounts: accounts.map(({email, password, secret, role}) => ({email, password, secret, role}))}, null, 2));
+writeFileSync('.local/test-credentials.json', JSON.stringify({base: BASE, links: demoLinks, accounts: accounts.map(({email, password, secret, role}) => ({email, password, secret, role}))}, null, 2));
 console.log(`Created ${accounts.length} demo accounts. Credentials written to .local/test-credentials.md`);

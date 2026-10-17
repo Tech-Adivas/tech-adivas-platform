@@ -1,0 +1,35 @@
+/* Sign-in, reset and invitation pages (app/auth-shell.tsx, app/learn/page.tsx). */
+/* moved from theme-dark.css */
+html[data-theme=dark] .au-card{color:var(--color-ink)}
+
+/* ---- later fixes ---- */
+/* Login / reset / invitation pages on phones and tablets: the brand panel only takes the height it needs
+   (the full-height grid used to share spare height between the two rows, leaving a gap under the logo and above the card). */
+@media (max-width:900px){
+  .au{grid-template-rows:auto 1fr;align-content:start}
+  .au-brand{justify-content:flex-start !important;gap:14px !important;padding:20px 20px var(--sp-5) !important}
+  .au-brand .au-eyebrow{margin-bottom:6px}
+  .au-main{place-items:start center !important;padding:20px var(--sp-4) var(--sp-6) !important}
+}
+
+
+/* Login page help area (app/learn/page.tsx) */
+.au-expired{margin:0 0 14px;padding:10px 14px;border-radius:var(--radius-4);background:var(--color-page);border:1px solid #f3d38b;color:var(--color-warn);font-weight:600;font-size:.9rem}
+.au-help{margin-top:22px;padding-top:18px;border-top:1px solid var(--color-line);display:grid;gap:10px;text-align:center}
+.au-help-title{margin:0;color:var(--color-muted);font-size:.9rem;font-weight:600}
+.au-help-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2)}
+.au-help-actions a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border:1px solid var(--color-line);border-radius:var(--radius-4);color:var(--color-ink);font-weight:700;font-size:var(--text-md);text-decoration:none;background:var(--color-surface)}
+.au-help-actions a:hover{border-color:#da0202;color:#da0202}
+.au-links{display:flex;justify-content:center;gap:18px;margin-top:var(--sp-4);font-size:var(--text-sm)}
+.au-links a{color:var(--color-muted);text-decoration:none}
+.au-links a:hover{color:#da0202;text-decoration:underline}
+html[data-theme=dark] .au-expired{border-color:#6b5a26}
+
+/* Login / reset / invitation pages on wider screens: logo, pitch and footnote sit together as one block, centred beside the card
+   (the panel used to spread them over the full screen height, leaving large empty gaps). */
+@media (min-width:901px){
+  .au-brand{justify-content:center !important;gap:36px !important;padding:var(--sp-7) 56px !important}
+  .au-brand .au-pitch{margin:0}
+  .au-brand .au-foot{margin:0;padding-top:var(--sp-5);border-top:1px solid rgba(255,255,255,.22);max-width:520px}
+  .au-main{place-items:center}
+}

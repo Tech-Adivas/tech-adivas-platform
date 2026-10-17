@@ -1,0 +1,42 @@
+/* Buttons. Two styles, decided 2026-10-16: one for the public sites (school, corporate, sign-in), one for the signed-in workspace.
+   Use the classes below; sizes and colours come only from here (tokens.css), never from a page rule. */
+
+/* ---- Public: 48px, 10px corners, bold. Primary is brand red; .outline for second actions; .on-dark styles sit on dark or red bands. ---- */
+.nav-cta,.button,.btn,.cp-btn,.sh-btn,.pl-btn,.au-btn,.gd-btn,.cg-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:48px;padding:0 var(--sp-5);border:1px solid var(--color-brand);border-radius:var(--radius-4);background:var(--color-brand);color:var(--color-on-brand);font:inherit;font-size:var(--text-body);font-weight:700;line-height:1.2;text-decoration:none;cursor:pointer;transition:background var(--motion-fast),border-color var(--motion-fast),color var(--motion-fast)}
+:is(.nav-cta,.button,.btn,.cp-btn,.sh-btn,.pl-btn,.au-btn,.gd-btn,.cg-btn):hover{background:var(--color-brand-hover);border-color:var(--color-brand-hover);color:var(--color-on-brand)}
+/* outline */
+.button.outline,.btn.sec,.btn.ghost,.au-btn.alt,.gd-btn.alt,.cg-btn.alt,.cp-btn.light,
+main.cp .cp-hero .cp-btn.ghost-dark,main.cp .cp-page-hero .cp-btn.ghost-dark{background:var(--color-surface);color:var(--color-ink);border-color:var(--color-line-strong)}
+:is(.button.outline,.btn.sec,.btn.ghost,.au-btn.alt,.gd-btn.alt,.cg-btn.alt,.cp-btn.light):hover,
+main.cp :is(.cp-hero,.cp-page-hero) .cp-btn.ghost-dark:hover{background:var(--color-surface);color:var(--color-brand);border-color:var(--color-brand)}
+/* on dark or red bands */
+.cp-btn.ghost-dark,.sh-btn.line,.nav .button.outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+:is(.cp-btn.ghost-dark,.sh-btn.line,.nav .button.outline):hover{background:rgba(255,255,255,.12);color:#fff;border-color:#fff}
+.button.white{background:#fff;color:var(--brand-red);border-color:#fff}
+.button.white:hover{background:#fff;color:var(--brand-red-deep);border-color:#fff}
+:is(.nav-cta,.button,.btn,.cp-btn,.sh-btn,.pl-btn,.au-btn,.gd-btn,.cg-btn):disabled{opacity:.6;cursor:not-allowed}
+
+/* ---- Workspace: 40px, 10px corners. Default (.ds-btn, button.sec, .button.outline) is secondary; .primary and form submit buttons are ink; .danger is red. ---- */
+.ds-btn,.shell .button,.shell button.sec,.shell button.danger:not(.bx-icon):not(.bx-link),.shell form>button:not(.sec):not(.alt),.shell .field-span>button.primary{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:40px;padding:0 var(--sp-4);border:1px solid var(--color-line-strong);border-radius:var(--radius-4);background:var(--color-surface);color:var(--color-ink);font:inherit;font-size:var(--text-body);font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;transition:background var(--motion-fast),border-color var(--motion-fast)}
+:is(.ds-btn,.shell .button,.shell button.sec):hover{background:var(--color-page);color:var(--color-ink)}
+.ds-btn.primary,.shell .button.primary,.shell form>button:not(.sec):not(.alt):not(.danger),.shell .field-span>button.primary{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-surface)}
+:is(.ds-btn.primary,.shell .button.primary,.shell .field-span>button.primary):hover,.shell form>button:not(.sec):not(.alt):not(.danger):hover{background:var(--color-ink-hover);border-color:var(--color-ink-hover);color:var(--color-surface)}
+.ds-btn.danger,.shell button.danger:not(.bx-icon):not(.bx-link),.shell form>button.danger{background:var(--color-danger);border-color:var(--color-danger);color:var(--color-surface)}
+:is(.ds-btn.danger,.shell button.danger):hover{filter:brightness(.92)}
+:is(.ds-btn,.shell .button,.shell button.sec,.shell button.danger,.shell form>button):disabled{opacity:.6;cursor:not-allowed}
+
+/* ---- Button layout ---- */
+/* ---- Button rows, site-wide ----
+   Many screens place buttons side by side in a plain container; when the row wraps on narrow screens they touched or overlapped.
+   A container whose children are only buttons, links and small controls becomes a wrapping row with a consistent gap. */
+:is(div,p,span,footer,li):has(> :is(button,.ds-btn,.button,a.ds-btn) ~ :is(button,.ds-btn,.button,a)):not(:has(> :not(button,a,label,select,span,small,svg,input[type=hidden]))):not(.appbar-right,.appbar-user,.bx-seg,.pw-field,[role=tablist],[role=radiogroup],.ds-seg,.ac-status-tabs,.pl-lang){display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+/* Table cells cannot become flex rows without breaking the table, so buttons in them get spacing instead. */
+td > :is(button,.ds-btn,a.ds-btn) + :is(button,.ds-btn,a.ds-btn){margin-left:6px}
+td > :is(button,.ds-btn,a.ds-btn){margin-top:3px;margin-bottom:3px}
+button,.ds-btn{max-width:100%}
+.ds-actions{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;flex:none}
+.ds-actions .ds-btn{min-width:96px}
+
+/* ---- Links that act as controls (not links inside a sentence): at least 24px tall, 44px on touch screens (WCAG 2.5.8) ---- */
+.ds-link,.ds-back,.ds-step-text a,.ds-list a,.shell td>a{display:inline-flex;align-items:center;justify-content:center;min-height:24px;min-width:24px}
+@media (pointer:coarse){.ds-link,.ds-back,.ds-step-text a,.ds-list a,.shell td>a{min-height:44px;min-width:44px}.ds-step-text>strong{display:flex;align-items:center;min-height:44px}}

@@ -16,7 +16,7 @@ export default function CoursePage() {
       
       <main id="main" className="st ds-page">
         <Gate state={state} error={error}>{d && <>
-          <p><a href="/learn/home">← Dashboard</a></p>
+          <p><a className="ds-back" href="/learn/home">← Dashboard</a></p>
           <h1>{d.progress.title}</h1>
           <p>{d.progress.weeksDone} of {d.progress.weeks} weeks complete · week {d.progress.currentWeek} is open{d.progress.behind >= 2 ? ` · you are ${d.progress.behind} weeks behind; catch up when you can` : ''}.</p>
           <div className="db-bar" role="img" aria-label={`${d.progress.percent}% complete`}><span style={{width: d.progress.percent + '%'}} /></div>

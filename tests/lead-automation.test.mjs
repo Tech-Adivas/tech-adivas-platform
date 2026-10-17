@@ -58,3 +58,13 @@ test('lists put hot leads first and expose priority and source; counsellors stil
   assert.ok(all.length >= 6); assert.equal(all[0].priority, 'hot'); assert.ok(all.every(l => 'priority' in l && 'source_detail' in l));
   const mine = await L.listLeads(db, {id: 'c1', role: 'counsellor'}); assert.ok(mine.every(l => l.owner_id === 'c1'));
 });
+
+test('a second verified enquiry for the same course updates the lead (millisecond timestamps fit)', async () => {
+  const token = async email => { const id = crypto.randomUUID(), now = Date.now(); await pg.query("INSERT INTO contact_verifications(id,channel,target,code_hash,expires,attempts,created,verified_at,consumed) VALUES($1,'email',$2,'x',$3,0,$3,$3,0)", [id, email, now]); return id; };
+  const base = {name: 'Repeat Person', phone: '9876543299', email: 'repeat.person@example.test', organisation: 'Madura College', place: 'Madurai', consent: true, requestType: 'counselling', courseId: 'dca', source: 'career-guidance'};
+  await L.createLead(db, {...base, emailToken: await token(base.email), message: 'first'});
+  const again = await L.createLead(db, {...base, emailToken: await token(base.email), message: 'second'});
+  assert.equal(again.ok, true);
+  const r = (await pg.query("SELECT message,email_verified FROM leads WHERE phone_norm='9876543299'")).rows;
+  assert.equal(r.length, 1); assert.match(r[0].message, /first[\s\S]*second/); assert.ok(Number(r[0].email_verified) > 1e12);
+});

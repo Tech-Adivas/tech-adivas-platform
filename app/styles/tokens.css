@@ -1,0 +1,82 @@
+/* =====================================================================================================================
+   ADIVAS design tokens: the one place colours, type sizes, spacing, radii and shadows are defined. See docs/adivas/CSS.md.
+   1. Brand primitives: raw values that never change with the theme.
+   2. Semantic tokens: what new and migrated rules use. Light values on :root, dark values under html[data-theme=dark].
+   3. Legacy families: older names (--ds-*, --ad-*, --ln-*, --bp-*, site and portal names) kept as aliases so existing rules
+      render exactly as before. Do not use them in new rules; move a rule onto section 2 when you touch it.
+   ===================================================================================================================== */
+
+/* ---- 1. Brand primitives ---- */
+:root{
+  --brand-red:#da0202;--brand-red-deep:#a80000;--brand-amber:#ffb703;
+  --night:#14161b;--night-2:#1b1e25;--paper:#f4f4f2;--white:#fff;
+}
+
+/* ---- 2. Semantic tokens ---- */
+:root{
+  /* colour */
+  --color-brand:var(--brand-red);--color-brand-soft:#fdf1f1;
+  --color-page:#f5f6f8;--color-surface:#fff;--color-line:#e4e7ec;
+  --color-ink:#101828;--color-text:#344054;--color-muted:#667085;
+  --color-ok:#067647;--color-ok-soft:#ecfdf3;--color-warn:#b54708;--color-warn-soft:#fffaeb;
+  --color-info:#175cd3;--color-info-soft:#eff8ff;--color-danger:#b42318;--color-danger-soft:#fef3f2;
+  --color-focus:var(--brand-amber);
+  --color-line-strong:#cdd2da;--color-on-brand:#fff;--color-brand-hover:var(--brand-red-deep);--color-ink-hover:#2b3345;
+  /* type */
+  --font-sans:Manrope,Arial,sans-serif;--font-display:Fraunces,Georgia,serif;--font-bold:"Bricolage Grotesque",Arial,sans-serif;--font-mono-ui:"IBM Plex Mono",monospace;
+  --text-xs:.75rem;--text-sm:.8125rem;--text-md:.875rem;--text-body:.9375rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.25rem;--text-2xl:1.5rem;--text-3xl:2rem;
+  /* spacing: the one scale. 4 8 12 16 24 32 48 64 */
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;--sp-8:64px;
+  /* radius */
+  --radius-1:4px;--radius-2:6px;--radius-3:8px;--radius-4:10px;--radius-5:12px;--radius-6:14px;--radius-7:16px;--radius-pill:999px;
+  /* shadow and motion */
+  --shadow-1:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);--shadow-2:0 12px 28px rgba(16,24,40,.12);
+  --motion-fast:.12s ease-out;--motion:.2s ease-out;
+  /* page layout */
+  --page-max:1180px;--gutter:28px;--sec-y:64px;--sec-y-sm:44px;--gap:20px;--page-top:36px;--page-bottom:64px;
+}
+@media(max-width:700px){:root{--gutter:20px;--sec-y:44px}}
+html[data-theme=dark]{color-scheme:dark;
+  --color-brand:#ff6b64;--color-brand-soft:#2a1719;
+  --color-page:#0d0f19;--color-surface:#161927;--color-line:#2a2e44;
+  --color-ink:#eceef8;--color-text:#c6cadb;--color-muted:#9aa0b8;
+  --color-ok:#4ade80;--color-ok-soft:#10261a;--color-warn:#fbbf24;--color-warn-soft:#2b2210;
+  --color-info:#7cb4ff;--color-info-soft:#10213a;--color-danger:#ff8a80;--color-danger-soft:#2d1514;
+  --color-line-strong:#3a3f5c;--color-on-brand:#1a0b0b;--color-brand-hover:#ff8a84;--color-ink-hover:#ffffff;
+  --shadow-1:0 1px 2px rgba(0,0,0,.5);--shadow-2:0 12px 32px rgba(0,0,0,.5);
+}
+
+/* ---- 3. Legacy families (aliases; values unchanged) ---- */
+:root{
+  /* workspace design system (ds) */
+  --ds-bg:var(--color-page);--ds-surface:var(--color-surface);--ds-line:var(--color-line);--ds-ink:var(--color-ink);--ds-text:var(--color-text);--ds-muted:var(--color-muted);
+  --ds-brand:#b3141a;--ds-brand-soft:var(--color-brand-soft);--ds-ok:var(--color-ok);--ds-ok-soft:var(--color-ok-soft);--ds-warn:var(--color-warn);--ds-warn-soft:var(--color-warn-soft);
+  --ds-info:var(--color-info);--ds-info-soft:var(--color-info-soft);--ds-danger:var(--color-danger);--ds-danger-soft:var(--color-danger-soft);
+  --ds-radius:var(--radius-6);--ds-shadow:var(--shadow-1);--ds-shadow-lg:var(--shadow-2);
+  /* first site and portal */
+  --red:var(--color-brand);--ink:#15171c;--muted:#656b75;--line:#e5e7eb;--blush:#fcf3f0;--soft:#f7f6f3;
+  --brand:var(--brand-red);--brand-700:#b10000;--brand-50:#fff4f3;--brand-100:#ffe3e0;--ink-2:#3f434b;--line-2:#d3d7de;--bg:#f5f6f8;--card:#fff;
+  --ok:#157f3b;--ok-bg:#ecf8f0;--warn:#8a5b00;--warn-bg:#fff7e0;--err:#b42318;--err-bg:#fdeeec;--info-bg:#eef4ff;
+  --rad-sm:var(--radius-3);--rad:var(--radius-5);--rad-lg:var(--radius-7);--sh-1:0 1px 2px rgba(16,24,40,.06);--sh-2:0 6px 20px rgba(16,24,40,.08);
+  --s-1:var(--sp-1);--s-2:var(--sp-2);--s-3:var(--sp-3);--s-4:var(--sp-4);--s-5:var(--sp-5);--s-6:var(--sp-6);--s-7:var(--sp-7);
+  --focus:0 0 0 3px rgba(51,65,85,.18);
+  /* school lines (ln) */
+  --ln-night:var(--night);--ln-night-2:var(--night-2);--ln-paper:var(--paper);--ln-alt:#ececE9;--ln-card:var(--white);--ln-ink:var(--night);--ln-mut:#5b5e66;--ln-edge:#e3e3df;
+  --ln-coral:var(--brand-red);--ln-violet:var(--brand-red-deep);--ln-cyan:var(--brand-amber);--ln-amber:var(--brand-red-deep);--ln-mint:var(--brand-red-deep);
+  --ln-display:Manrope,Tamil,Arial,sans-serif;--ln-mono:Manrope,ui-monospace,Menlo,monospace;--ln-stripe:linear-gradient(90deg,#da0202,#da0202);
+  /* school home (ad) */
+  --ad-red:var(--brand-red);--ad-red-d:var(--brand-red-deep);--ad-red-soft:#fdeeee;--ad-ink:var(--night);--ad-char:var(--night-2);--ad-g1:var(--paper);--ad-g2:#e6e6e2;--ad-g3:#62656c;--ad-w:var(--white);--ad-focus:var(--brand-amber);
+  --ad-s1:var(--sp-1);--ad-s2:var(--sp-2);--ad-s3:var(--sp-3);--ad-s4:var(--sp-4);--ad-s5:var(--sp-5);--ad-s6:var(--sp-6);--ad-s7:var(--sp-7);--ad-s8:var(--sp-8);
+  --ad-r1:var(--radius-2);--ad-r2:var(--radius-4);--ad-r3:var(--radius-6);--ad-sh1:0 1px 2px rgba(20,22,27,.06);--ad-sh2:0 10px 28px rgba(20,22,27,.12);--ad-t1:var(--motion-fast);--ad-t2:var(--motion);
+  --ad-sec:clamp(28px,3.6vw,48px);
+  /* corporate refresh (bp); the corporate site is always light */
+  --bp-paper:#fbf9f5;--bp-ink:#0c0e13;--bp-line:rgba(12,14,19,.05);--bp-line2:rgba(12,14,19,.1);--bp-red:var(--brand-red);--bp-mono:var(--font-mono-ui),ui-monospace,Menlo,monospace;
+  /* spacing.css stop-gap names are now the canonical --sp-* above */
+}
+html[data-theme=dark]{
+  --ds-brand:#ff6b64;
+  --ink:#e8eaf4;--muted:#a3a8bd;--line:#2a2e44;--blush:#1d1722;--soft:#12141f;--r:#ff6b64;
+  --brand:hsl(0 98% 66.0%);--brand-700:hsl(0 100% 66.0%);--brand-50:hsl(5 21% 8.9%);--brand-100:hsl(6 21% 11.1%);--ink-2:hsl(220 3% 79.2%);--line-2:hsl(218 4% 20.0%);--bg:hsl(220 11% 9.5%);--card:#171a28;
+  --ok-bg:hsl(140 21% 10.6%);--warn-bg:hsl(45 21% 11.1%);--err-bg:hsl(7 21% 10.0%);--info-bg:hsl(219 21% 9.5%);
+  --ln-paper:#101216;--ln-alt:#14171c;--ln-card:var(--night-2);--ln-ink:#eceef2;--ln-mut:#a9aeb8;--ln-edge:#2c3038;
+}

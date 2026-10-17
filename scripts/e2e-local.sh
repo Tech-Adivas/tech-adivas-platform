@@ -8,7 +8,7 @@ TMP="$(mktemp -d)"; PORT="${E2E_PORT:-3112}"; PGPORT="${E2E_PGPORT:-5544}"
 cleanup() { kill "${APP_PID:-0}" "${PG_PID:-0}" 2>/dev/null || true; rm -rf "$TMP"; }
 trap cleanup EXIT
 rnd() { node -e "console.log(require('crypto').randomBytes($1).toString('hex'))"; }
-export PGHOST=127.0.0.1 PGPORT PGUSER=postgres PGDATABASE=postgres PGPASSWORD=local PG_POOL_SIZE=2 PG_IDLE_TIMEOUT_MS=3600000
+export PGHOST=127.0.0.1 PGPORT PGUSER=postgres PGDATABASE=postgres PGPASSWORD=local PG_POOL_SIZE=2 PG_IDLE_TIMEOUT_MS=10000
 export ADMIN_EMAIL=owner@adivas.test ADMIN_PASSWORD="$(rnd 12)" ADMIN_NEW_PASSWORD="$(rnd 10)Zz9"
 export MFA_REQUIRED="${MFA_REQUIRED-1}"   # E2E_MFA: MFA_REQUIRED= pnpm run e2e  runs the password-only (production) setting
 export STAFF_EMAIL_DOMAINS=techadivas.com,adivas.test   # staff must use a company address; the test accounts use adivas.test

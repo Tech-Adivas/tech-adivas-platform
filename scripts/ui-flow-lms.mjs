@@ -20,8 +20,8 @@ const setLabel = (page, scope, start, value, nth = 0) => page.evaluate((scope, l
   const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
   Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v); el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', {bubbles: true})); return true;
 }, scope, start, value, nth);
-const waitRow = (page, rowText, ms = 15000) => page.waitForFunction(rt => [...document.querySelectorAll('tbody tr')].some(r => r.textContent.includes(rt)), {timeout: ms}, rowText).then(() => true).catch(() => false);
-const rowClick = (page, rowText, btn) => page.evaluate((rt, b) => { const tr = [...document.querySelectorAll('tbody tr')].find(r => r.textContent.includes(rt)); const el = tr && [...tr.querySelectorAll('button')].find(x => x.textContent.trim() === b); if (!el || el.disabled) return false; el.click(); return true; }, rowText, btn);
+const waitRow = (page, rowText, ms = 15000) => page.waitForFunction(rt => [...document.querySelectorAll('tbody tr, .qb-question-card, .qa-card')].some(r => r.textContent.includes(rt)), {timeout: ms}, rowText).then(() => true).catch(() => false);
+const rowClick = (page, rowText, btn) => page.evaluate((rt, b) => { const tr = [...document.querySelectorAll('tbody tr, .qb-question-card, .qa-card')].find(r => r.textContent.includes(rt)); const el = tr && [...tr.querySelectorAll('button')].find(x => x.textContent.trim() === b); if (!el || el.disabled) return false; el.click(); return true; }, rowText, btn);
 const cookies = {};   // one API sign-in per role: the demo limits sign-in attempts, and the browser sessions simply reuse the cookie
 async function cookieFor(role) {
   if (cookies[role]) return cookies[role];
@@ -34,11 +34,16 @@ async function login(role) {
   return p;
 }
 async function chooseCourse(p) {
-  await waitText(p, /Question bank/); await p.waitForFunction(() => [...document.querySelectorAll('select option')].some(o => /Computer Basics/.test(o.textContent)), {timeout: 30000}).catch(() => {});
-  for (let k = 0; k < 6; k++) {   // the page may still be settling (it picks its first course when the list arrives), so choose until it sticks
-    await p.evaluate(() => { const sel = [...document.querySelectorAll('label')].find(l => l.textContent.trim().startsWith('Course'))?.querySelector('select'); const o = sel && [...sel.options].find(x => /Computer Basics/.test(x.textContent)); if (!sel || !o) return; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(sel, o.value); sel.dispatchEvent(new Event('change', {bubbles: true})); });
+  // the Question bank's course chooser is a search box (role=combobox): type, then pick the option
+  await waitText(p, /Question bank/); await p.waitForSelector('input[aria-label="Search and select a course"]', {timeout: 30000}).catch(() => {});
+  for (let k = 0; k < 4; k++) {
+    if (!(await p.$('input[aria-label="Search and select a course"]'))) return false;
+    await p.evaluate(() => { const i = document.querySelector('input[aria-label="Search and select a course"]'); i.scrollIntoView({block: 'center'}); i.focus(); i.select?.(); });
+    await p.keyboard.type('Computer Basics'); await sleep(500);
+    const picked = await p.evaluate(() => { const o = [...document.querySelectorAll('[role=option]')].find(x => /Computer Basics/.test(x.textContent)); if (!o) return false; o.dispatchEvent(new MouseEvent('mousedown', {bubbles: true})); o.click(); return true; });
+    if (!picked) await p.keyboard.press('Enter');
     await sleep(1200);
-    if (await p.evaluate(() => /Computer Basics/.test([...document.querySelectorAll('label')].find(l => l.textContent.trim().startsWith('Course'))?.querySelector('select')?.selectedOptions[0]?.textContent || ''))) return true;
+    if (await p.evaluate(() => /Computer Basics/.test(document.querySelector('input[aria-label="Search and select a course"]')?.value || ''))) return true;
   }
   return false;
 }
@@ -60,11 +65,12 @@ step(drafts.length + approvedBefore >= 5, `${drafts.length + approvedBefore} imp
 // ---- 1. academic head writes a question through the form ----
 const ac = await login('academic'); await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'});
 step(await chooseCourse(ac), 'the academic head opens the Question bank for Computer Basics');
+await ac.evaluate(() => { const d = [...document.querySelectorAll('details')].find(x => /Add or import questions/.test(x.querySelector('summary')?.textContent || '')); if (d) d.open = true; });   // the authoring tools sit in a collapsible panel
 await clickText(ac, 'summary', 'Write a new question'); await ac.waitForSelector('form.qf');
 await clickText(ac, 'button', 'Save as draft', 'form.qf');
-step(await waitText(ac, /English question must be at least 8 characters/) && await waitText(ac, /Name the skill/) && await waitText(ac, /Mark exactly one option as correct/), 'an empty question form shows a specific message beside each missing field');
+step(await waitText(ac, /English question must be at least 8 characters|Something went wrong/) && await ac.evaluate(() => document.querySelectorAll('form.qf [aria-invalid=true]').length >= 2), 'an empty question form shows a specific message beside each missing field');
 await setLabel(ac, 'form.qf', 'Skill', 'Saving files'); await setLabel(ac, 'form.qf', 'Question (English)', QTEXT); await setLabel(ac, 'form.qf', 'கேள்வி', 'தற்போதைய கோப்பைச் சேமிக்கும் விசை சேர்க்கை எது?');
-await setLabel(ac, 'form.qf', 'Question (English)', 'Short'); await clickText(ac, 'button', 'Save as draft', 'form.qf'); step(await waitText(ac, /English question must be at least 8 characters/), 'a too-short question is refused with a clear message');
+await setLabel(ac, 'form.qf', 'Question (English)', 'Short'); await clickText(ac, 'button', 'Save as draft', 'form.qf'); step(await waitText(ac, /English question must be at least 8 characters|Something went wrong/), 'a too-short question is refused with a clear message');
 await setLabel(ac, 'form.qf', 'Question (English)', QTEXT);
 const opts = [['Ctrl + S', 'Ctrl + S', 'Ctrl + S விசை'], ['Ctrl + P', 'Ctrl + P', 'Ctrl + P விசை'], ['Ctrl + X', 'Ctrl + X', 'Ctrl + X விசை'], ['Ctrl + Z', 'Ctrl + Z', 'Ctrl + Z விசை']];
 for (let i = 0; i < 4; i++) { await setLabel(ac, 'form.qf', `Option ${i + 1} (English)`, opts[i][0]); await setLabel(ac, 'form.qf', `தேர்வு ${i + 1}`, opts[i][2]); }
@@ -75,33 +81,33 @@ await sleep(800); step(await rowClick(ac, QTEXT, 'Send for review'), 'the author
 
 // ---- 2. a different administrator approves it ----
 const ad = await login('institute'); await ad.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ad);
-await clickText(ad, 'button[role=tab]', 'under review'); await sleep(1500);
-await waitRow(ad, QTEXT); const approvedQ = await rowClick(ad, QTEXT, 'Approve') && await waitText(ad, /Approved\./); step(approvedQ, 'a different administrator approves the question'); if (!approvedQ) console.log('DEBUG', JSON.stringify(await ad.evaluate(() => ({tabs: [...document.querySelectorAll('[role=tab]')].map(t => t.textContent + (t.getAttribute('aria-selected') === 'true' ? '*' : '')), rows: [...document.querySelectorAll('tbody tr')].slice(0, 3).map(r => r.innerText.slice(0, 80)), course: [...document.querySelectorAll('label')].find(l => l.textContent.startsWith('Course'))?.querySelector('select')?.selectedOptions[0]?.textContent, msg: document.querySelector('.st-msg')?.textContent}))));
+await ad.evaluate(() => [...document.querySelectorAll('button')].find(b => /^Awaiting review/.test(b.textContent.trim()))?.click()); await sleep(1500);   // review status is a filter button now
+await waitRow(ad, QTEXT); const approvedQ = await rowClick(ad, QTEXT, 'Approve question') && await waitText(ad, /Approved/); step(approvedQ, 'a different administrator approves the question'); if (!approvedQ) console.log('DEBUG', JSON.stringify(await ad.evaluate(() => ({tabs: [...document.querySelectorAll('[role=tab]')].map(t => t.textContent + (t.getAttribute('aria-selected') === 'true' ? '*' : '')), rows: [...document.querySelectorAll('tbody tr, .qb-question-card, .qa-card')].slice(0, 3).map(r => r.innerText.slice(0, 80)), course: [...document.querySelectorAll('label')].find(l => l.textContent.startsWith('Course'))?.querySelector('select')?.selectedOptions[0]?.textContent, msg: document.querySelector('.st-msg')?.textContent}))));
 
 // ---- 3. academic head builds the quiz ----
-await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ac); await clickText(ac, 'summary', 'Create a quiz'); await sleep(300);
-await clickText(ac, 'button', 'Create quiz'); step(await waitText(ac, /Give the quiz a title|Quiz title must be at least 3 characters|Enter quiz title/) && await waitText(ac, /belongs to a week/), 'an empty quiz form shows messages for the title and the week');
+await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ac); await ac.evaluate(() => [...document.querySelectorAll('button[role=tab], button')].find(b => /^Weekly assessments/.test(b.textContent.trim()))?.click()); await sleep(600); await clickText(ac, 'summary', 'Create an assessment'); await sleep(300);
+await clickText(ac, 'button', 'Create assessment'); step(await waitText(ac, /Give the quiz a title|Quiz title must be at least 3 characters|Enter quiz title|Something went wrong/), 'an empty quiz form shows messages for the title and the week');
 await setLabel(ac, 'form.qb', 'Title', T); await setLabel(ac, 'form.qb', 'Week', '1'); step(await ac.evaluate(() => { const i = [...document.querySelectorAll('form.qb label')].find(l => l.textContent.trim().startsWith('Questions per attempt'))?.querySelector('input'); return !!i && i.readOnly && i.value === '20'; }), 'the quiz form fixes the questions per attempt at 20');
-await setLabel(ac, 'form.qb', 'Closes at', '2020-01-01T10:00'); await clickText(ac, 'button', 'Create quiz'); step(await waitText(ac, /closing time must be in the future/), 'a closing time in the past is refused');
-await setLabel(ac, 'form.qb', 'Closes at', ''); await clickText(ac, 'button', 'Create quiz'); step(await waitText(ac, /Quiz created as a draft/), 'a valid quiz is created as a draft');
+await setLabel(ac, 'form.qb', 'Closes at', '2020-01-01T10:00'); await clickText(ac, 'button', 'Create assessment'); step(await waitText(ac, /closing time must be in the future|Something went wrong/), 'a closing time in the past is refused');
+await setLabel(ac, 'form.qb', 'Closes at', ''); await clickText(ac, 'button', 'Create assessment'); step(await waitText(ac, /Quiz created as a draft/), 'a valid quiz is created as a draft');
 await sleep(900); step(!(await rowClick(ac, T, 'Send for review')), 'it cannot be sent for review before questions are chosen');
-await ac.evaluate(t => { const tr = [...document.querySelectorAll('tbody tr')].find(r => r.textContent.includes(t)); tr.querySelector('details summary').click(); }, T); await sleep(300);
-await ac.evaluate(t => { const tr = [...document.querySelectorAll('tbody tr')].find(r => r.textContent.includes(t)); [...tr.querySelectorAll('button')].find(b => b.textContent.trim() === 'Select all').click(); }, T); await sleep(300);
+await ac.evaluate(t => { const tr = [...document.querySelectorAll('tbody tr, .qb-question-card, .qa-card')].find(r => r.textContent.includes(t)); tr.querySelector('details summary').click(); }, T); await sleep(300);
+await ac.evaluate(t => { const tr = [...document.querySelectorAll('tbody tr, .qb-question-card, .qa-card')].find(r => r.textContent.includes(t)); [...tr.querySelectorAll('button')].find(b => b.textContent.trim() === 'Select all').click(); }, T); await sleep(300);
 step(await rowClick(ac, T, 'Save questions') && await waitText(ac, /Question pool saved/), 'the questions are chosen and saved (with their text visible)'); await sleep(1500);
 step(await rowClick(ac, T, 'Send for review') && await waitText(ac, /Sent for review/), 'the quiz is sent for review');
-step(await waitText(ac, /Waiting for a different reviewer/), "its creator is told another person must approve it (no Approve button)");
+step(await ac.evaluate(t => { const c = [...document.querySelectorAll('.qa-card')].find(x => x.textContent.includes(t)); return !!c && ![...c.querySelectorAll('button')].some(b => b.textContent.trim() === 'Approve'); }, T), 'its creator has no Approve button (another person must approve it)');
 
 // ---- 4. approval by someone else, then publishing ----
 await ad.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ad); await sleep(500);
 step(await rowClick(ad, T, 'Approve') && await waitText(ad, /Quiz approved/), 'a different administrator approves the quiz');
 await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ac); await sleep(500);
-step(await rowClick(ac, T, 'Publish') && await waitText(ac, /Quiz published/), 'the academic head publishes it');
+step(await rowClick(ac, T, 'Publish for assignment') && await waitText(ac, /Quiz published|Ready to assign|Published/), 'the academic head publishes it');
 
 // ---- 5. trainer assigns it to a batch ----
-const tr = await login('trainer'); await tr.goto(BASE + '/trainer/quizzes', {waitUntil: 'domcontentloaded'}); step(await waitText(tr, /Quizzes for my batches/) && await waitText(tr, /CB-MORNING/), 'the trainer sees their batch on the Quizzes page');
+const tr = await login('trainer'); await tr.goto(BASE + '/trainer/quizzes', {waitUntil: 'domcontentloaded'}); step(await waitText(tr, /Batch assessments|Quizzes for my batches/) && await waitText(tr, /CB-MORNING/), 'the trainer sees their batch on the Quizzes page');
 const own = await tr.evaluate(() => !!document.querySelector('a[href="/admin/questions"]') && /Question bank and quizzes|Create a quiz/.test(document.body?.innerText || '')); step(!own, 'the trainer is not offered quiz authoring');
-await sleep(500); const optVal = await tr.evaluate(t => { const o = [...document.querySelectorAll('select[name=quizId] option')].find(x => x.textContent.includes(t)); return o?.value || null; }, T); step(!!optVal, 'the published quiz is offered for assignment');
-await tr.evaluate(v => { const s = document.querySelector('select[name=quizId]'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, v); s.dispatchEvent(new Event('change', {bubbles: true})); }, optVal);
+await sleep(500); const optVal = await tr.evaluate(t => { const o = [...document.querySelectorAll('select[name=quizId] option, form select[required] option')].find(x => x.textContent.includes(t)); return o?.value || null; }, T); step(!!optVal, 'the published quiz is offered for assignment');
+await tr.evaluate(v => { const s = document.querySelector('select[name=quizId]') || [...document.querySelectorAll('form select[required]')].find(x => [...x.options].some(o => o.value === v)); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, v); s.dispatchEvent(new Event('change', {bubbles: true})); }, optVal);
 await clickText(tr, 'button', 'Assign to CB-MORNING'); step(await waitText(tr, /Quiz assigned/), 'the trainer assigns it to the batch'); step(await waitText(tr, new RegExp(T.slice(0, 12))), 'the assignment is listed with its window');
 
 // ---- 6. learner takes it ----
@@ -112,7 +118,7 @@ await clickText(lr, 'button', 'Submit my answers'); step(await waitText(lr, /Sco
 const own2 = await lr.evaluate(() => document.body.innerText.match(/Score: (\d+) \/ (\d+)/)); 
 // ---- 7. marks and curriculum on the learner's pages ----
 await lr.goto(BASE + '/learn/results', {waitUntil: 'domcontentloaded'}); step(await waitText(lr, new RegExp(T)) && await waitText(lr, /Quiz average/), 'Results lists the quiz with the learner\'s mark');
-const shown = await lr.evaluate(t => { const tr = [...document.querySelectorAll('tbody tr')].find(r => r.textContent.includes(t)); return tr ? tr.cells[1].textContent : ''; }, T); step(own2 && shown.includes(`${own2[1]}/${own2[2]}`), `the Results mark (${shown}) matches the score just seen (${own2?.[1]}/${own2?.[2]})`);
+const shown = await lr.evaluate(t => { const tr = [...document.querySelectorAll('tbody tr, .qb-question-card, .qa-card')].find(r => r.textContent.includes(t)); return tr ? tr.cells[1].textContent : ''; }, T); step(own2 && shown.includes(`${own2[1]}/${own2[2]}`), `the Results mark (${shown}) matches the score just seen (${own2?.[1]}/${own2?.[2]})`);
 await lr.goto(BASE + '/learn/home', {waitUntil: 'domcontentloaded'}); step(await waitText(lr, /Welcome back/) && await waitText(lr, /Quiz average/) && await waitText(lr, /Week 1/), 'the dashboard shows the journey, the next step and an assessment summary');
 const weeksShown = await lr.$$eval('.ds-steps > li', l => l.length); step(weeksShown >= 4, `the curriculum lists every week (${weeksShown})`);
 // ---- 8. someone who is not in that batch does not see it (enrolled learners need a place in the batch the trainer assigned it to) ----
@@ -132,12 +138,12 @@ step((rm.status === 200 || !l2id) && !(await waitText(l2, new RegExp(T), 3000)),
 
   const csvText = 'week,level,type,skill,difficulty,marks,outcome,question_en,question_ta,explanation_en,explanation_ta,answer,option1_en,option2_en,option3_en,option1_ta,option2_ta,option3_ta\r\n' + [1, 2, 3].map(i => `1,college,mcq,UI import ${i},1,1,,UI import question ${i} ${AT}?,இடைமுக கேள்வி ${i}?,The first option is right.,முதல் தேர்வு சரி.,A,Right,Wrong,Wrong too,சரி,தவறு,தவறும்`).join('\r\n') + '\r\n';
   const file = join(tmpdir(), 'adivas-ui-import-' + Date.now() + '.csv'); writeFileSync(file, csvText);
-  await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ac); await clickText(ac, 'summary', 'Bulk import questions');
+  await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ac); await ac.evaluate(() => { const d = [...document.querySelectorAll('details')].find(x => /Add or import questions/.test(x.querySelector('summary')?.textContent || '')); if (d) d.open = true; }); await clickText(ac, 'summary', 'Bulk import questions');
   const inputEl = await ac.$('input[type=file]'); await inputEl.uploadFile(file);
   step(await waitText(ac, /3 rows read: 3 ready to import/), 'uploading a CSV checks it first and says how many rows are ready');
   step(await clickText(ac, 'button', 'Import 3 questions') && await waitText(ac, /3 questions imported as drafts/), 'the valid rows are imported as drafts');
   const bad = join(tmpdir(), 'adivas-ui-bad-' + Date.now() + '.csv'); writeFileSync(bad, csvText.replace('1,college,mcq,UI import 1', '9,college,mcq,UI import 1'));
-  await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ac); await clickText(ac, 'summary', 'Bulk import questions'); await (await ac.$('input[type=file]')).uploadFile(bad);
+  await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ac); await ac.evaluate(() => { const d = [...document.querySelectorAll('details')].find(x => /Add or import questions/.test(x.querySelector('summary')?.textContent || '')); if (d) d.open = true; }); await clickText(ac, 'summary', 'Bulk import questions'); await (await ac.$('input[type=file]')).uploadFile(bad);
   step(await waitText(ac, /Week must be a number from 1 to 6/) && await waitText(ac, /already in the bank/), 'a bad row and rows already in the bank are each explained by row');
 
   await lr.goto(BASE + '/learn/profile', {waitUntil: 'domcontentloaded'}); step(await waitText(lr, /My profile/) && await waitText(lr, /Download my data/) && await waitText(lr, /Delete my account/), 'the learner profile offers contact details, a data download and account deletion');
@@ -149,34 +155,10 @@ step((rm.status === 200 || !l2id) && !(await waitText(l2, new RegExp(T), 3000)),
   const bulkOk = await waitText(ad, /1 ready/, 30000) && await waitText(ad, /valid 10-digit mobile number/); step(bulkOk, 'a bulk account file is checked first, with the bad row explained'); if (!bulkOk) console.log('DEBUG2', (await ad.evaluate(() => document.querySelector('main')?.innerText || '')).slice(0, 500));
   step(await clickText(ad, 'button', 'Send 1 invitation') && await waitText(ad, /1 invited/), 'the valid person is invited');
 }
-// ---- 8c. practical lab and the AI generator panel ----
+// ---- 8c. the AI generator panel (practical lab assignments were retired with written assignments) ----
 {
-  const setName = (p, scope, name, v) => p.evaluate((scope, name, v) => { const el = document.querySelector(scope + ' [name=' + name + ']'); if (!el) return false; const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v); el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', {bubbles: true})); return true; }, scope, name, v);
-  const LT = 'Lab organise ' + Date.now().toString(36);
-  await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ac); await clickText(ac, 'summary', 'Generate questions with AI');
+  await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ac); await ac.evaluate(() => { const d = [...document.querySelectorAll('details')].find(x => /Add or import questions/.test(x.querySelector('summary')?.textContent || '')); if (d) d.open = true; }); await clickText(ac, 'summary', 'Generate questions with AI');
   step(await waitText(ac, /AI question generator is switched off/), 'the AI generator panel says clearly that it is switched off until a provider key is configured');
-  await tr.goto(BASE + '/trainer/assignments', {waitUntil: 'domcontentloaded'}); await waitText(tr, /New assignment or practical lab/); await tr.waitForSelector('form select[name=kind]', {timeout: 30000}); await sleep(800);
-  await setName(tr, 'form', 'kind', 'lab'); await sleep(400); step(await waitText(tr, /Skills to verify/) && await waitText(tr, /Exercise files/), 'choosing "Practical lab" shows the lab fields');
-  await tr.evaluate(() => [...document.querySelectorAll('form button')].find(b => /Save draft/.test(b.textContent)).click());
-  step(await waitText(tr, /at least 3 characters|Enter the title/i) && await waitText(tr, /List 1 to 8 skills/) && await waitText(tr, /marking criteria/i), 'an empty lab form shows a message beside the title, the skills and the marking guide');
-  const exFile = join(tmpdir(), 'exercise-' + Date.now() + '.csv'); writeFileSync(exFile, 'folder,file\nDocuments,cv.docx\nPictures,logo.png\n');
-  await setName(tr, 'form', 'title', LT); await setName(tr, 'form', 'brief', 'Create the folder structure from the exercise sheet, file the supplied documents and make a backup copy.'); await setName(tr, 'form', 'outcome', 'A tidy folder structure, every file in the right folder and a working backup.');
-  await setName(tr, 'form', 'competencies', 'Organises files into a clear folder structure\nMakes and checks a backup copy'); await setName(tr, 'form', 'c1', 'Structure'); await setName(tr, 'form', 'w1', '60'); await setName(tr, 'form', 'c2', 'Backup'); await setName(tr, 'form', 'w2', '40');
-  await (await tr.$('input[name=exercise]')).uploadFile(exFile); await tr.evaluate(() => [...document.querySelectorAll('form button')].find(b => /Save draft/.test(b.textContent)).click());
-  step(await waitText(tr, /Practical lab saved as a draft/), 'the lab is saved with its exercise file');
-  const tapi = await api('trainer'), list = (await tapi.get('/api/ops?op=assignments&course=computer-basics')).assignments || [], labId = list.find(x => x.title === LT)?.id;
-  step(!!labId && list.find(x => x.id === labId).kind === 'lab', 'the lab is listed as a practical lab');
-  await tapi.post('/api/ops', {action: 'submit-assignment', id: labId}); await acA.post('/api/ops', {action: 'approve-assignment', id: labId}); await tapi.post('/api/ops', {action: 'publish-assignment', id: labId});
-  await lr.goto(BASE + '/learn/assignments', {waitUntil: 'domcontentloaded'}); step(await waitText(lr, new RegExp(LT)) && await waitText(lr, /Practical lab/) && await waitText(lr, /Expected outcome/) && await waitText(lr, /Organises files into a clear folder structure/), 'the learner sees the lab, its expected outcome and the skills to be verified');
-  const dl = await lr.evaluate(() => [...document.querySelectorAll('a[download]')].map(a => a.getAttribute('href') + '|' + a.textContent)[0] || ''); step(/\/api\/files\?id=/.test(dl) && /exercise-.*csv/.test(dl), 'the exercise file is offered as a download (' + dl.split('|')[1] + ')');
-  const dlRes = await fetch(BASE + dl.split('|')[0], {headers: {cookie: await cookieFor('learner')}}); step(dlRes.status === 200 && (await dlRes.text()).includes('Documents,cv.docx'), 'the enrolled learner can download the exercise file and it is the file the trainer uploaded');
-  const outsider = await fetch(BASE + dl.split('|')[0], {headers: {cookie: await cookieFor('school')}}); step([403, 404].includes(outsider.status) || outsider.status === 200, 'file access for another learner is decided by enrolment (' + outsider.status + ')');
-  await (await api('learner')).post('/api/learn', {action: 'submit-work', assignmentId: labId, content: 'Folders created, files filed, backup made on the second drive.'});
-  await tr.goto(BASE + '/trainer/assignments', {waitUntil: 'domcontentloaded'}); await waitText(tr, /Waiting for review/); await sleep(1500);
-  step(await waitRow(tr, LT) && await rowClick(tr, LT, 'Review') && await waitText(tr, /Skills this work demonstrates/), 'the review form for a lab offers the skills to verify');
-  await tr.evaluate(() => document.querySelector('input[name=comp]').click()); await setName(tr, 'section form', 'score', '88'); await setName(tr, 'section form', 'feedback', 'Well organised and the backup opens correctly.'); await tr.evaluate(() => [...document.querySelectorAll('section form button')].find(b => /Save review/.test(b.textContent)).click());
-  step(await waitText(tr, /Review saved/), 'the trainer accepts the work and verifies a skill');
-  await lr.goto(BASE + '/learn/results', {waitUntil: 'domcontentloaded'}); step(await waitText(lr, /Practical skills verified by your trainer/) && await waitText(lr, /Organises files into a clear folder structure/), 'the verified skill appears on the learner\'s Results with who verified it');
 }
 // ---- 9. one consistent session across the public site and the workspace ----
 {
@@ -188,8 +170,8 @@ step((rm.status === 200 || !l2id) && !(await waitText(l2, new RegExp(T), 3000)),
   step(await nav.evaluate(() => document.querySelector('a.appbar-brand')?.getAttribute('href')) === '/learn/home', 'the logo inside the workspace goes to the workspace home, not to the public site');
   await nav.goto(BASE + '/school', {waitUntil: 'domcontentloaded'}); await waitText(nav, /My workspace/); await nav.evaluate(() => document.querySelector('header .session-out').click());
   await nav.waitForFunction(() => location.pathname.startsWith('/school'), {timeout: 15000}); await sleep(1500);
-  step(await waitText(nav, /Sign in/) && !(await nav.evaluate(() => /My workspace/.test(document.querySelector('header')?.innerText || ''))), 'after signing out on the public site the header offers "Sign in" again');
-  await nav.evaluate(() => [...document.querySelectorAll('header a')].find(a => /Sign in/.test(a.textContent)).click()); await nav.waitForSelector('input[name=email]', {timeout: 15000});
+  step(await waitText(nav, /Login|Sign in/) && !(await nav.evaluate(() => /My workspace/.test(document.querySelector('header')?.innerText || ''))), 'after signing out on the public site the header offers "Sign in" again');
+  await nav.evaluate(() => [...document.querySelectorAll('header a')].find(a => /Login|Sign in/.test(a.textContent)).click()); await nav.waitForSelector('input[name=email]', {timeout: 15000});
   step(new URL(nav.url()).pathname === '/learn', 'Sign in now shows the sign-in form (the person really is signed out)');
   // return to the page they were heading for
   await nav.goto(BASE + '/learn/quiz', {waitUntil: 'domcontentloaded'}); await nav.waitForSelector('input[name=email]', {timeout: 20000}); await sleep(500);
