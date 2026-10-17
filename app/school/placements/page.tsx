@@ -6,17 +6,28 @@ import {pageMeta} from '@/lib/seo';
 
 // Rendered on request: a page built without a database must never be served as "unavailable", and listings must change as soon as staff approve them.
 export const dynamic = 'force-dynamic';
-export const metadata = pageMeta({title: 'Placement support', description: 'How ADIVAS supports learners towards work, and what we do and do not publish about it.', path: '/school/placements'});
+export const metadata = pageMeta({title: 'Placement assistance', description: 'Placement assistance for ADIVAS learners: job-ready resume, AI mock interviews, a verified Skill Passport and introductions to openings.', path: '/school/placements'});
 
 export default async function PlacementsPage() {
   let s: Awaited<ReturnType<typeof publicSummary>> | null = null;
   try { s = await publicSummary(database()); } catch { s = null; }
   return (
     <><EducationHeader /><main id="main" className="cx-page"><div className="cx-wrap pg">
-      <span className="pg-eyebrow">Placements</span>
-      <h1>Support towards work, with figures you can trust.</h1>
-      <p className="pg-lead">ADIVAS helps enrolled learners find openings, prepare with practice interviews, and show their skills through a Skill Passport. We cannot promise a job or an internship.</p>
+      <span className="pg-eyebrow">Placement assistance</span>
+      <h1>From learning to your first job, with support at every step.</h1>
+      <p className="pg-lead">Every enrolled learner gets placement assistance: a job-ready resume, AI-supported mock interviews with human feedback, a verified Skill Passport that shows employers what you can do, and introductions to openings shared with ADIVAS.</p>
+      <div className="pg-actions"><a className="button primary" href="/school/contact?interest=Placement%20assistance">Ask about placement assistance</a><a className="button outline" href="/school/courses?subject=employability">See career-skills courses</a></div>
 
+      <h2 id="pj">Your placement journey</h2>
+      <ol className="pg-journey" aria-labelledby="pj">
+        <li><span>01</span><h3>Job-ready resume</h3><p>Structure, achievements and ATS-friendly formatting, reviewed one to one.</p><a href="/school/courses/resume-building">Resume Building →</a></li>
+        <li><span>02</span><h3>Mock interviews</h3><p>AI-supported practice interviews, then feedback from a person on what to improve.</p><a href="/school/courses/ai-mock-interview">AI Mock Interview →</a></li>
+        <li><span>03</span><h3>Skill Passport</h3><p>A shareable record of the projects and checkpoints you have passed, with a link employers can verify.</p><a href="/school/how-you-learn">How it works →</a></li>
+        <li><span>04</span><h3>Openings and introductions</h3><p>Openings shared with ADIVAS by employers, matched to your skills, with preparation before each interview.</p><a href="/school/contact?interest=Placement%20assistance">Talk to a counsellor →</a></li>
+      </ol>
+      <p className="pg-small">Placement assistance supports your job search; it is not a guarantee of a job or an internship.</p>
+
+      <h2>Our placement record</h2>
       {s === null ? <p className="pg-callout" role="status">This information is temporarily unavailable.</p> : s.figuresPublished
         ? <section className="pg-card" aria-labelledby="pf"><h2 id="pf">Verified placements to date</h2>
             <p className="pg-big"><strong>{s.total}</strong> placements recorded, verified and confirmed by the learners.</p>

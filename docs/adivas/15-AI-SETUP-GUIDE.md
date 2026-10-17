@@ -22,7 +22,7 @@ unset ANTHROPIC_KEY
 
 ## 4. Check it works
 - Question bank → "Generate questions with AI": generate 3 questions, review, save as drafts.
-- A college or professional learner (the tutor and mock interview default to those audiences; change with `TUTOR_AUDIENCES` / `INTERVIEW_AUDIENCES`) opens a course and asks the tutor a question; the mock interview asks for consent first.
+- A learner: the tutor is available to school, college and professional learners; the mock interview defaults to college and professional (change with `TUTOR_AUDIENCES` / `INTERVIEW_AUDIENCES`) opens a course and asks the tutor a question; the mock interview asks for consent first.
 - Administration → AI usage shows the calls and tokens.
 
 ## Controls built in

@@ -493,6 +493,18 @@ Backup (Cloud SQL on-demand) then image `release-20261013-25` (sha256:491dcd8bfd
 - Header on very narrow windows (≤420px): logo mark only, so the bell and account button never overlap the brand name.
 - "Learner privacy" on the Login page now opens the public `/school/privacy` (the workspace copy needs a session, so signed-out visitors were bounced back to Login). Public menu "Sign in" renamed "Login".
 
+## Release 40 (live 2026-10-18)
+
+- Image `release-20261018-40`, revisions **adivas-education-00143-neh / adivas-engineering-00065-bef** (live). Rollback target: adivas-education-00141-zab / adivas-engineering-00063-mos (release 39). Database backup taken before the release; migration 039 adds the seven proposed AI programmes.
+
+- Fees: only Finance and the Super administrator see the Fees menu, read the schedule or approve changes. Institute and legacy administrators keep fee quotation for enquiries only. Maker-checker unchanged (a proposer never approves their own change).
+- Fee schedule is a searchable table: search by name or code, subject filter, sortable columns, last updated, "Change pending" badge, clear filters.
+- Placement assistance: "Placements" in the school menu, a placement section on the home page, and the placements page leads with the four-step journey (resume, mock interviews, Skill Passport, openings); the honest-figures note stays.
+- Assessments consolidated: one "Assessments" menu item and a step bar (1 Questions → 2 Quizzes → 3 Assign to batches, plus Archive for older papers). Trainers land on Assign. Old addresses still work.
+- Seven proposed AI programmes (migration `039_proposed_ai_kids_and_roles.sql`, drafts, no fees): AI Explorers for Kids (8–12), AI & Creative Coding for Teens (13–17), AI for Managers, AI for Finance, AI for Sales & Marketing, AI for HR, AI Agents and Automation Builder.
+- AI tutor answers only questions about the learner's own course material, explained at school level (Classes 6–12 wording). Generic questions (chit-chat, news, entertainment, other homework, personal or professional advice, attempts to change its rules) get a fixed "I can only help with your course" reply without calling the AI and do not count against the daily limit; if the model judges a question out of scope its text is replaced by the same fixed reply. The tutor is now available to school learners too (default `TUTOR_AUDIENCES` is school,college,professional); the mock interview stays college and professional.
+- School header: the full menu shows from 1280px wide (compact spacing up to 1599px); below that it folds into the menu button.
+
 ## Release 39 (live 2026-10-18)
 
 - Image `release-20261018-39`, revisions **adivas-education-00141-zab / adivas-engineering-00063-mos** (live). Rollback target: adivas-education-00139-jas / adivas-engineering-00061-zoy (release 38). Database backup taken before the release.

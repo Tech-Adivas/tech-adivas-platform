@@ -22,13 +22,13 @@ export function TutorPanel({courseId}: {courseId: string}) {
   const send = async (e: React.FormEvent) => {
     e.preventDefault(); if (!text.trim() || busy) return;
     setBusy(true); setErr(''); setNote('');
-    try { await api('/api/tutor', {action: 'ask', courseId, message: text}); setText(''); await load(); } catch (x) { setErr((x as Error).message); }
+    try { const r = await api('/api/tutor', {action: 'ask', courseId, message: text}); setText(''); await load(); if (r?.offTopic) setNote(r.reply); } catch (x) { setErr((x as Error).message); }
     setBusy(false);
   };
   return (
     <section aria-labelledby="tutor-h">
       <h2 id="tutor-h">Ask the tutor</h2>
-      <p><small>An AI helper that explains this course in English. It can make mistakes, so check important things with your trainer. It will give hints, not finished answers to assessed quizzes. {st.remainingToday} questions left today.</small></p>
+      <p><small>An AI helper that answers questions about this course only, in simple English. It can make mistakes, so check important things with your trainer. It will give hints, not finished answers to assessed quizzes. {st.remainingToday} questions left today.</small></p>
       <div role="log" aria-live="polite" aria-label="Conversation" style={{maxHeight: 360, overflow: 'auto', display: 'grid', gap: 8, margin: '8px 0'}}>
         {st.messages.map(m => <div key={m.id} style={{justifySelf: m.role === 'user' ? 'end' : 'start', maxWidth: '90%', padding: '8px 12px', borderRadius: 12, background: m.role === 'user' ? '#fde8ea' : '#f4f4f5', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'}}>
           <span className="sr-only">{m.role === 'user' ? 'You: ' : 'Tutor (AI): '}</span>{m.content}

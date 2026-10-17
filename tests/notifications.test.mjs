@@ -7,7 +7,7 @@ const load = await loadLib(['rbac', 'mailer', 'notifications', 'fees', 'course-c
 const rbac = await load('rbac'), N = await load('notifications'), F = await load('fees'), S = await load('studio'), srv = await load('course-content-server');
 const {db, pg} = await newDb();
 const denied = (p, status) => assert.rejects(p, e => e instanceof rbac.Denied && (status === undefined || e.status === status));
-const users = {t1: 'trainer', t2: 'trainer', ah: 'academic_head', ah2: 'academic_head', ad: 'institute_admin', ad2: 'institute_admin', fin: 'finance_admin', l1: 'learner', off: 'academic_head', co: 'counsellor'};
+const users = {t1: 'trainer', t2: 'trainer', ah: 'academic_head', ah2: 'academic_head', ad: 'super_admin', ad2: 'super_admin', ia: 'institute_admin', fin: 'finance_admin', l1: 'learner', off: 'academic_head', co: 'counsellor'};
 for (const [id, role] of Object.entries(users)) await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role,active) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id, 'N ' + id, id + '@x.test', '9' + id.length, 'p', 'h', 's', 1, role, id === 'off' ? 0 : 1).run();
 await pg.exec("INSERT INTO courses(id,title,category,summary,duration,fee,weeks) VALUES ('computer-basics','Computer Basics','x','s','6w',0,6),('dca','DCA','x','s','24w',0,24)");
 await pg.exec("INSERT INTO teaching(staff_id,course_id) VALUES ('t1','computer-basics'),('t2','dca')");
@@ -16,9 +16,9 @@ const ids = async (u) => (await N.myNotifications(db, as(u))).items;
 
 test('recipients are chosen by permission and course scope, excluding the actor and inactive accounts', async () => {
   const r = await N.recipientsWith(db, 'content.approve', {exclude: ['ah']});
-  assert.deepEqual([...r].sort(), ['ad', 'ad2', 'ah2']);                        // not trainers (no approve), not 'off' (inactive), not the actor
+  assert.deepEqual([...r].sort(), ['ad', 'ad2', 'ah2', 'ia']);                      // not trainers (no approve), not 'off' (inactive), not the actor
   assert.deepEqual((await N.recipientsWith(db, 'assignments.review', {courseId: 'computer-basics'})).filter(x => x.startsWith('t')), ['t1']);
-  assert.deepEqual(await N.recipientsWith(db, 'fees.approve', {exclude: ['ad']}), ['ad2']);
+  assert.deepEqual(await N.recipientsWith(db, 'fees.approve', {exclude: ['ad']}), ['ad2']);   // institute administrators no longer approve fees
 });
 
 test('notify stores in-app notices, ignores duplicates and unsafe links, and never throws', async () => {
@@ -121,11 +121,11 @@ test('unread inbox filters before its limit and mark responses match remaining u
 });
 
 
-test('course page fees are administrator-only even when other staff have quotation permission', async () => {
+test('course page fees are for finance and super administrators only, even when other staff have quotation permission', async () => {
   await db.prepare('INSERT INTO course_fees(course_id,amount,updated_by,updated) VALUES(?,?,?,?) ON CONFLICT(course_id) DO UPDATE SET amount=EXCLUDED.amount').bind('dca',12900,'ad',Date.now()).run();
   await F.grantQuotePermission(db,as('ad'),'co');
   assert.equal((await F.quoteFee(db,as('co'),'dca')).amount,12900,'explicit internal quotation grant still works');
-  for(const actor of [null,as('co'),as('ah'),as('l1')])assert.deepEqual(await F.staffFeeNotes(db,actor),{fees:[]});
+  for(const actor of [null,as('co'),as('ah'),as('l1'),as('ia')])assert.deepEqual(await F.staffFeeNotes(db,actor),{fees:[]});
   for(const id of ['ad','fin'])assert.ok((await F.staffFeeNotes(db,as(id))).fees.some(f=>f.course_id==='dca'&&f.amount===12900));
   await F.revokeQuotePermission(db,as('ad'),'co');
 });

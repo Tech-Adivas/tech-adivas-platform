@@ -1,6 +1,7 @@
 'use client';
-import {useEffect, useState} from 'react';
-import {CircleDollarSign, Clock3, Search, TrendingUp, Wallet} from 'lucide-react';
+import {useEffect, useMemo, useState} from 'react';
+import {ArrowDown, ArrowUp, ArrowUpDown, CircleDollarSign, Clock3, Search, TrendingUp, Wallet} from 'lucide-react';
+import {courses as catalogue, levelLabel, subjectLabel, subjects} from '@/lib/taxonomy';
 import './fees.css';
 import {Card, Chip, Empty, PageHeader, Stat} from '@/app/ds';
 
@@ -15,18 +16,24 @@ export default function FeesPage() {
   const [data, setData] = useState<any>(null);
   const [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null);
   const [denied, setDenied] = useState(false);
-  const [q, setQ] = useState(''), [open, setOpen] = useState('');
+  const [q, setQ] = useState(''), [open, setOpen] = useState(''), [subject, setSubject] = useState(''), [sort, setSort] = useState<{k: 'title' | 'subject' | 'amount' | 'updated'; up: boolean}>({k: 'title', up: true});
   const load = () => call('/api/fees?op=schedule').then(setData).catch(e => { if (/permission|Sign in/i.test(e.message)) setDenied(true); else setMsg({t: 'err', m: e.message}); });
   useEffect(() => { void load(); }, []);
   const run = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); setMsg({t: 'ok', m: ok}); await load(); } catch (e) { setMsg({t: 'err', m: (e as Error).message}); } };
 
-  if (denied) return <main id="main" className="ds-page"><PageHeader title="Fees" /><p role="alert">You do not have access to fee management. Fees are restricted to authorised finance and administration staff.</p></main>;
+  if (denied) return <main id="main" className="ds-page"><PageHeader title="Fees" /><p role="alert">You do not have access to fee management. Fees are restricted to Finance and the Super administrator.</p></main>;
   if (!data) return <main id="main" className="ds-page"><PageHeader title="Fees" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
   const amounts: number[] = data.fees.map((f: any) => f.amount).filter((n: number) => n > 0);
   const avg = amounts.length ? Math.round(amounts.reduce((x, y) => x + y, 0) / amounts.length) : 0;
   const money = (n: number) => '₹' + n.toLocaleString('en-IN');
-  const shown = data.fees.filter((f: any) => !q.trim() || f.title.toLowerCase().includes(q.trim().toLowerCase()));
   const current = (id: string) => data.fees.find((f: any) => f.course_id === id)?.amount;
+  const pending = new Set(data.proposals.map((p: any) => p.course_id));
+  const term = q.trim().toLowerCase();
+  const shown = rows(data.fees).filter(r => (!subject || r.subjectId === subject) && (!term || (r.title + ' ' + r.course_id + ' ' + r.subject).toLowerCase().includes(term)))
+    .sort((a, b) => { const x = a[sort.k] ?? '', y = b[sort.k] ?? ''; const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)); return sort.up ? c : -c; });
+  const subjectsUsed = subjects.filter(s => rows(data.fees).some(r => r.subjectId === s.id));
+  const head = (k: typeof sort.k, label: string, num = false) => { const on = sort.k === k; const Icon = on ? (sort.up ? ArrowUp : ArrowDown) : ArrowUpDown;
+    return <th scope="col" className={num ? 'num' : ''} aria-sort={on ? (sort.up ? 'ascending' : 'descending') : 'none'}><button type="button" className="fee-sort" onClick={() => setSort({k, up: on ? !sort.up : k !== 'amount' && k !== 'updated'})}>{label}<Icon size={13} aria-hidden="true" /></button></th>; };
   return (
     <main id="main" className="ds-page">
       <PageHeader eyebrow="Finance" title="Fee schedule" subtitle="Internal only. Every change is a proposal that a different authorised person approves, and every view is audited." />
@@ -48,16 +55,40 @@ export default function FeesPage() {
       </Card>
 
       <Card title="Current approved fees" action={<span className="fee-count" role="status">{shown.length} of {data.fees.length} courses</span>}>
-        <label className="fee-search"><Search size={16} aria-hidden="true" /><span className="sr-only">Search courses</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search a course" /></label>
-        {shown.length ? <ul className="fee-list">{shown.map((f: any) => <li key={f.course_id}>
-          <div className="fee-row"><span className="fee-name">{f.title}</span><strong className="fee-amt">{f.amount ? money(f.amount) : '—'}</strong>
-            <button type="button" className="ds-btn" aria-expanded={open === f.course_id} onClick={() => setOpen(open === f.course_id ? '' : f.course_id)}>{open === f.course_id ? 'Close' : 'Propose change'}</button></div>
-          {open === f.course_id && <form className="fee-form" onSubmit={e => { e.preventDefault(); const x = new FormData(e.currentTarget); void run(() => call('/api/fees', {action: 'propose', courseId: f.course_id, amount: Number(x.get('amount')), reason: x.get('reason')}), 'Proposal submitted for approval.').then(() => setOpen('')); }}>
-            <label>New fee (₹)<input name="amount" type="number" min={0} max={1000000} step={1} required inputMode="numeric" /></label>
-            <label>Reason<input name="reason" required minLength={10} maxLength={500} placeholder="At least 10 characters" /></label>
-            <button className="ds-btn primary">Submit for approval</button></form>}
-        </li>)}</ul> : <Empty icon={Search} title="No course matches" text="Try a different search." />}
+        <div className="fee-tools">
+          <label className="fee-search"><Search size={16} aria-hidden="true" /><span className="sr-only">Search courses</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search by course name or code" /></label>
+          <label className="fee-filter"><span className="sr-only">Subject</span><select value={subject} onChange={e => setSubject(e.target.value)}><option value="">All subjects</option>{subjectsUsed.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+          {(q || subject) && <button type="button" className="ds-btn" onClick={() => { setQ(''); setSubject(''); }}>Clear</button>}
+        </div>
+        {shown.length ? <div className="fee-table-wrap"><table className="fee-table">
+          <thead><tr>{head('title', 'Course')}{head('subject', 'Subject')}<th scope="col">Level</th>{head('amount', 'Fee', true)}{head('updated', 'Last updated')}<th scope="col"><span className="sr-only">Action</span></th></tr></thead>
+          <tbody>{shown.map(f => <FeeRow key={f.course_id} f={f} pending={pending.has(f.course_id)} open={open === f.course_id} toggle={() => setOpen(open === f.course_id ? '' : f.course_id)} money={money}
+            submit={(amount, reason) => void run(() => call('/api/fees', {action: 'propose', courseId: f.course_id, amount, reason}), 'Proposal submitted for approval.').then(() => setOpen(''))} />)}</tbody>
+        </table></div> : <Empty icon={Search} title="No course matches" text="Try a different name, code or subject." action={<button type="button" className="ds-btn" onClick={() => { setQ(''); setSubject(''); }}>Clear filters</button>} />}
       </Card>
     </main>
   );
+}
+
+type FeeRowData = {course_id: string; title: string; amount: number; updated: number; subject: string; subjectId: string; level: string};
+const byId = new Map(catalogue.map(c => [c.id, c]));
+function rows(fees: any[]): FeeRowData[] {
+  return fees.map(f => { const c = byId.get(f.course_id); return {...f, subjectId: c?.subject ?? '', subject: c ? subjectLabel(c.subject) : '', level: c ? levelLabel(c.level) : ''}; });
+}
+const day = (t: number) => t ? new Date(Number(t)).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}) : '—';
+
+function FeeRow({f, pending, open, toggle, money, submit}: {f: FeeRowData; pending: boolean; open: boolean; toggle: () => void; money: (n: number) => string; submit: (amount: number, reason: string) => void}) {
+  return <>
+    <tr className={open ? 'is-open' : ''}>
+      <th scope="row"><span className="fee-name">{f.title}</span>{pending && <Chip tone="warn">Change pending</Chip>}</th>
+      <td>{f.subject || '—'}</td><td>{f.level || '—'}</td>
+      <td className="num"><strong className="fee-amt">{f.amount ? money(f.amount) : '—'}</strong></td>
+      <td className="fee-date">{day(f.updated)}</td>
+      <td className="fee-act"><button type="button" className="ds-btn" aria-expanded={open} onClick={toggle} disabled={pending} title={pending ? 'A proposal for this course is already waiting for approval' : undefined}>{open ? 'Close' : 'Propose change'}</button></td>
+    </tr>
+    {open && <tr className="fee-form-row"><td colSpan={6}><form className="fee-form" onSubmit={e => { e.preventDefault(); const x = new FormData(e.currentTarget); submit(Number(x.get('amount')), String(x.get('reason'))); }}>
+      <label>New fee (₹)<input name="amount" type="number" min={0} max={1000000} step={1} required inputMode="numeric" defaultValue={f.amount || undefined} /></label>
+      <label>Reason<input name="reason" required minLength={10} maxLength={500} placeholder="At least 10 characters" /></label>
+      <button className="ds-btn primary">Submit for approval</button></form></td></tr>}
+  </>;
 }

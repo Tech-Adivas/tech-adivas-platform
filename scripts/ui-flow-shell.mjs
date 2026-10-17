@@ -18,7 +18,7 @@ const setVal = (p, sel, v) => p.evaluate((sel, v) => { const el = document.query
 const sidebar = p => p.evaluate(() => { const a = document.querySelector('aside.shell-side'); if (!a) return null; const r = a.getBoundingClientRect(); return {w: Math.round(r.width), visible: r.right > 0 && r.left >= 0, groups: [...a.querySelectorAll('.shell-group-title')].map(x => x.textContent), items: [...a.querySelectorAll('a')].map(x => x.textContent.trim()), current: [...a.querySelectorAll('a[aria-current=page]')].map(x => x.textContent.trim())}; });
 const clickSide = async (p, label) => { await Promise.all([p.waitForNavigation({waitUntil: 'domcontentloaded'}).catch(() => {}), p.evaluate(l => [...document.querySelectorAll('aside.shell-side a')].find(a => a.textContent.trim() === l).click(), label)]); await sleep(1800); };
 
-const a = await session('institute'); await a.goto(BASE + '/admin?tab=accounts', {waitUntil: 'domcontentloaded'}); await a.waitForSelector('aside.shell-side a', {timeout: 30000}); await sleep(1500);
+const a = await session('super'); await a.goto(BASE + '/admin?tab=accounts', {waitUntil: 'domcontentloaded'}); await a.waitForSelector('aside.shell-side a', {timeout: 30000}); await sleep(1500);
 let sb = await sidebar(a);
 step(sb && sb.w > 200 && sb.visible, 'the admin workspace has a left navigation panel'); step(['Workspace', 'Admissions', 'Teaching', 'Records', 'Finance', 'Administration'].every(g => sb.groups.includes(g)), 'it is grouped: ' + sb.groups.join(', '));
 step(sb.current.length === 1 && sb.current[0] === 'Accounts', 'the current page (Accounts) is highlighted, and only it (' + sb.current + ')');
@@ -39,7 +39,7 @@ await a.evaluate(() => [...document.querySelectorAll('form button')].find(b => /
 await a.focus('input[name=name]'); const focus = await a.evaluate(() => { const s = getComputedStyle(document.querySelector('input[name=name]')); return {outline: s.outlineStyle, border: s.borderColor, shadow: s.boxShadow}; });
 step(!/218, ?2, ?2|160, ?6, ?22|229, ?18, ?27/.test(focus.border + focus.shadow), 'a focused field has a calm (blue or grey) focus ring, not a red outline (' + focus.border + ')');
 // the navigation stays while moving between sections
-const seen = []; for (const label of ['Leads', 'Batches', 'Question bank', 'Fees', 'Accounts']) { await clickSide(a, label); const s2 = await sidebar(a); seen.push(!!s2 && s2.visible && s2.items.length === sb.items.length && s2.current.length === 1 && s2.current[0] === label); }
+const seen = []; for (const label of ['Leads', 'Batches', 'Assessments', 'Fees', 'Accounts']) { await clickSide(a, label); const s2 = await sidebar(a); seen.push(!!s2 && s2.visible && s2.items.length === sb.items.length && s2.current.length === 1 && s2.current[0] === label); }
 step(seen.every(Boolean), 'the left navigation stays, complete and correctly highlighted, on every section visited: ' + seen.join(','));
 step(await a.evaluate(() => new URL(location.href).search === '?tab=accounts'), 'Accounts opens its own page address, so it can be bookmarked');
 // other staff forms show the message beside the field, not as a pop-up
@@ -53,7 +53,7 @@ await Promise.all([m.waitForNavigation({waitUntil: 'domcontentloaded'}).catch(()
 step(await m.evaluate(() => { window.scrollTo(400, 0); return window.scrollX === 0; }), 'the page cannot be scrolled sideways on a phone (wide tables scroll inside their own box)');
 // trainer
 const t = await session('trainer'); await t.goto(BASE + '/trainer', {waitUntil: 'domcontentloaded'}); await t.waitForSelector('aside.shell-side a', {timeout: 30000}); await sleep(1200); const ts = await sidebar(t);
-step(ts.items.includes('My batches') && ts.items.includes('Batch assessments') && !ts.items.some(i => /Fees|Leads|Accounts|Audit/.test(i)), 'a trainer sees only trainer destinations: ' + ts.items.join(', '));
+step(ts.items.includes('My batches') && ts.items.includes('Assessments') && !ts.items.some(i => /Fees|Leads|Accounts|Audit/.test(i)), 'a trainer sees only trainer destinations: ' + ts.items.join(', '));
 await clickSide(t, 'Attendance'); const ts2 = await sidebar(t); step(ts2 && ts2.visible && ts2.current[0] === 'Attendance', 'the trainer keeps the navigation when moving between pages');
 step(![a, m, t].some(p => p.errs.length), 'no page errors ' + [a, m, t].flatMap(p => p.errs).join('|'));
 await browser.close(); console.log(fails ? `\n${fails} step(s) failed` : '\nall steps passed'); process.exit(fails ? 1 : 0);

@@ -39,7 +39,7 @@ In-app notifications always work. Email is optional: set `MAIL_PROVIDER` (`resen
 
 ## AI tutor
 
-Off by default. To switch on: `TUTOR_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` (Secret Manager), optional `TUTOR_MODEL` (default `claude-haiku-5-5`) and `TUTOR_AUDIENCES` (default `college,professional`; school learners stay off until the consent model has been reviewed). Each learner gets 30 questions per rolling day and 10 per minute; cost scales with those limits, so set a spend cap in the provider console. Conversations are private to the learner and purged after 90 days by the scheduled `/api/notifications/deliver` job (see Notifications). Nothing identifying the learner is sent to the provider. The live provider call has not been exercised in this project's tests.
+Off by default. To switch on: `TUTOR_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` (Secret Manager), optional `TUTOR_MODEL` (default `claude-haiku-5-5`) and `TUTOR_AUDIENCES` (default `school,college,professional` since release 40, by the owner's decision; the tutor answers only from the learner's course material at school level and refuses anything else. Set `college,professional` to switch school learners off again). Each learner gets 30 questions per rolling day and 10 per minute; cost scales with those limits, so set a spend cap in the provider console. Conversations are private to the learner and purged after 90 days by the scheduled `/api/notifications/deliver` job (see Notifications). Nothing identifying the learner is sent to the provider. The live provider call has not been exercised in this project's tests.
 
 
 ## Mock interview

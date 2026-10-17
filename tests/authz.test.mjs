@@ -9,7 +9,7 @@ const rbac = await load('rbac'), fees = await load('fees'), leads = await load('
 const {db, pg} = await newDb();
 const now = Date.now();
 
-const users = {sa: 'super_admin', a1: 'admin', a2: 'institute_admin', f1: 'finance_admin', f2: 'finance_admin', ah: 'academic_head', t1: 'trainer', c1: 'counsellor', c2: 'counsellor', l1: 'learner', l2: 'learner', p1: 'parent'};
+const users = {sa: 'super_admin', sb: 'super_admin', a1: 'admin', a2: 'institute_admin', f1: 'finance_admin', f2: 'finance_admin', ah: 'academic_head', t1: 'trainer', c1: 'counsellor', c2: 'counsellor', l1: 'learner', l2: 'learner', p1: 'parent'};
 for (const [id, role] of Object.entries(users)) await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role) VALUES(?,?,?,?,?,?,?,?,?)').bind(id, id, id + '@x.in', '9000000000', 'Madurai', 'h', 's', now, role).run();
 await pg.exec(`INSERT INTO courses(id,title,category,summary,duration,fee,weeks) VALUES ('cloud-devops','Cloud & DevOps','Other','s','24w',0,24),('dca','DCA','Diploma','s','24w',0,24);
  INSERT INTO course_fees(course_id,amount,updated_by,updated) VALUES ('cloud-devops',34900,'seed',${now}),('dca',12900,'seed',${now});`);
@@ -26,10 +26,10 @@ test('learners, parents, trainers and academic heads cannot read fee data', asyn
   for (const u of ['l1', 'p1', 't1', 'ah']) { await denied(fees.feeSchedule(db, as(u))); await denied(fees.quoteFee(db, as(u), 'cloud-devops')); }
 });
 
-test('no role outside finance/admin/super-admin has fee permissions in the matrix', () => {
+test('only finance and super-admin roles have fee permissions in the matrix', () => {
   for (const [role, perms] of Object.entries(rbac.roleMatrix)) {
     const hasFee = perms.some(p => p.startsWith('fees.read') || p === 'fees.approve' || p === 'fees.propose');
-    assert.equal(hasFee, ['super_admin', 'institute_admin', 'admin', 'finance_admin'].includes(role), role);
+    assert.equal(hasFee, ['super_admin', 'finance_admin'].includes(role), role);
   }
   assert.ok(!rbac.roleMatrix.counsellor.includes('fees.quote'), 'counsellors need an explicit grant');
 });
@@ -48,8 +48,9 @@ test('counsellor fee quotation needs an explicit, revocable grant', async () => 
   await denied(fees.quoteFee(db, as('c1'), 'cloud-devops'));
 });
 
-test('authorised finance and admin roles can read the schedule', async () => {
-  for (const u of ['f1', 'a1', 'a2', 'sa']) { const s = await fees.feeSchedule(db, as(u)); assert.equal(s.fees.find(f => f.course_id === 'cloud-devops').amount, 34900); }
+test('finance and super-admin roles can read the schedule; institute administrators cannot', async () => {
+  for (const u of ['a1', 'a2']) await denied(fees.feeSchedule(db, as(u)));
+  for (const u of ['f1', 'sa']) { const s = await fees.feeSchedule(db, as(u)); assert.equal(s.fees.find(f => f.course_id === 'cloud-devops').amount, 34900); }
 });
 
 test('fee changes use maker-checker: proposer cannot approve; finance cannot approve; a second approver can', async () => {
@@ -60,19 +61,20 @@ test('fee changes use maker-checker: proposer cannot approve; finance cannot app
   await denied(fees.proposeFee(db, as('f2'), 'dca', 14000, 'second pending proposal for same course'), 409);
   await denied(fees.decideFee(db, as('f1'), id, true));               // finance has no fees.approve
   await denied(fees.decideFee(db, as('t1'), id, true));
+  await denied(fees.decideFee(db, as('a1'), id, true));               // institute administrators no longer approve fees
   assert.equal((await fees.quoteFee(db, as('f1'), 'dca')).amount, 12900, 'unchanged until approved');
-  await fees.decideFee(db, as('a1'), id, true);
+  await fees.decideFee(db, as('sa'), id, true);
   assert.equal((await fees.quoteFee(db, as('f1'), 'dca')).amount, 13900);
-  await denied(fees.decideFee(db, as('a2'), id, true), 409);          // already decided
+  await denied(fees.decideFee(db, as('sb'), id, true), 409);          // already decided
 });
 
 test('an approver cannot approve their own proposal, in the service or directly in the database', async () => {
-  const {id} = await fees.proposeFee(db, as('a1'), 'cloud-devops', 36900, 'Proposed by admin; must be approved by someone else');
-  await denied(fees.decideFee(db, as('a1'), id, true));
-  await assert.rejects(() => pg.query("UPDATE fee_proposals SET status='approved',decided_by='a1',decided_at=1 WHERE id=$1", [id]), /proposal_decision_check/);
-  assert.equal((await fees.quoteFee(db, as('a1'), 'cloud-devops')).amount, 34900, 'Cloud & DevOps fee preserved');
-  await fees.decideFee(db, as('a2'), id, false);                      // rejection leaves the fee untouched
-  assert.equal((await fees.quoteFee(db, as('a2'), 'cloud-devops')).amount, 34900);
+  const {id} = await fees.proposeFee(db, as('sa'), 'cloud-devops', 36900, 'Proposed by a super admin; must be approved by someone else');
+  await denied(fees.decideFee(db, as('sa'), id, true));
+  await assert.rejects(() => pg.query("UPDATE fee_proposals SET status='approved',decided_by='sa',decided_at=1 WHERE id=$1", [id]), /proposal_decision_check/);
+  assert.equal((await fees.quoteFee(db, as('sa'), 'cloud-devops')).amount, 34900, 'Cloud & DevOps fee preserved');
+  await fees.decideFee(db, as('sb'), id, false);                      // rejection leaves the fee untouched
+  assert.equal((await fees.quoteFee(db, as('sb'), 'cloud-devops')).amount, 34900);
 });
 
 test('invoices: a learner cannot read another learner\'s invoice (IDOR); missing and foreign look identical', async () => {

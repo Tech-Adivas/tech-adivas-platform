@@ -20,9 +20,10 @@ export type Permission =
 export const grantable: Permission[] = ['fees.quote'];
 
 const academic: Permission[] = ['questions.write', 'content.approve', 'quizzes.manage', 'quizzes.assign', 'announcements.post', 'grades.override', 'analytics.read', 'batches.manage', 'attendance.mark', 'assignments.manage', 'assignments.review', 'progress.read', 'certificates.issue', 'guardians.manage', 'content.edit', 'content.publish', 'placement.manage', 'recommendations.manage'];
-const admin: Permission[] = [...academic, 'fees.read', 'fees.propose', 'fees.approve', 'fees.quote', 'leads.read_all', 'leads.write', 'leads.assign', 'permissions.grant', 'audit.read'];
+// Institute administrators can quote an approved fee to an enquirer, but fee records are for Finance and the Super administrator.
+const admin: Permission[] = [...academic, 'fees.quote', 'leads.read_all', 'leads.write', 'leads.assign', 'permissions.grant', 'audit.read'];
 export const roleMatrix: Record<Role, Permission[]> = {
-  super_admin: [...admin, 'invoices.read_all', 'invoices.write'],
+  super_admin: [...admin, 'fees.read', 'fees.propose', 'fees.approve', 'invoices.read_all', 'invoices.write'],
   institute_admin: admin,
   admin,
   finance_admin: ['fees.read', 'fees.propose', 'fees.quote', 'invoices.read_all', 'invoices.write'],

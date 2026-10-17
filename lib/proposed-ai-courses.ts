@@ -131,6 +131,137 @@ export const proposedAICourses = [
       "Regression and operational recovery",
       "Security capstone"
     ]
+  },
+  {
+    "id": "ai-explorers-kids",
+    "title": "AI Explorers for Kids (Ages 8–12)",
+    "category": "Proposed AI Programmes",
+    "duration": "2 months · 32 training hrs",
+    "hours": 32,
+    "weeks": 8,
+    "summary": "A playful first look at AI for children aged 8–12: how AI learns from examples, safe and kind use, and a simple picture-sorting game. Proposed programme; academic approval and batch confirmation pending.",
+    "topics": [
+      "What AI is and is not",
+      "Learning from examples",
+      "Sorting pictures and patterns",
+      "Asking AI good questions",
+      "Spotting AI mistakes",
+      "Online safety and privacy",
+      "Kind and fair use of AI",
+      "My first AI game showcase"
+    ]
+  },
+  {
+    "id": "ai-creative-coding-teens",
+    "title": "AI & Creative Coding for Teens (Ages 13–17)",
+    "category": "Proposed AI Programmes",
+    "duration": "3 months · 48 training hrs",
+    "hours": 48,
+    "weeks": 12,
+    "summary": "Python basics and hands-on AI for Classes 8–12: a chatbot, a simple prediction model and an AI-assisted school project, with safe and honest use. Proposed programme; academic approval and batch confirmation pending.",
+    "topics": [
+      "Python basics for AI",
+      "Data and patterns",
+      "Prompting and checking AI answers",
+      "Building a rule-based chatbot",
+      "Training a simple classifier",
+      "Evaluating predictions",
+      "AI ethics, bias and safety",
+      "AI-assisted school project"
+    ]
+  },
+  {
+    "id": "ai-for-managers",
+    "title": "AI for Managers and Business Leaders",
+    "category": "Proposed AI Programmes",
+    "duration": "1.5 months · 30 training hrs",
+    "hours": 30,
+    "weeks": 6,
+    "summary": "Choose, plan and govern AI in a team or business: use-case selection, risk, measuring value and leading change. No programming required. Proposed programme; academic approval and batch confirmation pending.",
+    "topics": [
+      "What AI can and cannot do for a business",
+      "Finding and ranking use cases",
+      "Data readiness and privacy",
+      "Risk, governance and human review",
+      "Measuring value and cost",
+      "Leading adoption and change"
+    ]
+  },
+  {
+    "id": "ai-for-finance",
+    "title": "AI for Finance and Accounting",
+    "category": "Proposed AI Programmes",
+    "duration": "2 months · 40 training hrs",
+    "hours": 40,
+    "weeks": 8,
+    "summary": "Use AI to read invoices, support reconciliation and draft reports, with every figure checked against source records. Proposed programme; academic approval and batch confirmation pending.",
+    "topics": [
+      "AI in finance work and its limits",
+      "Invoice and receipt extraction",
+      "Checking extracted figures",
+      "Reconciliation support",
+      "GST and expense categorisation checks",
+      "Report and variance commentary",
+      "Controls, audit trail and privacy",
+      "Finance automation portfolio"
+    ]
+  },
+  {
+    "id": "ai-for-sales-marketing",
+    "title": "AI for Sales and Marketing",
+    "category": "Proposed AI Programmes",
+    "duration": "2 months · 40 training hrs",
+    "hours": 40,
+    "weeks": 8,
+    "summary": "Plan campaigns, research customers and draft follow-ups with AI, with checked claims, consistent brand voice and measured results. Proposed programme; academic approval and batch confirmation pending.",
+    "topics": [
+      "AI in sales and marketing",
+      "Customer and market research",
+      "Campaign planning and copy",
+      "Brand voice and checked claims",
+      "Social and visual content",
+      "Sales follow-ups and CRM notes",
+      "Measuring campaign results",
+      "Campaign portfolio"
+    ]
+  },
+  {
+    "id": "ai-for-hr",
+    "title": "AI for HR and Recruitment",
+    "category": "Proposed AI Programmes",
+    "duration": "2 months · 40 training hrs",
+    "hours": 40,
+    "weeks": 8,
+    "summary": "Draft job descriptions, support screening and onboarding with AI, with fairness checks, privacy and a person making every hiring decision. Proposed programme; academic approval and batch confirmation pending.",
+    "topics": [
+      "AI in HR and its limits",
+      "Job descriptions and inclusive language",
+      "Screening support and fairness checks",
+      "Interview question banks",
+      "Onboarding and policy assistants",
+      "Employee data privacy",
+      "Bias, audit and human decision",
+      "HR workflow portfolio"
+    ]
+  },
+  {
+    "id": "ai-agents-builder",
+    "title": "AI Agents and Automation Builder",
+    "category": "Proposed AI Programmes",
+    "duration": "2.5 months · 80 training hrs",
+    "hours": 80,
+    "weeks": 10,
+    "summary": "Build AI agents that use tools, follow approval rules and recover from failures, then test them before they touch real systems. Proposed programme; academic approval and batch confirmation pending.",
+    "topics": [
+      "How AI agents work",
+      "Tools, functions and APIs",
+      "Planning and multi-step tasks",
+      "Memory and approved knowledge",
+      "Human approval and guardrails",
+      "Testing and evaluation of agents",
+      "Failure recovery, limits and cost",
+      "Deployed agent project"
+    ]
   }
 ] as const;
 export const proposedAIIds: readonly string[] = proposedAICourses.map(c => c.id);

@@ -5,15 +5,15 @@ const learner: NavLink[] = [
   {href: '/learn/launchpad', label: 'Career launchpad'}, {href: '/learn/passport', label: 'Skill Passport'}, {href: '/learn/placements', label: 'Placements'}, {href: '/learn/interview', label: 'Mock interview'}, {href: '/learn/resume', label: 'Resume'}, {href: '/learn/profile', label: 'My profile'},
 ];
 const trainer: NavLink[] = [
-  {href: '/trainer', label: 'My batches'}, {href: '/trainer/attendance', label: 'Attendance'}, {href:'/admin/assessments',label:'Assessment Centre'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/quizzes', label: 'Batch assessments'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/questions', label: 'Question bank'}, {href: '/admin/studio', label: 'Content studio'},
+  {href: '/trainer', label: 'My batches'}, {href: '/trainer/attendance', label: 'Attendance'}, {href: '/trainer/quizzes', label: 'Assessments'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/studio', label: 'Content studio'},
 ];
 const academic: NavLink[] = [
-  {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href:'/admin/assessments',label:'Assessment Centre'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/quizzes', label: 'Batch assessments'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/questions', label: 'Question bank'}, {href: '/admin/studio', label: 'Content studio'},
+  {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href:'/admin/assessments',label:'Assessments'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/studio', label: 'Content studio'},
   {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'}, {href: '/admin/placements', label: 'Placements'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'},
 ];
 const admin: NavLink[] = [
   {href: '/admin', label: 'Overview'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'},
-  {href:'/admin/assessments',label:'Assessment Centre'}, {href:'/trainer/quizzes',label:'Batch assessments'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/admin/questions', label: 'Question bank'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/placements', label: 'Placements'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/bulk-accounts', label: 'Bulk accounts'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/data-requests', label: 'Data requests'},
+  {href:'/admin/assessments',label:'Assessments'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/placements', label: 'Placements'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/bulk-accounts', label: 'Bulk accounts'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/data-requests', label: 'Data requests'},
 ];
 export const roleLabel: Record<string, string> = {
   learner: 'Learner', trainer: 'Trainer', parent: 'Parent', counsellor: 'Counsellor', finance_admin: 'Finance', academic_head: 'Academic head',
@@ -24,7 +24,9 @@ export function linksFor(role: string | null): NavLink[] {
     case 'learner': return learner;
     case 'trainer': return trainer;
     case 'academic_head': return academic;
-    case 'admin': case 'institute_admin': case 'super_admin': return admin;
+    case 'admin': case 'institute_admin': return admin;
+    // Fees are a finance matter: only Finance and the Super administrator see them
+    case 'super_admin': { const i = admin.findIndex(l => l.href === '/admin/studio'); return [...admin.slice(0, i + 1), {href: '/admin/fees', label: 'Fees'}, ...admin.slice(i + 1)]; }
     case 'finance_admin': return [{href: '/admin/fees', label: 'Fees'}];
     case 'counsellor': return [{href: '/admin/leads', label: 'Leads'}];
     case 'parent': return [{href: '/parent', label: 'My children'}];
@@ -71,7 +73,6 @@ const panelTabs = (role: string): StaffItem[] => {
   const adminLevel = ['admin', 'institute_admin', 'super_admin'].includes(role);
   return [
     ...(adminLevel ? [{href: '/admin?tab=accounts', label: 'Accounts', icon: 'users'}, {href: '/admin?tab=assignments', label: 'Access assignments', icon: 'settings'}] : []),
-    ...(adminLevel || role === 'trainer' ? [{href: '/admin?tab=content', label: 'Legacy papers & lessons', icon: 'book'}] : []),
     ...(adminLevel || role === 'trainer' ? [{href: '/admin?tab=reports', label: 'Private reports', icon: 'clipboard'}] : []),
     ...(adminLevel ? [{href: '/admin?tab=audit', label: 'Audit and enquiries', icon: 'scroll'}] : []),
   ];
@@ -90,6 +91,9 @@ export function staffItemActive(href: string, path: string, tab: string | null) 
   if (want) return path === p && tab === want;
   if (p === '/admin') return path === '/admin' && !tab;
   if (p === '/trainer') return path === '/trainer' || path.startsWith('/trainer/batch/') || path.startsWith('/trainer/learner/');
+  // the one Assessments item covers its three screens
+  const assess = ['/admin/questions', '/admin/assessments', '/trainer/quizzes'];
+  if (assess.includes(p)) return assess.some(a => path === a || path.startsWith(a + '/')) || (path === '/admin' && tab === 'content');
   return path === p || path.startsWith(p + '/');
 }
 
