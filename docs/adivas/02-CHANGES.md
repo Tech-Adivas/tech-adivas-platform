@@ -493,6 +493,13 @@ Backup (Cloud SQL on-demand) then image `release-20261013-25` (sha256:491dcd8bfd
 - Header on very narrow windows (≤420px): logo mark only, so the bell and account button never overlap the brand name.
 - "Learner privacy" on the Login page now opens the public `/school/privacy` (the workspace copy needs a session, so signed-out visitors were bounced back to Login). Public menu "Sign in" renamed "Login".
 
+## Release 39 (live 2026-10-18)
+
+- Image `release-20261018-39`, revisions **adivas-education-00141-zab / adivas-engineering-00063-mos** (live). Rollback target: adivas-education-00139-jas / adivas-engineering-00061-zoy (release 38). Database backup taken before the release.
+- School home: the four stage cards have consistent inner padding (the first card's text touched its edge).
+- Dark mode: the idea canvas option buttons, live preview and blueprint cards follow the dark style; one low-contrast link fixed.
+- Course catalogue lists AI programmes first by default (AI & Data Science subject, then AI-titled courses); filters and search unchanged.
+
 ## Release 38 (live 2026-10-17)
 
 - Image `release-20261017-38`, revisions **adivas-education-00139-jas / adivas-engineering-00061-zoy** (live). Rollback target: adivas-education-00137-kay / adivas-engineering-00059-nuh (release 37). Database backup taken before the release.

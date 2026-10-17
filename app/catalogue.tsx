@@ -42,7 +42,9 @@ export function CourseCatalogue() {
     for (const k of keys) if (next[k]) p.set(k, next[k]!);
     history.replaceState(null, '', p.size ? '?' + p : location.pathname);
   }
-  const results = filterCourses(courses, f);
+  // AI programmes first by default (AI & Data Science subject, or an AI title), then the rest in their usual order.
+  const aiRank = (c: (typeof courses)[number]) => c.subject === 'ai-data' ? 0 : /\b(ai|artificial intelligence|generative|machine learning|ml|prompt)\b/i.test(c.title) ? 1 : 2;
+  const results = filterCourses(courses, f).map((c, i) => ({c, i})).sort((a, b) => aiRank(a.c) - aiRank(b.c) || a.i - b.i).map(x => x.c);
   const active = keys.some(k => f[k]);
 
   return <>
@@ -74,7 +76,7 @@ export function CourseCatalogue() {
           </aside>
 
           <section aria-label="Programmes">
-            <p className="cx-count" role="status" aria-live="polite">{results.length} of {courses.length} programmes</p>
+            <p className="cx-count" role="status" aria-live="polite">{results.length} of {courses.length} programmes · AI programmes shown first</p>
             <ul className="cx-grid">
               {results.map(c => (
                 <li key={c.id} className="cx-card" style={{['--line' as string]: lineOf[c.subject].color}}>
