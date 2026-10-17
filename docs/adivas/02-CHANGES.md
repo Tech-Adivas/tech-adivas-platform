@@ -487,3 +487,24 @@ Backup (Cloud SQL on-demand) then image `release-20261013-25` (sha256:491dcd8bfd
 - **Session expiry:** in any signed-in area, when the session has ended (a refused request, returning to an idle tab, or a 2-minute check) the page goes straight to the login page with "Your session has ended. Please log in again." and returns to the same page after login (`app/error-shield.tsx`).
 - **Login page:** help area redesigned: a divider, "Need an account or help logging in?" with Call, WhatsApp and Email buttons, and small Learner privacy / Back to ADIVAS links.
 - Login / reset pages on desktop: the red panel's logo, message and footnote form one block centred beside the card (no large empty gaps).
+
+## Release 34 (local, not deployed)
+- **One spacing system** (`app/spacing.css`, loaded last): a single scale (4/8/12/16/24/32/48px tokens `--sp-1`…`--sp-7`) applied to the recurring patterns that had drifted: course page breadcrumb → tags → title (12px, 8px), policy pages' section dividers (one even 24px band), the phone menu (compact list with separators), footer bottom row on phones (8px instead of 40px), form cards' first heading (Skill Challenge "About you": 18px to the first field), empty states (compact), and the "Coming up" card on narrow screens (icon above the text). New screens should use the tokens.
+- Header on very narrow windows (≤420px): logo mark only, so the bell and account button never overlap the brand name.
+- "Learner privacy" on the Login page now opens the public `/school/privacy` (the workspace copy needs a session, so signed-out visitors were bounced back to Login). Public menu "Sign in" renamed "Login".
+
+## Releases 34–36 (live 2026-10-17)
+
+- Release 35 (image `release-20261017-35`, revisions adivas-education-00133-haf / adivas-engineering-00055-gup) shipped everything below.
+- Release 36 (image `release-20261017-36`, revisions **adivas-education-00135-xeh / adivas-engineering-00057-hos**, live): contrast fixes found on the live check. The header "Speak to ADIVAS" label is white on red again, and route details, labels and notes on the blue planner panel are readable. The logo tagline, search key hint and red-on-peach chips are darker.
+- Rollback target: adivas-education-00131-lag / adivas-engineering-00053-ter (release 33). Database backups were taken before each release.
+
+### Release 35 contents
+
+- Theme check on every screen for every login (106 screens): remaining old colours brought onto the theme. Footer in theme ink; course enquiry, curriculum and "how you learn" panels in royal blue; older deep reds (curriculum gate, course tabs, Assessment Centre, question bank, required stars, invalid fields, Skill Passport bars) now the theme red. The curriculum gate now says "Login".
+- **Bright theme is the default** on the school site and workspace (`app/styles/theme-bright.css`, modelled on the approved reference boards: cream ground, heavy tight headlines, red rounded buttons, royal-blue bands and panels, pastel cards, red ADIVAS wordmark). `?theme=classic` switches back in a browser. Corporate site unchanged.
+- **Bug fix (pre-existing):** a second enquiry for the same course from someone whose email was verified failed with "Some of the details are not valid" (a millisecond timestamp compared as a 32-bit integer in `lib/leads.ts`); the enquiry was lost. Regression test added (`tests/lead-automation.test.mjs`).
+- Database refusals now log their exact reason (`db-refused`, code, column, constraint) for diagnosis; people still see a generic message.
+- Session expiry: "Your session has ended" appears only when the tab was signed in; a visitor who was never signed in just sees the login page.
+- Public menu: "Sign in" renamed "Login".
+- **Tests brought up to date** with earlier intentional changes (written assignments, file uploads and labs retired; renamed courses and buttons; card-based Question bank; generic error wording; Working-professional hero default): end-to-end suite 504 passed / 0 failed (password-only mode, as production); browser flows all passing — public 48, career/challenge/forms 25, staff 10, navigation 21, home 90, content studio 15, full LMS workflow 55; unit tests 561 passed.

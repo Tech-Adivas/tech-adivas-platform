@@ -21,7 +21,7 @@ await p.goto(BASE + '/learn', {waitUntil: 'domcontentloaded'});
 const login = await p.evaluate(async (e, pw) => (await fetch('/api/portal', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'login', email: e, password: pw})})).status, acct.email, acct.password); step(login === 200, 'the academic head signs in');
 await p.goto(BASE + '/admin/studio', {waitUntil: 'networkidle2'}); await sleep(800);
 const clickText = (sel, t) => p.evaluate((s, t) => { const e = [...document.querySelectorAll(s)].find(x => x.textContent.trim().startsWith(t)); if (!e) return false; e.click(); return true; }, sel, t);
-const rowOpen = await p.evaluate(t => { const tr = [...document.querySelectorAll('tbody tr')].find(r => r.textContent.includes(t)); const b = tr && [...tr.querySelectorAll('button')].find(x => /Open/.test(x.textContent)); if (!b) return false; b.click(); return true; }, 'Python Foundation'); step(rowOpen, 'the course is opened in the content studio');
+const rowOpen = await p.evaluate(t => { const tr = [...document.querySelectorAll('tbody tr')].find(r => r.textContent.includes(t)); const b = tr && [...tr.querySelectorAll('button')].find(x => /Open/.test(x.textContent)); if (!b) return false; b.click(); return true; }, 'Python — Beginner'); step(rowOpen, 'the course is opened in the content studio');
 await sleep(600);
 if (await clickText('button', 'Start a new draft')) { await sleep(900); }
 if (!(await p.$('.cur-tools'))) { await p.evaluate(() => { const b = [...document.querySelectorAll('tbody button')].find(x => /Open/.test(x.textContent)); if (b) b.click(); }); await sleep(900); }

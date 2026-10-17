@@ -1,3 +1,4 @@
+import '../styles/for-corporate.css';
 import {Contact} from '../components';
 import {pageMeta} from '@/lib/seo';
 import {JsonLd} from '../json-ld';

@@ -13,6 +13,7 @@ export function cleanStrings(v: unknown, depth = 0, budget = {n: 0}): boolean {
 /** Database errors that come from what the person typed (not from a fault) become a clear 400, 404 or 409, never a 503. */
 export function dbProblem(e: unknown): {status: 400 | 404 | 409; message: string} | null {
   const code = typeof e === 'object' && e && 'code' in e ? String((e as {code: unknown}).code) : '';
+  if (code) { const x = e as {message?: unknown; constraint?: unknown; column?: unknown; table?: unknown}; console.warn(JSON.stringify({severity: 'WARNING', message: 'db-refused', code, detail: String(x.message ?? ''), table: x.table, column: x.column, constraint: x.constraint})); }   // exact reason in the logs; people see a generic message
   if (code === '23505') return {status: 409, message: 'That already exists.'};
   if (code === '23503') return {status: 404, message: 'A record this refers to was not found.'};
   if (['22P02', '22003', '22021', '22007', '22008', '22001', '23502', '23514'].includes(code)) return {status: 400, message: 'Some of the details are not valid. Please check them and try again.'};

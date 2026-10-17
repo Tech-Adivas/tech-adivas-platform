@@ -1,6 +1,6 @@
 # ADIVAS design system (public site) and implementation record
 
-Approved direction (2026-10-14): **Hybrid**: a restrained skill-field hero (Direction 1), the Future Lab, spec-style stage cards and dense catalogue (Direction 2), expanding discovery (Direction 3). Rationale and the two rejected alternatives: `17-DESIGN-DIRECTIONS.md`. Tokens live in `app/school-home.css` (`:root` block, `--ad-*`); the signed-in LMS keeps its own compact tokens in `app/ds.css` (`--ds-*`) and `app/shell.css`.
+Approved direction (2026-10-14): **Hybrid**: a restrained skill-field hero (Direction 1), the Future Lab, spec-style stage cards and dense catalogue (Direction 2), expanding discovery (Direction 3). Rationale and the two rejected alternatives: `17-DESIGN-DIRECTIONS.md`. Tokens now live in `app/styles/tokens.css` (one semantic set; `--ad-*` and `--ds-*` remain as aliases). File structure and rules: `CSS.md`.
 
 ## Rules
 1. **Brand:** ADIVAS red `#da0202` (deep `#a80000` for text on light, `#ff5a5a` on charcoal), white, charcoal `#14161b` / `#1b1e25`, neutral greys. **One accent.** No rainbow, no purple/blue gradients. The existing logo is used unchanged.

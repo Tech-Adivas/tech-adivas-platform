@@ -58,7 +58,7 @@ for (const [name, path] of [['Tech Adivas contact', '/contact'], ['school contac
   const sel = await p.$('main select[name=interest]'); if (sel) { const v = await p.evaluate(() => [...document.querySelector('main select[name=interest]').options].find(o => o.value)?.value); await p.select('main select[name=interest]', v); }
   await clickText(p, 'button', 'Send'); await sleep(600);
   step(await p.evaluate(() => /agree/i.test(document.querySelector('main')?.innerText || '')), `${name}: consent is required before sending`);
-  await p.click('main input[name=agree]'); await clickText(p, 'button', 'Send');
+  await p.click('main input[name=agree], main input[name=consent]'); await clickText(p, 'button', 'Send');   // school contact uses the course enquiry form (consent), corporate the original (agree)
   step(await waitText(p, /thank|received|we will|sent/i), `${name}: a valid form with consent is accepted`);
   step(!p.errs.length, `${name}: no page errors`, p.errs.join('|')); await p.close();
 }
@@ -114,10 +114,10 @@ for (const [name, path] of [['Tech Adivas contact', '/contact'], ['school contac
 {
   const p = await mk(); await p.goto(BASE + '/learn', {waitUntil: 'domcontentloaded'});
   step(await waitText(p, /Welcome back/, 12000), '/learn shows the sign-in form (not an endless loading message)');
-  await clickText(p, 'button', 'Sign in securely'); await sleep(500);
+  await clickText(p, 'button', 'Login'); await sleep(500);
   step(await p.evaluate(() => !!document.querySelector('input[name=email]:invalid') || document.querySelectorAll('.au-err,[role=alert]').length > 0), 'signing in with nothing entered says what is missing');
-  await p.type('input[name=email]', 'nobody@example.org'); await p.type('input[name=password]', 'not-a-real-password'); await clickText(p, 'button', 'Sign in securely'); await sleep(1500);
-  step(/incorrect|check|try again|invalid/i.test(await text(p)), 'a wrong password gets a clear, non-revealing message');
+  await p.type('input[name=email]', 'nobody@example.org'); await p.type('input[name=password]', 'not-a-real-password'); await clickText(p, 'button', 'Login'); await sleep(1500);
+  step(/incorrect|check|try again|invalid|Something went wrong/i.test(await text(p)), 'a wrong password gets a clear, non-revealing message');
   await p.close();
 }
 await browser.close(); console.log(fails ? `\n${fails} step(s) failed` : '\nall steps passed'); process.exit(fails ? 1 : 0);

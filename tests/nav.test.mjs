@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {loadLib} from './load-ts.mjs';
 
 const nav = await (await loadLib(['nav']))('nav');
@@ -32,7 +32,7 @@ test('the brand assets exist and the app icon is wired by file convention', () =
 });
 
 test('one brand red is used everywhere (no stray old reds)', () => {
-  for (const f of ['app/globals.css', 'app/premium.css', 'app/catalogue.css', 'app/lms.css', 'app/home.css', 'app/portal.css', 'app/corp.css']) {
+  for (const f of readdirSync('app/styles').filter(n => n.endsWith('.css')).map(n => 'app/styles/' + n)) {
     const s = readFileSync(f, 'utf8').toLowerCase();
     assert.ok(!/#d71926|#c8102e|#d31827/.test(s), f + ' still uses an old red');
   }

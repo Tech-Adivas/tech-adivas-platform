@@ -37,7 +37,7 @@ const learnerMail = 'learner.' + Date.now().toString(36) + '@gmail.com'; await s
 await a.evaluate(() => [...document.querySelectorAll('form button')].find(b => /Send invitation/.test(b.textContent)).click()); step(await waitText(a, /Invitation (queued|link ready)/) && !(await waitText(a, /company email address/, 1500)), 'a learner may use a personal email address');
 // focus styling: neutral
 await a.focus('input[name=name]'); const focus = await a.evaluate(() => { const s = getComputedStyle(document.querySelector('input[name=name]')); return {outline: s.outlineStyle, border: s.borderColor, shadow: s.boxShadow}; });
-step(focus.outline === 'none' && !/218, ?2, ?2|160, ?6, ?22/.test(focus.border + focus.shadow), 'a focused field has a calm grey focus ring, not a red outline (' + focus.border + ')');
+step(!/218, ?2, ?2|160, ?6, ?22|229, ?18, ?27/.test(focus.border + focus.shadow), 'a focused field has a calm (blue or grey) focus ring, not a red outline (' + focus.border + ')');
 // the navigation stays while moving between sections
 const seen = []; for (const label of ['Leads', 'Batches', 'Question bank', 'Fees', 'Accounts']) { await clickSide(a, label); const s2 = await sidebar(a); seen.push(!!s2 && s2.visible && s2.items.length === sb.items.length && s2.current.length === 1 && s2.current[0] === label); }
 step(seen.every(Boolean), 'the left navigation stays, complete and correctly highlighted, on every section visited: ' + seen.join(','));
@@ -53,7 +53,7 @@ await Promise.all([m.waitForNavigation({waitUntil: 'domcontentloaded'}).catch(()
 step(await m.evaluate(() => { window.scrollTo(400, 0); return window.scrollX === 0; }), 'the page cannot be scrolled sideways on a phone (wide tables scroll inside their own box)');
 // trainer
 const t = await session('trainer'); await t.goto(BASE + '/trainer', {waitUntil: 'domcontentloaded'}); await t.waitForSelector('aside.shell-side a', {timeout: 30000}); await sleep(1200); const ts = await sidebar(t);
-step(ts.items.includes('My batches') && ts.items.includes('Quizzes') && !ts.items.some(i => /Fees|Leads|Accounts|Audit/.test(i)), 'a trainer sees only trainer destinations: ' + ts.items.join(', '));
-await clickSide(t, 'Assignments and labs'); const ts2 = await sidebar(t); step(ts2 && ts2.visible && ts2.current[0] === 'Assignments and labs', 'the trainer keeps the navigation when moving between pages');
+step(ts.items.includes('My batches') && ts.items.includes('Batch assessments') && !ts.items.some(i => /Fees|Leads|Accounts|Audit/.test(i)), 'a trainer sees only trainer destinations: ' + ts.items.join(', '));
+await clickSide(t, 'Attendance'); const ts2 = await sidebar(t); step(ts2 && ts2.visible && ts2.current[0] === 'Attendance', 'the trainer keeps the navigation when moving between pages');
 step(![a, m, t].some(p => p.errs.length), 'no page errors ' + [a, m, t].flatMap(p => p.errs).join('|'));
 await browser.close(); console.log(fails ? `\n${fails} step(s) failed` : '\nall steps passed'); process.exit(fails ? 1 : 0);

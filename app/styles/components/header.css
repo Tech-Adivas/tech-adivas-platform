@@ -1,0 +1,90 @@
+/* Headers: public education header on very small phones, signed-in app bar (app/app-bar.tsx), phone menu. */
+/* moved from theme-dark.css */
+@media(max-width:850px){html[data-theme=dark] .education-header .nav{background-color:var(--color-surface)}
+}
+html[data-theme=dark] .appbar-menu{background-color:var(--color-surface)!important}
+html[data-theme=dark] .appbar,html[data-theme=dark] .appbar-top{background:var(--color-page);border-color:var(--color-line)!important;color:var(--color-ink)}
+html[data-theme=dark] .appbar *{border-color:var(--color-line)}
+html[data-theme=dark] .appbar-menu{border-color:var(--color-line)!important;color:var(--color-ink)!important}
+html[data-theme=dark] .appbar-menu a,html[data-theme=dark] .appbar-menu button{color:var(--color-ink)!important}
+html[data-theme=dark] .appbar-menu a:hover,html[data-theme=dark] .appbar-menu button:hover{background:var(--color-info-soft)!important}
+html[data-theme=dark] .appbar-userbtn,html[data-theme=dark] .appbar-menu-toggle{background:var(--color-surface)!important;color:var(--color-ink);border-color:var(--color-line)}
+html[data-theme=dark] .appbar-who small,html[data-theme=dark] .appbar-menu-head small{color:var(--color-muted)}
+html[data-theme=dark] .sp{background:var(--color-surface)}
+html[data-theme=dark] .sp::backdrop{background:#000a}
+html[data-theme=dark] .education-header{background:var(--color-page)!important}
+html[data-theme=dark] .education-header .nav{background-color:transparent}
+html[data-theme=dark] .appbar-avatar{background:var(--color-brand-soft);color:var(--color-danger)}
+/* moved from theme-dark.css */
+.theme-btn{display:inline-grid;place-items:center;width:42px;height:42px;margin-left:8px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:transparent;color:#fff;cursor:pointer}
+.theme-btn:hover{background:rgba(255,255,255,.12)}
+.theme-btn:focus-visible{outline:3px solid #29c5ff;outline-offset:2px}
+
+/* ---- later fixes ---- */
+@media (max-width: 380px) {
+  .education-header .nav-shell { gap:var(--sp-2); padding-inline:var(--sp-3); }
+  .education-header .education-logo { gap:var(--sp-2); min-width:0; margin-right:auto; }
+  .education-header .education-logo small { display:none; }
+  .education-header .education-logo strong { font-size:var(--text-base); }
+  .education-header .education-mark { width:30px; height:30px; }
+  .education-header .sp-open, .education-header .theme-btn,
+  .education-header .menu-button { flex:0 0 44px; width:44px; height:44px; margin:0; padding:var(--sp-2); }
+}
+
+/* Signed-in header (app/app-bar.tsx). Loaded last so it settles the layout at every width:
+   menu button and logo sit together on the left, notifications and the account button on the right, and the
+   signed-in person's name stays visible (shortened on small phones). */
+.appbar{position:sticky;top:0;z-index:40;background:var(--ds-surface,#fff);border-bottom:1px solid var(--ds-line,#e5e7eb)}
+.appbar .appbar-top{display:flex;align-items:center;justify-content:flex-start;gap:var(--sp-3);min-height:60px;padding:var(--sp-2) var(--sp-5);max-width:none}
+.appbar .appbar-menu-toggle{flex:none;margin:0}
+.appbar .appbar-brand{flex:0 1 auto;margin-right:auto;gap:10px}
+.appbar .appbar-brand strong{font-size:1.05rem;letter-spacing:.1em}
+.appbar .appbar-right{flex:0 1 auto;min-width:0;gap:6px}
+.appbar .appbar-bell{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:var(--radius-4);position:relative}
+.appbar .appbar-bell:hover{background:var(--ds-bg,#f5f6f8)}
+.appbar .appbar-user{min-width:0}
+.appbar .appbar-userbtn{min-width:0;max-width:280px;gap:var(--sp-2);min-height:42px;padding:3px 10px 3px 3px}
+.appbar .appbar-who{display:grid;min-width:0}
+.appbar .appbar-who strong,.appbar .appbar-who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .appbar-avatar{flex:none}
+.appbar .appbar-menu{right:0;max-width:calc(100vw - 24px)}
+
+@media (max-width:900px){
+  .appbar .appbar-top{padding:var(--sp-2) var(--sp-4);gap:10px}
+  .appbar .appbar-userbtn{max-width:210px}
+}
+@media (max-width:600px){
+  .appbar .appbar-top{min-height:56px;padding:6px var(--sp-3);gap:var(--sp-2)}
+  .appbar .appbar-brand small{display:none}           /* the workspace name moves into the account menu head */
+  .appbar .appbar-brand strong{font-size:.98rem}
+  .appbar .appbar-userbtn{max-width:150px;padding:3px var(--sp-2) 3px 3px}
+  .appbar .appbar-userbtn>svg{display:none}
+  .appbar .appbar-who small{display:none}             /* role is shown in the account menu */
+  .appbar .appbar-who strong{font-size:.8rem}
+}
+@media (max-width:360px){
+  .appbar .appbar-userbtn{max-width:112px}
+}
+html[data-theme=dark] .appbar{border-color:var(--color-line)}
+
+
+/* Phone menu: compact list with separators instead of 46px between links. */
+@media (max-width:900px){
+  .nav.open{gap:0 !important;padding:var(--sp-3) var(--sp-5) var(--sp-5) !important}
+  .nav.open>a,.nav.open>div>a{display:block;padding:var(--sp-3) 0 !important;border-bottom:1px solid rgba(255,255,255,.08)}
+  .nav.open>a:last-of-type{border-bottom:0}
+  .nav.open .button,.nav.open a.button{margin-top:var(--sp-4);align-self:flex-start}
+}
+
+
+/* Very narrow screens (split windows, small phones): the header keeps the logo mark only, so the bell
+   and account button never overlap the brand name. */
+@media (max-width:420px){
+  .appbar .appbar-brand strong{display:none}
+  .appbar .appbar-top{gap:var(--sp-2)}
+  .appbar .appbar-userbtn{max-width:min(150px,38vw)}
+}
+@media (max-width:330px){
+  .appbar .appbar-who{display:none !important}
+  .appbar .appbar-userbtn{padding:3px !important}
+}

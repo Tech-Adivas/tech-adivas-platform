@@ -18,7 +18,11 @@ async function sessionGone(original: typeof fetch) {
   checking = true;
   try {
     const who = await original('/api/portal', {cache: 'no-store'}).then(r => r.json()).catch(() => null);
-    if (who && !who.student) location.replace('/learn?expired=1&next=' + encodeURIComponent(location.pathname + location.search));
+    if (who && !who.student) {
+      // "Your session has ended" only for someone who was signed in in this tab; a visitor who never signed in just sees the login page
+      let was = false; try { was = sessionStorage.getItem('adivas-signed-in') === '1'; sessionStorage.removeItem('adivas-signed-in'); } catch { /* storage may be blocked */ }
+      location.replace('/learn?' + (was ? 'expired=1&' : '') + 'next=' + encodeURIComponent(location.pathname + location.search));
+    }
   } finally { checking = false; }
 }
 
@@ -29,8 +33,11 @@ function install() {
     w.__adivasShield = true;
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const res = await original(input, init);
+      const method = (init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       const ours = url.startsWith('/api/') || url.startsWith(location.origin + '/api/');
+      // remember that this tab is signed in, so an ended session can be told apart from a visitor who never signed in
+      if (res.ok && ours && method === 'GET' && /\/api\/portal(\?|$)/.test(url)) res.clone().json().then(j => { try { if (j?.student) sessionStorage.setItem('adivas-signed-in', '1'); else sessionStorage.removeItem('adivas-signed-in'); } catch { /* optional */ } }).catch(() => {});
       if (res.ok || !ours || !(res.headers.get('content-type') || '').includes('application/json')) return res;
       let body: any;
       try { body = await res.clone().json(); } catch { return res; }

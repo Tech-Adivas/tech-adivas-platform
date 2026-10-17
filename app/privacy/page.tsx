@@ -1,3 +1,4 @@
+import '../styles/for-corporate.css';
 import {Footer, Header} from '../corp-chrome';
 import {pageMeta} from '@/lib/seo';
 import {CONTACT_EMAIL, OFFICE_ADDRESS} from '@/lib/site';

@@ -19,5 +19,5 @@ export function SessionNav({onNavigate}: {onNavigate?: () => void}) {
   const {status, who} = useSession();
   const out = async () => { try { await fetch('/api/portal', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'logout'})}); } finally { forgetSession(); location.href = '/school'; } };
   if (status === 'in' && who) return <><a href={homeFor(who.role)} className="session-link" onClick={onNavigate}>My workspace</a><button type="button" className="session-out" onClick={() => void out()}>Sign out</button></>;
-  return <a href="/learn" className="session-link" onClick={onNavigate}>{status === 'out' ? 'Sign in' : 'Portal'}</a>;
+  return <a href="/learn" className="session-link" onClick={onNavigate}>{status === 'out' ? 'Login' : 'Portal'}</a>;
 }

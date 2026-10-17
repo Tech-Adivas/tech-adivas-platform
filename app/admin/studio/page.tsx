@@ -3,7 +3,6 @@ import {useEffect, useState} from 'react';
 import {courseById,levelLabel,programTypeLabel,subjectLabel} from '@/lib/taxonomy';
 import {PageHeader} from '@/app/ds';
 import {CourseContentView} from '@/app/course-content-view';
-import '@/app/catalogue.css';
 import {CurriculumTools} from './curriculum-tools';
 import './studio.css';
 

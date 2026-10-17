@@ -30,7 +30,7 @@ step(!invRole.includes('super_admin') || inst.email.startsWith('super'), 'the in
 await a.goto(BASE + '/admin/leads', {waitUntil: 'domcontentloaded'}); await waitText(a, /Leads pipeline/); await sleep(1500);
 const cards = await a.$$eval('.ds-lead', r => r.length), empty = await waitText(a, /No leads yet/, 1500);
 step(cards >= 1 || empty, cards ? `${cards} lead card(s) on the pipeline board` : 'with no leads the board says so');
-if (cards) { await clickText(a, '.ds-seg button', 'List'); await sleep(400); const pri = await a.$$eval('.pri', e => e.length), rows = await a.$$eval('tbody tr', r => r.length); step(rows >= 1 && pri.length === rows, 'the list view shows each lead with a priority badge'); }
+if (cards) { await clickText(a, '.ds-seg button', 'List'); await sleep(400); const pri = await a.$$eval('.pri', e => e.length), rows = await a.$$eval('tbody tr', r => r.length); step(rows >= 1 && pri === rows, 'the list view shows each lead with a priority badge'); }
 // 4. recommendation rules save
 await a.goto(BASE + '/admin/recommendations', {waitUntil: 'domcontentloaded'}); await a.waitForSelector('tbody form'); await a.click('tbody tr:first-child form button'); step(await waitText(a, /Rule saved/), 'a recommendation rule can be saved');
 // 6. trainer

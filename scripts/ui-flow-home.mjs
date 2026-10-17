@@ -33,9 +33,10 @@ step(!(await p.$('.rh-total')) && !/total journey|training hours for this route/
 const goalsOf = () => p.$$eval('.rh-sel label:nth-child(2) select option', o => o.map(x => x.textContent));
 const pick = async (aud, goalText) => { await p.select('.rh-sel label:nth-child(1) select', String(aud)); await sleep(200); if (goalText) { const v = await p.evaluate(t => [...document.querySelectorAll('.rh-sel label:nth-child(2) select option')].find(o => o.textContent.includes(t))?.value, goalText); if (v) await p.select('.rh-sel label:nth-child(2) select', v); } await sleep(250); };
 // school: its own goals, starting at Computer Basics, foundation and beginner programmes only
+await pick(0); const r1s = await routeNames();   // the hero now starts on Working professional; switch to School first
 const schoolGoals = await goalsOf(); step(schoolGoals.some(g => /Learn to code/.test(g)) && !schoolGoals.some(g => /cloud|Power BI/i.test(g)), `school students are offered school goals (${schoolGoals.length}), not cloud or Power BI`);
-step(r1[0] === 'Computer Basics & Digital Confidence', 'a school student begins with Computer Basics');
-await pick(0, 'Learn to code'); const schoolCode = await routeNames(); step(schoolCode.includes('Python Foundation') && !schoolCode.some(n => /Cloud|Machine Learning|MERN/.test(n)), `a school coder gets Python and Java (${schoolCode.join(', ')})`);
+step(r1s[0] === 'Computer Basics & Digital Confidence', 'a school student begins with Computer Basics');
+await pick(0, 'Learn to code'); const schoolCode = await routeNames(); step(schoolCode.some(n => /^Python/.test(n)) && !schoolCode.some(n => /Cloud|Machine Learning|MERN/.test(n)), `a school coder gets Python and Java (${schoolCode.join(', ')})`);
 step(await p.$$eval('.rh-route li small', l => l.every(x => /^(Foundation|Beginner)/.test(x.textContent))), 'every school programme is foundation or beginner level');
 step((await p.$$eval('.rh-fit', a => a.length)) >= 2 && /Suits:/.test(await p.$eval('.rh-fit', e => e.textContent)), 'each station says who it suits, in the programme\'s own words');
 // professional: different goals and routes for the same kind of aim
@@ -88,36 +89,14 @@ await p.goBack({waitUntil: 'networkidle2'});
 await Promise.all([p.waitForNavigation({waitUntil: 'networkidle2'}), p.click('.rh-cta a.line')]); step(p.url().endsWith('/school/path') && /Find where to start/.test(await text(p)), 'Discover Your Learning Path opens the finder', p.url());
 await p.close();
 
-// ---- Future Lab ---------------------------------------------------------------------------------------------------------------------
+// ---- Idea canvas (replaced the Future Lab demos on the home page) -------------------------------------------------------------
 p = await mk(); await go(p, '/school');
-await p.evaluate(() => document.querySelector('#lab').scrollIntoView({behavior: 'instant'})); await p.waitForSelector('.fl-tabs', {timeout: 8000});
-step(await p.$$eval('.fl-tabs [role=tab]', t => t.length) === 4, 'four demonstrations');
-await p.click('.fl-run'); step(/Output: 1180\.0/.test(await p.$eval('#fl-p-python .fl-out', e => e.textContent)), 'Python: the default run prints 1180.0');
-await p.$eval('#fl-p-python input', e => { e.value = ''; }); await p.type('#fl-p-python input', '199, 99.5'); await p.select('#fl-p-python select', '12'); await p.click('#fl-p-python .fl-run');
-step(/Output: 334\.32/.test(await p.$eval('#fl-p-python .fl-out', e => e.textContent)), 'Python: changed prices and GST rate give 334.32');
-await p.$eval('#fl-p-python input', e => { e.select(); }); await p.type('#fl-p-python input', 'abc'); await p.click('#fl-p-python .fl-run');
-step(/numbers/i.test(await p.$eval('#fl-p-python .fl-out', e => e.textContent)), 'Python: bad input is explained, not run');
-await p.click('#fl-t-data'); await sleep(150);
-step(/198/.test(await p.$eval('#fl-p-data .fl-kpis', e => e.textContent)) && /\+21\.5%/.test(await p.$eval('#fl-p-data .fl-kpis', e => e.textContent)), 'Data: December shows total 198 and +21.5%');
-await p.click('#fl-p-data input[name=fl-month]:first-of-type'); await sleep(100);
-const oct = await p.$eval('#fl-p-data .fl-kpis', e => e.textContent); step(/n\/a/.test(oct), 'Data: October has nothing to compare with');
-await p.evaluate(() => { const r = [...document.querySelectorAll('#fl-p-data input[name=fl-month]')]; r[2].click(); const c = document.querySelectorAll('#fl-p-data input[type=checkbox]'); c[0].click(); }); await sleep(150);
-step(/110/.test(await p.$eval('#fl-p-data .fl-kpis', e => e.textContent)) && /Coimbatore/.test(await p.$eval('#fl-p-data .fl-kpis', e => e.textContent)), 'Data: hiding Chennai recomputes the total and top branch');
-await p.click('#fl-t-workflow'); await sleep(150); await p.click('#fl-p-workflow .fl-run'); await p.click('#fl-p-workflow .fl-run');
-step((await p.$$eval('#fl-p-workflow .fl-flow li', l => l.length)) === 2, 'Workflow: steps appear one at a time');
-for (let i = 0; i < 5; i++) await p.click('#fl-p-workflow .fl-run').catch(() => {});
-step(/reached a counsellor/.test(await p.$eval('#fl-p-workflow', e => e.textContent)), 'Workflow: a complete enquiry reaches a counsellor');
-await p.click('#fl-p-workflow .fl-chk input'); await p.click('#fl-p-workflow .fl-run'); for (let i = 0; i < 5; i++) await p.click('#fl-p-workflow .fl-run').catch(() => {});
-step(/Stopped/.test(await p.$eval('#fl-p-workflow', e => e.textContent)) && /correct the phone number/.test(await p.$eval('#fl-p-workflow', e => e.textContent)), 'Workflow: a missing phone number stops it with a clear message');
-await p.click('#fl-t-ai'); await sleep(150);
-const buttons = await p.$$('#fl-p-ai .fl-claims button'); for (const bt of buttons) await bt.click(); await sleep(150);
-const verdicts = await p.$$eval('#fl-p-ai .fl-verdict', v => v.map(x => x.textContent));
-step(verdicts.length === 4 && verdicts.filter(v => /^Holds/.test(v)).length === 3 && verdicts.filter(v => /^Does not hold/.test(v)).length === 1, 'AI check: three statements hold, one does not, each with evidence', verdicts.join(' | '));
-// keyboard: arrow keys move between tabs
-await p.focus('#fl-t-python'); await p.keyboard.press('ArrowRight'); await sleep(100);
-step(await p.evaluate(() => document.activeElement.id === 'fl-t-data' && document.getElementById('fl-t-data').getAttribute('aria-selected') === 'true'), 'tabs: ArrowRight moves to the next tab');
-await p.keyboard.press('End'); step(await p.evaluate(() => document.activeElement.id === 'fl-t-ai'), 'tabs: End moves to the last tab');
-step(p.errs.length === 0, 'no console errors while using the Future Lab', p.errs.join(' | ')); await p.close();
+await p.evaluate(() => document.querySelector('#lab').scrollIntoView({behavior: 'instant'}));
+step(await p.waitForFunction(() => /What would you love to create\?/.test(document.body.innerText), {timeout: 15000}).then(() => true).catch(() => false), 'the idea canvas appears in the Future Lab section');
+const before = await p.evaluate(() => document.querySelector('#lab')?.innerText || '');
+step(await p.evaluate(() => { const b = [...document.querySelectorAll('#lab button')].find(x => /Build a smart campus/.test(x.textContent)); if (!b) return false; b.click(); return true; }), 'a different idea can be chosen');
+await sleep(600); step((await p.evaluate(() => document.querySelector('#lab')?.innerText || '')) !== before, 'choosing another idea changes the canvas');
+step(!p.errs || !p.errs.length, 'no page errors in the idea canvas');
 
 // ---- reduced motion: the hero does not animate ----------------------------------------------------------------------------------------
 p = await mk(1440, 900, {reduce: true}); await go(p, '/school');
@@ -140,22 +119,14 @@ await p.close();
 // ---- catalogue: search, filter, details; titles ----------------------------------------------------------------------------------------
 p = await mk(); await go(p, '/school/courses');
 const n0 = await p.$eval('.cx-count', e => e.textContent); await p.type('.cx-page input[type=search]', 'python'); await sleep(500);
-const nPy = await p.$eval('.cx-count', e => e.textContent); step(n0 !== nPy && /^\d+ of 55/.test(nPy), 'search narrows the list', `${n0} -> ${nPy}`);
-const titles = await p.$$eval('.cx-card h2 a', a => a.map(x => x.textContent)); step(titles.includes('Python Foundation') && !titles.some(x => /Python foundation - /.test(x)), 'the course is named simply "Python Foundation"', titles.join('; '));
+const nPy = await p.$eval('.cx-count', e => e.textContent); step(n0 !== nPy && /^\d+ of \d+/.test(nPy), 'search narrows the list', `${n0} -> ${nPy}`);
+const titles = await p.$$eval('.cx-card h2 a', a => a.map(x => x.textContent)); step(titles.some(x => /^Python — Beginner$/.test(x)) && !titles.some(x => /Python foundation - /.test(x)), 'the course is named simply "Python — Beginner"', titles.join('; '));
 const cards = await p.$$eval('.cx-card', c => c.map(x => Math.round(x.getBoundingClientRect().height))); step(new Set(cards.filter((_, i) => i % 2 === 0).map((h, i) => h === cards[i * 2 + 1] || cards[i * 2 + 1] === undefined)).size <= 1, 'cards in a row have equal height', cards.join(','));
 step(await p.evaluate(() => [...document.querySelectorAll('.cx-card')].every(c => c.querySelector('.cx-level') && c.querySelector('.cx-facts') && c.querySelector('.cx-explore'))), 'each card shows level, duration, subject and a call to action');
-await Promise.all([p.waitForNavigation({waitUntil: 'networkidle2'}), p.evaluate(() => [...document.querySelectorAll('.cx-card')].find(c => c.querySelector('h2 a')?.textContent.trim() === 'Python Foundation').querySelector('.cx-explore').click())]); step(/\/school\/courses\/python-foundation/.test(p.url()) && /Python Foundation/.test(await p.title()), 'a card opens the course page, titled Python Foundation', p.url() + ' / ' + await p.title());
+await Promise.all([p.waitForNavigation({waitUntil: 'networkidle2'}), p.evaluate(() => [...document.querySelectorAll('.cx-card')].find(c => c.querySelector('h2 a')?.textContent.trim() === 'Python — Beginner').querySelector('.cx-explore').click())]); step(/\/school\/courses\/python/.test(p.url()) && /Python/.test(await p.title()), 'a card opens the course page, titled Python Foundation', p.url() + ' / ' + await p.title());
 await p.close();
 
-// ---- course skill previews: real demos only where one genuinely fits ---------------------------------------------------------------
-p = await mk(); await go(p, '/school/courses/python-foundation-programming-foundation-with-python');
-await p.evaluate(() => document.querySelector('#cx-preview-h')?.scrollIntoView({behavior: 'instant'})); await p.waitForSelector('.fl-run', {timeout: 8000}).catch(() => {});
-step(await p.$('#cx-preview-h') !== null && (await p.$$('.fl-tabs')).length === 0, 'Python Foundation shows one working Python preview (no tab bar)');
-await p.click('.fl-run'); step(/Output: 1180\.0/.test(await p.$eval('.fl-out', e => e.textContent)), 'the Python preview runs');
-await p.close();
-p = await mk(); await go(p, '/school/courses/data-analytics-power-bi'); await p.evaluate(() => document.querySelector('#cx-preview-h')?.scrollIntoView({behavior: 'instant'})); await p.waitForSelector('.fl-kpis', {timeout: 8000}).catch(() => {});
-step(/198/.test(await p.$eval('.fl-kpis', e => e.textContent).catch(() => '')), 'Data Analytics & Power BI shows the data preview'); await p.close();
-p = await mk(); await go(p, '/school/courses/dca'); step(await p.$('#cx-preview-h') === null, 'a course without a matching demo shows no preview at all'); await p.close();
+// ---- course skill previews were replaced by the course page's "Skill trial" tab (covered by the course-page checks) ----
 
 // ---- anonymous counting, and the privacy signals -----------------------------------------------------------------------------------
 const creds = JSON.parse((await import('node:fs')).readFileSync('.local/test-credentials.json', 'utf8')).accounts;

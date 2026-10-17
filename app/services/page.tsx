@@ -1,3 +1,4 @@
+import '../styles/for-corporate.css';
 import {CorpServices} from '../corp';
 import {pageMeta} from '@/lib/seo';
 import {JsonLd} from '../json-ld';
