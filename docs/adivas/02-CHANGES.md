@@ -493,6 +493,15 @@ Backup (Cloud SQL on-demand) then image `release-20261013-25` (sha256:491dcd8bfd
 - Header on very narrow windows (≤420px): logo mark only, so the bell and account button never overlap the brand name.
 - "Learner privacy" on the Login page now opens the public `/school/privacy` (the workspace copy needs a session, so signed-out visitors were bounced back to Login). Public menu "Sign in" renamed "Login".
 
+## Release 38 (live 2026-10-17)
+
+- Image `release-20261017-38`, revisions **adivas-education-00139-jas / adivas-engineering-00061-zoy** (live). Rollback target: adivas-education-00137-kay / adivas-engineering-00059-nuh (release 37). Database backup taken before the release.
+
+- Corporate website rebuilt in the "Signal" design (`app/styles/sites/signal.css`, `app/signal-client.tsx`, `app/corp.tsx`, `app/corp-chrome.tsx`): near-black canvas with one ADIVAS red accent, floating glass header, animated hero "A" made of red light threads, practice tabs, an animated "inbox to done" automation example, an industries section and a delivery rail that fills on scroll. Contact, readiness and privacy keep their forms and take the new styling.
+- Repositioned around AI, digital transformation and automation: five practices (AI & generative AI, intelligent automation, digital engineering, data/analytics & cloud, cybersecurity), project delivery and dedicated teams, all industries. Search titles, descriptions and service structured data updated; contact topics match the practices.
+- Fonts self-hosted in `public/fonts/signal` (Inter Tight, Instrument Serif, JetBrains Mono, OFL). Motion respects reduced-motion settings.
+- Fix: corporate buttons showed dark text on red. The interim Crimson theme was replaced by Signal.
+
 ## Release 37 (live 2026-10-17)
 
 - Image `release-20261017-37`, revisions **adivas-education-00137-kay / adivas-engineering-00059-nuh** (live). Rollback target: adivas-education-00135-xeh / adivas-engineering-00057-hos (release 36). Database backup taken before the release.

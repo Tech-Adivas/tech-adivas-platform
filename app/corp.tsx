@@ -1,242 +1,236 @@
-import {ArrowRight, ArrowUpRight, BadgeCheck, Check, Cloud, Code2, Compass, FileText, GaugeCircle, Handshake, Layers3, LockKeyhole, ShieldCheck, Sparkles, Users, Workflow} from 'lucide-react';
+import {ArrowRight, ArrowUpRight} from 'lucide-react';
 import {Footer, Header} from './corp-chrome';
 import {BrandMark} from './brand';
-import {VisionFold} from './vision-fold';
-import {AiDecisionGate} from './ai-decision-gate';
+import {HeroField, PracticeTabs, type Practice} from './signal-client';
+
+/* Corporate website content (Signal design). Facts and services are the company's own; examples are marked as illustrative. */
 
 const email = 'contact@techadivas.com';
+const contact = (topic: string) => '/contact?interest=' + encodeURIComponent(topic);
 
-const pillars = [
-  {id: 'software', n: '01', icon: Code2, title: 'Enterprise software engineering', text: 'Custom applications, portals and integrations designed around your operating model, with architecture, security and maintainability decided up front.', points: ['Customer, partner and operations portals', 'ERP, CRM and vendor integrations through well-defined APIs', 'Architecture review and application modernisation']},
-  {id: 'ai', n: '02', icon: Sparkles, title: 'Applied AI & intelligent automation', text: 'AI introduced where it can be measured, governed and reviewed: document and workflow automation, assistants grounded in your approved knowledge, and decision support with human sign-off.', points: ['Use cases chosen for a measurable business outcome', 'Role-based access to approved data only', 'Evaluation, human review and cost monitoring']},
-  {id: 'cloud', n: '03', icon: Cloud, title: 'Cloud, DevOps & modernisation', text: 'Assessment, migration planning and day-two operations for platforms that are dependable, secure and cost-aware.', points: ['Cloud assessment and migration roadmap', 'Infrastructure as code, CI/CD and release governance', 'Observability, resilience and security controls']},
+export const practices: (Practice & {lead: string; goal: string})[] = [
+  {id: 'ai', name: 'AI & generative AI', title: 'AI that understands your business and acts on it.', text: 'From chat assistants on your own knowledge to agents that complete multi-step work across your systems, introduced where it can be measured, governed and reviewed.',
+    services: ['Generative AI & chatbots', 'AI agents', 'Machine learning & prediction', 'AI strategy & consulting', 'Future AI concepts and prototypes'],
+    lead: 'We identify where AI changes the numbers, then deliver it with approved data, evaluation and human review, so people stay accountable for decisions.', goal: 'AI working inside your processes, measured against a business outcome.'},
+  {id: 'automation', name: 'Intelligent automation', title: 'Remove manual work from documents, processes and repetitive tasks.', text: 'AI reads and checks documents, workflows route approvals, bots handle repetitive screen work and integrations keep data moving, with people in charge of exceptions.',
+    services: ['Document processing', 'Workflow & approval automation', 'RPA & bots', 'Integration automation'],
+    lead: 'We map the process with your team, automate the repetitive steps and leave the judgement calls with people, with a full audit trail of what was automated.', goal: 'Less manual effort, faster turnaround and fewer errors in the processes that matter.'},
+  {id: 'engineering', name: 'Digital engineering', title: 'The software and platforms your transformation runs on.', text: 'Applications, portals and business systems designed around your operating model, with architecture, security and a clear user experience decided up front.',
+    services: ['Custom software & apps', 'ERP & CRM', 'UI/UX & product design'],
+    lead: 'From a new product to a core business system, we turn requirements into an architecture and a delivery plan your leadership can review, then build it in governed increments.', goal: 'A dependable system your team can run, extend and own.'},
+  {id: 'data-cloud', name: 'Data, analytics & cloud', title: 'Data you can trust, on cloud platforms built to last.', text: 'Dashboards and data platforms that turn records into decisions, running on secure, observable and cost-aware cloud infrastructure.',
+    services: ['Data & analytics / BI', 'Cloud migration & modernisation', 'DevOps & release automation'],
+    lead: 'Assessment, migration planning, infrastructure automation and reporting, with security, performance and observability designed in rather than added later.', goal: 'Reliable data and platforms that scale with the business.'},
+  {id: 'security', name: 'Cybersecurity', title: 'Security designed in, not added on.', text: 'Security reviews and secure engineering for your applications, data and AI, so automation never becomes a new risk.',
+    services: ['Security reviews & assessments', 'Secure engineering & access control', 'Data protection & compliance support'],
+    lead: 'Least-privilege access, encryption, audit trails and secure development practices, planned from the first design review and checked before every release.', goal: 'Systems, data and AI that are protected by design.'},
 ];
-const facts = [
-  {n: '20', u: 'years', t: 'Technology leadership in software development and architecture'},
-  {n: '3', u: 'practices', t: 'Enterprise software, applied AI, cloud and modernisation'},
-  {n: '4', u: 'stages', t: 'Discover, architect, build and operate, with governance reviews at each stage'},
-  {n: 'Madurai', u: '', t: 'Our office is in Anna Nagar, Tamil Nadu, India'},
+
+const strip = ['AI agents', 'Generative AI', 'Document processing', 'Workflow automation', 'RPA', 'ERP & CRM', 'Data & BI', 'Cloud & DevOps', 'Cybersecurity'];
+const flow = [
+  {title: 'Arrives', text: 'By email, upload, scan or form, in whatever format the supplier sends.', tag: 'invoice.pdf received'},
+  {title: 'AI reads it', text: 'Fields, line items and amounts are extracted and classified.', tag: '14 fields extracted'},
+  {title: 'Checks it', text: 'Matched against the purchase order, rules and approved data before anything moves.', tag: 'PO match ✓ · rules ✓'},
+  {title: 'A person decides', text: 'Only exceptions reach a person, with the evidence laid out for a quick decision.', tag: '1 exception to review'},
+  {title: 'Systems updated', text: 'ERP and finance records updated, with a full audit trail of what AI did and who approved.', tag: 'posted · logged'},
+];
+const industries = [
+  ['Banking & finance', 'Loan and KYC documents, reconciliations, reporting.'], ['Healthcare', 'Patient records, claims, appointment and lab workflows.'],
+  ['Manufacturing', 'Purchase orders, quality reports, inventory and maintenance.'], ['Retail & e-commerce', 'Orders, returns, catalogue updates and customer queries.'],
+  ['Education', 'Admissions, attendance, assessments and certificates.'], ['Logistics', 'Shipment documents, tracking updates and invoicing.'],
+  ['Government & public sector', 'Applications, approvals and citizen services.'], ['Professional services', 'Contracts, timesheets, proposals and knowledge search.'],
 ];
 const stages = [
-  {n: '01', title: 'Discover', text: 'Establish the business case, stakeholders, constraints and risks before any design begins.', gets: 'Scope and success measures'},
-  {n: '02', title: 'Architect', text: 'Agree the target architecture, security model, delivery plan and estimates in a form your leadership can review.', gets: 'Architecture and delivery plan'},
-  {n: '03', title: 'Build', text: 'Deliver in short iterations with code review, automated testing and a working demonstration at the end of each one.', gets: 'Working software, every iteration'},
-  {n: '04', title: 'Operate', text: 'Release with monitoring and runbooks in place, hand over with documentation and agree the improvement backlog.', gets: 'Runbooks and an improvement roadmap'},
+  {title: 'Discover', text: 'Establish the business case, stakeholders, constraints and risks before any design begins.', gets: 'Scope and success measures'},
+  {title: 'Architect', text: 'Agree the target architecture, security model, delivery plan and estimates in a form your leadership can review.', gets: 'Architecture and delivery plan'},
+  {title: 'Build', text: 'Deliver in short iterations with code review, automated testing and a working demonstration at the end of each one.', gets: 'Working software, every iteration'},
+  {title: 'Operate', text: 'Release with monitoring and runbooks in place, hand over with documentation and agree the improvement backlog.', gets: 'Runbooks and an improvement roadmap'},
 ];
 const standards = [
-  {icon: LockKeyhole, title: 'Security by design', text: 'Least-privilege access, role-based permissions, encrypted data in transit and at rest, and audit trails planned from the first design review.'},
-  {icon: BadgeCheck, title: 'Quality engineering', text: 'Peer code review, automated tests and repeatable builds, so a release is a routine event rather than a risk.'},
-  {icon: FileText, title: 'Documentation and handover', text: 'Architecture decisions, runbooks and operating guides are delivered with the system, so your team is never dependent on ours.'},
-  {icon: GaugeCircle, title: 'Transparent reporting', text: 'Scope, risks, progress and spend reported on a regular rhythm, with one accountable lead for each engagement.'},
+  {title: 'Security by design', text: 'Least-privilege access, role-based permissions, encrypted data in transit and at rest, audit trails from the first design review.'},
+  {title: 'Quality engineering', text: 'Peer code review, automated tests and repeatable builds, so a release is a routine event.'},
+  {title: 'Documentation & handover', text: 'Architecture decisions, runbooks and operating guides, so your team is never dependent on ours.'},
+  {title: 'Transparent reporting', text: 'Scope, risks, progress and spend reported on a regular rhythm, with one accountable lead.'},
 ];
-const solutions = [
-  {title: 'Customer and operations portals', text: 'One secure workspace for requests, status, approvals and day-to-day decisions.'},
-  {title: 'Workflow and vendor integrations', text: 'Connect finance, operations and partner systems through documented, monitored interfaces.'},
-  {title: 'Reporting and role-based access', text: 'The right information for the right person, with an audit trail behind it.'},
-  {title: 'Application modernisation', text: 'Assess, restructure and extend long-running applications without disrupting the business.'},
-  {title: 'Cloud migration and release automation', text: 'Repeatable, observable releases and a migration path that manages risk.'},
-  {title: 'AI-assisted workflows', text: 'Reduce manual effort in document, service and analysis work, with review built in.'},
+const duties = [
+  {title: 'Direction', text: 'The service portfolio, technology choices and engineering standards the company works to.'},
+  {title: 'Delivery governance', text: 'Scope, risk, quality and transparent reporting on every engagement.'},
+  {title: 'Client partnership', text: 'One accountable leader from the first conversation to handover.'},
+  {title: 'Capability', text: 'Growing technology skills in the region through ADIVAS School of Future Technologies.'},
 ];
-const mandate = [
-  {icon: Compass, title: 'Direction', text: 'The service portfolio, technology choices and engineering standards the company works to.'},
-  {icon: ShieldCheck, title: 'Delivery governance', text: 'Scope, risk, quality and transparent reporting on every engagement.'},
-  {icon: Handshake, title: 'Client partnership', text: 'One accountable leader from the first conversation to handover.'},
-  {icon: Users, title: 'Capability', text: 'Growing technology skills in the region through ADIVAS School of Future Technologies.'},
+const ways = [
+  {title: 'Project delivery', text: 'We own an outcome end to end: discovery, architecture, build and operation, with one accountable lead.'},
+  {title: 'Dedicated teams', text: 'AI, automation and engineering specialists who work as part of your team, on your priorities.'},
+  {title: 'Architecture & advisory', text: 'Independent technical review, AI strategy and modernisation planning to support your own decisions.'},
 ];
 
-function Eyebrow({children, light = false}: {children: React.ReactNode; light?: boolean}) { return <span className={'cp-eyebrow' + (light ? ' light' : '')}>{children}</span>; }
+const Arrow = () => <span className="sg-ar"><ArrowRight size={16} aria-hidden="true" /></span>;
+const Eyebrow = ({children}: {children: React.ReactNode}) => <span className="sg-eyebrow sg-rv">{children}</span>;
+
+function Close({id}: {id: string}) {
+  return (
+    <section className="sg-close" aria-labelledby={id}>
+      <div className="sg-wrap">
+        <Eyebrow>Start a conversation</Eyebrow>
+        <h2 id={id} className="sg-rv" style={{marginTop: 26}}>Put AI to work <em>in your business.</em></h2>
+        <p className="sg-rv">Tell us the process, the documents or the decision that costs your team the most time. A senior member of our team will respond with a considered view on what AI can automate and how to start.</p>
+        <div className="sg-ctas sg-rv"><a className="sg-btn sg-btn-red" href={contact('AI & automation')}>Plan your AI transformation <Arrow /></a><a className="sg-btn sg-btn-ghost" href="/readiness">Take the 5-minute AI readiness check</a></div>
+      </div>
+    </section>
+  );
+}
 
 export function CorpHome() {
   return (
     <>
       <Header />
-      <main id="main" className="cp">
-        <section className="cp-hero">
-          <div className="cp-wrap cp-hero-grid">
-            <div className="cp-hero-copy">
-              <Eyebrow>Enterprise software · Applied AI · Cloud</Eyebrow>
-              <h1>Engineering the systems <em>your business depends on.</em></h1>
-              <p>Tech Adivas designs, builds and modernises enterprise software, applies AI where it can be governed, and moves critical workloads to dependable cloud operations.</p>
-              <div className="cp-actions">
-                <a className="cp-btn" href="/contact?interest=Technology%20consultation">Request a technology consultation <ArrowRight size={18} aria-hidden="true" /></a>
-                <a className="cp-btn ghost-dark" href="/readiness">Assess your AI &amp; cloud readiness</a>
-              </div>
-              <ul className="cp-hero-points" aria-label="How we work">
-                <li>Architecture-led delivery</li><li>Governance at every stage</li><li>Security by design</li>
-              </ul>
+      <main id="main" className="sg">
+        <section className="sg-hero cp-hero" aria-labelledby="hero-h">
+          <HeroField />
+          <div className="sg-wrap sg-hero-grid">
+            <div>
+              <span className="sg-eyebrow sg-rv" style={{'--d': 0} as React.CSSProperties}>AI · Digital transformation · Automation</span>
+              <h1 id="hero-h" className="sg-rv" style={{'--d': 1} as React.CSSProperties}>Transform with AI. <em>Automate what slows you down.</em></h1>
+              <p className="sg-lede sg-rv" style={{'--d': 2} as React.CSSProperties}>Tech Adivas transforms how organisations work: we automate documents, workflows and decisions with governed AI, and rebuild the software, data and cloud platforms underneath, securely, so the change lasts.</p>
+              <div className="sg-ctas sg-rv" style={{'--d': 3} as React.CSSProperties}><a className="sg-btn sg-btn-red" href={contact('AI & automation')}>Plan your AI transformation <Arrow /></a><a className="sg-btn sg-btn-ghost" href="/readiness">Take the AI readiness check</a></div>
             </div>
-            <VisionFold />
-          </div>
-        </section>
-
-        <section className="cp-facts" aria-label="Tech Adivas at a glance">
-          <ul className="cp-wrap cp-facts-in">
-            {facts.map(f => <li key={f.t}><strong>{f.n}{f.u && <small>{f.u}</small>}</strong><span>{f.t}</span></li>)}
-          </ul>
-        </section>
-
-        <section className="cp-section" id="expertise" aria-labelledby="exp-h">
-          <div className="cp-wrap">
-            <div className="cp-head row"><div><Eyebrow>Capabilities</Eyebrow><h2 id="exp-h">Three practices. <em>One accountable team.</em></h2></div>
-              <p>Whether you are building a new platform, modernising a critical system or introducing AI into a workflow, we make the objective, the architecture and the risks explicit before anything is built.</p></div>
-            <div className="cp-cards">
-              {pillars.map(p => { const Icon = p.icon; return (
-                <article key={p.id} className="cp-card" id={'pillar-' + p.id}>
-                  <div className="cp-card-top"><span className="cp-num">{p.n}</span><span className="cp-icon"><Icon size={22} aria-hidden="true" /></span></div>
-                  <h3>{p.title}</h3><p>{p.text}</p>
-                  <ul>{p.points.map(x => <li key={x}><Check size={15} aria-hidden="true" />{x}</li>)}</ul>
-                  <a className="cp-link" href={'/services#' + p.id}>Explore the practice <ArrowRight size={15} aria-hidden="true" /></a>
-                </article>); })}
+            <div className="sg-hero-side">
+              <a className="sg-chip sg-rv" style={{'--d': 3} as React.CSSProperties} href="/services#ai"><i /><b>AI agents &amp; generative AI</b><span>01</span></a>
+              <a className="sg-chip sg-rv" style={{'--d': 4} as React.CSSProperties} href="/services#automation"><i /><b>Document, workflow &amp; RPA automation</b><span>02</span></a>
+              <a className="sg-chip sg-rv" style={{'--d': 5} as React.CSSProperties} href="/services#engineering"><i /><b>Secure software, data &amp; cloud</b><span>03</span></a>
             </div>
           </div>
+          <div className="sg-cue" aria-hidden="true">SCROLL</div>
         </section>
 
-        <section className="cp-section dark" id="approach" aria-labelledby="app-h">
-          <div className="cp-wrap">
-            <div className="cp-head row"><div><Eyebrow light>Delivery model</Eyebrow><h2 id="app-h">Governed delivery, <em>in four stages.</em></h2></div>
-              <p>Every engagement follows the same structure, so your leadership always knows what has been decided, what is being built and what comes next.</p></div>
-            <ol className="cp-steps">{stages.map(s => <li key={s.n}><span className="cp-step-n">{s.n}</span><h3>{s.title}</h3><p>{s.text}</p><p className="cp-gets"><strong>You receive</strong>{s.gets}</p></li>)}</ol>
-          </div>
-        </section>
+        <div className="sg-marquee" aria-hidden="true"><div className="sg-track">{[...strip, ...strip].map((s, i) => <span key={i}>{s}</span>)}</div></div>
 
-        <section className="cp-section" id="standards" aria-labelledby="std-h">
-          <div className="cp-wrap">
-            <div className="cp-head row"><div><Eyebrow>Engineering standards</Eyebrow><h2 id="std-h">The disciplines <em>behind every release.</em></h2></div>
-              <p>These are the practices we hold ourselves to on every project, agreed with you at the start and reported on as the work proceeds.</p></div>
-            <ul className="cp-std">
-              {standards.map(s => { const Icon = s.icon; return <li key={s.title}><span className="cp-icon sm"><Icon size={18} aria-hidden="true" /></span><div><strong>{s.title}</strong><span>{s.text}</span></div></li>; })}
+        <section className="sg-sec" aria-label="Tech Adivas at a glance">
+          <div className="sg-wrap">
+            <ul className="sg-facts">
+              <li className="sg-fact sg-rv"><strong data-count="20">20<sup>YRS</sup></strong><p>Technology leadership in software development and architecture</p></li>
+              <li className="sg-fact sg-rv"><strong data-count="5">5</strong><p>Practices: AI, automation, digital engineering, data &amp; cloud, cybersecurity</p></li>
+              <li className="sg-fact sg-rv"><strong data-count="4">4</strong><p>Delivery stages, with a governance review at each one</p></li>
+              <li className="sg-fact sg-rv"><strong>MDU</strong><p>Our office: Anna Nagar, Madurai, Tamil Nadu</p></li>
             </ul>
           </div>
         </section>
 
-        <AiDecisionGate />
-
-        <section className="cp-section" aria-labelledby="sol-h">
-          <div className="cp-wrap">
-            <div className="cp-head row"><div><Eyebrow>Solution areas</Eyebrow><h2 id="sol-h">Where this applies <em>in practice.</em></h2></div>
-              <p>Representative areas in which we shape and deliver solutions around your goals.</p></div>
-            <ul className="cp-tiles">
-              {solutions.map(s => <li key={s.title}><Layers3 size={20} aria-hidden="true" /><strong>{s.title}</strong><span>{s.text}</span></li>)}
-            </ul>
-            <p className="cp-note">Illustrative solution areas, not a list of past clients.</p>
+        <section className="sg-sec sg-light" id="services" aria-labelledby="svc-h">
+          <div className="sg-wrap">
+            <div className="sg-head"><div><Eyebrow>What we do</Eyebrow><h2 id="svc-h" className="sg-rv">AI first. <em>Transformation end to end.</em></h2></div>
+              <p className="sg-rv">We start where AI and automation can change the numbers, then modernise the systems and platforms around them, with the objective, the architecture and the risks explicit before anything is built.</p></div>
+            <PracticeTabs items={practices.map(({id, name, title, text, services}) => ({id, name, title, text, services}))} />
+            <div className="sg-engage">{ways.slice(0, 2).map(w => <div key={w.title} className="sg-rv"><b>{w.title}</b><span>{w.text}</span></div>)}</div>
           </div>
         </section>
 
-        <section className="cp-section ivory" id="leadership" aria-labelledby="lead-h">
-          <div className="cp-wrap cp-mgmt">
-            <div>
-              <Eyebrow>Management</Eyebrow>
-              <h2 id="lead-h" className="cp-h2">Led by experience, <em>accountable for outcomes.</em></h2>
-              <figure className="cp-person">
-                <div className="cp-person-head"><div className="cp-avatar" aria-hidden="true">AM</div><figcaption><strong>Achappan Mahalingam</strong><span>Managing Director</span></figcaption></div>
-                <blockquote>Achappan brings twenty years of leadership in software development and architecture to the role of Managing Director. He sets the company’s technical and commercial direction, oversees delivery quality and client relationships, and makes sure every engagement is anchored to a clear business outcome.</blockquote>
-              </figure>
+        <section className="sg-sec" id="flow" aria-labelledby="flow-h">
+          <div className="sg-wrap">
+            <div className="sg-head"><div><Eyebrow>How automation works</Eyebrow><h2 id="flow-h" className="sg-rv">From inbox to done, <em>with AI in the loop.</em></h2></div>
+              <p className="sg-rv">An illustrative example: a supplier invoice. The same pattern automates claims, applications, service requests and reports. AI does the reading and checking; people stay in charge of exceptions.</p></div>
+            <ol className="sg-flow" aria-label="Automation steps"><li className="sg-flow-line" aria-hidden="true"><i /><b /></li>
+              {flow.map((f, i) => <li key={f.title} className="sg-step"><span className="dot" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{f.title}</h3><p>{f.text}</p><span className="tag">{f.tag}</span></li>)}
+            </ol>
+            <div className="sg-note sg-rv"><span><strong>Illustrative example.</strong> Every automation is designed with your team around your own process, data and approval rules.</span><a className="sg-btn sg-btn-ghost" href={contact('Intelligent automation')}>Discuss a process to automate</a></div>
+          </div>
+        </section>
+
+        <section className="sg-sec tight" id="industries" aria-labelledby="ind-h">
+          <div className="sg-wrap">
+            <div className="sg-head"><div><Eyebrow>Industries</Eyebrow><h2 id="ind-h" className="sg-rv">Every industry. <em>One governed approach.</em></h2></div>
+              <p className="sg-rv">We work with organisations in every sector. Wherever there are documents, approvals and repetitive work, the same governed AI and automation approach applies. A few examples of what we can automate:</p></div>
+            <ul className="sg-grid4">{industries.map(([t, d], i) => <li key={t} className="sg-card sg-rv"><span className="k">{String(i + 1).padStart(2, '0')}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}</ul>
+          </div>
+        </section>
+
+        <section className="sg-sec tight" id="approach" aria-labelledby="app-h">
+          <div className="sg-wrap">
+            <div className="sg-head"><div><Eyebrow>Delivery model</Eyebrow><h2 id="app-h" className="sg-rv">Governed delivery, <em>in four stages.</em></h2></div>
+              <p className="sg-rv">Every engagement follows the same structure, so your leadership always knows what has been decided, what is being built and what comes next.</p></div>
+            <ol className="sg-stages"><li className="sg-rail" aria-hidden="true"><i /></li>
+              {stages.map((s, i) => <li key={s.title} className="sg-stage sg-rv"><span className="n">{String(i + 1).padStart(2, '0')}</span><h3>{s.title}</h3><p>{s.text}</p><div className="gets"><small>YOU RECEIVE</small>{s.gets}</div></li>)}
+            </ol>
+          </div>
+        </section>
+
+        <section className="sg-sec tight" id="ai" aria-labelledby="std-h">
+          <div className="sg-wrap">
+            <div className="sg-head"><div><Eyebrow>Governed AI &amp; standards</Eyebrow><h2 id="std-h" className="sg-rv">The disciplines <em>behind every release.</em></h2></div>
+              <p className="sg-rv">Agreed with you at the start and reported on as the work proceeds. AI included: a model can propose an answer, your system decides what it may know and who owns the next step.</p></div>
+            <div className="sg-bento">
+              <article className="sg-card big sg-c4 sg-rv"><span className="k">THE DECISION GATE</span><div><h3>Intelligence needs <em>a decision gate.</em></h3><p>Every AI request is checked for access, evidence and review before any answer reaches a person.</p>
+                <div className="sg-gate" aria-label="Checks"><span className="ok">Request ✓</span><span className="ok">Access ✓</span><span className="ok">Evidence ✓</span><span>Human review →</span></div></div></article>
+              {standards.map((s, i) => <article key={s.title} className="sg-card sg-c2 sg-rv"><span className="k">{String(i + 1).padStart(2, '0')}</span><div><h3>{s.title}</h3><p>{s.text}</p></div></article>)}
             </div>
-            <div>
-              <h3 className="cp-mandate-h">What management is accountable for</h3>
-              <ul className="cp-std single">
-                {mandate.map(m => { const Icon = m.icon; return <li key={m.title}><span className="cp-icon sm"><Icon size={18} aria-hidden="true" /></span><div><strong>{m.title}</strong><span>{m.text}</span></div></li>; })}
-              </ul>
+          </div>
+        </section>
+
+        <section className="sg-sec tight" id="leadership" aria-labelledby="lead-h">
+          <div className="sg-wrap sg-lead">
+            <div className="sg-rv">
+              <span className="sg-eyebrow">Leadership</span>
+              <p id="lead-h" className="sg-quote">Twenty years of software leadership, <em>accountable for outcomes</em> from the first conversation to handover.</p>
+              <div className="sg-who"><b aria-hidden="true">AM</b><div>Achappan Mahalingam<span>Managing Director</span></div></div>
             </div>
+            <ul className="sg-duties">{duties.map(d => <li key={d.title} className="sg-duty sg-rv"><strong>{d.title}</strong><p>{d.text}</p></li>)}</ul>
           </div>
         </section>
 
-        <section className="cp-ready" aria-labelledby="rd-h">
-          <div className="cp-wrap cp-ready-in">
-            <div>
-              <Eyebrow>Complimentary assessment</Eyebrow>
-              <h2 id="rd-h" className="cp-h2">Know where you stand <em>before you invest.</em></h2>
-              <p className="cp-lead">Twelve questions on strategy, data, architecture and governance give you a clear readiness view for AI and cloud, with practical next steps. It takes about five minutes and nothing is stored unless you ask us to follow up.</p>
-            </div>
-            <a className="cp-btn" href="/readiness">Start the readiness assessment <ArrowRight size={18} aria-hidden="true" /></a>
-          </div>
+        <section className="sg-sec tight" aria-label="ADIVAS education">
+          <div className="sg-wrap"><div className="sg-school sg-rv"><BrandMark size={52} /><div><strong>ADIVAS School of Future Technologies</strong><span>Technology programmes for school students, college students and working professionals.</span></div><a className="sg-btn sg-btn-ghost" href="/school">Visit ADIVAS School <ArrowUpRight size={16} aria-hidden="true" /></a></div></div>
         </section>
 
-        <section className="cp-band" aria-label="ADIVAS education">
-          <div className="cp-wrap cp-band-in">
-            <BrandMark size={52} />
-            <div><strong>ADIVAS School of Future Technologies</strong><span>Structured technology programmes for school students, college students and working professionals.</span></div>
-            <a className="cp-btn light" href="/school">Visit ADIVAS School <ArrowUpRight size={17} aria-hidden="true" /></a>
-          </div>
-        </section>
-
-        <section className="cp-cta" aria-labelledby="cta-h">
-          <div className="cp-wrap">
-            <Eyebrow light>Start a conversation</Eyebrow>
-            <h2 id="cta-h">Let us understand the outcome you need.</h2>
-            <p>Describe the business challenge. A senior member of our team will respond with a considered view on how to approach it.</p>
-            <div className="cp-actions center"><a className="cp-btn" href="/contact?interest=Technology%20consultation">Request a consultation <ArrowRight size={18} aria-hidden="true" /></a><a className="cp-btn ghost-dark" href={`mailto:${email}`}>{email}</a></div>
-          </div>
-        </section>
+        <Close id="cta-h" />
       </main>
       <Footer />
     </>
   );
 }
-
-const ways = [
-  {n: '01', title: 'Project delivery', text: 'A defined objective, agreed scope, milestones and acceptance criteria for a product, platform or improvement.'},
-  {n: '02', title: 'Dedicated engineering', text: 'Engineers and architects working as an extension of your team, under a shared plan and reporting rhythm.'},
-  {n: '03', title: 'Architecture & advisory', text: 'Independent technical review, system design and modernisation planning to support your own decisions.'},
-];
-const details = [
-  {id: 'software', icon: Code2, eyebrow: 'Enterprise applications', title: 'Enterprise software engineering', text: 'From a new product to a core business system, we turn requirements into an architecture and a delivery plan that your leadership can review, then build it in governed increments.', points: ['Web, mobile and enterprise applications', 'Architecture definition and technical due diligence', 'Application modernisation and re-platforming'], goal: 'A system your teams can rely on, extend and own.', tags: ['Web', 'Mobile', 'Enterprise', 'Architecture']},
-  {id: 'integrations', icon: Workflow, eyebrow: 'Platforms and integration', title: 'Platforms & integrations', text: 'Portals, APIs and integrations that connect finance, operations, partners and customers into one reliable flow of information.', points: ['Customer, partner and operations portals', 'ERP, CRM and vendor integrations', 'Role-based access, reporting and audit trails'], goal: 'One connected view of requests, owners and next steps.', tags: ['APIs', 'Integration', 'Portals', 'Reporting']},
-  {id: 'ai', icon: Sparkles, eyebrow: 'Applied AI', title: 'Applied AI & automation', text: 'We identify where AI can reduce manual effort, then deliver it with validation, review and clear boundaries so that people remain accountable for decisions.', points: ['Use-case selection tied to a measurable outcome', 'Approved context with access tied to the user’s role', 'Evaluation, human review, and visible performance and cost'], goal: 'AI that earns its place because it can be measured and governed.', tags: ['Automation', 'Assistants', 'Evaluation', 'Governance']},
-  {id: 'cloud', icon: Cloud, eyebrow: 'Reliable operations', title: 'Cloud, DevOps & modernisation', text: 'Assessment, migration planning, infrastructure automation and release governance, with security, performance, testing and observability designed in rather than added later.', points: ['Cloud assessment and migration roadmap', 'Infrastructure as code, CI/CD and release governance', 'Security, resilience, testing and observability'], goal: 'Releases that are routine, and operations you can see.', tags: ['Cloud', 'DevOps', 'Security', 'Observability']},
-];
 
 export function CorpServices() {
   return (
     <>
       <Header active="services" />
-      <main id="main" className="cp">
-        <section className="cp-page-hero">
-          <div className="cp-wrap cp-page-hero-in">
-            <div>
-              <Eyebrow>Software &amp; solutions</Eyebrow>
-              <h1>Built for the enterprise. <em>Ready for what comes next.</em></h1>
-              <p>Build a new platform, modernise a critical system or introduce AI into a workflow, with an architecture and a governance model you can rely on.</p>
-              <div className="cp-actions"><a className="cp-btn" href="/contact?interest=Technology%20consultation">Request a consultation <ArrowRight size={18} aria-hidden="true" /></a><a className="cp-btn ghost-dark" href="/readiness">Readiness assessment</a></div>
-            </div>
-            <ul className="cp-jump" aria-label="Jump to a service">{details.map(d => <li key={d.id}><a href={'#' + d.id}>{d.title}<ArrowRight size={15} aria-hidden="true" /></a></li>)}</ul>
+      <main id="main" className="sg">
+        <section className="sg-page-hero" aria-labelledby="sv-h">
+          <div className="sg-wrap">
+            <span className="sg-eyebrow">AI · Automation · Digital engineering</span>
+            <h1 id="sv-h">Services for <em>AI-led transformation.</em></h1>
+            <p className="sg-lede">Five practices that work as one team: AI and automation where they change the numbers, and the software, data, cloud and security underneath that make the change last.</p>
+            <div className="sg-ctas"><a className="sg-btn sg-btn-red" href={contact('Technology consultation')}>Request a consultation <Arrow /></a><a className="sg-btn sg-btn-ghost" href="/readiness">AI readiness check</a></div>
+            <ul className="sg-jump" aria-label="Jump to a practice">{practices.map(p => <li key={p.id}><a href={'#' + p.id}>{p.name} <ArrowRight size={14} aria-hidden="true" /></a></li>)}</ul>
           </div>
         </section>
 
-        {details.map((d, i) => { const Icon = d.icon; return (
-          <section key={d.id} id={d.id} className={'cp-section' + (i % 2 ? ' ivory' : '')} aria-labelledby={d.id + '-h'}>
-            <div className="cp-wrap cp-detail">
+        {practices.map((p, i) => (
+          <section key={p.id} id={p.id} className={'sg-sec' + (i % 2 === 0 ? ' sg-light' : '')} aria-labelledby={p.id + '-h'}>
+            <div className="sg-wrap sg-detail">
               <div>
-                <span className="cp-icon"><Icon size={22} aria-hidden="true" /></span>
-                <Eyebrow>{d.eyebrow}</Eyebrow>
-                <h2 id={d.id + '-h'} className="cp-h2">{d.title}</h2>
-                <p className="cp-lead">{d.text}</p>
-                <ul className="cp-chips" aria-label="Focus areas">{d.tags.map(t => <li key={t}>{t}</li>)}</ul>
+                <span className="k">{String(i + 1).padStart(2, '0')} · {p.name.toUpperCase()}</span>
+                <h2 id={p.id + '-h'} className="sg-rv">{p.title}</h2>
+                <p className="lead sg-rv">{p.lead}</p>
               </div>
-              <div className="cp-detail-card">
-                <ul>{d.points.map(p => <li key={p}><Check size={17} aria-hidden="true" />{p}</li>)}</ul>
-                <p className="cp-goal"><strong>The outcome</strong>{d.goal}</p>
-                <a className="cp-link" href={`/contact?interest=${encodeURIComponent(d.title)}`}>Discuss this <ArrowRight size={15} aria-hidden="true" /></a>
+              <div className="sg-box sg-rv">
+                <ul>{p.services.map(s => <li key={s}>{s}</li>)}</ul>
+                <p className="goal"><small>THE OUTCOME</small>{p.goal}</p>
+                <a className="sg-btn sg-btn-red" href={contact(p.name)}>Discuss {p.name} <Arrow /></a>
               </div>
             </div>
-          </section>); })}
+          </section>))}
 
-        <section className="cp-section dark" aria-labelledby="work-h">
-          <div className="cp-wrap">
-            <div className="cp-head row"><div><Eyebrow light>Engagement models</Eyebrow><h2 id="work-h">Three ways <em>to work together.</em></h2></div><p>Choose the model that fits where your organisation is today. Each one runs on the same four-stage governance.</p></div>
-            <ol className="cp-steps three">{ways.map(w => <li key={w.n}><span className="cp-step-n">{w.n}</span><h3>{w.title}</h3><p>{w.text}</p></li>)}</ol>
+        <section className="sg-sec" aria-labelledby="work-h">
+          <div className="sg-wrap">
+            <div className="sg-head"><div><Eyebrow>Engagement models</Eyebrow><h2 id="work-h" className="sg-rv">Three ways <em>to work together.</em></h2></div><p className="sg-rv">Choose the model that fits where your organisation is today. Each one runs on the same four-stage governance.</p></div>
+            <ul className="sg-ways">{ways.map((w, i) => <li key={w.title} className="sg-card sg-rv"><span className="k">{String(i + 1).padStart(2, '0')}</span><div><h3>{w.title}</h3><p>{w.text}</p></div></li>)}</ul>
           </div>
         </section>
 
-        <section className="cp-cta" aria-labelledby="cta2-h">
-          <div className="cp-wrap">
-            <Eyebrow light>Start a conversation</Eyebrow>
-            <h2 id="cta2-h">Let us understand the outcome you need.</h2>
-            <div className="cp-actions center"><a className="cp-btn" href="/contact?interest=Technology%20consultation">Request a consultation <ArrowRight size={18} aria-hidden="true" /></a></div>
-          </div>
-        </section>
+        <Close id="cta2-h" />
       </main>
       <Footer />
     </>
   );
 }
+
+export {email};

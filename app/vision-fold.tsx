@@ -10,10 +10,9 @@ const FOCUS=[
 export function VisionFold(){
   const [focus,setFocus]=useState<FoldFocus>('software'),[structure,setStructure]=useState(false),[moving,setMoving]=useState(true);
   const uid=useId().replace(/:/g,''),current=FOCUS.find(f=>f.id===focus)!,faces=useMemo(()=>foldFaces(focus),[focus]);
-  return <figure className={'vf'+(structure?' vf-structure':'')+(moving?' vf-moving':'')} aria-label="The Vision Fold: an interactive Tech Adivas engineering sculpture">
-    <div className="vf-heading"><span><i/> The Vision Fold</span><span>AN ADIVAS ORIGINAL</span></div>
+  return <figure className={'vf'+(structure?' vf-structure':'')+(moving?' vf-moving':'')} aria-label="Software, applied AI and cloud woven into one system: an interactive illustration">
+    <div className="vf-heading"><span><i/> Software, AI and cloud, engineered as one system</span></div>
     <div className="vf-stage">
-      <span className="vf-coordinate vf-coordinate-top" aria-hidden="true">VISION / SYSTEM / POSSIBILITY</span>
       <svg className="vf-art" viewBox="0 0 588 490" role="img" aria-labelledby={uid+'-title '+uid+'-desc'}>
         <title id={uid+'-title'}>Three folded ribbons form an architectural A</title><desc id={uid+'-desc'}>Ivory software, graphite cloud and a red intelligence ribbon weave into one system. The {current.label.toLowerCase()} perspective is selected. {structure?'The surface mesh is revealed.':'The solid sculpture is shown.'}</desc>
         <defs><radialGradient id={uid+'-halo'}><stop stopColor="#e1d9cb" stopOpacity=".7"/><stop offset="1" stopColor="#fbf9f5" stopOpacity="0"/></radialGradient><radialGradient id={uid+'-shadow'}><stop stopColor="#223341" stopOpacity=".22"/><stop offset="1" stopColor="#223341" stopOpacity="0"/></radialGradient></defs>
@@ -25,7 +24,7 @@ export function VisionFold(){
           <g className="vf-fibres" fill="none" strokeWidth=".65">{[0,1,2].map(b=>[-1,-.66,-.33,0,.33,.66,1].map(v=><path key={`${b}-${v}`} d={foldPath(b,v,focus)} stroke={b===2?'#f49782':b===0?'#7f8986':'#a7b7bf'} opacity={v===-1||v===1?.65:.3}/>))}</g>
           <path className="vf-trace" d={foldPath(2,0,focus)} fill="none" stroke="#ffe0bd" strokeWidth="2" strokeDasharray="4 70"/>
         </g>
-        <g className="vf-diagram-labels" fill="#48515b" fontSize="10" fontFamily="monospace"><path d="M158 248H85V217M427 272H507V303M305 283V360H366" fill="none" stroke="#a4aaa9" strokeWidth=".8"/><text x="56" y="204">SOFTWARE</text><text x="468" y="320">CLOUD</text><text x="371" y="365" fill="#b62c27">APPLIED AI</text></g>
+        <g className="vf-diagram-labels" fill="#48515b" fontSize="10" fontFamily="monospace"><path d="M158 248H85V217M427 272H507V303M305 283V360H366" fill="none" stroke="#a4aaa9" strokeWidth=".8"/><text x="56" y="204" className={focus==='software'?'on':undefined}>SOFTWARE</text><text x="468" y="320" className={focus==='cloud'?'on':undefined}>CLOUD</text><text x="371" y="365" className={'vf-ai'+(focus==='ai'?' on':'')}>APPLIED AI</text></g>
         <g className="vf-registration" fill="none" stroke="#a2a5a1" strokeWidth="1"><path d="M40 68V48H60M528 48H548V68M40 412V432H60M528 432H548V412"/></g>
       </svg>
       <div className="vf-tools"><button type="button" aria-pressed={structure} onClick={()=>setStructure(!structure)}>{structure?'Show the sculpture':'Reveal the structure'}<span aria-hidden="true">↗</span></button><button className="vf-motion" type="button" onClick={()=>setMoving(!moving)} aria-label={moving?'Pause sculpture motion':'Resume sculpture motion'}>{moving?'Ⅱ':'▷'}</button></div>

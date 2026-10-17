@@ -1,92 +1,81 @@
 'use client';
 import {useEffect, useState} from 'react';
-import {ArrowRight, ArrowUpRight, Mail, MapPin, Menu, X} from 'lucide-react';
+import {ArrowRight, ArrowUpRight, Menu, X} from 'lucide-react';
 import {OFFICE_ADDRESS} from '@/lib/site';
 import {BrandMark} from './brand';
+import {SignalEffects} from './signal-client';
 
-export function Logo({light = false}: {light?: boolean}) {
+/** Corporate website chrome in the Signal design: a floating glass header and a quiet dark footer. */
+export function Logo() {
   return (
-    <a className={'cp-logo' + (light ? ' light' : '')} href="/" aria-label="Tech Adivas home">
-      <BrandMark size={44} />
-      <span><strong>TECH ADIVAS</strong><small>Software Solutions Pvt Ltd</small></span>
+    <a className="sg-brand" href="/" aria-label="Tech Adivas home">
+      <BrandMark size={32} />
+      <span>TECH ADIVAS<small>SOFTWARE SOLUTIONS</small></span>
     </a>
   );
 }
 
 const nav = [
-  {href: '/services', label: 'Services', key: 'services'},
+  {href: '/services', label: 'AI & Automation', key: 'services'},
+  {href: '/#flow', label: 'How it works', key: 'flow'},
   {href: '/#approach', label: 'Approach', key: 'approach'},
-  {href: '/#ai', label: 'AI', key: 'ai'},
-  {href: '/readiness', label: 'Readiness', key: 'readiness'},
+  {href: '/readiness', label: 'AI Readiness', key: 'readiness'},
 ];
 
+const Arrow = () => <span className="sg-ar"><ArrowRight size={16} aria-hidden="true" /></span>;
+
 export function Header({active = ''}: {active?: string}) {
-  const [open, setOpen] = useState(false), [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
-    on(); window.addEventListener('scroll', on, {passive: true});
-    return () => window.removeEventListener('scroll', on);
-  }, []);
+  const [open, setOpen] = useState(false);
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [open]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <div className="cp-topbar">
-        <div className="cp-wrap cp-topbar-in">
-          <span><Mail size={13} aria-hidden="true" /> <a href="mailto:contact@techadivas.com">contact@techadivas.com</a></span>
-          <span className="cp-topbar-loc"><MapPin size={13} aria-hidden="true" /> Anna Nagar, Madurai, Tamil Nadu</span>
-          <a className="cp-topbar-school" href="/school">ADIVAS School of Future Technologies <ArrowUpRight size={13} aria-hidden="true" /></a>
-        </div>
-      </div>
-      <header className={'cp-header' + (scrolled ? ' scrolled' : '')}>
-        <div className="cp-wrap cp-header-in">
-          <Logo />
-          <nav id="main-nav" className={'cp-nav' + (open ? ' open' : '')} aria-label="Main navigation" onClick={() => setOpen(false)}>
-            {nav.map(n => <a key={n.key} href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a>)}
-            <a className="cp-nav-cta" href="/contact">Start a conversation <ArrowRight size={16} aria-hidden="true" /></a>
-          </nav>
-          <div className="cp-header-tools">
-            
-            <button className="cp-menu" type="button" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
-          </div>
-        </div>
+      <SignalEffects />
+      <header className="sg-nav">
+        <Logo />
+        <nav className="sg-links" aria-label="Main navigation">
+          {nav.map(n => <a key={n.key} href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+        <a className="sg-btn sg-btn-red" href="/contact">Start a conversation <Arrow /></a>
+        <button className="cp-menu" type="button" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
       </header>
+      <nav id="main-nav" className={'sg-sheet' + (open ? ' open' : '')} aria-label="Main navigation" aria-hidden={!open} onClick={() => setOpen(false)}>
+        {nav.map(n => <a key={n.key} href={n.href} tabIndex={open ? 0 : -1} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a>)}
+        <a href="/school" tabIndex={open ? 0 : -1}>ADIVAS School ↗</a>
+        <a className="sg-btn sg-btn-red" href="/contact" tabIndex={open ? 0 : -1}>Start a conversation <Arrow /></a>
+      </nav>
     </>
   );
 }
 
 export function Footer() {
   return (
-    <footer className="cp-footer">
-      <div className="cp-wrap cp-footer-top">
-        <div className="cp-footer-brand">
-          <Logo light />
-          <p>Follow your vision.</p>
-          <span>Engineering better business.<br />Inspiring what comes next.</span>
+    <footer className="sg-foot">
+      <div className="sg-wrap">
+        <div className="sg-foot-grid">
+          <div><Logo /><p>AI, digital transformation and automation. Engineering better business, inspiring what comes next.</p></div>
+          <div>
+            <h2>Company</h2>
+            <a href="/services">AI &amp; automation services</a>
+            <a href="/#flow">How automation works</a>
+            <a href="/#approach">Delivery approach</a>
+            <a href="/readiness">AI readiness check</a>
+            <a href="/privacy">Privacy notice</a>
+          </div>
+          <div>
+            <h2>Contact</h2>
+            <a href="mailto:contact@techadivas.com">contact@techadivas.com</a>
+            <span style={{display: 'block', padding: '5px 0', lineHeight: 1.6}}>{OFFICE_ADDRESS.line1},<br />{OFFICE_ADDRESS.line2},<br />{OFFICE_ADDRESS.line3}</span>
+            <a href="/contact">Send an enquiry →</a>
+          </div>
+          <div>
+            <h2>ADIVAS education</h2>
+            <span style={{display: 'block', lineHeight: 1.6}}>Technology programmes for school students, college students and working professionals.</span>
+            <a href="/school">Visit ADIVAS School <ArrowUpRight size={14} aria-hidden="true" /></a>
+          </div>
         </div>
-        <div>
-          <h2>Company</h2>
-          <a href="/services">Software &amp; solutions</a>
-          <a href="/#approach">Delivery approach</a>
-          <a href="/#ai">Applied AI</a>
-          <a href="/readiness">Readiness assessment</a>
-          <a href="/privacy">Privacy notice</a>
-        </div>
-        <div>
-          <h2>Contact</h2>
-          <a href="mailto:contact@techadivas.com"><Mail size={15} aria-hidden="true" /> contact@techadivas.com</a>
-          <span><MapPin size={15} aria-hidden="true" /> <span>{OFFICE_ADDRESS.line1},<br />{OFFICE_ADDRESS.line2},<br />{OFFICE_ADDRESS.line3}</span></span>
-          <a href="/contact">Send an enquiry <ArrowRight size={15} aria-hidden="true" /></a>
-        </div>
-        <div>
-          <h2>ADIVAS education</h2>
-          <p>Learning programmes in technology for school students, college students and working professionals.</p>
-          <a href="/school">Visit ADIVAS School <ArrowUpRight size={15} aria-hidden="true" /></a>
-        </div>
-      </div>
-      <div className="cp-wrap cp-footer-bottom">
-        <span>© {new Date().getFullYear()} Tech Adivas Software Solutions Pvt Ltd. All rights reserved.</span>
-        <span className="cp-footer-legal"><a href="/privacy">Privacy notice</a><span>Built around people. Designed for possibility.</span></span>
+        <div className="sg-legal"><span>© {new Date().getFullYear()} Tech Adivas Software Solutions Pvt Ltd. All rights reserved.</span><a href="/privacy">Privacy notice</a></div>
       </div>
     </footer>
   );
