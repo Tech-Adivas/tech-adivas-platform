@@ -493,6 +493,15 @@ Backup (Cloud SQL on-demand) then image `release-20261013-25` (sha256:491dcd8bfd
 - Header on very narrow windows (≤420px): logo mark only, so the bell and account button never overlap the brand name.
 - "Learner privacy" on the Login page now opens the public `/school/privacy` (the workspace copy needs a session, so signed-out visitors were bounced back to Login). Public menu "Sign in" renamed "Login".
 
+## Release 37 (live 2026-10-17)
+
+- Image `release-20261017-37`, revisions **adivas-education-00137-kay / adivas-engineering-00059-nuh** (live). Rollback target: adivas-education-00135-xeh / adivas-engineering-00057-hos (release 36). Database backup taken before the release.
+
+- Route planner on the home page redesigned as a clean white card: dark text, light inputs, a light tab switch; red only for the active tab and the route markers (no more red and black on blue).
+- Idea canvas: the dark navy summary panel and black selected option replaced by a light card and a soft red selection.
+- On blue bands, buttons are white with blue text.
+- Fix: with a device in dark mode, the new theme showed light text on the cream page. The theme now applies in light mode only; dark mode uses the existing dark styles. Two dark-mode readability fixes (required star, Create quiz button).
+
 ## Releases 34–36 (live 2026-10-17)
 
 - Release 35 (image `release-20261017-35`, revisions adivas-education-00133-haf / adivas-engineering-00055-gup) shipped everything below.
