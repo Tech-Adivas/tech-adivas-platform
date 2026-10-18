@@ -15,6 +15,9 @@ const admin: NavLink[] = [
   {href: '/admin', label: 'Overview'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'},
   {href:'/admin/assessments',label:'Assessments'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/placements', label: 'Placements'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/bulk-accounts', label: 'Bulk accounts'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/data-requests', label: 'Data requests'},
 ];
+// Finance and admissions each get a home page built from the records they work with (lib/desk.ts).
+const finance: NavLink[] = [{href: '/admin/collections', label: 'Collections'}, {href: '/admin/invoices', label: 'Invoices'}, {href: '/admin/fees', label: 'Fees'}];
+const counsellor: NavLink[] = [{href: '/admin/my-day', label: 'My day'}, {href: '/admin/leads', label: 'Leads'}];
 export const roleLabel: Record<string, string> = {
   learner: 'Learner', trainer: 'Trainer', parent: 'Parent', counsellor: 'Counsellor', finance_admin: 'Finance', academic_head: 'Academic head',
   admin: 'Administrator', institute_admin: 'Administrator', super_admin: 'Super administrator', recruiter: 'Recruiter',
@@ -26,9 +29,9 @@ export function linksFor(role: string | null): NavLink[] {
     case 'academic_head': return academic;
     case 'admin': case 'institute_admin': return admin;
     // Fees are a finance matter: only Finance and the Super administrator see them
-    case 'super_admin': { const i = admin.findIndex(l => l.href === '/admin/studio'); return [...admin.slice(0, i + 1), {href: '/admin/fees', label: 'Fees'}, ...admin.slice(i + 1)]; }
-    case 'finance_admin': return [{href: '/admin/fees', label: 'Fees'}];
-    case 'counsellor': return [{href: '/admin/leads', label: 'Leads'}];
+    case 'super_admin': { const i = admin.findIndex(l => l.href === '/admin/studio'); return [...admin.slice(0, i + 1), ...finance, ...admin.slice(i + 1)]; }
+    case 'finance_admin': return finance;
+    case 'counsellor': return counsellor;
     case 'parent': return [{href: '/parent', label: 'My children'}];
     case 'recruiter': return [{href: '/recruiter', label: 'Openings'}];
     default: return [];
@@ -36,7 +39,7 @@ export function linksFor(role: string | null): NavLink[] {
 }
 /** Where each role lands after signing in: the first page they actually use, never an empty overview. */
 export const homeFor = (role: string | null) => role === 'learner' ? '/learn/home' : role === 'trainer' ? '/trainer' : role === 'parent' ? '/parent' : role === 'recruiter' ? '/recruiter'
-  : role === 'counsellor' ? '/admin/leads' : role === 'finance_admin' ? '/admin/fees' : role === 'academic_head' ? '/admin/batches' : role ? '/admin' : '/learn';
+  : role === 'counsellor' ? '/admin/my-day' : role === 'finance_admin' ? '/admin/collections' : role === 'academic_head' ? '/admin/batches' : role ? '/admin' : '/learn';
 export const workspaceName = (role: string | null) => role === 'learner' ? 'Learner workspace' : role === 'trainer' ? 'Trainer workspace' : role === 'parent' ? 'Parent workspace' : role === 'recruiter' ? 'Recruiter workspace' : role ? 'Staff workspace' : 'Workspace';
 
 /**
@@ -59,13 +62,13 @@ export type StaffItem = {href: string; label: string; icon: string};
 export type StaffGroup = {label: string; items: StaffItem[]};
 const where: Record<string, {group: string; icon: string; label?: string}> = {
   '/admin': {group: 'Workspace', icon: 'home', label: 'Summary'}, '/trainer': {group: 'Workspace', icon: 'home', label: 'My batches'},
-  '/admin/leads': {group: 'Admissions', icon: 'users'},
+  '/admin/my-day': {group: 'Admissions', icon: 'home'}, '/admin/leads': {group: 'Admissions', icon: 'users'},
   '/admin/batches': {group: 'Teaching', icon: 'calendar'}, '/admin/attendance': {group: 'Teaching', icon: 'check', label: 'Attendance'}, '/trainer/attendance': {group: 'Teaching', icon: 'check', label: 'Attendance'}, '/trainer/quizzes': {group: 'Teaching', icon: 'check'},
   '/admin/assessments':{group:'Teaching',icon:'clipboard'}, '/trainer/gradebook':{group:'Records',icon:'check'},
   '/trainer/announcements': {group: 'Teaching', icon: 'megaphone'}, '/admin/questions': {group: 'Teaching', icon: 'help'}, '/admin/studio': {group: 'Teaching', icon: 'book'},
   '/admin/certificates': {group: 'Records', icon: 'award'}, '/admin/guardians': {group: 'Records', icon: 'shield'}, '/admin/placements': {group: 'Records', icon: 'briefcase'},
   '/admin/tutor-reports': {group: 'Records', icon: 'message'}, '/admin/recommendations': {group: 'Records', icon: 'sparkles'},
-  '/admin/fees': {group: 'Finance', icon: 'wallet'},
+  '/admin/collections': {group: 'Finance', icon: 'chart'}, '/admin/invoices': {group: 'Finance', icon: 'file'}, '/admin/fees': {group: 'Finance', icon: 'wallet'},
   '/admin/bulk-accounts': {group: 'Administration', icon: 'users'}, '/admin/data-requests': {group: 'Administration', icon: 'lock'}, '/admin/ai-usage': {group: 'Administration', icon: 'cpu'},
   '/admin/corporate-queries': {group: 'Administration', icon: 'mail'},
 };
