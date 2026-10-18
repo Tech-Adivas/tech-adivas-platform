@@ -57,7 +57,7 @@ export function AccountsTab({data, busy, run, call, refresh, setNotice, temporar
   }
   async function update(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const v = edit.check(new FormData(e.currentTarget)); if (!v) return;
-    await run(async () => { try { await call('/api/portal', {...v, action: 'admin-update', id: editing.id}); setEditing(null); await refresh(); setNotice('Account updated. Sessions revoked; changed roles require password replacement and new assignments.'); } catch (x) { edit.setErrs(e2 => ({...e2, ...((x as any).fields || {})})); throw x; } });
+    await run(async () => { try { await call('/api/portal', {...v, action: 'admin-update', id: editing.id, base: editing.version}); setEditing(null); await refresh(); setNotice('Account updated. Sessions revoked; changed roles require password replacement and new assignments.'); } catch (x) { edit.setErrs(e2 => ({...e2, ...((x as any).fields || {})})); throw x; } });
   }
 
   return <>

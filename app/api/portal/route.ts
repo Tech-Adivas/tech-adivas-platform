@@ -6,6 +6,7 @@ import {saveEnquiry} from '@/lib/enquiry';
 import {currentStudent,database,digest,equalHash,isAdmin,staffIdentity,limited,passwordHash,randomToken,passwordIterations} from '@/lib/security';
 import {passwordProblem} from '@/lib/passwords';
 import {networkKey} from '@/lib/platform';
+import {withVersion,checkVersion,ACCOUNT_FIELDS} from '@/lib/concurrency';
 import {auditEvent} from '@/lib/lms';
 import {allRoles} from '@/lib/rbac';
 import {publicBaseUrl,sameOrigin} from '@/lib/origin';
@@ -24,7 +25,7 @@ export async function GET(request:Request){try{
  if(process.env.APP_SURFACE==='engineering')return json({error:'Not found.'},404);
  const op=new URL(request.url).searchParams.get('op');
  if(op==='questions')return json({error:'Use the assigned assessment in the learning portal.'},410);
- if(op==='admin'){if(!await isAdmin())return json({error:'Administrator access is required.'},403);const db=database();const [students,enquiries,attempts]=await Promise.all([db.prepare('SELECT id,name,email,phone,place,role,audience,active,created FROM students ORDER BY created DESC LIMIT 500').all(),db.prepare("SELECT * FROM enquiries WHERE interest LIKE 'ADIVAS:%' ORDER BY created DESC LIMIT 200").all(),db.prepare('SELECT a.week,a.score,a.total,a.created,s.name,s.email FROM attempts a JOIN students s ON s.id=a.student_id ORDER BY a.created DESC LIMIT 200').all()]);return json({students:students.results,enquiries:enquiries.results,attempts:attempts.results});}
+ if(op==='admin'){if(!await isAdmin())return json({error:'Administrator access is required.'},403);const db=database();const [students,enquiries,attempts]=await Promise.all([db.prepare('SELECT id,name,email,phone,place,role,audience,active,created FROM students ORDER BY created DESC LIMIT 500').all(),db.prepare("SELECT * FROM enquiries WHERE interest LIKE 'ADIVAS:%' ORDER BY created DESC LIMIT 200").all(),db.prepare('SELECT a.week,a.score,a.total,a.created,s.name,s.email FROM attempts a JOIN students s ON s.id=a.student_id ORDER BY a.created DESC LIMIT 200').all()]);return json({students:withVersion(students.results as any[],ACCOUNT_FIELDS),enquiries:enquiries.results,attempts:attempts.results});}
  const student=await currentStudent();if(!student)return json({student:null,admin:await isAdmin(),completed:[],attempts:[]});
  // Legacy clients also receive receipts only. No learner result fields are returned.
  const completed=(await database().prepare('SELECT lesson_id FROM progress WHERE student_id=?').bind(student.id).all<{lesson_id:string}>()).results.map(x=>x.lesson_id);
@@ -71,10 +72,11 @@ export async function POST(request:Request){try{
    await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,role,audience,hash_iterations,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)').bind(id,name,email,phone,place,await passwordHash(password,salt),salt,role,audience,passwordIterations,Date.now()).run();await auditEvent(staff,'account-create',id);return json({ok:true,password,email,id});
   }
   if(action==='admin-set-roles'){try{return json({ok:true,...await setExtraRoles(db,{id:staff.id,role:staff.role},text(b.id,80),b.roles)});}catch(e){if(e instanceof Invalid)return json({error:e.message,fields:e.fields},400);if(e instanceof Denied)return json({error:e.message},e.status);throw e;}}
-  const id=text(b.id,80),target=await db.prepare('SELECT id,role,audience FROM students WHERE id=?').bind(id).first<any>();if(!target)return json({error:'Account not found.'},404);
+  const id=text(b.id,80),target=await db.prepare('SELECT id,name,email,phone,place,role,audience,active FROM students WHERE id=?').bind(id).first<any>();if(!target)return json({error:'Account not found.'},404);
   if(staff.id===id)return json({error:'Another administrator must manage your access.'},400);
   if(!mayCreateRole(staff.role,target.role))return json({error:'Only a super administrator can manage administrator accounts.'},403);
   if(action==='admin-update'){
+   try{checkVersion(b.base,target,ACCOUNT_FIELDS,'This account')}catch(e:any){return json({error:e.message,conflict:true},409)}
    if((target.role==='recruiter')!==(text(b.role)==='recruiter'))return json({error:'Recruiter accounts cannot be converted to or from another role. Create a new account instead.',fields:{role:'Recruiter accounts cannot be converted.'}},400);
    if(!mayCreateRole(staff.role,text(b.role)))return json({error:'Only a super administrator can assign administrator roles.'},403);
    const v=profileRules(b,'');if(!v.ok)return json({error:Object.values(v.errors)[0],fields:v.errors},400);

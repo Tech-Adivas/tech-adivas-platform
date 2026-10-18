@@ -41,5 +41,4 @@ export const corporateDatabase=()=>({prepare:(sql:string)=>new ReadStatement(sql
 export const platformOwner=async()=>false;
 export const supportsPlatformOwner=false;
 export const passwordIterations=600000;
-// Cloud Armor owns trusted per-IP limits; forwarded client headers cannot vary this app quota.
-export const networkKey=(_request:Request)=>'gateway';
+export {networkKey} from './network';

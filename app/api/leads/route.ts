@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       return json({ok: true});                       // identical response whether or not a duplicate existed
     }
     const actor = await sessionActor();
-    if (action === 'update') return json(await updateLead(db, actor, s(b.id), {status: b.status, nextFollowUp: b.nextFollowUp}));
+    if (action === 'update') return json(await updateLead(db, actor, s(b.id), {status: b.status, nextFollowUp: b.nextFollowUp, base: b.base}));
     if (action === 'note') return json(await addLeadNote(db, actor, s(b.id), b.note));
     if (action === 'assign') return json(await assignLead(db, actor, s(b.id), s(b.counsellorId)));
     return json({error: 'Unknown operation.'}, 400);

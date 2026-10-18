@@ -1,6 +1,7 @@
 import type {Db} from './db-types';
 import {Denied, audit, can, requirePermission, type Actor} from './rbac';
 import * as V from './validate';
+import {withVersion, checkVersion, BATCH_FIELDS} from './concurrency';
 
 /**
  * Institute operations: rooms, batches, holidays, timetable, membership and attendance.
@@ -112,6 +113,7 @@ export async function createBatch(db: Db, actor: Actor | null, i: BatchInput) {
 export async function updateBatch(db: Db, actor: Actor | null, batchId: string, i: BatchInput) {
   await requirePermission(db, actor, 'batches.manage');
   const b = await loadBatch(db, batchId);
+  checkVersion((i as any).base, b, BATCH_FIELDS, 'This batch');
   if (['completed', 'cancelled'].includes(b.status)) throw new Denied(409, 'A closed batch cannot be edited.');
   const c = await cleanBatch(db, i, batchId);
   const {n: members} = (await db.prepare("SELECT count(*)::int AS n FROM batch_members WHERE batch_id=? AND status='active'").bind(batchId).first<{n: number}>())!;
@@ -196,7 +198,7 @@ export async function trainerBatches(db: Db, actor: Actor | null) {
       (SELECT count(*)::int FROM batch_sessions s WHERE s.batch_id=b.id AND s.status<>'cancelled') AS classes,
       (SELECT min(s.starts) FROM batch_sessions s WHERE s.batch_id=b.id AND s.status='scheduled' AND s.starts>=?) AS next_session
     FROM batches b JOIN courses c ON c.id=b.course_id LEFT JOIN students t ON t.id=b.trainer_id ${mine ? 'WHERE b.trainer_id=?' : ''} ORDER BY b.status,b.code`).bind(...(mine ? [Date.now(), actor!.id] : [Date.now()])).all()).results;
-  return rows;
+  return withVersion(rows as any[], BATCH_FIELDS);
 }
 
 // ---- membership ------------------------------------------------------------------------------------------------------------

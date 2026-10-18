@@ -5,6 +5,7 @@ import {moment, check, email as emailRule, mobile, name as nameRule, paragraph, 
 import {assertValid} from './invalid';
 import {notify, recipientsWith} from './notifications';
 import {Denied, audit, can, requirePermission, type Actor} from './rbac';
+import {withVersion, checkVersion, LEAD_FIELDS} from './concurrency';
 
 export const leadStatuses = ['new', 'contacted', 'qualified', 'demo_scheduled', 'demo_attended', 'admission_offered', 'enrolled', 'lost'] as const;
 export const requestTypes = ['enquiry', 'fee_request', 'demo', 'counselling', 'callback'] as const;
@@ -115,16 +116,17 @@ export async function leadReminders(db: Db, now = Date.now()) {
 export async function listLeads(db: Db, actor: Actor | null) {
   if (!actor) throw new Denied(403, 'Sign in to continue.');
   const all = await can(db, actor, 'leads.read_all');
-  if (all) return (await db.prepare(`SELECT id,name,email,phone,place,organisation,email_verified,phone_verified,interest_course_id,request_type,status,owner_id,next_follow_up,message,contact_pref,source_detail,priority,created,updated FROM leads ORDER BY CASE priority WHEN 'hot' THEN 0 WHEN 'warm' THEN 1 ELSE 2 END, updated DESC LIMIT 300`).all()).results;
+  if (all) return withVersion((await db.prepare(`SELECT id,name,email,phone,place,organisation,email_verified,phone_verified,interest_course_id,request_type,status,owner_id,next_follow_up,message,contact_pref,source_detail,priority,created,updated FROM leads ORDER BY CASE priority WHEN 'hot' THEN 0 WHEN 'warm' THEN 1 ELSE 2 END, updated DESC LIMIT 300`).all()).results as any[], LEAD_FIELDS);
   await requirePermission(db, actor, 'leads.read_assigned');
-  return (await db.prepare(`SELECT id,name,email,phone,place,organisation,email_verified,phone_verified,interest_course_id,request_type,status,owner_id,next_follow_up,message,contact_pref,source_detail,priority,created,updated FROM leads WHERE owner_id=? ORDER BY CASE priority WHEN 'hot' THEN 0 WHEN 'warm' THEN 1 ELSE 2 END, updated DESC LIMIT 300`).bind(actor.id).all()).results;
+  return withVersion((await db.prepare(`SELECT id,name,email,phone,place,organisation,email_verified,phone_verified,interest_course_id,request_type,status,owner_id,next_follow_up,message,contact_pref,source_detail,priority,created,updated FROM leads WHERE owner_id=? ORDER BY CASE priority WHEN 'hot' THEN 0 WHEN 'warm' THEN 1 ELSE 2 END, updated DESC LIMIT 300`).bind(actor.id).all()).results as any[], LEAD_FIELDS);
 }
 
-export async function updateLead(db: Db, actor: Actor | null, id: string, patch: {status?: unknown; nextFollowUp?: unknown}) {
+export async function updateLead(db: Db, actor: Actor | null, id: string, patch: {status?: unknown; nextFollowUp?: unknown; base?: unknown}) {
   await requirePermission(db, actor, 'leads.write');
-  const lead = await db.prepare('SELECT id,owner_id,status,next_follow_up FROM leads WHERE id=?').bind(id).first<any>();
+  const lead = await db.prepare('SELECT id,owner_id,status,next_follow_up,priority FROM leads WHERE id=?').bind(id).first<any>();
   const mayAll = await can(db, actor, 'leads.read_all');
   if (!lead || (!mayAll && lead.owner_id !== actor!.id)) throw new Denied(404, 'Lead not found.');
+  checkVersion(patch.base, lead, LEAD_FIELDS, 'This lead');
   const status = patch.status === undefined ? lead.status : String(patch.status);
   if (!leadStatuses.includes(status as LeadStatus)) throw new Denied(400, 'Unknown status.');
   if (status === 'enrolled' && !await can(db, actor, 'leads.assign')) throw new Denied(403, 'Only an administrator can mark a lead as enrolled.');

@@ -567,3 +567,11 @@ Image `release-20261018-43` (digest sha256:eca62f8f…7601). Live revisions: edu
 
 - School home "at a glance" strip redesigned as four stat cards (programmes, AI programmes counted from the catalogue, subject areas, levels); the "Tamil for school students" fact is removed and the Tamil card now reads "Learn in English or Tamil".
 - Verified: home and public browser flows pass, both smoke jobs pass, live pages 200 and the new strip text served live.
+
+## Release 44 (live 2026-10-18)
+
+Image `release-20261018-44` (digest sha256:5096765f…0d65). Live revisions: education `adivas-education-00151-red`, engineering `adivas-engineering-00073-pez`, both with env `TRUSTED_PROXY_HOPS=2`. Rollback target: `00149-qoy` / `00071-xom` (release 43). Backup taken first; no new migration.
+
+- Per-IP rate limits: `networkKey` (lib/network.ts) reads the client address from the trusted load-balancer hop of X-Forwarded-For (IPv6 grouped by /64); leading client-supplied entries are ignored. Unset `TRUSTED_PROXY_HOPS` keeps the old single shared bucket.
+- Conflicting-edit protection (lib/concurrency.ts): account, batch and lead lists carry a `version`; edits send it back as `base` and get 409 "changed by someone else" if the record changed in between. Callers without `base` keep working.
+- Verified: 576 unit tests, e2e 508/0, staff/LMS/shell browser flows, a two-editor batch check locally; live pages 200, setting present on both services, login refusal path works. Not yet confirmed live: that the per-IP limit trips for one address (needs 30+ failed logins from one network, which would lock that network out of login for 15 minutes).
