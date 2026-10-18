@@ -583,3 +583,11 @@ Image `release-20261018-45` (digest sha256:cab29d9f…b1ce). Live revisions: edu
 - Corporate site spacing: one section rhythm (`--sg-space`, 40–64px) across the page; the hero is sized to its content (no full-screen height, no "Scroll" cue).
 - Corporate hero motion: "data rain" (app/signal-client.tsx HeroField). Falling streams, some carrying faint 0/1 and hex digits, are collected bottom-up into a shape that glows and then crumbles, looping AI → bar chart → rising line → shield with a tick. Phones get the rain only; reduced motion shows a still AI.
 - Verified: public and home browser flows pass, smoke jobs pass, live pages 200; live hero captured building all four shapes, live section padding 64px.
+
+## Release 46 (live 2026-10-18)
+
+Image `release-20261018-46` (digest sha256:9ce651f4…45e1). Live revisions: education `adivas-education-00155-rig`, engineering `adivas-engineering-00077-noc`. Rollback target: `00153-zoq` / `00075-cip` (release 45). Backup taken first; no new migration.
+
+- Counsellor "My day" (/admin/my-day) and Finance "Collections" (/admin/collections) and "Invoices" (/admin/invoices) pages, data from lib/desk.ts via GET /api/desk (blocked on the corporate host). Counsellors land on My day (menu: My day, Leads); Finance lands on Collections (menu: Collections, Invoices, Fees); the Super administrator also gets Collections and Invoices.
+- Permissions: counsellors see only their own leads, administrators the whole team; finance figures need invoices.read_all. Seats are counts only.
+- Verified: 579 unit tests (3 new in tests/desk.test.mjs), e2e 508/0, staff/LMS/shell/public/general browser flows; live pages 200, signed-out API 403, corporate host 404.

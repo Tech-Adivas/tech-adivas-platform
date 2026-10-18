@@ -18,8 +18,8 @@ test('every role has a home page and a workspace name, and every link is a local
 
 test('links never point learners or parents at staff areas, and staff roles get only what they use', () => {
   for (const r of ['learner', 'parent']) assert.ok(nav.linksFor(r).every(l => !l.href.startsWith('/admin') && !l.href.startsWith('/trainer')), r);
-  assert.deepEqual(nav.linksFor('finance_admin').map(l => l.href), ['/admin/fees']);
-  assert.deepEqual(nav.linksFor('counsellor').map(l => l.href), ['/admin/leads']);
+  assert.deepEqual(nav.linksFor('finance_admin').map(l => l.href), ['/admin/collections', '/admin/invoices', '/admin/fees']);
+  assert.deepEqual(nav.linksFor('counsellor').map(l => l.href), ['/admin/my-day', '/admin/leads']);
   assert.ok(!nav.linksFor('trainer').some(l => l.href === '/admin/fees'), 'trainers get no fee link');
   assert.ok(!nav.linksFor('academic_head').some(l => l.href === '/admin/fees' || l.href === '/admin/leads'), 'academic heads get no fee or lead link');
   assert.ok(!nav.linksFor('institute_admin').some(l => l.href === '/admin/fees'), 'institute administrators get no fee link');

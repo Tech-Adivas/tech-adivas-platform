@@ -147,7 +147,7 @@ test('admissions leads queue a staff email and an applicant confirmation only fo
 test('role-based landing pages come from the verified role', async () => {
   const nav = await (await loadLib(['nav']))('nav');
   assert.deepEqual(['learner', 'parent', 'trainer', 'counsellor', 'finance_admin', 'academic_head', 'institute_admin', 'super_admin', 'admin'].map(r => nav.homeFor(r)),
-    ['/learn/home', '/parent', '/trainer', '/admin/leads', '/admin/fees', '/admin/batches', '/admin', '/admin', '/admin']);
+    ['/learn/home', '/parent', '/trainer', '/admin/my-day', '/admin/collections', '/admin/batches', '/admin', '/admin', '/admin']);
 });
 
 test('the password rule is eight characters with a common-password blocklist, applied when an invitation is accepted', async () => {
