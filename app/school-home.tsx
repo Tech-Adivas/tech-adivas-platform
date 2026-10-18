@@ -1,4 +1,4 @@
-import {ArrowUpRight, Compass, Languages, Layers, Route, ShieldCheck, Target, Users, BookOpen, FlaskConical, BadgeCheck, MonitorCheck, FileText, MessagesSquare} from 'lucide-react';
+import {ArrowUpRight, Sparkles, Compass, Languages, Layers, Route, ShieldCheck, Target, Users, BookOpen, FlaskConical, BadgeCheck, MonitorCheck, FileText, MessagesSquare} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
 import {RouteHero} from './route-hero';
 import {FutureLabLazy} from './future-lab-lazy';
@@ -54,10 +54,10 @@ export async function SchoolHome() {
 
       <section className="sh-facts" aria-label="ADIVAS at a glance">
         <ul className="sh-wrap">
-          <li><strong>{courses.length}</strong><span>programmes</span></li>
-          <li><strong>{areas.length}</strong><span>subject areas</span></li>
-          <li><strong>3</strong><span>levels: School, College, Professional</span></li>
-          <li><strong>Tamil for school students</strong><span>in practice questions and quizzes</span></li>
+          <li><span className="sh-fi" aria-hidden="true"><BookOpen size={20} /></span><strong>{courses.length}</strong><span>programmes with weekly labs and a portfolio project</span></li>
+          <li><span className="sh-fi" aria-hidden="true"><Sparkles size={20} /></span><strong>{Object.values(hc).filter(c => c.ai).length}</strong><span>AI programmes, from kids to working professionals</span></li>
+          <li><span className="sh-fi" aria-hidden="true"><Layers size={20} /></span><strong>{areas.length}</strong><span>subject areas, from digital basics to cloud</span></li>
+          <li><span className="sh-fi" aria-hidden="true"><Users size={20} /></span><strong>3</strong><span>levels: School, College and Professional</span></li>
         </ul>
       </section>
 
@@ -127,7 +127,7 @@ export async function SchoolHome() {
           <h2 id="sh-why">Practice and evidence, not just lectures.</h2>
           <ul className="sh-why">
             <li><Layers size={24} strokeWidth={1.7} aria-hidden="true" /><h3>One skill, three levels</h3><p>Practice questions are written for School, College and Professional learners, so the same idea fits your starting point.</p></li>
-            <li><Languages size={24} strokeWidth={1.7} aria-hidden="true" /><h3>Tamil for school students</h3><p>School-level practice questions, quizzes and explanations are available in Tamil and English. Switch any time.</p></li>
+            <li><Languages size={24} strokeWidth={1.7} aria-hidden="true" /><h3>Learn in English or Tamil</h3><p>Courses are taught in English. School-level practice questions, quizzes and explanations can also be switched to Tamil at any time.</p></li>
             <li><Target size={24} strokeWidth={1.7} aria-hidden="true" /><h3>Confidence, not just scores</h3><p>Say how sure you are before you check, and spot what you think you know but do not.</p></li>
           </ul>
         </div>

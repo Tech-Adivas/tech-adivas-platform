@@ -560,3 +560,10 @@ Image `release-20261018-42` (digest sha256:e8a1d916…da50). Live revisions: edu
 - Skill trial on course pages has its own stylesheet (`app/practice-lab.css`): pill switches, lettered A–D answer cards, one action bar, green/red result states, dark mode. Before this it was unstyled on the public site because its rules lived in `workspace.css`.
 - Catalogue: the loose pathways link moved into the header as a "New to AI?" callout; the header is one tinted panel.
 - Verified: 573 unit tests, ui-flow home/public/lms pass, both smoke jobs pass, live pages 200 and the three screens checked in a browser. Known: `validate-content` reports one existing file not in the catalogue (`complete-beginner-complete-beginner-office-programme`), not new in this release.
+
+## Release 43 (live 2026-10-18)
+
+Image `release-20261018-43` (digest sha256:eca62f8f…7601). Live revisions: education `adivas-education-00149-qoy`, engineering `adivas-engineering-00071-xom`. Rollback target: `00147-sav` / `00069-cew` (release 42). Backup taken first; no new migration.
+
+- School home "at a glance" strip redesigned as four stat cards (programmes, AI programmes counted from the catalogue, subject areas, levels); the "Tamil for school students" fact is removed and the Tamil card now reads "Learn in English or Tamil".
+- Verified: home and public browser flows pass, both smoke jobs pass, live pages 200 and the new strip text served live.
