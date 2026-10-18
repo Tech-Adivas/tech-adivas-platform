@@ -9,6 +9,19 @@ import {loadCourseContent} from '@/lib/course-content-server';
 import {database} from '@/lib/security';
 import {openBatches} from '@/lib/ops';
 import {modeLabel} from '@/lib/batch-labels';
+import {AskAdivas, SkillMap, TryIt, type TryQ} from './genz-home';
+import {goals, homeCourses, mapAI, mapOther} from '@/lib/genz-home';
+
+/** Three real school-level practice questions (English and Tamil) from AI, Generative AI and accounting courses, for "Try it in 60 seconds". */
+function tryQuestions(): TryQ[] {
+  const out: TryQ[] = [];
+  for (const id of ['ai-explorers-kids', 'generative-ai', 'tally-prime-gst']) {
+    const c = loadCourseContent(id), q = c?.questions.find(q => q.tier === 'school' && q.type === 'mcq' && !q.diagram && !q.scope && q.en.q.length < 160 && typeof q.answer === 'number' && q.en.options && q.ta.options);
+    const title = courses.find(x => x.id === id)?.title;
+    if (q && title) out.push({course: title.replace(/ \(.*\)/, ''), courseId: id, answer: q.answer as number, en: {q: q.en.q, options: q.en.options!, explain: q.en.explain}, ta: {q: q.ta.q, options: q.ta.options!, explain: q.ta.explain}});
+  }
+  return out;
+}
 
 /** The four stages every course follows. Plain English on purpose (no Tamil here): short, scannable, and no track or connector between the cards. */
 const stages = [
@@ -22,11 +35,14 @@ export async function SchoolHome() {
   // Batches open for admission right now (real records only; the section is left out when there are none or the database is unavailable)
   let open: any[] = []; try { open = await openBatches(database(), 2); } catch { open = []; }
   const day = (ms: number) => new Date(Number(ms)).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'});
+  const hc = homeCourses(), tq = tryQuestions();
   const areas = homeAreas(), byId = heroCourses(id => { const c = loadCourseContent(id), pr = c?.projects?.[0]; if (!c || !pr) return null; const cut = (t: string, n: number) => (t.length > n ? t.slice(0, t.lastIndexOf(' ', n - 1)).replace(/[,;:.]$/, '') + '…' : t); return {title: pr.title.replace(/:.*$/, ''), problem: cut(pr.problem, 150), fit: Object.fromEntries((c.audiences ?? []).map(a => [a.tier, a.fit]))}; });
   return <>
     <EducationHeader />
     <main id="main" className="sh">
-      <RouteHero areas={areas} courses={byId} headline={<>Learn future skills.<br />Build real projects.<br /><em>Shape your future.</em></>} />
+      <RouteHero areas={areas} courses={byId} headline={<>Learn AI.<br /><em>Build your future.</em></>}
+        lede="Tell us what you want to become. We map the skills, the courses and the first project you will build, from AI for kids to AI for working professionals."
+        ask={<AskAdivas goals={goals} courses={hc} />} />
 
       {open.length > 0 && <section className="sh-sec sh-open" aria-labelledby="sh-open-h"><div className="sh-wrap">
         <p className="sh-eyebrow">Admissions open</p><h2 id="sh-open-h">Batches starting soon</h2>
@@ -54,6 +70,24 @@ export async function SchoolHome() {
           </ol>
         </div>
       </section>
+
+      <section id="skill-map" className="sh-sec sh-alt" aria-labelledby="sh-map">
+        <div className="sh-wrap">
+          <p className="sh-eyebrow">Explore skills</p>
+          <h2 id="sh-map">Your skill map, <em>AI at the centre.</em></h2>
+          <p className="sh-sub">Every course is a stop on the map. Pick one to see what you will learn. AI routes glow red.</p>
+          <SkillMap ai={mapAI} other={mapOther} courses={hc} />
+        </div>
+      </section>
+
+      {tq.length > 0 && <section id="try" className="sh-sec" aria-labelledby="sh-try">
+        <div className="sh-wrap">
+          <p className="sh-eyebrow">Try a question</p>
+          <h2 id="sh-try">Try it in <em>60 seconds.</em></h2>
+          <p className="sh-sub">Real school-level practice questions from our courses, in English or Tamil. No sign-up.</p>
+          <TryIt questions={tq} />
+        </div>
+      </section>}
 
       <section id="lab" className="sh-sec sh-alt" aria-labelledby="sh-lab">
         <div className="sh-wrap">

@@ -493,6 +493,12 @@ Backup (Cloud SQL on-demand) then image `release-20261013-25` (sha256:491dcd8bfd
 - Header on very narrow windows (≤420px): logo mark only, so the bell and account button never overlap the brand name.
 - "Learner privacy" on the Login page now opens the public `/school/privacy` (the workspace copy needs a session, so signed-out visitors were bounced back to Login). Public menu "Sign in" renamed "Login".
 
+## Release 41 (live 2026-10-18)
+
+- Image `release-20261018-41`, revisions **adivas-education-00145-tak / adivas-engineering-00067-qor** (live). Rollback target: adivas-education-00143-neh / adivas-engineering-00065-bef (release 40). Database backup taken before the release.
+
+- School home rebuilt AI-first: headline "Learn AI. Build your future."; "Ask ADIVAS" in the hero turns a typed goal (or one of eight shortcuts) into a three-step path of real programmes with the project you will build (`lib/genz-home.ts`, `app/genz-home.tsx`); an AI skill map (AI programmes around the centre, other subjects outside); "Try it in 60 seconds" with three real school-level questions from the course files, switchable to Tamil. Every path names a real catalogue programme (tested). Route planner, stages, Future Lab and other sections kept.
+
 ## Release 40 (live 2026-10-18)
 
 - Image `release-20261018-40`, revisions **adivas-education-00143-neh / adivas-engineering-00065-bef** (live). Rollback target: adivas-education-00141-zab / adivas-engineering-00063-mos (release 39). Database backup taken before the release; migration 039 adds the seven proposed AI programmes.
