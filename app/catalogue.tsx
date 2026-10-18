@@ -48,13 +48,14 @@ export function CourseCatalogue() {
   const active = keys.some(k => f[k]);
 
   return <>
-    <EducationHeader /><p style={{maxWidth: 1200, margin: "20px auto", padding: "0 24px"}}><a href="/school/ai-pathways">Compare Beginner AI productivity and AI development pathways</a></p>
+    <EducationHeader />
     <main id="main" className="cx-page">
       <div className="cx-wrap">
         <header className="cx-head">
           <span className="cx-eyebrow">Course catalogue</span>
           <h1>Find the programme that fits where you are now.</h1>
           <p>Browse by programme type, subject and level. Fees are shared on request, with current batch dates, by an ADIVAS counsellor.</p>
+          <a className="cx-callout" href="/school/ai-pathways"><span className="cx-callout-k">New to AI?</span><span>Compare the AI productivity and AI development pathways</span><ArrowUpRight size={18} aria-hidden="true" /></a>
         </header>
 
         <div className="cx-layout">

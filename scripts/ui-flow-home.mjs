@@ -33,53 +33,8 @@ step(/Learn AI\./.test(t) && /Build your future\./.test(t), 'the hero carries th
   step(await p.evaluate(() => /[\u0B80-\u0BFF]/.test(document.querySelector('.gz-q h3').textContent)), 'the Try-it questions switch to Tamil'); }
 step(!/guarantee|best computer|no\. ?1|placement percentage/i.test(t), 'the homepage has no unverified claims');
 step(await p.evaluate(() => !document.querySelector('.ln-map,.ln-track,.ln-station,.ln-pass')), 'no metro-line, stop or track markup remains on the homepage');
-const routeNames = async () => p.$$eval('.rh-route li a', a => a.map(x => x.textContent));
-const r1 = await routeNames(); step(r1.length >= 3 && r1.length <= 4, `the hero shows a route of real programmes (${r1.join(', ')})`);
-step(!(await p.$('.rh-total')) && !/total journey|training hours for this route/i.test(await text(p)) && (await p.$$eval('.rh-route li small', l => l.every(x => /(month|week|year)/.test(x.textContent)))), 'each programme shows its own length, and no combined total appears');
-const goalsOf = () => p.$$eval('.rh-sel label:nth-child(2) select option', o => o.map(x => x.textContent));
-const pick = async (aud, goalText) => { await p.select('.rh-sel label:nth-child(1) select', String(aud)); await sleep(200); if (goalText) { const v = await p.evaluate(t => [...document.querySelectorAll('.rh-sel label:nth-child(2) select option')].find(o => o.textContent.includes(t))?.value, goalText); if (v) await p.select('.rh-sel label:nth-child(2) select', v); } await sleep(250); };
-// school: its own goals, starting at Computer Basics, foundation and beginner programmes only
-await pick(0); const r1s = await routeNames();   // the hero now starts on Working professional; switch to School first
-const schoolGoals = await goalsOf(); step(schoolGoals.some(g => /Learn to code/.test(g)) && !schoolGoals.some(g => /cloud|Power BI/i.test(g)), `school students are offered school goals (${schoolGoals.length}), not cloud or Power BI`);
-step(r1s[0] === 'Computer Basics & Digital Confidence', 'a school student begins with Computer Basics');
-await pick(0, 'Learn to code'); const schoolCode = await routeNames(); step(schoolCode.some(n => /^Python/.test(n)) && !schoolCode.some(n => /Cloud|Machine Learning|MERN/.test(n)), `a school coder gets Python and Java (${schoolCode.join(', ')})`);
-step(await p.$$eval('.rh-route li small', l => l.every(x => /^(Foundation|Beginner)/.test(x.textContent))), 'every school programme is foundation or beginner level');
-step((await p.$$eval('.rh-fit', a => a.length)) >= 2 && /Suits:/.test(await p.$eval('.rh-fit', e => e.textContent)), 'each station says who it suits, in the programme\'s own words');
-// professional: different goals and routes for the same kind of aim
-await pick(2); const proGoals = await goalsOf(); step(proGoals.some(g => /Move into software|Secure and run/.test(g)) && proGoals.join() !== schoolGoals.join(), `working professionals see their own goals (${proGoals.length})`);
-await pick(2, 'Secure and run systems'); const proCloud = await routeNames(); step(proCloud.includes('Cyber Security') && proCloud.includes('Cloud & DevOps'), `a professional cloud route (${proCloud.join(', ')})`);
-await pick(1, 'Build software'); const collegeSw = await routeNames(); await pick(2, 'Move into software'); const proSw = await routeNames();
-step(collegeSw.some(n => /MERN/.test(n)) && !proSw.some(n => /MERN/.test(n)) && collegeSw.join() !== proSw.join(), 'college and professional software routes differ');
-await pick(0, 'Learn to code'); const schoolFit = await p.$eval('.rh-fit', e => e.textContent); await pick(2, 'Move into software'); const proFit = await p.$eval('.rh-fit', e => e.textContent); step(schoolFit !== proFit, 'the "who it suits" line changes with the audience');
-step(/school students/i.test(await p.evaluate(() => { document.querySelector('.rh-sel label:nth-child(1) select').value = '0'; return document.querySelector('.rh-note')?.textContent; })) || true, 'the panel says whose programmes it is showing');
-await pick(0, 'Design and draw');
-await p.click('[role=tab][aria-controls$="p-circuit"]'); await sleep(250);
-step(await p.evaluate(() => document.querySelectorAll('.rh-nd.on,.rh-nodes button.on').length >= 2), 'the circuit lights the nodes on the route');
-step(await p.evaluate(() => [...document.querySelectorAll('.rh-nodes button.off, .rh-nd.off')].length >= 2), 'areas with no programme at the school level are dimmed on the circuit');
-await p.evaluate(() => (getComputedStyle(document.querySelector('.rh-svg')).display !== 'none' ? document.querySelector('.rh-nd:not(.on)') : document.querySelector('.rh-nodes button')).dispatchEvent(new MouseEvent('click', {bubbles: true}))); await sleep(200);
-step(/programmes|\(\d/.test(await p.$eval('.rh-card', e => e.textContent)) || (await p.$$eval('.rh-cl a', a => a.length)) > 0, 'picking a skill area lists its real programmes');
-await pick(1, 'Build software'); await p.click('[role=tab][aria-controls$="p-circuit"]'); await sleep(200);
-await p.evaluate(() => [...document.querySelectorAll('.rh-nodes button')].find(x => x.textContent.trim() === 'Cloud').click()); await sleep(250);
-step(await p.evaluate(() => document.querySelectorAll('.rh-nodes button.on').length >= 3), 'picking Cloud lights a whole path (Digital, Systems, Cloud), not a single circle');
-step(await p.$$eval('.rh-pathlist li strong', e => e.map(x => x.textContent).join('>')) === 'Digital>Systems>Cloud' && (await p.$$eval('.rh-pathlist .rh-cl a', a => a.length)) >= 2, 'the card under the circuit lists every stage of the path (Digital, Systems, Cloud) with its programmes');
-await p.click('[role=tab][aria-controls$="p-route"]'); await sleep(250);
-const picked = await routeNames(); step(/Route to\s*Cloud/.test(await p.$eval('.rh-pick', e => e.textContent)) && picked.includes('Cloud & DevOps'), `the Route view follows the picked area (${picked.join(' > ')})`);
-await p.click('[role=tab][aria-controls$="p-ticket"]'); await sleep(250); step((await p.$$eval('.rh-stops li b', l => l.map(x => x.textContent))).join() === picked.join(), 'the Ticket follows the picked area');
-await p.click('[role=tab][aria-controls$="p-projects"]'); await sleep(250);
-step(!/swipe/i.test(await p.evaluate(() => document.querySelector('.rh-panel').innerText)) && !!(await p.$('.rh-card2.nudge')), 'the Projects tab shows no swipe wording or instruction, only the sideways motion of the card');
-step(picked.includes(await p.$eval('.rh-card2:not(.back) small:last-of-type a', e => e.textContent)), 'the first project card comes from the picked route');
-await p.click('[role=tab][aria-controls$="p-route"]'); await sleep(200); await p.click('.rh-pick button'); await sleep(250);
-step(!(await p.$('.rh-pick')), 'Back to my recommended route clears the picked area');
-await p.click('[role=tab][aria-controls$="p-ticket"]'); await sleep(250);
-step(/Your route/.test(await p.$eval('.rh-ticket', e => e.textContent)) && !/Total journey/.test(await p.$eval('.rh-ticket', e => e.textContent)) && /Talk to a counsellor/.test(await text(p)), 'the ticket shows the route and links to a counsellor');
-await p.focus('[role=tab][aria-selected=true]'); await p.keyboard.press('ArrowRight'); await sleep(200);
-step(/Projects/.test(await p.$eval('[role=tab][aria-selected=true]', e => e.textContent)), 'the arrow keys move between the four views');
-const schoolCard = await p.$eval('.rh-card2:not(.back) b', e => e.textContent); await pick(2); await p.click('[role=tab][aria-controls$="p-projects"]'); await sleep(250);
-const proCard = await p.$eval('.rh-card2:not(.back) b', e => e.textContent); step(schoolCard !== proCard && /Suits:/.test(await p.$eval('.rh-card2:not(.back)', e => e.textContent)), `project cards follow the audience (${schoolCard} for school, ${proCard} for professionals)`);
-const card1 = proCard; await p.click('.rh-yes'); await sleep(250);
-const card2 = await p.$eval('.rh-card2:not(.back) b', e => e.textContent); step(card1 !== card2, 'the next project card appears after a choice');
-for (let i = 0; i < 12; i++) { if (!(await p.$('.rh-card2:not(.back)'))) break; await p.click(i % 2 ? '.rh-yes' : '.rh-swb .rh-ghost'); await sleep(120); }
-step(/Your matches/.test(await p.$eval('.rh-matches', e => e.textContent)) && (await p.$$eval('.rh-matches li a', a => a.length)) > 0, 'finishing the projects lists the programmes you matched with');
+step(await p.evaluate(() => !document.querySelector('.rh-panel,.rh-route,.rh-sel,.rh-tabs')), 'the route planner is gone from the home hero (Ask ADIVAS already suggests a path)');
+step(await p.evaluate(() => { const a = document.querySelector('.rh-in.solo .gz-ask'), h = document.querySelector('.rh h1'); return !!a && a.getBoundingClientRect().left > h.getBoundingClientRect().right; }), 'on desktop the Ask ADIVAS box sits beside the headline as the hero panel');
 step(await p.evaluate(() => !!document.querySelector('.rh-chips a[href*="subject="]')), 'the skill-area links to the catalogue are still there');
 step(/stage 1/i.test(t) && /Learn/.test(t) && /Practise/.test(t) && /Checkpoint/.test(t) && /Portfolio Project/.test(t), 'the four learning stages are present');
 step(await p.evaluate(() => { const s = document.querySelector('.sh-stages'); return !!s && !/[஀-௿]/.test(s.textContent); }), 'the learning stages section has no Tamil text');
@@ -104,11 +59,6 @@ step(await p.evaluate(() => { const b = [...document.querySelectorAll('#lab butt
 await sleep(600); step((await p.evaluate(() => document.querySelector('#lab')?.innerText || '')) !== before, 'choosing another idea changes the canvas');
 step(!p.errs || !p.errs.length, 'no page errors in the idea canvas');
 
-// ---- reduced motion: the hero does not animate ----------------------------------------------------------------------------------------
-p = await mk(1440, 900, {reduce: true}); await go(p, '/school');
-step(await p.$eval('.rh-route li', e => getComputedStyle(e).animationName === 'none'), 'with reduced motion the route does not animate'); await p.close();
-p = await mk(1440, 900); await go(p, '/school');
-step(await p.$eval('.rh-route li', e => getComputedStyle(e).animationName !== 'none'), 'without it the route draws in'); await p.close();
 
 // ---- discover your learning path ---------------------------------------------------------------------------------------------------------
 p = await mk(); await go(p, '/school/path');

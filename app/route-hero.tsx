@@ -13,6 +13,7 @@ const POS: Record<string, [number, number]> = {digital: [80, 150], code: [300, 8
  * The homepage hero. One learning route, shown three ways that share the same two choices (where you start, what you want to do):
  * a route line, a skill circuit and a ticket, plus a fourth way in: swipe through real portfolio projects. Everything is real: programme names, published lengths and portfolio projects.
  * Lengths are the published programme lengths added together; routes are suggestions, not promises, and no fee or outcome claim appears.
+ * With an `ask` box (the school home) the planner is left out: the ask box already suggests a path, so the hero shows one way in.
  * Without scripts the page still carries the headline, both buttons and the skill-area links; motion stops under "reduce motion".
  */
 export function RouteHero({headline, areas, courses, lede, ask}: {headline: React.ReactNode; areas: Area[]; courses: Record<string, RouteCourse>; lede?: React.ReactNode; ask?: React.ReactNode}) {
@@ -36,7 +37,7 @@ export function RouteHero({headline, areas, courses, lede, ask}: {headline: Reac
   const key = (e: React.KeyboardEvent, i: number) => { const to = e.key === 'ArrowRight' ? (i + 1) % 4 : e.key === 'ArrowLeft' ? (i + 3) % 4 : e.key === 'Home' ? 0 : e.key === 'End' ? 3 : -1; if (to >= 0) { e.preventDefault(); setView(VIEWS[to].id); document.getElementById(tabId(VIEWS[to].id))?.focus(); } };
   return (
     <section className="rh" aria-labelledby="sh-h1">
-      <div className="rh-in">
+      <div className={'rh-in' + (ask ? ' solo' : '')}>
         <div className="rh-copy">
           <p className="rh-kicker">ADIVAS School of Future Technologies · Madurai</p>
           <h1 id="sh-h1">{headline}</h1>
@@ -49,7 +50,7 @@ export function RouteHero({headline, areas, courses, lede, ask}: {headline: Reac
           <ul className="rh-chips" aria-label="Explore skill areas">{areas.map(a => <li key={a.id}><a href={a.href}>{a.label}<small>{a.courses}</small></a></li>)}</ul>
         </div>
 
-        <div className="rh-panel">
+        {!ask && <div className="rh-panel">
           <p className="rh-q"><b>Plan your route</b> in two taps</p>
           <div className="rh-sel">
             <label>I am a<select value={from} onChange={e => setFrom(+e.target.value as Aud)}>{STARTS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
@@ -113,7 +114,7 @@ export function RouteHero({headline, areas, courses, lede, ask}: {headline: Reac
           </div>
 
           <p className="rh-fine">Goals, programmes and projects change with who you are. Routes are suggestions built from real ADIVAS programmes, with each programme's published length. A counsellor confirms batches and availability.</p>
-        </div>
+        </div>}
       </div>
     </section>
   );

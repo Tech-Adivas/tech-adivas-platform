@@ -551,3 +551,12 @@ Backup (Cloud SQL on-demand) then image `release-20261013-25` (sha256:491dcd8bfd
 - Session expiry: "Your session has ended" appears only when the tab was signed in; a visitor who was never signed in just sees the login page.
 - Public menu: "Sign in" renamed "Login".
 - **Tests brought up to date** with earlier intentional changes (written assignments, file uploads and labs retired; renamed courses and buttons; card-based Question bank; generic error wording; Working-professional hero default): end-to-end suite 504 passed / 0 failed (password-only mode, as production); browser flows all passing — public 48, career/challenge/forms 25, staff 10, navigation 21, home 90, content studio 15, full LMS workflow 55; unit tests 561 passed.
+
+## Release 42 (live 2026-10-18)
+
+Image `release-20261018-42` (digest sha256:e8a1d916…da50). Live revisions: education `adivas-education-00147-sav`, engineering `adivas-engineering-00069-cew`. Rollback target: `00145-tak` / `00067-qor` (release 41). Backup "before release-20261018-42" taken first; no new migration.
+
+- School home hero: the route planner is removed when the Ask ADIVAS box is shown; the ask box is now the hero panel beside the headline (`app/route-hero.tsx`, `.rh-in.solo` in `school.css`).
+- Skill trial on course pages has its own stylesheet (`app/practice-lab.css`): pill switches, lettered A–D answer cards, one action bar, green/red result states, dark mode. Before this it was unstyled on the public site because its rules lived in `workspace.css`.
+- Catalogue: the loose pathways link moved into the header as a "New to AI?" callout; the header is one tinted panel.
+- Verified: 573 unit tests, ui-flow home/public/lms pass, both smoke jobs pass, live pages 200 and the three screens checked in a browser. Known: `validate-content` reports one existing file not in the catalogue (`complete-beginner-complete-beginner-office-programme`), not new in this release.
