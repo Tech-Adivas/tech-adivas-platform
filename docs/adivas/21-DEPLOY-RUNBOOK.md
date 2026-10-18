@@ -142,5 +142,6 @@ Write the new revision names and image tag in `docs/adivas/02-CHANGES.md` and ke
 
 - Environment variables and secrets live on the services and jobs, not in the image. To change one: `gcloud run services update adivas-education --region asia-south2 --update-env-vars NAME=value` (and the same for `adivas-engineering` if it applies), which creates a new revision; test it like any release.
 - Result emails: `MAIL_PROVIDER=gmail`; the Skill Challenge result is sent as `RESULT_MAIL_SENDER` (default `admin@techadivas.com`), falling back to `GMAIL_SENDER`.
+- Per-IP rate limits (login, password reset, enquiries, leads, verification) need `TRUSTED_PROXY_HOPS=2` on both services: behind the Google load balancer the client address is the 2nd entry from the end of X-Forwarded-For. Without it every visitor shares one bucket (lib/network.ts).
 - Two-step sign-in is off in production (`MFA_REQUIRED` unset) by decision; do not turn it on unasked.
 - If Claude Code's permission check blocks a `gcloud` command, run it yourself in a terminal; the commands above are the same ones it runs.

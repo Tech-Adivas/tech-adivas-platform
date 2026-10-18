@@ -45,7 +45,7 @@ export default function LeadsPage() {
     call('/api/leads').then(j => { setLeads(j.leads); if (j.canAssign) call('/api/leads?op=counsellors').then(c => setCounsellors(c.counsellors)).catch(() => setCounsellors(null)); else setCounsellors(null); }).catch(e => { if (/permission|Sign in/i.test(e.message)) setDenied(true); else setMsg({t: 'err', m: e.message}); });
   };
   useEffect(load, []);
-  const run = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); setMsg({t: 'ok', m: ok}); load(); } catch (e) { setMsg({t: 'err', m: (e as Error).message}); } };
+  const run = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); setMsg({t: 'ok', m: ok}); load(); } catch (e) { setMsg({t: 'err', m: (e as Error).message}); load(); } };
 
   if (denied) return <main id="main" className="ds-page"><PageHeader title="Leads pipeline" /><p role="alert">You do not have access to lead management.</p></main>;
   if (!leads) return <main id="main" className="ds-page"><PageHeader title="Leads pipeline" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
@@ -53,7 +53,7 @@ export default function LeadsPage() {
   const open = leads.filter(l => !['enrolled', 'lost'].includes(l.status));
   const today = endOfTodayIst();
   const due = open.filter(l => l.next_follow_up && l.next_follow_up <= today).length;
-  const move = (l: any, status: string) => run(() => call('/api/leads', {action: 'update', id: l.id, status}), 'Status updated.');
+  const move = (l: any, status: string) => run(() => call('/api/leads', {action: 'update', id: l.id, base: l.version, status}), 'Status updated.');
   return (
     <main id="main" className="ds-page">
       <PageHeader eyebrow="Admissions" title="Leads pipeline" subtitle="Everyone who asked for fees, a demo, counselling or a callback. New leads go to the counsellor with the fewest open leads, hot ones first." actions={<><div className="ds-seg" role="group" aria-label="View"><button type="button" className={view === 'board' ? 'on' : ''} aria-pressed={view === 'board'} onClick={() => setView('board')}>Board</button><button type="button" className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button></div><a className="ds-btn" href="/api/exports?op=leads" download>Download CSV</a></>} />
@@ -81,9 +81,9 @@ export default function LeadsPage() {
           <td>{new Date(l.created).toLocaleDateString('en-IN')}{l.source_detail && <><br /><small>{l.source_detail}</small></>}</td>
           <td><strong>{l.name}</strong><br /><a href={'tel:' + l.phone}>{l.phone}</a>{l.email && <><br />{l.email} <small>{l.email_verified > 0 ? "· verified" : "· not verified"}</small></>}<small> · {l.phone_verified > 0 ? "phone verified" : "phone not verified"}</small>{(l.organisation || l.place) && <><br /><small>{[l.organisation, l.place].filter(Boolean).join(" · ")}</small></>}<br /><small>Prefers {l.contact_pref}{l.interest_course_id ? ' · ' + l.interest_course_id : ''}</small><Notes lead={l} /></td>
           <td>{types[l.request_type] || l.request_type}{l.message && <><br /><small>{l.message}</small></>}</td>
-          <td><label><span className="sr-only">Status for {l.name}</span><select value={l.status} onChange={e => run(() => call('/api/leads', {action: 'update', id: l.id, status: e.target.value}), 'Status updated.')}>{statuses.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label></td>
+          <td><label><span className="sr-only">Status for {l.name}</span><select value={l.status} onChange={e => run(() => call('/api/leads', {action: 'update', id: l.id, base: l.version, status: e.target.value}), 'Status updated.')}>{statuses.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label></td>
           {counsellors && <td><label><span className="sr-only">Assign {l.name}</span><select value={l.owner_id || ''} onChange={e => e.target.value && run(() => call('/api/leads', {action: 'assign', id: l.id, counsellorId: e.target.value}), 'Lead assigned.')}><option value="">Unassigned</option>{counsellors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label></td>}
-          <td><label><span className="sr-only">Next follow-up for {l.name}</span><input type="date" defaultValue={l.next_follow_up ? istDay(l.next_follow_up) : ''} onChange={e => run(() => call('/api/leads', {action: 'update', id: l.id, nextFollowUp: e.target.value ? startOfIstDay(e.target.value) : null}), 'Follow-up saved.')} /></label></td>
+          <td><label><span className="sr-only">Next follow-up for {l.name}</span><input type="date" defaultValue={l.next_follow_up ? istDay(l.next_follow_up) : ''} onChange={e => run(() => call('/api/leads', {action: 'update', id: l.id, base: l.version, nextFollowUp: e.target.value ? startOfIstDay(e.target.value) : null}), 'Follow-up saved.')} /></label></td>
         </tr>)}
       </tbody></table></div>}
     </main>

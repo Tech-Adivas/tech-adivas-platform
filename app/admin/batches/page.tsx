@@ -79,7 +79,7 @@ export default function Batches() {
   const call = async (body: unknown, ok: string) => {
     setBusy(true);
     try { await api('/api/ops', body); setMsg({t: 'ok', m: ok}); batches.reload(); rooms.reload(); hols.reload(); if (sel) { roster.reload(); sessions.reload(); } return true; }
-    catch (e) { setMsg({t: 'err', m: (e as Error).message}); return false; }
+    catch (e) { setMsg({t: 'err', m: (e as Error).message}); batches.reload(); return false; }
     finally { setBusy(false); }
   };
   const all: any[] = batches.data?.batches || [];
@@ -177,7 +177,7 @@ export default function Batches() {
 
         {form && <Dialog title={form === 'new' ? 'New batch' : `Edit ${form.code}`} onClose={() => setForm(null)}>
           <BatchForm batch={form === 'new' ? undefined : form} pick={pick.data} busy={busy} onCancel={() => setForm(null)}
-            onSave={async v => { if (await call(form === 'new' ? {action: 'create-batch', ...v} : {action: 'update-batch', batchId: form.id, ...v}, form === 'new' ? 'Batch created.' : 'Batch updated.')) setForm(null); }} /></Dialog>}
+            onSave={async v => { if (await call(form === 'new' ? {action: 'create-batch', ...v} : {action: 'update-batch', batchId: form.id, base: form.version, ...v}, form === 'new' ? 'Batch created.' : 'Batch updated.')) setForm(null); }} /></Dialog>}
         {showRooms && <RoomsDialog rooms={rooms.data?.rooms || []} onClose={() => setShowRooms(false)} call={call} />}
         {del && <Dialog title={`Delete ${del.b.code}?`} onClose={() => setDel(null)}>
           {del.blockers === null ? <p role="status">Checking what this batch holds…</p> : del.blockers.length ? <>
