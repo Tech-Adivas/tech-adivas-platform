@@ -24,7 +24,13 @@ for (const w of [360, 390, 768, 1024, 1440]) {
 // ---- hero ---------------------------------------------------------------------------------------------------------------------------
 let p = await mk(); await go(p, '/school');
 const t = await text(p);
-step(/Learn future skills\./.test(t) && /Build real projects\./.test(t) && /Shape your future\./.test(t), 'the hero carries the three-line headline');
+step(/Learn AI\./.test(t) && /Build your future\./.test(t), 'the hero carries the AI-first headline');
+{ await p.type('.gz-ask input', 'I want to become a data analyst'); await p.click('.gz-ask form button'); await sleep(500);
+  const path = await p.evaluate(() => [...document.querySelectorAll('.gz-path ol strong')].map(e => e.textContent));
+  step(path.length === 3 && path.includes('Data Analytics & Power BI'), 'Ask ADIVAS turns a goal into a three-step path of real programmes: ' + path.join(' → '));
+  step(await p.evaluate(() => document.querySelectorAll('.gz-node').length >= 10 && document.querySelectorAll('.gz-q').length === 3), 'the skill map and three "Try it" questions are on the page');
+  await p.evaluate(() => [...document.querySelectorAll('.gz-lang button')][1].click()); await sleep(200);
+  step(await p.evaluate(() => /[\u0B80-\u0BFF]/.test(document.querySelector('.gz-q h3').textContent)), 'the Try-it questions switch to Tamil'); }
 step(!/guarantee|best computer|no\. ?1|placement percentage/i.test(t), 'the homepage has no unverified claims');
 step(await p.evaluate(() => !document.querySelector('.ln-map,.ln-track,.ln-station,.ln-pass')), 'no metro-line, stop or track markup remains on the homepage');
 const routeNames = async () => p.$$eval('.rh-route li a', a => a.map(x => x.textContent));

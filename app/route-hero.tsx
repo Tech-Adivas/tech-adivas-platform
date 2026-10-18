@@ -15,7 +15,7 @@ const POS: Record<string, [number, number]> = {digital: [80, 150], code: [300, 8
  * Lengths are the published programme lengths added together; routes are suggestions, not promises, and no fee or outcome claim appears.
  * Without scripts the page still carries the headline, both buttons and the skill-area links; motion stops under "reduce motion".
  */
-export function RouteHero({headline, areas, courses}: {headline: React.ReactNode; areas: Area[]; courses: Record<string, RouteCourse>}) {
+export function RouteHero({headline, areas, courses, lede, ask}: {headline: React.ReactNode; areas: Area[]; courses: Record<string, RouteCourse>; lede?: React.ReactNode; ask?: React.ReactNode}) {
   const uid = useId(), [from, setFromRaw] = useState<Aud>(2), [goal, setGoal] = useState<string>(goalsFor(2)[0].id), [view, setView] = useState<View>('route'), [node, setNode] = useState<string | null>(null), [msg, setMsg] = useState(''), [di, setDi] = useState(0), [liked, setLiked] = useState<string[]>([]);
   const goals = goalsFor(from), g = goalOf(from, goal), ids = useMemo(() => { const viaNode = node ? routeForNode(node, from, courses) : []; return (viaNode.length ? viaNode : routeIds(g.id, from)).filter(i => courses[i]); }, [g.id, from, courses, node]);
   const pathNodes = useMemo(() => (node ? pathTo(node) : []), [node]);
@@ -40,7 +40,8 @@ export function RouteHero({headline, areas, courses}: {headline: React.ReactNode
         <div className="rh-copy">
           <p className="rh-kicker">ADIVAS School of Future Technologies · Madurai</p>
           <h1 id="sh-h1">{headline}</h1>
-          <p className="rh-lede">Courses in AI, data analytics, software development, cloud, digital skills and career preparation. Every course has weekly labs, checkpoints and a project you can show.</p>
+          <p className="rh-lede">{lede ?? 'Courses in AI, data analytics, software development, cloud, digital skills and career preparation. Every course has weekly labs, checkpoints and a project you can show.'}</p>
+          {ask}
           <div className="rh-cta">
             <a className="sh-btn red" href="/school/courses">Explore Courses <ArrowUpRight size={18} aria-hidden="true" /></a>
             <a className="sh-btn line" href="/school/path">Discover Your Learning Path</a>
