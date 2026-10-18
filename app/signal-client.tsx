@@ -4,47 +4,126 @@ import {ArrowRight} from 'lucide-react';
 
 const still = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Red light threads that drift together into the ADIVAS "A" and part around the pointer. Decorative only. */
+/**
+ * "Data rain" that builds things. Thin red streams fall down the hero (a few carry faint 0/1 and hex digits). In a loop,
+ * the falling data is collected into a shape, stacked from the bottom up: the letters AI, then a bar chart, a rising line
+ * and a shield with a tick (AI turns data into insight and growth, securely). When a shape is complete the rain fades and the
+ * shape glows; then it crumbles and the next one starts. Phones get the rain alone (a shape would sit behind the headline).
+ * Decorative only; under "reduce motion" a still, finished AI is shown.
+ */
 export function HeroField() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
     const ctx = cv.getContext('2d'); if (!ctx) return;
-    let W = 0, H = 0, raf = 0, time = 0, mx = -1e4, my = -1e4, visible = true;
-    type P = {t: number; x: number; y: number; vx: number; vy: number; ph: number};
-    let pts: P[] = [];
-    const aPath = (t: number): [number, number] => {
-      const wide = W > 980, cx = W * (wide ? .74 : .5), cy = H * (wide ? .5 : .3), s = Math.min(W, H) * (wide ? .36 : .4), seg = t * 3;
-      if (seg < 1) return [cx - s * .55 + s * .55 * seg, cy + s * .6 - s * 1.2 * seg];
-      if (seg < 2) { const u = seg - 1; return [cx + s * .55 * u, cy - s * .6 + s * 1.2 * u]; }
-      const u = seg - 2; return [cx - s * .3 + s * .6 * u, cy + s * .12];
+    const CELL = 7, GAP = 9, COLLECT = 330, HOLD = 150, FALL = 70;   // phase lengths in frames (about 5.5 s, 2.5 s, 1.2 s)
+    const GLYPHS = '01001101AF3C9E7B2D5', glyph = () => GLYPHS[Math.random() * GLYPHS.length | 0];
+    type Drop = {x: number; y: number; v: number; len: number; a: number; txt: string | null};
+    type Bolt = {x: number; y: number; ty: number; v: number; cell: number};       // a stream aimed at one cell of the shape
+    type Seg = [number, number, number, number];
+    let W = 0, H = 0, raf = 0, mx = -1e4, my = -1e4, visible = true, wide = true, cols = 0;
+    let drops: Drop[] = [], bolts: Bolt[] = [], order: number[] = [], filled = new Uint8Array(0), fx = new Float32Array(0), fy = new Float32Array(0), fv = new Float32Array(0);
+    let shape = 0, phase: 'collect' | 'hold' | 'fall' = 'collect', t = 0, next = 0, rain = 1;
+
+    // The shapes, as thick line segments inside a box centred at (cx, cy) with half-size s.
+    const shapes = (cx: number, cy: number, s: number): Seg[][] => {
+      const ix = cx + s * .72, ax = cx - s * .2;
+      const ai: Seg[] = [[ax - s * .55, cy + s * .6, ax, cy - s * .6], [ax, cy - s * .6, ax + s * .55, cy + s * .6], [ax - s * .3, cy + s * .12, ax + s * .3, cy + s * .12],
+        [ix, cy - s * .6, ix, cy + s * .6], [ix - s * .18, cy - s * .6, ix + s * .18, cy - s * .6], [ix - s * .18, cy + s * .6, ix + s * .18, cy + s * .6]];
+      const bars: Seg[] = [[cx - s * .9, cy + s * .62, cx + s * .9, cy + s * .62]];
+      [.35, .6, .45, .95].forEach((h, i) => { const x = cx - s * .62 + i * s * .42; for (let k = -1; k <= 1; k++) bars.push([x + k * s * .07, cy + s * .55, x + k * s * .07, cy + s * .55 - s * 1.15 * h]); });
+      const pts: [number, number][] = [[-.9, .45], [-.45, .15], [-.1, .3], [.3, -.15], [.75, -.55]];
+      const line: Seg[] = [[cx - s * .95, cy + s * .62, cx + s * .95, cy + s * .62]];
+      for (let i = 1; i < pts.length; i++) line.push([cx + pts[i - 1][0] * s, cy + pts[i - 1][1] * s, cx + pts[i][0] * s, cy + pts[i][1] * s]);
+      line.push([cx + .75 * s, cy - .55 * s, cx + .48 * s, cy - .52 * s], [cx + .75 * s, cy - .55 * s, cx + .7 * s, cy - .28 * s]);
+      const sh: [number, number][] = [[0, -.7], [.62, -.45], [.55, .15], [0, .7], [-.55, .15], [-.62, -.45], [0, -.7]];
+      const shield: Seg[] = [];
+      for (let i = 1; i < sh.length; i++) shield.push([cx + sh[i - 1][0] * s, cy + sh[i - 1][1] * s, cx + sh[i][0] * s, cy + sh[i][1] * s]);
+      shield.push([cx - s * .26, cy, cx - s * .06, cy + s * .22], [cx - s * .06, cy + s * .22, cx + s * .3, cy - s * .2]);
+      return [ai, bars, line, shield];
+    };
+    // Cells covered by a shape, ordered bottom row first so the shape stacks up like collected data.
+    const cellsOf = (segs: Seg[], thick: number) => {
+      const set = new Set<number>(), rows = Math.ceil(H / CELL);
+      for (const [x1, y1, x2, y2] of segs) {
+        const n = Math.max(1, Math.hypot(x2 - x1, y2 - y1) / 2);
+        for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n;
+          for (let dy = -thick; dy <= thick; dy += CELL / 2) for (let dx = -thick; dx <= thick; dx += CELL / 2) { if (dx * dx + dy * dy > thick * thick) continue; const c = (x + dx) / CELL | 0, r = (y + dy) / CELL | 0; if (c >= 0 && r >= 0 && c < cols && r < rows) set.add(r * cols + c); } }
+      }
+      return [...set].sort((a, b) => (b / cols | 0) - (a / cols | 0) || Math.random() - .5);
+    };
+    const begin = (k: number) => {
+      shape = k; phase = 'collect'; t = 0; next = 0; bolts = [];
+      if (!wide) { order = []; return; }
+      const s = Math.min(W, H) * .3, all = shapes(W * .72, H * .35, s);
+      order = cellsOf(all[k % all.length], Math.max(6, s * .065));
+      filled = new Uint8Array(cols * Math.ceil(H / CELL)); fx = new Float32Array(order.length); fy = new Float32Array(order.length); fv = new Float32Array(order.length);
+    };
+    const spawn = (d: Drop, top: boolean) => {
+      d.x = (Math.random() * W / GAP | 0) * GAP + GAP / 2; d.y = top ? -Math.random() * H * .5 : Math.random() * H; d.v = 1.6 + Math.random() * 2.6; d.len = 18 + Math.random() * 46;
+      d.a = (.25 + Math.random() * .35) * (wide ? 1 : .55);
+      d.txt = Math.random() < .14 && (!wide || d.x > W * .48) ? Array.from({length: 4 + (Math.random() * 6 | 0)}, glyph).join('') : null;
     };
     const init = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
-      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = W > 980 ? 620 : 300;
-      pts = Array.from({length: n}, (_, i) => { const t = i / n, [qx, qy] = aPath(t); return {t, x: qx + (Math.random() - .5) * 300, y: qy + (Math.random() - .5) * 300, vx: 0, vy: 0, ph: Math.random() * 6.28}; });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; wide = W > 980;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); cols = Math.ceil(W / CELL);
+      drops = Array.from({length: Math.round(W / GAP * (wide ? 2.6 : 1.4))}, () => { const d: Drop = {x: 0, y: 0, v: 0, len: 0, a: 0, txt: null}; spawn(d, false); return d; });
+      begin(shape);
     };
+    const cellXY = (i: number): [number, number] => [(i % cols) * CELL, (i / cols | 0) * CELL];
+
     const frame = () => {
-      time += .006;
-      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(8,8,10,.16)'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
-      for (const p of pts) {
-        const [tx, ty] = aPath((p.t + time * .02) % 1);
-        let ax = (tx + Math.sin(time * 2 + p.ph) * 10 - p.x) * .012, ay = (ty + Math.cos(time * 1.7 + p.ph) * 10 - p.y) * .012;
-        const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
-        if (d2 < 16000) { const f = (16000 - d2) / 16000 * 2.2, d = Math.sqrt(d2 + 1); ax += dx / d * f; ay += dy / d * f; }
-        p.vx = (p.vx + ax) * .9; p.vy = (p.vy + ay) * .9;
-        if (Math.random() < .003) { const [qx, qy] = aPath(Math.random()); p.x = qx + (Math.random() - .5) * 160; p.y = qy + (Math.random() - .5) * 160; p.vx = p.vy = 0; }
-        const v = Math.hypot(p.vx, p.vy); if (v > 3.2) { p.vx *= 3.2 / v; p.vy *= 3.2 / v; }
-        const ox = p.x, oy = p.y; p.x += p.vx; p.y += p.vy;
-        const sp = Math.min(1, v / 3);
-        ctx.strokeStyle = `rgba(255,${40 + sp * 110 | 0},${55 + sp * 50 | 0},${.55 + sp * .45})`; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(8,8,10,.24)'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      t++;
+      // Phase changes: collect until every cell is filled (or time runs out), hold and glow, then crumble and start the next shape.
+      if (phase === 'collect' && wide && (next >= order.length && !bolts.length || t > COLLECT * 1.4)) { for (let i = 0; i < order.length; i++) filled[order[i]] = 1; phase = 'hold'; t = 0; }
+      else if (phase === 'hold' && t > HOLD) { phase = 'fall'; t = 0; for (let i = 0; i < order.length; i++) { const [x, y] = cellXY(order[i]); fx[i] = x; fy[i] = y; fv[i] = -Math.random() * 2; } }
+      else if (phase === 'fall' && t > FALL) begin(shape + 1);
+      rain += ((phase === 'hold' ? .12 : 1) - rain) * .06;   // the rain fades while the finished shape is on show
+
+      // Ambient rain.
+      for (const d of drops) {
+        const dx = d.x - mx, dy = d.y - my, push = dx * dx + dy * dy < 9000 ? (dx >= 0 ? 1 : -1) * (9000 - dx * dx - dy * dy) / 9000 * 14 : 0;
+        d.y += d.v;
+        if (d.txt) {
+          if (Math.random() < .04) d.txt = glyph() + d.txt.slice(0, -1);
+          ctx.font = '500 12px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center';
+          for (let k = 0; k < d.txt.length; k++) { ctx.fillStyle = `rgba(255,${k ? 80 : 130},${k ? 95 : 130},${(k ? .3 : .5) * (1 - k / (d.txt.length + 1)) * rain * (wide ? 1 : .6)})`; ctx.fillText(d.txt[k], Math.round(d.x + push), Math.round(d.y / 13) * 13 + 4 - k * 13); }
+        } else {
+          const g = ctx.createLinearGradient(0, d.y - d.len, 0, d.y); g.addColorStop(0, 'rgba(255,40,55,0)'); g.addColorStop(1, `rgba(255,55,70,${d.a * rain})`);
+          ctx.strokeStyle = g; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(d.x + push, d.y - d.len); ctx.lineTo(d.x + push, d.y); ctx.stroke();
+        }
+        if (d.y - (d.txt ? d.txt.length * 13 : 0) - d.len > H) spawn(d, true);
+      }
+      if (!wide) return;
+
+      // Collecting: bright streams are aimed at the next empty cells, bottom row first; each one lands and fills its cell.
+      if (phase === 'collect') {
+        const per = Math.max(1, Math.ceil(order.length / COLLECT));
+        for (let k = 0; k < per && next < order.length; k++, next++) { const [x, y] = cellXY(order[next]); bolts.push({x: x + CELL / 2, y: y - 120 - Math.random() * 260, ty: y, v: 7 + Math.random() * 5, cell: order[next]}); }
+        for (let i = bolts.length - 1; i >= 0; i--) {
+          const b = bolts[i], y0 = b.y; b.y = Math.min(b.ty, b.y + b.v);
+          const g = ctx.createLinearGradient(0, y0 - 40, 0, b.y); g.addColorStop(0, 'rgba(255,90,90,0)'); g.addColorStop(1, 'rgba(255,190,170,.95)');
+          ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(b.x, y0 - 40); ctx.lineTo(b.x, b.y); ctx.stroke();
+          if (b.y >= b.ty) { filled[b.cell] = 1; bolts.splice(i, 1); }
+        }
+      }
+      // The shape itself: filled cells as small data blocks; a soft pulse once complete; falling blocks while it crumbles.
+      ctx.globalCompositeOperation = 'source-over';   // blocks are painted, not added, so they stay brand red instead of washing out to white
+      const pulse = phase === 'hold' ? .82 + .18 * Math.sin(t / 9) : .9;
+      for (let i = 0; i < order.length; i++) {
+        const c = order[i];
+        if (phase === 'fall') { fv[i] += .35; fy[i] += fv[i]; const a = Math.max(0, 1 - t / FALL); ctx.fillStyle = `rgba(235,35,52,${a * .85})`; ctx.fillRect(fx[i], fy[i], CELL - 1.5, CELL - 1.5); continue; }
+        if (!filled[c]) continue;
+        const [x, y] = cellXY(c), hot = (c * 2654435761 >>> 0) % 9 === 0;   // a few blocks are brighter, like live values
+        ctx.fillStyle = hot ? `rgba(255,150,140,${pulse})` : `rgba(235,35,52,${pulse})`;
+        ctx.fillRect(x, y, CELL - 1.5, CELL - 1.5);
       }
     };
     const loop = () => { if (visible) frame(); raf = requestAnimationFrame(loop); };
     init();
-    if (still()) { for (let i = 0; i < 240; i++) frame(); } else raf = requestAnimationFrame(loop);
+    if (still()) { for (let i = 0; i < order.length; i++) filled[order[i]] = 1; phase = 'hold'; for (let i = 0; i < 60; i++) { t = 0; frame(); } }
+    else raf = requestAnimationFrame(loop);
     const host = cv.parentElement!;
     const move = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
     const leave = () => { mx = my = -1e4; };

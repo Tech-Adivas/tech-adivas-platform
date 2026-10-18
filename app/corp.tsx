@@ -105,7 +105,7 @@ export function CorpHome() {
 
         <div className="sg-marquee" aria-hidden="true"><div className="sg-track">{[...strip, ...strip].map((s, i) => <span key={i}>{s}</span>)}</div></div>
 
-        <section className="sg-sec" aria-label="Tech Adivas at a glance">
+        <section className="sg-sec sg-sec-facts" aria-label="Tech Adivas at a glance">
           <div className="sg-wrap">
             <ul className="sg-facts">
               <li className="sg-fact sg-rv"><strong data-count="20">20<sup>YRS</sup></strong><p>Technology leadership in software development and architecture</p></li>
