@@ -306,3 +306,16 @@ html:not(.sg-js) .sg-rv{opacity:1;transform:none}
   .sg-tab{grid-template-columns:40px 1fr auto}
 }
 @media (prefers-reduced-motion:reduce){.sg *,.sg-nav *{animation:none!important;transition:none!important}.sg-rv{opacity:1;transform:none}}
+/* Hero sized to its content, not the full screen: it starts just below the floating nav and ends soon after the buttons.
+   The "Scroll" cue only made sense at the bottom of a full-screen hero, so it goes too. */
+.sg-hero{min-height:0;align-items:flex-start;padding:clamp(120px,9.5vw,136px) 0 clamp(40px,4vw,56px)}
+.sg-hero .sg-cue{display:none}
+.sg-hero::after{height:120px}
+@media(max-width:980px){.sg-hero{padding:116px 0 40px}}
+/* One vertical rhythm for the whole page: every section gets the same space above and below (--sg-space), sections that
+   continue the one before (.tight) add none on top, and the closing call-to-action gets a little more. */
+.sg,.sg-foot{--sg-space:clamp(40px,4.5vw,64px)}
+.sg-sec{padding:var(--sg-space) 0}
+.sg-sec.tight{padding-top:0}
+.sg-sec.sg-sec-facts{padding:var(--sg-space) 0}
+.sg-close{padding:var(--sg-space) 0 clamp(56px,6vw,88px)}

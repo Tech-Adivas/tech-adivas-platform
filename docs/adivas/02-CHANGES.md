@@ -575,3 +575,11 @@ Image `release-20261018-44` (digest sha256:5096765f…0d65). Live revisions: edu
 - Per-IP rate limits: `networkKey` (lib/network.ts) reads the client address from the trusted load-balancer hop of X-Forwarded-For (IPv6 grouped by /64); leading client-supplied entries are ignored. Unset `TRUSTED_PROXY_HOPS` keeps the old single shared bucket.
 - Conflicting-edit protection (lib/concurrency.ts): account, batch and lead lists carry a `version`; edits send it back as `base` and get 409 "changed by someone else" if the record changed in between. Callers without `base` keep working.
 - Verified: 576 unit tests, e2e 508/0, staff/LMS/shell browser flows, a two-editor batch check locally; live pages 200, setting present on both services, login refusal path works. Not yet confirmed live: that the per-IP limit trips for one address (needs 30+ failed logins from one network, which would lock that network out of login for 15 minutes).
+
+## Release 45 (live 2026-10-18)
+
+Image `release-20261018-45` (digest sha256:cab29d9f…b1ce). Live revisions: education `adivas-education-00153-zoq`, engineering `adivas-engineering-00075-cip` (TRUSTED_PROXY_HOPS=2 kept). Rollback target: `00151-red` / `00073-pez` (release 44). Backup taken first; no new migration.
+
+- Corporate site spacing: one section rhythm (`--sg-space`, 40–64px) across the page; the hero is sized to its content (no full-screen height, no "Scroll" cue).
+- Corporate hero motion: "data rain" (app/signal-client.tsx HeroField). Falling streams, some carrying faint 0/1 and hex digits, are collected bottom-up into a shape that glows and then crumbles, looping AI → bar chart → rising line → shield with a tick. Phones get the rain only; reduced motion shows a still AI.
+- Verified: public and home browser flows pass, smoke jobs pass, live pages 200; live hero captured building all four shapes, live section padding 64px.
