@@ -2,6 +2,7 @@
 import {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import type {PublicCourseOverview} from '@/lib/public-course-overview';
 import './course-overview.css';
+import './practice-lab.css';
 const Trial=lazy(()=>import('./practice-lab').then(m=>({default:m.PracticeLab})));
 const tabs=['Syllabus overview','Skill trial','Sample lessons','Weekly concepts'];
 export function CourseOverview(p:PublicCourseOverview & {courseId:string}) {
