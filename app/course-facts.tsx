@@ -1,5 +1,6 @@
 import type {CourseContent} from '@/lib/course-content';
 import {flagshipRoutes} from '@/lib/flagship-routes';
+import {CAREER_SUPPORT} from '@/lib/career-support';
 
 /**
  * The decision facts every course page shows, server-rendered so they work without scripts: who it is for, what to know first,
@@ -28,7 +29,7 @@ export function CourseFacts({courseId, title, content}: {courseId: string; title
       <div className="cf-box"><h3>How your learning is checked</h3><p>{bp.weeklyFormat}</p><p>{bp.practical}</p>{bp.rubric.length > 0 && <p className="cf-small">Suggested weights, under academic review: {bp.rubric.map(r => `${r.criterion} ${r.weight}%`).join(' · ')}</p>}</div>
       <div className="cf-box"><h3>Language</h3><p>{tamil ? 'Taught in English. School-level practice questions, quizzes and explanations can also be switched to Tamil.' : 'Taught in English. Practice questions and explanations are in English.'}</p><p className="cf-small">Classroom, online or hybrid delivery depends on the batch; a counsellor confirms it.</p></div>
       <div className="cf-box"><h3>Certificate</h3><p>An ADIVAS institute certificate when the course weeks and graded quizzes are complete and, where recorded, attendance is at least 75%. Anyone can verify it with its code.</p><p className="cf-small"><a href="/school/certificates">How certificates work →</a></p></div>
-      <div className="cf-box"><h3>Career support</h3><p>{schoolOnly ? 'For school learners: progress notes and guidance on what to learn next. No placement services.' : 'For college and working learners: a resume builder, AI mock-interview practice, the Skill Passport and openings shared with ADIVAS. We prepare you for employment; we do not guarantee employment.'}</p></div>
+      <div className="cf-box"><h3>Career support</h3><p>{schoolOnly ? 'For school learners: progress notes and guidance on what to learn next. No placement services.' : `For college and working learners, from enrolment until ${CAREER_SUPPORT.periodMonths} months after you complete the course: a resume builder and up to ${CAREER_SUPPORT.resumeReviews} counsellor resume reviews, AI interview practice and ${CAREER_SUPPORT.humanMockInterviews} practice interview with a person, a Portfolio Project review, the Skill Passport and openings shared with ADIVAS. We prepare you for employment; we do not guarantee employment.`}</p></div>
     </div>
     {routes.length > 0 && <p className="cf-routes">Part of {routes.length === 1 ? 'the learning route' : 'the learning routes'}: {routes.map((r, i) => <span key={r.id}>{i ? ', ' : ''}<a href={'/school/routes/' + r.id}>{r.title}</a></span>)}</p>}
     <h3 className="cf-faq-h">Questions about {title}</h3>

@@ -20,6 +20,9 @@ export type Permission =
 export const grantable: Permission[] = ['fees.quote'];
 
 const academic: Permission[] = ['questions.write', 'content.approve', 'quizzes.manage', 'quizzes.assign', 'announcements.post', 'grades.override', 'analytics.read', 'batches.manage', 'attendance.mark', 'assignments.manage', 'assignments.review', 'progress.read', 'certificates.issue', 'guardians.manage', 'content.edit', 'content.publish', 'placement.manage', 'recommendations.manage'];
+/** Course content (studio versions) and question approval belong to the academic head, with the super administrator as fallback (decided 2026-10-20). Checked in lib/studio.ts and lib/quiz.ts. */
+export const ACADEMIC_APPROVERS = ['academic_head', 'super_admin'];
+export function requireAcademicApprover(actor: Actor | null) { if (!actor || !ACADEMIC_APPROVERS.includes(actor.role)) throw new Denied(403, 'Course content and questions are approved by the academic head.'); }
 // Institute administrators can quote an approved fee to an enquirer, but fee records are for Finance and the Super administrator.
 const admin: Permission[] = [...academic, 'fees.quote', 'leads.read_all', 'leads.write', 'leads.assign', 'permissions.grant', 'audit.read'];
 export const roleMatrix: Record<Role, Permission[]> = {
@@ -55,8 +58,12 @@ export async function requirePermission(db: Db, actor: Actor | null, permission:
   return actor;
 }
 
-export async function audit(db: Db, actor: Actor | {id: string; role: string}, action: string, resource: string) {
-  await db.prepare('INSERT INTO audit(id,actor,role,action,resource,created) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(), actor.id, actor.role, action, resource, Date.now()).run();
+/**
+ * Appends to the audit log. `detail` records what changed (old and new values, counts, reasons) and must never hold passwords, tokens or
+ * free-text personal messages. The database chains each row to the previous one by hash and refuses edits (migration 041; lib/audit-chain.ts).
+ */
+export async function audit(db: Db, actor: Actor | {id: string; role: string}, action: string, resource: string, detail: Record<string, unknown> = {}) {
+  await db.prepare('INSERT INTO audit(id,actor,role,action,resource,created,detail) VALUES(?,?,?,?,?,?,?::jsonb)').bind(crypto.randomUUID(), actor.id, actor.role, action, resource, Date.now(), JSON.stringify(detail)).run();
 }
 
 /** Roles that hold full institute-administrator powers in the older (pre-RBAC) staff routes. */

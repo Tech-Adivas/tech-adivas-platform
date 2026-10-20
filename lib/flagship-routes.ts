@@ -1,4 +1,5 @@
 import {courses, levelLabel, type Course} from './taxonomy';
+import {CAREER_SUPPORT} from './career-support';
 
 /**
  * Flagship learning routes: groupings of EXISTING catalogue programmes into a sensible order for one kind of learner.
@@ -20,6 +21,8 @@ export type FlagshipRoute = {
 };
 export type Audience = 'child' | 'college' | 'career' | 'upgrade' | 'restart' | 'business';
 
+/** Career support for college and working learners, with the limits from lib/career-support.ts. */
+const CAREER_SCOPE = `Placement assistance for college and working learners, for ${CAREER_SUPPORT.period.toLowerCase().replace(/\.$/, '')}: a resume builder and up to ${CAREER_SUPPORT.resumeReviews} counsellor resume reviews, AI mock-interview practice and ${CAREER_SUPPORT.humanMockInterviews} practice interview with a person, a Portfolio Project review, the Skill Passport and openings shared with ADIVAS.`;
 const ENGLISH_ONLY = 'Taught in English. Practice questions and explanations are in English.';
 const SCHOOL_TAMIL = 'Taught in English. School-level practice questions, quizzes and explanations can also be switched to Tamil.';
 
@@ -66,7 +69,7 @@ export const flagshipRoutes: FlagshipRoute[] = [
       {course: 'software-job-readiness-interview-training', role: 'option', why: 'Interview preparation and job-search practice once you have projects to show.'},
     ],
     language: ENGLISH_ONLY,
-    careerScope: 'Placement assistance for college and working learners: resume builder, AI mock-interview practice, Skill Passport and openings shared with ADIVAS.',
+    careerScope: CAREER_SCOPE,
   },
   {
     id: 'data-analytics-bi', title: 'Data Analytics and Business Intelligence', short: 'Excel, Power BI and AI-assisted analysis for real business questions.',
@@ -81,7 +84,7 @@ export const flagshipRoutes: FlagshipRoute[] = [
       {course: 'ai-business-data-analysis', role: 'option', why: 'Using AI to speed up analysis, with checks on every AI-produced number.'},
     ],
     language: ENGLISH_ONLY,
-    careerScope: 'Placement assistance for college and working learners: resume builder, AI mock-interview practice, Skill Passport and openings shared with ADIVAS.',
+    careerScope: CAREER_SCOPE,
   },
   {
     id: 'applied-generative-ai', title: 'Applied Generative AI and AI Development', short: 'Build and evaluate practical AI applications.',
@@ -98,7 +101,7 @@ export const flagshipRoutes: FlagshipRoute[] = [
       {course: 'ai-security-reliability', role: 'option', why: 'Prompt injection, unsafe output handling and reliability checks for AI applications.'},
     ],
     language: ENGLISH_ONLY,
-    careerScope: 'Placement assistance for college and working learners: resume builder, AI mock-interview practice, Skill Passport and openings shared with ADIVAS.',
+    careerScope: CAREER_SCOPE,
   },
   {
     id: 'workplace-ai', title: 'Workplace AI and Productivity', short: 'Use AI confidently in everyday work, with checks.',
@@ -133,7 +136,7 @@ export const flagshipRoutes: FlagshipRoute[] = [
       {course: 'ai-for-finance', role: 'option', why: 'Using AI in finance work, with checks.'},
     ],
     language: SCHOOL_TAMIL,
-    careerScope: 'Placement assistance for college and working learners: resume builder, AI mock-interview practice, Skill Passport and openings shared with ADIVAS.',
+    careerScope: CAREER_SCOPE,
   },
   {
     id: 'cad-digital-design', title: 'CAD and Digital Design', short: 'Accurate 2D drawings, then 3D models.',
@@ -147,7 +150,7 @@ export const flagshipRoutes: FlagshipRoute[] = [
       {course: '2d-3d-design', role: 'core', why: 'Moving from 2D drawings to 3D models and presentation.'},
     ],
     language: SCHOOL_TAMIL,
-    careerScope: 'Placement assistance for college and working learners: resume builder, AI mock-interview practice, Skill Passport and openings shared with ADIVAS.',
+    careerScope: CAREER_SCOPE,
   },
 ];
 

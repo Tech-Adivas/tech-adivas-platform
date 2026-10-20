@@ -22,7 +22,7 @@ export function CourseContentView({c, meta, weeklyPlan = false}: {c: CourseConte
   const inside = {topics: sy ? sy.modules.reduce((n, m) => n + m.units.length, 0) : c.weeks.reduce((n, w) => n + w.theory.length, 0), theory: c.modules.reduce((n, m) => n + (m.theory ?? 0), 0), hands: Math.round(c.modules.reduce((n, m) => n + (m.practical ?? 0), 0) * 10) / 10};
   return (
     <div className="cc cc-course">
-      {c.status === 'approved' ? <p className="cc-draft" role="note">Curriculum {c.version} · <strong>Reviewed and approved</strong> by ADIVAS academic staff.</p> : <p className="cc-draft" role="note">Curriculum {c.version} · <strong>Draft</strong>: written for ADIVAS and awaiting academic review and approval. Topics and weeks may change before your batch starts.</p>}
+      {c.status === 'approved' ? <p className="cc-draft" role="note">Curriculum {c.version} · <strong>Approved for delivery</strong> by the ADIVAS academic head.</p> : <p className="cc-draft" role="note">Curriculum {c.version} · <strong>Draft</strong>: written for ADIVAS and awaiting academic review and approval. Topics and weeks may change before your batch starts.</p>}
       {meta && <section id="glance" className="cc-sec cc-glance-sec" aria-labelledby="glance-h">
         <div className="cc-glance-top"><h2 id="glance-h">Programme at a glance</h2><PrintButton /></div>
         <dl className="cc-glance">

@@ -116,7 +116,9 @@ test('a second version starts from the live one; publishing it archives the firs
   assert.equal(v.body.weeks[1].lab.startsWith('Create the Course folder'), true, 'copied from the LIVE version, not the baseline file');
   assert.equal(v.based_on !== null, true);
   await fix(d2.id, as('t1'), b => { b.oneLineOutcome = 'Use a computer confidently: manage files, stay safe online, and make a document and spreadsheet.'; });
-  await S.submitForReview(db, as('t1'), d2.id); await S.reviewVersion(db, as('ah2'), d2.id, true); await S.publishVersion(db, as('a1'), d2.id);
+  await S.submitForReview(db, as('t1'), d2.id); await S.reviewVersion(db, as('ah2'), d2.id, true);
+  await denied(S.publishVersion(db, as('a1'), d2.id), 403);   // institute administrators no longer publish course content: the academic head does
+  await S.publishVersion(db, as('ah'), d2.id);
   assert.equal((await S.liveVersion(db, CB)).version, 2);
   const versions = await S.listVersions(db, as('ah'), CB);
   assert.deepEqual(versions.map(v => [v.version, v.status]), [[2, 'published'], [1, 'archived']]);

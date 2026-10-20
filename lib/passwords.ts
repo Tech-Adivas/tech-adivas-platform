@@ -18,8 +18,12 @@ export function equalHash(a: string, b: string) { let d = a.length ^ b.length; f
  */
 export const MIN_PASSWORD_LENGTH = 8, MAX_PASSWORD_LENGTH = 128;
 const COMMON = new Set(['password', 'password1', 'password12', 'password123', '12345678', '123456789', '1234567890', '11111111', '00000000', 'qwertyui', 'qwerty123', 'abcd1234', 'abc12345', 'iloveyou', 'welcome1', 'welcome123', 'letmein1', 'admin123', 'admin1234', 'adivas@123', 'adivas123', 'adivas1234', 'adivas@1234', 'techadivas', 'tech@123', 'changeme', 'passw0rd', 'p@ssw0rd', 'p@ssword']);
-export function passwordProblem(pw: unknown): string | null {
-  if (typeof pw !== 'string' || pw.length < MIN_PASSWORD_LENGTH || pw.length > MAX_PASSWORD_LENGTH) return `Use a password between ${MIN_PASSWORD_LENGTH} and ${MAX_PASSWORD_LENGTH} characters.`;
+/** Super admin and Finance accounts need at least 12 characters (and always an authenticator code; lib/mfa.ts STRONG_SIGNIN_ROLES). */
+export const STRONG_PASSWORD_LENGTH = 12;
+const strongRole = (role?: string) => role === 'super_admin' || role === 'finance_admin';
+export function passwordProblem(pw: unknown, role?: string): string | null {
+  const min = strongRole(role) ? STRONG_PASSWORD_LENGTH : MIN_PASSWORD_LENGTH;
+  if (typeof pw !== 'string' || pw.length < min || pw.length > MAX_PASSWORD_LENGTH) return `Use a password between ${min} and ${MAX_PASSWORD_LENGTH} characters${strongRole(role) ? ' (Super administrator and Finance accounts need at least 12)' : ''}.`;
   if (COMMON.has(pw.toLowerCase()) || /^(.)\1+$/.test(pw)) return 'That password is too common. Choose something less guessable.';
   return null;
 }

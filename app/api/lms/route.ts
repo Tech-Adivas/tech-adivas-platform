@@ -43,7 +43,7 @@ export async function GET(request:Request){try{
   const enrolments=isAdminRole(staff.role)?(await db.prepare('SELECT * FROM enrolments').all()).results:[];
   const teaching=isAdminRole(staff.role)?(await db.prepare('SELECT * FROM teaching').all()).results:[];
   const counselling=isAdminRole(staff.role)?(await db.prepare('SELECT * FROM counselling').all()).results:[];
-  const audit=isAdminRole(staff.role)?(await db.prepare('SELECT actor,role,action,resource,created FROM audit ORDER BY created DESC LIMIT 100').all()).results:[];
+  const audit=isAdminRole(staff.role)?(await db.prepare('SELECT actor,role,action,resource,created,detail FROM audit ORDER BY seq DESC LIMIT 100').all()).results:[];
   const enquiries=isAdminRole(staff.role)?(await db.prepare("SELECT * FROM enquiries WHERE interest LIKE 'ADIVAS:%' ORDER BY created DESC LIMIT 100").all()).results:[];
   const modules=isAdminRole(staff.role)?(await db.prepare('SELECT * FROM modules ORDER BY course_id,week').all()).results:staff.role==='trainer'?(await db.prepare('SELECT m.* FROM modules m JOIN teaching t ON t.course_id=m.course_id WHERE t.staff_id=? ORDER BY m.course_id,m.week').bind(staff.id).all()).results:[];
   return json({staff,courses,accounts,assessments,reports,enrolments,teaching,counselling,audit,enquiries,modules,staffDomains:staffDomains(process.env.STAFF_EMAIL_DOMAINS)});

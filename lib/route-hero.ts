@@ -23,7 +23,7 @@ export const GOALS_BY_AUDIENCE: Record<Aud, Goal[]> = {
     {id: 'code', label: 'Learn to code', ids: ['computer-basics', 'python-foundation-programming-foundation-with-python', 'core-java-foundation']},
     {id: 'ai', label: 'Prepare for AI development', ids: ['computer-basics', 'python-foundation-programming-foundation-with-python']},
     {id: 'design', label: 'Design and draw', ids: ['computer-basics', 'autocad']},
-    {id: 'career', label: 'Build study and career skills', ids: ['soft-skills-career-development', 'resume-building', 'ai-mock-interview']},
+    {id: 'career', label: 'Build study and career skills', ids: ['soft-skills-career-development', 'computer-basics']},
   ],
   1: [
     {id: 'software', label: 'Build software', ids: ['python-foundation-programming-foundation-with-python', 'core-java-foundation', 'frontend-development-with-ai', 'mern-full-stack']},

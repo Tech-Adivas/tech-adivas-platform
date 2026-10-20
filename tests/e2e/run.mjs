@@ -424,12 +424,17 @@ if (process.env.MFA_REQUIRED === '1') {
   const c4 = new Client(), l4 = await c4.post('/api/portal', {action: 'login', email, password: temp2});
   ok(l4.json.mfa === 'setup', 'after a reset the user must enrol again');
 } else {   // DB-only sign-in (the production setting): the same kind of account signs in with a password alone
-  const email = `nomfa.${tag}@adivas.test`, created = await admin.post('/api/portal', {action: 'admin-create', name: 'Password Only Admin', email, phone: '9000000000', place: 'Madurai', role: 'finance_admin', audience: 'college'});
+  const email = `nomfa.${tag}@adivas.test`, created = await admin.post('/api/portal', {action: 'admin-create', name: 'Password Only Admin', email, phone: '9000000000', place: 'Madurai', role: 'academic_head', audience: 'college'});
   ok(created.status === 200, 'with two-step sign-in off, an administrator account can be created');
   const c0 = new Client(), login = await c0.post('/api/portal', {action: 'login', email, password: created.json.password});
   ok(login.status === 200 && !login.json.mfa, 'a privileged account signs in with its password alone (no authenticator step)');
   ok((await c0.post('/api/auth', {action: 'mfa-setup-start'})).status === 404, 'the authenticator endpoints answer "not switched on"');
   ok((await c0.post('/api/auth', {action: 'mfa-verify', code: '123456'})).status === 404, 'a code cannot be used to sign in when the policy is off');
+  // Super administrator and Finance always use an authenticator, even with the policy off (2026-10-20).
+  const femail = `strongfin.${tag}@adivas.test`, fin = await admin.post('/api/portal', {action: 'admin-create', name: 'Strong Finance', email: femail, phone: '9000000000', place: 'Madurai', role: 'finance_admin', audience: 'college'});
+  const c1 = new Client(), flogin = await c1.post('/api/portal', {action: 'login', email: femail, password: fin.json.password});
+  ok(flogin.status === 200 && flogin.json.mfa === 'setup', 'with the policy off, a Finance account is still asked to set up an authenticator');
+  ok((await c1.get('/api/fees?op=schedule')).status === 403 || (await c1.get('/api/fees?op=schedule')).status === 401, 'until the authenticator is set up, Finance cannot open fee records');
 }
 
 console.log('Password reset');

@@ -68,3 +68,25 @@ Known test caveat: browser suites must run on a fresh, warmed demo with no file 
 
 ## 11. Recommended next action
 Send the academic team `44-CURRICULUM-PROPOSALS.md` and the 10 decisions above (start with TCPS wording, academic approval process and opening hours, which unblock the most).
+
+## Follow-up: release 48 (live 2026-10-21)
+
+Owner decisions applied:
+- **TCPS wording**: "Authorised Training Centre of TCPS IT Education" in the four places that already carried the affiliation (school footer, homepage, sign-in pages, school metadata). Nowhere else.
+- **Academic approval**: course content versions (studio review and publish) and question approval need the **academic head**, with the super administrator as fallback (`requireAcademicApprover`, lib/rbac.ts). Institute administrators keep their other teaching approvals (quizzes, assignments). Course pages show "Approved for delivery by the academic head on DATE · next review within 12 months" once published; otherwise "Under academic review".
+- **Opening hours**: Monday–Friday 9:30 AM–8:00 PM, Saturday 9:30 AM–6:00 PM, closed Sunday (`OPENING_HOURS` in lib/site.ts): homepage centre section, school footer, school contact page, and `openingHoursSpecification` in the school structured data.
+- **Trainer profiles and centre photos**: section built and hidden until real, consented material is added in `lib/people.ts` (photos in public/people and public/centre). Nothing is shown today.
+- **Career-support limits** (lib/career-support.ts), chosen so counsellors can deliver them: for college and working learners, from enrolment until 6 months after course completion: guided resume builder + up to 2 counsellor resume reviews; AI interview practice up to 3 sessions a day (the existing limit) + 1 practice interview with a counsellor or trainer; 1 Portfolio Project review; Skill Passport and openings. School learners get progression guidance. Shown on the placements page, every route and every course page.
+- **28 school questions** in seven AI courses rewritten in school language (English and Tamil, marked `reviewNote`: draft awaiting academic head review) and released from the quarantine list.
+- **Course audiences corrected** (31 courses): advanced, specialisation, career-accelerator and advanced-diploma programmes and the role-based workplace AI courses no longer claim school learners; AI Explorers for Kids and AI & Creative Coding for Teens are school only. Public samples (challenge, skill trial) use only the audiences a course is written for. Effect: Cloud & DevOps no longer offers a school-level challenge.
+
+Security:
+- **Archive instead of delete**: removing a batch or a holiday first stores a full snapshot in `archived_records` (who, when, the batch with its unheld classes and timetable).
+- **Tamper-resistant audit log** (migration 041): new `detail` (what changed: old/new role and audience, access on/off, lead owner from/to, certificate override reason and unmet checks, archived counts), `seq`, and a SHA-256 hash chain; database triggers set the hash and refuse UPDATE, DELETE and TRUNCATE. Administrators can run "Check audit log integrity" on the Audit tab (`/api/audit?op=verify`).
+- **Stronger sign-in for Super admin and Finance**: always an authenticator code (even with MFA_REQUIRED off) and passwords of 12+ characters. A shorter or common password must be replaced straight after sign-in. **Live effect**: the live `superadmin@` and `finance@` accounts will be asked, at their next sign-in, to set up an authenticator app (scan a QR code) and then choose a new 12+ character password. Have a phone with an authenticator app ready.
+
+UI fixes: the course search box no longer shows a blue focus ring inside the red one; the duplicate "Prefer to talk?" contact card was removed from the top of the homepage and replaced by the Ask ADIVAS box (moved up from the goal section, so it appears once).
+
+Tests: unit 589/0 (new tests/security-hardening.test.mjs); e2e 510/0 password-only and 525/0 with MFA on; browser suites staff 9, LMS 55, studio 15, shell 21, public 48, general 25, home 64, journeys 26 — all passed; a browser walk-through of a weak-password Finance sign-in (code → forced new password → 11 characters refused → 12+ accepted → Collections).
+
+Migrations: 041 (archive table; audit columns, hash chain, triggers). Additive; the previous release keeps working with it. Funnel report: due in 2–4 weeks once the anonymous counts from release 47 have accumulated.

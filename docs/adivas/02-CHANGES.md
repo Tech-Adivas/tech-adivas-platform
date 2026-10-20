@@ -599,3 +599,11 @@ Image `release-20261020-47` (digest sha256:56cbf70f…a879). Live revisions: edu
 Goal pages, eight flagship routes, decision-led homepage, Certificates & recognition page, course-page decision facts, path finder (study time, URL state, context to enquiry), optional Skill Challenge sign-up, AI-only AI challenges and a question quarantine, centre-visit and callback-time enquiries, school contact enquiries become counsellor leads, honest placement wording, "Portfolio Project" wording, catalogue audience filter, 13 anonymous funnel events, sitemap and single-source phone. Full detail, tests and open decisions: `45-LEARNER-FIRST-HANDOVER.md`; review and proposals: `42`, `43`, `44`.
 
 Verified: 585 unit, e2e 508/0, journeys 26/0, staff/LMS/studio/shell/public/general/home browser suites all passed; live pages, sitemap, fee and lead-access checks passed; live performance comparable to release 46 with less transfer.
+
+## Release 48 (live 2026-10-21): owner decisions and security hardening
+
+Image `release-20261021-48` (digest sha256:7caec2d0…ac59). Live revisions: education `adivas-education-00159-mej`, engineering `adivas-engineering-00081-mof`. Rollback target: `00157-lup` / `00079-muq` (release 47). Backup taken first; **migration 041 applied** (archive table; audit detail, sequence, hash chain and no-change triggers). Additive.
+
+- TCPS wording "Authorised Training Centre of TCPS IT Education" in its four existing places; opening hours (Mon–Fri 9:30–20:00, Sat 9:30–18:00) on pages and in structured data; academic-head approval of course content and questions; career-support limits; hidden trainer/centre section; 28 school questions rewritten and released; 31 course audiences corrected; Ask ADIVAS in the hero (duplicate contact card removed); search box focus ring fixed.
+- Security: batches and holidays archived before removal; tamper-resistant, detailed audit log with an integrity check on the Audit tab; Super admin and Finance always need an authenticator and a 12+ character password.
+- Verified: unit 589/0, e2e 510/0 (password-only) and 525/0 (MFA on), all browser suites; live pages, wording, hours, limits, audiences and access checks passed. Live audit-chain check needs an administrator sign-in (Audit tab → Check audit log integrity).

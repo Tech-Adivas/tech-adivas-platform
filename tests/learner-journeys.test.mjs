@@ -35,7 +35,7 @@ test("children's routes do not require programming or professional tools to star
 });
 
 test('quarantined questions never reach the public challenge, and AI challenges use only AI & Data programmes', () => {
-  assert.ok(q.quarantine.length > 0);
+  assert.ok(Array.isArray(q.quarantine));   // may be empty: the list holds items only while they await a rewrite
   for (const tier of ['school', 'college', 'professional']) for (const seed of ['a', 'b', 'c', 'd']) {
     const c = ch.startChallenge('ai-data', tier, seed + tier); if (!c) continue;
     for (const item of c.questions) {

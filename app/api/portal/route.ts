@@ -11,7 +11,7 @@ import {auditEvent} from '@/lib/lms';
 import {allRoles} from '@/lib/rbac';
 import {publicBaseUrl,sameOrigin} from '@/lib/origin';
 import {inviteUser,resendInvite,adminResetLink,mayCreateRole} from '@/lib/invite';
-import {mfaEnabled,mfaPolicyOn,needsMfa} from '@/lib/mfa';
+import {mfaEnabled,mfaApplies,needsMfa,strongSignIn} from '@/lib/mfa';
 import * as V from '@/lib/validate';
 import {bulkInvite} from '@/lib/bulk-invite';
 import {cleanStrings} from '@/lib/safe-input';
@@ -47,7 +47,9 @@ export async function POST(request:Request){try{
   const row=await db.prepare('SELECT * FROM students WHERE email=?').bind(email).first<any>();const hash=await passwordHash(password,row?.salt||'adivas-unknown-user-salt',row?.hash_iterations||passwordIterations);
   if(!row||!row.active||!equalHash(hash,row.password_hash))return json({error:'Email or password is incorrect. Contact the institute if you need access.'},401);
   const token=randomToken(),age=row.role==='learner'?604800:28800;
-  const enrolled=mfaPolicyOn()&&await mfaEnabled(db,row.id),mfa=enrolled?'required':needsMfa(row.role)?'setup':null,ttl=mfa?900:age;   // a pending session lasts 15 minutes
+  const enrolled=mfaApplies(row.role)&&await mfaEnabled(db,row.id),mfa=enrolled?'required':needsMfa(row.role)?'setup':null,ttl=mfa?900:age;
+  // Super admin and Finance need a 12+ character password: a shorter or common one must be replaced straight after this sign-in.
+  if(strongSignIn(row.role)&&passwordProblem(password,row.role)&&!row.must_change)await db.prepare('UPDATE students SET must_change=1 WHERE id=?').bind(row.id).run();   // a pending session lasts 15 minutes
   await db.batch([db.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()),db.prepare('INSERT INTO sessions(hash,student_id,expires,mfa_ok,last_seen) VALUES(?,?,?,?,?)').bind(await digest(token),row.id,Date.now()+ttl*1000,mfa?0:1,Date.now()),
    // at most five live sessions per account: signing in on a sixth device ends the least recently used one
    db.prepare('DELETE FROM sessions WHERE student_id=? AND hash NOT IN (SELECT hash FROM sessions WHERE student_id=? ORDER BY last_seen DESC LIMIT 5)').bind(row.id,row.id)]);
@@ -90,15 +92,15 @@ export async function POST(request:Request){try{
    const roleChanged=role!==target.role,audienceChanged=audience!==target.audience;
    const statements=[db.prepare('UPDATE students SET name=?,email=?,phone=?,place=?,role=?,audience=?,must_change=CASE WHEN ?=1 THEN 1 ELSE must_change END,consent=CASE WHEN ?=1 THEN 0 ELSE consent END,consent_note=CASE WHEN ?=1 THEN ? ELSE consent_note END WHERE id=?').bind(name,email,phone,place,role,audience,roleChanged?1:0,audienceChanged?1:0,audienceChanged?1:0,'',id),db.prepare('DELETE FROM sessions WHERE student_id=?').bind(id)];
    if(roleChanged)statements.push(db.prepare('DELETE FROM teaching WHERE staff_id=?').bind(id),db.prepare('DELETE FROM counselling WHERE staff_id=? OR student_id=?').bind(id,id),db.prepare('UPDATE enrolments SET active=0 WHERE student_id=?').bind(id));
-   await db.batch(statements);await auditEvent(staff,'account-profile-and-role-update',id);return json({ok:true});
+   await db.batch(statements);await auditEvent(staff,'account-profile-and-role-update',id,{role:{from:target.role,to:role},audience:{from:target.audience,to:audience},fields:['name','email','phone','place'].filter(k=>(target as any)[k]!==(v.values as any)[k])});return json({ok:true});
   }
-  if(action==='admin-toggle'){if(typeof b.active!=='boolean')return json({error:'Say whether the account should be active or not.'},400);await db.batch([db.prepare('UPDATE students SET active=? WHERE id=?').bind(b.active===true?1:0,id),db.prepare('DELETE FROM sessions WHERE student_id=?').bind(id)]);await auditEvent(staff,'account-access-change',id);return json({ok:true});}
+  if(action==='admin-toggle'){if(typeof b.active!=='boolean')return json({error:'Say whether the account should be active or not.'},400);await db.batch([db.prepare('UPDATE students SET active=? WHERE id=?').bind(b.active===true?1:0,id),db.prepare('DELETE FROM sessions WHERE student_id=?').bind(id)]);await auditEvent(staff,'account-access-change',id,{active:{from:Number(target.active)===1,to:b.active===true}});return json({ok:true});}
   if(action==='admin-reset'){return json(await adminResetLink(db,staff,id,publicBaseUrl(request)))}
   return json({error:'Unknown operation.'},400);
  }
  const student=await currentStudent();if(!student)return json({error:'Sign in to continue.'},401);
  if(action==='password'){
-  const password=typeof b.password==='string'?b.password:'';{const bad=passwordProblem(password);if(bad)return json({error:bad},400);}
+  const password=typeof b.password==='string'?b.password:'';{const bad=passwordProblem(password,student.role);if(bad)return json({error:bad},400);}
   if(!student.must_change){const old=typeof b.currentPassword==='string'?b.currentPassword:'';if(!old||old.length>128||await limited('password:'+student.id,10))return json({error:'Enter your current password.'},400);const row=await db.prepare('SELECT salt,password_hash,hash_iterations FROM students WHERE id=?').bind(student.id).first<any>();if(!equalHash(await passwordHash(old,row.salt,row.hash_iterations),row.password_hash))return json({error:'Current password is incorrect.'},401);}
   const salt=randomToken(16),token=randomToken(),age=student.role==='learner'?604800:28800;
   await db.batch([db.prepare('UPDATE students SET password_hash=?,salt=?,hash_iterations=?,must_change=0 WHERE id=?').bind(await passwordHash(password,salt),salt,passwordIterations,student.id),db.prepare('DELETE FROM sessions WHERE student_id=?').bind(student.id),db.prepare('INSERT INTO sessions(hash,student_id,expires) VALUES(?,?,?)').bind(await digest(token),student.id,Date.now()+age*1000)]);return json({ok:true},200,{'Set-Cookie':cookie(token,age)});

@@ -1,5 +1,5 @@
 import type {Metadata} from 'next';
-import {CONTACT_PHONE} from './site';
+import {CONTACT_PHONE, OPENING_HOURS} from './site';
 
 /**
  * Search and sharing metadata, defined once. Every public page gets a unique title and description, a canonical address, share cards,
@@ -51,7 +51,7 @@ export function rootMeta(): Metadata {
 const abs = (path: string) => siteBase() + path;
 export const organizationLd = () => ({'@context': 'https://schema.org', '@type': 'Organization', name: COMPANY.name, alternateName: COMPANY.short, url: abs('/'), logo: abs(COMPANY.logo), email: COMPANY.email, address: {'@type': 'PostalAddress', ...ADDRESS}});
 export const websiteLd = (name: string, path = '/') => ({'@context': 'https://schema.org', '@type': 'WebSite', name, url: abs(path), inLanguage: 'en-IN'});
-export const schoolLd = () => ({'@context': 'https://schema.org', '@type': 'EducationalOrganization', name: SCHOOL.name, url: abs('/school'), telephone: SCHOOL.phone, email: COMPANY.email, address: {'@type': 'PostalAddress', ...ADDRESS}, areaServed: 'Madurai, Tamil Nadu, India', knowsLanguage: ['en', 'ta']});
+export const schoolLd = () => ({'@context': 'https://schema.org', '@type': 'EducationalOrganization', name: SCHOOL.name, url: abs('/school'), telephone: SCHOOL.phone, email: COMPANY.email, address: {'@type': 'PostalAddress', ...ADDRESS}, areaServed: 'Madurai, Tamil Nadu, India', knowsLanguage: ['en', 'ta'], openingHoursSpecification: OPENING_HOURS.map(h => ({'@type': 'OpeningHoursSpecification', dayOfWeek: [...h.schemaDays], opens: h.opens, closes: h.closes}))});
 export const breadcrumbLd = (items: {name: string; path: string}[]) => ({'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({'@type': 'ListItem', position: i + 1, name: x.name, item: abs(x.path)}))});
 export const faqLd = (qa: [string, string][]) => ({'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))});
 export const servicesLd = (items: {name: string; description: string; path: string}[]) => ({'@context': 'https://schema.org', '@type': 'ItemList', itemListElement: items.map((s, i) => ({'@type': 'ListItem', position: i + 1, item: {'@type': 'Service', name: s.name, description: s.description, url: abs(s.path), provider: {'@type': 'Organization', name: COMPANY.name, url: abs('/')}, areaServed: 'IN'}}))});

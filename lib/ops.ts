@@ -69,9 +69,14 @@ export async function setHoliday(db: Db, actor: Actor | null, day: unknown, name
 export async function removeHoliday(db: Db, actor: Actor | null, day: string) {
   await requirePermission(db, actor, 'batches.manage');
   if (!realDay(day)) throw new Denied(400, 'Use a real date in the form YYYY-MM-DD.');
-  const gone = await db.prepare('DELETE FROM holidays WHERE day=?').bind(day).run();
-  if (!gone.meta.changes) throw new Denied(404, 'That day is not a holiday.');
-  await audit(db, actor!, 'holiday-remove', day);
+  // Archive, then remove: the holiday stays on record (who removed it, when, and what it was) even though classes can now be scheduled that day.
+  const h = await db.prepare('SELECT day,name,created FROM holidays WHERE day=?').bind(day).first<any>();
+  if (!h) throw new Denied(404, 'That day is not a holiday.');
+  await db.batch([
+    db.prepare('INSERT INTO archived_records(id,kind,record_id,snapshot,archived_by,archived_at) VALUES(?,?,?,?::jsonb,?,?)').bind(crypto.randomUUID(), 'holiday', day, JSON.stringify(h), actor!.id, Date.now()),
+    db.prepare('DELETE FROM holidays WHERE day=?').bind(day),
+  ]);
+  await audit(db, actor!, 'holiday-remove', day, {name: h.name});
   return {ok: true};
 }
 export const listHolidays = async (db: Db) => (await db.prepare('SELECT day,name FROM holidays ORDER BY day').all()).results;
@@ -155,12 +160,15 @@ export async function deleteBatch(db: Db, actor: Actor | null, batchId: string) 
   if (!ADMIN_ROLES.includes(actor!.role)) throw new Denied(403, 'Only an administrator can delete a batch.');
   const b = await loadBatch(db, batchId), blockers = await batchDeleteBlockers(db, batchId);
   if (blockers.length) throw new Denied(409, `${b.code} has ${blockers.join(', ')}. Set its status to Cancelled instead, so these records are kept.`);
+  // Archive first: the batch, its unheld classes and its timetable are kept as a snapshot, so a deletion can always be traced and recreated.
+  const sessions = (await db.prepare('SELECT * FROM batch_sessions WHERE batch_id=?').bind(batchId).all()).results, rules = (await db.prepare('SELECT * FROM timetable_rules WHERE batch_id=?').bind(batchId).all()).results;
   await db.batch([
+    db.prepare('INSERT INTO archived_records(id,kind,record_id,snapshot,archived_by,archived_at) VALUES(?,?,?,?::jsonb,?,?)').bind(crypto.randomUUID(), 'batch', batchId, JSON.stringify({batch: b, sessions, rules}), actor!.id, Date.now()),
     db.prepare('DELETE FROM batch_sessions WHERE batch_id=?').bind(batchId),
     db.prepare('DELETE FROM timetable_rules WHERE batch_id=?').bind(batchId),
     db.prepare('DELETE FROM batches WHERE id=?').bind(batchId),
   ]);
-  await audit(db, actor!, 'batch-delete', `${batchId}:${b.code}`);
+  await audit(db, actor!, 'batch-delete', `${batchId}:${b.code}`, {code: b.code, course: b.course_id, sessions: sessions.length, archived: true});
   return {ok: true};
 }
 

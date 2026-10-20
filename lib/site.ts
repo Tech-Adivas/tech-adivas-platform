@@ -13,3 +13,9 @@ export const WHATSAPP_NUMBER = '917904490016';
 export const whatsappHref = (text = 'Hello ADIVAS, I would like to know about your courses.') => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 /** Directions to the office in Google Maps, from the published address. */
 export const MAPS_HREF = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(`${OFFICE_ADDRESS.line1}, ${OFFICE_ADDRESS.line2}, ${OFFICE_ADDRESS.line3}`);
+/** Centre opening hours (confirmed by the institute, 2026-10-20). Used on pages and in structured data, so they never disagree. Closed on Sunday. */
+export const OPENING_HOURS = [
+  {days: 'Monday to Friday', schemaDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:30', closes: '20:00', label: '9:30 AM – 8:00 PM'},
+  {days: 'Saturday', schemaDays: ['Saturday'], opens: '09:30', closes: '18:00', label: '9:30 AM – 6:00 PM'},
+] as const;
+export const OPENING_HOURS_TEXT = 'Monday to Friday 9:30 AM – 8:00 PM · Saturday 9:30 AM – 6:00 PM · Closed on Sunday';

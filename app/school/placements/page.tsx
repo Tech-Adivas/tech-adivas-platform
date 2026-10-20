@@ -3,6 +3,7 @@ import {database} from '@/lib/security';
 import {publicSummary} from '@/lib/placement';
 import {EducationHeader, EducationFooter} from '@/app/education';
 import {pageMeta} from '@/lib/seo';
+import {CAREER_SUPPORT, careerSupportItems} from '@/lib/career-support';
 
 // Rendered on request: a page built without a database must never be served as "unavailable", and listings must change as soon as staff approve them.
 export const dynamic = 'force-dynamic';
@@ -20,11 +21,14 @@ export default async function PlacementsPage() {
 
       <h2 id="pj">Your placement journey</h2>
       <ol className="pg-journey" aria-labelledby="pj">
-        <li><span>01</span><h3>Job-ready resume</h3><p>Build a resume around your projects with a guided builder: structure, achievements and ATS-friendly formatting. You can ask a counsellor to look at it.</p><a href="/school/courses/resume-building">Resume Building →</a></li>
-        <li><span>02</span><h3>Mock interviews</h3><p>Practise interviews with an AI interviewer and get written feedback on what to improve. Practice is private to you.</p><a href="/school/courses/ai-mock-interview">AI Mock Interview →</a></li>
+        <li><span>01</span><h3>Job-ready resume</h3><p>{careerSupportItems[0].text}</p><a href="/school/courses/resume-building">Resume Building →</a></li>
+        <li><span>02</span><h3>Mock interviews</h3><p>{careerSupportItems[1].text} AI practice is private to you.</p><a href="/school/courses/ai-mock-interview">AI Mock Interview →</a></li>
         <li><span>03</span><h3>Skill Passport</h3><p>A record of your progress in each skill, from weeks completed to work accepted by a trainer. You choose whether to share a private link, and you can revoke it.</p><a href="/school/how-you-learn">How it works →</a></li>
         <li><span>04</span><h3>Openings and introductions</h3><p>Openings shared with ADIVAS by employers, shown when you meet their stated requirements. Sharing an opening is not an interview offer or a job.</p><a href="/school/contact?interest=Placement%20assistance">Talk to a counsellor →</a></li>
       </ol>
+      <section className="pg-card" aria-labelledby="pg-limits"><h2 id="pg-limits">What is included, and for how long</h2>
+        <dl className="fr-facts"><div><dt>Who it is for</dt><dd>{CAREER_SUPPORT.eligibility}</dd></div><div><dt>How long</dt><dd>{CAREER_SUPPORT.period}</dd></div><div><dt>Portfolio review</dt><dd>{careerSupportItems[2].text}</dd></div></dl>
+        <p className="pg-small">Reviews and the practice interview are booked with your counsellor; ask when you are ready.</p></section>
       <p className="pg-small">Placement assistance supports your job search; it is not a guarantee of a job or an internship.</p>
 
       <h2>Our placement record</h2>
