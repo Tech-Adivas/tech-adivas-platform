@@ -91,7 +91,7 @@ export const proposedAICourses = [
       "Reproducible transformations",
       "Misleading analysis and causality",
       "Report verification and disclosure",
-      "Analysis capstone"
+      "Analysis Portfolio Project"
     ]
   },
   {
@@ -110,7 +110,7 @@ export const proposedAICourses = [
       "Abstention and hard cases",
       "Held-out regression evaluation",
       "Cost latency and failure analysis",
-      "Evaluation capstone defence"
+      "Evaluation Portfolio Project defence"
     ]
   },
   {
@@ -129,7 +129,7 @@ export const proposedAICourses = [
       "Tool permissions and approval",
       "Bounded retries and resource limits",
       "Regression and operational recovery",
-      "Security capstone"
+      "Security Portfolio Project"
     ]
   },
   {

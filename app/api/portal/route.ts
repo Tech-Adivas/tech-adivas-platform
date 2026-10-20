@@ -15,6 +15,7 @@ import {mfaEnabled,mfaPolicyOn,needsMfa} from '@/lib/mfa';
 import * as V from '@/lib/validate';
 import {bulkInvite} from '@/lib/bulk-invite';
 import {cleanStrings} from '@/lib/safe-input';
+import {createLead} from '@/lib/leads';
 export const dynamic='force-dynamic';
 const cookie=(token:string,age=604800)=>`adivas_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
 function json(data:unknown,status=200,headers:Record<string,string>={}){logFailure(status,data);return Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',...headers}});}
@@ -55,7 +56,10 @@ export async function POST(request:Request){try{
  if(action==='logout'){const token=request.headers.get('cookie')?.match(/(?:^|;\s*)adivas_session=([^;]+)/)?.[1];if(token)await db.prepare('DELETE FROM sessions WHERE hash=?').bind(await digest(token)).run();return json({ok:true},200,{'Set-Cookie':cookie('',0)});}
  if(action==='enquiry'){
   if(text(b.website))return json({ok:true});if(await limited('enquiry:'+(process.env.APP_SURFACE||'sites')+':'+ip,ip==='gateway'?100:5,3600000))return json({error:'Please try again later or contact us by email.'},429);
-  await saveEnquiry(db,b,!!b.education);return json({ok:true});
+  await saveEnquiry(db,b,!!b.education);
+  // A school enquiry also becomes a counsellor lead (assigned, with a reply deadline), so it is never only an email. The contact form already sent its confirmation, so the lead sends none.
+  if(b.education)await createLead(db,{name:b.name,phone:b.phone,email:b.email,courseId:typeof b.course==='string'?b.course:undefined,requestType:/visit/i.test(text(b.interest))?'visit':/counsel|guidance/i.test(text(b.interest))?'counselling':'enquiry',message:`${text(b.interest,100)}: ${text(b.message,900)}`,consent:b.agree==='on',contactPref:'phone',source:'contact-page'+(text(b.interest)?' | '+text(b.interest,60):''),landing:'/school/contact'},{emails:false}).catch(e=>console.warn('contact lead not created',e?.message));
+  return json({ok:true});
  }
  if(action.startsWith('admin-')){
   const staff=await staffIdentity();if(!isAdminRole(staff?.role))return json({error:'Administrator access is required.'},403);

@@ -21,44 +21,34 @@ for (const w of [360, 390, 768, 1024, 1440]) {
   step(!p.errs.length, `no console errors at ${w}px`, p.errs.join(' | ')); await p.close();
 }
 
-// ---- hero ---------------------------------------------------------------------------------------------------------------------------
+// ---- hero and decision-led sections ----------------------------------------------------------------------------
 let p = await mk(); await go(p, '/school');
 const t = await text(p);
-step(/Learn AI\./.test(t) && /Build your future\./.test(t), 'the hero carries the AI-first headline');
+step(/Build skills/.test(t) && /you can show\./.test(t), 'the hero says "Build skills you can show."');
+step(await p.evaluate(() => [...document.querySelectorAll('.rh-cta a')].map(a => a.textContent.trim()).join('|')).then(s => /^Find my learning path/.test(s) && /60-second sample challenge/.test(s)), 'primary CTA is Find my learning path; secondary is the 60-second sample');
+step(await p.evaluate(() => document.querySelectorAll('.sh-goals a').length === 6 && [...document.querySelectorAll('.sh-goals a')].every(a => a.getAttribute('href').startsWith('/school/for/'))), 'six goal choices lead to goal pages');
+step(await p.evaluate(() => document.querySelectorAll('#routes .fr-grid a').length === 8), 'eight flagship routes are listed');
+step(await p.evaluate(() => !!document.querySelector('#routes a[href="/school/courses"]') && document.querySelectorAll('.sh-subj a[href*="subject="]').length >= 5), 'browse-by-subject and all-programmes links remain');
+step(await p.evaluate(() => [...document.querySelectorAll('.sh-proj-k')].every(e => /Project brief/.test(e.textContent))) && /not finished student work/i.test(t), 'project examples are labelled as briefs, not student work');
+step(await p.evaluate(() => document.querySelectorAll('.gz-q').length === 3 && document.querySelectorAll('.gz-pause').length >= 1), 'three sample questions with a pausable timer');
+step(!/guaranteed (job|placement)|job guarantee|best computer|no\. ?1|placement percentage|100% placement/i.test(t) && /we do not guarantee employment/i.test(t), 'no unverified claims, and the employment boundary is stated');
+step(await p.evaluate(() => !document.querySelector('.gz-node,#lab,.rh-panel')), 'the skill map, Future Lab and route planner are no longer on the homepage');
 { await p.type('.gz-ask input', 'I want to become a data analyst'); await p.click('.gz-ask form button'); await sleep(500);
   const path = await p.evaluate(() => [...document.querySelectorAll('.gz-path ol strong')].map(e => e.textContent));
-  step(path.length === 3 && path.includes('Data Analytics & Power BI'), 'Ask ADIVAS turns a goal into a three-step path of real programmes: ' + path.join(' → '));
-  step(await p.evaluate(() => document.querySelectorAll('.gz-node').length >= 10 && document.querySelectorAll('.gz-q').length === 3), 'the skill map and three "Try it" questions are on the page');
-  await p.evaluate(() => [...document.querySelectorAll('.gz-lang button')][1].click()); await sleep(200);
-  step(await p.evaluate(() => /[\u0B80-\u0BFF]/.test(document.querySelector('.gz-q h3').textContent)), 'the Try-it questions switch to Tamil'); }
-step(!/guarantee|best computer|no\. ?1|placement percentage/i.test(t), 'the homepage has no unverified claims');
+  step(path.length === 3 && path.includes('Data Analytics & Power BI'), 'Ask ADIVAS still turns a goal into a three-step path of real programmes: ' + path.join(' → ')); }
 step(await p.evaluate(() => !document.querySelector('.ln-map,.ln-track,.ln-station,.ln-pass')), 'no metro-line, stop or track markup remains on the homepage');
-step(await p.evaluate(() => !document.querySelector('.rh-panel,.rh-route,.rh-sel,.rh-tabs')), 'the route planner is gone from the home hero (Ask ADIVAS already suggests a path)');
-step(await p.evaluate(() => { const a = document.querySelector('.rh-in.solo .gz-ask'), h = document.querySelector('.rh h1'); return !!a && a.getBoundingClientRect().left > h.getBoundingClientRect().right; }), 'on desktop the Ask ADIVAS box sits beside the headline as the hero panel');
-step(await p.evaluate(() => !!document.querySelector('.rh-chips a[href*="subject="]')), 'the skill-area links to the catalogue are still there');
 step(/stage 1/i.test(t) && /Learn/.test(t) && /Practise/.test(t) && /Checkpoint/.test(t) && /Portfolio Project/.test(t), 'the four learning stages are present');
 step(await p.evaluate(() => { const s = document.querySelector('.sh-stages'); return !!s && !/[஀-௿]/.test(s.textContent); }), 'the learning stages section has no Tamil text');
 step(await p.evaluate(() => document.querySelectorAll('.sh-stage').length === 4), 'exactly four stage cards');
 const cols = await p.evaluate(() => getComputedStyle(document.querySelector('.sh-stages')).gridTemplateColumns.split(' ').length); step(cols === 4, 'four columns on desktop', cols);
 await p.close();
 p = await mk(768, 1000); await go(p, '/school'); step(await p.evaluate(() => getComputedStyle(document.querySelector('.sh-stages')).gridTemplateColumns.split(' ').length) === 2, 'two columns on tablet'); await p.close();
-
-// ---- the hero buttons lead somewhere real -------------------------------------------------------------------------------------------
+// ---- the hero buttons lead somewhere real ------------------------------------------------------------------------
 p = await mk(); await go(p, '/school');
-await Promise.all([p.waitForNavigation({waitUntil: 'networkidle2'}), p.click('.rh-cta a.red')]); step(p.url().endsWith('/school/courses') && /programmes/.test(await text(p)), 'Explore Courses opens the catalogue', p.url());
+await Promise.all([p.waitForNavigation({waitUntil: 'networkidle2'}), p.click('.rh-cta a.red')]); step(p.url().endsWith('/school/path') && /Find where to start/.test(await text(p)), 'Find my learning path opens the finder', p.url());
 await p.goBack({waitUntil: 'networkidle2'});
-await Promise.all([p.waitForNavigation({waitUntil: 'networkidle2'}), p.click('.rh-cta a.line')]); step(p.url().endsWith('/school/path') && /Find where to start/.test(await text(p)), 'Discover Your Learning Path opens the finder', p.url());
+await p.click('.rh-cta a.line'); await sleep(600); step(await p.evaluate(() => location.hash === '#try' && document.querySelector('#try').getBoundingClientRect().top < innerHeight), 'the sample-challenge button scrolls to the sample questions');
 await p.close();
-
-// ---- Idea canvas (replaced the Future Lab demos on the home page) -------------------------------------------------------------
-p = await mk(); await go(p, '/school');
-await p.evaluate(() => document.querySelector('#lab').scrollIntoView({behavior: 'instant'}));
-step(await p.waitForFunction(() => /What would you love to create\?/.test(document.body.innerText), {timeout: 15000}).then(() => true).catch(() => false), 'the idea canvas appears in the Future Lab section');
-const before = await p.evaluate(() => document.querySelector('#lab')?.innerText || '');
-step(await p.evaluate(() => { const b = [...document.querySelectorAll('#lab button')].find(x => /Build a smart campus/.test(x.textContent)); if (!b) return false; b.click(); return true; }), 'a different idea can be chosen');
-await sleep(600); step((await p.evaluate(() => document.querySelector('#lab')?.innerText || '')) !== before, 'choosing another idea changes the canvas');
-step(!p.errs || !p.errs.length, 'no page errors in the idea canvas');
-
 
 // ---- discover your learning path ---------------------------------------------------------------------------------------------------------
 p = await mk(); await go(p, '/school/path');

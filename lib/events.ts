@@ -5,7 +5,10 @@ import {Denied, requirePermission, type Actor} from './rbac';
  * Anonymous first-party counters. A visit is counted as (India calendar day, event, course) plus one; nothing identifies anyone.
  * The browser does not even send the event when it signals Do Not Track or Global Privacy Control (checked again on the server).
  */
-export const EVENTS = ['course_view', 'path_done'] as const;
+export const EVENTS = ['course_view', 'path_done', 'path_start', 'rec_view', 'goal', 'route_view', 'cta_finder', 'cta_sample', 'challenge_start', 'challenge_done', 'trial_done', 'enquiry_start', 'whatsapp_click', 'phone_click', 'visit_click'] as const;
+/** Events that carry a course id; events that carry a short code (goal slug, route id, form entry point); the rest carry nothing. Never names, numbers, emails or typed text. */
+const COURSE_REF = new Set(['course_view', 'rec_view', 'trial_done']);
+const CODE_REF = new Set(['goal', 'route_view', 'enquiry_start', 'challenge_start', 'challenge_done']);
 export type EventName = (typeof EVENTS)[number];
 const IST = 19_800_000, DAY = 86_400_000;
 export const istDay = (t: number) => new Date(t + IST).toISOString().slice(0, 10);
@@ -13,7 +16,8 @@ export const istDay = (t: number) => new Date(t + IST).toISOString().slice(0, 10
 export async function recordEvent(db: Db, name: unknown, ref: unknown, now = Date.now()) {
   if (!(EVENTS as readonly string[]).includes(name as string)) throw new Denied(400, 'Unknown event.');
   const r = typeof ref === 'string' ? ref : '';
-  if (name === 'course_view') { if (!/^[a-z0-9-]{2,100}$/.test(r) || !await db.prepare('SELECT 1 AS ok FROM courses WHERE id=?').bind(r).first()) throw new Denied(400, 'Unknown course.'); }
+  if (COURSE_REF.has(name as string)) { if (!/^[a-z0-9-]{2,100}$/.test(r) || !await db.prepare('SELECT 1 AS ok FROM courses WHERE id=?').bind(r).first()) throw new Denied(400, 'Unknown course.'); }
+  else if (CODE_REF.has(name as string)) { if (!/^[a-z0-9:-]{1,60}$/.test(r)) throw new Denied(400, 'Bad reference.'); }
   else if (r !== '') throw new Denied(400, 'This event takes no reference.');
   await db.prepare('INSERT INTO site_events(day,name,ref,hits) VALUES(?,?,?,1) ON CONFLICT(day,name,ref) DO UPDATE SET hits=site_events.hits+1').bind(istDay(now), name, r).run();
   return {ok: true};
@@ -29,6 +33,9 @@ export async function funnel(db: Db, actor: Actor | null, days = 30, now = Date.
     days, topCourses,
     courseViews: await one("SELECT COALESCE(SUM(hits),0) FROM site_events WHERE name='course_view' AND day>=?", day),
     pathDone: await one("SELECT COALESCE(SUM(hits),0) FROM site_events WHERE name='path_done' AND day>=?", day),
+    // Intent events (counted clicks and views, not people). Leads, applications and enrolments below are real records.
+    intent: Object.fromEntries((await db.prepare("SELECT name,COALESCE(SUM(hits),0)::int AS n FROM site_events WHERE day>=? AND name<>'course_view' GROUP BY name").bind(day).all<{name: string; n: number}>()).results.map(r => [r.name, n(r.n)])),
+    enquiriesByEntry: (await db.prepare("SELECT split_part(source_detail,' | ',1) AS entry,COUNT(*)::int AS n FROM leads WHERE created>=? GROUP BY 1 ORDER BY 2 DESC LIMIT 12").bind(since).all<{entry: string; n: number}>()).results,
     enquiries: await one('SELECT COUNT(*) FROM leads WHERE created>=?', since),
     counselling: await one("SELECT COUNT(*) FROM leads WHERE created>=? AND request_type IN ('counselling','callback')", since),
     applications: await one('SELECT COUNT(*) FROM applications WHERE created>=?', since),

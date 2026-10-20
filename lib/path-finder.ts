@@ -29,6 +29,8 @@ export const SKILLS: {id: string; label: string; words: string[]}[] = [
 
 const allowed: Record<Knowledge, Level[]> = {new: ['beginner'], some: ['beginner', 'intermediate'], confident: ['intermediate', 'advanced', 'professional']};
 const schoolExcluded = new Set(['advanced-diploma', 'advanced-specialisation', 'corporate', 'career-accelerator']);
+/** Programmes offered to school students: not advanced, and not an advanced diploma, specialisation, corporate or career-accelerator programme. Shared by the finder and the catalogue's audience filter. */
+export const suitsSchool = (c: Course) => !schoolExcluded.has(c.programType) && levels.find(x => x.id === c.level)!.rank <= 3;
 const rank = (l: Level) => levels.find(x => x.id === l)!.rank;
 const inBand = (w: number, d: DurationPref) => d === 'any' || (d === 'short' ? w <= 8 : d === 'medium' ? w > 8 && w <= 20 : w > 20);
 const text = (c: Course) => ` ${c.title} ${c.summary} ${c.topics.join(' ')} `.toLowerCase();
@@ -36,7 +38,7 @@ const text = (c: Course) => ` ${c.title} ${c.summary} ${c.topics.join(' ')} `.to
 export function suggest(all: readonly Course[], a: Answers, limit = 4): Suggestion[] {
   // Prerequisites: a newcomer is never offered more than beginner level, and nobody is offered more than one level above what they know.
   const ceiling = a.knowledge === 'new' ? rank('beginner') : Math.max(...allowed[a.knowledge].map(rank)) + (a.knowledge === 'some' ? 0 : 1);
-  const pool = all.filter(c => rank(c.level) <= ceiling && !(a.stage === 'school' && (schoolExcluded.has(c.programType) || rank(c.level) > 3)) && (a.interests.length === 0 || a.interests.includes(c.subject)));
+  const pool = all.filter(c => rank(c.level) <= ceiling && !(a.stage === 'school' && !suitsSchool(c)) && (a.interests.length === 0 || a.interests.includes(c.subject)));
   const words = a.skills.flatMap(id => SKILLS.find(s => s.id === id)?.words ?? []);
   const out: Suggestion[] = pool.map(c => {
     const reasons: string[] = []; let score = 0;

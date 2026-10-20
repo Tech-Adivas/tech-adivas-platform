@@ -36,7 +36,7 @@ export async function saveEnquiry(db: Db, input: EnquiryInput, education: boolea
 
 /** Staff notification and applicant confirmation for a NEW admissions lead (not for a repeat of an open one). */
 export async function queueLeadEmails(db: Db, lead: {id: string; name: string; email: string; phone: string; requestType: string; courseTitle: string; message: string; contactPref: string}, now = Date.now()) {
-  const kind = ({fee_quote: 'fee request', demo: 'demo class request', callback: 'callback request', counselling: 'counselling request'} as Record<string, string>)[lead.requestType] || 'enquiry';
+  const kind = ({fee_request: 'fee request', demo: 'demo class request', callback: 'callback request', counselling: 'counselling request', visit: 'centre visit request'} as Record<string, string>)[lead.requestType] || 'enquiry';
   await queueEmail(db, {kind: 'lead-staff', to: contactInbox(), subject: `New ADIVAS ${kind}${lead.courseTitle ? ': ' + lead.courseTitle : ''}`, dedupeKey: `lead:${lead.id}`,
     body: `A new ${kind} was submitted on the ADIVAS website.\n\nName: ${lead.name}\nPhone: ${lead.phone}\nEmail: ${lead.email || 'not given'}\nPrefers: ${lead.contactPref}\nProgramme: ${lead.courseTitle || 'not specified'}\n\nMessage:\n${lead.message || '(none)'}\n\nOpen the admissions workspace to assign and follow up. Reference: ${lead.id}`}, now);
   if (lead.email) await queueEmail(db, {kind: 'lead-confirm', to: lead.email, subject: 'We received your request | ADIVAS School', dedupeKey: `lead-confirm:${lead.id}`,

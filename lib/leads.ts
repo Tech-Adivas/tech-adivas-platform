@@ -8,13 +8,15 @@ import {Denied, audit, can, requirePermission, type Actor} from './rbac';
 import {withVersion, checkVersion, LEAD_FIELDS} from './concurrency';
 
 export const leadStatuses = ['new', 'contacted', 'qualified', 'demo_scheduled', 'demo_attended', 'admission_offered', 'enrolled', 'lost'] as const;
-export const requestTypes = ['enquiry', 'fee_request', 'demo', 'counselling', 'callback'] as const;
+export const requestTypes = ['enquiry', 'fee_request', 'demo', 'counselling', 'callback', 'visit'] as const;
+/** Preferred time for a call back; a preference only, never a booked slot. */
+export const callbackWindows = ['morning', 'afternoon', 'evening', 'any'] as const;
 export type LeadStatus = (typeof leadStatuses)[number];
 export type Priority = 'hot' | 'warm' | 'normal';
 const rankOf: Record<Priority, number> = {normal: 0, warm: 1, hot: 2};
 /** Intent decides priority: an explicit ask for fees, a demo, counselling or a call is hot; a question about a programme, or a lead from a guidance tool, is warm. */
 export function priorityFor(requestType: string, courseId: string | null, source: string): Priority {
-  if (['fee_request', 'demo', 'counselling', 'callback'].includes(requestType)) return 'hot';
+  if (['fee_request', 'demo', 'counselling', 'callback', 'visit'].includes(requestType)) return 'hot';
   if (courseId || /career-guidance|skill-challenge/i.test(source)) return 'warm';
   return 'normal';
 }
@@ -30,10 +32,10 @@ export function normPhone(v: unknown): string {
 }
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 200;
 
-export type LeadInput = {name?: unknown; phone?: unknown; email?: unknown; place?: unknown; organisation?: unknown; emailToken?: unknown; courseId?: unknown; requestType?: unknown; message?: unknown; consent?: unknown; contactPref?: unknown; source?: unknown};
+export type LeadInput = {name?: unknown; phone?: unknown; email?: unknown; place?: unknown; organisation?: unknown; emailToken?: unknown; courseId?: unknown; requestType?: unknown; message?: unknown; consent?: unknown; contactPref?: unknown; source?: unknown; callbackWindow?: unknown; landing?: unknown};
 
 /** Public lead capture. Needs consent; never reveals whether a duplicate existed; never returns fee data. */
-export async function createLead(db: Db, input: LeadInput) {
+export async function createLead(db: Db, input: LeadInput, opts: {emails?: boolean} = {}) {
   const verified = input.emailToken !== undefined && input.emailToken !== '';   // the verified form (after the Skill Challenge or Career Guidance) also needs school/college/organisation and place
   const optional = <T,>(v: unknown, rule: (x: unknown) => {ok: true; value: T} | {ok: false; error: string}, empty: T) => (v === undefined || v === null || (typeof v === 'string' && !v.trim()) ? ({ok: true as const, value: empty}) : rule(v));
   const v = assertValid(check({
@@ -48,6 +50,8 @@ export async function createLead(db: Db, input: LeadInput) {
   const contactPref = ['phone', 'whatsapp', 'email'].includes(input.contactPref as string) ? (input.contactPref as string) : 'phone';
   const courseId = t(input.courseId, 100) || null;
   if (courseId && !await db.prepare('SELECT id FROM courses WHERE id=?').bind(courseId).first()) throw new Denied(400, 'Unknown course.');
+  const callbackWindow = callbackWindows.includes(input.callbackWindow as any) ? (input.callbackWindow as string) : '';
+  const landing = typeof input.landing === 'string' && /^\/[\w\-/]{0,120}$/.test(input.landing) ? input.landing : '';   // a path on our own site only, never a full URL or query string
   const message = v.values.message, source = t(input.source, 100), place = v.values.place, organisation = v.values.organisation, now = Date.now();
   // A token proves this exact address was confirmed with an e-mailed code. Without one the lead is stored as not verified; a token that is wrong or old is refused so the person can verify again.
   let emailVerified = 0;
@@ -66,14 +70,14 @@ export async function createLead(db: Db, input: LeadInput) {
   if (existing) { await touch(existing); return {ok: true}; }
   const leadId = crypto.randomUUID();
   try {
-    await db.prepare('INSERT INTO leads(id,name,email,phone,phone_norm,place,interest_course_id,source,source_detail,status,request_type,contact_pref,message,consent_at,created,updated,priority,organisation,email_verified) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-      .bind(leadId, name, email, phone, phone, place, courseId, 'website', source, 'new', requestType, contactPref, message, now, now, now, priorityFor(requestType, courseId, source), organisation, emailVerified).run();
+    await db.prepare('INSERT INTO leads(id,name,email,phone,phone_norm,place,interest_course_id,source,source_detail,status,request_type,contact_pref,message,consent_at,created,updated,priority,organisation,email_verified,callback_window,landing) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .bind(leadId, name, email, phone, phone, place, courseId, 'website', source, 'new', requestType, contactPref, message, now, now, now, priorityFor(requestType, courseId, source), organisation, emailVerified, callbackWindow, landing).run();
   } catch (e: any) {
     if (e?.code === '23505' || /duplicate key|lead_open_unique/i.test(String(e?.message))) { const again = await open(); if (again) await touch(again); return {ok: true}; }
     throw e;
   }
   const course = courseId ? await db.prepare('SELECT title FROM courses WHERE id=?').bind(courseId).first<{title: string}>() : null;
-  await queueLeadEmails(db, {id: leadId, name, email, phone, requestType, courseTitle: course?.title ?? '', message, contactPref}, now).catch(() => {});   // the lead is already saved; mail trouble must not undo it
+  if (opts.emails !== false) await queueLeadEmails(db, {id: leadId, name, email, phone, requestType, courseTitle: course?.title ?? '', message, contactPref}, now).catch(() => {});   // the lead is already saved; mail trouble must not undo it
   await routeLead(db, leadId, name, priorityFor(requestType, courseId, source), course?.title ?? '', now).catch(() => {});                                  // routing problems must never lose a lead
   return {ok: true};
 }
@@ -116,9 +120,9 @@ export async function leadReminders(db: Db, now = Date.now()) {
 export async function listLeads(db: Db, actor: Actor | null) {
   if (!actor) throw new Denied(403, 'Sign in to continue.');
   const all = await can(db, actor, 'leads.read_all');
-  if (all) return withVersion((await db.prepare(`SELECT id,name,email,phone,place,organisation,email_verified,phone_verified,interest_course_id,request_type,status,owner_id,next_follow_up,message,contact_pref,source_detail,priority,created,updated FROM leads ORDER BY CASE priority WHEN 'hot' THEN 0 WHEN 'warm' THEN 1 ELSE 2 END, updated DESC LIMIT 300`).all()).results as any[], LEAD_FIELDS);
+  if (all) return withVersion((await db.prepare(`SELECT id,name,email,phone,place,organisation,email_verified,phone_verified,interest_course_id,request_type,status,owner_id,next_follow_up,message,contact_pref,source_detail,priority,callback_window,landing,created,updated FROM leads ORDER BY CASE priority WHEN 'hot' THEN 0 WHEN 'warm' THEN 1 ELSE 2 END, updated DESC LIMIT 300`).all()).results as any[], LEAD_FIELDS);
   await requirePermission(db, actor, 'leads.read_assigned');
-  return withVersion((await db.prepare(`SELECT id,name,email,phone,place,organisation,email_verified,phone_verified,interest_course_id,request_type,status,owner_id,next_follow_up,message,contact_pref,source_detail,priority,created,updated FROM leads WHERE owner_id=? ORDER BY CASE priority WHEN 'hot' THEN 0 WHEN 'warm' THEN 1 ELSE 2 END, updated DESC LIMIT 300`).bind(actor.id).all()).results as any[], LEAD_FIELDS);
+  return withVersion((await db.prepare(`SELECT id,name,email,phone,place,organisation,email_verified,phone_verified,interest_course_id,request_type,status,owner_id,next_follow_up,message,contact_pref,source_detail,priority,callback_window,landing,created,updated FROM leads WHERE owner_id=? ORDER BY CASE priority WHEN 'hot' THEN 0 WHEN 'warm' THEN 1 ELSE 2 END, updated DESC LIMIT 300`).bind(actor.id).all()).results as any[], LEAD_FIELDS);
 }
 
 export async function updateLead(db: Db, actor: Actor | null, id: string, patch: {status?: unknown; nextFollowUp?: unknown; base?: unknown}) {

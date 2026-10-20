@@ -82,7 +82,7 @@ export const syllabusWeeklyPapers: Record<string,{sourceWeeks:{n:number;title:st
       },
       {
         "n": 8,
-        "title": "Financial reports and month-end capstone",
+        "title": "Financial reports and month-end Portfolio Project",
         "theory": [
           "Trial balance, profit and loss and balance sheet",
           "Reading ratios: gross profit and net profit percentage",
@@ -856,8 +856,8 @@ export const syllabusWeeklyPapers: Record<string,{sourceWeeks:{n:number;title:st
         }
       },
       {
-        "instructions": "Week 8: Financial reports and month-end capstone. Answer five knowledge questions and complete the week-specific practical using fictional data only. Explain your checks; never include passwords, OTPs or real customer/learner data. / வாரம் 8: ஐந்து அறிவுக் கேள்விகளுக்கும் பதிலளித்து, இந்த வாரத்தின் நடைமுறைப் பணியை கற்பனைத் தரவுடன் செய்யவும். உங்கள் சரிபார்ப்புகளை விளக்கவும்; கடவுச்சொல், OTP அல்லது உண்மையான தனிப்பட்ட தரவைச் சேர்க்க வேண்டாம்.",
-        "method": "Syllabus-aligned review draft: published curriculum v2, week 8 — Financial reports and month-end capstone. Five knowledge marks plus a separately trainer-marked practical out of 10. Sources and bilingual wording require academic review before publishing.",
+        "instructions": "Week 8: Financial reports and month-end Portfolio Project. Answer five knowledge questions and complete the week-specific practical using fictional data only. Explain your checks; never include passwords, OTPs or real customer/learner data. / வாரம் 8: ஐந்து அறிவுக் கேள்விகளுக்கும் பதிலளித்து, இந்த வாரத்தின் நடைமுறைப் பணியை கற்பனைத் தரவுடன் செய்யவும். உங்கள் சரிபார்ப்புகளை விளக்கவும்; கடவுச்சொல், OTP அல்லது உண்மையான தனிப்பட்ட தரவைச் சேர்க்க வேண்டாம்.",
+        "method": "Syllabus-aligned review draft: published curriculum v2, week 8 — Financial reports and month-end Portfolio Project. Five knowledge marks plus a separately trainer-marked practical out of 10. Sources and bilingual wording require academic review before publishing.",
         "questions": [
           {
             "id": "w8-q1",
@@ -921,8 +921,8 @@ export const syllabusWeeklyPapers: Record<string,{sourceWeeks:{n:number;title:st
           },
           {
             "id": "w8-q5",
-            "q": "The capstone has a balanced trial balance but an unexplained statement difference. Which completion step is missing?",
-            "ta": "Capstone trial balance சமம்; bank statement வேறுபாடு விளக்கமில்லை. எந்த பணி குறைகிறது?",
+            "q": "The Portfolio Project has a balanced trial balance but an unexplained statement difference. Which completion step is missing?",
+            "ta": "Portfolio Project trial balance சமம்; bank statement வேறுபாடு விளக்கமில்லை. எந்த பணி குறைகிறது?",
             "type": "choice",
             "options": [
               "Verify backup restoration / Backup restore-ஐ உறுதி செய்",
@@ -946,7 +946,7 @@ export const syllabusWeeklyPapers: Record<string,{sourceWeeks:{n:number;title:st
         "alignment": {
           "courseId": "tally-prime-gst",
           "week": 8,
-          "weekTitle": "Financial reports and month-end capstone",
+          "weekTitle": "Financial reports and month-end Portfolio Project",
           "curriculumVersion": "2",
           "topics": [
             "Trial balance, profit and loss and balance sheet",

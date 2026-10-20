@@ -33,7 +33,7 @@ const istDay = (ms: number) => new Date(ms + IST).toISOString().slice(0, 10);
 const startOfIstDay = (day: string) => Date.parse(day + 'T00:00:00.000Z') - IST;
 const endOfTodayIst = () => startOfIstDay(istDay(Date.now())) + DAY - 1;
 const priTone: Record<string, Tone> = {hot: 'danger', warm: 'warn', normal: 'neutral'};
-const types: Record<string, string> = {enquiry: 'Question', fee_request: 'Fee request', demo: 'Free demo', counselling: 'Counselling', callback: 'Callback'};
+const types: Record<string, string> = {enquiry: 'Question', fee_request: 'Fee request', demo: 'Free demo', counselling: 'Counselling', callback: 'Callback', visit: 'Centre visit'};
 
 export default function LeadsPage() {
   const [leads, setLeads] = useState<any[] | null>(null);
@@ -78,7 +78,7 @@ export default function LeadsPage() {
       </section>)}</div> : <div className="st-wrap"><table className="leads-table"><thead><tr><th scope="col">Priority</th><th scope="col">Received</th><th scope="col">Prospect</th><th scope="col">Request</th><th scope="col">Status</th>{counsellors && <th scope="col">Assigned to</th>}<th scope="col">Follow up</th></tr></thead><tbody>
         {leads.map(l => <tr key={l.id}>
           <td><span className={'pri pri-' + l.priority}>{l.priority === 'hot' ? 'Hot' : l.priority === 'warm' ? 'Warm' : 'Normal'}</span></td>
-          <td>{new Date(l.created).toLocaleDateString('en-IN')}{l.source_detail && <><br /><small>{l.source_detail}</small></>}</td>
+          <td>{new Date(l.created).toLocaleDateString('en-IN')}{l.source_detail && <><br /><small>{l.source_detail}</small></>}{l.landing && <><br /><small>Page: {l.landing}</small></>}{l.callback_window && l.callback_window !== 'any' && <><br /><small>Prefers a call in the {l.callback_window}</small></>}</td>
           <td><strong>{l.name}</strong><br /><a href={'tel:' + l.phone}>{l.phone}</a>{l.email && <><br />{l.email} <small>{l.email_verified > 0 ? "· verified" : "· not verified"}</small></>}<small> · {l.phone_verified > 0 ? "phone verified" : "phone not verified"}</small>{(l.organisation || l.place) && <><br /><small>{[l.organisation, l.place].filter(Boolean).join(" · ")}</small></>}<br /><small>Prefers {l.contact_pref}{l.interest_course_id ? ' · ' + l.interest_course_id : ''}</small><Notes lead={l} /></td>
           <td>{types[l.request_type] || l.request_type}{l.message && <><br /><small>{l.message}</small></>}</td>
           <td><label><span className="sr-only">Status for {l.name}</span><select value={l.status} onChange={e => run(() => call('/api/leads', {action: 'update', id: l.id, base: l.version, status: e.target.value}), 'Status updated.')}>{statuses.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label></td>

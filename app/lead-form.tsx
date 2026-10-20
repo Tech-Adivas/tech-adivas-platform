@@ -1,5 +1,6 @@
 'use client';
-import {useState} from 'react';
+import {track} from './track';
+import {useRef, useState} from 'react';
 import * as V from '@/lib/validate';
 import {FieldError, aria, serverFields} from './fields';
 
@@ -12,9 +13,10 @@ async function verifyApi(body: unknown) {
 
 const types = [
   {id: 'fee_request', label: 'Request course fee details'},
-  {id: 'demo', label: 'Book a free demo class'},
-  {id: 'counselling', label: 'Book career counselling'},
+  {id: 'demo', label: 'Request a free demo class'},
+  {id: 'counselling', label: 'Request career counselling'},
   {id: 'callback', label: 'Request a callback'},
+  {id: 'visit', label: 'Request a centre visit in Madurai'},
   {id: 'enquiry', label: 'Ask a question'},
 ];
 
@@ -24,6 +26,7 @@ const types = [
  * and must prove their e-mail with an emailed code before sending. Their phone is not verified yet (no SMS provider), and the form says so.
  */
 export function LeadForm({courseId, courseTitle, entry = 'course-page', context = '', requestType, heading, verify = false, compact = false}: {courseId?: string; courseTitle?: string; entry?: string; context?: string; requestType?: string; heading?: string; verify?: boolean; compact?: boolean}) {
+  const started = useRef(false);   // one 'enquiry started' count per form, on first focus; the event carries only the entry point
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
   const [error, setError] = useState(''), [errs, setErrs] = useState<Record<string, string>>({});
   const clear = (n: string) => setErrs(e => (e[n] ? Object.fromEntries(Object.entries(e).filter(([k]) => k !== n)) : e));
@@ -45,10 +48,11 @@ export function LeadForm({courseId, courseTitle, entry = 'course-page', context 
     if (Object.keys(found).length) { setErrs(found); setError(''); return; }
     setErrs({}); setState('busy'); setError('');
     const p = new URLSearchParams(location.search);
-    const source = [entry, [p.get('utm_source'), p.get('utm_campaign')].filter(Boolean).join('/')].filter(Boolean).join(' | ');   // where the request came from, so a counsellor knows the context
+    let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch { ref = ''; }
+    const source = [entry, [p.get('utm_source'), p.get('utm_medium'), p.get('utm_campaign')].filter(Boolean).join('/'), ref && ref !== location.hostname ? 'from ' + ref : ''].filter(Boolean).join(' | ');   // where the request came from, so a counsellor knows the context
     try {
       const r = await fetch('/api/leads', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
-        action: 'create', courseId, requestType: requestType || f.get('type'), name: f.get('name'), phone: f.get('phone'), email: verify ? email.trim() : f.get('email'), organisation: f.get('organisation'), place: f.get('place'), emailToken: verify ? token : undefined, contactPref: f.get('pref'),
+        action: 'create', courseId, requestType: requestType || f.get('type'), name: f.get('name'), phone: f.get('phone'), email: verify ? email.trim() : f.get('email'), organisation: f.get('organisation'), place: f.get('place'), emailToken: verify ? token : undefined, contactPref: f.get('pref'), callbackWindow: f.get('when') || undefined, landing: location.pathname,
         message: [context, (() => { try { const t = courseId && sessionStorage.getItem('trial:' + courseId); return t ? `Skill trial on the course page: ${t} correct` : ''; } catch { return ''; } })(), f.get('message')].filter(Boolean).join('\n').slice(0, 1000), consent: f.get('consent') === 'on', website: f.get('website'), source})});
       const j = await r.json();
       if (!r.ok) { const fe = serverFields(j); if (Object.keys(fe).length) setErrs(fe); throw new Error(Object.keys(fe).length ? '' : j.error || 'Please try again.'); }
@@ -57,7 +61,7 @@ export function LeadForm({courseId, courseTitle, entry = 'course-page', context 
   }
   if (state === 'done') return <div className={compact ? 'lf lf-compact lf-done' : 'lf lf-done'} role="status"><h3>Thank you. We have your request.</h3><p>A counsellor will contact you{courseTitle ? ` about ${courseTitle}` : ''} using your preferred method and share the fee and batch details.</p></div>;
   return (
-    <form className={compact ? 'lf lf-compact' : 'lf'} onSubmit={submit} onInput={e => clear((e.target as HTMLInputElement).name)} noValidate aria-labelledby="lf-h">
+    <form className={compact ? 'lf lf-compact' : 'lf'} onSubmit={submit} onInput={e => clear((e.target as HTMLInputElement).name)} onFocus={() => { if (started.current) return; started.current = true; track('enquiry_start', entry.replace(/[^a-z0-9:-]/g, '').slice(0, 60) || 'form'); }} noValidate aria-labelledby="lf-h">
       <h3 id="lf-h">{heading || `Talk to a counsellor${courseTitle ? ` about ${courseTitle}` : ''}`}</h3>
       <p className="lf-sub">Fees, batch dates and timings are shared by a counsellor. No payment is needed to ask.</p>
       {!requestType && <label>What would you like?<select name="type" defaultValue="fee_request">{types.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>}
@@ -76,6 +80,7 @@ export function LeadForm({courseId, courseTitle, entry = 'course-page', context 
       </> : <label>Email (optional)<input name="email" type="email" maxLength={254} autoComplete="email" {...aria('lf-e-email', errs.email)} /><FieldError id="lf-e-email" error={errs.email} /></label>}
       {verify && <p className="lf-sub">Your mobile number is checked for format only. A counsellor will confirm it when they call you.</p>}
       <label>Best way to reach you<select name="pref" defaultValue="phone"><option value="phone">Phone call</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option></select></label>
+      <label>Best time to call (optional)<select name="when" defaultValue=""><option value="">Any time</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></label>
       <label>Anything we should know? (optional)<textarea name="message" rows={3} maxLength={1000} /></label>
       <div className="lf-hp" aria-hidden="true" inert><input name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></div>
       <label className="lf-consent"><input type="checkbox" name="consent" required {...aria('lf-e-consent', errs.consent)} /><span>I agree that ADIVAS may contact me about this request. See the <a href="/school/privacy">privacy notice</a>. Students under 18 should ask a parent or guardian to submit this form.</span></label>

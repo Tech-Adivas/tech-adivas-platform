@@ -22,7 +22,7 @@ export default async function Page() {
   return <><EducationHeader /><main id="main" className="cx-page"><div className="cx-wrap">
     <p className="cx-eyebrow">Discover your learning path</p>
     <h1>Find where to start.</h1>
-    <p className="cx-lead">Answer what you can. Suggestions update as you go, each with the reasons. You do not need to give your name or contact details, and nothing is saved.</p>
+    <p className="cx-lead">Answer what you can. Up to three suggestions update as you go, each with the reasons. You do not need to give your name or contact details to see them. Your answers stay in this page's address, so you can reload or share it; nothing is stored on our side unless you choose to ask a counsellor.</p>
     <PathFinder courses={courses.map(c => c.id)} details={details} subjects={subjects.map(s => ({id: s.id, label: s.label}))} />
   </div></main><EducationFooter /></>;
 }
