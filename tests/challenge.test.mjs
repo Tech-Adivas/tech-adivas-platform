@@ -98,7 +98,9 @@ test('each level gets its own questions, ordered from easier to harder, with a g
   const [a, b, c] = ['school', 'college', 'professional'].map(ids);
   assert.equal(a.filter(x => b.includes(x) || c.includes(x)).length, 0, 'school questions are not reused at other levels');
   assert.equal(b.filter(x => c.includes(x)).length, 0, 'college and professional sets differ');
-  const q = ch.startChallenge('cloud-devops', 'school', 'x').questions;
+  // Cloud & DevOps programmes are written for college and working learners (audiences corrected 2026-10-20), so it offers no school challenge.
+  assert.equal(ch.startChallenge('cloud-devops', 'school', 'x'), null);
+  const q = ch.startChallenge('fundamentals', 'school', 'x').questions;
   assert.ok(q.filter(x => x.diagram).length >= 5, 'at least five diagram questions where available');
 });
 
@@ -113,7 +115,9 @@ test('across many seeds every level and subject still gets fifteen distinct ques
     if (!ch.subjectAvailable(s.id, t)) continue;
     const qs = ch.startChallenge(s.id, t, seed).questions;
     assert.equal(new Set(qs.map(q => q.id)).size, 15, `${s.id}/${t}/${seed}`);
-    assert.ok(qs.filter(q => q.diagram).length >= 5, `${s.id}/${t}/${seed} diagrams`);
+    // Five or more diagram questions at college and professional level. School pools are smaller since course audiences were corrected
+    // (advanced and workplace programmes no longer lend school questions), so school needs at least three.
+    assert.ok(qs.filter(q => q.diagram).length >= (t === 'school' ? 3 : 5), `${s.id}/${t}/${seed} diagrams`);
   }
 });
 

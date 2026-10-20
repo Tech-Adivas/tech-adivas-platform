@@ -344,7 +344,7 @@ export async function issueCertificate(db: Db, actor: Actor | null, studentId: s
   const id = crypto.randomUUID(), code = newVerifyCode();
   try { await db.prepare('INSERT INTO certificates(id,student_id,course_id,verify_code,issued_by,issued_at,override_reason) VALUES(?,?,?,?,?,?,?)').bind(id, studentId, courseId, code, actor!.id, now, el.eligible ? '' : reason).run(); }
   catch (e: any) { if (/duplicate key|certificates_student_id/i.test(String(e?.message))) throw new Denied(409, 'A certificate has already been issued for this learner and course.'); throw e; }
-  await audit(db, actor!, el.eligible ? 'certificate-issue' : 'certificate-issue-override', id);
+  await audit(db, actor!, el.eligible ? 'certificate-issue' : 'certificate-issue-override', id, {student: studentId, course: courseId, ...(el.eligible ? {} : {overrideReason: reason, unmet: el.checks.filter((c: {ok: boolean}) => !c.ok).map((c: {name: string}) => c.name)})});
   await notify(db, [studentId], {kind: 'certificate.issued', title: 'Your certificate is ready', link: '/learn/home', dedupeKey: `cert:${id}`}, now);
   return {id, verifyCode: code};
 }

@@ -1,7 +1,7 @@
 import * as V from './validate';
 import type {Db} from './db-types';
 import {notify, recipientsWith} from './notifications';
-import {Denied, audit, can, requirePermission, type Actor, type Permission} from './rbac';
+import {Denied, audit, can, requireAcademicApprover, requirePermission, type Actor, type Permission} from './rbac';
 import {validateCourse, type CourseContent} from './course-content';
 
 /**
@@ -148,6 +148,7 @@ export async function submitForReview(db: Db, actor: Actor | null, id: string) {
 export async function reviewVersion(db: Db, actor: Actor | null, id: string, approve: boolean, note?: unknown) {
   const v = await row(db, id);
   await scoped(db, actor, 'content.approve', v.course_id);
+  requireAcademicApprover(actor);   // course content is approved by the academic head (super administrator as fallback)
   if (v.status !== 'under_review') throw new Denied(409, 'This version is not awaiting review.');
   if (v.created_by === actor!.id) throw new Denied(403, 'Another reviewer must review your work.');
   const nc = typeof note === 'string' && note.trim() ? V.paragraph(note, 1, 1000, 'The review note') : null; if (nc && !nc.ok) throw new Denied(400, nc.error);
@@ -164,6 +165,7 @@ export async function reviewVersion(db: Db, actor: Actor | null, id: string, app
 export async function publishVersion(db: Db, actor: Actor | null, id: string, now = Date.now()) {
   const v = await row(db, id);
   await scoped(db, actor, 'content.publish', v.course_id);
+  requireAcademicApprover(actor);
   if (v.status !== 'approved') throw new Denied(409, 'Only an approved version can be published.');
   const body = JSON.parse(v.body), problems = gate(body, v.course_id, v.weeks);
   if (problems.length) throw new Denied(409, 'The content no longer passes the quality check: ' + problems.slice(0, 3).join('; '));

@@ -1,6 +1,6 @@
 import {preparedQuizPools} from './prepared-quiz-pools';
 import type {Db} from './db-types';
-import {Denied, audit, can, requirePermission, type Actor, type Permission} from './rbac';
+import {Denied, audit, can, requireAcademicApprover, requirePermission, type Actor, type Permission} from './rbac';
 import {gradeQuestion, seededOrder} from './grading';
 import {diagramEnglishOnly, mirrorEnglishForNonSchool, validateQuestionShape} from './course-content';
 import * as V from './validate';
@@ -146,6 +146,7 @@ export async function archiveQuestion(db: Db, actor: Actor | null, id: string) {
 export async function reviewQuestion(db: Db, actor: Actor | null, id: string, approve: boolean) {
   const q = await questionRow(db, id);
   await scoped(db, actor, 'content.approve', q.course_id);
+  requireAcademicApprover(actor);   // questions are approved by the academic head (super administrator as fallback)
   if (q.review_status !== 'under_review') throw new Denied(409, 'This question is not awaiting review.');
   if (q.created_by === actor!.id) throw new Denied(403, 'Another reviewer must approve your question.');
   if (approve) await db.prepare("UPDATE questions SET review_status='approved',reviewed_by=?,reviewed_at=? WHERE id=?").bind(actor!.id, Date.now(), id).run();

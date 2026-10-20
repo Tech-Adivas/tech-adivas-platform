@@ -48,7 +48,9 @@ test('MFA fails closed when no encryption key is configured', () => {
 
 test('privileged roles require MFA; learners and counsellors do not', () => {
   assert.equal(mfa.mfaPolicyOn(), false, 'two-step sign-in is off unless MFA_REQUIRED=1');
-  for (const r of ['super_admin', 'institute_admin', 'admin', 'finance_admin', 'academic_head']) assert.equal(mfa.needsMfa(r), false, r + ' needs no authenticator while the policy is off');
+  // Super administrator and Finance always use an authenticator (2026-10-20); other administrator roles only when MFA_REQUIRED=1.
+  for (const r of ['super_admin', 'finance_admin']) assert.equal(mfa.needsMfa(r), true, r + ' always needs an authenticator');
+  for (const r of ['institute_admin', 'admin', 'academic_head']) assert.equal(mfa.needsMfa(r), false, r + ' needs no authenticator while the policy is off');
   process.env.MFA_REQUIRED = '1';
   for (const r of ['super_admin', 'institute_admin', 'admin', 'finance_admin', 'academic_head']) assert.equal(mfa.needsMfa(r), true, r);
   for (const r of ['learner', 'parent', 'counsellor', 'trainer']) assert.equal(mfa.needsMfa(r), false, r);

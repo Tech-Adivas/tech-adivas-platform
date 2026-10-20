@@ -1,6 +1,6 @@
 import {database, switchActiveRole, sessionRecord, limited, sessionActor, digest, sessionTtlMs} from '@/lib/security';
 import {networkKey} from '@/lib/platform';
-import {mfaEnabled, mfaPolicyOn, startSetup, confirmSetup, verifyLogin, resetMfa} from '@/lib/mfa';
+import {mfaEnabled, mfaApplies, startSetup, confirmSetup, verifyLogin, resetMfa} from '@/lib/mfa';
 import {sendQueued} from '@/lib/outbox';
 import {createResetToken, completeReset, RESET_TTL_MS} from '@/lib/reset';
 import {sendMail} from '@/lib/mailer';
@@ -33,7 +33,6 @@ export async function POST(request: Request) {
       try { return json({ok: true, role: await switchActiveRole(s(b.role, 30))}); }
       catch (e) { if (e instanceof Error && e.message === 'ROLE_NOT_HELD') return json({error: 'You do not hold that role.'}, 403); throw e; }
     }
-    if (action.startsWith('mfa') && !mfaPolicyOn()) return json({error: 'Two-step sign-in is not switched on.'}, 404);   // MFA_REQUIRED=1 turns it on
 
     if (action === 'password-reset-request') {
       const email = s(b.email).toLowerCase();
@@ -52,6 +51,8 @@ export async function POST(request: Request) {
 
     const rec = await sessionRecord();
     if (!rec) throw new Denied(403, 'Sign in to continue.');
+    // MFA_REQUIRED=1 turns two-step sign-in on for everyone it covers; Super admin and Finance always use it.
+    if (action.startsWith('mfa') && action !== 'admin-reset-mfa' && !mfaApplies(rec.role)) return json({error: 'Two-step sign-in is not switched on.'}, 404);
 
     if (action === 'mfa-setup-start') return json(await startSetup(db, rec.id, rec.email));
     if (action === 'mfa-setup-confirm' || action === 'mfa-verify') {

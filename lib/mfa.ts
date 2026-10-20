@@ -11,7 +11,12 @@ export const mfaRequiredRoles: Role[] = ['super_admin', 'institute_admin', 'admi
  * roles are then asked to set up an authenticator, and anyone who has enrolled is asked for a code at every sign-in.
  */
 export const mfaPolicyOn = () => process.env.MFA_REQUIRED === '1';
-export const needsMfa = (role: string) => mfaPolicyOn() && (mfaRequiredRoles as string[]).includes(role);
+/** Roles that ALWAYS use an authenticator and a long password, even while MFA_REQUIRED is off for everyone else (decided 2026-10-20): they can see every fee, invoice and account. */
+export const STRONG_SIGNIN_ROLES: Role[] = ['super_admin', 'finance_admin'];
+export const strongSignIn = (role: string) => (STRONG_SIGNIN_ROLES as string[]).includes(role);
+export const needsMfa = (role: string) => strongSignIn(role) || (mfaPolicyOn() && (mfaRequiredRoles as string[]).includes(role));
+/** Whether two-step sign-in applies to this person at all: the global switch, or a strong-sign-in role. */
+export const mfaApplies = (role: string) => mfaPolicyOn() || strongSignIn(role);
 
 // ---- TOTP (RFC 6238, HMAC-SHA1, 30 s, 6 digits) --------------------------------------------------------------------------
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';

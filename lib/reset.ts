@@ -21,9 +21,11 @@ export async function createResetToken(db: Db, email: string, now = Date.now()):
 }
 
 export async function completeReset(db: Db, token: string, newPassword: string, now = Date.now()) {
-  const bad = passwordProblem(newPassword); if (bad) throw new Denied(400, bad);
   if (typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token)) throw new Denied(400, 'This reset link is not valid.');
   const hash = await digest(token);
+  // Check the password against the account's role before using up the one-time link, so a too-short password can be corrected and retried.
+  const who = await db.prepare('SELECT s.role FROM password_resets r JOIN students s ON s.id=r.user_id WHERE r.token_hash=?').bind(hash).first<{role: string}>();
+  const bad = passwordProblem(newPassword, who?.role); if (bad) throw new Denied(400, bad);
   const claimed = await db.prepare('UPDATE password_resets SET used=1 WHERE token_hash=? AND used=0 AND expires>?').bind(hash, now).run();   // atomic one-time claim
   if (!claimed.meta.changes) throw new Denied(400, 'This reset link is invalid, expired or already used.');
   const row = await db.prepare('SELECT r.user_id,r.purpose,s.active FROM password_resets r JOIN students s ON s.id=r.user_id WHERE r.token_hash=?').bind(hash).first<any>();

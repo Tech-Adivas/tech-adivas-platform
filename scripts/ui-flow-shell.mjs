@@ -2,6 +2,8 @@
 // role list, neutral field focus, phone menu, trainer view.
 import puppeteer from 'puppeteer-core';
 import {readFileSync} from 'node:fs';
+import {loadLib} from '../tests/load-ts.mjs';
+const mfa = await (await loadLib(['rbac', 'passwords', 'mfa']))('mfa');
 const BASE = process.env.BASE || 'http://localhost:3112';
 if (!/localhost|127\.0\.0\.1/.test(BASE)) process.exit(1);
 const creds = JSON.parse(readFileSync('.local/test-credentials.json', 'utf8')).accounts, who = p => creds.find(a => a.email.startsWith(p + '@'));
@@ -11,7 +13,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const waitText = (page, re, ms = 15000) => page.waitForFunction(r => new RegExp(r, 'i').test(document.body?.innerText || ''), {timeout: ms}, re.source).then(() => true).catch(() => false);
 async function session(role, width = 1440) {
   const a = who(role), r = await fetch(BASE + '/api/portal', {method: 'POST', headers: {'Content-Type': 'application/json', Origin: BASE}, body: JSON.stringify({action: 'login', email: a.email, password: a.password})});
-  const c = r.headers.getSetCookie()[0].split(';')[0], i = c.indexOf('='), ctx = await browser.createBrowserContext(), p = await ctx.newPage(); await p.setViewport({width, height: 900}); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+  const c = r.headers.getSetCookie()[0].split(';')[0], i = c.indexOf('='), ctx = await browser.createBrowserContext(), p = await ctx.newPage();
+  // Super administrator and Finance always confirm with an authenticator code (2026-10-20); the demo stores each account's secret.
+  const j = await r.clone().json().catch(() => ({}));
+  if (j.mfa === 'required' && a.secret) await fetch(BASE + '/api/auth', {method: 'POST', headers: {'Content-Type': 'application/json', Origin: BASE, cookie: c}, body: JSON.stringify({action: 'mfa-verify', code: mfa.hotp(mfa.base32Decode(a.secret), mfa.timeStep(Date.now()))})}); await p.setViewport({width, height: 900}); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await p.setCookie({name: c.slice(0, i), value: c.slice(i + 1), url: BASE}); return p;
 }
 const setVal = (p, sel, v) => p.evaluate((sel, v) => { const el = document.querySelector(sel); if (!el) return false; const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v); el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', {bubbles: true})); return true; }, sel, v);

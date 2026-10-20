@@ -149,9 +149,10 @@ export async function assignLead(db: Db, actor: Actor | null, id: string, counse
   await requirePermission(db, actor, 'leads.assign');
   const c = await db.prepare("SELECT id FROM students WHERE id=? AND role='counsellor' AND active=1").bind(counsellorId).first();
   if (!c) throw new Denied(400, 'Choose an active counsellor.');
+  const before = await db.prepare('SELECT owner_id FROM leads WHERE id=?').bind(id).first<{owner_id: string | null}>();
   const r = await db.prepare('UPDATE leads SET owner_id=?,updated=? WHERE id=?').bind(counsellorId, Date.now(), id).run();
   if (!r.meta.changes) throw new Denied(404, 'Lead not found.');
-  await audit(db, actor!, 'lead-assign', id + ':' + counsellorId);
+  await audit(db, actor!, 'lead-assign', id + ':' + counsellorId, {owner: {from: before?.owner_id ?? null, to: counsellorId}});
   return {ok: true};
 }
 

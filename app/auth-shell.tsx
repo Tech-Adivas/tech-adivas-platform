@@ -17,7 +17,7 @@ export function AuthShell({children, wide = false}: {children: React.ReactNode; 
             <li><BriefcaseBusiness size={20} aria-hidden="true" /><div><strong>Institute staff</strong><span>Admissions, academics, certificates and reporting.</span></div></li>
           </ul>
         </div>
-        <p className="au-foot"><ShieldCheck size={16} aria-hidden="true" /> Access is by invitation. Records are protected by role-based permissions and an audit trail.<br /><strong>Authorized Study Centre of TCPS IT Education Pvt Ltd</strong></p>
+        <p className="au-foot"><ShieldCheck size={16} aria-hidden="true" /> Access is by invitation. Records are protected by role-based permissions and an audit trail.<br /><strong>Authorised Training Centre of TCPS IT Education</strong></p>
       </aside>
       <main id="main" className="au-main"><div className={'au-card' + (wide ? ' wide' : '')}>{children}</div></main>
     </div>

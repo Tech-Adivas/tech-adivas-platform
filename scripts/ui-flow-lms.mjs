@@ -56,33 +56,33 @@ const acA = await api('academic'), adA = await api('institute');
 // a quiz draws exactly 20 questions, so the bank needs at least 20 approved ones: bulk-import ten more (this also exercises the CSV import)
 const head = 'week,level,type,skill,difficulty,marks,outcome,question_en,question_ta,explanation_en,explanation_ta,answer,option1_en,option2_en,option3_en,option1_ta,option2_ta,option3_ta';
 const extra = Array.from({length: 20}, (_, i) => `1,college,mcq,Practice ${i + 1},1,1,,Practice question number ${i + 1} ${Date.now().toString(36)}?,பயிற்சி கேள்வி எண் ${i + 1}?,Option one is the right answer here.,முதல் தேர்வு சரியான விடை.,1,Right,Wrong A,Wrong B,சரி,தவறு அ,தவறு ஆ`);
-const imp = await (await api('academic')).post('/api/quiz', {action: 'import-questions', courseId: 'computer-basics', format: 'csv', text: [head, ...extra].join('\r\n'), commit: true});
+const imp = await (await api('institute')).post('/api/quiz', {action: 'import-questions', courseId: 'computer-basics', format: 'csv', text: [head, ...extra].join('\r\n'), commit: true});
 step(imp.status === 200 && imp.json.imported === 20, 'twenty extra questions are bulk-imported from a CSV file (set-up)');
 const drafts = ((await acA.get('/api/quiz?op=questions&course=computer-basics&status=draft')).questions || []), approvedBefore = ((await acA.get('/api/quiz?op=questions&course=computer-basics&status=approved')).questions || []).length;
-for (const q of drafts) { await acA.post('/api/quiz', {action: 'submit-question', id: q.id}); await adA.post('/api/quiz', {action: 'review-question', id: q.id, approve: true}); }
+for (const q of drafts) { await adA.post('/api/quiz', {action: 'submit-question', id: q.id}); await acA.post('/api/quiz', {action: 'review-question', id: q.id, approve: true}); }   // questions are approved by the academic head (2026-10-20)
 step(drafts.length + approvedBefore >= 5, `${drafts.length + approvedBefore} imported questions are approved by two different people (set-up)`);
 
-// ---- 1. academic head writes a question through the form ----
-const ac = await login('academic'); await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'});
-step(await chooseCourse(ac), 'the academic head opens Assessments → Questions for Computer Basics');
-await ac.evaluate(() => { const d = [...document.querySelectorAll('details')].find(x => /Add or import questions/.test(x.querySelector('summary')?.textContent || '')); if (d) d.open = true; });   // the authoring tools sit in a collapsible panel
-await clickText(ac, 'summary', 'Write a new question'); await ac.waitForSelector('form.qf');
-await clickText(ac, 'button', 'Save as draft', 'form.qf');
-step(await waitText(ac, /English question must be at least 8 characters|Something went wrong/) && await ac.evaluate(() => document.querySelectorAll('form.qf [aria-invalid=true]').length >= 2), 'an empty question form shows a specific message beside each missing field');
-await setLabel(ac, 'form.qf', 'Skill', 'Saving files'); await setLabel(ac, 'form.qf', 'Question (English)', QTEXT); await setLabel(ac, 'form.qf', 'கேள்வி', 'தற்போதைய கோப்பைச் சேமிக்கும் விசை சேர்க்கை எது?');
-await setLabel(ac, 'form.qf', 'Question (English)', 'Short'); await clickText(ac, 'button', 'Save as draft', 'form.qf'); step(await waitText(ac, /English question must be at least 8 characters|Something went wrong/), 'a too-short question is refused with a clear message');
-await setLabel(ac, 'form.qf', 'Question (English)', QTEXT);
+// ---- 1. an institute administrator writes a question through the form ----
+const au = await login('institute'); await au.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'});
+step(await chooseCourse(au), 'the institute administrator opens Assessments → Questions for Computer Basics');
+await au.evaluate(() => { const d = [...document.querySelectorAll('details')].find(x => /Add or import questions/.test(x.querySelector('summary')?.textContent || '')); if (d) d.open = true; });   // the authoring tools sit in a collapsible panel
+await clickText(au, 'summary', 'Write a new question'); await au.waitForSelector('form.qf');
+await clickText(au, 'button', 'Save as draft', 'form.qf');
+step(await waitText(au, /English question must be at least 8 characters|Something went wrong/) && await au.evaluate(() => document.querySelectorAll('form.qf [aria-invalid=true]').length >= 2), 'an empty question form shows a specific message beside each missing field');
+await setLabel(au, 'form.qf', 'Skill', 'Saving files'); await setLabel(au, 'form.qf', 'Question (English)', QTEXT); await setLabel(au, 'form.qf', 'கேள்வி', 'தற்போதைய கோப்பைச் சேமிக்கும் விசை சேர்க்கை எது?');
+await setLabel(au, 'form.qf', 'Question (English)', 'Short'); await clickText(au, 'button', 'Save as draft', 'form.qf'); step(await waitText(au, /English question must be at least 8 characters|Something went wrong/), 'a too-short question is refused with a clear message');
+await setLabel(au, 'form.qf', 'Question (English)', QTEXT);
 const opts = [['Ctrl + S', 'Ctrl + S', 'Ctrl + S விசை'], ['Ctrl + P', 'Ctrl + P', 'Ctrl + P விசை'], ['Ctrl + X', 'Ctrl + X', 'Ctrl + X விசை'], ['Ctrl + Z', 'Ctrl + Z', 'Ctrl + Z விசை']];
-for (let i = 0; i < 4; i++) { await setLabel(ac, 'form.qf', `Option ${i + 1} (English)`, opts[i][0]); await setLabel(ac, 'form.qf', `தேர்வு ${i + 1}`, opts[i][2]); }
-await setLabel(ac, 'form.qf', 'Explanation shown after results', 'Control and S saves the file you are working on.'); await setLabel(ac, 'form.qf', 'விளக்கம்', 'Control மற்றும் S விசைகள் கோப்பைச் சேமிக்கும்.');
-await ac.evaluate(() => document.querySelector('form.qf input[name=correct]').click()); await clickText(ac, 'button', 'Save as draft', 'form.qf');
-step(await waitText(ac, /Question saved as a draft/), 'a valid question is saved as a draft');
-await sleep(800); step(await rowClick(ac, QTEXT, 'Send for review'), 'the author sends it for review'); step(await waitText(ac, /Sent for review/), 'it moves to review');
+for (let i = 0; i < 4; i++) { await setLabel(au, 'form.qf', `Option ${i + 1} (English)`, opts[i][0]); await setLabel(au, 'form.qf', `தேர்வு ${i + 1}`, opts[i][2]); }
+await setLabel(au, 'form.qf', 'Explanation shown after results', 'Control and S saves the file you are working on.'); await setLabel(au, 'form.qf', 'விளக்கம்', 'Control மற்றும் S விசைகள் கோப்பைச் சேமிக்கும்.');
+await au.evaluate(() => document.querySelector('form.qf input[name=correct]').click()); await clickText(au, 'button', 'Save as draft', 'form.qf');
+step(await waitText(au, /Question saved as a draft/), 'a valid question is saved as a draft');
+await sleep(800); step(await rowClick(au, QTEXT, 'Send for review'), 'the author sends it for review'); step(await waitText(au, /Sent for review/), 'it moves to review');
 
-// ---- 2. a different administrator approves it ----
-const ad = await login('institute'); await ad.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ad);
-await ad.evaluate(() => [...document.querySelectorAll('button')].find(b => /^Awaiting review/.test(b.textContent.trim()))?.click()); await sleep(1500);   // review status is a filter button now
-await waitRow(ad, QTEXT); const approvedQ = await rowClick(ad, QTEXT, 'Approve question') && await waitText(ad, /Approved/); step(approvedQ, 'a different administrator approves the question'); if (!approvedQ) console.log('DEBUG', JSON.stringify(await ad.evaluate(() => ({tabs: [...document.querySelectorAll('[role=tab]')].map(t => t.textContent + (t.getAttribute('aria-selected') === 'true' ? '*' : '')), rows: [...document.querySelectorAll('tbody tr, .qb-question-card, .qa-card')].slice(0, 3).map(r => r.innerText.slice(0, 80)), course: [...document.querySelectorAll('label')].find(l => l.textContent.startsWith('Course'))?.querySelector('select')?.selectedOptions[0]?.textContent, msg: document.querySelector('.st-msg')?.textContent}))));
+// ---- 2. the academic head approves it (questions are approved by the academic head) ----
+const ac = await login('academic'), ad = au; await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ac);
+await ac.evaluate(() => [...document.querySelectorAll('button')].find(b => /^Awaiting review/.test(b.textContent.trim()))?.click()); await sleep(1500);   // review status is a filter button now
+await waitRow(ac, QTEXT); const approvedQ = await rowClick(ac, QTEXT, 'Approve question') && await waitText(ac, /Approved/); step(approvedQ, 'the academic head approves the question'); if (!approvedQ) console.log('DEBUG', JSON.stringify(await ac.evaluate(() => ({tabs: [...document.querySelectorAll('[role=tab]')].map(t => t.textContent + (t.getAttribute('aria-selected') === 'true' ? '*' : '')), rows: [...document.querySelectorAll('tbody tr, .qb-question-card, .qa-card')].slice(0, 3).map(r => r.innerText.slice(0, 80)), course: [...document.querySelectorAll('label')].find(l => l.textContent.startsWith('Course'))?.querySelector('select')?.selectedOptions[0]?.textContent, msg: document.querySelector('.st-msg')?.textContent}))));
 
 // ---- 3. academic head builds the quiz ----
 await ac.goto(BASE + '/admin/questions', {waitUntil: 'domcontentloaded'}); await chooseCourse(ac); await ac.evaluate(() => [...document.querySelectorAll('button[role=tab], button')].find(b => /^Weekly assessments/.test(b.textContent.trim()))?.click()); await sleep(600); await clickText(ac, 'summary', 'Create an assessment'); await sleep(300);

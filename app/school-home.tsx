@@ -2,6 +2,7 @@ import {ArrowUpRight, Sparkles, Layers, Route, ShieldCheck, BookOpen, FlaskConic
 import {EducationHeader, EducationFooter} from './education';
 import {QuickContact} from './quick-contact';
 import {JsonLd} from './json-ld';
+import {PeopleSection} from './people-section';
 import {courses, levelLabel} from '@/lib/taxonomy';
 import {homeAreas} from '@/lib/home-areas';
 import {loadCourseContent} from '@/lib/course-content-server';
@@ -9,7 +10,7 @@ import {database} from '@/lib/security';
 import {openBatches} from '@/lib/ops';
 import {modeLabel} from '@/lib/batch-labels';
 import {faqLd} from '@/lib/seo';
-import {CONTACT_PHONE, CONTACT_PHONE_LABEL, OFFICE_ADDRESS} from '@/lib/site';
+import {CONTACT_PHONE, CONTACT_PHONE_LABEL, OFFICE_ADDRESS, OPENING_HOURS} from '@/lib/site';
 import {audiences} from '@/lib/audiences';
 import {flagshipRoutes, routeCommitment} from '@/lib/flagship-routes';
 import {AskAdivas, TryIt, type TryQ} from './genz-home';
@@ -60,19 +61,13 @@ export async function SchoolHome() {
           <a className="sh-btn red" href="/school/path" data-ev="cta_finder">Find my learning path <ArrowUpRight size={18} aria-hidden="true" /></a>
           <a className="sh-btn line" href="#try" data-ev="cta_sample">Try a 60-second sample challenge</a>
         </div>
-        <aside className="gz-ask sh-hero-contact" aria-label="Talk to ADIVAS">
-          <p className="sh-hc-k">Prefer to talk?</p>
-          <p>Ask about courses, fees and batch timings. A counsellor replies; nothing is booked until they confirm it with you.</p>
-          <QuickContact />
-          <a className="sh-hc-link" href="/school/contact?interest=Counselling">Request counselling →</a>
-        </aside>
+        <AskAdivas goals={goals} courses={hc} />
       </div></div></section>
 
       <section id="goals" className="sh-sec" aria-labelledby="sh-goals"><div className="sh-wrap">
         <p className="sh-eyebrow">Choose your goal</p>
         <h2 id="sh-goals">Who is the learning for?</h2>
         <ul className="sh-goals">{audiences.map(a => <li key={a.id}><a href={'/school/for/' + a.slug} data-ev="goal" data-ref={a.slug}><b>{a.label}</b><span>{a.intro}</span></a></li>)}</ul>
-        <div className="sh-ask-row"><p className="sh-sub">Or describe your goal in your own words:</p><AskAdivas goals={goals} courses={hc} /></div>
       </div></section>
 
       <section id="routes" className="sh-sec sh-alt" aria-labelledby="sh-routes"><div className="sh-wrap">
@@ -119,6 +114,8 @@ export async function SchoolHome() {
         </ul>
       </div></section>
 
+      <PeopleSection />
+
       {tq.length > 0 && <section id="try" className="sh-sec sh-alt" aria-labelledby="sh-try"><div className="sh-wrap">
         <p className="sh-eyebrow">Sample challenge</p>
         <h2 id="sh-try">Try it in <em>60 seconds.</em></h2>
@@ -132,6 +129,7 @@ export async function SchoolHome() {
           <p className="sh-eyebrow">Visit us in Madurai</p>
           <h2 id="sh-visit">ADIVAS School of Future Technologies</h2>
           <address>{OFFICE_ADDRESS.line1}<br />{OFFICE_ADDRESS.line2}<br />{OFFICE_ADDRESS.line3}</address>
+          <dl className="sh-hours" aria-label="Opening hours">{OPENING_HOURS.map(h => <div key={h.days}><dt>{h.days}</dt><dd>{h.label}</dd></div>)}<div><dt>Sunday</dt><dd>Closed</dd></div></dl>
           <p className="sh-sub">Call or WhatsApp <a href={`tel:${CONTACT_PHONE}`} data-ev="phone_click">{CONTACT_PHONE_LABEL}</a> before you visit so a counsellor is free to meet you.</p>
           <QuickContact />
         </div>
@@ -146,7 +144,7 @@ export async function SchoolHome() {
         <div><h2>Find your starting point.</h2><p>See suggested programmes with reasons, what you will build and what to know first. No contact details needed to see them.</p></div>
         <a className="sh-btn red" href="/school/path" data-ev="cta_finder">Find my learning path <ArrowUpRight size={18} aria-hidden="true" /></a>
       </div>
-      <p className="sh-wrap sh-assoc"><strong>Authorized Study Centre of TCPS IT Education Pvt Ltd</strong></p></section>
+      <p className="sh-wrap sh-assoc"><strong>Authorised Training Centre of TCPS IT Education</strong></p></section>
     </main>
     <EducationFooter />
   </>;

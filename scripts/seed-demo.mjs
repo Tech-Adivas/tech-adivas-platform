@@ -24,7 +24,8 @@ class Client {
 }
 const must = (r, what) => { if (r.status !== 200) throw new Error(`${what} failed (${r.status}): ${JSON.stringify(r.json)}`); return r; };
 // DEMO_PASSWORD (optional) gives every demo account the same password so it is easy to type; otherwise each gets a random one.
-const pw = () => process.env.DEMO_PASSWORD || randomBytes(9).toString('hex') + 'Aa1!';
+// Super administrator and Finance accounts need 12+ characters (lib/passwords.ts), so they get a longer demo password.
+const pw = (role = '') => { const base = process.env.DEMO_PASSWORD || randomBytes(9).toString('hex') + 'Aa1!'; return ['super_admin', 'finance_admin'].includes(role) && base.length < 12 + 8 ? base + '#Secure26' : base; };
 
 // Signs in; enrols an authenticator when asked (privileged roles). Returns the client and the authenticator secret, if any.
 async function signIn(email, password, tryNew) {
@@ -52,7 +53,7 @@ const accounts = [{key: 'admin', role: 'admin (legacy administrator)', name: 'Ow
 async function make(key, role, label, name, email, where, audience = 'college') {
   const created = must(await admin.post('/api/portal', {action: 'admin-create', name, email, phone: '9000000000', place: 'Madurai', role, audience}), 'create ' + key);
   const s = await signIn(email, created.json.password);
-  const finalPw = pw(); must(await s.c.post('/api/portal', {action: 'password', password: finalPw}), 'set password ' + key);
+  const finalPw = pw(role); must(await s.c.post('/api/portal', {action: 'password', password: finalPw}), 'set password ' + key);
   accounts.push({key, role: label, name, email, password: finalPw, secret: s.secret, where});
   return {id: created.json.id, c: s.c};
 }
@@ -117,10 +118,12 @@ if (/^(127\.0\.0\.1|localhost)$/.test(process.env.PGHOST || '') && process.env.N
   const pool = new pg.Pool({host: process.env.PGHOST, port: Number(process.env.PGPORT) || 5432, user: process.env.PGUSER, password: process.env.PGPASSWORD, database: process.env.PGDATABASE, max: 1});
   const key = mfa.keyFromEnv();
   for (const x of accounts) {
-    const salt = pwlib.randomToken(16), hash = await pwlib.passwordHash(FIXED_PASSWORD, salt, pwlib.PASSWORD_ITERATIONS);
+    // Super administrator and Finance need 12+ characters (lib/passwords.ts), so they get a longer fixed demo password.
+    const fixedPw = /^(Super administrator|Finance)/.test(x.role) || ['super', 'finance'].includes(x.key) ? FIXED_PASSWORD + '#Secure26' : FIXED_PASSWORD;
+    const salt = pwlib.randomToken(16), hash = await pwlib.passwordHash(fixedPw, salt, pwlib.PASSWORD_ITERATIONS);
     const r = await pool.query('UPDATE students SET password_hash=$1,salt=$2,hash_iterations=$3,must_change=0 WHERE lower(email)=lower($4)', [hash, salt, pwlib.PASSWORD_ITERATIONS, x.email]);
     if (r.rowCount !== 1) throw new Error('could not set the demo password for ' + x.email);
-    x.password = FIXED_PASSWORD;
+    x.password = fixedPw;
     if (x.secret) {
       const fixed = createHash('sha256').update('adivas-demo-authenticator:' + x.email.toLowerCase()).digest().subarray(0, 20);
       await pool.query('UPDATE mfa_secrets SET secret_enc=$1,last_step=0 WHERE user_id=(SELECT id FROM students WHERE lower(email)=lower($2))', [mfa.encryptSecret(fixed, key), x.email]);

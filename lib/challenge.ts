@@ -55,7 +55,7 @@ function poolOf(subject: Subject, tier: Tier, provide: Provider, higher: 'exclud
   const out: Item[] = [];
   for (const course of courses.filter(c => c.subject === subject && (higher === 'any' || (higher === 'only') === higherProgramme(c)))) {
     const content = provide(course.id);
-    if (!content) continue;
+    if (!content || !content.audiences.some(a => a.tier === tier)) continue;   // a course only lends questions to the audiences it is written for
     for (const q of content.questions) if (q.tier === tier && q.difficulty <= maxDifficulty[tier] && q.scope !== 'course' && !isQuarantined(course.id, q.id)) out.push({course, content, q});
   }
   return out;
