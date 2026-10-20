@@ -15,15 +15,15 @@ export default async function PlacementsPage() {
     <><EducationHeader /><main id="main" className="cx-page"><div className="cx-wrap pg">
       <span className="pg-eyebrow">Placement assistance</span>
       <h1>From learning to your first job, with support at every step.</h1>
-      <p className="pg-lead">Every enrolled learner gets placement assistance: a job-ready resume, AI-supported mock interviews with human feedback, a verified Skill Passport that shows employers what you can do, and introductions to openings shared with ADIVAS.</p>
+      <p className="pg-lead">We prepare you for employment; we do not guarantee employment. College and working learners enrolled with ADIVAS get placement assistance: a resume builder, AI mock-interview practice, a Skill Passport that records your assessed progress, and openings shared with ADIVAS by employers. School learners get study and progression guidance instead.</p>
       <div className="pg-actions"><a className="button primary" href="/school/contact?interest=Placement%20assistance">Ask about placement assistance</a><a className="button outline" href="/school/courses?subject=employability">See career-skills courses</a></div>
 
       <h2 id="pj">Your placement journey</h2>
       <ol className="pg-journey" aria-labelledby="pj">
-        <li><span>01</span><h3>Job-ready resume</h3><p>Structure, achievements and ATS-friendly formatting, reviewed one to one.</p><a href="/school/courses/resume-building">Resume Building →</a></li>
-        <li><span>02</span><h3>Mock interviews</h3><p>AI-supported practice interviews, then feedback from a person on what to improve.</p><a href="/school/courses/ai-mock-interview">AI Mock Interview →</a></li>
-        <li><span>03</span><h3>Skill Passport</h3><p>A shareable record of the projects and checkpoints you have passed, with a link employers can verify.</p><a href="/school/how-you-learn">How it works →</a></li>
-        <li><span>04</span><h3>Openings and introductions</h3><p>Openings shared with ADIVAS by employers, matched to your skills, with preparation before each interview.</p><a href="/school/contact?interest=Placement%20assistance">Talk to a counsellor →</a></li>
+        <li><span>01</span><h3>Job-ready resume</h3><p>Build a resume around your projects with a guided builder: structure, achievements and ATS-friendly formatting. You can ask a counsellor to look at it.</p><a href="/school/courses/resume-building">Resume Building →</a></li>
+        <li><span>02</span><h3>Mock interviews</h3><p>Practise interviews with an AI interviewer and get written feedback on what to improve. Practice is private to you.</p><a href="/school/courses/ai-mock-interview">AI Mock Interview →</a></li>
+        <li><span>03</span><h3>Skill Passport</h3><p>A record of your progress in each skill, from weeks completed to work accepted by a trainer. You choose whether to share a private link, and you can revoke it.</p><a href="/school/how-you-learn">How it works →</a></li>
+        <li><span>04</span><h3>Openings and introductions</h3><p>Openings shared with ADIVAS by employers, shown when you meet their stated requirements. Sharing an opening is not an interview offer or a job.</p><a href="/school/contact?interest=Placement%20assistance">Talk to a counsellor →</a></li>
       </ol>
       <p className="pg-small">Placement assistance supports your job search; it is not a guarantee of a job or an internship.</p>
 

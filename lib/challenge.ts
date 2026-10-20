@@ -3,6 +3,7 @@ import {courses, levels, subjects, levelLabel, type Course, type Subject} from '
 import {gradeQuestion, seededOrder} from './grading';
 import {baselineContent} from './content-store';
 import {diagramEnglishOnly, type CourseContent, type Question, type Tier} from './course-content';
+import {isQuarantined} from './quarantine';
 
 /**
  * ADIVAS Skill Challenge: a short, stateless, server-graded taste of practical learning. The challenge needs no account: a short sign-up (name, contact details, level, place) comes first so the result can be emailed and a counsellor can follow up. Answers are not stored,
@@ -44,7 +45,8 @@ const qid = (c: CourseContent, q: Question) => `${c.id}:${q.id}`;
 /** Subjects whose questions top up a small pool, most closely related first, so every level always gets a full set. Same audience level only. */
 const related: Partial<Record<Subject, Subject[]>> = {
   'cloud-devops': ['hardware-security', 'fundamentals', 'programming'], 'hardware-security': ['cloud-devops', 'fundamentals'], 'digital-business': ['employability', 'fundamentals'],
-  'ai-data': ['programming', 'fundamentals'], 'accounting': ['fundamentals', 'digital-business', 'employability'], 'cad-design': ['fundamentals'], 'employability': ['fundamentals'], 'fundamentals': ['programming'], 'programming': ['fundamentals'],
+  // AI & Data has a large pool of its own (50+ per level); borrowing programming questions put full-stack items into AI challenges.
+  'ai-data': [], 'accounting': ['fundamentals', 'digital-business', 'employability'], 'cad-design': ['fundamentals'], 'employability': ['fundamentals'], 'fundamentals': ['programming'], 'programming': ['fundamentals'],
 };
 type Item = {course: Course; content: CourseContent; q: Question};
 /** Diploma and postgraduate programmes are not for school students, so at school level their questions are never used. */
@@ -54,7 +56,7 @@ function poolOf(subject: Subject, tier: Tier, provide: Provider, higher: 'exclud
   for (const course of courses.filter(c => c.subject === subject && (higher === 'any' || (higher === 'only') === higherProgramme(c)))) {
     const content = provide(course.id);
     if (!content) continue;
-    for (const q of content.questions) if (q.tier === tier && q.difficulty <= maxDifficulty[tier] && q.scope !== 'course') out.push({course, content, q});
+    for (const q of content.questions) if (q.tier === tier && q.difficulty <= maxDifficulty[tier] && q.scope !== 'course' && !isQuarantined(course.id, q.id)) out.push({course, content, q});
   }
   return out;
 }

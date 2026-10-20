@@ -337,7 +337,7 @@ export async function issueCertificate(db: Db, actor: Actor | null, studentId: s
   if (reasonCheck && !reasonCheck.ok) throw new Denied(400, reasonCheck.error);
   const reason = reasonCheck?.ok ? reasonCheck.value : '';
   const el = await certificateEligibility(db, studentId, courseId, now, policy);
-  // A course's mandatory components and score gates (capstone, viva, practical examination, weighted pass mark) can never be waived by an override.
+  // A course's mandatory components and score gates (Portfolio Project, viva, practical examination, weighted pass mark) can never be waived by an override.
   const blocked = el.checks.filter((c: {ok: boolean; blocking?: boolean}) => c.blocking && !c.ok);
   if (blocked.length) throw Object.assign(new Denied(409, 'The learner has not met the course\'s certification requirements, which cannot be waived: ' + blocked.map((c: {name: string; detail: string}) => `${c.name} (${c.detail})`).join('; ')), {checks: el.checks});
   if (!el.eligible && reason.length < 10) throw Object.assign(new Denied(409, 'The learner has not met every completion requirement: ' + el.checks.filter(c => !c.ok).map(c => `${c.name} (${c.detail})`).join('; ')), {checks: el.checks});

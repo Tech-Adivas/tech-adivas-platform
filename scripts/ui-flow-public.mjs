@@ -70,7 +70,7 @@ for (const [name, path] of [['Tech Adivas contact', '/contact'], ['school contac
   step(await p.evaluate(() => ['first', 'last', 'phone', 'email', 'audience', 'place', 'comments'].every(n => document.querySelector(`[name=${n}]`))), 'the sign-up asks first name, last name, phone, email, who you are, place and comments');
   step(!(await p.$('[name=organisation]')), 'no school, college or company box until you say who you are');
   step(!(await hasTamilSwitch()), 'no Tamil switch is offered before you say you are a school student');
-  await clickText(p, 'button', 'Start the challenge'); await sleep(400);
+  await clickText(p, 'button', 'Sign up and start'); await sleep(400);
   const errs = await p.$$eval('.fld-err', e => e.map(x => x.textContent));
   step(errs.length >= 6 && errs.some(x => /First name/i.test(x)) && errs.some(x => /agree/i.test(x)) && errs.some(x => /area|curious/i.test(x)), `an empty sign-up shows a message beside each missing field (${errs.length})`);
   step(await p.evaluate(() => document.activeElement?.getAttribute('name') === 'first' && document.activeElement.getBoundingClientRect().top >= 0), 'a failed submit takes you to the first field with a problem');
@@ -82,7 +82,7 @@ for (const [name, path] of [['Tech Adivas contact', '/contact'], ['school contac
   step(/College name/.test(await p.$eval('[name=organisation]', e => e.closest('label').textContent)), 'college: asks for the college name');
   await p.type('[name=first]', 'Priya'); await p.type('[name=last]', 'Raman'); await p.type('[name=phone]', '98765 43210'); await p.type('[name=email]', 'priya.raman@example.com'); await p.type('[name=organisation]', 'Madurai Arts College'); await p.type('[name=place]', 'Madurai'); await p.type('[name=comments]', 'Interested in coding.');
   await clickText(p, 'button[role=radio]', 'Programming'); await p.click('.cs-consent input'); await sleep(200);
-  await clickText(p, 'button', 'Start the challenge');
+  await clickText(p, 'button', 'Sign up and start');
   step(await waitText(p, /Question 1 \/ 15|1 \/ 15/i, 15000), 'after the sign-up the challenge starts with its first question');
   for (let i = 0; i < 15; i++) {
     await p.evaluate(() => { const inp = document.querySelector('main input[type=radio],main input[type=checkbox]'); if (inp) inp.click(); });

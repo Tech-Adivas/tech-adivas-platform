@@ -1,3 +1,4 @@
+import {CONTACT_PHONE, CONTACT_PHONE_LABEL} from '@/lib/site';
 const UPDATED = '13 October 2026';
 
 /** The learner and parent privacy notice, shared by the public page and the in-portal page so both always say the same thing. It describes what the platform actually does. */
@@ -47,7 +48,7 @@ export function PrivacyBody() {
 
       <section><h2>Questions</h2>
         <p>Use fictional examples in practical work. To ask a question about your information, write to the institute or call us.</p>
-        <a href="tel:+917904490016">Contact ADIVAS: 79044 90016</a></section>
+        <a href={`tel:${CONTACT_PHONE}`}>Contact ADIVAS: {CONTACT_PHONE_LABEL}</a></section>
     </main>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 import {SequenceInput} from './question-input';
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
+import {track} from './track';
 import {Diagram, type Lang} from './diagram';
 import {tiers, type Question, type Tier} from '@/lib/course-content';
 
@@ -50,6 +51,7 @@ export function PracticeLab({questions, courseId}: {questions: Question[]; cours
   function reset(t: Tier) { setTier(t); setIdx(0); setDone(false); setAnswers(a => { const n = {...a}; for (const x of questions.filter(x => x.tier === t)) delete n[x.id]; return n; }); }
   const set = (id: string, patch: Partial<Answer>) => setAnswers(a => ({...a, [id]: {...a[id], ...patch}}));
 
+  useEffect(() => { if (done && courseId && location.pathname.startsWith('/school/')) track('trial_done', courseId); }, [done, courseId]);   // public skill trial only, not LMS practice
   if (!q) return null;
   const a = answers[q.id] || {};
   const txt = q[lang];

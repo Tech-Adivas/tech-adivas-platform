@@ -591,3 +591,11 @@ Image `release-20261018-46` (digest sha256:9ce651f4…45e1). Live revisions: edu
 - Counsellor "My day" (/admin/my-day) and Finance "Collections" (/admin/collections) and "Invoices" (/admin/invoices) pages, data from lib/desk.ts via GET /api/desk (blocked on the corporate host). Counsellors land on My day (menu: My day, Leads); Finance lands on Collections (menu: Collections, Invoices, Fees); the Super administrator also gets Collections and Invoices.
 - Permissions: counsellors see only their own leads, administrators the whole team; finance figures need invoices.read_all. Seats are counts only.
 - Verified: 579 unit tests (3 new in tests/desk.test.mjs), e2e 508/0, staff/LMS/shell/public/general browser flows; live pages 200, signed-out API 403, corporate host 404.
+
+## Release 47 (live 2026-10-20): learner-first experience
+
+Image `release-20261020-47` (digest sha256:56cbf70f…a879). Live revisions: education `adivas-education-00157-lup`, engineering `adivas-engineering-00079-muq`. Rollback target: `00155-rig` / `00077-noc` (release 46). Backup taken first; **migration 040 applied** (additive: lead request type `visit`, `callback_window`, `landing`; wider `site_events` name constraint). Old code works with it.
+
+Goal pages, eight flagship routes, decision-led homepage, Certificates & recognition page, course-page decision facts, path finder (study time, URL state, context to enquiry), optional Skill Challenge sign-up, AI-only AI challenges and a question quarantine, centre-visit and callback-time enquiries, school contact enquiries become counsellor leads, honest placement wording, "Portfolio Project" wording, catalogue audience filter, 13 anonymous funnel events, sitemap and single-source phone. Full detail, tests and open decisions: `45-LEARNER-FIRST-HANDOVER.md`; review and proposals: `42`, `43`, `44`.
+
+Verified: 585 unit, e2e 508/0, journeys 26/0, staff/LMS/studio/shell/public/general/home browser suites all passed; live pages, sitemap, fee and lead-access checks passed; live performance comparable to release 46 with less transfer.

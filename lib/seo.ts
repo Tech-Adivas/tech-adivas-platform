@@ -1,4 +1,5 @@
 import type {Metadata} from 'next';
+import {CONTACT_PHONE} from './site';
 
 /**
  * Search and sharing metadata, defined once. Every public page gets a unique title and description, a canonical address, share cards,
@@ -9,7 +10,8 @@ export const isCorporate = () => process.env.APP_SURFACE === 'engineering';
 export const siteBase = () => (process.env.CANONICAL_URL || process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 export const COMPANY = {name: 'Tech Adivas Software Solutions Pvt Ltd', short: 'Tech Adivas', email: 'contact@techadivas.com', logo: '/brand/ta-tile-96.png'};
-export const SCHOOL = {name: 'ADIVAS School of Future Technologies', short: 'ADIVAS', phone: '+91 79044 90016'};
+// Phone comes from lib/site.ts, the single source of the public contact details, so the structured data can never drift from the page.
+export const SCHOOL = {name: 'ADIVAS School of Future Technologies', short: 'ADIVAS', phone: CONTACT_PHONE};
 export const ADDRESS = {streetAddress: '231, 1st Floor, Church Road, Anna Nagar', addressLocality: 'Madurai', addressRegion: 'Tamil Nadu', postalCode: '625020', addressCountry: 'IN'};
 
 /** Search results show about 60 characters of a title and 155 of a description; longer text is cut mid-sentence. */

@@ -77,17 +77,17 @@ export function TryIt({questions}: {questions: TryQ[]}) {
 }
 
 function TryCard({q, lang}: {q: TryQ; lang: 'en' | 'ta'}) {
-  const [chosen, setChosen] = useState<number | null>(null), [left, setLeft] = useState(60), [started, setStarted] = useState(false);
+  const [chosen, setChosen] = useState<number | null>(null), [left, setLeft] = useState(60), [started, setStarted] = useState(false), [paused, setPaused] = useState(false);
   const ref = useRef<HTMLLIElement>(null), t = q[lang], done = chosen !== null || left <= 0;
   useEffect(() => { const el = ref.current; if (!el) return; const io = new IntersectionObserver(e => { if (e[0].isIntersecting) setStarted(true); }, {threshold: .6}); io.observe(el); return () => io.disconnect(); }, []);
-  useEffect(() => { if (!started || done) return; const id = setInterval(() => setLeft(s => s - 1), 1000); return () => clearInterval(id); }, [started, done]);
+  useEffect(() => { if (!started || done || paused) return; const id = setInterval(() => setLeft(s => s - 1), 1000); return () => clearInterval(id); }, [started, done, paused]);
   return (
     <li ref={ref} className="gz-q" lang={lang}>
       <span className="gz-q-k">{q.course}</span>
       <h3>{t.q}</h3>
       <div className="gz-opts">{t.options.map((o, i) => <button key={i} type="button" disabled={done} onClick={() => setChosen(i)}
         className={done ? (i === q.answer ? 'ok' : i === chosen ? 'no' : '') : ''} aria-pressed={chosen === i}>{o}</button>)}</div>
-      <p className="gz-fb" aria-live="polite">{chosen === null && left > 0 ? <span className="gz-timer">{left}s</span>
+      <p className="gz-fb" aria-live="polite">{chosen === null && left > 0 ? <><span className="gz-timer">{left}s</span> <button type="button" className="gz-pause" onClick={() => setPaused(p => !p)} aria-pressed={paused}>{paused ? (lang === 'ta' ? 'தொடர்' : 'Resume') : (lang === 'ta' ? 'இடைநிறுத்து' : 'Pause timer')}</button></>
         : <>{chosen === q.answer ? (lang === 'ta' ? 'சரி! ' : 'Correct! ') : chosen === null ? (lang === 'ta' ? 'நேரம் முடிந்தது. ' : 'Time up. ') : (lang === 'ta' ? 'இன்னும் சற்று. ' : 'Not quite. ')}{t.explain}</>}</p>
       <a className="gz-q-more" href={'/school/courses/' + q.courseId}>{lang === 'ta' ? 'இந்தப் படிப்பைப் பாருங்கள் →' : 'Explore this course →'}</a>
     </li>

@@ -436,3 +436,14 @@ export async function openBatches(db: Db, limit = 2, now = Date.now()) {
       AND (SELECT count(*)::int FROM batch_members m WHERE m.batch_id=b.id AND m.status='active') < b.capacity
     ORDER BY b.starts_on LIMIT ?`).bind(now - 7 * 86_400_000, limit).all<any>()).results;
 }
+
+/** Upcoming batches with free seats for the given programmes (route and course pages). Counts only; nothing about learners. */
+export async function openBatchesFor(db: Db, courseIds: string[], now = Date.now()) {
+  if (!courseIds.length) return [];
+  return (await db.prepare(`SELECT b.code,b.course_id,c.title AS course_title,b.mode,b.starts_on,
+      b.capacity - (SELECT count(*)::int FROM batch_members m WHERE m.batch_id=b.id AND m.status='active') AS seats_left
+    FROM batches b JOIN courses c ON c.id=b.course_id
+    WHERE b.status IN ('planned','open') AND b.starts_on >= ? AND b.course_id = ANY(?::text[])
+    ORDER BY b.starts_on LIMIT 12`).bind(now - 7 * 86_400_000, courseIds).all<any>()).results
+    .map(b => ({...b, starts_on: Number(b.starts_on), seats_left: Math.max(0, Number(b.seats_left))}));
+}

@@ -26,9 +26,9 @@ const waitText = (page, re, ms = 15000) => page.waitForFunction(r => new RegExp(
   await p.type('.lf input[name=name]', 'Course Lead Tester'); await p.type('.lf input[name=phone]', '9876543211'); await p.click('.lf input[name=consent]'); await p.click('.lf button');
   step(await waitText(p, /Thank you\. We have your request/), 'course page enquiry form submits'); }
 // 3. career guidance -> results -> counsellor opt-in
-{ const p = await fresh(); await p.goto(BASE + '/school/career', {waitUntil: 'domcontentloaded'}); await p.waitForSelector('.cg-aud button'); await sleep(800);
+{ const p = await fresh(); await p.goto(BASE + '/school/career', {waitUntil: 'networkidle2'}); await p.waitForSelector('.cg-aud button'); await sleep(800);   // wait for hydration: clicks before it are lost
   await clickText(p, '.cg-aud button', 'College student'); await sleep(300);
-  for (let s = 0; s < 3; s++) { await p.evaluate(() => { for (const li of document.querySelectorAll('.cg-qs>li')) { const r = li.querySelectorAll('input[type=radio]'); (r[r.length > 4 ? 4 : 1]).closest('label').click(); } }); await sleep(250); await clickText(p, '.cg-actions .cg-btn', s < 2 ? 'Continue' : 'See my'); await sleep(350); }
+  for (let s = 0; s < 3; s++) { await p.evaluate(() => { for (const li of document.querySelectorAll('.cg-qs>li')) { const r = li.querySelectorAll('input[type=radio]'); (r[r.length > 4 ? 4 : 1]).closest('label').click(); } }); await sleep(400); await clickText(p, '.cg-actions .cg-btn', s < 2 ? 'Continue' : 'See my'); await sleep(700); }
   step(await waitText(p, /Where to start/), 'career guidance (15 questions) reaches a result'); const areas = await p.$$eval('.cg-area h3', e => e.length); step(areas >= 1, `the result lists ${areas} suggested area(s) with programmes`);
   await p.evaluate(() => document.querySelector('.cg-ask summary').click()); await sleep(300);
   // empty submit: every missing field gets its own message, and nothing is sent
@@ -43,11 +43,11 @@ const waitText = (page, re, ms = 15000) => page.waitForFunction(r => new RegExp(
   step(await waitText(p, /Thank you\. We have your request/), 'the opt-in sends the results summary to a counsellor');
   const saved = (await demoDb.query("SELECT organisation,place,email_verified,phone_verified FROM leads WHERE email=$1", [mail])).rows[0]; step(saved && saved.organisation === 'Madura College' && saved.place === 'Madurai' && Number(saved.email_verified) > 0 && Number(saved.phone_verified) === 0, 'the lead keeps organisation and place, with the email verified and the phone honestly not verified'); }
 // 4. skill challenge
-{ const p = await fresh(); await p.goto(BASE + '/school/challenge', {waitUntil: 'domcontentloaded'}); await p.waitForSelector('.pf-opts button'); await sleep(800);
+{ const p = await fresh(); await p.goto(BASE + '/school/challenge', {waitUntil: 'networkidle2'}); await p.waitForSelector('.pf-opts button'); await sleep(800);
   // the sign-up comes first (release 27): name, mobile, email, level, institution, place and consent
   await p.evaluate(() => { const set = (n, v) => { const el = document.querySelector(`form [name=${n}]`); if (!el) return; const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); }; set('first', 'Flow'); set('last', 'Tester'); set('phone', '9876543210'); set('email', 'flow.challenge@example.test'); set('audience', 'college'); set('place', 'Madurai'); });
   await sleep(300); await p.evaluate(() => { for (const el of document.querySelectorAll('form input[type=text], form input:not([type])')) if (!el.value && el.name !== 'website' && el.offsetParent) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, 'Madura College'); el.dispatchEvent(new Event('input', {bubbles: true})); } document.querySelector('form input[type=checkbox]')?.click(); });
-  await clickText(p, '.pf-opts button', 'Cloud Computing'); await clickText(p, 'button', 'Start the challenge'); await p.waitForSelector('.cx-eyebrow', {timeout: 20000});
+  await clickText(p, '.pf-opts button', 'Cloud Computing'); await clickText(p, 'button', 'Sign up and start'); await p.waitForSelector('.cx-eyebrow', {timeout: 20000});
   const total = await p.$eval('.cx-eyebrow', e => +(e.textContent.match(/\/ (\d+)/) || [])[1]); step(total === 15, `the challenge serves ${total} questions`);
   for (let i = 0; i < 19; i++) { await p.evaluate(() => { const r = document.querySelector('.cc input[type=radio],.cc input[type=checkbox]'); r?.click(); const next = [...document.querySelectorAll('.cc button')].find(b => /^Next/i.test(b.textContent.trim())); next?.click(); }); await sleep(120); }
   await clickText(p, '.cc button', 'See my result'); step(await waitText(p, /roadmap|Your result/i, 20000), 'finishing the challenge shows an explained result and roadmap'); step(!p.errs.length, 'no page errors during the challenge ' + p.errs.join('|')); }
