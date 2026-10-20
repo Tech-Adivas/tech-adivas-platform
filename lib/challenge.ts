@@ -120,7 +120,9 @@ export function startChallenge(subject: Subject, tier: Tier, seed: string, now =
   const picks = selectQuestions(subject, tier, seed, CHALLENGE_SIZE, provide);
   if (picks.length < 10) return null;
   const ids = picks.map(p => qid(p.content, p.q));
-  return {ticket: signTicket({t: tier, s: subject, ids, seed, exp: now + TTL_MS}), questions: picks.map((p, i) => ({id: ids[i], ...present(p.q, permFor(p.q, seed, ids[i]))}))};
+  // borrowed: how many questions came from related subjects to complete the set, so the page can say so only when it is true
+  const borrowed = picks.filter(p => p.course.subject !== subject).length;
+  return {ticket: signTicket({t: tier, s: subject, ids, seed, exp: now + TTL_MS}), borrowed, questions: picks.map((p, i) => ({id: ids[i], ...present(p.q, permFor(p.q, seed, ids[i]))}))};
 }
 
 const toOriginal = (q: Question, perm: number[], r: unknown): unknown => {

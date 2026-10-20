@@ -90,6 +90,7 @@ export function ChallengeClient({subjects, schoolUnavailable = []}: {subjects: {
     return (
       <div className="cc" lang={lang === 'ta' ? 'ta' : 'en'}>
         {langBar}<div className="cg-progress" role="progressbar" aria-valuemin={0} aria-valuemax={ch.questions.length} aria-valuenow={i + 1} aria-label={`${T.q} ${i + 1} / ${ch.questions.length}`}><span style={{width: ((i + 1) / ch.questions.length) * 100 + '%'}} /></div>
+        {i === 0 && ch.borrowed > 0 && <p className="cc-note">{T.topup}</p>}
         <p className="cx-eyebrow" aria-live="polite">{T.q} {i + 1} / {ch.questions.length} · {q.skill}</p>
         <QuestionInput key={q.id} q={q} lang={lang} value={answers[q.id]} onChange={v => setAnswers(a => ({...a, [q.id]: v}))} />
         {error && <p className="st-msg err" role="alert">{error}</p>}
@@ -120,7 +121,6 @@ export function ChallengeClient({subjects, schoolUnavailable = []}: {subjects: {
         <div className="pf-opts" role="radiogroup" aria-label={T.what}>{subjects.map(s => { const off = audience === 'school' && schoolUnavailable.includes(s.id); return <button type="button" key={s.id} role="radio" aria-checked={subject === s.id} aria-disabled={off || undefined} disabled={off} title={off ? 'No school-level programme in this area yet' : undefined} className={(subject === s.id ? 'on' : '') + (off ? ' off' : '')} onClick={() => { setSubject(s.id); setErrs(e => { const {subject: _s, ...rest} = e; return rest; }); }}>{s.label}</button>; })}</div>
         {audience === 'school' && schoolUnavailable.length > 0 && <p className="cc-note">{isTa ? 'சில துறைகளுக்கு இன்னும் பள்ளி நிலைத் திட்டம் இல்லை; அவை இங்கே முடக்கப்பட்டுள்ளன.' : 'Areas shown in grey have no school-level programme yet, so there is no school-level challenge for them.'}</p>}
         <FieldError id="cs-e-subject" error={errs.subject} />
-        <p className="cc-note">{T.topup}</p>
         <div className="cs-hp" aria-hidden="true" inert><input name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={e => set('website', e.target.value)} /></div>
         <label className="cs-consent"><input type="checkbox" checked={f.consent} onChange={e => set('consent', e.target.checked)} {...aria('cs-e-consent', errs.consent)} /><span>{L.consent} <a href="/school/privacy">Privacy notice</a></span></label>
         <FieldError id="cs-e-consent" error={errs.consent} />

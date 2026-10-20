@@ -5,7 +5,7 @@ import {newDb} from './pg-adapter.mjs';
 
 // 2026-10-20 hardening: archive instead of delete, a tamper-resistant audit log, strong sign-in for Super admin and Finance,
 // and academic-head approval of course content and questions.
-const load = await loadLib(['rbac', 'ops', 'audit-chain', 'passwords', 'mfa']);
+const load = await loadLib(['rbac', 'ops', 'audit-chain', 'passwords', 'mfa', 'quiz']);
 const rbac = await load('rbac'), ops = await load('ops'), chain = await load('audit-chain'), pw = await load('passwords'), mfa = await load('mfa');
 const {db, pg} = await newDb();
 const now = Date.now();
@@ -55,4 +55,13 @@ test('only the academic head (or the super administrator) approves course conten
   assert.doesNotThrow(() => rbac.requireAcademicApprover(as('ah')));
   assert.doesNotThrow(() => rbac.requireAcademicApprover(as('sa')));
   for (const id of ['ia', 't1']) assert.throws(() => rbac.requireAcademicApprover(as(id)), /academic head/);
+});
+
+test('a quiz holding public practice questions cannot be approved or published', async () => {
+  const quiz = await load('quiz');
+  await pg.query("INSERT INTO questions(id,course_id,week,module_ref,outcome,skill,tier,type,difficulty,marks,body,source,review_status,created_by,created) VALUES('pp1','c1',1,'m1','','s','college','mcq',1,1,'{}','public_practice','draft','content-import',$1)", [now]);
+  await pg.query("INSERT INTO quizzes(id,course_id,title,kind,duration_minutes,pool_size,created_by,created,state) VALUES('qz1','c1','Week 1 check','weekly',20,1,'t1',$1,'under_review')", [now]);
+  await pg.query("INSERT INTO quiz_pool(quiz_id,question_id) VALUES('qz1','pp1')");
+  assert.equal(await quiz.publicPracticeInPool(db, 'qz1'), 1);
+  await assert.rejects(quiz.approveQuiz(db, as('ah'), 'qz1'), e => e instanceof rbac.Denied && e.status === 409 && /public practice/.test(e.message));
 });

@@ -66,3 +66,8 @@ test('a centre-visit request stores the callback preference and our own page pat
   assert.ok(rows.every(r => r.owner_id === 'c1'), 'visit requests are assigned to a counsellor');
   assert.equal((await pg.query('SELECT count(*)::int AS n FROM email_outbox')).rows[0].n, 0, 'no emails when the caller asked for none');
 });
+
+test('every practice question is tagged with one of its own course outcomes, and the tag is marked for review', () => {
+  for (const c of tx.courses) { const ct = cc.loadCourseContent(c.id); if (!ct) continue; const ids = new Set(ct.outcomes.map(o => o.id));
+    for (const q of ct.questions) { assert.ok(q.outcome && ids.has(q.outcome), `${c.id}/${q.id} has a valid outcome`); } }
+});

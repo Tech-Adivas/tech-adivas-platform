@@ -1,4 +1,5 @@
-// Imports the drafted question content (content/courses/*.json) into the question bank as UNAPPROVED DRAFTS.
+// Imports the drafted question content (content/courses/*.json) into the question bank as UNAPPROVED DRAFTS, marked public_practice:
+// these items are shown with answers on the public website, so lib/quiz.ts refuses them in any approved or published quiz.
 // Nothing imported can reach a learner until a trainer submits it and an academic reviewer (not the author) approves it.
 //   npm run import-questions            all courses present in the database
 //   npm run import-questions -- dca cloud-devops
@@ -23,7 +24,7 @@ try {
         await client.query('BEGIN');
         const r = await client.query(
           `INSERT INTO questions(id,course_id,week,module_ref,outcome,skill,tier,type,difficulty,marks,body,diagram,source,review_status,created_by,created)
-           VALUES($1,$2,$3,$4,'',$5,$6,$7,$8,$9,$10,$11,'ai_assisted_draft','draft','content-import',$12) ON CONFLICT(id) DO NOTHING`,
+           VALUES($1,$2,$3,$4,'',$5,$6,$7,$8,$9,$10,$11,'public_practice','draft','content-import',$12) ON CONFLICT(id) DO NOTHING`,
           [qid, id, q.week, moduleOf(q.week), q.skill, q.tier, q.type, q.difficulty, q.marks, JSON.stringify({en: q.en, ta: q.ta}), q.diagram ? JSON.stringify(q.diagram) : null, Date.now()]);
         if (r.rowCount) { await client.query('INSERT INTO question_keys(question_id,answer) VALUES($1,$2)', [qid, JSON.stringify(q.answer ?? null)]); imported++; } else skipped++;
         await client.query('COMMIT');

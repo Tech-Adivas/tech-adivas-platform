@@ -19,7 +19,7 @@ export function plan(creds, links = {}) {
     {role: 'recruiter', acct: by('recruiter@'), paths: ['/recruiter']},
     {role: 'counsellor', acct: by('counsellor@'), paths: ['/admin/my-day', '/admin/leads']},
     {role: 'finance', acct: by('finance@'), paths: ['/admin/collections', '/admin/invoices', '/admin/fees']},
-    {role: 'academic', acct: by('academic@'), paths: ['/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/placements', '/admin/tutor-reports', '/admin/studio', '/admin/questions',
+    {role: 'academic', acct: by('academic@'), paths: ['/admin/question-coverage', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/placements', '/admin/tutor-reports', '/admin/studio', '/admin/questions',
       '/admin/assessments', '/admin/attendance', links.preview || '/admin/studio/preview']},
     {role: 'admin', acct: by('institute@'), paths: ['/admin', '/admin/leads', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/questions', '/admin/studio', '/admin/fees',
       '/admin/placements', '/admin/tutor-reports', '/admin/recommendations', '/admin/data-requests', '/admin/bulk-accounts', '/admin/ai-usage', '/admin/corporate-queries', '/admin/assessments', '/admin/attendance']},
