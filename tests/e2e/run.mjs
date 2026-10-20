@@ -156,7 +156,7 @@ await admin.post('/api/lms', {action: 'assign', id: U.trainer.id, kind: 'trainer
 await admin.post('/api/lms', {action: 'assign', id: U.learner1.id, kind: 'enrol', target: 'computer-basics', starts: Date.now() - 1000});
 const bank = (await U.trainer.c.get('/api/quiz?op=questions&course=computer-basics')).json?.questions || [];
 const CB_QUESTIONS = JSON.parse(readFileSync('content/courses/computer-basics.json', 'utf8')).questions.length;
-ok(bank.length === CB_QUESTIONS && bank.every(q => q.review_status === 'draft' && q.source === 'ai_assisted_draft'), 'imported questions arrive as AI-assisted drafts, not approved');
+ok(bank.length === CB_QUESTIONS && bank.every(q => q.review_status === 'draft' && q.source === 'public_practice'), 'imported questions arrive as drafts marked public practice (their answers are shown on the website)');
 ok((await U.learner2.c.get('/api/quiz?op=questions&course=computer-basics')).status === 403 && (await anon.get('/api/quiz?op=questions&course=computer-basics')).status === 403, 'learners and anonymous users cannot read the question bank');
 ok((await U.counsellor1.c.get('/api/quiz?op=questions&course=computer-basics')).status === 403, 'counsellors cannot read the question bank');
 for (const q of bank) await U.trainer.c.post('/api/quiz', {action: 'submit-question', id: q.id});
@@ -165,12 +165,25 @@ ok((await U.learner1.c.post('/api/quiz', {action: 'review-question', id: bank[0]
 for (const q of bank) await U.academic.c.post('/api/quiz', {action: 'review-question', id: q.id, approve: true});
 const approvedCount = ((await U.academic.c.get('/api/quiz?op=questions&course=computer-basics')).json?.questions || []).filter(q => q.review_status === 'approved').length;
 ok(approvedCount === CB_QUESTIONS, `academic head approves all ${CB_QUESTIONS} questions`);
+// Public practice copies can never form a graded quiz: a quiz built from them is refused at review.
+const qp = await U.academic.c.post('/api/quiz', {action: 'create-quiz', courseId: 'computer-basics', title: 'Practice-only quiz', kind: 'weekly', durationMinutes: 15, poolSize: 5, maxAttempts: 2, passPercent: 50, resultsRelease: 'immediate'});
+await U.academic.c.post('/api/quiz', {action: 'set-pool', quizId: qp.json.id, questionIds: bank.map(q => q.id)});
+const refused = await U.academic.c.post('/api/quiz', {action: 'submit-quiz', quizId: qp.json.id});
+ok(refused.status === 409 && /public practice/.test(refused.json?.error || ''), 'a quiz made of public practice questions cannot be sent for review', JSON.stringify({create: qp.status, err: qp.json?.error, submit: refused.status, msg: refused.json?.error}));
+// Questions written for assessment: the trainer drafts them, the academic head approves them.
+const authored = [];
+for (let i = 1; i <= 6; i++) {
+  const c = await U.trainer.c.post('/api/quiz', {action: 'create-question', courseId: 'computer-basics', week: 1, tier: 'college', type: 'mcq', skill: 'Assessment item ' + i, difficulty: 1, marks: 1, answer: 0,
+    en: {q: `Assessment check ${i}: which key combination saves the file you are working on?`, options: ['Ctrl + S', 'Ctrl + P', 'Ctrl + Z', 'Ctrl + X'], explain: 'Ctrl + S saves the current file.'}});
+  if (c.status === 200) { authored.push(c.json.id); await U.trainer.c.post('/api/quiz', {action: 'submit-question', id: c.json.id}); await U.academic.c.post('/api/quiz', {action: 'review-question', id: c.json.id, approve: true}); }
+}
+ok(authored.length === 6, 'six assessment questions are written by the trainer and approved by the academic head', authored.length);
 const qz = await U.academic.c.post('/api/quiz', {action: 'create-quiz', courseId: 'computer-basics', title: 'Week 1 checkpoint', kind: 'weekly', durationMinutes: 15, poolSize: 5, maxAttempts: 2, passPercent: 50, resultsRelease: 'immediate'});
 ok(qz.status === 200, 'the academic head creates a quiz');
 ok((await U.trainer.c.post('/api/quiz', {action: 'create-quiz', courseId: 'computer-basics', title: 'Trainer quiz', kind: 'weekly', durationMinutes: 15, poolSize: 5})).status === 403, 'a trainer cannot create quizzes (they assign approved ones)');
 ok((await U.counsellor1.c.post('/api/quiz', {action: 'create-quiz', courseId: 'computer-basics', title: 'Nope quiz', kind: 'weekly', durationMinutes: 15, poolSize: 5})).status === 403, 'counsellor cannot create quizzes');
 ok((await U.trainer.c.post('/api/quiz', {action: 'set-pool', quizId: qz.json.id, questionIds: bank.map(q => q.id)})).status === 403, 'a trainer cannot change a quiz pool');
-ok((await U.academic.c.post('/api/quiz', {action: 'set-pool', quizId: qz.json.id, questionIds: bank.map(q => q.id)})).status === 200, 'the academic head fills the pool with approved questions');
+ok((await U.academic.c.post('/api/quiz', {action: 'set-pool', quizId: qz.json.id, questionIds: authored})).status === 200, 'the academic head fills the pool with approved assessment questions');
 ok((await U.learner1.c.get('/api/quiz?op=available')).json.quizzes.length === 0, 'an unpublished quiz is invisible to learners');
 ok((await U.academic.c.post('/api/quiz', {action: 'submit-quiz', quizId: qz.json.id})).status === 200, 'quiz is sent for review');
 ok((await U.academic.c.post('/api/quiz', {action: 'approve-quiz', quizId: qz.json.id})).status === 403, 'creator cannot approve their own quiz');

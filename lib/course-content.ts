@@ -29,6 +29,8 @@ export type Question = {
   diagram?: Diagram;
   /** 'course': valid for this course's own practice and quizzes but too specific or advanced for the general Skill Challenge of its subject area, so the challenge leaves it out. */
   scope?: 'course';
+  /** The course learning outcome this question checks (an id from `outcomes`). `outcomeAuto` marks a tag set by the week-and-wording rule (2026-10-21) that a reviewer has not yet confirmed. */
+  outcome?: string; outcomeAuto?: boolean;
 };
 export type Resource = {type: 'link' | 'video' | 'file'; title: string; url?: string; transcript?: string; fileId?: string};
 export type CodeExample = {lang: 'sql' | 'dax' | 'm' | 'excel' | 'text'; title: string; code: string; note?: string; expected?: string};
@@ -306,6 +308,9 @@ export function validateCourse(c: any, expect: {id: string; weeks: number}): str
   if (new Set(qs.map(q => q?.type)).size < 3) errs.push('questions: use at least 3 different question types');
   if (qs.filter(q => q?.diagram).length < 3) errs.push('questions: at least 3 should include a diagram');
   qs.forEach(q => validateQuestion(q, expect.weeks, errs));
+  // An outcome tag must name one of this course's own outcomes.
+  const tagIds = new Set((c.outcomes ?? []).map((o: any) => o?.id));
+  qs.forEach((q: any) => { if (q?.outcome !== undefined && !tagIds.has(q.outcome)) errs.push(`question ${q?.id}: outcome ${q.outcome} is not an outcome of this course`); });
 
   // A disclaimer such as "no job guarantee" or "does not guarantee placement" is allowed; a claim is not.
   const claims = JSON.stringify(c).replace(/\b(?:no|not|never|without|cannot|can't|does not|do not|doesn't)\b[^.;,"]{0,48}?guarantee[sd]?/gi, '');

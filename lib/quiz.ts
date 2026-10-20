@@ -282,6 +282,13 @@ export async function archiveQuiz(db: Db, actor: Actor | null, quizId: string) {
   return {ok: true};
 }
 
+/**
+ * Practice and certification stay apart: questions copied from the public course files (the Skill Challenge, course-page skill trial and
+ * homepage samples show them with answers) are marked public practice and may never be part of a quiz that is approved or published.
+ */
+export const PUBLIC_PRACTICE_SQL = "(q.created_by='content-import' OR q.source='public_practice')";
+export const publicPracticeInPool = async (db: Db, quizId: string) => (await db.prepare(`SELECT count(*)::int AS n FROM quiz_pool p JOIN questions q ON q.id=p.question_id WHERE p.quiz_id=? AND ${PUBLIC_PRACTICE_SQL}`).bind(quizId).first<{n: number}>())!.n;
+const practiceRefusal = (n: number) => new Denied(409, `${n} question${n === 1 ? ' in this quiz is a' : 's in this quiz are'} public practice item${n === 1 ? '' : 's'}: learners can already see the answer on the website. Replace ${n === 1 ? 'it' : 'them'} with questions written for assessment.`);
 const poolCount = async (db: Db, quizId: string) => (await db.prepare('SELECT count(*)::int AS n FROM quiz_pool WHERE quiz_id=?').bind(quizId).first<{n: number}>())!.n;
 
 export async function submitQuizForReview(db: Db, actor: Actor | null, quizId: string) {
@@ -290,6 +297,7 @@ export async function submitQuizForReview(db: Db, actor: Actor | null, quizId: s
   if (quiz.state !== 'draft') throw new Denied(409, 'Only a draft can be sent for review.');
   if (quiz.pool_size !== quizQuestions()) throw new Denied(409, `This quiz is set to ${quiz.pool_size} questions per attempt. Every quiz must have exactly ${quizQuestions()}, so create a new quiz.`);
   if (await poolCount(db, quizId) < quiz.pool_size) throw new Denied(400, 'The question pool is smaller than the number of questions per attempt.');
+  { const n = await publicPracticeInPool(db, quizId); if (n) throw practiceRefusal(n); }
   await db.prepare("UPDATE quizzes SET state='under_review' WHERE id=?").bind(quizId).run();
   await audit(db, actor!, 'quiz-submit-review', quizId);
   return {ok: true};
@@ -301,6 +309,7 @@ export async function approveQuiz(db: Db, actor: Actor | null, quizId: string) {
   if (quiz.state !== 'under_review') throw new Denied(409, 'This quiz is not awaiting review.');
   if (quiz.created_by === actor!.id) throw new Denied(403, 'Another reviewer must approve your quiz.');
   if (await poolCount(db, quizId) < quiz.pool_size) throw new Denied(400, 'Complete the approved question set before approving this quiz.');
+  { const n = await publicPracticeInPool(db, quizId); if (n) throw practiceRefusal(n); }
   await db.prepare("UPDATE quizzes SET state='approved',approved_by=? WHERE id=?").bind(actor!.id, quizId).run();
   await audit(db, actor!, 'quiz-approve', quizId);
   return {ok: true};
@@ -312,6 +321,7 @@ export async function publishQuiz(db: Db, actor: Actor | null, quizId: string) {
   if (quiz.state !== 'approved') throw new Denied(409, 'Approve the quiz before publishing it.');
   if (quiz.pool_size !== quizQuestions()) throw new Denied(409, `This quiz is set to ${quiz.pool_size} questions per attempt. Every quiz must have exactly ${quizQuestions()}, so create a new quiz.`);
   if (await poolCount(db, quizId) < quiz.pool_size) throw new Denied(400, 'The question pool is smaller than the number of questions per attempt.');
+  { const n = await publicPracticeInPool(db, quizId); if (n) throw practiceRefusal(n); }
   await db.prepare("UPDATE quizzes SET state='published' WHERE id=?").bind(quizId).run();
   await audit(db, actor!, 'quiz-publish', quizId);
   return {ok: true};

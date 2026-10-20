@@ -607,3 +607,10 @@ Image `release-20261021-48` (digest sha256:7caec2d0…ac59). Live revisions: edu
 - TCPS wording "Authorised Training Centre of TCPS IT Education" in its four existing places; opening hours (Mon–Fri 9:30–20:00, Sat 9:30–18:00) on pages and in structured data; academic-head approval of course content and questions; career-support limits; hidden trainer/centre section; 28 school questions rewritten and released; 31 course audiences corrected; Ask ADIVAS in the hero (duplicate contact card removed); search box focus ring fixed.
 - Security: batches and holidays archived before removal; tamper-resistant, detailed audit log with an integrity check on the Audit tab; Super admin and Finance always need an authenticator and a 12+ character password.
 - Verified: unit 589/0, e2e 510/0 (password-only) and 525/0 (MFA on), all browser suites; live pages, wording, hours, limits, audiences and access checks passed. Live audit-chain check needs an administrator sign-in (Audit tab → Check audit log integrity).
+
+## Release 49 (live 2026-10-21): assessment quality
+
+Image `release-20261021-49` (digest sha256:81cbbb8e…c6b6). Live revisions: education `adivas-education-00161-bof`, engineering `adivas-engineering-00083-quc`. Rollback target: `00159-mej` / `00081-mof` (release 48). Backup taken first; **migration 042 applied** (question source `public_practice`; existing course-file copies marked).
+
+- "Approved for delivery on DATE" (no approver claim on the page); related-subjects note only when a challenge borrowed questions; every practice question tagged with a course outcome (automatic tags marked for review); public practice questions refused in any quiz sent for review, approved or published; Question coverage page for the academic head.
+- Verified: unit 591/0, e2e 512/0 and 527/0 (MFA on), all browser suites; live pages, wording, challenge borrow flag (AI & Data: 0) and API access checks passed.

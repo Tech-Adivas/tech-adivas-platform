@@ -90,3 +90,12 @@ UI fixes: the course search box no longer shows a blue focus ring inside the red
 Tests: unit 589/0 (new tests/security-hardening.test.mjs); e2e 510/0 password-only and 525/0 with MFA on; browser suites staff 9, LMS 55, studio 15, shell 21, public 48, general 25, home 64, journeys 26 — all passed; a browser walk-through of a weak-password Finance sign-in (code → forced new password → 11 characters refused → 12+ accepted → Collections).
 
 Migrations: 041 (archive table; audit columns, hash chain, triggers). Additive; the previous release keeps working with it. Funnel report: due in 2–4 weeks once the anonymous counts from release 47 have accumulated.
+
+## Assessment quality: release 49 (live 2026-10-21)
+
+- Approval wording is "Approved for delivery on DATE" (who approved stays in the audit log). Generative AI's live version was published 2026-10-15, before the academic-head rule, so the page no longer claims who approved it.
+- Skill Challenge: the "questions from related subjects" note appears only when that challenge actually used them (`borrowed` count in the challenge).
+- Every practice question in the course files (1,390) carries an `outcome` id, set automatically from the week's outcomes and the question's wording and marked `outcomeAuto` for the academic head to confirm (the coverage page counts 1,166 of them: those at levels the course is offered at); the validator refuses an outcome that is not in the course.
+- Practice and certification are kept apart: questions copied from the public course files are marked `public_practice` (migration 042 marks existing copies created by `content-import`), and a quiz containing any of them cannot be sent for review, approved or published.
+- Question coverage page (`/admin/question-coverage`, academic head and administrators): outcomes with no practice question (46 today), tags to confirm, approved graded questions per week and weeks with fewer than three, and quizzes that still hold practice items.
+- Later (not built): per-outcome scores, audience blueprints, item-quality flags from attempt data, explanations for wrong options.
