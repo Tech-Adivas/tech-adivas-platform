@@ -20,7 +20,7 @@ export async function newDb({upTo} = {}) {
   });
   const db = {
     prepare: sql => stmt(sql),
-    batch: async list => pg.transaction(async tx => { for (const s of list) await tx.query(parameterise(s.sql), s.vals); return []; }),
+    batch: async list => pg.transaction(async tx => { const out = []; for (const s of list) { const r = await tx.query(parameterise(s.sql), s.vals); out.push({meta: {changes: r.affectedRows ?? 0}, success: true}); } return out; }),
   };
   return {db, pg};
 }

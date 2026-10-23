@@ -32,24 +32,25 @@
   "audiences": [
     {
       "tier": "college",
-      "fit": "Engineering, science and IT students who want practical cloud and DevOps skills for projects and internships."
+      "fit": "College students in engineering, science and IT who want practical cloud and DevOps skills for projects and internships."
     },
     {
       "tier": "professional",
-      "fit": "Support engineers, developers, system administrators and career changers moving into cloud and DevOps roles."
+      "fit": "Working professionals: support engineers, developers, system administrators and career changers. Not offered to school learners."
     }
   ],
   "prerequisites": [
-    "You have basic programming or scripting experience in any language, can use a terminal a little, and can read a short program written by someone else.",
-    "School learners need no earlier cloud experience, but should be comfortable typing commands exactly and following written lab steps with a trainer.",
-    "A week 1 diagnostic checks command-line comfort, number systems and logical reading, so the trainer can pair learners and plan extra help."
+    "You can write or read a short program in any language and you have used a terminal. If you have never used Linux, take Linux Administration first.",
+    "A week 1 check tells your trainer how much help you need, so the trainer can pair learners and plan extra support.",
+    "You will need an email address for the lab cloud account. Use the sandbox account the institute provides. Use your own account only after your trainer confirms the credit and cost model.",
+    "Cloud cost safety: AWS can charge for instances left running, disks and snapshots, public IPv4 addresses, NAT gateways and logs. AWS free access is a credit model now, so check the current terms with your trainer and do not assume free. Never put a real payment card on a shared or lab device. Set a billing alert and, where AWS allows, a budget action as a hard stop. Tag every resource with owner, purpose and expires. End every billable lab with a teardown check: a terraform destroy plan shows zero remaining resources and the console list is empty."
   ],
   "tools": [
-    "Ubuntu Server in a virtual machine on your laptop or a lab machine, for Linux practice and local Docker work; or an equivalent Linux distribution",
-    "An AWS free-tier or institute-approved lab account with MFA and a budget alert, used for IAM, compute, storage, networking and monitoring labs",
+    "Ubuntu Server 26.04 LTS (or the current LTS) in a virtual machine on your laptop or a lab machine, for Linux practice and local Docker work; or an equivalent Linux distribution",
+    "The trainer-supplied AWS sandbox account (or your own account only after the trainer confirms the credit and cost model) with MFA, a budget alert and a budget action, used for IAM, compute, storage, networking and monitoring labs; AWS free access is a credit model, so check the current terms with your trainer",
     "Git and a GitHub account for version control, pull requests and GitHub Actions workflows; or an equivalent hosted Git service",
-    "Docker Engine and Docker Compose for building images and running multi-container applications, and a local Kubernetes cluster (kind or minikube, or an equivalent) with kubectl",
-    "Terraform or OpenTofu to describe AWS resources as code and manage their state",
+    "Docker Engine and Docker Compose v2 (docker compose) for building images and running multi-container applications, and a local Kubernetes cluster (kind or minikube, or an equivalent) with kubectl, using a currently supported Kubernetes release (1.37 at the time of writing; versions go out of support about every 14 months)",
+    "Terraform or OpenTofu, using a currently supported release (Terraform 1.16 at the time of writing; check the release notes), to describe AWS resources as code and manage their state",
     "AWS CLI and Amazon CloudWatch for scripted access, metrics, logs, alarms and a simple service-level objective",
     "Visual Studio Code with YAML, Docker and Terraform extensions as the editor, or an equivalent",
     "A free AI assistant used only to explain errors and review configuration files, with no keys or private data pasted and every answer tested"
@@ -72,7 +73,7 @@
     {
       "id": "M2",
       "title": "AWS IAM, compute, storage and cost",
-      "objective": "Secure an AWS account, apply IAM least privilege, launch EC2 instances and S3 storage in a private network design, and keep costs visible.",
+      "objective": "Secure an AWS account, apply IAM least privilege, launch EC2 instances and S3 storage in a private network design, and keep costs visible and capped, with a teardown check after every billable lab.",
       "weeks": [
         4,
         5,
@@ -87,7 +88,7 @@
     {
       "id": "M3",
       "title": "Git, CI/CD and build pipelines",
-      "objective": "Use Git branches and pull requests for team work and build GitHub Actions pipelines that test and package every change.",
+      "objective": "Use Git branches and pull requests for team work and build GitHub Actions pipelines that test and package every change. Find and fix a planted secret and an unpinned action.",
       "weeks": [
         8,
         9,
@@ -153,11 +154,11 @@
       "theory": [
         "Explain the cloud idea: on-demand resources, pay for use, regions, availability zones and the shared responsibility model",
         "IaaS, PaaS and SaaS with everyday examples, and what a DevOps team does across build, release and run",
-        "Setting up an Ubuntu Server virtual machine and logging in; the Linux directory layout",
+        "Setting up an Ubuntu Server 26.04 LTS (or the current LTS) virtual machine and logging in; the Linux directory layout",
         "Core navigation once, in one pass: ls, cd, cp, mv, rm, cat, less, nano and man pages",
         "Safe habits: snapshots before risky changes, reading a command before running it, and never testing on machines you do not own"
       ],
-      "lab": "Create an Ubuntu Server VM, take a snapshot, build a practice directory tree with the file commands, and record each command with its result in a runbook; take the diagnostic. Later weeks reuse these commands, so no separate drill.",
+      "lab": "Create an Ubuntu Server 26.04 LTS (or the current LTS) VM, take a snapshot, build a practice directory tree with the file commands, and record each command with its result in a runbook; take the diagnostic. Later weeks reuse these commands, so no separate drill.",
       "deliverable": "A runbook file with at least 20 commands and results, a screenshot of the VM login, and a one-paragraph note explaining IaaS, PaaS and SaaS with a fictional example.",
       "checkpoint": "A 10-question check on cloud terms and Linux navigation, with each wrong answer re-run in the VM.",
       "outcomes": [
@@ -201,7 +202,7 @@
           "theory": 288
         }
       ],
-      "homework": "Explain in five lines why running everything as root is a risk, using one example."
+      "homework": "Explain in five lines why running everything as root is a risk, using one example. Then read how cron works and write one crontab line that runs a harmless script every five minutes."
     },
     {
       "n": 3,
@@ -210,12 +211,12 @@
       "theory": [
         "Pipes, grep, sort, uniq, wc and redirection for answering questions from log files",
         "A first Bash script: shebang, variables, arguments, if tests, for loops and exit codes",
-        "SSH with key pairs: authorized_keys and disabling password login on your own lab server",
-        "Basic hardening in one checklist: ufw firewall, unattended security updates and cron for repeating a tested script"
+        "SSH with ed25519 key pairs: authorized_keys, disabling password login on your own lab server, and reading the effective setting with sshd -T",
+        "Basic hardening in one checklist: ufw default deny, unattended security updates and a health script that reports its own result with an exit code"
       ],
-      "lab": "Write health.sh to report disk use, memory, load and whether nginx runs, schedule it with cron, switch the VM to key-only SSH, and enable ufw allowing only SSH and HTTP. Hardening is a checklist here, practised again in week 20.",
-      "deliverable": "health.sh with a sample output, the crontab line, the sshd setting changed, and a ufw status screenshot with a note on each rule.",
-      "checkpoint": "A 5-minute demo of health.sh on a stopped and a running service, with a trainer viva on one line of the script.",
+      "lab": "Install nginx and write health.sh to report disk use, memory, load and whether nginx runs. Switch the VM to key-only SSH and test it from a second VM, check the setting with sshd -T, and enable ufw with default deny allowing only SSH and HTTP. Hardening is a checklist here, practised again in week 20. Cron scheduling is the homework.",
+      "deliverable": "health.sh with a sample output, the sshd setting changed with the sshd -T line, and a ufw status screenshot with a note on each rule.",
+      "checkpoint": "From the client VM, an ssh attempt with password login is refused, curl to port 80 returns 200 and port 8080 times out, and health.sh exits with code 1 when nginx is stopped. All three tests are produced from a clean boot, followed by a trainer viva on one line of the script.",
       "outcomes": [
         "O1"
       ],
@@ -229,7 +230,7 @@
           "theory": 288
         }
       ],
-      "homework": "Extend health.sh to write one line per run to a log file with a timestamp."
+      "homework": "Schedule health.sh with cron and extend it to write one timestamped line per run to a log file."
     },
     {
       "n": 4,
@@ -240,11 +241,11 @@
         "TCP and HTTP basics, and testing with ping, curl, ss and dig on your VM",
         "Calculate subnet size: CIDR notation, network and broadcast addresses, usable hosts and a /24 split into /26 blocks",
         "AWS global view: regions, availability zones and choosing a region for a service",
-        "Creating a lab AWS account safely: a separate email, a strong unique password, root user protection and a budget alert before any resource"
+        "Creating a lab AWS account safely and what can cost money: use the trainer-supplied sandbox account, or your own only after the trainer confirms the credit and cost model; AWS free access is a credit model, so check the current terms with your trainer and do not assume free; no real payment card on a shared device; MFA on the root user; a budget alert and, where AWS allows, a budget action as a hard stop; a tag on every resource (owner, purpose, expires)"
       ],
-      "lab": "Complete a subnet-planning worksheet for a fictional office with four departments, test connectivity with curl and dig from your VM, then create the lab AWS account and set a monthly budget with an email alert.",
-      "deliverable": "A subnet plan table with CIDR ranges and usable hosts, a dig and curl output file, and a screenshot of the budget alert with a note on the limit chosen.",
-      "checkpoint": "A 10-question module check on Linux, networking and CIDR, with three subnet calculations shown working.",
+      "lab": "Complete a subnet-planning worksheet for a fictional office with four departments and test connectivity with curl and dig from your VM. Then, with your trainer, open the sandbox account (or your own account only after the trainer confirms the cost model). Protect the root user with MFA, set a monthly budget with email alerts at more than one threshold, and add a budget action as a hard stop where AWS allows. Write down what can cost money: running instances, disks and snapshots, public IPv4 addresses, NAT gateways and logs. Create no other resource yet.",
+      "deliverable": "A subnet plan table with CIDR ranges and usable hosts, a dig and curl output file, a screenshot of the budget alert and budget action, and a one-page cost-safety sheet with what can cost money, the limit chosen and the tag rule.",
+      "checkpoint": "A 10-question module check on Linux, networking and CIDR, with three subnet calculations shown working. Pass only when the trainer has seen the alert email arrive and has confirmed the cost model for your account.",
       "outcomes": [
         "O1",
         "O2"
@@ -275,7 +276,7 @@
         "Reading an identity policy: Effect, Action, Resource and Condition, and why an explicit deny wins",
         "AWS managed policies versus customer managed policies, and why the first are only a starting point",
         "The AWS CLI: configuring a profile, aws sts get-caller-identity and listing resources",
-        "AWS Organizations and accounts as a boundary: why work and experiments are kept in separate accounts"
+        "AWS Organizations and accounts as a boundary: why work and experiments are kept in separate accounts; IAM Identity Center is the usual way to give people temporary access"
       ],
       "lab": "Create a group with a read-only managed policy and a test user, use the CLI to confirm what that user can and cannot do, read three given policies and write what each allows in plain words.",
       "deliverable": "A table of attempted CLI commands with allowed or denied results, and a sheet explaining three policies in plain English with the line that decides each outcome.",
@@ -331,13 +332,13 @@
       "theory": [
         "EC2 basics: instance types and families, vCPU and memory, AMIs, key pairs and instance states",
         "Launching an Ubuntu instance with user data that installs nginx, and connecting with SSH or Session Manager",
-        "Security groups as stateful firewalls: allowing only the ports a server needs and from where; instance profiles instead of stored keys",
-        "Cost of leaving things running, stopping versus terminating, and tags that show the owner and purpose",
+        "Security groups as stateful firewalls: allowing only the ports a server needs and from where; the instance profile idea instead of stored keys",
+        "What costs money when left running (the instance, its disk and its public IPv4 address), stopping versus terminating, and tags that show owner, purpose and expires",
         "Why click-built servers drift, and a first Terraform loop: provider, resource, init, plan, apply and destroy"
       ],
-      "lab": "Launch a small EC2 instance whose user data installs nginx, allow HTTP from anywhere and SSH only from your address, attach an instance profile and tag it. Then declare the same security group and tagged instance in Terraform, run plan, apply and destroy.",
+      "lab": "Launch one small EC2 instance in the sandbox account whose user data installs nginx, allow HTTP from anywhere and SSH only from your address, and tag it with owner, purpose and expires. Then declare the same security group and tagged instance in Terraform, run plan, apply and destroy. Instance profile, Session Manager and IMDSv2 are in the extension homework.",
       "deliverable": "A launch-settings sheet, the user data script, an nginx page screenshot, security-group rules with reasons, and main.tf with plan and destroy output.",
-      "checkpoint": "A 5-minute demo: explain each security-group rule and read your Terraform plan aloud, saying what it will create.",
+      "checkpoint": "A 5-minute demo: explain each security-group rule and read your Terraform plan aloud, saying what it will create. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, the console EC2 list is empty and a tag query for your owner tag returns nothing.",
       "outcomes": [
         "O2"
       ],
@@ -351,22 +352,22 @@
           "theory": 288
         }
       ],
-      "homework": "Write a short note on what would happen to the page and the bill if you stopped the instance instead of terminating it."
+      "homework": "Write a short note on what would happen to the page and the bill if you stopped the instance instead of terminating it. Extension (optional, not assessed): attach an instance profile, require IMDSv2 and connect with Session Manager instead of open SSH, then destroy it again."
     },
     {
       "n": 8,
       "module": "M2",
       "title": "VPC subnets, S3 storage, cost and Git basics",
       "theory": [
-        "Security groups and public versus private subnets: route tables, internet gateway and why a database sits in a private subnet",
-        "S3 buckets: versioning, default encryption, block public access and lifecycle rules, and EBS volumes with snapshots",
-        "Cost control: free-tier limits from the current official pricing pages, Cost Explorer, tags and a cleanup routine",
+        "Security groups and public versus private subnets: route tables, internet gateway and why a database sits in a private subnet; no NAT gateway in this lab because it bills while idle",
+        "S3 buckets: versioning, default encryption and block public access; lifecycle rules and EBS snapshots are in the extension",
+        "Cost control: credit and free-access terms from the current official pricing pages, Cost Explorer, tags and a cleanup routine",
         "Git model: working tree, staging area, commit, and reading git status, diff and log",
         "Setting up Git identity, creating a repository and writing clear commit messages"
       ],
-      "lab": "Build a VPC with one public and one private subnet and a web server and test server in each, create a private versioned S3 bucket, then start a Git repository and commit your runbook and scripts.",
+      "lab": "Build a VPC in the console with one public and one private subnet and no NAT gateway, put a web server in the public subnet and a test server in the private one, create a private versioned S3 bucket, then start a Git repository and commit your runbook and scripts.",
       "deliverable": "A VPC diagram, a table of what can reach what and test results, an S3 settings summary, and a Git log with at least five commits.",
-      "checkpoint": "A 10-question check on VPC, S3 and Git terms, and a trainer inspection of the private-subnet design.",
+      "checkpoint": "A 10-question check on VPC, S3 and Git terms, and a trainer inspection of the private-subnet design. Teardown checkpoint: delete the instances, VPC and bucket; a tag query for your owner tag returns zero resources and the billing page shows no running EC2, EBS, Elastic IP or NAT line.",
       "outcomes": [
         "O2",
         "O3"
@@ -386,7 +387,7 @@
           "theory": 94
         }
       ],
-      "homework": "Write a cleanup checklist for every resource you created this week, then delete them."
+      "homework": "Write a cleanup checklist for every resource you created this week, then delete them. Extension (optional, not assessed): read your console-built VPC back as Terraform and check that terraform plan shows no drift; add an S3 lifecycle rule and an EBS snapshot, then delete both."
     },
     {
       "n": 9,
@@ -428,9 +429,9 @@
         "Why secrets in a repository are never really removed, and scanning for them before committing",
         "Issues and a simple project board to plan work"
       ],
-      "lab": "Push the repository to GitHub, add a README, .gitignore and issue templates, plant a fake dummy key in a test branch to see secret scanning or a pre-commit check catch it, and pair up to clone each other's repositories.",
+      "lab": "Push the repository to GitHub, add a README, .gitignore and issue templates, plant a fake dummy key in a test branch to see secret scanning or a gitleaks pre-commit check catch it, and pair up to clone each other's repositories.",
       "deliverable": "A GitHub repository with README, .gitignore and three issues, a screenshot of the secret check catching the dummy value, and a note on how it would be fixed.",
-      "checkpoint": "A 10-question check on remotes and secrets, and a viva on why a deleted secret stays in history.",
+      "checkpoint": "A 10-question check on remotes and secrets, and a viva on why a deleted secret stays in history: git log -p still shows the key, and the steps are revoke first, rotate, then clean.",
       "outcomes": [
         "O3"
       ],
@@ -457,9 +458,9 @@
         "Dependency scanning and static code analysis in CI: reading alerts, deciding what to fix and what to accept",
         "Uploading build artifacts and reading logs; using an AI assistant to explain YAML errors, then confirming by running"
       ],
-      "lab": "Add a workflow that installs dependencies, runs tests and lint on push and pull request with a two-version matrix, add a dependency audit and a code-scanning job, upload an artifact and fix a failing test and one flagged finding.",
+      "lab": "Add a workflow that installs dependencies, runs tests and lint on push and pull request with a two-version matrix, add a dependency audit and a code-scanning job, upload an artifact and fix a failing test and one flagged finding. The starter workflow has one unpinned third-party action and a write-all token: find both, pin the action to a full commit SHA and set permissions to contents: read.",
       "deliverable": "The workflow YAML, a failed then passing run screenshot, the artifact name, and a scan findings note saying what you fixed, accepted or deferred and why.",
-      "checkpoint": "A 5-minute demo of the pipeline and a viva on the events, jobs and steps in your YAML and one scan finding.",
+      "checkpoint": "A 5-minute demo of the pipeline and a viva on the events, jobs and steps in your YAML and one scan finding. The fixed workflow shows contents: read and a SHA pin.",
       "outcomes": [
         "O3"
       ],
@@ -488,7 +489,7 @@
       ],
       "lab": "Turn on branch protection requiring your CI check, make a change through a pull request with a partner review, set least-privilege workflow permissions, and publish a tagged release.",
       "deliverable": "A merged pull request with review comments and a passing check, a screenshot of the protection rules, the workflow permissions block and a tagged release note.",
-      "checkpoint": "A timed task: raise a pull request that fails a check, fix it and merge it, followed by a 10-question check on Git and CI.",
+      "checkpoint": "A timed task: raise a pull request with a planted dummy key and watch the required check block it, then fix it and merge it, followed by a 10-question check on Git and CI.",
       "outcomes": [
         "O3",
         "O4"
@@ -537,7 +538,7 @@
           "theory": 288
         }
       ],
-      "homework": "Explain in your own words, using your lunch-box idea, what an image and a container are."
+      "homework": "Explain in your own words what an image and a container are, using a simple everyday comparison."
     },
     {
       "n": 14,
@@ -552,7 +553,7 @@
       ],
       "lab": "Containerise the web app, first with a naive Dockerfile and then a multi-stage, non-root version, compare image size and layer cache behaviour, and scan both images.",
       "deliverable": "Both Dockerfiles, a .dockerignore, a size and build-time comparison table, and a scan report with the top three findings noted.",
-      "checkpoint": "A timed 25-minute task: find and fix five weaknesses in a given unsafe Dockerfile.",
+      "checkpoint": "A timed 25-minute task: find and fix five weaknesses in a given unsafe Dockerfile. The fixed image runs as a non-root user (docker run --user shows it) and the scan shows no critical findings from the base image.",
       "outcomes": [
         "O4"
       ],
@@ -575,13 +576,13 @@
       "theory": [
         "Compose files: services, images, build, ports, volumes and networks in compose.yaml",
         "Container-to-container networking by service name, env files kept out of Git, and health checks with depends_on",
-        "Why orchestration: scheduling, self-healing and scaling; a Kubernetes cluster, nodes, pods and the kubectl client",
+        "Why orchestration: scheduling, self-healing and scaling; a local kind cluster on a currently supported Kubernetes release (1.37 at the time of writing; versions go out of support about every 14 months), nodes, pods and the kubectl client",
         "Deployments, ReplicaSets and Services: declaring desired state in YAML and exposing the pods",
-        "ConfigMaps, Secrets and readiness and liveness probes, and reading pod state with get, describe and logs"
+        "Readiness and liveness probes, resource requests and limits, and reading pod state with get, describe and logs; ConfigMaps and Secrets are in the extension (Secrets are only base64, not encryption)"
       ],
-      "lab": "Write a Compose file for the web app and a database with a named volume and health check and test persistence. Then start a local cluster, deploy the image as a Deployment with a Service and probes, delete a pod and watch it return.",
-      "deliverable": "compose.yaml, .env.example, a restart test showing data kept, Kubernetes manifests, and kubectl output showing a deleted pod replaced.",
-      "checkpoint": "A 5-minute demo: bring the Compose stack up from clean state, then show the Deployment self-healing and explain each manifest field.",
+      "lab": "Write a compose.yaml for the web app and a database with a named volume and health check and test persistence with docker compose. Then start a local kind cluster, deploy the image as a Deployment with a Service, probes and resource limits, delete a pod and watch it return.",
+      "deliverable": "compose.yaml, .env.example, a restart test showing data kept, Kubernetes manifests with limits, and kubectl output showing a deleted pod replaced.",
+      "checkpoint": "A 5-minute demo: bring the Compose stack up from clean state, then show the Deployment self-healing and explain each manifest field. kubectl get pod -o yaml shows limits set.",
       "outcomes": [
         "O4"
       ],
@@ -595,7 +596,7 @@
           "theory": 288
         }
       ],
-      "homework": "Add a cache service to Compose, then scale your Deployment to three replicas and note how each is reached."
+      "homework": "Add a cache service to Compose, then scale your Deployment to three replicas and note how each is reached. Extension (optional, not assessed): add a ConfigMap and a Secret, set securityContext runAsNonRoot and readOnlyRootFilesystem, and run kubectl auth can-i as the pod's ServiceAccount."
     },
     {
       "n": 16,
@@ -604,13 +605,13 @@
       "theory": [
         "A continuous integration pipeline for containers: test, build the image, scan it and push on merge to main",
         "OIDC from Actions to AWS: an identity provider, a role trust policy limited to your repository and branch, and short-lived credentials",
-        "Terraform in a pull request: fmt, validate, plan output reviewed before apply, and what a destroy will remove",
-        "Rolling a new image tag out to the Kubernetes Deployment, checking rollout status and using rollout undo",
-        "Pipeline measures: lead time from commit to running, deploy frequency and time to recover, recorded from run history"
+        "Terraform in a pull request on a currently supported release (1.16 at the time of writing; check the release notes): fmt, validate, plan output reviewed before apply, and what a destroy will remove",
+        "Extension topic: rolling a new image tag out to the Kubernetes Deployment, checking rollout status and using rollout undo (the full rollback drill is in week 18)",
+        "Extension topic: pipeline measures such as lead time from commit to running, deploy frequency and time to recover, recorded from run history"
       ],
-      "lab": "Extend the workflow to build, scan and push a tagged image on merge, create an OIDC role with a narrow trust policy, run terraform fmt, validate and plan in CI with it, then roll the new tag to your local Deployment and undo it.",
-      "deliverable": "The workflow with a pushed tag and a plan step, the role trust policy, no stored access keys in repository settings, a rollout and undo log, and lead-time notes.",
-      "checkpoint": "A viva on the pipeline stages and OIDC trust, and a timed task to say what a given Terraform plan creates and destroys.",
+      "lab": "Extend the workflow to build, scan and push a tagged image on merge, create an OIDC role with a narrow trust policy, and run terraform fmt, validate and plan in CI with it. No apply runs in CI this week, so nothing billable is created.",
+      "deliverable": "The workflow with a pushed tag and a plan step, the role trust policy, and no stored access keys in repository settings.",
+      "checkpoint": "A viva on the pipeline stages and OIDC trust, and a timed task to say what a given Terraform plan creates and destroys. The scan shows no critical finding from the base image and the plan read aloud names every create and destroy.",
       "outcomes": [
         "O4"
       ],
@@ -624,7 +625,7 @@
           "theory": 288
         }
       ],
-      "homework": "Tighten the trust policy to one branch and predict what happens when a fork runs the workflow."
+      "homework": "Tighten the trust policy to one branch and predict what happens when a fork runs the workflow. Extension (optional, not assessed): roll the new tag to your local Deployment, use rollout undo, and note the lead time from commit to running."
     },
     {
       "n": 17,
@@ -635,11 +636,11 @@
         "A small module for an EC2 instance with a security group, and a sensible file layout",
         "Reviewing infrastructure changes in a pull request with the plan attached",
         "Respond to a secret leaked in a repository: revoke first, rotate, remove from code, check logs and record the incident",
-        "Storing secrets in Parameter Store or Secrets Manager and reading them through a role"
+        "Storing secrets in Parameter Store (the safe default) or Secrets Manager (check the current pricing with your trainer; do not assume free) and reading them through a role"
       ],
-      "lab": "Refactor your Terraform from week 7 into a module, add its plan to the CI check, store a fake database password in Parameter Store read through an instance profile, then run a leaked-secret drill with a dummy key.",
+      "lab": "Refactor your Terraform from week 7 into a module, add its plan to the CI check, apply it once in the sandbox, store a fake database password in Parameter Store read through an instance profile, run a leaked-secret drill with a dummy key, then destroy everything.",
       "deliverable": "A module folder with variables and outputs, the CI check run, a Parameter Store screenshot with no value shown, and a leaked-secret response checklist completed for the drill.",
-      "checkpoint": "A timed drill: given a repository with a leaked dummy key, list the response steps in the right order and perform two of them.",
+      "checkpoint": "A timed drill: given a repository with a leaked dummy key, list the response steps in the right order and perform two of them. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, the Parameter Store list is empty and the console list is empty.",
       "outcomes": [
         "O4",
         "O5"
@@ -672,9 +673,9 @@
         "Roll back a failed release: keeping the previous image tag, redeploying it, git revert and recording what happened",
         "Health endpoints, release notes and a rollback runbook saying who decides and how long it takes"
       ],
-      "lab": "Install the CloudWatch agent, ship application logs, create a dashboard and CPU alarm, release a deliberately broken version with a rolling update, detect it, roll back to the previous tag timing each step, and write how a canary would have limited the damage.",
+      "lab": "Install the CloudWatch agent, ship application logs with the log group retention set to 7 days, create a dashboard and CPU and 5xx-rate alarms with an email notification, release a deliberately broken version with a rolling update, detect it, roll back to the previous tag timing each step, and write how a canary would have limited the damage.",
       "deliverable": "Dashboard and alarm screenshots, the agent configuration, a rollback runbook with timestamps, an incident note, and a one-page strategy comparison table.",
-      "checkpoint": "A timed incident drill: a broken release is deployed, you detect it and roll back within the target time you set.",
+      "checkpoint": "A timed incident drill: a broken release is deployed, the alarm fires, and you roll back within the target time you wrote down first. The alarm time minus the deploy time is under that target. Teardown checkpoint: destroy the lab resources; the console list is empty and no log group is left without retention.",
       "outcomes": [
         "O5"
       ],
@@ -701,9 +702,9 @@
         "Backups: snapshots, S3 versioning and database dumps, RPO and RTO, and why an untested backup is only a guess",
         "Restore testing with measured times, scheduled backups or AWS Backup, and deleting old copies to control cost"
       ],
-      "lab": "Define an availability SLO for the lab app from health-check data and compute its error budget, run a Logs Insights query on an error spike, back up the database, delete data on purpose, restore it, and record the achieved RPO and RTO.",
+      "lab": "Define an availability SLO for the lab app from health-check data and compute its error budget, run a Logs Insights query on an error spike, back up the database, delete data on purpose, restore it, and record the achieved RPO and RTO. Give the backup a lifecycle rule that deletes it, and delete it when you finish.",
       "deliverable": "An SLO sheet with budget calculation, a saved query result, a restore test record with measured times, and a blameless review of the failure.",
-      "checkpoint": "A viva: explain your SLO, RPO and RTO and show the restored data, with a 10-question check on monitoring and backup.",
+      "checkpoint": "A viva: explain your SLO, RPO and RTO and show the restored data, with a 10-question check on monitoring and backup. The restore test recovers all 50 seed orders and the measured RPO and RTO are written down. Teardown checkpoint: snapshots and backups are deleted and the console list is empty.",
       "outcomes": [
         "O5"
       ],
@@ -728,11 +729,12 @@
         "Never committing state or tfvars with secrets to Git, and recovering a state file from a previous version",
         "Server hardening revisited: patching, key-only SSH, rate limiting, minimal open ports and removing unused users",
         "Supply chain: pinned versions, automatic dependency update pull requests, image and dependency scan gates, and a software bill of materials idea",
-        "Audit trail: CloudTrail events, who did what, and keeping the logs tamper-resistant"
+        "Audit trail: CloudTrail events, who did what, and keeping the logs tamper-resistant",
+        "Terraform state locking with the S3 lockfile in current Terraform (older setups use DynamoDB; confirm the version with your trainer) and CloudTrail log file validation"
       ],
-      "lab": "Create an S3 backend with versioning and encryption for Terraform, migrate your state, restrict access with a policy, view CloudTrail events for your own changes, and apply a hardening checklist to the server.",
+      "lab": "Create an S3 backend with versioning, encryption and locking for Terraform, migrate your state, restrict access with a policy, view CloudTrail events for your own changes, and apply a hardening checklist to the server. At the end, destroy the stack first, then empty every object version before deleting the state bucket.",
       "deliverable": "Backend configuration, a screenshot of the bucket settings, the access policy, CloudTrail evidence of your actions, and the completed hardening checklist.",
-      "checkpoint": "A timed task: recover from a deliberately corrupted state using bucket versions, then a viva on who may read state and why.",
+      "checkpoint": "A timed task: recover from a deliberately corrupted state using bucket versions, then a viva on who may read state and why. Teardown checkpoint: the state bucket and all its versions are gone, a destroy plan shows zero remaining resources and the console list is empty.",
       "outcomes": [
         "O5"
       ],
@@ -794,7 +796,7 @@
         "Alarms and a dashboard that track your SLO and error budget and answer questions a user would ask",
         "Configuration kept in code, a rolling release strategy for the deploy, and no manual console changes"
       ],
-      "lab": "Build the portfolio project pipeline and Terraform stack, deploy the containerised application with the least-privilege OIDC role using a rolling update, and add a dashboard and alarms on the four golden signals and your SLO.",
+      "lab": "Build the portfolio project pipeline and Terraform stack, deploy the containerised application with the least-privilege OIDC role using a rolling update, and add a dashboard and alarms on the four golden signals and your SLO. Run terraform destroy at the end of each build session unless your trainer says to keep the stack.",
       "deliverable": "A repository with pipeline and Terraform, a successful pipeline run history, the deployed URL, and a dashboard with a note explaining why each signal was chosen.",
       "checkpoint": "A 10-minute progress review: run the pipeline, show the dashboard and answer two questions on identity and state.",
       "outcomes": [
@@ -825,7 +827,7 @@
       ],
       "lab": "Add backups and a restore test, tag all resources, set budget and idle-resource checks, run three fault drills and record how the system and your runbook handled each.",
       "deliverable": "A restore record, a cost report with tags and budget screenshots, three fault-drill records with error-budget effect, a runbook and a security recheck summary.",
-      "checkpoint": "A timed fault drill on a classmate's portfolio project using their runbook only, with written feedback on its clarity.",
+      "checkpoint": "A timed fault drill on a classmate's portfolio project using their runbook only, with written feedback on its clarity. Teardown checkpoint: every resource carries the owner, purpose and expires tags and the idle-resource check finds nothing left running.",
       "outcomes": [
         "O6"
       ],
@@ -854,7 +856,7 @@
       ],
       "lab": "Finish the README, runbook and decision records, rehearse the demo with a partner, present the portfolio project live, then tear down all resources and capture the final cost evidence.",
       "deliverable": "The final repository, README and runbook, a recorded or live demonstration, a teardown log, final cost evidence and a short reflection note.",
-      "checkpoint": "Portfolio project demonstration and viva: deploy or show a deployment, trigger a failure, recover, and explain one security, one recovery and one cost decision.",
+      "checkpoint": "Portfolio project demonstration and viva: deploy or show a deployment, trigger a failure, recover, and explain one security, one recovery and one cost decision. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, a tag query returns nothing, the billing page shows no running billable line and the final cost figure is under the stated budget.",
       "outcomes": [
         "O6"
       ],
@@ -874,19 +876,20 @@
   "projects": [
     {
       "title": "Monitored and recoverable cloud deployment",
-      "problem": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
+      "problem": "A fictional small shop has handed its order-tracking web app on AWS to you after a previous contractor left. Take over the starter repository, find and fix what is unsafe, then deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit. Work only in the trainer-supplied sandbox account.",
       "tasks": [
-        "Write requirements, an architecture diagram, a risk list and a cost estimate before building",
-        "Build a GitHub Actions pipeline that tests, scans dependencies and code, builds, scans and pushes the image, authenticates to AWS by OIDC, and runs a Terraform plan with an approved apply",
-        "Provision the VPC, EC2 or container host, S3 and IAM roles with Terraform, using remote protected state and no stored access keys",
-        "Add CloudWatch dashboards, alarms and logs tied to latency, errors, traffic and saturation, plus one SLO with an error budget",
-        "Back up the database, restore it as a test and record the RPO and RTO achieved",
-        "Run a failed-release drill with rolling update and rollback, one other fault, check the error budget, and update the runbook",
-        "Write the README, tag resources, show cost against the budget, demonstrate and tear down",
-        "A recreated sandbox blocks the unwanted source, restores data within a measured target and leaves no unintended billed resources."
+        "Write requirements, an architecture diagram, a risk list and a cost estimate before building, and note the budget limit and the hard stop",
+        "Review the starter repository and keep a flaw register: for each flaw found, the evidence that found it (scanner output, terraform plan, IAM Access Analyzer, git log -p or a manual test), the fix and the test that proves the fix",
+        "Build a GitHub Actions pipeline that tests, scans dependencies and code, builds, scans and pushes the image, authenticates to AWS by OIDC limited to your repository and branch, and runs a Terraform plan with an approved apply",
+        "Provision the VPC, EC2 or container host, S3 and IAM roles with Terraform, using remote protected state, no stored access keys and a tag on every resource",
+        "Add CloudWatch dashboards, alarms (including one for 5xx errors), logs with a set retention, and one SLO with an error budget",
+        "Back up the database, restore it as a test and record the RPO and RTO achieved; the restore returns all 50 seed orders",
+        "Run a failed-release drill with a rolling update and rollback, one other fault, check the error budget, and update the runbook",
+        "Keep an AI-use log: each prompt category, what was pasted (no keys or account IDs), what was wrong and how you tested it",
+        "Write the README, show cost against the budget and demonstrate. Teardown proof: terraform destroy followed by a tag query returns zero resources, and the billing page shows no running billable resource"
       ],
-      "sampleInput": "A trainer-supplied order-tracking sample app with tests, a fake database seed of 50 orders and a short brief with a budget limit, plus a deliberately broken release used in the drill.",
-      "expectedOutput": "A repository with a passing pipeline, a running monitored deployment, an alarm that fires in the drill, a restored database, a runbook, a README, a cost report and a teardown log showing no resources left. Include a changed-input run, a fault diagnosis and an explanation of the checks performed.",
+      "sampleInput": "A starter GitHub repository from the previous contractor with the sample order-tracking app and its tests, a fake database seed of 50 orders, a budget limit and a trainer-supplied sandbox AWS account. The starter holds deliberate flaws in identity, secrets, network, storage, container, pipeline, state, monitoring, backup, testing and cost settings, and a broken release tag for the drill. You are not given the list. The trainer keeps a private list of 12 and compares it with your flaw register.",
+      "expectedOutput": "A repository with a passing pipeline, a running monitored deployment, a flaw register with the count found, an alarm that fires in the drill, a restored database (50 of 50 rows), a runbook, a README, a cost report and a teardown log showing no resources left. Skill Passport evidence: the repository link and commit hash, the flaw register, pipeline run history, the measured RPO and RTO, the alarm-to-recovery time, the teardown log with the final cost figure and the trainer's viva note. A reviewer checks that no access keys exist in repository settings, that the OIDC trust is limited to the repository and branch, and that the runbook worked for a classmate. Wording on the Passport: Written for 2026 by Tech Adivas engineers · expert review in progress.",
       "rubric": [
         {
           "criterion": "Working pipeline and deployment",
@@ -982,7 +985,7 @@
         "Run the unit tests and the linter.",
         "Build the Docker image and upload the result as an artifact; require the checks before merging."
       ],
-      "realWorld": "A school fee app is updated by three students. The pipeline runs the tests on each pull request, so a change that breaks fee totals is caught before the principal sees a wrong figure.",
+      "realWorld": "A small shop's billing app is updated by three developers. The pipeline runs the tests on each pull request, so a change that breaks fee totals is caught before the shop owner sees a wrong figure.",
       "worked": {
         "problem": "A pull request shows a red cross on the test step: 'Expected total 2550 but got 2250'. What do you do?",
         "solution": "Open the failed step log, read the first failing test, reproduce it locally, fix the calculation, push a new commit and wait for the pipeline to turn green before asking for review."
@@ -1032,10 +1035,10 @@
     {
       "week": 1,
       "title": "Guided workshop: Cloud idea, Linux server and first commands",
-      "explain": "This instructor-led workshop applies the following course concepts: Explain the cloud idea: on-demand resources, pay for use, regions, availability zones and the shared responsibility model; IaaS, PaaS and SaaS with everyday examples, and what a DevOps team does across build, release and run; Setting up an Ubuntu Server virtual machine and logging in; the Linux directory layout; Core navigation once, in one pass: ls, cd, cp, mv, rm, cat, less, nano and man pages; Safe habits: snapshots before risky changes, reading a command before running it, and never testing on machines you do not own. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Create an Ubuntu Server 26.04 LTS (or the current LTS) VM, take a snapshot, build a practice directory tree with the file commands, and record each command with its result in a runbook; take the diagnostic. Later weeks reuse these commands, so no separate drill. Keep your original input and record each check you run. The work counts as done only when this check passes: A 10-question check on cloud terms and Linux navigation, with each wrong answer re-run in the VM.",
       "steps": [
         "Review the brief and explain: Explain the cloud idea: on-demand resources, pay for use, regions, availability zones and the shared responsibility model",
-        "Complete the practical: Create an Ubuntu Server VM, take a snapshot, build a practice directory tree with the file commands, and record each command with its result in a runbook; take the diagnostic. Later weeks reuse these commands, so no separate drill.",
+        "Complete the practical: Create an Ubuntu Server 26.04 LTS (or the current LTS) VM, take a snapshot, build a practice directory tree with the file commands, and record each command with its result in a runbook; take the diagnostic. Later weeks reuse these commands, so no separate drill.",
         "Compare the result with: A 10-question check on cloud terms and Linux navigation, with each wrong answer re-run in the VM.",
         "Revise errors and submit: A runbook file with at least 20 commands and results, a screenshot of the VM login, and a one-paragraph note explaining IaaS, PaaS and SaaS with a fictional example."
       ],
@@ -1049,7 +1052,7 @@
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Create an Ubuntu Server VM, take a snapshot, build a practice directory tree with the file commands, and record each command with its result in a runbook; take the diagnostic. Later weeks reuse these commands, so no separate drill.",
+        "Create an Ubuntu Server 26.04 LTS (or the current LTS) VM, take a snapshot, build a practice directory tree with the file commands, and record each command with its result in a runbook; take the diagnostic. Later weeks reuse these commands, so no separate drill.",
         "Find three everyday services and label each as IaaS, PaaS or SaaS with a one-line reason."
       ],
       "diagram": {
@@ -1077,7 +1080,7 @@
     {
       "week": 2,
       "title": "Guided workshop: Users, permissions, packages and services",
-      "explain": "This instructor-led workshop applies the following course concepts: Users and groups: adduser, usermod, /etc/passwd and why sudo is better than working as root; File permissions: rwx, octal values, chmod, chown and reading ls -l; Installing software with apt, and processes and services with ps, top, kill and systemctl for nginx; Reading logs with journalctl and /var/log, and checking disk and memory with df, du and free. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Create two users and a shared group, set permissions on a project folder so one user can write and the other can only read, install nginx, then stop and restart it while reading its logs. Keep your original input and record each check you run. The work counts as done only when this check passes: A timed 20-minute task: fix a folder with wrong ownership and a stopped service on a prepared VM.",
       "steps": [
         "Review the brief and explain: Users and groups: adduser, usermod, /etc/passwd and why sudo is better than working as root",
         "Complete the practical: Create two users and a shared group, set permissions on a project folder so one user can write and the other can only read, install nginx, then stop and restart it while reading its logs.",
@@ -1095,7 +1098,7 @@
       ],
       "practice": [
         "Create two users and a shared group, set permissions on a project folder so one user can write and the other can only read, install nginx, then stop and restart it while reading its logs.",
-        "Explain in five lines why running everything as root is a risk, using one example."
+        "Explain in five lines why running everything as root is a risk, using one example. Then read how cron works and write one crontab line that runs a harmless script every five minutes."
       ],
       "diagram": {
         "kind": "flow",
@@ -1122,25 +1125,25 @@
     {
       "week": 3,
       "title": "Guided workshop: Shell scripting, SSH and server hardening basics",
-      "explain": "This instructor-led workshop applies the following course concepts: Pipes, grep, sort, uniq, wc and redirection for answering questions from log files; A first Bash script: shebang, variables, arguments, if tests, for loops and exit codes; SSH with key pairs: authorized_keys and disabling password login on your own lab server; Basic hardening in one checklist: ufw firewall, unattended security updates and cron for repeating a tested script. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Install nginx and write health.sh to report disk use, memory, load and whether nginx runs. Switch the VM to key-only SSH and test it from a second VM, check the setting with sshd -T, and enable ufw with default deny allowing only SSH and HTTP. Hardening is a checklist here, practised again in week 20. Cron scheduling is the homework. Keep your original input and record each check you run. The work counts as done only when this check passes: From the client VM, an ssh attempt with password login is refused, curl to port 80 returns 200 and port 8080 times out, and health.sh exits with code 1 when nginx is stopped. All three tests are produced from a clean boot, followed by a trainer viva on one line of the script.",
       "steps": [
         "Review the brief and explain: Pipes, grep, sort, uniq, wc and redirection for answering questions from log files",
-        "Complete the practical: Write health.sh to report disk use, memory, load and whether nginx runs, schedule it with cron, switch the VM to key-only SSH, and enable ufw allowing only SSH and HTTP. Hardening is a checklist here, practised again in week 20.",
-        "Compare the result with: A 5-minute demo of health.sh on a stopped and a running service, with a trainer viva on one line of the script.",
-        "Revise errors and submit: health.sh with a sample output, the crontab line, the sshd setting changed, and a ufw status screenshot with a note on each rule."
+        "Complete the practical: Install nginx and write health.sh to report disk use, memory, load and whether nginx runs. Switch the VM to key-only SSH and test it from a second VM, check the setting with sshd -T, and enable ufw with default deny allowing only SSH and HTTP. Hardening is a checklist here, practised again in week 20. Cron scheduling is the homework.",
+        "Compare the result with: From the client VM, an ssh attempt with password login is refused, curl to port 80 returns 200 and port 8080 times out, and health.sh exits with code 1 when nginx is stopped. All three tests are produced from a clean boot, followed by a trainer viva on one line of the script.",
+        "Revise errors and submit: health.sh with a sample output, the sshd setting changed with the sshd -T line, and a ufw status screenshot with a note on each rule."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "health.sh with a sample output, the crontab line, the sshd setting changed, and a ufw status screenshot with a note on each rule. Verify it using A 5-minute demo of health.sh on a stopped and a running service, with a trainer viva on one line of the script."
+        "solution": "health.sh with a sample output, the sshd setting changed with the sshd -T line, and a ufw status screenshot with a note on each rule. Verify it using From the client VM, an ssh attempt with password login is refused, curl to port 80 returns 200 and port 8080 times out, and health.sh exits with code 1 when nginx is stopped. All three tests are produced from a clean boot, followed by a trainer viva on one line of the script."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Write health.sh to report disk use, memory, load and whether nginx runs, schedule it with cron, switch the VM to key-only SSH, and enable ufw allowing only SSH and HTTP. Hardening is a checklist here, practised again in week 20.",
-        "Extend health.sh to write one line per run to a log file with a timestamp."
+        "Install nginx and write health.sh to report disk use, memory, load and whether nginx runs. Switch the VM to key-only SSH and test it from a second VM, check the setting with sshd -T, and enable ufw with default deny allowing only SSH and HTTP. Hardening is a checklist here, practised again in week 20. Cron scheduling is the homework.",
+        "Schedule health.sh with cron and extend it to write one timestamped line per run to a log file."
       ],
       "diagram": {
         "kind": "flow",
@@ -1167,24 +1170,24 @@
     {
       "week": 4,
       "title": "Guided workshop: Networking, subnets and the AWS account",
-      "explain": "This instructor-led workshop applies the following course concepts: Relate networking terms to everyday things: IP address as a house number, port as a door, router as a postman and DNS as a phone book; TCP and HTTP basics, and testing with ping, curl, ss and dig on your VM; Calculate subnet size: CIDR notation, network and broadcast addresses, usable hosts and a /24 split into /26 blocks; AWS global view: regions, availability zones and choosing a region for a service; Creating a lab AWS account safely: a separate email, a strong unique password, root user protection and a budget alert before any resource. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Complete a subnet-planning worksheet for a fictional office with four departments and test connectivity with curl and dig from your VM. Then, with your trainer, open the sandbox account (or your own account only after the trainer confirms the cost model). Protect the root user with MFA, set a monthly budget with email alerts at more than one threshold, and add a budget action as a hard stop where AWS allows. Write down what can cost money: running instances, disks and snapshots, public IPv4 addresses, NAT gateways and logs. Create no other resource yet. Keep your original input and record each check you run. The work counts as done only when this check passes: A 10-question module check on Linux, networking and CIDR, with three subnet calculations shown working. Pass only when the trainer has seen the alert email arrive and has confirmed the cost model for your account.",
       "steps": [
         "Review the brief and explain: Relate networking terms to everyday things: IP address as a house number, port as a door, router as a postman and DNS as a phone book",
-        "Complete the practical: Complete a subnet-planning worksheet for a fictional office with four departments, test connectivity with curl and dig from your VM, then create the lab AWS account and set a monthly budget with an email alert.",
-        "Compare the result with: A 10-question module check on Linux, networking and CIDR, with three subnet calculations shown working.",
-        "Revise errors and submit: A subnet plan table with CIDR ranges and usable hosts, a dig and curl output file, and a screenshot of the budget alert with a note on the limit chosen."
+        "Complete the practical: Complete a subnet-planning worksheet for a fictional office with four departments and test connectivity with curl and dig from your VM. Then, with your trainer, open the sandbox account (or your own account only after the trainer confirms the cost model). Protect the root user with MFA, set a monthly budget with email alerts at more than one threshold, and add a budget action as a hard stop where AWS allows. Write down what can cost money: running instances, disks and snapshots, public IPv4 addresses, NAT gateways and logs. Create no other resource yet.",
+        "Compare the result with: A 10-question module check on Linux, networking and CIDR, with three subnet calculations shown working. Pass only when the trainer has seen the alert email arrive and has confirmed the cost model for your account.",
+        "Revise errors and submit: A subnet plan table with CIDR ranges and usable hosts, a dig and curl output file, a screenshot of the budget alert and budget action, and a one-page cost-safety sheet with what can cost money, the limit chosen and the tag rule."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "A subnet plan table with CIDR ranges and usable hosts, a dig and curl output file, and a screenshot of the budget alert with a note on the limit chosen. Verify it using A 10-question module check on Linux, networking and CIDR, with three subnet calculations shown working."
+        "solution": "A subnet plan table with CIDR ranges and usable hosts, a dig and curl output file, a screenshot of the budget alert and budget action, and a one-page cost-safety sheet with what can cost money, the limit chosen and the tag rule. Verify it using A 10-question module check on Linux, networking and CIDR, with three subnet calculations shown working. Pass only when the trainer has seen the alert email arrive and has confirmed the cost model for your account."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Complete a subnet-planning worksheet for a fictional office with four departments, test connectivity with curl and dig from your VM, then create the lab AWS account and set a monthly budget with an email alert.",
+        "Complete a subnet-planning worksheet for a fictional office with four departments and test connectivity with curl and dig from your VM. Then, with your trainer, open the sandbox account (or your own account only after the trainer confirms the cost model). Protect the root user with MFA, set a monthly budget with email alerts at more than one threshold, and add a budget action as a hard stop where AWS allows. Write down what can cost money: running instances, disks and snapshots, public IPv4 addresses, NAT gateways and logs. Create no other resource yet.",
         "Split 10.0.0.0/16 into eight equal subnets and list the first and last address of each."
       ],
       "diagram": {
@@ -1212,7 +1215,7 @@
     {
       "week": 5,
       "title": "Guided workshop: IAM identities and reading policies",
-      "explain": "This instructor-led workshop applies the following course concepts: IAM concepts: principals, users, groups, roles and the difference between authentication and authorisation; Reading an identity policy: Effect, Action, Resource and Condition, and why an explicit deny wins; AWS managed policies versus customer managed policies, and why the first are only a starting point; The AWS CLI: configuring a profile, aws sts get-caller-identity and listing resources; AWS Organizations and accounts as a boundary: why work and experiments are kept in separate accounts. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Create a group with a read-only managed policy and a test user, use the CLI to confirm what that user can and cannot do, read three given policies and write what each allows in plain words. Keep your original input and record each check you run. The work counts as done only when this check passes: A timed 20-minute policy-reading task: predict allow or deny for eight requests, then verify two with the CLI.",
       "steps": [
         "Review the brief and explain: IAM concepts: principals, users, groups, roles and the difference between authentication and authorisation",
         "Complete the practical: Create a group with a read-only managed policy and a test user, use the CLI to confirm what that user can and cannot do, read three given policies and write what each allows in plain words.",
@@ -1257,7 +1260,7 @@
     {
       "week": 6,
       "title": "Guided workshop: MFA, roles and least privilege",
-      "explain": "This instructor-led workshop applies the following course concepts: Explain why passwords alone are weak: reuse, phishing, guessing and leaked databases; MFA, passkeys and security keys, and protecting the root user with MFA and no access keys; Roles and temporary credentials: trust policy, permissions policy and why roles beat long-lived access keys; Apply IAM least privilege: start narrow, test, then widen; IAM Access Analyzer and last-accessed data to remove unused access; Responsible use of AI assistants to explain a policy, never pasting account IDs or keys, and testing every suggested policy. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Enable MFA on the root user and an admin user, create a role that a test user assumes to read one S3 bucket, tighten an over-broad policy using Access Analyzer findings, and test the denied cases. Keep your original input and record each check you run. The work counts as done only when this check passes: A 10-question check on authentication and IAM, plus a 5-minute explanation of why your final policy is least privilege.",
       "steps": [
         "Review the brief and explain: Explain why passwords alone are weak: reuse, phishing, guessing and leaked databases",
         "Complete the practical: Enable MFA on the root user and an admin user, create a role that a test user assumes to read one S3 bucket, tighten an over-broad policy using Access Analyzer findings, and test the denied cases.",
@@ -1302,25 +1305,25 @@
     {
       "week": 7,
       "title": "Guided workshop: Compute: launching EC2 and a first Terraform run",
-      "explain": "This instructor-led workshop applies the following course concepts: EC2 basics: instance types and families, vCPU and memory, AMIs, key pairs and instance states; Launching an Ubuntu instance with user data that installs nginx, and connecting with SSH or Session Manager; Security groups as stateful firewalls: allowing only the ports a server needs and from where; instance profiles instead of stored keys; Cost of leaving things running, stopping versus terminating, and tags that show the owner and purpose; Why click-built servers drift, and a first Terraform loop: provider, resource, init, plan, apply and destroy. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Launch one small EC2 instance in the sandbox account whose user data installs nginx, allow HTTP from anywhere and SSH only from your address, and tag it with owner, purpose and expires. Then declare the same security group and tagged instance in Terraform, run plan, apply and destroy. Instance profile, Session Manager and IMDSv2 are in the extension homework. Keep your original input and record each check you run. The work counts as done only when this check passes: A 5-minute demo: explain each security-group rule and read your Terraform plan aloud, saying what it will create. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, the console EC2 list is empty and a tag query for your owner tag returns nothing.",
       "steps": [
         "Review the brief and explain: EC2 basics: instance types and families, vCPU and memory, AMIs, key pairs and instance states",
-        "Complete the practical: Launch a small EC2 instance whose user data installs nginx, allow HTTP from anywhere and SSH only from your address, attach an instance profile and tag it. Then declare the same security group and tagged instance in Terraform, run plan, apply and destroy.",
-        "Compare the result with: A 5-minute demo: explain each security-group rule and read your Terraform plan aloud, saying what it will create.",
+        "Complete the practical: Launch one small EC2 instance in the sandbox account whose user data installs nginx, allow HTTP from anywhere and SSH only from your address, and tag it with owner, purpose and expires. Then declare the same security group and tagged instance in Terraform, run plan, apply and destroy. Instance profile, Session Manager and IMDSv2 are in the extension homework.",
+        "Compare the result with: A 5-minute demo: explain each security-group rule and read your Terraform plan aloud, saying what it will create. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, the console EC2 list is empty and a tag query for your owner tag returns nothing.",
         "Revise errors and submit: A launch-settings sheet, the user data script, an nginx page screenshot, security-group rules with reasons, and main.tf with plan and destroy output."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "A launch-settings sheet, the user data script, an nginx page screenshot, security-group rules with reasons, and main.tf with plan and destroy output. Verify it using A 5-minute demo: explain each security-group rule and read your Terraform plan aloud, saying what it will create."
+        "solution": "A launch-settings sheet, the user data script, an nginx page screenshot, security-group rules with reasons, and main.tf with plan and destroy output. Verify it using A 5-minute demo: explain each security-group rule and read your Terraform plan aloud, saying what it will create. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, the console EC2 list is empty and a tag query for your owner tag returns nothing."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Launch a small EC2 instance whose user data installs nginx, allow HTTP from anywhere and SSH only from your address, attach an instance profile and tag it. Then declare the same security group and tagged instance in Terraform, run plan, apply and destroy.",
-        "Write a short note on what would happen to the page and the bill if you stopped the instance instead of terminating it."
+        "Launch one small EC2 instance in the sandbox account whose user data installs nginx, allow HTTP from anywhere and SSH only from your address, and tag it with owner, purpose and expires. Then declare the same security group and tagged instance in Terraform, run plan, apply and destroy. Instance profile, Session Manager and IMDSv2 are in the extension homework.",
+        "Write a short note on what would happen to the page and the bill if you stopped the instance instead of terminating it. Extension (optional, not assessed): attach an instance profile, require IMDSv2 and connect with Session Manager instead of open SSH, then destroy it again."
       ],
       "diagram": {
         "kind": "flow",
@@ -1347,25 +1350,25 @@
     {
       "week": 8,
       "title": "Guided workshop: VPC subnets, S3 storage, cost and Git basics",
-      "explain": "This instructor-led workshop applies the following course concepts: Security groups and public versus private subnets: route tables, internet gateway and why a database sits in a private subnet; S3 buckets: versioning, default encryption, block public access and lifecycle rules, and EBS volumes with snapshots; Cost control: free-tier limits from the current official pricing pages, Cost Explorer, tags and a cleanup routine; Git model: working tree, staging area, commit, and reading git status, diff and log; Setting up Git identity, creating a repository and writing clear commit messages. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Build a VPC in the console with one public and one private subnet and no NAT gateway, put a web server in the public subnet and a test server in the private one, create a private versioned S3 bucket, then start a Git repository and commit your runbook and scripts. Keep your original input and record each check you run. The work counts as done only when this check passes: A 10-question check on VPC, S3 and Git terms, and a trainer inspection of the private-subnet design. Teardown checkpoint: delete the instances, VPC and bucket; a tag query for your owner tag returns zero resources and the billing page shows no running EC2, EBS, Elastic IP or NAT line.",
       "steps": [
-        "Review the brief and explain: Security groups and public versus private subnets: route tables, internet gateway and why a database sits in a private subnet",
-        "Complete the practical: Build a VPC with one public and one private subnet and a web server and test server in each, create a private versioned S3 bucket, then start a Git repository and commit your runbook and scripts.",
-        "Compare the result with: A 10-question check on VPC, S3 and Git terms, and a trainer inspection of the private-subnet design.",
+        "Review the brief and explain: Security groups and public versus private subnets: route tables, internet gateway and why a database sits in a private subnet; no NAT gateway in this lab because it bills while idle",
+        "Complete the practical: Build a VPC in the console with one public and one private subnet and no NAT gateway, put a web server in the public subnet and a test server in the private one, create a private versioned S3 bucket, then start a Git repository and commit your runbook and scripts.",
+        "Compare the result with: A 10-question check on VPC, S3 and Git terms, and a trainer inspection of the private-subnet design. Teardown checkpoint: delete the instances, VPC and bucket; a tag query for your owner tag returns zero resources and the billing page shows no running EC2, EBS, Elastic IP or NAT line.",
         "Revise errors and submit: A VPC diagram, a table of what can reach what and test results, an S3 settings summary, and a Git log with at least five commits."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "A VPC diagram, a table of what can reach what and test results, an S3 settings summary, and a Git log with at least five commits. Verify it using A 10-question check on VPC, S3 and Git terms, and a trainer inspection of the private-subnet design."
+        "solution": "A VPC diagram, a table of what can reach what and test results, an S3 settings summary, and a Git log with at least five commits. Verify it using A 10-question check on VPC, S3 and Git terms, and a trainer inspection of the private-subnet design. Teardown checkpoint: delete the instances, VPC and bucket; a tag query for your owner tag returns zero resources and the billing page shows no running EC2, EBS, Elastic IP or NAT line."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Build a VPC with one public and one private subnet and a web server and test server in each, create a private versioned S3 bucket, then start a Git repository and commit your runbook and scripts.",
-        "Write a cleanup checklist for every resource you created this week, then delete them."
+        "Build a VPC in the console with one public and one private subnet and no NAT gateway, put a web server in the public subnet and a test server in the private one, create a private versioned S3 bucket, then start a Git repository and commit your runbook and scripts.",
+        "Write a cleanup checklist for every resource you created this week, then delete them. Extension (optional, not assessed): read your console-built VPC back as Terraform and check that terraform plan shows no drift; add an S3 lifecycle rule and an EBS snapshot, then delete both."
       ],
       "diagram": {
         "kind": "flow",
@@ -1392,7 +1395,7 @@
     {
       "week": 9,
       "title": "Guided workshop: Branching, merging and conflicts",
-      "explain": "This instructor-led workshop applies the following course concepts: Branches as cheap parallel lines of work: git switch, branch naming and viewing history with git log --graph; Merging: fast-forward and merge commits; rebase is named and shown once, not practised; Merge conflicts: reading the markers, choosing content and completing the merge; Undoing safely: git restore, git revert versus reset, and git stash for unfinished work; Why small, frequent commits make review and rollback easier. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Using a small web app, create two feature branches that edit the same lines, merge them, resolve the conflict, practise revert on a bad commit, and stash a half-done change. Keep your original input and record each check you run. The work counts as done only when this check passes: A timed 25-minute task: resolve a prepared conflict and revert one commit without losing others.",
       "steps": [
         "Review the brief and explain: Branches as cheap parallel lines of work: git switch, branch naming and viewing history with git log --graph",
         "Complete the practical: Using a small web app, create two feature branches that edit the same lines, merge them, resolve the conflict, practise revert on a bad commit, and stash a half-done change.",
@@ -1437,24 +1440,24 @@
     {
       "week": 10,
       "title": "Guided workshop: GitHub remotes, collaboration and secret hygiene",
-      "explain": "This instructor-led workshop applies the following course concepts: Remotes: clone, fetch, pull, push and upstream branches on GitHub; Authenticating with SSH keys or tokens with the smallest scope, and protecting your GitHub account with MFA; .gitignore, README files and licence choice for a project repository; Why secrets in a repository are never really removed, and scanning for them before committing; Issues and a simple project board to plan work. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Push the repository to GitHub, add a README, .gitignore and issue templates, plant a fake dummy key in a test branch to see secret scanning or a gitleaks pre-commit check catch it, and pair up to clone each other's repositories. Keep your original input and record each check you run. The work counts as done only when this check passes: A 10-question check on remotes and secrets, and a viva on why a deleted secret stays in history: git log -p still shows the key, and the steps are revoke first, rotate, then clean.",
       "steps": [
         "Review the brief and explain: Remotes: clone, fetch, pull, push and upstream branches on GitHub",
-        "Complete the practical: Push the repository to GitHub, add a README, .gitignore and issue templates, plant a fake dummy key in a test branch to see secret scanning or a pre-commit check catch it, and pair up to clone each other's repositories.",
-        "Compare the result with: A 10-question check on remotes and secrets, and a viva on why a deleted secret stays in history.",
+        "Complete the practical: Push the repository to GitHub, add a README, .gitignore and issue templates, plant a fake dummy key in a test branch to see secret scanning or a gitleaks pre-commit check catch it, and pair up to clone each other's repositories.",
+        "Compare the result with: A 10-question check on remotes and secrets, and a viva on why a deleted secret stays in history: git log -p still shows the key, and the steps are revoke first, rotate, then clean.",
         "Revise errors and submit: A GitHub repository with README, .gitignore and three issues, a screenshot of the secret check catching the dummy value, and a note on how it would be fixed."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "A GitHub repository with README, .gitignore and three issues, a screenshot of the secret check catching the dummy value, and a note on how it would be fixed. Verify it using A 10-question check on remotes and secrets, and a viva on why a deleted secret stays in history."
+        "solution": "A GitHub repository with README, .gitignore and three issues, a screenshot of the secret check catching the dummy value, and a note on how it would be fixed. Verify it using A 10-question check on remotes and secrets, and a viva on why a deleted secret stays in history: git log -p still shows the key, and the steps are revoke first, rotate, then clean."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Push the repository to GitHub, add a README, .gitignore and issue templates, plant a fake dummy key in a test branch to see secret scanning or a pre-commit check catch it, and pair up to clone each other's repositories.",
+        "Push the repository to GitHub, add a README, .gitignore and issue templates, plant a fake dummy key in a test branch to see secret scanning or a gitleaks pre-commit check catch it, and pair up to clone each other's repositories.",
         "Write a one-page contributor guide covering branch names, commit messages and how to ask for review."
       ],
       "diagram": {
@@ -1482,24 +1485,24 @@
     {
       "week": 11,
       "title": "Guided workshop: Continuous integration with GitHub Actions and scanning",
-      "explain": "This instructor-led workshop applies the following course concepts: CI idea: build and test on every change for fast feedback, and the difference between CI and CD; Workflow anatomy: events, jobs, runners and steps, written in YAML under .github/workflows; Running unit tests and a linter, caching dependencies and a matrix of two language versions; Dependency scanning and static code analysis in CI: reading alerts, deciding what to fix and what to accept; Uploading build artifacts and reading logs; using an AI assistant to explain YAML errors, then confirming by running. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Add a workflow that installs dependencies, runs tests and lint on push and pull request with a two-version matrix, add a dependency audit and a code-scanning job, upload an artifact and fix a failing test and one flagged finding. The starter workflow has one unpinned third-party action and a write-all token: find both, pin the action to a full commit SHA and set permissions to contents: read. Keep your original input and record each check you run. The work counts as done only when this check passes: A 5-minute demo of the pipeline and a viva on the events, jobs and steps in your YAML and one scan finding. The fixed workflow shows contents: read and a SHA pin.",
       "steps": [
         "Review the brief and explain: CI idea: build and test on every change for fast feedback, and the difference between CI and CD",
-        "Complete the practical: Add a workflow that installs dependencies, runs tests and lint on push and pull request with a two-version matrix, add a dependency audit and a code-scanning job, upload an artifact and fix a failing test and one flagged finding.",
-        "Compare the result with: A 5-minute demo of the pipeline and a viva on the events, jobs and steps in your YAML and one scan finding.",
+        "Complete the practical: Add a workflow that installs dependencies, runs tests and lint on push and pull request with a two-version matrix, add a dependency audit and a code-scanning job, upload an artifact and fix a failing test and one flagged finding. The starter workflow has one unpinned third-party action and a write-all token: find both, pin the action to a full commit SHA and set permissions to contents: read.",
+        "Compare the result with: A 5-minute demo of the pipeline and a viva on the events, jobs and steps in your YAML and one scan finding. The fixed workflow shows contents: read and a SHA pin.",
         "Revise errors and submit: The workflow YAML, a failed then passing run screenshot, the artifact name, and a scan findings note saying what you fixed, accepted or deferred and why."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "The workflow YAML, a failed then passing run screenshot, the artifact name, and a scan findings note saying what you fixed, accepted or deferred and why. Verify it using A 5-minute demo of the pipeline and a viva on the events, jobs and steps in your YAML and one scan finding."
+        "solution": "The workflow YAML, a failed then passing run screenshot, the artifact name, and a scan findings note saying what you fixed, accepted or deferred and why. Verify it using A 5-minute demo of the pipeline and a viva on the events, jobs and steps in your YAML and one scan finding. The fixed workflow shows contents: read and a SHA pin."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Add a workflow that installs dependencies, runs tests and lint on push and pull request with a two-version matrix, add a dependency audit and a code-scanning job, upload an artifact and fix a failing test and one flagged finding.",
+        "Add a workflow that installs dependencies, runs tests and lint on push and pull request with a two-version matrix, add a dependency audit and a code-scanning job, upload an artifact and fix a failing test and one flagged finding. The starter workflow has one unpinned third-party action and a write-all token: find both, pin the action to a full commit SHA and set permissions to contents: read.",
         "Add a status badge to the README and note what it shows."
       ],
       "diagram": {
@@ -1527,17 +1530,17 @@
     {
       "week": 12,
       "title": "Guided workshop: Pull-request workflow, protected branches and releases",
-      "explain": "This instructor-led workshop applies the following course concepts: Follow a pull-request workflow: branch, push, open the pull request, review comments, required checks and merge; Writing a useful pull request description and giving review comments that are specific and kind; Branch protection rules: required status checks and scans, required reviews and blocking direct pushes to main; Secrets and variables in Actions, restricted token permissions, pinned actions and the OIDC idea: short-lived cloud access without stored keys; Tags and releases, semantic version numbers and the idea of a deployment approval step. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Turn on branch protection requiring your CI check, make a change through a pull request with a partner review, set least-privilege workflow permissions, and publish a tagged release. Keep your original input and record each check you run. The work counts as done only when this check passes: A timed task: raise a pull request with a planted dummy key and watch the required check block it, then fix it and merge it, followed by a 10-question check on Git and CI.",
       "steps": [
         "Review the brief and explain: Follow a pull-request workflow: branch, push, open the pull request, review comments, required checks and merge",
         "Complete the practical: Turn on branch protection requiring your CI check, make a change through a pull request with a partner review, set least-privilege workflow permissions, and publish a tagged release.",
-        "Compare the result with: A timed task: raise a pull request that fails a check, fix it and merge it, followed by a 10-question check on Git and CI.",
+        "Compare the result with: A timed task: raise a pull request with a planted dummy key and watch the required check block it, then fix it and merge it, followed by a 10-question check on Git and CI.",
         "Revise errors and submit: A merged pull request with review comments and a passing check, a screenshot of the protection rules, the workflow permissions block and a tagged release note."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "A merged pull request with review comments and a passing check, a screenshot of the protection rules, the workflow permissions block and a tagged release note. Verify it using A timed task: raise a pull request that fails a check, fix it and merge it, followed by a 10-question check on Git and CI."
+        "solution": "A merged pull request with review comments and a passing check, a screenshot of the protection rules, the workflow permissions block and a tagged release note. Verify it using A timed task: raise a pull request with a planted dummy key and watch the required check block it, then fix it and merge it, followed by a 10-question check on Git and CI."
       },
       "mistakes": [
         "Submitting output without the source or checks",
@@ -1572,7 +1575,7 @@
     {
       "week": 13,
       "title": "Guided workshop: Containers and the Docker CLI",
-      "explain": "This instructor-led workshop applies the following course concepts: Understand a container as a packed lunch box: the app and what it needs together, while sharing the host kernel; Containers versus virtual machines, images, layers and registries such as Docker Hub; Docker CLI: run, ps, logs, exec, stop, rm, images and pulling an official image; Publishing ports and persisting data with volumes and bind mounts; Containers are meant to be replaced, not repaired: ephemeral thinking and cleaning up with prune. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Install Docker on the VM, run nginx and a database image, publish ports, mount a volume to keep data after the container is removed, inspect logs and open a shell with exec. Keep your original input and record each check you run. The work counts as done only when this check passes: A 10-question check on container terms and Docker commands, and a 5-minute demo of the volume test.",
       "steps": [
         "Review the brief and explain: Understand a container as a packed lunch box: the app and what it needs together, while sharing the host kernel",
         "Complete the practical: Install Docker on the VM, run nginx and a database image, publish ports, mount a volume to keep data after the container is removed, inspect logs and open a shell with exec.",
@@ -1590,7 +1593,7 @@
       ],
       "practice": [
         "Install Docker on the VM, run nginx and a database image, publish ports, mount a volume to keep data after the container is removed, inspect logs and open a shell with exec.",
-        "Explain in your own words, using your lunch-box idea, what an image and a container are."
+        "Explain in your own words what an image and a container are, using a simple everyday comparison."
       ],
       "diagram": {
         "kind": "flow",
@@ -1617,17 +1620,17 @@
     {
       "week": 14,
       "title": "Guided workshop: Writing safer Dockerfiles",
-      "explain": "This instructor-led workshop applies the following course concepts: Dockerfile instructions: FROM, WORKDIR, COPY, RUN, EXPOSE, CMD and ENTRYPOINT; Write a safer Dockerfile: a non-root USER, no secrets baked into layers, minimal packages and a pinned base image version; Layer caching: ordering COPY and RUN for fast rebuilds, and excluding files with .dockerignore; Multi-stage builds to keep build tools out of the final image; Scanning an image for known vulnerabilities and reading the report without panic. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Containerise the web app, first with a naive Dockerfile and then a multi-stage, non-root version, compare image size and layer cache behaviour, and scan both images. Keep your original input and record each check you run. The work counts as done only when this check passes: A timed 25-minute task: find and fix five weaknesses in a given unsafe Dockerfile. The fixed image runs as a non-root user (docker run --user shows it) and the scan shows no critical findings from the base image.",
       "steps": [
         "Review the brief and explain: Dockerfile instructions: FROM, WORKDIR, COPY, RUN, EXPOSE, CMD and ENTRYPOINT",
         "Complete the practical: Containerise the web app, first with a naive Dockerfile and then a multi-stage, non-root version, compare image size and layer cache behaviour, and scan both images.",
-        "Compare the result with: A timed 25-minute task: find and fix five weaknesses in a given unsafe Dockerfile.",
+        "Compare the result with: A timed 25-minute task: find and fix five weaknesses in a given unsafe Dockerfile. The fixed image runs as a non-root user (docker run --user shows it) and the scan shows no critical findings from the base image.",
         "Revise errors and submit: Both Dockerfiles, a .dockerignore, a size and build-time comparison table, and a scan report with the top three findings noted."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "Both Dockerfiles, a .dockerignore, a size and build-time comparison table, and a scan report with the top three findings noted. Verify it using A timed 25-minute task: find and fix five weaknesses in a given unsafe Dockerfile."
+        "solution": "Both Dockerfiles, a .dockerignore, a size and build-time comparison table, and a scan report with the top three findings noted. Verify it using A timed 25-minute task: find and fix five weaknesses in a given unsafe Dockerfile. The fixed image runs as a non-root user (docker run --user shows it) and the scan shows no critical findings from the base image."
       },
       "mistakes": [
         "Submitting output without the source or checks",
@@ -1662,25 +1665,25 @@
     {
       "week": 15,
       "title": "Guided workshop: Docker Compose and first steps with Kubernetes",
-      "explain": "This instructor-led workshop applies the following course concepts: Compose files: services, images, build, ports, volumes and networks in compose.yaml; Container-to-container networking by service name, env files kept out of Git, and health checks with depends_on; Why orchestration: scheduling, self-healing and scaling; a Kubernetes cluster, nodes, pods and the kubectl client; Deployments, ReplicaSets and Services: declaring desired state in YAML and exposing the pods; ConfigMaps, Secrets and readiness and liveness probes, and reading pod state with get, describe and logs. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Write a compose.yaml for the web app and a database with a named volume and health check and test persistence with docker compose. Then start a local kind cluster, deploy the image as a Deployment with a Service, probes and resource limits, delete a pod and watch it return. Keep your original input and record each check you run. The work counts as done only when this check passes: A 5-minute demo: bring the Compose stack up from clean state, then show the Deployment self-healing and explain each manifest field. kubectl get pod -o yaml shows limits set.",
       "steps": [
         "Review the brief and explain: Compose files: services, images, build, ports, volumes and networks in compose.yaml",
-        "Complete the practical: Write a Compose file for the web app and a database with a named volume and health check and test persistence. Then start a local cluster, deploy the image as a Deployment with a Service and probes, delete a pod and watch it return.",
-        "Compare the result with: A 5-minute demo: bring the Compose stack up from clean state, then show the Deployment self-healing and explain each manifest field.",
-        "Revise errors and submit: compose.yaml, .env.example, a restart test showing data kept, Kubernetes manifests, and kubectl output showing a deleted pod replaced."
+        "Complete the practical: Write a compose.yaml for the web app and a database with a named volume and health check and test persistence with docker compose. Then start a local kind cluster, deploy the image as a Deployment with a Service, probes and resource limits, delete a pod and watch it return.",
+        "Compare the result with: A 5-minute demo: bring the Compose stack up from clean state, then show the Deployment self-healing and explain each manifest field. kubectl get pod -o yaml shows limits set.",
+        "Revise errors and submit: compose.yaml, .env.example, a restart test showing data kept, Kubernetes manifests with limits, and kubectl output showing a deleted pod replaced."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "compose.yaml, .env.example, a restart test showing data kept, Kubernetes manifests, and kubectl output showing a deleted pod replaced. Verify it using A 5-minute demo: bring the Compose stack up from clean state, then show the Deployment self-healing and explain each manifest field."
+        "solution": "compose.yaml, .env.example, a restart test showing data kept, Kubernetes manifests with limits, and kubectl output showing a deleted pod replaced. Verify it using A 5-minute demo: bring the Compose stack up from clean state, then show the Deployment self-healing and explain each manifest field. kubectl get pod -o yaml shows limits set."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Write a Compose file for the web app and a database with a named volume and health check and test persistence. Then start a local cluster, deploy the image as a Deployment with a Service and probes, delete a pod and watch it return.",
-        "Add a cache service to Compose, then scale your Deployment to three replicas and note how each is reached."
+        "Write a compose.yaml for the web app and a database with a named volume and health check and test persistence with docker compose. Then start a local kind cluster, deploy the image as a Deployment with a Service, probes and resource limits, delete a pod and watch it return.",
+        "Add a cache service to Compose, then scale your Deployment to three replicas and note how each is reached. Extension (optional, not assessed): add a ConfigMap and a Secret, set securityContext runAsNonRoot and readOnlyRootFilesystem, and run kubectl auth can-i as the pod's ServiceAccount."
       ],
       "diagram": {
         "kind": "flow",
@@ -1707,25 +1710,25 @@
     {
       "week": 16,
       "title": "Guided workshop: A CI pipeline for images, short-lived credentials and Terraform checks",
-      "explain": "This instructor-led workshop applies the following course concepts: A continuous integration pipeline for containers: test, build the image, scan it and push on merge to main; OIDC from Actions to AWS: an identity provider, a role trust policy limited to your repository and branch, and short-lived credentials; Terraform in a pull request: fmt, validate, plan output reviewed before apply, and what a destroy will remove; Rolling a new image tag out to the Kubernetes Deployment, checking rollout status and using rollout undo; Pipeline measures: lead time from commit to running, deploy frequency and time to recover, recorded from run history. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Extend the workflow to build, scan and push a tagged image on merge, create an OIDC role with a narrow trust policy, and run terraform fmt, validate and plan in CI with it. No apply runs in CI this week, so nothing billable is created. Keep your original input and record each check you run. The work counts as done only when this check passes: A viva on the pipeline stages and OIDC trust, and a timed task to say what a given Terraform plan creates and destroys. The scan shows no critical finding from the base image and the plan read aloud names every create and destroy.",
       "steps": [
         "Review the brief and explain: A continuous integration pipeline for containers: test, build the image, scan it and push on merge to main",
-        "Complete the practical: Extend the workflow to build, scan and push a tagged image on merge, create an OIDC role with a narrow trust policy, run terraform fmt, validate and plan in CI with it, then roll the new tag to your local Deployment and undo it.",
-        "Compare the result with: A viva on the pipeline stages and OIDC trust, and a timed task to say what a given Terraform plan creates and destroys.",
-        "Revise errors and submit: The workflow with a pushed tag and a plan step, the role trust policy, no stored access keys in repository settings, a rollout and undo log, and lead-time notes."
+        "Complete the practical: Extend the workflow to build, scan and push a tagged image on merge, create an OIDC role with a narrow trust policy, and run terraform fmt, validate and plan in CI with it. No apply runs in CI this week, so nothing billable is created.",
+        "Compare the result with: A viva on the pipeline stages and OIDC trust, and a timed task to say what a given Terraform plan creates and destroys. The scan shows no critical finding from the base image and the plan read aloud names every create and destroy.",
+        "Revise errors and submit: The workflow with a pushed tag and a plan step, the role trust policy, and no stored access keys in repository settings."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "The workflow with a pushed tag and a plan step, the role trust policy, no stored access keys in repository settings, a rollout and undo log, and lead-time notes. Verify it using A viva on the pipeline stages and OIDC trust, and a timed task to say what a given Terraform plan creates and destroys."
+        "solution": "The workflow with a pushed tag and a plan step, the role trust policy, and no stored access keys in repository settings. Verify it using A viva on the pipeline stages and OIDC trust, and a timed task to say what a given Terraform plan creates and destroys. The scan shows no critical finding from the base image and the plan read aloud names every create and destroy."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Extend the workflow to build, scan and push a tagged image on merge, create an OIDC role with a narrow trust policy, run terraform fmt, validate and plan in CI with it, then roll the new tag to your local Deployment and undo it.",
-        "Tighten the trust policy to one branch and predict what happens when a fork runs the workflow."
+        "Extend the workflow to build, scan and push a tagged image on merge, create an OIDC role with a narrow trust policy, and run terraform fmt, validate and plan in CI with it. No apply runs in CI this week, so nothing billable is created.",
+        "Tighten the trust policy to one branch and predict what happens when a fork runs the workflow. Extension (optional, not assessed): roll the new tag to your local Deployment, use rollout undo, and note the lead time from commit to running."
       ],
       "diagram": {
         "kind": "flow",
@@ -1752,24 +1755,24 @@
     {
       "week": 17,
       "title": "Guided workshop: Terraform modules and secrets handling",
-      "explain": "This instructor-led workshop applies the following course concepts: Variables, outputs, data sources and tfvars files, and keeping sensitive values out of code; A small module for an EC2 instance with a security group, and a sensible file layout; Reviewing infrastructure changes in a pull request with the plan attached; Respond to a secret leaked in a repository: revoke first, rotate, remove from code, check logs and record the incident; Storing secrets in Parameter Store or Secrets Manager and reading them through a role. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Refactor your Terraform from week 7 into a module, add its plan to the CI check, apply it once in the sandbox, store a fake database password in Parameter Store read through an instance profile, run a leaked-secret drill with a dummy key, then destroy everything. Keep your original input and record each check you run. The work counts as done only when this check passes: A timed drill: given a repository with a leaked dummy key, list the response steps in the right order and perform two of them. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, the Parameter Store list is empty and the console list is empty.",
       "steps": [
         "Review the brief and explain: Variables, outputs, data sources and tfvars files, and keeping sensitive values out of code",
-        "Complete the practical: Refactor your Terraform from week 7 into a module, add its plan to the CI check, store a fake database password in Parameter Store read through an instance profile, then run a leaked-secret drill with a dummy key.",
-        "Compare the result with: A timed drill: given a repository with a leaked dummy key, list the response steps in the right order and perform two of them.",
+        "Complete the practical: Refactor your Terraform from week 7 into a module, add its plan to the CI check, apply it once in the sandbox, store a fake database password in Parameter Store read through an instance profile, run a leaked-secret drill with a dummy key, then destroy everything.",
+        "Compare the result with: A timed drill: given a repository with a leaked dummy key, list the response steps in the right order and perform two of them. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, the Parameter Store list is empty and the console list is empty.",
         "Revise errors and submit: A module folder with variables and outputs, the CI check run, a Parameter Store screenshot with no value shown, and a leaked-secret response checklist completed for the drill."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "A module folder with variables and outputs, the CI check run, a Parameter Store screenshot with no value shown, and a leaked-secret response checklist completed for the drill. Verify it using A timed drill: given a repository with a leaked dummy key, list the response steps in the right order and perform two of them."
+        "solution": "A module folder with variables and outputs, the CI check run, a Parameter Store screenshot with no value shown, and a leaked-secret response checklist completed for the drill. Verify it using A timed drill: given a repository with a leaked dummy key, list the response steps in the right order and perform two of them. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, the Parameter Store list is empty and the console list is empty."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Refactor your Terraform from week 7 into a module, add its plan to the CI check, store a fake database password in Parameter Store read through an instance profile, then run a leaked-secret drill with a dummy key.",
+        "Refactor your Terraform from week 7 into a module, add its plan to the CI check, apply it once in the sandbox, store a fake database password in Parameter Store read through an instance profile, run a leaked-secret drill with a dummy key, then destroy everything.",
         "Write a one-page rule set for your team on where each type of secret may be stored."
       ],
       "diagram": {
@@ -1797,24 +1800,24 @@
     {
       "week": 18,
       "title": "Guided workshop: Monitoring with CloudWatch, release strategies and rollback",
-      "explain": "This instructor-led workshop applies the following course concepts: Metrics, logs and traces, and the CloudWatch agent for server memory and disk; CloudWatch metrics, log groups, metric filters, dashboards and alarms with email notifications; Release strategies: rolling, blue-green, canary and feature flags, and what each costs and risks; Roll back a failed release: keeping the previous image tag, redeploying it, git revert and recording what happened; Health endpoints, release notes and a rollback runbook saying who decides and how long it takes. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Install the CloudWatch agent, ship application logs with the log group retention set to 7 days, create a dashboard and CPU and 5xx-rate alarms with an email notification, release a deliberately broken version with a rolling update, detect it, roll back to the previous tag timing each step, and write how a canary would have limited the damage. Keep your original input and record each check you run. The work counts as done only when this check passes: A timed incident drill: a broken release is deployed, the alarm fires, and you roll back within the target time you wrote down first. The alarm time minus the deploy time is under that target. Teardown checkpoint: destroy the lab resources; the console list is empty and no log group is left without retention.",
       "steps": [
         "Review the brief and explain: Metrics, logs and traces, and the CloudWatch agent for server memory and disk",
-        "Complete the practical: Install the CloudWatch agent, ship application logs, create a dashboard and CPU alarm, release a deliberately broken version with a rolling update, detect it, roll back to the previous tag timing each step, and write how a canary would have limited the damage.",
-        "Compare the result with: A timed incident drill: a broken release is deployed, you detect it and roll back within the target time you set.",
+        "Complete the practical: Install the CloudWatch agent, ship application logs with the log group retention set to 7 days, create a dashboard and CPU and 5xx-rate alarms with an email notification, release a deliberately broken version with a rolling update, detect it, roll back to the previous tag timing each step, and write how a canary would have limited the damage.",
+        "Compare the result with: A timed incident drill: a broken release is deployed, the alarm fires, and you roll back within the target time you wrote down first. The alarm time minus the deploy time is under that target. Teardown checkpoint: destroy the lab resources; the console list is empty and no log group is left without retention.",
         "Revise errors and submit: Dashboard and alarm screenshots, the agent configuration, a rollback runbook with timestamps, an incident note, and a one-page strategy comparison table."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "Dashboard and alarm screenshots, the agent configuration, a rollback runbook with timestamps, an incident note, and a one-page strategy comparison table. Verify it using A timed incident drill: a broken release is deployed, you detect it and roll back within the target time you set."
+        "solution": "Dashboard and alarm screenshots, the agent configuration, a rollback runbook with timestamps, an incident note, and a one-page strategy comparison table. Verify it using A timed incident drill: a broken release is deployed, the alarm fires, and you roll back within the target time you wrote down first. The alarm time minus the deploy time is under that target. Teardown checkpoint: destroy the lab resources; the console list is empty and no log group is left without retention."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Install the CloudWatch agent, ship application logs, create a dashboard and CPU alarm, release a deliberately broken version with a rolling update, detect it, roll back to the previous tag timing each step, and write how a canary would have limited the damage.",
+        "Install the CloudWatch agent, ship application logs with the log group retention set to 7 days, create a dashboard and CPU and 5xx-rate alarms with an email notification, release a deliberately broken version with a rolling update, detect it, roll back to the previous tag timing each step, and write how a canary would have limited the damage.",
         "Write three alarm rules for a web server and say what action each should trigger."
       ],
       "diagram": {
@@ -1842,24 +1845,24 @@
     {
       "week": 19,
       "title": "Guided workshop: SLOs, incidents, backups and restore testing",
-      "explain": "This instructor-led workshop applies the following course concepts: Reading logs to find a cause: grep, CloudWatch Logs Insights queries and correlating times across services; SLIs, SLOs and error budgets: choose an indicator, set a target, compute the budget and decide when to pause releases; Incident handling: detect, contain, fix and a blameless review with follow-up actions; Backups: snapshots, S3 versioning and database dumps, RPO and RTO, and why an untested backup is only a guess; Restore testing with measured times, scheduled backups or AWS Backup, and deleting old copies to control cost. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Define an availability SLO for the lab app from health-check data and compute its error budget, run a Logs Insights query on an error spike, back up the database, delete data on purpose, restore it, and record the achieved RPO and RTO. Give the backup a lifecycle rule that deletes it, and delete it when you finish. Keep your original input and record each check you run. The work counts as done only when this check passes: A viva: explain your SLO, RPO and RTO and show the restored data, with a 10-question check on monitoring and backup. The restore test recovers all 50 seed orders and the measured RPO and RTO are written down. Teardown checkpoint: snapshots and backups are deleted and the console list is empty.",
       "steps": [
         "Review the brief and explain: Reading logs to find a cause: grep, CloudWatch Logs Insights queries and correlating times across services",
-        "Complete the practical: Define an availability SLO for the lab app from health-check data and compute its error budget, run a Logs Insights query on an error spike, back up the database, delete data on purpose, restore it, and record the achieved RPO and RTO.",
-        "Compare the result with: A viva: explain your SLO, RPO and RTO and show the restored data, with a 10-question check on monitoring and backup.",
+        "Complete the practical: Define an availability SLO for the lab app from health-check data and compute its error budget, run a Logs Insights query on an error spike, back up the database, delete data on purpose, restore it, and record the achieved RPO and RTO. Give the backup a lifecycle rule that deletes it, and delete it when you finish.",
+        "Compare the result with: A viva: explain your SLO, RPO and RTO and show the restored data, with a 10-question check on monitoring and backup. The restore test recovers all 50 seed orders and the measured RPO and RTO are written down. Teardown checkpoint: snapshots and backups are deleted and the console list is empty.",
         "Revise errors and submit: An SLO sheet with budget calculation, a saved query result, a restore test record with measured times, and a blameless review of the failure."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "An SLO sheet with budget calculation, a saved query result, a restore test record with measured times, and a blameless review of the failure. Verify it using A viva: explain your SLO, RPO and RTO and show the restored data, with a 10-question check on monitoring and backup."
+        "solution": "An SLO sheet with budget calculation, a saved query result, a restore test record with measured times, and a blameless review of the failure. Verify it using A viva: explain your SLO, RPO and RTO and show the restored data, with a 10-question check on monitoring and backup. The restore test recovers all 50 seed orders and the measured RPO and RTO are written down. Teardown checkpoint: snapshots and backups are deleted and the console list is empty."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Define an availability SLO for the lab app from health-check data and compute its error budget, run a Logs Insights query on an error spike, back up the database, delete data on purpose, restore it, and record the achieved RPO and RTO.",
+        "Define an availability SLO for the lab app from health-check data and compute its error budget, run a Logs Insights query on an error spike, back up the database, delete data on purpose, restore it, and record the achieved RPO and RTO. Give the backup a lifecycle rule that deletes it, and delete it when you finish.",
         "List what your lab setup would lose if its disk failed at 3 a.m. and how you would find out."
       ],
       "diagram": {
@@ -1887,24 +1890,24 @@
     {
       "week": 20,
       "title": "Guided workshop: Protecting Terraform state and hardening servers",
-      "explain": "This instructor-led workshop applies the following course concepts: Protect Terraform state: why it can hold secrets, a remote S3 backend with encryption, versioning and state locking, and who may read it; Never committing state or tfvars with secrets to Git, and recovering a state file from a previous version; Server hardening revisited: patching, key-only SSH, rate limiting, minimal open ports and removing unused users; Supply chain: pinned versions, automatic dependency update pull requests, image and dependency scan gates, and a software bill of materials idea; Audit trail: CloudTrail events, who did what, and keeping the logs tamper-resistant. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Create an S3 backend with versioning, encryption and locking for Terraform, migrate your state, restrict access with a policy, view CloudTrail events for your own changes, and apply a hardening checklist to the server. At the end, destroy the stack first, then empty every object version before deleting the state bucket. Keep your original input and record each check you run. The work counts as done only when this check passes: A timed task: recover from a deliberately corrupted state using bucket versions, then a viva on who may read state and why. Teardown checkpoint: the state bucket and all its versions are gone, a destroy plan shows zero remaining resources and the console list is empty.",
       "steps": [
         "Review the brief and explain: Protect Terraform state: why it can hold secrets, a remote S3 backend with encryption, versioning and state locking, and who may read it",
-        "Complete the practical: Create an S3 backend with versioning and encryption for Terraform, migrate your state, restrict access with a policy, view CloudTrail events for your own changes, and apply a hardening checklist to the server.",
-        "Compare the result with: A timed task: recover from a deliberately corrupted state using bucket versions, then a viva on who may read state and why.",
+        "Complete the practical: Create an S3 backend with versioning, encryption and locking for Terraform, migrate your state, restrict access with a policy, view CloudTrail events for your own changes, and apply a hardening checklist to the server. At the end, destroy the stack first, then empty every object version before deleting the state bucket.",
+        "Compare the result with: A timed task: recover from a deliberately corrupted state using bucket versions, then a viva on who may read state and why. Teardown checkpoint: the state bucket and all its versions are gone, a destroy plan shows zero remaining resources and the console list is empty.",
         "Revise errors and submit: Backend configuration, a screenshot of the bucket settings, the access policy, CloudTrail evidence of your actions, and the completed hardening checklist."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "Backend configuration, a screenshot of the bucket settings, the access policy, CloudTrail evidence of your actions, and the completed hardening checklist. Verify it using A timed task: recover from a deliberately corrupted state using bucket versions, then a viva on who may read state and why."
+        "solution": "Backend configuration, a screenshot of the bucket settings, the access policy, CloudTrail evidence of your actions, and the completed hardening checklist. Verify it using A timed task: recover from a deliberately corrupted state using bucket versions, then a viva on who may read state and why. Teardown checkpoint: the state bucket and all its versions are gone, a destroy plan shows zero remaining resources and the console list is empty."
       },
       "mistakes": [
         "Submitting output without the source or checks",
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Create an S3 backend with versioning and encryption for Terraform, migrate your state, restrict access with a policy, view CloudTrail events for your own changes, and apply a hardening checklist to the server.",
+        "Create an S3 backend with versioning, encryption and locking for Terraform, migrate your state, restrict access with a policy, view CloudTrail events for your own changes, and apply a hardening checklist to the server. At the end, destroy the stack first, then empty every object version before deleting the state bucket.",
         "Review one open-source repository's dependency update pull request and note what you would check before merging."
       ],
       "diagram": {
@@ -1932,7 +1935,7 @@
     {
       "week": 21,
       "title": "Guided workshop: Security review, revision and portfolio project planning",
-      "explain": "This instructor-led workshop applies the following course concepts: A security review of the whole pipeline: identities, OIDC trust, secrets, ports, images, dependencies, state and logs; Revision and mock checkpoint: IAM, Git, Actions, Docker, Kubernetes, Terraform, SLOs, monitoring and backup; Awareness only: platform engineering, AI-assisted operations and the same ideas on other clouds, with limits of AI output; Portfolio project brief: requirements, architecture diagram, repository layout and what is assessed; Estimating cost and listing risks before building, using the current official pricing pages. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Run a trainer-guided review of your own earlier labs, fix three findings, then write the portfolio project requirements, an architecture diagram, an SLO, a repository skeleton and a cost and risk table for the lab period. Keep your original input and record each check you run. The work counts as done only when this check passes: A 45-minute mock exam on modules 1 to 5, plus trainer approval of the portfolio project plan.",
       "steps": [
         "Review the brief and explain: A security review of the whole pipeline: identities, OIDC trust, secrets, ports, images, dependencies, state and logs",
         "Complete the practical: Run a trainer-guided review of your own earlier labs, fix three findings, then write the portfolio project requirements, an architecture diagram, an SLO, a repository skeleton and a cost and risk table for the lab period.",
@@ -1977,10 +1980,10 @@
     {
       "week": 22,
       "title": "Guided workshop: Portfolio project build: pipeline, infrastructure and monitoring",
-      "explain": "This instructor-led workshop applies the following course concepts: Wiring the pipeline from commit to deployment: test, dependency and code scan, build, image scan, push, terraform plan and an approved apply; Short-lived credentials for CI to AWS using OpenID Connect trust, instead of stored access keys; Choose the right monitoring signal: latency, traffic, errors and saturation, and a symptom-based alarm instead of noise; Alarms and a dashboard that track your SLO and error budget and answer questions a user would ask; Configuration kept in code, a rolling release strategy for the deploy, and no manual console changes. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Build the portfolio project pipeline and Terraform stack, deploy the containerised application with the least-privilege OIDC role using a rolling update, and add a dashboard and alarms on the four golden signals and your SLO. Run terraform destroy at the end of each build session unless your trainer says to keep the stack. Keep your original input and record each check you run. The work counts as done only when this check passes: A 10-minute progress review: run the pipeline, show the dashboard and answer two questions on identity and state.",
       "steps": [
         "Review the brief and explain: Wiring the pipeline from commit to deployment: test, dependency and code scan, build, image scan, push, terraform plan and an approved apply",
-        "Complete the practical: Build the portfolio project pipeline and Terraform stack, deploy the containerised application with the least-privilege OIDC role using a rolling update, and add a dashboard and alarms on the four golden signals and your SLO.",
+        "Complete the practical: Build the portfolio project pipeline and Terraform stack, deploy the containerised application with the least-privilege OIDC role using a rolling update, and add a dashboard and alarms on the four golden signals and your SLO. Run terraform destroy at the end of each build session unless your trainer says to keep the stack.",
         "Compare the result with: A 10-minute progress review: run the pipeline, show the dashboard and answer two questions on identity and state.",
         "Revise errors and submit: A repository with pipeline and Terraform, a successful pipeline run history, the deployed URL, and a dashboard with a note explaining why each signal was chosen."
       ],
@@ -1994,7 +1997,7 @@
         "Treating an unresolved discrepancy as a passing result"
       ],
       "practice": [
-        "Build the portfolio project pipeline and Terraform stack, deploy the containerised application with the least-privilege OIDC role using a rolling update, and add a dashboard and alarms on the four golden signals and your SLO.",
+        "Build the portfolio project pipeline and Terraform stack, deploy the containerised application with the least-privilege OIDC role using a rolling update, and add a dashboard and alarms on the four golden signals and your SLO. Run terraform destroy at the end of each build session unless your trainer says to keep the stack.",
         "List the three biggest risks left in your portfolio project and how you will reduce each."
       ],
       "diagram": {
@@ -2022,17 +2025,17 @@
     {
       "week": 23,
       "title": "Guided workshop: Portfolio project: recovery, cost control and fault drills",
-      "explain": "This instructor-led workshop applies the following course concepts: Control cloud cost: tags, budgets and alerts, right-sizing, scheduled stop of non-production and deleting unused snapshots; A recovery plan: backup schedule, restore test and rollback steps tied to your measured RPO and RTO; Fault injection in your own lab: stop a service, break a release, fill a disk and check the alarm fires and the error budget moves; Writing a runbook another person can follow at night: symptoms, checks, actions and who to tell; Security recheck with scans, least-privilege review and secret-scanning results. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Add backups and a restore test, tag all resources, set budget and idle-resource checks, run three fault drills and record how the system and your runbook handled each. Keep your original input and record each check you run. The work counts as done only when this check passes: A timed fault drill on a classmate's portfolio project using their runbook only, with written feedback on its clarity. Teardown checkpoint: every resource carries the owner, purpose and expires tags and the idle-resource check finds nothing left running.",
       "steps": [
         "Review the brief and explain: Control cloud cost: tags, budgets and alerts, right-sizing, scheduled stop of non-production and deleting unused snapshots",
         "Complete the practical: Add backups and a restore test, tag all resources, set budget and idle-resource checks, run three fault drills and record how the system and your runbook handled each.",
-        "Compare the result with: A timed fault drill on a classmate's portfolio project using their runbook only, with written feedback on its clarity.",
+        "Compare the result with: A timed fault drill on a classmate's portfolio project using their runbook only, with written feedback on its clarity. Teardown checkpoint: every resource carries the owner, purpose and expires tags and the idle-resource check finds nothing left running.",
         "Revise errors and submit: A restore record, a cost report with tags and budget screenshots, three fault-drill records with error-budget effect, a runbook and a security recheck summary."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "A restore record, a cost report with tags and budget screenshots, three fault-drill records with error-budget effect, a runbook and a security recheck summary. Verify it using A timed fault drill on a classmate's portfolio project using their runbook only, with written feedback on its clarity."
+        "solution": "A restore record, a cost report with tags and budget screenshots, three fault-drill records with error-budget effect, a runbook and a security recheck summary. Verify it using A timed fault drill on a classmate's portfolio project using their runbook only, with written feedback on its clarity. Teardown checkpoint: every resource carries the owner, purpose and expires tags and the idle-resource check finds nothing left running."
       },
       "mistakes": [
         "Submitting output without the source or checks",
@@ -2067,17 +2070,17 @@
     {
       "week": 24,
       "title": "Guided workshop: Portfolio project documentation, demonstration and teardown",
-      "explain": "This instructor-led workshop applies the following course concepts: Technical documentation: README with architecture, how to deploy, how to roll back and known limits; Decision records: why each major tool and design choice was made, and what you would change; Demonstration plan: a deployment, a failure, the alert and the recovery in under ten minutes; Final teardown with terraform destroy, checking no billable resources remain and recording the final cost; Reflecting on responsible use of AI assistants: what you used them for, what you checked and what was wrong. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this workshop you work from the week's brief. Finish the README, runbook and decision records, rehearse the demo with a partner, present the portfolio project live, then tear down all resources and capture the final cost evidence. Keep your original input and record each check you run. The work counts as done only when this check passes: Portfolio project demonstration and viva: deploy or show a deployment, trigger a failure, recover, and explain one security, one recovery and one cost decision. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, a tag query returns nothing, the billing page shows no running billable line and the final cost figure is under the stated budget.",
       "steps": [
         "Review the brief and explain: Technical documentation: README with architecture, how to deploy, how to roll back and known limits",
         "Complete the practical: Finish the README, runbook and decision records, rehearse the demo with a partner, present the portfolio project live, then tear down all resources and capture the final cost evidence.",
-        "Compare the result with: Portfolio project demonstration and viva: deploy or show a deployment, trigger a failure, recover, and explain one security, one recovery and one cost decision.",
+        "Compare the result with: Portfolio project demonstration and viva: deploy or show a deployment, trigger a failure, recover, and explain one security, one recovery and one cost decision. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, a tag query returns nothing, the billing page shows no running billable line and the final cost figure is under the stated budget.",
         "Revise errors and submit: The final repository, README and runbook, a recorded or live demonstration, a teardown log, final cost evidence and a short reflection note."
       ],
       "realWorld": "A fictional small shop needs its order-tracking web app run on AWS. Deliver a version-controlled system where each merge is tested, built into a safe container image and deployed by Terraform, with monitoring, backups, a rollback plan and a cost limit.",
       "worked": {
         "problem": "What evidence demonstrates the week’s task is complete?",
-        "solution": "The final repository, README and runbook, a recorded or live demonstration, a teardown log, final cost evidence and a short reflection note. Verify it using Portfolio project demonstration and viva: deploy or show a deployment, trigger a failure, recover, and explain one security, one recovery and one cost decision."
+        "solution": "The final repository, README and runbook, a recorded or live demonstration, a teardown log, final cost evidence and a short reflection note. Verify it using Portfolio project demonstration and viva: deploy or show a deployment, trigger a failure, recover, and explain one security, one recovery and one cost decision. Teardown checkpoint: a terraform destroy plan shows zero remaining resources, a tag query returns nothing, the billing page shows no running billable line and the final cost figure is under the stated budget."
       },
       "mistakes": [
         "Submitting output without the source or checks",
@@ -2112,7 +2115,7 @@
   ],
   "assessmentBlueprint": {
     "weeklyFormat": "Suggested weighting (for academic approval): weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
-    "practical": "Portfolio project output: Version-controlled, monitored infrastructure/server lab deployment. Completion is subject to the course-specific proposed policy below; practical evidence is mandatory. Rubric focus: Config, security, recoverability and cost rubric. Institute certificate only; external/vendor certification separate. Independent final check: A recreated sandbox blocks the unwanted source, restores data within a measured target and leaves no unintended billed resources. Proposed completion: 70% overall and 70% in the portfolio practical; critical accuracy, permission and privacy failures require correction and observed reassessment. This policy needs academic approval before use for awards.",
+    "practical": "Portfolio project output: Version-controlled, monitored infrastructure/server lab deployment. Completion is subject to the course-specific proposed policy below; practical evidence is mandatory. Rubric focus: Config, security, recoverability and cost rubric. Institute certificate only; external/vendor certification separate. Independent final check: A recreated sandbox is checked in a clean clone: the alarm fires in the drill, the restore returns 50 of 50 rows, the flaw register matches the trainer's private list, and a destroy followed by a tag query returns zero resources with no running billable line on the billing page. Proposed completion: 70% overall and 70% in the portfolio practical; critical accuracy, permission and privacy failures require correction and observed reassessment. This policy needs academic approval before use for awards.",
     "rubric": [
       {
         "criterion": "Weekly labs",
@@ -2139,157 +2142,6 @@
     "Helps you automate repetitive server tasks and document them clearly for a team in your own study or work."
   ],
   "questions": [
-    {
-      "id": "cd-s1",
-      "week": 1,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Explain the cloud idea",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 1,
-      "en": {
-        "q": "A library lends books so that you do not need to buy every book. Which idea in computing is most similar?",
-        "options": [
-          "Buying a new computer for every task",
-          "Renting computing power and storage over the internet when you need it",
-          "Writing all programs on paper"
-        ],
-        "explain": "Cloud computing lets you use servers and storage owned by a provider and pay for what you use, like borrowing from a library.",
-        "hint": "Think about borrowing instead of owning."
-      },
-      "ta": {
-        "q": "நூலகம் புத்தகங்களைக் கடனாகத் தருவதால் எல்லாப் புத்தகங்களையும் வாங்க வேண்டியதில்லை. கணினித் துறையில் இதற்கு மிக நெருக்கமான யோசனை எது?",
-        "options": [
-          "ஒவ்வொரு வேலைக்கும் புதிய கணினி வாங்குவது",
-          "தேவைப்படும்போது இணையம் வழியாக கணினித் திறனையும் சேமிப்பையும் வாடகைக்கு எடுப்பது",
-          "எல்லா நிரல்களையும் காகிதத்தில் எழுதுவது"
-        ],
-        "explain": "Cloud computing மூலம் நிறுவனம் வைத்திருக்கும் சர்வர்களையும் சேமிப்பையும் பயன்படுத்தி, பயன்படுத்தியதற்கு மட்டும் பணம் செலுத்தலாம்; நூலகத்தில் கடன் வாங்குவது போல.",
-        "hint": "சொந்தமாக வாங்குவதற்குப் பதிலாக கடன் வாங்குவதை நினைத்துப் பாருங்கள்."
-      },
-      "outcome": "O1",
-      "outcomeAuto": true
-    },
-    {
-      "id": "cd-s2",
-      "week": 4,
-      "tier": "school",
-      "type": "match",
-      "skill": "Relate networking terms to everyday things",
-      "difficulty": 1,
-      "marks": 2,
-      "en": {
-        "q": "Match each network term to an everyday example.",
-        "pairs": [
-          {
-            "l": "IP address",
-            "r": "House address"
-          },
-          {
-            "l": "DNS",
-            "r": "Phone contact list"
-          },
-          {
-            "l": "Port",
-            "r": "Door number in a building"
-          },
-          {
-            "l": "Router",
-            "r": "Traffic police at a junction"
-          }
-        ],
-        "explain": "An IP address locates a computer, DNS turns names into addresses, a port picks a service and a router directs traffic."
-      },
-      "ta": {
-        "q": "ஒவ்வொரு நெட்வொர்க் சொல்லையும் ஒரு அன்றாட எடுத்துக்காட்டுடன் பொருத்துங்கள்.",
-        "pairs": [
-          {
-            "l": "IP address",
-            "r": "வீட்டு முகவரி"
-          },
-          {
-            "l": "DNS",
-            "r": "தொலைபேசி தொடர்புப் பட்டியல்"
-          },
-          {
-            "l": "Port",
-            "r": "கட்டடத்தில் உள்ள கதவு எண்"
-          },
-          {
-            "l": "Router",
-            "r": "சந்திப்பில் போக்குவரத்துக் காவலர்"
-          }
-        ],
-        "explain": "IP address கணினியை அடையாளம் காட்டும், DNS பெயரை முகவரியாக மாற்றும், port ஒரு சேவையைத் தேர்ந்தெடுக்கும், router போக்குவரத்தை வழிநடத்தும்."
-      },
-      "outcome": "O1",
-      "outcomeAuto": true
-    },
-    {
-      "id": "cd-s3",
-      "week": 6,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Explain why passwords alone are weak",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 2,
-      "en": {
-        "q": "Your school email asks for a password and also a code sent to your phone. Why is the code useful?",
-        "options": [
-          "It makes the page load faster",
-          "It helps you remember the password",
-          "A thief who knows only the password still cannot log in"
-        ],
-        "explain": "A second proof, such as a phone code, stops a person who has only stolen the password.",
-        "hint": "Two locks are harder than one."
-      },
-      "ta": {
-        "q": "உங்கள் பள்ளி மின்னஞ்சல் கடவுச்சொல்லுடன் தொலைபேசிக்கு வரும் ஒரு குறியீட்டையும் கேட்கிறது. அந்தக் குறியீடு ஏன் பயனுள்ளது?",
-        "options": [
-          "பக்கம் வேகமாகத் திறக்கும்",
-          "கடவுச்சொல்லை நினைவில் வைக்க உதவும்",
-          "கடவுச்சொல்லை மட்டும் தெரிந்த திருடனால் உள்நுழைய முடியாது"
-        ],
-        "explain": "தொலைபேசிக் குறியீடு போன்ற இரண்டாவது சான்று, கடவுச்சொல்லை மட்டும் திருடியவரைத் தடுக்கும்.",
-        "hint": "ஒரு பூட்டை விட இரண்டு பூட்டுகள் கடினம்."
-      },
-      "outcome": "O2",
-      "outcomeAuto": true
-    },
-    {
-      "id": "cd-s4",
-      "week": 13,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Understand a container as a packed lunch box",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 0,
-      "en": {
-        "q": "Your tiffin box holds everything your lunch needs, wherever you carry it. Which computing idea is most like this?",
-        "options": [
-          "A container that packs an app with what it needs to run anywhere",
-          "A bigger monitor",
-          "A louder speaker"
-        ],
-        "explain": "A container image packs an application with its libraries so that it runs the same way on any computer that can run containers.",
-        "hint": "Pack once, carry anywhere."
-      },
-      "ta": {
-        "q": "உங்கள் டிபன் பெட்டி, எங்கே கொண்டு சென்றாலும், மதிய உணவுக்குத் தேவையான அனைத்தையும் கொண்டுள்ளது. கணினியில் இதற்கு மிக ஒத்த யோசனை எது?",
-        "options": [
-          "ஒரு பயன்பாட்டை அது இயங்கத் தேவையானவற்றுடன் சேர்த்து எங்கும் இயங்கச் செய்யும் container",
-          "பெரிய மானிட்டர்",
-          "அதிக ஒலி தரும் ஸ்பீக்கர்"
-        ],
-        "explain": "Container image ஒரு பயன்பாட்டை அதன் libraries-உடன் சேர்த்துக் கட்டுவதால், container இயக்கக்கூடிய எந்தக் கணினியிலும் அது ஒரே மாதிரி இயங்கும்.",
-        "hint": "ஒரு முறை கட்டுங்கள், எங்கும் கொண்டு செல்லுங்கள்."
-      },
-      "outcome": "O4",
-      "outcomeAuto": true
-    },
     {
       "id": "cd-c1",
       "week": 4,
@@ -2702,427 +2554,6 @@
         "explain": "Tag, budget, தானியங்கி clean-up ஆகியவை வீணாவதை முன்கூட்டியே கண்டறியும். பயன்படுத்தாத instance-களை இயங்க விட்டால் கட்டணம் தொடரும்."
       },
       "outcome": "O6",
-      "outcomeAuto": true
-    },
-    {
-      "id": "cd-s5",
-      "week": 1,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Explain what a server is",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 1,
-      "en": {
-        "q": "When you open a school website on your phone, the page comes from a computer far away. What do we call that computer?",
-        "options": [
-          "A projector, because it shows the page to many people",
-          "A server, an always-on computer that sends pages",
-          "A keyboard, because it is used to type the web address into the browser"
-        ],
-        "explain": "A server is a computer that is always on and answers requests from other devices, such as your phone asking for a web page.",
-        "hint": "Think of it as the computer that serves what you ask for."
-      },
-      "ta": {
-        "q": "உங்கள் தொலைபேசியில் பள்ளி இணையதளத்தைத் திறக்கும்போது, அந்தப் பக்கம் தொலைவில் உள்ள ஒரு கணினியிலிருந்து வருகிறது. அந்தக் கணினியை என்ன என்று அழைக்கிறோம்?",
-        "options": [
-          "Projector; பலருக்குப் பக்கத்தைக் காட்டுவதால்",
-          "Server; எப்போதும் இயங்கி, பக்கங்களை அனுப்பும் கணினி",
-          "Keyboard; உலாவியில் இணைய முகவரியைத் தட்டச்சு செய்யப் பயன்படுவதால்"
-        ],
-        "explain": "Server என்பது எப்போதும் இயங்கும் கணினி; உங்கள் தொலைபேசி கேட்கும் இணையப் பக்கம் போன்றவற்றுக்குப் பதில் தரும்.",
-        "hint": "நாம் கேட்பதைத் தருவதால் அது server."
-      },
-      "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Your phone",
-            "ta": "உங்கள் தொலைபேசி"
-          },
-          {
-            "en": "Internet",
-            "ta": "இணையம்"
-          },
-          {
-            "en": "Server",
-            "ta": "சர்வர் (server)"
-          },
-          {
-            "en": "Web page",
-            "ta": "இணையப் பக்கம்"
-          }
-        ],
-        "alt": {
-          "en": "A phone asks through the internet and a server sends back the web page.",
-          "ta": "தொலைபேசி இணையம் வழியாகக் கேட்க, server இணையப் பக்கத்தைத் திருப்பி அனுப்புகிறது."
-        }
-      },
-      "outcome": "O1",
-      "outcomeAuto": true
-    },
-    {
-      "id": "cd-s6",
-      "week": 19,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Explain why backups matter",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 2,
-      "en": {
-        "q": "Meena keeps her project files on one laptop only. A friend suggests also saving a copy somewhere else, such as cloud storage. Why is this a good idea?",
-        "options": [
-          "It makes the files on the laptop open much faster every time",
-          "It stops other people from ever reading the original files",
-          "She can still get her work back if the laptop is lost"
-        ],
-        "explain": "A backup is a spare copy kept in a different place. If the original is lost, deleted or damaged, the copy lets you restore your work.",
-        "hint": "Think of keeping a photocopy of an important certificate."
-      },
-      "ta": {
-        "q": "மீனா தன் project கோப்புகளை ஒரே laptop-இல் மட்டும் வைத்திருக்கிறாள். வேறு இடத்திலும், உதாரணமாக cloud storage-இல், ஒரு நகலைச் சேமிக்கலாம் என்று தோழி சொல்கிறாள். இது ஏன் நல்ல யோசனை?",
-        "options": [
-          "Laptop-இல் உள்ள கோப்புகள் ஒவ்வொரு முறையும் மிக வேகமாகத் திறக்கும்",
-          "மூலக் கோப்புகளை வேறு யாரும் படிக்கவே முடியாமல் தடுக்கும்",
-          "Laptop தொலைந்தாலும் அவள் வேலையை மீண்டும் பெறலாம்"
-        ],
-        "explain": "Backup என்பது வேறு இடத்தில் வைக்கும் உதிரி நகல். மூலக் கோப்பு தொலைந்தாலோ அழிந்தாலோ பழுதானாலோ இந்த நகலிலிருந்து வேலையை மீட்கலாம்.",
-        "hint": "முக்கியமான சான்றிதழின் நகல் எடுத்து வைப்பதை நினைத்துப் பாருங்கள்."
-      },
-      "outcome": "O5",
-      "outcomeAuto": true
-    },
-    {
-      "id": "cd-s7",
-      "week": 9,
-      "tier": "school",
-      "type": "sequence",
-      "skill": "Describe the basic Git saving steps",
-      "difficulty": 1,
-      "marks": 2,
-      "en": {
-        "q": "Ravi changed a file in his school project and wants to save it in Git and share it on GitHub. Put the steps in the correct order.",
-        "items": [
-          "Edit the file",
-          "Choose the changed file for the next save (git add)",
-          "Save the change with a short message (git commit)",
-          "Send the saved change to GitHub (git push)"
-        ],
-        "explain": "You first change the file, then pick what to save, then save it with a message, and finally send it to GitHub so others can see it."
-      },
-      "ta": {
-        "q": "ரவி தன் பள்ளி project-இல் ஒரு கோப்பை மாற்றினான். அதை Git-இல் சேமித்து GitHub-இல் பகிர விரும்புகிறான். படிகளைச் சரியான வரிசையில் அமையுங்கள்.",
-        "items": [
-          "கோப்பை மாற்றுவது (edit)",
-          "மாற்றிய கோப்பை அடுத்த சேமிப்புக்குத் தேர்ந்தெடுப்பது (git add)",
-          "சிறு செய்தியுடன் மாற்றத்தைச் சேமிப்பது (git commit)",
-          "சேமித்த மாற்றத்தை GitHub-க்கு அனுப்புவது (git push)"
-        ],
-        "explain": "முதலில் கோப்பை மாற்றி, எதைச் சேமிப்பது என்று தேர்ந்தெடுத்து, செய்தியுடன் சேமித்து, இறுதியாக மற்றவர்கள் பார்க்க GitHub-க்கு அனுப்புவோம்."
-      },
-      "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Edit",
-            "ta": "மாற்று"
-          },
-          {
-            "en": "Add",
-            "ta": "தேர்ந்தெடு"
-          },
-          {
-            "en": "Commit",
-            "ta": "சேமி"
-          },
-          {
-            "en": "Push",
-            "ta": "அனுப்பு"
-          }
-        ],
-        "alt": {
-          "en": "Edit, add, commit and push are the four steps of saving work with Git.",
-          "ta": "மாற்று, தேர்ந்தெடு, சேமி, அனுப்பு என்ற நான்கு படிகளில் Git-இல் வேலையைச் சேமிக்கிறோம்."
-        }
-      },
-      "outcome": "O3",
-      "outcomeAuto": true
-    },
-    {
-      "id": "cd-s8",
-      "week": 1,
-      "tier": "school",
-      "type": "match",
-      "skill": "Relate cloud words to everyday things",
-      "difficulty": 1,
-      "marks": 2,
-      "en": {
-        "q": "Match each cloud word to the everyday idea that is most like it.",
-        "pairs": [
-          {
-            "l": "Cloud storage",
-            "r": "A locker in a bank where you keep your things safely"
-          },
-          {
-            "l": "Server",
-            "r": "A shopkeeper who answers every customer who asks"
-          },
-          {
-            "l": "Backup",
-            "r": "A spare key kept at a relative's home"
-          },
-          {
-            "l": "Pipeline",
-            "r": "A factory line where each step happens in order"
-          }
-        ],
-        "explain": "Cloud storage keeps your files safely away from your device, a server answers requests, a backup is a spare copy, and a pipeline runs steps one after another automatically."
-      },
-      "ta": {
-        "q": "ஒவ்வொரு cloud சொல்லையும் அதற்கு மிக நெருக்கமான அன்றாட யோசனையுடன் பொருத்துங்கள்.",
-        "pairs": [
-          {
-            "l": "Cloud storage",
-            "r": "பொருட்களைப் பத்திரமாக வைக்கும் வங்கி லாக்கர்"
-          },
-          {
-            "l": "Server",
-            "r": "கேட்கும் ஒவ்வொரு வாடிக்கையாளருக்கும் பதில் சொல்லும் கடைக்காரர்"
-          },
-          {
-            "l": "Backup",
-            "r": "உறவினர் வீட்டில் வைத்திருக்கும் உதிரிச் சாவி"
-          },
-          {
-            "l": "Pipeline",
-            "r": "ஒவ்வொரு படியும் வரிசையாக நடக்கும் தொழிற்சாலை வரிசை"
-          }
-        ],
-        "explain": "Cloud storage கோப்புகளை உங்கள் சாதனத்துக்கு வெளியே பாதுகாப்பாக வைக்கும்; server கேட்பதற்குப் பதில் தரும்; backup உதிரி நகல்; pipeline படிகளை ஒன்றன் பின் ஒன்றாகத் தானாக இயக்கும்."
-      },
-      "outcome": "O1",
-      "outcomeAuto": true
-    },
-    {
-      "id": "cd-s9",
-      "week": 10,
-      "tier": "school",
-      "type": "multi",
-      "skill": "Share code and passwords safely",
-      "difficulty": 1,
-      "marks": 2,
-      "answer": [
-        0,
-        1
-      ],
-      "en": {
-        "q": "Your class is building a project on GitHub. Which are safe habits? Choose all that apply.",
-        "options": [
-          "Never put passwords or secret keys in files you upload",
-          "Use a strong password and switch on a second check such as a phone code",
-          "Share your password with a friend so they can finish your work",
-          "Post a screenshot that shows your secret key because you will delete it later"
-        ],
-        "explain": "Secrets must never be uploaded, and a strong password with a second check protects your account. Sharing passwords or showing keys, even briefly, lets others misuse them.",
-        "hint": "Passwords and keys are like the key of your house."
-      },
-      "ta": {
-        "q": "உங்கள் வகுப்பு GitHub-இல் ஒரு project உருவாக்குகிறது. எவை பாதுகாப்பான பழக்கங்கள்? பொருந்துவன அனைத்தையும் தேர்ந்தெடுங்கள்.",
-        "options": [
-          "நீங்கள் பதிவேற்றும் கோப்புகளில் கடவுச்சொற்களையோ ரகசிய key-களையோ வைக்கவே கூடாது",
-          "வலுவான கடவுச்சொல்லையும், தொலைபேசிக் குறியீடு போன்ற இரண்டாம் சோதனையையும் பயன்படுத்துவது",
-          "உங்கள் வேலையை முடிக்க நண்பருக்குக் கடவுச்சொல்லைப் பகிர்வது",
-          "பின்னர் அழித்துவிடுவேன் என்று ரகசிய key தெரியும் screenshot-ஐப் பதிவிடுவது"
-        ],
-        "explain": "ரகசியங்களை ஒருபோதும் பதிவேற்றக் கூடாது; வலுவான கடவுச்சொல்லும் இரண்டாம் சோதனையும் உங்கள் கணக்கைக் காக்கும். கடவுச்சொல்லைப் பகிர்வதோ key-ஐக் காட்டுவதோ, சிறிது நேரமாக இருந்தாலும், பிறர் தவறாகப் பயன்படுத்த வழிவகுக்கும்.",
-        "hint": "கடவுச்சொல்லும் key-யும் உங்கள் வீட்டுச் சாவி போன்றவை."
-      },
-      "outcome": "O3",
-      "outcomeAuto": true
-    },
-    {
-      "id": "cd-s10",
-      "week": 11,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Explain what a pipeline does",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 0,
-      "en": {
-        "q": "A biscuit factory weighs and tastes each batch before packing it and sending it to shops. In software, which idea does the same job?",
-        "options": [
-          "A pipeline that tests every change before release",
-          "Turning the computer off every night",
-          "Copying the program to a pen drive and hoping it works on every computer"
-        ],
-        "explain": "A CI/CD pipeline runs the same checks every time and releases a change only when the checks pass, just as the factory checks every batch.",
-        "hint": "Checks happen automatically, in the same order, every time."
-      },
-      "ta": {
-        "q": "ஒரு பிஸ்கட் தொழிற்சாலை ஒவ்வொரு தொகுதியையும் எடை பார்த்து, சுவைத்துப் பார்த்த பிறகே பொட்டலமிட்டுக் கடைகளுக்கு அனுப்புகிறது. மென்பொருளில் இதே வேலையைச் செய்யும் யோசனை எது?",
-        "options": [
-          "ஒவ்வொரு மாற்றத்தையும் வெளியீட்டுக்கு முன் சோதிக்கும் pipeline",
-          "ஒவ்வொரு இரவும் கணினியை அணைத்து வைப்பது",
-          "நிரலை pen drive-இல் நகலெடுத்து எல்லாக் கணினியிலும் வேலை செய்யும் என்று நம்புவது"
-        ],
-        "explain": "CI/CD pipeline ஒவ்வொரு முறையும் ஒரே சோதனைகளை இயக்கி, அவை வெற்றி பெற்றால் மட்டுமே மாற்றத்தை வெளியிடும்; தொழிற்சாலை ஒவ்வொரு தொகுதியையும் சோதிப்பது போல.",
-        "hint": "சோதனைகள் ஒவ்வொரு முறையும் ஒரே வரிசையில் தானாக நடக்கும்."
-      },
-      "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Code change",
-            "ta": "நிரல் மாற்றம்"
-          },
-          {
-            "en": "Test",
-            "ta": "சோதனை"
-          },
-          {
-            "en": "Package",
-            "ta": "பொட்டலமிடு"
-          },
-          {
-            "en": "Release",
-            "ta": "வெளியீடு"
-          }
-        ],
-        "alt": {
-          "en": "A change goes through test, package and release steps in order.",
-          "ta": "ஒரு மாற்றம் சோதனை, பொட்டலமிடுதல், வெளியீடு என்ற படிகள் வழியாக வரிசையாகச் செல்கிறது."
-        }
-      },
-      "outcome": "O3",
-      "outcomeAuto": true
-    },
-    {
-      "id": "cd-s11",
-      "week": 18,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Explain why websites stay online",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 0,
-      "en": {
-        "q": "A shopping website runs on two servers that share the work. One server suddenly breaks. Why can customers still shop?",
-        "options": [
-          "The second server keeps answering, so the website stays online",
-          "The broken server repairs itself because it is connected to the internet",
-          "Customers' phones keep a full copy of the shopping website"
-        ],
-        "explain": "Running the same website on more than one server means one failure does not stop everything. This is how big websites stay available.",
-        "hint": "Think of two cashiers at a shop counter."
-      },
-      "ta": {
-        "q": "ஒரு ஷாப்பிங் இணையதளம் வேலையைப் பகிர்ந்துகொள்ளும் இரண்டு server-களில் இயங்குகிறது. ஒரு server திடீரெனப் பழுதாகிறது. வாடிக்கையாளர்கள் ஏன் இன்னும் பொருட்கள் வாங்க முடிகிறது?",
-        "options": [
-          "இரண்டாவது server தொடர்ந்து பதில் தருவதால் இணையதளம் இயங்கிக்கொண்டே இருக்கும்",
-          "இணையத்துடன் இணைந்திருப்பதால் பழுதான server தானாகவே சரியாகிவிடும்",
-          "வாடிக்கையாளர்களின் தொலைபேசிகளில் முழு இணையதளத்தின் நகல் இருக்கும்"
-        ],
-        "explain": "ஒரே இணையதளத்தை ஒன்றுக்கு மேற்பட்ட server-களில் இயக்கினால் ஒரு பழுது எல்லாவற்றையும் நிறுத்தாது. பெரிய இணையதளங்கள் இப்படித்தான் தொடர்ந்து இயங்குகின்றன.",
-        "hint": "கடையின் கல்லாவில் இரண்டு காசாளர்கள் இருப்பதை நினைத்துப் பாருங்கள்."
-      },
-      "diagram": {
-        "kind": "compare",
-        "left": {
-          "title": {
-            "en": "One server",
-            "ta": "ஒரு server"
-          },
-          "items": [
-            {
-              "en": "If it breaks, the site stops",
-              "ta": "பழுதானால் தளம் நின்றுவிடும்"
-            },
-            {
-              "en": "Every visitor waits for it",
-              "ta": "எல்லோரும் அதற்காகக் காத்திருக்க வேண்டும்"
-            }
-          ]
-        },
-        "right": {
-          "title": {
-            "en": "Two servers",
-            "ta": "இரண்டு server"
-          },
-          "items": [
-            {
-              "en": "If one breaks, the other answers",
-              "ta": "ஒன்று பழுதானால் மற்றது பதில் தரும்"
-            },
-            {
-              "en": "Work is shared between them",
-              "ta": "வேலை இரண்டுக்கும் பகிரப்படும்"
-            }
-          ]
-        },
-        "alt": {
-          "en": "One server stops the site when it breaks, while two servers keep it running.",
-          "ta": "ஒரு server பழுதானால் தளம் நின்றுவிடும்; இரண்டு server இருந்தால் தளம் தொடர்ந்து இயங்கும்."
-        }
-      },
-      "outcome": "O5",
-      "outcomeAuto": true
-    },
-    {
-      "id": "cd-s12",
-      "week": 13,
-      "tier": "school",
-      "type": "sequence",
-      "skill": "Order the steps to run an app in a container",
-      "difficulty": 1,
-      "marks": 2,
-      "en": {
-        "q": "Think of a container like a packed lunch box for an app. Put the steps of packing and running an app in a container in the correct order.",
-        "items": [
-          "Write the instructions for what the app needs (a Dockerfile)",
-          "Build an image, the sealed pack, from the instructions",
-          "Start a container from the image",
-          "Open the app and check that it works"
-        ],
-        "explain": "You first write the recipe, build the image from it, start a container from the image, and finally check that the app is running."
-      },
-      "ta": {
-        "q": "ஒரு container-ஐ ஒரு app-க்கான மதிய உணவுப் பெட்டி போல நினைத்துக்கொள்ளுங்கள். ஒரு app-ஐ container-இல் பொட்டலமிட்டு இயக்கும் படிகளைச் சரியான வரிசையில் அமையுங்கள்.",
-        "items": [
-          "App-க்கு என்ன தேவை என்ற வழிமுறைகளை எழுதுவது (Dockerfile)",
-          "வழிமுறைகளிலிருந்து சீல் செய்த பொட்டலமான image-ஐ உருவாக்குவது (build)",
-          "Image-இலிருந்து ஒரு container-ஐத் தொடங்குவது",
-          "App-ஐத் திறந்து அது வேலை செய்கிறதா என்று பார்ப்பது"
-        ],
-        "explain": "முதலில் செய்முறையை எழுதி, அதிலிருந்து image-ஐ உருவாக்கி, image-இலிருந்து container-ஐத் தொடங்கி, இறுதியாக app இயங்குகிறதா என்று சோதிப்போம்."
-      },
-      "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Dockerfile",
-            "ta": "Dockerfile கோப்பு"
-          },
-          {
-            "en": "Image",
-            "ta": "படிமம் (image)"
-          },
-          {
-            "en": "Container",
-            "ta": "பெட்டி (container)"
-          },
-          {
-            "en": "App works",
-            "ta": "App இயங்குகிறது"
-          }
-        ],
-        "alt": {
-          "en": "A Dockerfile builds an image, the image starts a container and the app runs.",
-          "ta": "Dockerfile-இலிருந்து image உருவாகி, அதிலிருந்து container தொடங்கி, app இயங்குகிறது."
-        }
-      },
-      "outcome": "O4",
       "outcomeAuto": true
     },
     {
@@ -3893,7 +3324,7 @@
           "Unit 1.5: Pipes, grep, redirection and a first Bash script with variables, if and loops",
           "Unit 1.6: IP addresses, DNS, ports, TCP and HTTP, with ping, curl, ss and dig",
           "Unit 1.7: Subnets and CIDR: network, host and broadcast addresses and how to calculate subnet size",
-          "Unit 1.8: SSH with key pairs, and basic server hardening on a lab machine you own"
+          "Unit 1.8: SSH with ed25519 key pairs, sshd -T,, and basic server hardening on a lab machine you own"
         ],
         "hours": 40.3,
         "theory": 16.12,
@@ -3909,23 +3340,23 @@
         "seq": 2,
         "title": "AWS IAM, compute, storage and cost",
         "units": [
-          "Unit 2.1: AWS account setup: root user protection, MFA, regions, billing alerts and AWS Budgets",
+          "Unit 2.1: AWS account setup: root user protection, MFA, regions, billing alerts, AWS Budgets with a budget action as a hard stop, the sandbox account, and what can cost money",
           "Unit 2.2: IAM users, groups, roles, policy JSON, and reading Effect, Action, Resource and Condition",
           "Unit 2.3: Why passwords alone are weak: MFA, passkeys and temporary credentials through roles",
           "Unit 2.4: Least privilege in practice: managed versus customer policies, IAM Access Analyzer and last-used data",
-          "Unit 2.5: EC2: instance types, AMIs, key pairs, user data and instance profiles",
+          "Unit 2.5: EC2: instance types, AMIs, key pairs, user data and the instance profile idea (hands-on in the extension)",
           "Unit 2.6: VPC design: public and private subnets, route tables, internet gateway and security groups",
-          "Unit 2.7: S3 buckets, versioning, encryption, block public access and lifecycle rules, plus EBS volumes and snapshots",
-          "Unit 2.8: Cost basics: pricing dimensions, free-tier limits, tags, Cost Explorer and cleaning up lab resources",
+          "Unit 2.7: S3 buckets, versioning, encryption, block public access and lifecycle rules, with EBS volumes, snapshots and lifecycle rules as an extension",
+          "Unit 2.8: Cost basics: pricing dimensions, free-tier limits, tags, Cost Explorer and tags and a teardown check after every billable lab",
           "Unit 2.9: A first Terraform workflow: provider, resource, init, plan, apply and destroy for the lab security group and instance"
         ],
         "hours": 51.8,
         "theory": 20.72,
         "lab": 31.08,
         "outcome": "You can secure an AWS account with MFA and least-privilege IAM, then launch compute and storage while controlling cost.",
-        "labBrief": "In a lab AWS account, secure the root user, create a least-privilege role and a user group, launch an EC2 web server in a VPC with a public and a private subnet, store files in a private S3 bucket and set a budget alert.",
+        "labBrief": "In the trainer-supplied sandbox AWS account, secure the root user, set a budget alert and a budget action, create a least-privilege role and a user group, launch a tagged EC2 web server in a VPC with a public and a private subnet and no NAT gateway, store files in a private S3 bucket, then tear everything down.",
         "labId": "ADV26-051-L02",
-        "evidence": "Screenshots with notes of MFA, the budget alert and the role policy, the VPC and security-group diagram, an S3 settings summary, and a teardown checklist with cost shown before and after.",
+        "evidence": "Screenshots with notes of MFA, the budget alert and budget action and the role policy, the VPC and security-group diagram, an S3 settings summary, and a teardown checkpoint: a destroy plan with zero remaining resources and an empty console list.",
         "assessment": "Timed IAM policy-reading task (30%); trainer inspection of the VPC design and security groups (40%); cost and cleanup evidence (30%)."
       },
       {
@@ -3939,7 +3370,7 @@
           "Unit 3.4: Pull-request workflow: branch, push, review, required checks and merge",
           "Unit 3.5: CI ideas: build, test, lint, fast feedback and the difference between CI and CD",
           "Unit 3.6: GitHub Actions: workflows, events, jobs, runners, steps, caching, artifacts, dependency checks and code scanning",
-          "Unit 3.7: Secrets and variables in Actions, least-privilege tokens, pinned actions and why OIDC trust beats stored cloud keys",
+          "Unit 3.7: Secrets and variables in Actions, least-privilege tokens, actions pinned to a full commit SHA and why OIDC trust beats stored cloud keys",
           "Unit 3.8: Branch protection, tags and releases, and a simple deploy step with approval"
         ],
         "hours": 51.8,
@@ -3964,7 +3395,7 @@
           "Unit 4.6: CI that builds and pushes an image to a registry with tags that match commits",
           "Unit 4.7: Terraform in a pipeline: fmt, validate and plan on pull request, and short-lived OIDC credentials from CI to AWS",
           "Unit 4.8: Variables, outputs, data sources, modules and a Terraform layout for a small stack",
-          "Unit 4.9: Kubernetes basics: pods, deployments, services, config maps, probes, kubectl, rolling update and rollout undo on a local cluster"
+          "Unit 4.9: Kubernetes basics: pods, deployments, services, probes, resource limits (config maps as an extension), kubectl, rolling update and rollout undo on a local cluster"
         ],
         "hours": 51.8,
         "theory": 20.72,
@@ -3985,8 +3416,8 @@
           "Unit 5.3: Health checks, SLIs and SLOs, an error-budget exercise, incident notes and a blameless review",
           "Unit 5.4: Releases and rollback: rolling, blue-green and canary strategies, feature flags, image tags, git revert and a rollback runbook",
           "Unit 5.5: Backups: snapshots, versioning, RPO and RTO, and why an untested backup is a guess",
-          "Unit 5.6: Secrets handling: Parameter Store or Secrets Manager, rotation and responding to a leaked secret",
-          "Unit 5.7: Terraform state: remote backend, locking, encryption, versioning and who can read it",
+          "Unit 5.6: Secrets handling: Parameter Store (the safe default) or Secrets Manager, rotation and responding to a leaked secret",
+          "Unit 5.7: Terraform state: remote backend, locking with the S3 lockfile, encryption, versioning and who can read it",
           "Unit 5.8: Server and pipeline hardening: patching, SSH settings, firewall rules, Dependabot-style updates and audit logs"
         ],
         "hours": 46.1,
@@ -4038,8 +3469,8 @@
         "id": "ADV26-051-L02",
         "module": 2,
         "title": "Secure AWS account, IAM, VPC and storage",
-        "brief": "Secure the AWS lab account with MFA and a budget, create a least-privilege role, build a VPC with public and private subnets, launch an EC2 web server and a private S3 bucket, then clean up.",
-        "evidence": "Screenshots of MFA, budget and policies, a VPC diagram with test results, S3 settings and a teardown checklist with cost shown.",
+        "brief": "Secure the sandbox AWS account with MFA, a budget alert and a budget action, create a least-privilege role, build a VPC with public and private subnets, launch a tagged EC2 web server and a private S3 bucket, then tear everything down and prove it.",
+        "evidence": "Screenshots of MFA, budget and policies, a VPC diagram with test results, S3 settings and a teardown checkpoint showing zero resources.",
         "tools": "AWS lab account, AWS Console and CLI, IAM Access Analyzer, and a diagram tool; no real data is stored.",
         "rubric": "Least-privilege IAM 30%; VPC and security groups 25%; storage settings 15%; cost and cleanup 20%; explanation 10%",
         "submission": "Individual assessment, evidence upload",
@@ -4098,8 +3529,8 @@
         "id": "ADV26-051-CAPSTONE",
         "module": 7,
         "title": "Monitored, recoverable cloud deployment",
-        "brief": "Deliver the portfolio project as one version-controlled system: scanned pipeline with OIDC, Terraform stack, containerised app, monitoring with an SLO, tested backup and rollback, runbook and cost report, then demonstrate a deployment, failure and recovery.",
-        "evidence": "The final repository, pipeline history, dashboard and alarms, a restore record, runbook, README, cost report with teardown proof and a demo.",
+        "brief": "Take over a flawed starter repository, find and fix its planted flaws, and deliver one version-controlled system: scanned pipeline with OIDC, Terraform stack, containerised app, monitoring with an SLO, tested backup and rollback, runbook and cost report, then demonstrate a deployment, failure and recovery.",
+        "evidence": "The final repository, flaw register, pipeline history, dashboard and alarms, a restore record, runbook, README, cost report with teardown proof and a demo.",
         "tools": "Git, GitHub Actions, Docker, Terraform or OpenTofu, AWS lab account, CloudWatch, and optionally an AI assistant for checked review only.",
         "rubric": "Working deployment and pipeline 30%; security and least privilege 20%; monitoring and recoverability 20%; cost control 10%; documentation 10%; demo and viva 10%",
         "submission": "Project artefacts + viva + trainer sign-off",
@@ -4132,7 +3563,7 @@
         "responsible": "Trainer/Academic Lead"
       },
       {
-        "action": "Confirm that a shared institute AWS organisation or per-learner budget exists so learners can create VPCs, EC2, S3 and CloudWatch resources, and that school learners use trainer-supervised accounts with consent.",
+        "action": "Confirm that a shared institute AWS organisation or per-learner budget exists so learners can create VPCs, EC2, S3 and CloudWatch resources, and that learners without one use the trainer-supplied sandbox account. A budget alert only warns after spend, so also confirm a hard stop such as a budget action or a service control policy.",
         "status": "Academic review pending",
         "priority": "Medium",
         "responsible": "Trainer/Academic Lead"
@@ -4144,7 +3575,7 @@
         "responsible": "Trainer/Academic Lead"
       },
       {
-        "action": "Confirm the AI assistant policy (no keys or account data pasted, minors, parental consent) and the licence position for Docker Desktop versus Docker Engine on lab machines.",
+        "action": "Confirm the AI assistant policy (no keys or account data pasted) and the licence position for Docker Desktop versus Docker Engine on lab machines.",
         "status": "Academic review pending",
         "priority": "Medium",
         "responsible": "Trainer/Academic Lead"
@@ -4194,8 +3625,8 @@
     },
     {
       "title": "Understanding GitHub Actions (GitHub documentation)",
-      "url": "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions",
-      "checked": "2026-10-14"
+      "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "checked": "2026-10-23"
     },
     {
       "title": "State (Terraform documentation, HashiCorp)",
@@ -4204,8 +3635,8 @@
     },
     {
       "title": "Configuring OpenID Connect in Amazon Web Services (GitHub documentation)",
-      "url": "https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services",
-      "checked": "2026-10-14"
+      "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+      "checked": "2026-10-23"
     },
     {
       "title": "Deployments (Kubernetes documentation)",

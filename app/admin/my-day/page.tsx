@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {useEffect, useState} from 'react';
 import {AlarmClock, Armchair, Flame, PhoneCall, Target} from 'lucide-react';
 import {Card, Chip, Empty, PageHeader, Stat, type Tone} from '@/app/ds';
@@ -19,7 +20,7 @@ export default function MyDay() {
   const now = Date.now(), urgent = d.fresh.filter((l: any) => l.late || l.soon).length, max = Math.max(1, ...d.pipeline.map((p: any) => p.count));
   return (
     <main id="main" className="ds-page">
-      <PageHeader eyebrow="Admissions" title="My day" subtitle={d.scope === 'team' ? 'The whole admissions team: calls due, new leads, the pipeline and seats.' : 'Your calls for today, new leads waiting for a reply, your pipeline and seats you can offer.'} actions={<a className="ds-btn" href="/admin/leads">Open all leads</a>} />
+      <PageHeader eyebrow="Admissions" title="My day" subtitle={d.scope === 'team' ? 'The whole admissions team: calls due, new leads, the pipeline and seats.' : 'Your calls for today, new leads waiting for a reply, your pipeline and seats you can offer.'} actions={<Link prefetch={false} className="ds-btn" href="/admin/leads">Open all leads</Link>} />
       <div className="ds-grid cols-4 ds-mb">
         <Stat label="Follow-ups due" value={d.due.length} hint={d.due.filter((l: any) => l.overdue).length + ' overdue'} icon={PhoneCall} tone={d.due.length ? 'warn' : 'ok'} />
         <Stat label="New leads to contact" value={d.fresh.length} hint={urgent ? urgent + ' near or past the reply target' : 'all within the reply target'} icon={Flame} tone={urgent ? 'danger' : 'neutral'} />

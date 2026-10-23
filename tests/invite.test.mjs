@@ -25,7 +25,9 @@ test('only administrators invite, and administrator-level roles only a super adm
   for (const bad of [{name: ''}, {email: 'nope'}, {phone: 'x'}, {role: 'wizard'}, {audience: 'alien'}, {place: ''}]) await denied(I.inviteUser(db, as('ia'), person({email: 'v@x.test', ...bad}), BASE), 400);
   assert.ok((await I.inviteUser(db, as('sa'), person({email: 'boss@x.test', role: 'institute_admin'}), BASE)).id);
   assert.ok((await I.inviteUser(db, as('ow'), person({email: 'boss2@x.test', role: 'super_admin'}), BASE)).id);
-  for (const r of ['trainer', 'counsellor', 'finance_admin', 'academic_head', 'learner']) assert.ok((await I.inviteUser(db, as('ia'), person({email: r + '@x.test', role: r}), BASE)).id, r);
+  for (const r of ['trainer', 'counsellor', 'academic_head', 'learner']) assert.ok((await I.inviteUser(db, as('ia'), person({email: r + '@x.test', role: r}), BASE)).id, r);
+  await assert.rejects(I.inviteUser(db, as('ia'), person({email: 'fin@x.test', role: 'finance_admin'}), BASE), e => e.status === 403);   // Finance is protected like the administrator roles
+  assert.ok((await I.inviteUser(db, as('sa'), person({email: 'fin2@x.test', role: 'finance_admin'}), BASE)).id);
 });
 
 test('an invitation creates an inactive-until-accepted account, a unique link, a stored (hashed) token and a queued email', async () => {
@@ -163,7 +165,7 @@ test('the password rule is eight characters with a common-password blocklist, ap
 test('with the default company-email rule, staff invitations accept only the company domain and learners accept any address', async () => {
   const keep = process.env.STAFF_EMAIL_DOMAINS; delete process.env.STAFF_EMAIL_DOMAINS;
   try {
-    for (const role of ['trainer', 'counsellor', 'finance_admin', 'academic_head']) await assert.rejects(I.inviteUser(db, as('ia'), person({email: 'p.' + role + '@gmail.com', role}), BASE), e => e.status === 400 && /company email/i.test(e.fields?.email || e.message), role);
+    for (const role of ['trainer', 'counsellor', 'finance_admin', 'academic_head']) await assert.rejects(I.inviteUser(db, as(role === 'finance_admin' ? 'sa' : 'ia'), person({email: 'p.' + role + '@gmail.com', role}), BASE), e => e.status === 400 && /company email/i.test(e.fields?.email || e.message), role);
     assert.ok((await I.inviteUser(db, as('ia'), person({email: 'asha.k@techadivas.com', role: 'academic_head'}), BASE)).id);
     assert.ok((await I.inviteUser(db, as('ia'), person({email: 'learner.personal@gmail.com', role: 'learner'}), BASE)).id);
     assert.equal((await pg.query("SELECT count(*)::int n FROM students WHERE email LIKE '%@gmail.com' AND role<>'learner'")).rows[0].n, 0, 'nothing is created for a refused address');

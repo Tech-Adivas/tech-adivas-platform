@@ -1,11 +1,12 @@
 'use client';
 import {useEffect, useRef} from 'react';
+import {classifySource, pageKey} from '@/lib/landing';
 
 /** Sends one anonymous visit count (see lib/events.ts), unless the browser asks not to be tracked. Fire and forget: the page never waits for it. */
 export const optedOut = () => typeof navigator === 'undefined' || (navigator as Navigator & {globalPrivacyControl?: boolean}).globalPrivacyControl === true || navigator.doNotTrack === '1' || (window as unknown as {doNotTrack?: string}).doNotTrack === '1';
-export type TrackName = 'course_view' | 'path_done' | 'path_start' | 'rec_view' | 'goal' | 'route_view' | 'cta_finder' | 'cta_sample' | 'challenge_start' | 'challenge_done' | 'trial_done' | 'enquiry_start' | 'whatsapp_click' | 'phone_click' | 'visit_click';
+export type TrackName = 'course_view' | 'path_done' | 'path_start' | 'rec_view' | 'goal' | 'route_view' | 'cta_finder' | 'cta_sample' | 'challenge_start' | 'challenge_done' | 'trial_done' | 'enquiry_start' | 'whatsapp_click' | 'phone_click' | 'visit_click' | 'landing';
 export function track(name: TrackName, ref = '') {
-  if (optedOut()) return;
+  if (optedOut() || document.documentElement.dataset.surface === 'tcps') return;   // the TCPS site has no visit counting (its server does not offer /api/e)
   try { const body = JSON.stringify({name, ref}); if (!(navigator.sendBeacon && navigator.sendBeacon('/api/e', new Blob([body], {type: 'application/json'})))) void fetch('/api/e', {method: 'POST', headers: {'Content-Type': 'application/json'}, body, keepalive: true}); } catch { /* counting is never worth an error */ }
 }
 export function TrackView({name, refId}: {name: TrackName; refId?: string}) {
@@ -30,6 +31,18 @@ export function ClickTracker() {
     };
     document.addEventListener('click', on, {capture: true});
     return () => document.removeEventListener('click', on, {capture: true});
+  }, []);
+  return null;
+}
+
+/** Counts the first page of a browser session once, as "source:page" (for example "google:course"). Nothing else leaves the browser; skipped when Do Not Track or Global Privacy Control is on. */
+export function LandingTracker() {
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('adv-landed')) return;
+      sessionStorage.setItem('adv-landed', '1');
+      track('landing', classifySource(document.referrer, location.search, location.hostname) + ':' + pageKey(location.pathname));
+    } catch { /* storage blocked: skip counting rather than count every page */ }
   }, []);
   return null;
 }

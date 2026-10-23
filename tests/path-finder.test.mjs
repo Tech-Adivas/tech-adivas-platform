@@ -1,47 +1,45 @@
-// "Discover your learning path": suggestions are deterministic, explained, level-appropriate and respect school learners.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadLib} from './load-ts.mjs';
-const load = await loadLib(['taxonomy', 'catalogue', 'path-finder']);
-const T = await load('taxonomy'), P = await load('path-finder');
-const base = {stage: 'college', interests: [], knowledge: 'new', duration: 'any', skills: [], goal: 'explore'};
+const load = await loadLib(['taxonomy', 'catalogue', 'path-finder', 'course-content-server']);
+const T = await load('taxonomy'), P = await load('path-finder'), C = await load('course-content-server');
 
-test('the same answers always give the same suggestions, each with reasons', () => {
-  const a = {...base, interests: ['programming'], skills: ['python']}, r1 = P.suggest(T.courses, a), r2 = P.suggest(T.courses, a);
-  assert.deepEqual(r1.map(s => s.course.id), r2.map(s => s.course.id)); assert.ok(r1.length >= 1 && r1.length <= 4);
-  for (const s of r1) { assert.ok(s.reasons.length >= 1 && s.score > 0); assert.equal(s.course.subject, 'programming'); }
-  assert.match(r1[0].course.title, /Python/i, 'a stated skill outranks the rest');
+// "Find my course": three questions, up to three courses, only what the school teaches, never a course written for another audience.
+const pool = T.publicCourses.map(c => ({id: c.id, title: c.title, level: c.level, weeks: c.weeks, outcome: C.loadCourseContent(c.id)?.oneLineOutcome ?? c.summary, tiers: [...new Set((C.loadCourseContent(c.id)?.audiences ?? []).map(a => a.tier))]}));
+const everyAnswer = () => P.STAGES.flatMap(s => P.INTERESTS.flatMap(i => P.KNOWLEDGE.map(k => ({stage: s.id, interest: i.id, knowledge: k.id}))));
+
+test('the same answers always give the same courses, at most three', () => {
+  for (const a of everyAnswer()) { const r1 = P.findCourses(pool, a), r2 = P.findCourses(pool, a); assert.deepEqual(r1.map(s => s.course.id), r2.map(s => s.course.id)); assert.ok(r1.length <= 3, JSON.stringify(a)); }
 });
-test('knowledge steers the level: beginners are not sent to advanced programmes first', () => {
-  const nov = P.suggest(T.courses, {...base, interests: ['programming'], knowledge: 'new'}), pro = P.suggest(T.courses, {...base, interests: ['programming'], knowledge: 'confident'});
+test('every question has an answer that gives at least one course', () => {
+  for (const a of everyAnswer()) assert.ok(P.findCourses(pool, a).length >= 1, JSON.stringify(a));
+});
+test('a young learners\' course is never shown to a college student or a working professional', () => {
+  const schoolOnly = pool.filter(c => c.tiers.length === 1 && c.tiers[0] === 'school').map(c => c.id);
+  assert.ok(schoolOnly.length >= 2, 'the data has young-learner courses');
+  for (const a of everyAnswer()) for (const s of P.findCourses(pool, a)) { assert.ok(!schoolOnly.includes(s.course.id), s.course.id); assert.ok(s.course.tiers.includes(a.stage), `${s.course.id} is not written for ${a.stage}`); }
+  assert.ok(P.INTERESTS.every(i => i.ids.every(id => !schoolOnly.includes(id))), 'no interest lists a young-learner course');
+});
+test('only courses the school teaches are offered: every interest lists real public courses', () => {
+  const ids = new Set(T.publicCourses.map(c => c.id));
+  for (const i of P.INTERESTS) { assert.ok(i.ids.length >= 1); for (const id of i.ids) assert.ok(ids.has(id), `${i.id}: ${id} is not a public course`); }
+  assert.deepEqual(P.INTERESTS.map(i => i.id), ['ai', 'fullstack', 'data', 'cloud']);
+  assert.ok(!/tally|digital marketing|accounting|office/i.test(JSON.stringify([P.INTERESTS, P.STAGES, P.KNOWLEDGE])));
+});
+test('knowledge steers the level: a confident learner is not sent to a beginner course, a newcomer meets the easiest first', () => {
   const rank = c => T.levels.find(l => l.id === c.level).rank;
-  assert.ok(rank(nov[0].course) <= 2, nov[0].course.title); assert.ok(rank(pro[0].course) >= 3, pro[0].course.title);
-});
-test('school students are never offered advanced, corporate or career-accelerator programmes', () => {
-  for (const subject of T.subjects.map(s => s.id)) for (const k of ['new', 'some', 'confident']) for (const s of P.suggest(T.courses, {...base, stage: 'school', interests: [subject], knowledge: k}, 10)) {
-    assert.ok(!['advanced-diploma', 'advanced-specialisation', 'corporate', 'career-accelerator'].includes(s.course.programType), s.course.id); assert.ok(T.levels.find(l => l.id === s.course.level).rank <= 3, s.course.id);
+  for (const stage of ['college', 'professional']) for (const interest of ['ai', 'fullstack', 'data']) {
+    const conf = P.findCourses(pool, {stage, interest, knowledge: 'confident'}), nov = P.findCourses(pool, {stage, interest, knowledge: 'new'});
+    assert.ok(conf.every(s => s.course.level !== 'beginner')); assert.ok(rank(nov[0].course) <= rank(conf[0].course), `${stage}/${interest}`);
   }
 });
-test('duration preference is used and explained; no interests still gives broad suggestions', () => {
-  const short = P.suggest(T.courses, {...base, duration: 'short'}, 10); assert.ok(short.length > 0); assert.ok(short.filter(s => s.course.weeks <= 8).length >= short.filter(s => s.course.weeks > 8).length);
-  assert.ok(P.suggest(T.courses, {...base, duration: 'short', interests: ['fundamentals']})[0].reasons.some(r => /months? fits the length/.test(r)));
+test('prerequisites: a newcomer is never offered Advanced C & C++, and results carry one plain line each', () => {
+  for (const a of everyAnswer()) for (const s of P.findCourses(pool, a)) { assert.notEqual(s.course.id, 'advanced-c-c'); assert.ok(s.course.outcome.length > 10); }
 });
-test('every skill choice matches at least one real programme, and study-next only goes upward', () => {
-  for (const s of P.SKILLS) assert.ok(T.courses.some(c => s.words.some(w => ` ${c.title} ${c.summary} ${c.topics.join(' ')} `.toLowerCase().includes(w))), s.id + ' matches no programme');
-  const rank = c => T.levels.find(l => l.id === c.level).rank;
-  for (const c of T.courses) for (const n of P.studyNext(c)) { assert.ok(rank(n) > rank(c)); assert.equal(n.subject, c.subject); }
+test('the AI answers lead with AI development courses, not workplace-AI courses', () => {
+  const r = P.findCourses(pool, {stage: 'professional', interest: 'ai', knowledge: 'some'}).map(s => s.course.id);
+  assert.ok(!r.some(id => ['ai-for-hr', 'ai-for-finance', 'ai-for-teachers', 'ai-for-sales-marketing', 'ai-for-managers', 'ai-productivity'].includes(id)), r.join());
 });
-test('the reasons never promise outcomes', () => {
-  const text = JSON.stringify(P.suggest(T.courses, {...base, goal: 'first-job', interests: ['ai-data']}, 10));
-  assert.ok(!/guarantee|assured|placement|will get a job|salary/i.test(text));
-});
-
-test('prerequisites: a newcomer is never offered an advanced programme (e.g. Advanced C & C++)', () => {
-  for (const duration of ['any', 'short', 'medium', 'long']) {
-    const r = P.suggest(T.courses, {...base, interests: ['programming'], duration}, 20);
-    assert.ok(!r.some(s => s.course.id === 'advanced-c-c'), 'Advanced C & C++ offered to a newcomer');
-    for (const s of r) assert.equal(s.course.level, 'beginner');
-  }
-  const some = P.suggest(T.courses, {...base, interests: ['programming'], knowledge: 'some'}, 20);
-  for (const s of some) assert.ok(['beginner', 'intermediate'].includes(s.course.level));
+test('suitsSchool still keeps advanced and career-accelerator programmes out of the young learners\' tab', () => {
+  for (const c of T.publicCourses.filter(c => c.level === 'advanced' || c.programType === 'career-accelerator')) assert.equal(P.suitsSchool(c), false, c.id);
 });

@@ -1,0 +1,9 @@
+# The same release gate on Cloud Build, for use without GitHub:  gcloud builds submit . --config cloudbuild.ci.yaml --region asia-south2 --no-source=false
+# It builds nothing for deployment and needs no secrets.
+steps:
+  - name: node:24-bookworm
+    entrypoint: bash
+    args: ['-c', 'npm install --global pnpm@11.25.0 && bash scripts/ci.sh']
+timeout: 2400s
+options:
+  logging: CLOUD_LOGGING_ONLY

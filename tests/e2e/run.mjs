@@ -61,8 +61,27 @@ const U = {};
 for (const [k, role] of [['trainer', 'trainer'], ['counsellor1', 'counsellor'], ['counsellor2', 'counsellor'], ['finance', 'finance_admin'], ['admin2', 'institute_admin'], ['sup', 'super_admin'], ['sup2', 'super_admin'], ['learner1', 'learner'], ['learner2', 'learner'], ['academic', 'academic_head']]) U[k] = await makeUser(role, k);
 const anon = new Client();
 
+console.log('Ask ADIVAS and the job-advert check');
+{ const q1 = await anon.post('/api/ask', {mode: 'ask', q: 'What does the course fee include?'});
+  ok(q1.status === 200 && q1.json.mode === 'facts' && /GST/.test(q1.json.answer) && q1.json.sources.length >= 1, 'a question about fees is answered from the site facts (no AI provider in this test)', JSON.stringify(q1.json).slice(0, 200));
+  const q2 = await anon.post('/api/ask', {mode: 'ask', q: 'tell me a joke'});
+  ok(q2.status === 200 && q2.json.mode === 'refused' && q2.json.handoff === true, 'an off-topic question is refused with a counsellor handoff');
+  const q3 = await anon.post('/api/ask', {mode: 'ask', q: 'call me on 9876543210'});
+  ok(q3.status === 200 && q3.json.mode === 'refused' && /phone numbers/.test(q3.json.answer), 'contact details are not accepted in the question box');
+  const q4 = await anon.post('/api/ask', {mode: 'ask', q: 'qzxv wplk'});
+  ok(q4.status === 200 && q4.json.mode === 'handoff', 'a question the site cannot answer is handed to a counsellor');
+  ok((await anon.post('/api/ask', {mode: 'ask', q: ''})).status === 400 && (await anon.post('/api/ask', {mode: 'ask', q: 'fees '.repeat(80)})).status === 400, 'empty and over-long questions are refused');
+  const ad = await anon.post('/api/ask', {mode: 'xray', text: 'Junior Data Analyst. Must know Python, SQL, Power BI and MS Excel. PHP is a plus.'});
+  ok(ad.status === 200 && ad.json.recognised >= 4 && ad.json.notTaught.includes('PHP') && ad.json.route.length >= 1 && ad.json.route.every(r => !/tally|dca|autocad/i.test(r.courseId)) && /not a promise of a job/.test(ad.json.summary), 'a pasted advert shows what is taught, what is not (PHP) and a route');
+  ok((await anon.post('/api/ask', {mode: 'xray', text: 'too short'})).status === 400, 'a too-short advert is refused');
+  ok((await anon.get('/api/ask?op=insights')).status === 403 && (await U.learner1.c.get('/api/ask?op=insights')).status === 403, 'visitors and learners cannot see what visitors ask');
+  const ins = await U.sup.c.get('/api/ask?op=insights');
+  ok(ins.status === 200 && ins.json.events.some(e => e.kind === 'ask') && ins.json.events.some(e => e.kind === 'xray') && ins.json.unanswered.some(r => r.topic === 'qzxv wplk') && ins.json.notTaught.some(r => r.skill === 'PHP'), 'staff see the counts, the unanswered topic words and the skills we do not teach', JSON.stringify(ins.json).slice(0, 300));
+  ok(!JSON.stringify(ins.json).includes('9876543210'), 'a phone number typed into the box is never stored');
+}
+
 console.log('Pricing security');
-for (const [name, who] of [['anonymous', anon], ['learner', U.learner1.c], ['trainer', U.trainer.c], ['academic head', U.academic.c], ['counsellor without grant', U.counsellor1.c]]) {
+for (const [name, who] of [['anonymous', anon], ['learner', U.learner1.c], ['trainer', U.trainer.c], ['counsellor without grant', U.counsellor1.c]]) {
   ok([401, 403].includes((await who.get('/api/fees?op=schedule')).status), `${name}: fee schedule refused`);
   ok([401, 403].includes((await who.get('/api/fees?op=quote&id=cloud-devops')).status), `${name}: fee quotation refused`);
 }
@@ -71,15 +90,45 @@ const sched = await U.sup.c.get('/api/fees?op=schedule');
 ok(sched.status === 200 && sched.json.fees.length >= 50, 'super administrator can read the fee schedule for every course');
 ok(sched.json.fees.find(f => f.course_id === 'cloud-devops')?.amount === 34900, 'Cloud & DevOps fee is preserved at 34,900');
 ok((await U.finance.c.get('/api/fees?op=schedule')).status === 200, 'finance administrator can read the schedule');
+ok((await U.finance.c.get('/api/fees?op=schedule')).json.canApprove === true && (await U.academic.c.get('/api/fees?op=schedule')).json.canApprove === true && (await U.sup.c.get('/api/fees?op=schedule')).status === 200 && [401, 403].includes((await U.trainer.c.get('/api/fees?op=schedule')).status), 'finance, the academic head and the super administrator can open the fee schedule and approve; trainers cannot open it');
 { const notes = async c => (await c.get('/api/fees?op=staff-notes')).json.fees || [];
-  ok((await notes(U.sup.c)).length > 0 && (await notes(U.finance.c)).length > 0, 'super administrators and finance see the approved fees as a staff-only note on the public course pages');
+  ok((await notes(U.sup.c)).length > 0 && (await notes(U.finance.c)).length > 0, 'super administrators and finance can still read the staff fee notes interface');
   ok((await notes(U.admin2.c)).length === 0, 'institute administrators do not see fee notes');
   ok((await notes(anon)).length === 0 && (await notes(U.learner1.c)).length === 0 && (await notes(U.trainer.c)).length === 0 && (await notes(U.counsellor1.c)).length === 0, 'visitors, learners, trainers and counsellors without the quote grant get no fees from it'); }
+{ const page = await anon.get('/school/courses/cloud-devops'), list = await anon.get('/school/courses'), pending = await anon.get('/school/courses/ai-productivity');
+  ok(page.status === 200 && page.text.includes('₹34,900'), 'the approved fee is shown to every visitor on the course page');
+  ok(/"offers"[^}]*"price":34900[^}]*"priceCurrency":"INR"/.test(page.text), 'the fee is also published as an offer in the course data');
+  ok(page.text.includes('GST as applicable and the examination fee are charged separately'), 'the page says the fee is the course fee only and that GST as applicable and the examination fee are charged separately');
+  ok(/"description":"Course fee only\. GST as applicable and the examination fee are charged separately\."/.test(page.text), 'the published offer carries the same exclusion');
+  ok(list.text.includes('₹34,900') && list.text.includes('₹990'), 'the course catalogue shows each approved fee', JSON.stringify({status: list.status, len: list.text.length, has34900: list.text.includes('34,900'), has990: list.text.includes('990'), head: list.text.slice(0, 200)}));
+  ok(pending.status === 200 && pending.text.includes('₹9,900') && !/to be announced/i.test(pending.text), 'a programme priced on 2026-10-22 (AI Productivity) shows its approximate fee like any other', JSON.stringify({status: pending.status, has6900: pending.text.includes('9,900')}));
+  const priv = await anon.get('/api/fees?op=schedule'); ok([401, 403].includes(priv.status) && !priv.text.includes('34900'), 'the fee schedule, proposals and approval history stay private'); }
 
 const staffView = await U.trainer.c.get('/api/lms?op=staff');
 ok(staffView.status === 200 && !JSON.stringify(staffView.json).match(/"fee"|34900|"amount"/), 'trainer workspace data contains no fee fields', JSON.stringify(staffView.json).slice(0, 120));
 const adminView = await admin.get('/api/lms?op=staff');
 ok(adminView.status === 200 && !JSON.stringify(adminView.json).match(/"fee"\s*:\s*[1-9]/), 'administrator workspace data carries no fee amounts (fees only via the fee API)');
+
+console.log('Course registry');
+for (const [name, who] of [['trainer', U.trainer.c], ['counsellor', U.counsellor1.c], ['finance', U.finance.c], ['administrator', U.admin2.c], ['learner', U.learner1.c], ['anonymous', anon]]) {
+  ok([401, 403].includes((await who.get('/api/courses?op=list')).status), `${name}: course registry refused`);
+  ok([401, 403].includes((await who.post('/api/courses', {op: 'create', id: 'e2e-nope', title: 'Nope Course', category: 'Test', summary: 'Should be refused for this role.', weeks: 4})).status), `${name}: course create refused`);
+}
+{ const list = await U.academic.c.get('/api/courses?op=list'), cc = list.json.courses || [];
+  ok(list.status === 200 && list.json.canWrite === true && cc.length > 0 && cc.every(c => c.months && !/hour/i.test(c.months)), 'the academic head lists the registry with month labels', JSON.stringify(list.json).slice(0, 100));
+  const mk = await U.sup.c.post('/api/courses', {op: 'create', id: 'e2e-registry', title: 'E2E Registry Course', category: 'Test', summary: 'A course made by the end to end test.', weeks: 6});
+  ok(mk.status === 200, 'the super administrator creates a course');
+  ok((await U.sup.c.post('/api/courses', {op: 'create', id: 'e2e-registry', title: 'E2E Registry Course', category: 'Test', summary: 'A course made by the end to end test.', weeks: 6})).status === 400, 'a duplicate id is refused with 400');
+  ok((await U.academic.c.post('/api/courses', {op: 'create', id: 'Bad Id', title: 'x', category: '', summary: '', weeks: 0})).status === 400, 'invalid input is refused with 400');
+  const cur = (await U.academic.c.get('/api/courses?op=list')).json.courses.find(c => c.id === 'e2e-registry'), expected = {title: cur.title, category: cur.category, summary: cur.summary, weeks: cur.weeks, active: cur.active};
+  ok(cur && cur.active === false && cur.site === 'Registry only', 'a new course is off and registry only');
+  ok((await U.academic.c.post('/api/courses', {op: 'update', id: 'e2e-registry', title: 'E2E Registry Renamed', category: 'Test', summary: 'A course made by the end to end test.', weeks: 8, active: true, expected})).status === 200, 'the academic head edits it');
+  ok((await U.sup.c.post('/api/courses', {op: 'update', id: 'e2e-registry', title: 'Stale edit', category: 'Test', summary: 'A course made by the end to end test.', weeks: 8, active: true, expected})).status === 409, 'a stale edit gets a conflict');
+  ok((await U.sup.c.post('/api/courses', {op: 'delete', id: 'cloud-devops', confirm: 'cloud-devops'})).status === 409, 'a catalogue course cannot be deleted');
+  ok((await U.sup.c.post('/api/courses', {op: 'delete', id: 'e2e-registry', confirm: 'wrong'})).status === 400, 'delete needs the typed id');
+  ok((await U.sup.c.post('/api/courses', {op: 'delete', id: 'e2e-registry', confirm: 'e2e-registry'})).status === 200, 'an unused registry course is deleted permanently');
+  ok(!(await U.academic.c.get('/api/courses?op=list')).json.courses.some(c => c.id === 'e2e-registry'), 'it is gone from the list');
+}
 
 console.log('Fee approval (maker-checker)');
 const prop = await U.finance.c.post('/api/fees', {action: 'propose', courseId: 'dca', amount: 13900, reason: 'Market review for the diploma'});
@@ -93,6 +142,12 @@ ok((await U.sup.c.post('/api/fees', {action: 'decide', proposalId: own.json.id, 
 ok((await U.sup.c.post('/api/fees', {action: 'decide', proposalId: prop.json.id, approve: true})).status === 200, 'a super administrator approves the finance proposal');
 ok((await U.sup.c.get('/api/fees?op=schedule')).json.fees.find(f => f.course_id === 'dca').amount === 13900, 'approved fee is applied');
 ok((await U.sup2.c.post('/api/fees', {action: 'decide', proposalId: own.json.id, approve: false})).status === 200, 'second super administrator rejects the other proposal');
+{ const p1 = await U.finance.c.post('/api/fees', {action: 'propose', courseId: 'dcad', amount: 18500, reason: 'Finance proposes; the academic head decides'});
+  ok(p1.status === 200 && (await U.finance.c.post('/api/fees', {action: 'decide', proposalId: p1.json.id, approve: true})).status === 403 && (await U.academic.c.post('/api/fees', {action: 'decide', proposalId: p1.json.id, approve: true})).status === 200, 'the academic head approves a finance proposal (finance cannot approve its own)');
+  const p2 = await U.academic.c.post('/api/fees', {action: 'propose', courseId: 'dcad', amount: 18900, reason: 'The academic head proposes; finance decides'});
+  ok(p2.status === 200 && (await U.academic.c.post('/api/fees', {action: 'decide', proposalId: p2.json.id, approve: true})).status === 403 && (await U.finance.c.post('/api/fees', {action: 'decide', proposalId: p2.json.id, approve: true})).status === 200, 'finance approves an academic head proposal (the academic head cannot approve their own)');
+  ok((await U.trainer.c.post('/api/fees', {action: 'propose', courseId: 'dcad', amount: 1, reason: 'a trainer must not propose fees'})).status === 403, 'trainers cannot propose fees');
+}
 
 console.log('Counsellor quote grant');
 ok((await U.counsellor1.c.post('/api/fees', {action: 'grant-quote', userId: U.counsellor1.id})).status === 403, 'counsellor cannot grant themselves access');
@@ -148,6 +203,26 @@ ok((await U.counsellor1.c.post('/api/leads', {action: 'update', id: mine[0].id, 
   ok((await U.learner1.c.post('/api/leads', {action: 'note', id: L, note: 'Learners cannot'})).status === 403, 'a learner cannot add notes');
   const ns = (await admin.get('/api/leads?op=notes&id=' + L)).json.notes;
   ok(ns.length === 1 && /evening batch/.test(ns[0].note) && ns[0].by, 'an administrator reads the notes with who wrote them'); }
+
+console.log('Admissions: lead -> application -> decision -> enrolment -> billing');
+{ const L = mine[0].id, ab = await admin.post('/api/ops', {action: 'create-batch', code: 'AD-' + Date.now().toString(36), courseId: 'cloud-devops', mode: 'offline', trainerId: U.trainer.id, capacity: 3, startsOn: Date.now() + 5 * 864e5});
+  ok(ab.status === 200, 'a batch exists for the applicant\'s course');
+  ok((await U.counsellor2.c.post('/api/admissions', {action: 'create', leadId: L})).status === 404, 'another counsellor cannot start an application on this lead');
+  ok((await anon.post('/api/admissions', {action: 'create', leadId: L})).status === 403 && (await anon.get('/api/admissions')).status === 403 && (await U.learner1.c.get('/api/admissions')).status === 403, 'anonymous users and learners cannot use the admissions API');
+  const ap = await U.counsellor1.c.post('/api/admissions', {action: 'create', leadId: L, audience: 'college', note: 'Wants the weekend batch'});
+  ok(ap.status === 200 && /^AD-\d{4}-/.test(ap.json.reference), 'the assigned counsellor starts an application with a reference number', JSON.stringify(ap.json));
+  ok((await U.counsellor1.c.post('/api/admissions', {action: 'create', leadId: L})).status === 409, 'a second open application for the same course is refused');
+  ok((await U.counsellor1.c.post('/api/admissions', {action: 'approve', id: ap.json.id, feeAmount: 34900})).status === 403, 'a counsellor cannot approve');
+  ok((await U.counsellor2.c.get('/api/admissions')).json.applications.length === 0 && (await U.counsellor1.c.get('/api/admissions')).json.applications.length === 1, 'counsellors see only their own applications');
+  ok((await admin.post('/api/admissions', {action: 'enrol', id: ap.json.id, batchId: ab.json.id})).status === 409, 'enrolment waits for approval');
+  ok((await admin.post('/api/admissions', {action: 'approve', id: ap.json.id, feeAmount: 34900})).status === 200, 'an administrator approves with the agreed fee');
+  ok((await U.counsellor1.c.post('/api/admissions', {action: 'enrol', id: ap.json.id, batchId: ab.json.id})).status === 403, 'a counsellor cannot enrol');
+  const en = await admin.post('/api/admissions', {action: 'enrol', id: ap.json.id, batchId: ab.json.id});
+  ok(en.status === 200 && en.json.studentId && en.json.batch, 'an administrator enrols the applicant: account created and seated in the batch', JSON.stringify(en.json));
+  ok((await admin.get('/api/admissions?op=one&id=' + ap.json.id)).json.application.status === 'enrolled', 'the application is marked enrolled');
+  ok((await admin.get('/api/leads')).json.leads.find(l => l.id === L)?.status === 'enrolled', 'the lead is marked enrolled');
+  ok((await U.finance.c.get('/api/desk?op=finance')).json.toBill.some(t => t.id === ap.json.id), 'Finance sees the enrolled applicant waiting for an invoice');
+  ok((await admin.post('/api/admissions', {action: 'enrol', id: ap.json.id, batchId: ab.json.id})).status === 409, 'enrolling twice is refused'); }
 
 console.log('Assessment journey: import -> review -> publish -> attempt -> result');
 const imp = execFileSync('node', ['scripts/import-questions.mjs', 'computer-basics'], {env: process.env}).toString();
@@ -236,8 +311,11 @@ ok(anl.status === 200 && anl.json.attempts === 1, 'trainer sees question analyti
 ok((await U.learner1.c.get('/api/quiz?op=analytics&id=' + qz.json.id)).status === 403, 'learner cannot see analytics');
 const ov = await U.trainer.c.post('/api/quiz', {action: 'override', attemptId: st.json.attemptId, questionId: res.json.questions[0].id, marks: 0, reason: 'Re-marked after reviewing the practical'});
 ok(ov.status === 200, 'trainer overrides marks with a reason');
+const sal = await U.trainer.c.get('/api/quiz?op=staff-attempts&id=' + qz.json.id), sat = await U.trainer.c.get('/api/quiz?op=staff-attempt&id=' + st.json.attemptId);
+ok(sal.status === 200 && sal.json.attempts.length === 1 && sat.status === 200 && sat.json.attempt.questions.length > 0 && sat.json.attempt.questions[0].overridden === true, 'the trainer opens the attempt list and one attempt with each question, the answer and the adjusted marks');
+ok((await U.learner1.c.get('/api/quiz?op=staff-attempt&id=' + st.json.attemptId)).status === 403 && (await U.learner2.c.get('/api/quiz?op=staff-attempts&id=' + qz.json.id)).status === 403 && (await anon.get('/api/quiz?op=staff-attempt&id=' + st.json.attemptId)).status === 403, 'learners and anonymous users cannot open staff attempt views');
 ok((await U.learner1.c.post('/api/quiz', {action: 'override', attemptId: st.json.attemptId, questionId: res.json.questions[0].id, marks: 5, reason: 'learner tries to raise own score'})).status === 403, 'learner cannot override marks');
-ok((await U.trainer.c.post('/api/quiz', {action: 'release', quizId: qz.json.id})).status === 404, 'a trainer must release results through their own assignment');
+ok((await U.trainer.c.post('/api/quiz', {action: 'release', quizId: qz.json.id})).status === 400, 'a release must name an assignment (400); a trainer must release results through their own assignment');
 ok((await U.trainer.c.post('/api/quiz', {action: 'release', quizId: qz.json.id, assignmentId: asg.json.id})).status === 200, 'a trainer releases results for their own batch assignment');
 ok((await U.trainer.c.post('/api/quiz', {action: 'cancel-assignment', assignmentId: asg.json.id})).status === 200, 'the trainer cancels the assignment');
 ok((await U.learner1.c.get('/api/quiz?op=available')).json.quizzes.length === 0, 'a cancelled assignment hides the quiz again');
@@ -327,6 +405,66 @@ console.log('Portals: batches, attendance, assignments, dashboard, certificates'
   }
   ok((await anon.get('/api/certs?code=ADV-FAKE-FAKE-FAKE')).json.valid === false, 'an unknown certificate code is not valid');
 }
+
+console.log('Student work: set -> submit -> return -> resubmit -> mark');
+{ const mk = await U.trainer.c.post('/api/work', {action: 'create', courseId: 'computer-basics', title: 'Résumé project', brief: 'Build a one-page résumé in Word and share it as a link. Marks: layout 40, content 40, naming 20.', due: Date.now() + 5 * 864e5, maxAttempts: 2, maxScore: 50});
+  ok(mk.status === 200 && mk.json.id, 'a trainer sets work for the course they teach', JSON.stringify(mk.json));
+  const W = mk.json.id;
+  ok((await U.learner1.c.post('/api/work', {action: 'create', courseId: 'computer-basics', title: 'Nope', brief: 'Learners cannot set work at all.'})).status === 403 && (await anon.get('/api/work?op=mine')).status === 403, 'learners cannot set work and anonymous users cannot read it');
+  ok((await U.learner1.c.get('/api/work?op=mine')).json.work.some(x => x.id === W), 'an enrolled learner sees the work');
+  ok((await U.learner1.c.get('/api/work?op=staff')).status === 403, 'learners cannot open the staff view');
+  ok((await U.learner1.c.post('/api/work', {action: 'submit', id: W})).status === 400, 'an empty submission is refused');
+  ok((await U.learner1.c.post('/api/work', {action: 'submit', id: W, link: 'http://not-secure.example'})).status === 400, 'a link that is not https is refused');
+  ok((await U.learner1.c.post('/api/work', {action: 'submit', id: W, body: 'First attempt', link: 'https://drive.example/cv'})).status === 200, 'the learner submits text and a link');
+  ok((await U.learner1.c.post('/api/work', {action: 'submit', id: W, body: 'Again'})).status === 409, 'a second submission is refused while the first waits');
+  const view = (await U.trainer.c.get('/api/work?op=one&id=' + W)).json.work, sub = view.submissions[0];
+  ok(view.submissions.length === 1 && sub.status === 'submitted', 'the trainer sees the submission waiting');
+  ok((await U.learner2.c.post('/api/work', {action: 'review', id: sub.id, outcome: 'reviewed', score: 10})).status === 403, 'a learner cannot mark work');
+  ok((await U.trainer.c.post('/api/work', {action: 'review', id: sub.id, outcome: 'reviewed', score: 99})).status === 400, 'a score above the maximum is refused');
+  ok((await U.trainer.c.post('/api/work', {action: 'review', id: sub.id, outcome: 'returned', feedback: 'Add your phone number and email.'})).status === 200, 'the trainer returns it with feedback');
+  const back = (await U.learner1.c.get('/api/work?op=one&id=' + W)).json.work; ok(back.canSubmit && /phone number/.test(back.submissions[0].feedback), 'the learner reads the feedback and may try again');
+  ok((await U.learner1.c.post('/api/work', {action: 'submit', id: W, body: 'Second attempt with contact details'})).status === 200, 'the learner resubmits');
+  const sub2 = (await U.trainer.c.get('/api/work?op=one&id=' + W)).json.work.submissions.find(x => x.status === 'submitted');
+  ok((await U.trainer.c.post('/api/work', {action: 'review', id: sub2.id, outcome: 'reviewed', score: 44, feedback: 'Good.'})).status === 200, 'the trainer marks it');
+  const done = (await U.learner1.c.get('/api/work?op=one&id=' + W)).json.work; ok(!done.canSubmit && done.submissions[1].score === 44, 'the learner sees the mark');
+  ok((await U.learner1.c.post('/api/work', {action: 'submit', id: W, body: 'More'})).status === 409, 'marked work takes no more submissions');
+  ok((await U.learner1.c.get('/api/notifications')).json.items.some(n => n.kind === 'work.reviewed'), 'the learner is notified when work is marked or returned');
+  ok((await U.trainer.c.get('/api/notifications')).json.items.some(n => n.kind === 'work.submitted'), 'the trainer is notified of a submission'); }
+
+
+console.log('Health checks and calendar feed');
+{ const h = await anon.get('/api/health'), d = await anon.get('/api/health?deep=1'), j = await anon.get('/api/health?jobs=1');
+  ok(h.status === 200 && h.json.status === 'ok' && !('database' in h.json), 'the liveness check answers without touching the database');
+  ok(d.status === 200 && d.json.database === 'ok', 'the deep check confirms the database answers');
+  ok(j.status === 503 && j.json.status === 'stale', 'the jobs check fails until the notification job has run (so a stopped job is noticed)');
+  ok(!JSON.stringify([h.json, d.json, j.json]).match(/password|secret|token|postgres/i), 'health answers reveal nothing sensitive');
+  ok((await anon.post('/api/calendar', {action: 'rotate'})).status === 403 && (await U.counsellor1.c.post('/api/calendar', {action: 'rotate'})).status === 403, 'only learners and trainers can make a calendar link');
+  const rot = await U.learner1.c.post('/api/calendar', {action: 'rotate'}), tok = new URL(rot.json.url).searchParams.get('token');
+  ok(rot.status === 200 && /^[0-9a-f]{48}$/.test(tok), 'a learner makes a private calendar link');
+  const feed = await anon.get('/api/calendar?token=' + tok);
+  ok(feed.status === 200 && feed.text.startsWith('BEGIN:VCALENDAR') && feed.text.includes('END:VCALENDAR'), 'the feed is a valid calendar and needs no sign-in (the secret link is the credential)');
+  ok((await anon.get('/api/calendar?token=' + '0'.repeat(48))).status === 404 && (await anon.get('/api/calendar?token=short')).status === 404, 'unknown tokens look like missing pages');
+  const rot2 = await U.learner1.c.post('/api/calendar', {action: 'rotate'}); ok((await anon.get('/api/calendar?token=' + tok)).status === 404 && rot2.status === 200, 'a new link revokes the old one');
+  ok((await U.learner1.c.post('/api/calendar', {action: 'revoke'})).status === 200 && (await anon.get('/api/calendar?token=' + new URL(rot2.json.url).searchParams.get('token'))).status === 404, 'turning the link off stops the feed'); }
+
+console.log('Online classes: meeting links, Join and recordings');
+{ const ob = await admin.post('/api/ops', {action: 'create-batch', code: 'ON-' + Date.now().toString(36), courseId: 'computer-basics', mode: 'online', trainerId: U.trainer.id, capacity: 5, startsOn: Date.now() + 3 * 864e5});
+  ok(ob.status === 200, 'an online batch exists');
+  const B = ob.json.id;
+  ok((await U.trainer.c.post('/api/ops', {action: 'set-batch-meeting', batchId: B, url: 'http://insecure.example/x'})).status === 400, 'a meeting link must be https');
+  ok((await U.learner1.c.post('/api/ops', {action: 'set-batch-meeting', batchId: B, url: 'https://meet.google.com/abc-defg-hij'})).status === 403 && (await anon.post('/api/ops', {action: 'set-batch-meeting', batchId: B, url: 'https://meet.google.com/abc-defg-hij'})).status === 403, 'learners and anonymous users cannot set links');
+  ok((await U.trainer.c.post('/api/ops', {action: 'set-batch-meeting', batchId: B, url: 'https://meet.google.com/abc-defg-hij'})).status === 200, 'the batch trainer saves the meeting link');
+  ok((await U.counsellor1.c.post('/api/ops', {action: 'set-batch-meeting', batchId: B, url: 'https://meet.google.com/zzz'})).status === 403, 'a counsellor cannot change it');
+  const roster = await U.trainer.c.get('/api/ops?op=roster&id=' + B); ok(roster.status === 200 && roster.json.batch.default_meeting_url === 'https://meet.google.com/abc-defg-hij', 'the trainer sees the saved link');
+  ok((await U.learner1.c.post('/api/learn', {action: 'join-session', sessionId: 'no-such-class'})).status === 404 && (await anon.post('/api/learn', {action: 'join-session', sessionId: 'x'})).status === 403, 'Join refuses unknown classes and signed-out callers');
+  ok((await U.trainer.c.post('/api/ops', {action: 'set-session-online', sessionId: 'no-such-class', recordingUrl: 'https://drive.google.com/x'})).status === 404 && (await U.learner1.c.post('/api/ops', {action: 'set-session-online', sessionId: 'x', notes: 'hi'})).status === 403, 'class details need the class trainer'); }
+
+console.log('SMS and WhatsApp reminders (switched off)');
+{ const g = await U.learner1.c.get('/api/messaging');
+  ok(g.status === 200 && g.json.enabled.sms === false && g.json.enabled.whatsapp === false, 'messaging is off by default');
+  ok((await U.learner1.c.post('/api/messaging', {sms: true, confirm: true})).status === 409 && (await U.learner1.c.post('/api/messaging', {whatsapp: true, confirm: true})).status === 409, 'a learner cannot opt in while it is off');
+  ok((await U.learner1.c.post('/api/messaging', {sms: false, whatsapp: false})).status === 200, 'opting out always works');
+  ok((await anon.get('/api/messaging')).status === 403 && (await anon.post('/api/messaging', {sms: true})).status === 403 && (await U.trainer.c.post('/api/messaging', {sms: true, confirm: true})).status === 403, 'anonymous users and staff cannot use it'); }
 
 console.log('File uploads (written submissions retired)');
 {
@@ -477,7 +615,7 @@ console.log('Skill Challenge (public, no account)');
   ok((await anon.get('/api/challenge?tier=bogus&subject=x')).status === 400, 'invalid choices are refused');
   const g = await anon.post('/api/challenge', {ticket: a.json.ticket, answers: {}});
   ok(g.status === 200 && g.json.roadmap.path.length >= 1 && g.json.percent === 0 && g.json.review.every(r => r.explanation.en && r.explanation.ta === null), 'grading happens on the server with English explanations (college) and a roadmap');
-  const sch = await anon.get('/api/challenge?tier=school&subject=programming');
+  const sch = await anon.get('/api/challenge?tier=school&subject=ai-data');
   ok(sch.status === 200 && sch.json.questions.every(q => q.en && q.ta && /[஀-௿]/.test(q.ta.q)), 'a school-level challenge carries Tamil as well as English');
   const sg = await anon.post('/api/challenge', {ticket: sch.json.ticket, answers: {}});
   ok(sg.status === 200 && sg.json.review.every(r => /[஀-௿]/.test(r.explanation.ta)), 'a school-level result has Tamil explanations');
@@ -502,7 +640,8 @@ console.log('Skill Challenge (public, no account)');
 
 console.log('Content studio');
 {
-  const CB = 'computer-basics', marker = 'Studio e2e week one ' + tag;
+  const CB = 'python-full-stack-genai', marker = 'Studio e2e week one ' + tag;   // a school-site course, so visitors can see the published page
+  await admin.post('/api/lms', {action: 'assign', id: U.trainer.id, kind: 'trainer', target: CB});
   const page = async () => (await anon.download('/school/courses/' + CB)).bytes.toString('utf8');
   ok((await U.learner1.c.get('/api/studio?op=courses')).status === 403 && (await U.counsellor1.c.get('/api/studio?op=courses')).status === 403, 'learners and counsellors cannot open the content studio');
   ok((await anon.get('/api/studio?op=courses')).status === 403, 'anonymous visitors cannot either');
@@ -599,14 +738,14 @@ console.log('Placement hub');
   ok((await L.get('/api/placement?op=employers')).status === 403 && (await U.trainer.c.get('/api/placement?op=employers')).status === 403 && (await anon.get('/api/placement?op=outcomes')).status === 403, 'learners, trainers and visitors cannot manage placements');
   const emp = await ac.post('/api/placement', {action: 'create-employer', name: 'E2E Employer ' + tag, website: 'https://example.org', contactEmail: 'hr@example.org'});
   ok(emp.status === 200, 'staff add an employer');
-  const pub = async () => (await anon.download('/school/placements')).bytes.toString('utf8');
+  const pub = async () => (await anon.download('/school/certificates')).bytes.toString('utf8');
   ok((await ac.post('/api/placement', {action: 'employer-status', id: emp.json.id, status: 'active'})).status === 200, 'it is marked active');
   ok((await ac.post('/api/placement', {action: 'approve-listing', id: emp.json.id, evidence: 'signed agreement on file'})).status === 403, 'the person who added it cannot approve its public listing');
   ok(!(await pub()).includes('E2E Employer ' + tag), 'it is not public yet');
   ok((await ad2.post('/api/placement', {action: 'approve-listing', id: emp.json.id, evidence: 'signed agreement on file'})).status === 200, 'a second person approves it with evidence');
   const html = await pub();
   ok(html.includes('E2E Employer ' + tag) && !html.includes('hr@example.org'), 'now it is listed, without contact details');
-  ok(/not yet reached/.test(html), 'no placement figures are published (below the threshold)');
+  ok(!/Placements recorded/.test(html) && !/temporarily unavailable/.test(html), 'no placement figures and no empty placement-record block are published (below the threshold)');
   const op = await ac.post('/api/placement', {action: 'create-opening', employerId: emp.json.id, title: 'E2E Support Trainee', kind: 'internship', description: 'Support customers and learn the systems.', sourceNote: 'email from HR dated today', applyBy: Date.now() + 7 * 864e5});
   ok(op.status === 200, 'an opening is created as a draft');
   ok((await L.post('/api/placement', {action: 'apply', opportunityId: op.json.id})).status === 409, 'a learner who has not opted in cannot apply');
@@ -625,7 +764,7 @@ console.log('Placement hub');
   ok((await ad2.post('/api/placement', {action: 'verify-outcome', id: rec.json.id})).status === 200, 'a second person verifies it');
   ok((await U.counsellor1.c.post('/api/placement', {action: 'confirm-outcome', id: rec.json.id})).status === 403, 'only the learner can confirm it');
   ok((await L.post('/api/placement', {action: 'confirm-outcome', id: rec.json.id})).status === 200, 'the learner confirms it');
-  ok(/not yet reached/.test(await pub()), 'one placement is still far below the publication threshold, so no figure appears');
+  { const h = await pub(); ok(!/Placements recorded/.test(h) && !/temporarily unavailable/.test(h), 'one placement is still far below the publication threshold, so no figure appears'); }
 
   // recruiter accounts: an employer's own sign-in, limited to the applicants of that employer's openings
   const L2u = await makeUser('learner', 'recapp'), L2 = L2u.c, mk = (e) => admin.post('/api/portal', {action: 'admin-invite', name: 'Rec Ruiter', email: e, phone: '9000000002', place: 'Chennai', role: 'recruiter', audience: 'college'});
@@ -773,9 +912,9 @@ console.log('Recommendations and rules');
   const l = U.learner1.c;
   const r0 = await l.get('/api/learn?op=recommendations');
   ok(r0.status === 200 && r0.json.recommendations.length > 0 && r0.json.recommendations.every(x => x.reasons.length && !('fee' in x)), 'a learner gets suggestions, each with reasons and no fee', JSON.stringify(r0.json).slice(0, 200));
-  ok((await l.post('/api/learn', {action: 'set-interests', interests: ['programming']})).status === 200, 'a learner can choose interests');
+  ok((await l.post('/api/learn', {action: 'set-interests', interests: ['ai-data']})).status === 200, 'a learner can choose interests');
   const r1 = await l.get('/api/learn?op=recommendations');
-  ok(r1.json.interests.join() === 'programming' && r1.json.recommendations.some(x => x.reasons.some(y => /interested in Programming/i.test(y))), 'the suggestions respond to the chosen interest', JSON.stringify(r1.json).slice(0, 900));
+  ok(r1.json.interests.join() === 'ai-data' && r1.json.recommendations.some(x => x.reasons.some(y => /interested in Artificial Intelligence/i.test(y))), 'the suggestions respond to the chosen interest', JSON.stringify(r1.json).slice(0, 900));
   ok((await l.post('/api/learn', {action: 'set-interests', interests: ['bogus']})).status === 400, 'unknown interests are refused');
   ok((await anon.get('/api/learn?op=recommendations')).status === 403 && (await U.trainer.c.get('/api/learn?op=recommendations')).status === 403, 'suggestions are for signed-in learners only');
   ok((await l.get('/api/recommendations')).status === 403 && (await U.trainer.c.get('/api/recommendations')).status === 403 && (await anon.get('/api/recommendations')).status === 403, 'the rules are closed to learners, trainers and visitors');
@@ -820,10 +959,11 @@ console.log('Session management and security');
 }
 
 console.log('Search and sharing (SEO)');
+
 {
   const page = async path => { const r = await fetch(BASE + path, {redirect: 'manual'}); return {status: r.status, html: await r.text(), ct: r.headers.get('content-type') || ''}; };
   const meta = (h, re) => (h.match(re) || [])[1] || '';
-  for (const [path, canon] of [['/', '/'], ['/services', '/services'], ['/readiness', '/readiness'], ['/contact', '/contact'], ['/school', '/school'], ['/school/courses', '/school/courses'], ['/school/courses/dca', '/school/courses/dca'], ['/school/career', '/school/career'], ['/school/how-you-learn', '/school/how-you-learn'], ['/school/challenge', '/school/challenge']]) {
+  for (const [path, canon] of [['/', '/'], ['/services', '/services'], ['/readiness', '/readiness'], ['/contact', '/contact'], ['/school', '/school'], ['/school/courses', '/school/courses'], ['/school/courses/python-full-stack-genai', '/school/courses/python-full-stack-genai'], ['/school/path', '/school/path'], ['/school/how-you-learn', '/school/how-you-learn'], ['/school/certificates', '/school/certificates'], ['/school/help', '/school/help'], ['/school/challenge', '/school/challenge']]) {
     const p = await page(path), title = meta(p.html, /<title>([^<]*)/), desc = meta(p.html, /<meta name="description" content="([^"]*)/), link = meta(p.html, /<link rel="canonical" href="([^"]*)/);
     ok(p.status === 200 && title.length > 10 && title.length <= 80 && desc.length > 40 && desc.length <= 170, `${path}: unique title and description of sensible length`, `${title.length}/${desc.length}`);
     ok((canon === '/' ? /^https?:\/\/[^/]+\/?$/.test(link) : link.endsWith(canon) && /^https?:\/\//.test(link)), `${path}: canonical address`, link);
@@ -832,12 +972,28 @@ console.log('Search and sharing (SEO)');
   }
   const ld = async path => [...(await page(path)).html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map(m => JSON.parse(m[1].replace(/\\u003c/g, '<')));
   ok((await ld('/')).some(d => d['@type'] === 'Organization' && d.address?.postalCode === '625020') && (await ld('/school')).some(d => d['@type'] === 'EducationalOrganization'), 'home pages carry organisation structured data');
-  ok((await ld('/school/how-you-learn')).some(d => d['@type'] === 'FAQPage' && d.mainEntity.length >= 5) && (await ld('/school/courses/dca')).some(d => d['@type'] === 'BreadcrumbList') && (await ld('/services')).some(d => d['@type'] === 'ItemList'), 'FAQ, breadcrumb and service structured data are present');
-  const og = await fetch(BASE + '/opengraph-image'), og2 = await fetch(BASE + '/school/courses/dca/opengraph-image');
+  ok((await ld('/school/how-you-learn')).some(d => d['@type'] === 'BreadcrumbList') && (await ld('/school/courses/python-full-stack-genai')).some(d => d['@type'] === 'BreadcrumbList') && (await ld('/services')).some(d => d['@type'] === 'ItemList'), 'breadcrumb and service structured data are present');
+  for (const id of ['python-full-stack-genai', 'generative-ai', 'cloud-devops']) { const pg = await (await fetch(BASE + '/school/courses/' + id)).text(); ok(!/training (hours|hrs)/i.test(pg) && !/\\b\\d+ hrs\\b/.test(pg), 'public course page shows months, not hours: ' + id); }
+  ok((await fetch(BASE + '/school/courses/dca')).status === 404 && (await fetch(BASE + '/school/courses/dpdt')).status === 404 && (await fetch(BASE + '/school/courses/tally-prime-gst')).status === 404 && (await fetch(BASE + '/school/courses/python-full-stack-genai')).status === 200, 'courses outside AI and full-stack are off the school site, and a full-stack course page stays');
+  const og = await fetch(BASE + '/opengraph-image'), og2 = await fetch(BASE + '/school/courses/python-full-stack-genai/opengraph-image');
   ok(og.status === 200 && /image\/png/.test(og.headers.get('content-type')) && (await og.arrayBuffer()).byteLength > 5000 && og2.status === 200 && /image\/png/.test(og2.headers.get('content-type')), 'share images are generated for the site and for each course');
   const robots = await page('/robots.txt'), map = await page('/sitemap.xml');
   ok(/Disallow: \/admin/.test(robots.html) && /Disallow: \/learn/.test(robots.html) && /Disallow: \/api\//.test(robots.html) && /Sitemap: https?:\/\/.+\/sitemap\.xml/.test(robots.html), 'robots.txt hides the private areas and names the sitemap');
-  ok((map.html.match(/<loc>/g) || []).length >= 50 && /\/school\/courses\/dca</.test(map.html) && !/\/admin|\/learn</.test(map.html), 'the sitemap lists public pages only');
+  ok(!/\/school\/(career|placements|ai-pathways|for\/)|routes\/(data-analytics-bi|workplace-ai|ai-digital-explorer-kids|school-ai-coding)/.test(map.html) && /\/school\/help</.test(map.html), 'the sitemap lists no retired page');
+  ok((map.html.match(/<loc>/g) || []).length >= 30 && !/\/school\/courses\/(dpdt|tally-prime-gst|computer-basics)</.test(map.html) && /\/school\/courses\/python-full-stack-genai</.test(map.html) && !/\/admin|\/learn</.test(map.html), 'the sitemap lists public pages only');
+  // The concise school site: short pages, one main action, six starting courses, no empty blocks, no retired pages in the navigation.
+  const words = async path => { const m = ((await page(path)).html.match(/<main[\s\S]*?<\/main>/) || [''])[0]; return m.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/\s+/).filter(Boolean).length; };
+  { const home = await page('/school'), hw = await words('/school'), cw = await words('/school/courses/python-full-stack-genai');
+    ok(hw <= 340 && cw <= 520, `home is about 250 words and a course page about 450`, `${hw} / ${cw}`);
+    ok((home.html.match(/class="sh-btn red"/g) || []).length === 1 && />Find my course</.test(home.html), 'home has one main button, Find my course');
+    ok(['python-full-stack-genai', 'java-full-stack-ai', 'generative-ai', 'data-science', 'ai-machine-learning', 'cloud-devops'].every(id => home.html.includes('href="/school/courses/' + id + '"')) && !/ai-explorers-kids|Ask ADIVAS|Try it in 60 seconds|Frequently|Who teaches you/i.test(home.html.match(/<main[\s\S]*?<\/main>/)[0]), 'home leads with the six AI and full-stack courses and has no Ask box, quiz or team block');
+    ok(!/href="\/school\/(career|placements|ai-pathways|for\/)/.test(home.html) && /href="\/school\/help"/.test(home.html), 'the home page, header and footer link to no retired page, and to Help');
+    ok(/class="pt-opts"/.test(home.html) && /3\. My knowledge/.test(home.html), 'Find my course (three questions) is on the home page'); }
+  { const c = (await page('/school/courses/python-full-stack-genai')).html, mods = [...c.matchAll(/<article[^>]*><span class="co-number">(\d+)<\/span><h3>([^<]*)<\/h3>/g)];
+    ok(mods.length >= 4 && !/Suggested weighting|rubric|Questions about|Career support/i.test(c), 'the course page drops weighting, rubric, FAQ and the career paragraph');
+    ok(/Call me back/.test(c) && /Ask about fee and next batch/.test(c) && !/Fee to be announced/i.test(c), 'the course page has the two enquiry buttons and never says "Fee to be announced"');
+    const a = c.indexOf('Python and backend development'), b = c.indexOf('You finish with', a), nx = c.indexOf('Web frontend foundations');
+    ok(a > 0 && b > a && b < nx && !/index\.html enquiry page/.test(c.slice(a, nx)), 'each module shows its own "You finish with" line'); }
   for (const path of ['/learn', '/admin', '/parent', '/trainer']) ok(/<meta name="robots" content="noindex/.test((await page(path)).html), `${path} is marked noindex`);
 }
 
@@ -932,5 +1088,17 @@ console.log('Session handling');
 ok((await U.learner1.c.post('/api/portal', {action: 'logout'})).status === 200, 'logout succeeds');
 ok((await U.learner1.c.get('/api/fees?op=invoices')).status === 403, 'session is revoked after logout');
 
+console.log('Website upgrade: roadmap capture and syllabus overview');
+{ const rp = '9' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0');
+  const rl = await anon.post('/api/leads', {action: 'create', name: 'Roadmap Visitor', phone: rp, courseId: 'python-full-stack-genai', requestType: 'counselling', consent: true, source: 'roadmap:career-guidance', message: 'Wants the suggested roadmap on WhatsApp. Profile: College student or graduate.'});
+  ok(rl.status === 200, 'a roadmap request with only a name, WhatsApp number and consent is accepted', JSON.stringify(rl.json));
+  ok((await anon.post('/api/leads', {action: 'create', name: 'Roadmap Visitor', phone: '9' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'), requestType: 'counselling', consent: false, source: 'roadmap:path-finder'})).status === 400, 'a roadmap request without consent is refused');
+  const found = (await admin.get('/api/leads')).json.leads.find(l => l.phone.endsWith(rp.slice(-10)) || l.phone === rp);
+  ok(found && /roadmap/.test(found.source || found.source_detail || JSON.stringify(found)), 'staff see the roadmap request with its source', JSON.stringify(found).slice(0, 200));
+  const pdf = await anon.download('/api/syllabus?course=python-full-stack-genai');
+  ok(pdf.status === 200 && /application\/pdf/.test(pdf.headers.get('content-type')) && pdf.bytes.subarray(0, 5).toString('latin1') === '%PDF-' && pdf.bytes.length > 2000, 'the syllabus overview of a public course downloads as a PDF', pdf.status + ' ' + pdf.bytes.length);
+  ok(/adivas-python-full-stack-genai-syllabus-overview\.pdf/.test((await fetch(BASE + '/api/syllabus?course=python-full-stack-genai')).headers.get('content-disposition') || ''), 'the PDF downloads with a clear file name');
+  ok((await anon.download('/api/syllabus?course=dca')).status === 404 && (await anon.download('/api/syllabus?course=nope')).status === 404 && (await anon.download('/api/syllabus')).status === 404, 'a switched-off or unknown course has no syllabus PDF');
+}
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

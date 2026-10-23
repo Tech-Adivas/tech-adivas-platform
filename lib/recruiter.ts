@@ -36,10 +36,19 @@ export async function applicantsFor(db: Db, actor: Actor | null, opportunityId: 
       (SELECT string_agg(c.title, ', ') FROM enrolments en JOIN courses c ON c.id=en.course_id WHERE en.student_id=u.id AND en.active=1) AS courses
       FROM job_applications x JOIN students u ON u.id=x.user_id LEFT JOIN placement_profiles p ON p.user_id=u.id
       WHERE x.opportunity_id=? AND x.status<>'withdrawn' AND u.audience<>'school' AND u.active=1 ORDER BY x.created`).bind(opportunityId).all<any>()).results;
+  const ids = [...new Set(rows.map((r: any) => r.uid as string))];
+  const certsBy = new Map<string, {course: string; code: string; issued: number}[]>(), compsBy = new Map<string, {competency: string; course: string}[]>();
+  if (ids.length) {
+    const ph = ids.map(() => '?').join(',');
+    // Two grouped queries for the whole page instead of two per applicant.
+    for (const c of (await db.prepare(`SELECT x.student_id AS uid,c.title AS course,x.verify_code AS code,x.issued_at AS issued FROM certificates x JOIN courses c ON c.id=x.course_id WHERE x.student_id IN (${ph}) AND x.revoked_at IS NULL ORDER BY x.issued_at DESC`).bind(...ids).all<any>()).results)
+      certsBy.set(c.uid, [...(certsBy.get(c.uid) ?? []), {course: c.course, code: c.code, issued: Number(c.issued)}]);
+    for (const c of (await db.prepare(`SELECT uid,competency,course FROM (SELECT k.student_id AS uid,k.competency,c.title AS course,row_number() OVER (PARTITION BY k.student_id ORDER BY k.verified_at DESC) AS rn FROM competency_records k JOIN courses c ON c.id=k.course_id WHERE k.student_id IN (${ph})) q WHERE rn<=12 ORDER BY uid,rn`).bind(...ids).all<any>()).results)
+      compsBy.set(c.uid, [...(compsBy.get(c.uid) ?? []), {competency: c.competency, course: c.course}]);
+  }
   const applicants = [];
   for (const r of rows) {
-    const certificates = (await db.prepare('SELECT c.title AS course,x.verify_code AS code,x.issued_at AS issued FROM certificates x JOIN courses c ON c.id=x.course_id WHERE x.student_id=? AND x.revoked_at IS NULL ORDER BY x.issued_at DESC').bind(r.uid).all<any>()).results.map(c => ({course: c.course, code: c.code, issued: Number(c.issued)}));
-    const competencies = (await db.prepare('SELECT k.competency,c.title AS course FROM competency_records k JOIN courses c ON c.id=k.course_id WHERE k.student_id=? ORDER BY k.verified_at DESC LIMIT 12').bind(r.uid).all<any>()).results.map(c => ({competency: c.competency, course: c.course}));
+    const certificates = certsBy.get(r.uid) ?? [], competencies = compsBy.get(r.uid) ?? [];
     const share = Number(r.share_contact) === 1;
     applicants.push({id: r.id, status: r.status, note: r.note, applied: Number(r.created), name: r.name, place: r.place, headline: r.headline || '', courses: r.courses || '', certificates, competencies,
       contact: share ? {email: r.email, phone: r.phone} : null, moves: (next[r.status] ?? []).filter(m => RECRUITER_MOVES.includes(m))});

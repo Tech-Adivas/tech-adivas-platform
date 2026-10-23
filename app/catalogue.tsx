@@ -1,18 +1,25 @@
 'use client';
-import {StaffFee} from './staff-fee';
+import {CourseFee} from './course-fee';
+import {FEE_NOTE} from '@/lib/fee-format';
 import {lineOf} from '@/lib/lines';
-import {areaLabel} from '@/lib/home-areas';
 
 /** One concise line for a card: the first sentence of the summary, cut at a word boundary. */
 const outcomeLine = (t: string) => { const first = t.split(/(?<=[.!?])\s/)[0]; return first.length <= 120 ? first : first.slice(0, 119).replace(/\s+\S*$/, '') + '…'; };
 import {useEffect, useState} from 'react';
 import {ArrowUpRight, Search, SlidersHorizontal} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
-import {courses, durationBands, filterCourses, normalizeLevel, levelLabel, levels, programTypeLabel, programTypes, subjectLabel, subjects, durationLabel, type Filters} from '@/lib/taxonomy';
+import {publicCourses as courses, courseGroups, groupOf, filterCourses, normalizeLevel, levelLabel, levels, programTypeLabel, programTypes, subjectLabel, durationLabel, type Filters} from '@/lib/taxonomy';
 
-const keys = ['query', 'audience', 'programType', 'subject', 'level', 'duration'] as const;
-const audienceOptions = [{id: 'school', label: 'School students'}, {id: 'college', label: 'College students and graduates'}, {id: 'professional', label: 'Working professionals'}] as const;
+const keys = ['query', 'group', 'audience', 'programType', 'subject', 'level', 'duration'] as const;
+const audienceOptions = [{id: 'school', label: 'Young learners (ages 8–17)'}, {id: 'college', label: 'College students and graduates'}, {id: 'professional', label: 'Working professionals'}] as const;
 type CatFilters = Filters & {audience?: string};
+/** The audience tabs on top of the catalogue, each with a few courses to start with. Every id is a real public course (tests/catalogue-tabs in tests/ask.test.mjs checks). */
+const TABS = [
+  {id: '', label: 'All programmes', start: [] as string[]},
+  {id: 'college', label: 'College students & graduates', start: ['python-full-stack-genai', 'data-analytics-power-bi', 'mern-full-stack', 'generative-ai']},
+  {id: 'professional', label: 'Working professionals', start: ['cloud-devops', 'generative-ai', 'rag-quality-evaluation', 'ai-workflow-automation']},
+  {id: 'school', label: 'Young learners (ages 8–17)', start: ['ai-explorers-kids', 'ai-creative-coding-teens']},
+] as const;
 
 function Select({label, value, onChange, options}: {label: string; value: string; onChange: (v: string) => void; options: readonly {id: string; label: string}[]}) {
   return (
@@ -26,7 +33,7 @@ function Select({label, value, onChange, options}: {label: string; value: string
   );
 }
 
-export function CourseCatalogue({tiers = {}}: {tiers?: Record<string, string[]>}) {
+export function CourseCatalogue({tiers = {}, fees = {}}: {tiers?: Record<string, string[]>; fees?: Record<string, number>}) {
   const [f, setF] = useState<CatFilters>({});
   const [open, setOpen] = useState(false);
 
@@ -47,9 +54,10 @@ export function CourseCatalogue({tiers = {}}: {tiers?: Record<string, string[]>}
     history.replaceState(null, '', p.size ? '?' + p : location.pathname);
   }
   // AI programmes first by default (AI & Data Science subject, or an AI title), then the rest in their usual order.
-  const aiRank = (c: (typeof courses)[number]) => c.subject === 'ai-data' ? 0 : /\b(ai|artificial intelligence|generative|machine learning|ml|prompt)\b/i.test(c.title) ? 1 : 2;
-  const results = filterCourses(courses, f).filter(c => !f.audience || (tiers[c.id] ?? []).includes(f.audience)).map((c, i) => ({c, i})).sort((a, b) => aiRank(a.c) - aiRank(b.c) || a.i - b.i).map(x => x.c);
+  const aiRank = (c: (typeof courses)[number]) => c.subject === 'ai-data' ? 0 : groupOf(c) === 'ai' ? 1 : 2;
+  const results = filterCourses(courses, f).filter(c => !f.audience || (tiers[c.id] ?? []).includes(f.audience)).map((c, i) => ({c, i})).sort((a, b) => (f.query ? 0 : aiRank(a.c) - aiRank(b.c)) || a.i - b.i).map(x => x.c);   // a typed search keeps best-match-first order
   const active = keys.some(k => f[k]);
+  const start = (TABS.find(t => t.id === (f.audience || ''))?.start ?? []).map(id => courses.find(c => c.id === id)).filter((c): c is (typeof courses)[number] => !!c);
 
   return <>
     <EducationHeader />
@@ -57,10 +65,13 @@ export function CourseCatalogue({tiers = {}}: {tiers?: Record<string, string[]>}
       <div className="cx-wrap">
         <header className="cx-head">
           <span className="cx-eyebrow">Course catalogue</span>
-          <h1>Find the programme that fits where you are now.</h1>
-          <p>Browse by programme type, subject and level. Fees are shared on request, with current batch dates, by an ADIVAS counsellor.</p>
-          <a className="cx-callout" href="/school/ai-pathways"><span className="cx-callout-k">New to AI?</span><span>Compare the AI productivity and AI development pathways</span><ArrowUpRight size={18} aria-hidden="true" /></a>
+          <h1>AI and full-stack engineering programmes.</h1>
+          <p>Each course shows its level, months and fee. Not sure where to start? <a href="/school/path">Find my course</a>, or see the <a href="/school/routes">learning routes</a>. {FEE_NOTE}</p>
         </header>
+
+        <div className="cx-tabs" role="group" aria-label="Who the learning is for">{TABS.map(t => <button key={t.id || 'all'} type="button" aria-pressed={(f.audience || '') === t.id} onClick={() => update({audience: t.id})}>{t.label}</button>)}</div>
+        {!f.query && start.length > 0 && <section className="cx-start" aria-label="Good places to start"><p className="cx-start-k">Good places to start</p>
+          <ul>{start.map(c => <li key={c.id}><a href={'/school/courses/' + c.id}><strong>{c.title}</strong><span>{levelLabel(c.level)} · {durationLabel(c.weeks)}{fees[c.id] ? ' · ₹' + fees[c.id].toLocaleString('en-IN') : ''}</span></a></li>)}</ul></section>}
 
         <div className="cx-layout">
           <aside className="cx-filters" aria-label="Filter programmes">
@@ -70,19 +81,16 @@ export function CourseCatalogue({tiers = {}}: {tiers?: Record<string, string[]>}
             <div id="cx-filter-panel" className={open ? 'cx-panel open' : 'cx-panel'}>
               <label className="cx-field cx-search">
                 <span>Search</span>
-                <div><Search size={18} aria-hidden="true" /><input type="search" value={f.query || ''} onChange={e => update({query: e.target.value})} placeholder="Python, Tally, AutoCAD…" maxLength={80} /></div>
+                <div className="sf"><Search size={18} aria-hidden="true" /><input type="search" value={f.query || ''} onChange={e => update({query: e.target.value})} placeholder="Python, Generative AI, Power BI…" maxLength={80} /></div>
               </label>
-              <Select label="Who it is for" value={f.audience || ''} onChange={v => update({audience: v})} options={audienceOptions} />
-              <Select label="Programme type" value={f.programType || ''} onChange={v => update({programType: v})} options={programTypes.filter(t => courses.some(c => c.programType === t.id))} />
-              <Select label="Subject area" value={f.subject || ''} onChange={v => update({subject: v})} options={subjects.filter(s => courses.some(c => c.subject === s.id))} />
+              <Select label="Course group" value={f.group || ''} onChange={v => update({group: v})} options={courseGroups} />
               <Select label="Level" value={f.level || ''} onChange={v => update({level: v})} options={levels} />
-              <Select label="Duration" value={f.duration || ''} onChange={v => update({duration: v})} options={durationBands} />
               {active && <button className="cx-clear" onClick={() => {setF({}); history.replaceState(null, '', location.pathname);}}>Clear all filters</button>}
             </div>
           </aside>
 
           <section aria-label="Programmes">
-            <p className="cx-count" role="status" aria-live="polite">{results.length} of {courses.length} programmes · AI programmes shown first</p>
+            <p className="cx-count" role="status" aria-live="polite">{results.length} of {courses.length} programmes · {f.query ? 'best match first' : 'AI programmes shown first'}</p>
             <ul className="cx-grid">
               {results.map(c => (
                 <li key={c.id} className="cx-card" style={{['--line' as string]: lineOf[c.subject].color}}>
@@ -93,9 +101,8 @@ export function CourseCatalogue({tiers = {}}: {tiers?: Record<string, string[]>}
                   <h2><a href={'/school/courses/' + c.id}>{c.title}</a></h2>
                   <p className="cx-outcome">{outcomeLine(c.summary)}</p>
                   <dl className="cx-facts">
-                    <div><dt>Duration</dt><dd>{c.weeks <= 1 ? durationLabel(c.weeks) : `${durationLabel(c.weeks)} · ${c.hours} hrs`}</dd></div>
-                    <div><dt>Subject</dt><dd>{areaLabel(c.subject)}</dd></div>
-                    <StaffFee courseId={c.id} row />
+                    <div><dt>Duration</dt><dd>{durationLabel(c.weeks)}</dd></div>
+                    <CourseFee amount={fees[c.id]} row />
                   </dl>
                   <a className="cx-explore" href={'/school/courses/' + c.id}>Explore course <ArrowUpRight size={16} aria-hidden="true" /></a>
                 </li>

@@ -198,7 +198,7 @@ test('results release policies: after_close and manual keep scores hidden until 
   assert.equal((await quiz.getResult(db, as('l3'), m.attemptId)).resultsAvailable, false);
   await denied(quiz.releaseResults(db, as('l3'), man), 403);
   const asg = (await pg.query('SELECT id FROM quiz_assignments WHERE quiz_id=$1', [man])).rows[0].id;
-  await denied(quiz.releaseResults(db, as('t1'), man), 404);                  // a trainer must name their own assignment
+  await denied(quiz.releaseResults(db, as('t1'), man), 400);                  // release is per assignment now: an assignment must be named (changed from 404/whole-quiz release)
   await denied(quiz.releaseResults(db, as('t2'), man, asg), 404);              // and another trainer's is refused
   await quiz.releaseResults(db, as('t1'), man, asg);
   assert.equal((await quiz.getResult(db, as('l3'), m.attemptId)).resultsAvailable, true);
@@ -226,6 +226,13 @@ test('mark overrides need the right role, scope, bounds and a reason; the audit 
   assert.equal((await quiz.getResult(db, as('l1'), attempt.attemptId)).questions[0].overridden, true);
   assert.equal((await pg.query('SELECT count(*)::int n FROM mark_overrides')).rows[0].n, 1);
   assert.ok((await pg.query("SELECT 1 FROM audit WHERE action='mark-override'")).rows.length === 1);
+  const ad = (await pg.query("SELECT detail FROM audit WHERE action='mark-override'")).rows[0].detail;
+  assert.deepEqual([ad.from, ad.to, ad.reason], [q0.max, 0, 'Practical task re-marked after review'], 'the audit keeps the old and new marks and the reason');
+  const sa = await quiz.staffAttempt(db, as('t1'), attempt.attemptId);                                  // staff see every question with the answer and the marks
+  assert.equal(sa.status, 'submitted'); assert.ok(sa.questions.length > 0 && sa.questions.every(q => typeof q.text === 'string' && typeof q.yourAnswer === 'string' && typeof q.correctAnswer === 'string'));
+  assert.equal(sa.questions[0].overridden, true); assert.equal(sa.learner.length > 0, true);
+  await denied(quiz.staffAttempt(db, as('l1'), attempt.attemptId), 403); await denied(quiz.staffAttempt(db, as('t2'), attempt.attemptId), 403); await denied(quiz.staffAttempt(db, as('ah'), 'nope'), 404);
+  for (const who of [null, as('l1'), as('c1')]) for (const call of [() => quiz.staffAttempt(db, who, 'no-such-id'), () => quiz.listAttempts(db, who, 'no-such-id'), () => quiz.quizAnalytics(db, who, 'no-such-id')]) await denied(call(), 403);   // no hint whether an id exists
   await denied(quiz.overrideMarks(db, as('ah'), 'no-such-attempt', q0.id, 0, 'attempt does not exist'), 404);
 });
 
@@ -235,6 +242,7 @@ test('analytics are scoped to staff for the course', async () => {
   await denied(quiz.listAttempts(db, as('c1'), imm), 403);
   const a = await quiz.quizAnalytics(db, as('t1'), imm);
   assert.ok(a.attempts >= 2 && a.questions.length > 0 && a.averagePercent !== null);
+  assert.ok(a.questions.every(q => typeof q.text === 'string' && q.text.length > 0), 'item analysis names each question');
   assert.ok((await quiz.listAttempts(db, as('ah'), imm)).length >= 2);
 });
 

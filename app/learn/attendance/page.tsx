@@ -2,6 +2,8 @@
 import {CalendarClock} from 'lucide-react';
 import {Gate, fmtDateTime, useLoad} from '@/app/portal-kit';
 import {Chip, PageHeader, Empty, Stat} from '@/app/ds';
+import {CalendarLink} from '@/app/calendar-link';
+import {JoinButton} from '@/app/join-button';
 
 const word: Record<string, [string, 'ok' | 'warn' | 'danger' | 'neutral']> = {present: ['Present', 'ok'], late: ['Late', 'warn'], absent: ['Absent', 'danger'], excused: ['Excused', 'neutral']};
 
@@ -13,12 +15,13 @@ export default function MyAttendance() {
       <PageHeader eyebrow="Learning" title="My attendance" subtitle="Your trainer marks attendance for each class. The institute expects at least 75% in every batch." />
       <Gate state={state} error={error}>{data && <>
         {!data.summary.length ? <Empty icon={CalendarClock} title="No batch yet" text="When you join a batch, your classes and attendance appear here." /> : <div className="ds-stats">{data.summary.map((b: any) => <Stat key={b.batch_id} icon={CalendarClock} tone={b.percent === null ? 'neutral' : b.percent < data.minimum ? 'warn' : 'ok'} label={`${b.course_title} · ${b.code}`} value={b.percent === null ? '—' : b.percent + '%'} hint={b.held ? `${b.present + b.late} of ${b.present + b.late + b.absent} counted classes attended${b.excused ? ` · ${b.excused} excused` : ''}` : 'No classes held yet'} />)}</div>}
-        {data.upcoming.length > 0 && <section className="db-hero"><h2>Next classes</h2><ul className="ds-list">{data.upcoming.slice(0, 4).map((c: any) => <li key={c.id}><div><strong>{c.topic || c.course_title}</strong><small>{fmtDateTime(c.starts)} · {c.batch} · {c.room || 'Online'}</small></div></li>)}</ul></section>}
+        {data.upcoming.length > 0 && <section className="db-hero"><h2>Next classes</h2><ul className="ds-list">{data.upcoming.slice(0, 4).map((c: any) => <li key={c.id}><div><strong>{c.topic || c.course_title}</strong><small>{fmtDateTime(c.starts)} · {c.batch} · {c.room || (c.online ? 'Online' : 'Class')}</small><JoinButton c={c} /></div></li>)}</ul></section>}
         <section className="db-hero"><h2>Recent classes</h2>
           {!data.classes.length ? <p>No classes have been held yet.</p> : <div className="st-wrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Class</th><th scope="col">Batch</th><th scope="col">Marked as</th></tr></thead><tbody>
-            {data.classes.map((c: any) => { const w = c.class_status === 'cancelled' ? ['Class cancelled', 'neutral'] as const : c.mine ? word[c.mine] : (['Not marked yet', 'neutral'] as const); return <tr key={c.id}><td>{fmtDateTime(c.starts)}</td><td>{c.topic || c.course_title}</td><td>{c.batch}</td><td><Chip tone={w[1]}>{w[0]}</Chip></td></tr>; })}
+            {data.classes.map((c: any) => { const w = c.class_status === 'cancelled' ? ['Class cancelled', 'neutral'] as const : c.mine ? word[c.mine] : (['Not marked yet', 'neutral'] as const); return <tr key={c.id}><td>{fmtDateTime(c.starts)}</td><td>{c.topic || c.course_title}{c.recording_url ? <><br /><a href={c.recording_url} target="_blank" rel="noopener noreferrer">Watch the recording</a></> : null}{c.class_notes ? <details><summary>Class notes</summary><p style={{whiteSpace: 'pre-wrap'}}>{c.class_notes}</p></details> : null}</td><td>{c.batch}</td><td><Chip tone={w[1]}>{w[0]}</Chip></td></tr>; })}
           </tbody></table></div>}</section>
       </>}</Gate>
+      <CalendarLink />
     </main>
   );
 }

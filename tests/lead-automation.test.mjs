@@ -45,7 +45,7 @@ test('a repeat request raises priority but never lowers it', async () => {
 
 test('reminders go out once when a lead waits past its response time, and when a follow-up falls due', async () => {
   const now = Date.now();
-  await pg.query("UPDATE leads SET created=$1 WHERE name='Prospect B'", [now - 5 * 3600_000]);     // hot, 5 hours old, target 4
+  await pg.query("UPDATE leads SET created=$1,assigned_at=$1 WHERE name='Prospect B'", [now - 5 * 3600_000]);     // hot, assigned 5 hours ago (the SLA clock starts at assignment), target 4
   const a = await L.leadReminders(db, now); assert.ok(a.late >= 1);
   const b = await L.leadReminders(db, now); assert.equal(b.late, 0, 'a reminder is sent only once per lead');
   const r2 = await row(2); await pg.query('UPDATE leads SET next_follow_up=$1 WHERE id=$2', [now - 1000, r2.id]);
@@ -67,4 +67,16 @@ test('a second verified enquiry for the same course updates the lead (millisecon
   assert.equal(again.ok, true);
   const r = (await pg.query("SELECT message,email_verified FROM leads WHERE phone_norm='9876543299'")).rows;
   assert.equal(r.length, 1); assert.match(r[0].message, /first[\s\S]*second/); assert.ok(Number(r[0].email_verified) > 1e12);
+});
+
+test('a TCPS lead with a TCPS course stores interest_course_id and the consent record; a school course id from TCPS is refused (and the reverse)', async () => {
+  await pg.query("INSERT INTO courses(id,title,category,summary,duration,fee,weeks,active) VALUES('python-full-stack-genai','Py','x','x','1',0,24,1) ON CONFLICT DO NOTHING");
+  await L.createLead(db, {name: 'Tcps Person', phone: '9811111111', consent: true, courseId: 'dca', source: 'tcps-contact'}, {site: 'tcps'});
+  const r = (await pg.query("SELECT interest_course_id,site,consent_site,consent_version,consent_at FROM leads WHERE name='Tcps Person'")).rows[0];
+  assert.equal(r.interest_course_id, 'dca'); assert.equal(r.site, 'tcps'); assert.equal(r.consent_site, 'tcps'); assert.equal(r.consent_version, '2026-10-23-draft'); assert.ok(Number(r.consent_at) > 0);
+  await assert.rejects(L.createLead(db, {name: 'Cross One', phone: '9822222222', consent: true, courseId: 'python-full-stack-genai'}, {site: 'tcps'}), /Unknown course/);
+  await assert.rejects(L.createLead(db, {name: 'Cross Two', phone: '9833333333', consent: true, courseId: 'dca'}, {site: 'school'}), /Unknown course/);
+  await L.createLead(db, {name: 'School Person', phone: '9844444444', consent: true, courseId: 'python-full-stack-genai'}, {site: 'school'});
+  const s = (await pg.query("SELECT consent_site,consent_version FROM leads WHERE name='School Person'")).rows[0];
+  assert.deepEqual([s.consent_site, s.consent_version], ['school', '2026-10-23']);
 });

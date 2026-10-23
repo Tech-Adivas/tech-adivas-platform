@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 const BASE = process.env.BASE || 'http://localhost:3112';
 if (!/localhost|127\.0\.0\.1/.test(BASE)) process.exit(1);
 const creds = JSON.parse(readFileSync('.local/test-credentials.json', 'utf8')).accounts, by = p => creds.find(a => a.email.startsWith(p + '@'));
-const pub = ['/', '/services', '/contact', '/school', '/school/path', '/school/courses', '/school/courses/computer-basics', '/school/career', '/school/how-you-learn', '/school/challenge', '/school/placements', '/school/contact', '/school/privacy', '/privacy', '/verify', '/learn', '/learn/reset'];
+const pub = ['/', '/services', '/contact', '/school', '/school/path', '/school/courses', '/school/courses/ai-productivity', '/school/help', '/school/how-you-learn', '/school/challenge', '/school/certificates', '/school/contact', '/school/privacy', '/privacy', '/verify', '/learn', '/learn/reset'];
 const PLAN = {
   visitor: [null, pub],
   learner: ['learner', ['/learn/home', '/learn/launchpad', '/learn/assignments', '/learn/quiz', '/learn/results', '/learn/profile', '/learn/passport', '/learn/placements', '/learn/interview', '/learn/resume', '/learn/course/computer-basics', '/notifications']],

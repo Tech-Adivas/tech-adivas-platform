@@ -1,19 +1,19 @@
 import type {Metadata} from 'next';
 import '@/app/course-enquiry.css';
-import {StaffFee} from '@/app/staff-fee';
+import {CourseFee} from '@/app/course-fee';
+import {publicFees} from '@/lib/public-fees';
+import {FEE_NOTE} from '@/lib/fee-format';
 import {lineOf} from '@/lib/lines';
 import {notFound} from 'next/navigation';
 import {EducationHeader, EducationFooter} from '@/app/education';
 import {LeadForm} from '@/app/lead-form';
 import {JsonLd} from '@/app/json-ld';
 import {TrackView} from '@/app/track';
-import {breadcrumbLd, pageMeta} from '@/lib/seo';
-import {CourseOverview} from '@/app/course-overview';
-import {publicCourseOverview} from '@/lib/public-course-overview';
+import {breadcrumbLd, courseLd, pageMeta, courseSeo, flagshipH1} from '@/lib/seo';
+import {CourseSummary} from '@/app/course-summary';
 import {getContent} from '@/lib/content-store';
-import {courseById, courses, levelLabel, programTypeLabel, relatedCourses, subjectLabel, durationLabel} from '@/lib/taxonomy';
-import {CourseFacts} from '@/app/course-facts';
-import {CONTACT_PHONE, CONTACT_PHONE_LABEL} from '@/lib/site';
+import {publicCourseById as courseById, publicCourses as courses, levelLabel, relatedCourses, subjectLabel, durationLabel} from '@/lib/taxonomy';
+import {modeLabel} from '@/lib/batch-labels';
 
 // dynamicParams stays at its default (true): with false, revalidatePath() after a studio publish left the page returning 404 in production.
 // Published studio content appears within two minutes without a redeploy; with no database at build time the baseline files are used.
@@ -24,57 +24,52 @@ type Props = {params: Promise<{id: string}>};
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const c = courseById((await params).id);
-  return c ? pageMeta({title: c.title, description: c.summary.slice(0, 158), path: '/school/courses/' + c.id, image: '/school/courses/' + c.id + '/opengraph-image'}) : {};
+  return c ? pageMeta({...courseSeo(c, (await publicFees())[c.id]), absoluteTitle: true, path: '/school/courses/' + c.id, image: '/school/courses/' + c.id + '/opengraph-image'}) : {};
 }
 
 export default async function CoursePage({params}: Props) {
   const course = courseById((await params).id);
   if (!course) notFound();
   const content = await getContent(course.id);
-  const related = relatedCourses(course);
-  const enquire = '/school/contact?interest=' + encodeURIComponent(course.title);
-  const isDiploma = course.programType === 'diploma' || course.programType === 'advanced-diploma';
-  const jsonLd = {'@context': 'https://schema.org', '@type': 'Course', name: course.title, description: course.summary, provider: {'@type': 'EducationalOrganization', name: 'ADIVAS School of Future Technologies', address: {'@type': 'PostalAddress', addressLocality: 'Madurai', addressRegion: 'Tamil Nadu', addressCountry: 'IN'}}};
+  const related = relatedCourses(course).slice(0, 2);
+  // Open batches, for CourseInstance data. The database may be absent at build time, so any failure just means no instances.
+  const batches = await (async () => { try { const {database} = await import('@/lib/platform'); return ((await database().prepare("SELECT mode,starts_on,code FROM batches WHERE course_id=? AND status IN ('planned','open') AND starts_on>=? ORDER BY starts_on LIMIT 5").bind(course.id, Date.now()).all<any>()).results).map(b => ({mode: String(b.mode), startsOn: Number(b.starts_on), code: String(b.code)})); } catch { return []; } })();
+  // The approved fee (if any) is public: it is shown on the page and published as an offer in the course data.
+  const fee = (await publicFees())[course.id];
+  const jsonLd = [courseLd({id: course.id, title: course.title, description: course.summary, code: course.id, fee, batches}), breadcrumbLd([{name: 'ADIVAS', path: '/school'}, {name: 'Courses', path: '/school/courses'}, {name: course.title, path: '/school/courses/' + course.id}])];
 
+  const next = batches[0], weekly = course.weeks > 1 ? Math.max(1, Math.round(course.hoursPerWeek)) : 0;
   return <>
     <EducationHeader /><TrackView name="course_view" refId={course.id} />
     <main id="main" className="cx-page">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd).replace(/</g, '\\u003c')}} />
-      <JsonLd data={breadcrumbLd([{name: 'ADIVAS', path: '/school'}, {name: 'Courses', path: '/school/courses'}, {name: course.title, path: '/school/courses/' + course.id}])} />
+      <JsonLd data={jsonLd} />
       <div className="cx-wrap">
         <nav className="cx-crumbs" aria-label="Breadcrumb"><a href="/school">ADIVAS</a><span aria-hidden="true">/</span><a href="/school/courses">Courses</a><span aria-hidden="true">/</span><span aria-current="page">{course.title.split(' - ')[0]}</span></nav>
 
         <header className="cx-detail-head" style={{['--line' as string]: lineOf[course.subject].color}}>
           <div>
-            <div className="cx-tags"><span className="cx-code">{lineOf[course.subject].code}</span>{programTypeLabel(course.programType) !== levelLabel(course.level) && <span>{programTypeLabel(course.programType)}</span>}<span className={'cx-level cx-l' + course.level}>{levelLabel(course.level)}</span></div>
-            <h1>{course.title}</h1>
-            <p className="cx-lede">{course.summary}</p>
-            <p className="cx-head-cta"><a className="btn" href="#request">Talk to a counsellor</a>{content && publicCourseOverview(content).trial.length > 0 && <a className="btn sec" href="#trial">Try a sample question</a>}{content && <a className="btn sec" href="#glance">Explore the course</a>}</p>
+            <div className="cx-tags"><span className="cx-code">{lineOf[course.subject].code}</span><span className={'cx-level cx-l' + course.level}>{levelLabel(course.level)}</span></div>
+            <h1>{flagshipH1(course.id) ?? course.title}</h1>
+            <p className="cx-lede">{content?.oneLineOutcome || course.summary}</p>
           </div>
-
         </header>
-          <aside className="cx-summary course-facts" aria-label="Programme at a glance"><h2 className="co-glance-title">Programme at a glance</h2>
-            <dl>
-              <div><dt>Subject</dt><dd>{subjectLabel(course.subject)}</dd></div>
-              <div><dt>Duration</dt><dd>{durationLabel(course.weeks)} (proposed)</dd></div>
-              <div><dt>Training hours</dt><dd>{course.hours} hrs · about {course.hoursPerWeek} hrs a week</dd></div>
-              <div><dt>Fee</dt><dd><StaffFee courseId={course.id} fallback="Shared on request" /></dd></div>
-            </dl>
-            <small>Fees, batch dates and timings are confirmed by a counsellor. Use the form to ask.</small>
-          </aside>
+        <aside className="cx-summary course-facts" aria-label="Course facts"><dl>
+          <div><dt>Duration</dt><dd>{durationLabel(course.weeks)}</dd></div>
+          {weekly > 0 && <div><dt>Weekly time</dt><dd>About {weekly} {weekly === 1 ? 'hour' : 'hours'} a week</dd></div>}
+          <div><dt>Course fee</dt><dd><CourseFee amount={fee} />{fee ? <small style={{display: 'block'}}>{FEE_NOTE}</small> : null}</dd></div>
+          {next && <div><dt>Next batch</dt><dd>{modeLabel(next.mode)}, starts {new Date(next.startsOn).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'})}</dd></div>}
+        </dl></aside>
 
-        {course.id === 'office-office-skills-word-excel-powerpoint' && <section className="cx-related" aria-labelledby="office-bridge"><h2 id="office-bridge">New to computers? Start with a beginner bridge.</h2><p>Practise using a keyboard and mouse, organising files, browsing safely and sending email before starting Word, Excel and PowerPoint. A trainer checks your starting skills and recommends the support you need. Bridge time and any additional fees are confirmed separately; the core programme remains eight weeks and 48 training hours.</p></section>}
-        {content && <CourseOverview courseId={course.id} {...publicCourseOverview(content)} />}
-        {content && <CourseFacts courseId={course.id} title={course.title} content={content} />}
+        {content && <CourseSummary content={content} />}
 
-
-        <section id="request" className="cx-request course-enquiry" aria-label="Request fee and batch details">
-          <aside className="ce-intro"><span className="ce-kicker">COURSE GUIDANCE</span><h2>A clear next step.<br/>A course that fits.</h2><p>Talk through your goals with an ADIVAS counsellor before you decide.</p><div className="ce-course"><small>Your selected programme</small><h3>{course.title}</h3><span>{levelLabel(course.level)} · {durationLabel(course.weeks)} · {course.hours} training hours</span></div><ol className="ce-steps"><li><span>01</span><div><strong>Find your starting point</strong><p>Discuss your experience and learning goals.</p></div></li><li><span>02</span><div><strong>Plan your learning</strong><p>Ask about available batches and timings.</p></div></li><li><span>03</span><div><strong>Get the complete picture</strong><p>Confirm fees and what the programme includes.</p></div></li></ol><a className="ce-call" href={`tel:${CONTACT_PHONE}`}>Prefer a conversation? Call {CONTACT_PHONE_LABEL} ↗</a></aside>
-          <LeadForm courseId={course.id} courseTitle={course.title} heading="Let’s plan your learning" compact />
+        <section id="request" className="cx-request course-enquiry" aria-label="Enquire about this course">
+          <LeadForm privacyHref="/school/privacy" org="ADIVAS" site="school" feeShown={!!fee} courseId={course.id} courseTitle={course.title} heading="Enquire about this course." twoWay compact />
         </section>
 
+        <p className="cx-fine">You get an ADIVAS institute certificate, not a job guarantee. <a href="/school/certificates">How certificates work</a></p>
+
         {!!related.length && <section className="cx-related" aria-labelledby="related-h">
-          <h2 id="related-h">Other programmes in {subjectLabel(course.subject)}</h2>
+          <h2 id="related-h">Other courses in {subjectLabel(course.subject)}</h2>
           <ul>{related.map(r => <li key={r.id}><a href={'/school/courses/' + r.id}><strong>{r.title}</strong><span>{levelLabel(r.level)} · {durationLabel(r.weeks)}</span></a></li>)}</ul>
         </section>}
       </div>

@@ -199,7 +199,7 @@ export async function browseOpportunities(db: Db, actor: Actor | null, now = Dat
 export async function apply(db: Db, actor: Actor | null, opportunityId: string, note: unknown, now = Date.now(), shareContact = false) {
   const a = await adultLearner(db, actor);
   if (!await optedIn(db, a.id)) throw new Denied(409, 'Turn on placement support before applying.');
-  const o = await db.prepare("SELECT o.id,o.title,o.course_ids,o.apply_by,e.status AS emp FROM opportunities o JOIN employers e ON e.id=o.employer_id WHERE o.id=? AND o.status='published'").bind(opportunityId).first<any>();
+  const o = await db.prepare("SELECT o.id,o.title,o.employer_id,o.course_ids,o.apply_by,e.status AS emp FROM opportunities o JOIN employers e ON e.id=o.employer_id WHERE o.id=? AND o.status='published'").bind(opportunityId).first<any>();
   if (!o || o.emp !== 'active') throw new Denied(404, 'Opening not found.');
   if (Number(o.apply_by) <= now) throw new Denied(409, 'Applications for this opening have closed.');
   const allowed: string[] = JSON.parse(o.course_ids);
@@ -210,6 +210,9 @@ export async function apply(db: Db, actor: Actor | null, opportunityId: string, 
   try { await db.prepare('INSERT INTO job_applications(id,opportunity_id,user_id,note,share_contact,created,updated) VALUES(?,?,?,?,?,?,?)').bind(id, opportunityId, a.id, n, share, now, now).run(); }
   catch (e: any) { if (/duplicate key|applications_opportunity/i.test(String(e?.message))) throw new Denied(409, 'You have already applied to this opening.'); throw e; }
   await notify(db, await recipientsWith(db, 'placement.manage'), {kind: 'placement.application', title: `New application: ${o.title}`, link: '/admin/placements', dedupeKey: `application:${id}`}, now);
+  // The employer's own recruiters hear of it too (school-pathway learners never reach this point: adultLearner refuses them).
+  const recruiters = (await db.prepare('SELECT u.user_id FROM employer_users u JOIN students s ON s.id=u.user_id WHERE u.employer_id=? AND s.active=1').bind(o.employer_id).all<{user_id: string}>()).results.map(r => r.user_id);
+  await notify(db, recruiters, {kind: 'placement.application', title: `New applicant for ${o.title}`, link: '/recruiter', dedupeKey: `application-recruiter:${id}`}, now);
   return {id};
 }
 export async function myApplications(db: Db, actor: Actor | null) {

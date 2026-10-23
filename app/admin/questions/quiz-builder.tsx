@@ -1,6 +1,9 @@
 'use client';
+import Link from 'next/link';
 import {useState} from 'react';
 import {QuestionReview} from './question-review';
+import {ReleasePanel} from './release-panel';
+import {ResultsPanel} from './results-panel';
 import * as V from '@/lib/validate';
 import {FieldError, aria} from '@/app/fields';
 
@@ -10,6 +13,7 @@ const stateLabel: Record<string, string> = {draft: 'Draft', under_review: 'Under
 const kindLabel: Record<string, string> = {diagnostic: 'Diagnostic', daily_practice: 'Daily practice', weekly: 'Weekly checkpoint', module_test: 'Module test', mid_course: 'Mid-course test', final: 'Final assessment'};
 const releaseLabel: Record<string, string> = {after_close: 'after the quiz closes', immediate: 'immediately', manual: 'when staff release them'};
 const tierLabel: Record<string, string> = {school: 'School', college: 'College', professional: 'Professional'};
+const localStamp = (t: number) => { if (!t) return ''; const d = new Date(t - new Date(t).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 const snippet = (q: any) => String(q.body?.en?.q || '').slice(0, 90);
 
 /** Author a quiz, choose its question pool, and move it through review, approval and publishing. Assigning it to batches is the trainer's step. */
@@ -42,17 +46,20 @@ export function QuizBuilder({course, weeks, me, size, quizzes, approved, questio
   function save(q: any, e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget), week = f.get('week') === '' ? 0 : Number(f.get('week'));
-    const c = V.check({title: V.line(f.get('title'), 3, 150, 'Quiz title'), dur: V.integer(f.get('dur'), 1, 300, 'Time allowed'), att: V.integer(f.get('att'), q.kind === 'daily_practice' ? 0 : 1, 10, 'Attempts allowed'), pass: V.integer(f.get('pass'), 0, 100, 'Pass mark')});
+    const c = V.check({title: V.line(f.get('title'), 3, 150, 'Quiz title'), dur: V.integer(f.get('dur'), 1, 300, 'Time allowed'), att: V.integer(f.get('att'), q.kind === 'daily_practice' ? 0 : 1, 10, 'Attempts allowed'), pass: V.integer(f.get('pass'), 0, 100, 'Pass mark'), opens: V.moment(f.get('opens'), 'The opening time'), closes: V.moment(f.get('closes'), 'The closing time', {future: true})});
     const found: Record<string, string> = c.ok ? {} : {...c.errors};
+    const rel = String(f.get('release'));
+    if (c.ok && c.values.opens && c.values.closes && c.values.closes <= c.values.opens) found.closes = 'The closing time must be after the opening time.';
+    if (c.ok && rel === 'after_close' && !c.values.closes) found.closes = 'This quiz shows results after it closes, so it needs a closing time in the future.';
     if (q.kind === 'weekly' && !week) found.week = 'A weekly checkpoint belongs to a week. Choose which one.';
     setEditErrs(found); if (Object.keys(found).length || !c.ok) return;
-    void run({action: 'update-quiz', quizId: q.id, title: c.values.title, week, durationMinutes: c.values.dur, passPercent: c.values.pass, maxAttempts: c.values.att, resultsRelease: String(f.get('release'))}, 'Quiz settings saved.').then(() => setEditing(null));
+    void run({action: 'update-quiz', quizId: q.id, title: c.values.title, week, durationMinutes: c.values.dur, passPercent: c.values.pass, maxAttempts: c.values.att, resultsRelease: rel, opens: c.ok ? c.values.opens : 0, closes: c.ok ? c.values.closes : 0}, 'Quiz settings saved.').then(() => setEditing(null));
   }
   const efield = (n: string) => aria('qe-e-' + n, editErrs[n]);
 
   return (
     <>
-      <div className="qa-heading"><h2>Assessments</h2><a href="/trainer/quizzes">Assign to a batch →</a></div><ol className="qa-flow" aria-label="Assessment workflow"><li><strong>1 · Create</strong><span>Prepare one question set</span></li><li><strong>2 · Review</strong><span>Check questions and answers</span></li><li><strong>3 · Approve</strong><span>Independent approval, then publish</span></li><li><strong>4 · Assign</strong><span>Choose a batch and schedule</span></li></ol><p className="cc-note">Each card is one assessment. Prepared assessments already have their question set: review it here without selecting the questions again. Publication makes an approved assessment available to trainers; assigning it to a batch makes it available to learners.</p>
+      <div className="qa-heading"><h2>Assessments</h2><Link prefetch={false} href="/trainer/quizzes">Assign to a batch →</Link></div><ol className="qa-flow" aria-label="Assessment workflow"><li><strong>1 · Create</strong><span>Prepare one question set</span></li><li><strong>2 · Review</strong><span>Check questions and answers</span></li><li><strong>3 · Approve</strong><span>Independent approval, then publish</span></li><li><strong>4 · Assign</strong><span>Choose a batch and schedule</span></li></ol><p className="cc-note">Each card is one assessment. Prepared assessments already have their question set: review it here without selecting the questions again. Publication makes an approved assessment available to trainers; assigning it to a batch makes it available to learners.</p>
       <details className="cc-mod"><summary>Create an assessment</summary>
         <form className="qb" onSubmit={create} onInput={e => clear((e.target as HTMLInputElement).name)} noValidate>
           <label>Title<input name="title" maxLength={150} {...field('title')} /><FieldError id="qb-e-title" error={errs.title} /></label>
@@ -83,6 +90,9 @@ export function QuizBuilder({course, weeks, me, size, quizzes, approved, questio
                 <label>Pass mark (%)<input name="pass" type="number" inputMode="numeric" min={0} max={100} defaultValue={q.pass_percent} {...efield('pass')} /><FieldError id="qe-e-pass" error={editErrs.pass} /></label>
                 <label>Attempts allowed{q.kind === 'daily_practice' ? ' (0 = unlimited)' : ''}<input name="att" type="number" inputMode="numeric" min={q.kind === 'daily_practice' ? 0 : 1} max={10} defaultValue={q.max_attempts} {...efield('att')} /><FieldError id="qe-e-att" error={editErrs.att} /></label>
                 <label>Show results<select name="release" defaultValue={q.results_release}>{releases.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+                <label>Opens at <span>(optional)</span><input name="opens" type="datetime-local" defaultValue={localStamp(q.opens)} {...efield('opens')} /><FieldError id="qe-e-opens" error={editErrs.opens} /></label>
+                <label>Closes at <span>(required when results show after closing; must be in the future)</span><input name="closes" type="datetime-local" defaultValue={localStamp(q.closes)} {...efield('closes')} /><FieldError id="qe-e-closes" error={editErrs.closes} /></label>
+                {q.closes > 0 && q.closes <= Date.now() && <p className="cc-note" role="alert">The saved closing time has passed. Choose a new one before saving.</p>}
                 <p><button disabled={busy}>Save settings</button>{' '}<button type="button" className="sec" onClick={() => setEditing(null)}>Cancel</button></p>
               </form>}
               <p className="qa-count">{preparedIds.length ? `${preparedIds.length} prepared questions · ${preparedApproved} academically approved` : `${q.pool} questions in the set`}</p>
@@ -101,9 +111,11 @@ export function QuizBuilder({course, weeks, me, size, quizzes, approved, questio
                     <button type="button" disabled={busy || set.size < q.pool_size} onClick={() => void run({action: 'set-pool', quizId: q.id, questionIds: [...set]}, 'Question pool saved.')}>Save questions</button></>}</details>}
                 {q.state === 'draft' && enough && <button disabled={busy || !enough} title={enough ? undefined : 'Save at least ' + q.pool_size + ' questions first'} onClick={() => run({action: 'submit-quiz', quizId: q.id}, 'Sent for review.')}>Send for review</button>}
                 {q.state === 'under_review' && (!canReview || mine ? <p className="cc-note">Waiting for a different authorised academic reviewer to approve this assessment.</p> : <button disabled={busy || !enough} onClick={() => run({action: 'approve-quiz', quizId: q.id}, 'Quiz approved.')}>Approve</button>)}
+                {q.state === 'under_review' && canReview && !mine && <button type="button" className="sec" disabled={busy} onClick={() => { const reason = window.prompt('Send this quiz back to draft. Tell the author what to fix (at least 10 characters):'); if (reason === null) return; if (reason.trim().length < 10) { window.alert('Please give a reason of at least 10 characters.'); return; } void run({action: 'send-back-quiz', quizId: q.id, reason: reason.trim()}, 'Quiz sent back to draft. The author has been told why.'); }}>Send back with reason</button>}
+                {q.state === 'under_review' && mine && <button type="button" className="sec" disabled={busy} onClick={() => { if (confirm('Withdraw this quiz from review and return it to draft?')) void run({action: 'withdraw-quiz', quizId: q.id}, 'Quiz withdrawn from review. It is a draft again.'); }}>Withdraw from review</button>}
                 {q.state === 'approved' && <><p className="cc-note">Academic approval is complete. Publish this assessment to make it available for batch assignment.</p><button disabled={busy} onClick={() => run({action: 'publish-quiz', quizId: q.id}, 'Quiz published. Trainers can now assign it to their batches.')}>Publish for assignment</button></>}
  {q.state === 'draft' && editing !== q.id && <button type="button" className="sec" disabled={busy} onClick={() => { setEditErrs({}); setEditing(q.id); }}>Edit settings</button>}
-                {q.state === 'published' && <><a className="qb-shortcut" href="/trainer/quizzes">Assign to batch →</a><details className="qa-results"><summary>Results management</summary><button disabled={busy} className="sec" onClick={() => run({action: 'release', quizId: q.id}, 'Results released for every submitted attempt.')}>Release all results</button><p className="cc-note">Publishing alone does not assign this assessment. Choose the batch and schedule on the Quizzes page.</p></details></>}
+                {q.state === 'published' && <><Link prefetch={false} className="qb-shortcut" href="/trainer/quizzes">Assign to batch →</Link><details className="qa-results"><summary>Results management</summary><ReleasePanel quizId={q.id} busy={busy} run={run} /><ResultsPanel quizId={q.id} /></details></>}
                 {q.state !== 'archived' && <p><button type="button" className="sec" disabled={busy} onClick={() => { if (confirm(`Archive "${q.title}"? Past attempts and results are kept, but it can no longer be assigned or started.`)) void run({action: 'archive-quiz', quizId: q.id}, 'Quiz archived. Its attempts and results are kept.'); }}>Archive</button></p>}
                 {q.state === 'archived' && <p className="cc-note">Archived. Past attempts and results are kept.</p>}
               </div>

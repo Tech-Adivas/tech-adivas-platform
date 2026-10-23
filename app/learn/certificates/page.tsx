@@ -6,7 +6,7 @@ import {PageHeader, Empty} from '@/app/ds';
 
 /** My certificates: pick one, read it in the page (the PDF is shown inline) and download it as a PDF. Only issued, not withdrawn, certificates have a PDF. */
 export default function Certificates() {
-  const {data, state, error} = useLoad<any>('/api/learn?op=dashboard');
+  const {data, state, error} = useLoad<any>('/api/learn?op=certificates');
   const list: any[] = (data?.certificates ?? []).filter((c: any) => !c.revoked_at);
   const [id, setId] = useState('');
   useEffect(() => { const want = new URLSearchParams(location.search).get('id'); setId(x => x || (list.find(c => c.id === want) ? want! : list[0]?.id ?? '')); }, [list.length]);   // eslint-disable-line react-hooks/exhaustive-deps

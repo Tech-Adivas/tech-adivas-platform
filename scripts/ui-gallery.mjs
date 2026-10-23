@@ -6,7 +6,7 @@ const BASE = process.env.BASE || 'http://localhost:3112', OUT = '.local/gallery'
 if (!/localhost|127\.0\.0\.1/.test(BASE)) process.exit(1);
 const creds = JSON.parse(readFileSync('.local/test-credentials.json', 'utf8')).accounts, by = p => creds.find(a => a.email.startsWith(p + '@'));
 const PLAN = {
-  visitor: [null, ['/', '/services', '/contact', '/school', '/school/courses', '/school/courses/computer-basics', '/school/career', '/school/challenge', '/school/contact', '/learn']],
+  visitor: [null, ['/', '/services', '/contact', '/school', '/school/courses', '/school/courses/ai-productivity', '/school/help', '/school/challenge', '/school/contact', '/learn']],
   learner: ['learner', ['/learn/home', '/learn/course/computer-basics', '/learn/assignments', '/learn/quiz', '/learn/results', '/learn/passport', '/learn/placements', '/learn/interview', '/learn/profile', '/notifications']],
   parent: ['parent', ['/parent', '/parent/child/' + (process.env.CHILD || '')]],
   trainer: ['trainer', ['/trainer', '/trainer/assignments', '/trainer/quizzes', '/trainer/announcements', '/admin/questions', '/admin/studio']],

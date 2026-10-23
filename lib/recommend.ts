@@ -1,6 +1,6 @@
 import type {Db} from './db-types';
 import {Denied, audit, requirePermission, type Actor} from './rbac';
-import {courses, levels, subjects, subjectLabel, levelLabel, type Course, type Subject} from './taxonomy';
+import {publicCourses as courses, levels, subjects, subjectLabel, levelLabel, type Course, type Subject} from './taxonomy';
 
 /**
  * "Recommended for you". Real signals only: the learner's enrolments, the interests they chose, and their released assessment

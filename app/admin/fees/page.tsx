@@ -50,13 +50,14 @@ export default function FeesPage() {
           {data.proposals.map((p: any) => { const was = current(p.course_id), d = was ? p.proposed_amount - was : 0; return <li key={p.id}>
             <div><strong>{p.title}</strong><br /><small>{was ? money(was) + ' → ' : ''}{money(p.proposed_amount)} {was ? <Chip tone={d > 0 ? 'warn' : 'ok'}>{d > 0 ? '+' : ''}{money(d)}</Chip> : null}</small><br /><small>{p.reason}</small></div>
             {p.proposed_by === data.me ? <div><small>Your proposal. Another authorised person decides it.</small><br /><button className="ds-btn" onClick={() => { if (confirm(`Withdraw your proposal for ${p.title}?`)) void run(() => call('/api/fees', {action: 'withdraw', proposalId: p.id}), 'Proposal withdrawn.'); }}>Withdraw</button></div>
+            : !data.canApprove ? <div><small>Waiting for another authorised person to approve or reject this change.</small></div>
             : <div className="ds-actions"><button className="ds-btn primary" onClick={() => run(() => call('/api/fees', {action: 'decide', proposalId: p.id, approve: true}), 'Fee approved and applied.')}>Approve</button>{' '}
               <button className="ds-btn" onClick={() => run(() => call('/api/fees', {action: 'decide', proposalId: p.id, approve: false}), 'Proposal rejected.')}>Reject</button></div>}</li>; })}</ul>}
       </Card>
 
       <Card title="Current approved fees" action={<span className="fee-count" role="status">{shown.length} of {data.fees.length} courses</span>}>
         <div className="fee-tools">
-          <label className="fee-search"><Search size={16} aria-hidden="true" /><span className="sr-only">Search courses</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search by course name or code" /></label>
+          <label className="fee-search sf"><Search size={16} aria-hidden="true" /><span className="sr-only">Search courses</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search by course name or code" /></label>
           <label className="fee-filter"><span className="sr-only">Subject</span><select value={subject} onChange={e => setSubject(e.target.value)}><option value="">All subjects</option>{subjectsUsed.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
           {(q || subject) && <button type="button" className="ds-btn" onClick={() => { setQ(''); setSubject(''); }}>Clear</button>}
         </div>

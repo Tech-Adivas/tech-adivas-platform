@@ -1,6 +1,7 @@
+import {joinSession} from '@/lib/online';
 import {database, sessionActor} from '@/lib/security';
 import {myResults} from '@/lib/results';
-import {dashboard, buildWeeks, availableAssignments, submitWork, markWeekComplete, markLessonComplete, lessonsDone, courseProgress, certificateEligibility, studentFeedback, myCertificates} from '@/lib/learning';
+import {dashboard, buildWeeks, availableAssignments, submitWork, markWeekComplete, markLessonComplete, submitSelfCheck, mySelfCheck, lessonsDone, courseProgress, certificateEligibility, studentFeedback, myCertificates} from '@/lib/learning';
 import {studentSchedule, myAttendanceDetail} from '@/lib/ops';
 import {myGuardiansView, withdrawGuardianConsent} from '@/lib/guardians';
 import {getContent, baselineContent, liveOverlay} from '@/lib/content-store';
@@ -63,7 +64,7 @@ export async function GET(request: Request) {
         if (!prog || actor.role !== 'learner') throw new Denied(404, 'Course not found.');
         const l = ((await getContent(id))?.lessons || []).find(x => x.id === s(p.get('lesson')));
         if (!l || l.week > prog.currentWeek) throw new Denied(404, 'Lesson not found.');
-        return json({lesson: l});
+        return json({lesson: l, selfCheckAnswers: l.selfCheck?.length ? await mySelfCheck(db, actor.id, id, l.id!) : null});
       }
       default: return json({error: 'Unknown operation.'}, 400);
     }
@@ -75,10 +76,12 @@ export async function POST(request: Request) {
     if (process.env.APP_SURFACE === 'engineering') return json({error: 'Not found.'}, 404);
     const b = await readJson(request, 32768), db = database(), actor = await sessionActor();
     switch (s(b.action, 30)) {
+      case 'join-session': return json(await joinSession(db, actor, s(b.sessionId)));
       case 'save-resume': return json(await saveResume(db, actor, b.resume));
       case 'submit-work': throw new Denied(404, 'Written assignments have been retired. Use quiz assessments.');
       case 'mark-week': { const cid = s(b.courseId), c = await getContent(cid); return json(await markWeekComplete(db, actor, cid, b.week, Date.now(), (c?.lessons || []).filter(l => l.id && l.week === b.week))); }
       case 'mark-lesson': { const cid = s(b.courseId), c = await getContent(cid); return json(await markLessonComplete(db, actor, cid, b.lessonId, c?.lessons || [])); }
+      case 'self-check': { const cid = s(b.courseId), c = await getContent(cid); return json(await submitSelfCheck(db, actor, cid, b.lessonId, b.answers, c?.lessons || [])); }
       case 'set-interests': return json(await setInterests(db, actor, b.interests));
       case 'withdraw-guardian': return json(await withdrawGuardianConsent(db, actor, s(b.id)));
       default: return json({error: 'Unknown operation.'}, 400);

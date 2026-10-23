@@ -614,3 +614,59 @@ Image `release-20261021-49` (digest sha256:81cbbb8e…c6b6). Live revisions: edu
 
 - "Approved for delivery on DATE" (no approver claim on the page); related-subjects note only when a challenge borrowed questions; every practice question tagged with a course outcome (automatic tags marked for review); public practice questions refused in any quiz sent for review, approved or published; Question coverage page for the academic head.
 - Verified: unit 591/0, e2e 512/0 and 527/0 (MFA on), all browser suites; live pages, wording, challenge borrow flag (AI & Data: 0) and API access checks passed.
+
+## Unreleased (built after release 52, to ship together as release 53)
+- **Security:** Next.js upgraded 16.3.4 → 16.3.8 (critical remote-code-execution advisory in `next/og`, high SSRF advisory in image optimisation). The audit now reports no known vulnerabilities.
+- **Admissions flow** (migration 048): Start application on a lead, decision by a different administrator, enrolment into a batch with account creation, Finance told to invoice. Page `/admin/admissions`.
+- **Student work** (migration 049): trainers set projects, labs and assignments; learners submit text, a link or one file (files only when `CLAMAV_HOST` and storage exist); mark or return with feedback. Pages `/learn/work`, `/trainer/work`.
+- **Quiz results screens:** attempts list, item analysis and mark adjustment with a reason; studio "Flag for review" and overdue-review notice.
+- **CI and monitoring** (migration 050): `scripts/ci.sh` release gate, GitHub Actions and Cloud Build configs, `/api/health` (live, deep, jobs), job heartbeat, structured JSON logs with failure references, runbook updated.
+- **Reminders and calendar:** class (24 h, 90 min), quiz-closing and work-due reminders from the hourly job; private `.ics` calendar feed for learners and trainers.
+- Retired course file `complete-beginner-complete-beginner-office-programme.json` moved to `content/archive/retired-courses/` (the course left the catalogue in the office consolidation; the content check now passes).
+- Docs: `22-CI-AND-OBSERVABILITY.md`.
+
+## Unreleased: online classes (migration 051, after release 55)
+- Trainers paste a meeting link once per online batch (and may override it per class); learners get a **Join class** button on the dashboard and the attendance page from 15 minutes before the class until 30 minutes after it ends. The link is never part of any list or page: it is returned only by the Join action, which logs the click.
+- After a class the trainer adds a **recording link** and **class notes**; the batch's learners see them next to that class.
+- The attendance sheet shows who clicked Join, with a button to mark those learners present. It is a hint only: nobody is marked absent automatically.
+- The private calendar feed carries the meeting link for online classes. Staff can open the link early to start a class (not logged as a join).
+- Add to the school smoke script at the next release: migration `051_online_classes.sql` present and tables `session_joins` readable.
+
+## Fix: audited actions failed in production (migration 052)
+- **Symptom:** after entering the MFA code, sign-in failed (HTTP 503). The same failure hit any action that writes an audit entry: fee decisions, studio changes, attendance, invites, calendar links.
+- **Cause:** the web app runs as the limited database role `adivas_app` (table privileges only). Migration 041 (release 48) gave the `audit` table a counter (`seq bigserial`) that was never granted to `adivas_app`, so every audit insert failed with `permission denied for sequence audit_seq_seq`. Tests ran as one superuser and could not see it. The first failure in the logs is 2026-10-20 20:07 UTC, just after release 48.
+- **Fix:** migration `052_grant_sequences_to_app.sql` grants usage on all counters (and future ones) to `adivas_app`; the deployment guide lists the grant; `/api/health?deep=1` now fails when the app role lacks audit privileges; a regression test (`tests/app-role-privileges.test.mjs`) reproduces the failure with a limited role and proves the fix.
+
+## Unreleased: SMS and WhatsApp reminders, switched off (migration 053)
+- Providers: MSG91 (SMS) and WhatsApp Business Cloud API, plus a `log` provider for dry runs. Off unless `MESSAGING_ENABLED=1` and a provider is set; while off, learners see nothing and no message can be queued or sent.
+- Opt-in on the learner Profile page (shown only when on), number confirmed by the learner, new opt-in after a number change, daily cap of 6, quiet hours 9 pm to 7 am IST, reminders expire when the class, quiz or deadline has passed, 3 attempts per message. See `docs/adivas/22-CI-AND-OBSERVABILITY.md` section 6.
+
+## Unreleased: SEO and traffic analytics (migration 054)
+- Sitemap: removed the 68 sign-in-only `noindex` learner-syllabus pages; `<lastmod>` only where a real content change date exists (it was the request time on every page).
+- Course pages: unique search titles ("Tally Prime + GST course in Madurai (8 weeks) | ADIVAS") and descriptions with real weeks and training hours, for all 68 courses; weak titles fixed on 7 other pages; `/school/ai-pathways` gets a canonical, title and description; catalogue page retitled.
+- Structured data: CollectionPage/ItemList on the course list; ContactPage with the school's address and phone on the contact page.
+- `school.techadivas.com/` now redirects permanently (308) to `/school`.
+- Analytics: sessions counted once with a fixed traffic source (Google, Bing, other search, social, WhatsApp, other site, paid, campaign, direct) and landing-page group; shown on the admin overview. Cookie-free, honours Do Not Track.
+- `scripts/seo-audit.mjs` crawler; tests `seo-course`, `landing`. Plan and owner checklist: `docs/adivas/23-SEO-AND-SEARCH-PLAN.md`.
+
+## Unreleased: curriculum market validation
+- Public course pages show "You finish with: …" for each module (the last week's deliverable, first sentence only; the weekly plan stays private). Test covers all 385 modules.
+- Tools: `scripts/curriculum-terms.mjs`, `scripts/market-terms.mjs`, `scripts/job-skills-count.mjs`, `scripts/curriculum-outputs-audit.mjs`. Report: `docs/adivas/24-CURRICULUM-MARKET-VALIDATION.md`. No course content was changed.
+
+## Unreleased: public fees and the Digital Marketing with AI course
+- Course fees (the approved amount in `course_fees`) are shown to everyone on the course page, in the catalogue and in the course's search data, always as "Course fee only. GST as applicable and the examination fee are charged separately" (confirmed by the institute, 2026-10-22: no material fee). Courses without an approved fee (14 proposed AI programmes and the new course) say "Fee to be announced" and publish no offer. In search descriptions a price appears only together with "GST and exam fee extra"; where the sentence would not fit, the price is left out. Fee proposals, reasons and approval history stay private.
+- New draft course `digital-marketing` (Digital Marketing with AI, 12 weeks, college and professional, migration 055); registered with the proposed programmes until its fee is approved. Needs a subject expert's check before approval (see the author's report items: source links, tool and policy statements, Tamil diagram labels).
+
+- Approximate fees for the 15 unpriced programmes (migration 056, seed): AI for Teachers 4,900; AI Productivity and AI Explorers for Kids 6,900; AI Content and Design, AI and Creative Coding for Teens, AI for Finance, AI for Sales and Marketing, AI for HR 7,900; AI for Managers 8,900; AI Workflow Automation 11,900; AI-Assisted Business Data Analysis 12,900; RAG Quality and Evaluation and AI Application Security and Reliability 14,900; Digital Marketing with AI 15,900; AI Agents and Automation Builder 17,900. A first, lower set was revised upward the same day (priced by who pays, not by the lowest beginner rate).
+
+- Owner changes, 2026-10-22: the 15 approximate fees were raised by Rs 3,000 each (range 7,900 to 20,900; migration 056 and the seed updated before release); Diploma and Post-Graduate courses are switched off on the public site (list in PUBLIC_HIDDEN, lib/taxonomy.ts; advanced computer programming, Python and database and advanced Java diplomas stay; enrolled learners, batches and fees are untouched); public pages show durations in months only (no hours) (the 'about 1 hour a day' line was added and then removed the same day because 22 courses run about 2 hours a day); the catalogue groups courses as AI Courses and Skill Development Courses.
+
+- Version policy (2026-10-22): teach the latest long-term-support Java (JDK 25), Python 3.14 (3.15 is two weeks old; revisit at the next review), Spring Boot 4.x, JUnit 6. MySQL 8.4 and AutoCAD 2025 source lists still to re-check.
+
+- Release 64: the "Ask ADIVAS" matching-programmes card follows the light or night theme (it was unreadable dark-on-dark because the bright brand theme forced dark text inside the hero copy).
+
+- 2026-10-23: AI and Machine Learning rewritten as the engineering path (deep learning, vision, language, forecasting, deployment; 20 weeks, 40 new questions); Python Full Stack lessons: the 24 filler lessons removed, 9 real lessons added (11 real in total); Ask ADIVAS (questions from site facts, job-advert check), audience tabs on the catalogue, optional "WhatsApp me this roadmap" on the career quiz and path finder, syllabus overview PDF (/api/syllabus), honest "written by Tech Adivas engineers, expert review in progress" badge in place of the draft notices, flagship search titles and headings, the practice-question "How sure are you?" step removed, printing no longer produces blank pages (the resume-only print rule is scoped to the resume page), one shared search-field look (class sf, app/styles/components/search.css) on every search box, school-learner lines removed from prerequisites of courses with no school audience.
+
+## Update — admin course registry (23 October 2026)
+
+New operational screen `/admin/courses` (API `/api/courses`, logic `lib/courses.ts`) for the Academic head and Super administrator. It manages the database `courses` table that batches, fees, leads, enrolments and learners point at; public pages, search and sitemap still read `lib/catalogue.ts`. Create, edit (compare-and-set), deactivate, reactivate and guarded permanent delete, all audited. Fees stay in the Fees screen. Guide: `32-ADMIN-COURSE-REGISTRY.md`. Tests: `tests/course-registry.test.mjs`, the "Course registry" block of `tests/e2e/run.mjs`.

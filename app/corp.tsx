@@ -178,7 +178,7 @@ export function CorpHome() {
         </section>
 
         <section className="sg-sec tight" aria-label="ADIVAS education">
-          <div className="sg-wrap"><div className="sg-school sg-rv"><BrandMark size={52} /><div><strong>ADIVAS School of Future Technologies</strong><span>Technology programmes for school students, college students and working professionals.</span></div><a className="sg-btn sg-btn-ghost" href="/school">Visit ADIVAS School <ArrowUpRight size={16} aria-hidden="true" /></a></div></div>
+          <div className="sg-wrap"><div className="sg-school sg-rv"><BrandMark size={52} /><div><strong>ADIVAS School of Future Technologies</strong><span>Advanced AI and full-stack engineering programmes in Madurai.</span></div><a className="sg-btn sg-btn-ghost" href="/school">Visit ADIVAS School <ArrowUpRight size={16} aria-hidden="true" /></a></div></div>
         </section>
 
         <Close id="cta-h" />

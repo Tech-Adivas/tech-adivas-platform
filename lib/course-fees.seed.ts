@@ -55,5 +55,23 @@ export const initialFees: Record<string, number> = {
   "soft-skills-career-development": 5900,
   "resume-building": 990,
   "software-job-readiness-interview-training": 18900,
-  "ai-mock-interview": 990
+  "ai-mock-interview": 990,
+  // Approximate fees for the programmes the October 2026 workbook did not price (set by the owner's instruction on 2026-10-22; migration 056 inserts them in production).
+  // Basis: priced by who pays (teachers, kids and students lowest; working professionals and business owners higher; advanced technical courses highest), checked against the existing ladder and competitors, kept below chain-institute prices for the Madurai market. Revised the same day after the owner judged the first figures too low.
+  // They can be changed at any time through the fee proposal and approval workflow.
+  "ai-for-teachers": 7900,
+  "ai-explorers-kids": 9900,
+  "ai-for-managers": 11900,
+  "ai-for-finance": 10900,
+  "ai-for-sales-marketing": 10900,
+  "ai-for-hr": 10900,
+  "ai-productivity": 9900,
+  "ai-content-design": 10900,
+  "ai-creative-coding-teens": 10900,
+  "ai-workflow-automation": 14900,
+  "ai-business-data-analysis": 15900,
+  "rag-quality-evaluation": 17900,
+  "ai-security-reliability": 17900,
+  "digital-marketing": 18900,
+  "ai-agents-builder": 20900,
 };

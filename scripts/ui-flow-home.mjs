@@ -14,7 +14,7 @@ const go = async (p, path) => { await p.goto(BASE + path, {waitUntil: 'networkid
 // ---- layout at five widths -------------------------------------------------------------------------------------------------------
 for (const w of [360, 390, 768, 1024, 1440]) {
   const p = await mk(w, 900);
-  for (const path of ['/school', '/school/courses', '/school/path', '/school/courses/python-foundation-programming-foundation-with-python']) {
+  for (const path of ['/school', '/school/courses', '/school/path', '/school/courses/python-full-stack-genai']) {
     await go(p, path); const o = await p.evaluate(() => ({sw: document.documentElement.scrollWidth, w: innerWidth}));
     step(o.sw <= o.w + 1, `${path} has no horizontal scroll at ${w}px`, JSON.stringify(o));
   }
@@ -80,13 +80,13 @@ const login = async who => { const a = creds.find(x => x.email === who + '@adiva
 const instCookie = await login('institute');
 const views = async () => { const r = await fetch(BASE + '/api/ops?op=insights', {headers: {Cookie: instCookie, Origin: BASE}}); return (await r.json()).funnel?.courseViews; };
 const v0 = await views();
-p = await mk(); await go(p, '/school/courses/dca'); await sleep(800); await p.close();
+p = await mk(); await go(p, '/school/courses/python-full-stack-genai'); await sleep(800); await p.close();
 const v1 = await views(); step(v1 === v0 + 1, 'visiting a course page adds one anonymous view', `${v0} -> ${v1}`);
 const post = (body, headers = {}) => fetch(BASE + '/api/e', {method: 'POST', headers: {'Content-Type': 'application/json', Origin: BASE, ...headers}, body: JSON.stringify(body)});
 step((await post({name: 'course_view', ref: 'dca'}, {'Sec-GPC': '1'})).status === 204 && (await views()) === v1, 'Global Privacy Control: nothing is counted');
 step((await post({name: 'course_view', ref: 'dca'}, {DNT: '1'})).status === 204 && (await views()) === v1, 'Do Not Track: nothing is counted');
 step((await post({name: 'login', ref: ''})).status === 400 && (await post({name: 'course_view', ref: 'no-such-course'})).status === 400, 'unknown events and courses are refused');
-p = await mk(); await p.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'globalPrivacyControl', {value: true})); await go(p, '/school/courses/dca'); await sleep(800); await p.close();
+p = await mk(); await p.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'globalPrivacyControl', {value: true})); await go(p, '/school/courses/python-full-stack-genai'); await sleep(800); await p.close();
 const v2 = await views(); step(v2 === v1, 'a browser that signals GPC never even sends the count', `${v1} -> ${v2}`);
 const row = await fetch(BASE + '/api/e', {method: 'GET'}); step(row.status === 405 || row.status === 404, 'the counter endpoint accepts only POST', row.status);
 

@@ -1,6 +1,6 @@
 import type {Db} from './db-types';
 import {Denied, can, requirePermission, type Actor} from './rbac';
-import {SLA_HOURS, leadStatuses, type Priority} from './leads';
+import {SLA_HOURS, slaStart, leadStatuses, type Priority} from './leads';
 
 /**
  * Home pages for the two roles that used to have a single menu item.
@@ -29,9 +29,9 @@ export async function counsellorDesk(db: Db, actor: Actor | null, now = Date.now
     .map(l => ({...l, next_follow_up: n(l.next_follow_up), overdue: n(l.next_follow_up) < today - DAY + 1}));
 
   // New leads nobody has contacted yet, with how long is left before the reply target for their priority.
-  const fresh = (await db.prepare(`SELECT l.id,l.name,l.phone,l.priority,l.request_type,l.created,c.title AS course FROM leads l LEFT JOIN courses c ON c.id=l.interest_course_id
+  const fresh = (await db.prepare(`SELECT l.id,l.name,l.phone,l.priority,l.request_type,l.created,l.assigned_at,c.title AS course FROM leads l LEFT JOIN courses c ON c.id=l.interest_course_id
       WHERE l.status='new'${mine} ORDER BY l.created LIMIT 50`).bind(...bind()).all<any>()).results
-    .map(l => { const p = (l.priority || 'normal') as Priority, deadline = n(l.created) + SLA_HOURS[p] * 3600_000; return {...l, created: n(l.created), deadline, late: deadline < now, soon: deadline >= now && deadline - now < 4 * 3600_000}; })
+    .map(l => { const p = (l.priority || 'normal') as Priority, deadline = slaStart(l) + SLA_HOURS[p] * 3600_000; return {...l, created: n(l.created), deadline, late: deadline < now, soon: deadline >= now && deadline - now < 4 * 3600_000}; })
     .sort((a, b) => a.deadline - b.deadline);
 
   const counts = Object.fromEntries((await db.prepare(`SELECT l.status,count(*)::int AS n FROM leads l WHERE 1=1${mine} GROUP BY l.status`).bind(...bind()).all<any>()).results.map(r => [r.status, n(r.n)]));
@@ -59,29 +59,39 @@ export async function counsellorDesk(db: Db, actor: Actor | null, now = Date.now
 export async function financeDesk(db: Db, actor: Actor | null, now = Date.now()) {
   await requirePermission(db, actor, 'invoices.read_all');
   const monthStart = (() => { const off = 5.5 * 3600_000, d = new Date(now + off); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - off; })();
-  const sum = await db.prepare(`SELECT coalesce(sum(amount) FILTER (WHERE status='due'),0)::bigint AS owed, count(*) FILTER (WHERE status='due')::int AS owed_n,
-      coalesce(sum(amount) FILTER (WHERE created>=?),0)::bigint AS month_amount, count(*) FILTER (WHERE created>=?)::int AS month_n,
-      count(*) FILTER (WHERE status='paid')::int AS paid_n FROM invoices`).bind(monthStart, monthStart).first<any>();
-  const byCourse = (await db.prepare(`SELECT c.title AS course,sum(i.amount)::bigint AS owed,count(*)::int AS n FROM invoices i JOIN courses c ON c.id=i.course_id WHERE i.status='due' GROUP BY c.title ORDER BY owed DESC LIMIT 10`).all<any>()).results
+  // "Owed" is the unpaid balance of open invoices (part payments reduce it); cancelled invoices are neither owed nor billed.
+  const sum = await db.prepare(`SELECT coalesce(sum(i.amount - t.paid) FILTER (WHERE i.status='due'),0)::bigint AS owed, count(*) FILTER (WHERE i.status='due')::int AS owed_n,
+      coalesce(sum(i.amount) FILTER (WHERE i.created>=? AND i.status<>'cancelled'),0)::bigint AS month_amount, count(*) FILTER (WHERE i.created>=? AND i.status<>'cancelled')::int AS month_n,
+      count(*) FILTER (WHERE i.status='paid')::int AS paid_n FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id`).bind(monthStart, monthStart).first<any>();
+  const cash = await db.prepare(`SELECT coalesce(sum(amount) FILTER (WHERE kind='payment'),0)::bigint AS received, coalesce(sum(amount) FILTER (WHERE kind='refund'),0)::bigint AS refunded FROM invoice_payments WHERE received_on>=?`).bind(monthStart).first<any>();
+  const byCourse = (await db.prepare(`SELECT c.title AS course,sum(i.amount - t.paid)::bigint AS owed,count(*)::int AS n FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id JOIN courses c ON c.id=i.course_id WHERE i.status='due' GROUP BY c.title ORDER BY owed DESC LIMIT 10`).all<any>()).results
     .map(r => ({course: r.course, owed: n(r.owed), n: n(r.n)}));
-  const byLearner = (await db.prepare(`SELECT s.name,s.email,sum(i.amount)::bigint AS owed,count(*)::int AS n FROM invoices i JOIN students s ON s.id=i.student_id WHERE i.status='due' GROUP BY s.id,s.name,s.email ORDER BY owed DESC LIMIT 10`).all<any>()).results
+  const byLearner = (await db.prepare(`SELECT s.name,s.email,sum(i.amount - t.paid)::bigint AS owed,count(*)::int AS n FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id JOIN students s ON s.id=i.student_id WHERE i.status='due' GROUP BY s.id,s.name,s.email ORDER BY owed DESC LIMIT 10`).all<any>()).results
     .map(r => ({name: r.name, email: r.email, owed: n(r.owed), n: n(r.n)}));
   const proposals = (await db.prepare(`SELECT p.id,c.title AS course,p.proposed_amount,p.created,s.name AS by FROM fee_proposals p JOIN courses c ON c.id=p.course_id JOIN students s ON s.id=p.proposed_by WHERE p.status='pending' ORDER BY p.created`).all<any>()).results
     .map(p => ({...p, proposed_amount: n(p.proposed_amount), created: n(p.created)}));
   // Approved learners with no invoice yet for that course (cancelled invoices do not count).
   const toBill = (await db.prepare(`SELECT a.id,coalesce(s.name,l.name) AS name,coalesce(s.email,l.email) AS email,c.title AS course,a.decided_at,a.fee_confirmed,cf.amount AS fee
       FROM applications a JOIN courses c ON c.id=a.course_id LEFT JOIN students s ON s.id=a.student_id LEFT JOIN leads l ON l.id=a.lead_id LEFT JOIN course_fees cf ON cf.course_id=a.course_id
-      WHERE a.status='approved' AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.course_id=a.course_id AND i.student_id=a.student_id AND i.status<>'cancelled')
+      WHERE a.status IN ('approved','enrolled') AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.course_id=a.course_id AND i.student_id=a.student_id AND i.status<>'cancelled')
       ORDER BY a.decided_at NULLS LAST LIMIT 50`).all<any>()).results
     .map(r => ({...r, decided_at: r.decided_at == null ? null : n(r.decided_at), fee: r.fee == null ? null : n(r.fee), fee_confirmed: n(r.fee_confirmed) > 0}));
-  return {owed: n(sum?.owed), owedCount: n(sum?.owed_n), monthAmount: n(sum?.month_amount), monthCount: n(sum?.month_n), paidCount: n(sum?.paid_n), byCourse, byLearner, proposals, toBill};
+  return {owed: n(sum?.owed), owedCount: n(sum?.owed_n), monthAmount: n(sum?.month_amount), monthCount: n(sum?.month_n), paidCount: n(sum?.paid_n), receivedMonth: n(cash?.received), refundedMonth: n(cash?.refunded), byCourse, byLearner, proposals, toBill};
 }
 
-/** Every invoice for Finance, newest first, with an optional status filter. */
-export async function listInvoices(db: Db, actor: Actor | null, status?: string) {
+export const INVOICE_PAGE = 100;
+/** Invoices for Finance, newest first, 100 per page with a keyset cursor `before` = "created:id" from the previous page's `next`. Optional status filter ('part' = partly paid). */
+export async function listInvoicesPage(db: Db, actor: Actor | null, status?: string, before?: string) {
   await requirePermission(db, actor, 'invoices.read_all');
-  const st = ['due', 'paid', 'cancelled'].includes(status || '') ? status : null;
-  return (await db.prepare(`SELECT i.id,i.amount,i.status,i.created,c.title AS course,s.name,s.email FROM invoices i JOIN courses c ON c.id=i.course_id JOIN students s ON s.id=i.student_id
-      ${st ? 'WHERE i.status=?' : ''} ORDER BY i.created DESC LIMIT 500`).bind(...(st ? [st] : [])).all<any>()).results
-    .map(r => ({...r, amount: n(r.amount), created: n(r.created)}));
+  const conds: string[] = [], vals: unknown[] = [];
+  if (status === 'part') conds.push("i.status='due' AND t.paid>0");
+  else if (['due', 'paid', 'cancelled'].includes(status || '')) { conds.push('i.status=?'); vals.push(status); }
+  const m = /^(\d{1,16}):([\w-]{1,64})$/.exec(before || '');
+  if (m) { conds.push('(i.created<? OR (i.created=? AND i.id<?))'); vals.push(Number(m[1]), Number(m[1]), m[2]); }
+  const rows = (await db.prepare(`SELECT i.id,i.amount,i.status,i.created,c.title AS course,s.name,s.email,t.paid,t.refunded FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id JOIN courses c ON c.id=i.course_id JOIN students s ON s.id=i.student_id
+      ${conds.length ? 'WHERE ' + conds.join(' AND ') : ''} ORDER BY i.created DESC, i.id DESC LIMIT ?`).bind(...vals, INVOICE_PAGE + 1).all<any>()).results;
+  const page = rows.slice(0, INVOICE_PAGE).map(r => ({...r, amount: n(r.amount), created: n(r.created), paid: n(r.paid), refunded: n(r.refunded), balance: r.status === 'cancelled' ? 0 : Math.max(0, n(r.amount) - n(r.paid))}));
+  const last = page[page.length - 1];
+  return {invoices: page, next: rows.length > INVOICE_PAGE && last ? `${last.created}:${last.id}` : null};
 }
+export async function listInvoices(db: Db, actor: Actor | null, status?: string, before?: string) { return (await listInvoicesPage(db, actor, status, before)).invoices; }

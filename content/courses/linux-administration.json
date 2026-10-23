@@ -32,37 +32,36 @@
   "audiences": [
     {
       "tier": "school",
-      "fit": "Senior school students curious about how servers and free operating systems work; no prior command-line knowledge needed."
+      "fit": "Senior school students curious about how servers work, who join with a trainer's agreement; no command-line experience is needed."
     },
     {
       "tier": "college",
-      "fit": "Computer science, IT and diploma students who want hands-on server skills before cloud, DevOps or networking courses."
+      "fit": "College and diploma students in IT and computer science who want hands-on server skills before cloud, DevOps or networking courses."
     },
     {
       "tier": "professional",
-      "fit": "Support engineers, hardware and network technicians and developers who need to administer Linux servers at work."
+      "fit": "Working support engineers, hardware and network technicians and developers who administer Linux servers."
     }
   ],
   "prerequisites": [
-    "You can use a computer, install a program, save files in folders and type at a basic speed; no command-line experience is needed.",
-    "A laptop with 8 GB RAM and room for a virtual machine is recommended; a short diagnostic in week 1 checks file handling and logical reading.",
-    "School learners should be comfortable with reading instructions carefully and with basic numbers such as 7, 5 and 4 added in different ways."
+    "You can use a computer, install a program and save files in folders; no command-line experience is needed.",
+    "You need a laptop with 8 GB of memory and space for a virtual machine. A short check in week 1 shows how much help you need."
   ],
   "tools": [
     "VirtualBox or an equivalent free hypervisor, to run isolated lab servers that you can snapshot and rebuild",
-    "A current Ubuntu Server LTS or Debian stable image, installed in the virtual machine without a desktop",
+    "Ubuntu Server 26.04 LTS or the current Ubuntu LTS (or the current Debian stable), installed in the virtual machine without a desktop; trainers test every command on the exact image first",
     "A terminal with the OpenSSH client (ssh, scp, ssh-keygen) to log in to the lab server",
     "nano, or vim if you prefer, to edit configuration files and scripts",
     "Bash, ufw or nftables, systemd tools (systemctl, journalctl) and tar/rsync that ship with the server image",
     "Git for keeping scripts and configuration in a repository, or an equivalent",
-    "Docker or Podman from the official repositories, for one short container demonstration in week 8",
+    "Docker or Podman from the official repositories, only for the optional container extension in week 8",
     "A free AI assistant, used only to explain a command or an error, with every answer tested in the lab VM first"
   ],
   "modules": [
     {
       "id": "M1",
       "title": "Linux CLI and filesystem",
-      "objective": "Explain what an operating system and the Linux server do, and work in the shell and the filesystem with confidence on a lab virtual machine.",
+      "objective": "Explain what an operating system does, and answer five questions about a log with shell pipes on a lab virtual machine.",
       "weeks": [
         1,
         2
@@ -74,7 +73,7 @@
     {
       "id": "M2",
       "title": "Users, groups and permissions",
-      "objective": "Create and manage users and groups, read and set permissions, and apply least privilege with sudo and shared folders.",
+      "objective": "Create users and groups, set permissions and one limited sudo rule, and prove with a test table that a contractor gets only the access the brief allows.",
       "weeks": [
         2,
         3
@@ -86,7 +85,7 @@
     {
       "id": "M3",
       "title": "Packages, processes and services",
-      "objective": "Install, update and remove software safely, inspect and control processes, and run services under systemd.",
+      "objective": "Manage packages and processes, and run a systemd service that restarts after a crash and starts again after a reboot, shown in journalctl.",
       "weeks": [
         3,
         4
@@ -98,7 +97,7 @@
     {
       "id": "M4",
       "title": "Networks, SSH and firewalls",
-      "objective": "Read and configure a server's network settings, test connectivity, secure SSH with keys and restrict access with a host firewall.",
+      "objective": "Configure a static address, find and fix a port conflict, log in by SSH key only and set a default-deny firewall, proved by tests from a second VM.",
       "weeks": [
         5,
         6
@@ -110,7 +109,7 @@
     {
       "id": "M5",
       "title": "Bash automation, logs and backups",
-      "objective": "Automate tasks with Bash scripts, read system logs, schedule jobs, and take and restore backups.",
+      "objective": "Write Bash scripts, schedule them, read logs and take backups that you restore and check with sha256sum.",
       "weeks": [
         6,
         7
@@ -122,7 +121,7 @@
     {
       "id": "M6",
       "title": "Linux server operations portfolio project",
-      "objective": "Combine all skills to build, secure, monitor, document and recover a small Linux server and explain the design.",
+      "objective": "Take over, fix, secure and recover a small office Linux server with deliberate faults, and explain each fix in a five-minute demo.",
       "weeks": [
         7,
         8
@@ -146,7 +145,7 @@
       ],
       "lab": "Install an Ubuntu Server or Debian VM and snapshot it. Create an office folder tree, find files with find and grep, and answer five questions about a sample log using pipes.",
       "deliverable": "A screenshot of the installed server with the snapshot name, and a text file of at least 12 commands with their output and a one-line explanation each.",
-      "checkpoint": "A 10-question check on what an operating system does and on basic commands, with each wrong answer re-run in the VM.",
+      "checkpoint": "A 10-question check on what an operating system does and on basic commands, plus five questions answered by pipes from a 1,000-line log. Pass: 5 of 5 answers match the trainer key, or the wrong command is re-run in the VM and shown correct.",
       "outcomes": [
         "O1"
       ],
@@ -176,7 +175,7 @@
       ],
       "lab": "Finish the filesystem map with ten folders and their purposes. Create five fictional users and three groups, set their passwords, lock one account and check each with id.",
       "deliverable": "A filesystem map table of ten folders and their purpose, and a users and groups sheet with the commands used and id output for each user.",
-      "checkpoint": "A 10-question check on folder purposes and user commands, plus a 5-minute demo of creating and locking an account.",
+      "checkpoint": "A 10-question check on folder purposes and user commands, plus a 5-minute demo of creating and locking an account, shown with id and passwd -S output.",
       "outcomes": [
         "O1",
         "O2"
@@ -211,7 +210,7 @@
       ],
       "lab": "Create a shared project folder with the right group and setgid bit, give a contractor read-only access, grant one limited sudo command, and test every allowed and denied action. Then install and remove a small package and log it.",
       "deliverable": "A permissions matrix with ls -l output, a test table of allowed and denied actions with actual results, and an apt log of the package change.",
-      "checkpoint": "A timed 30-minute task setting permissions from a written requirement, plus three octal-mode reading questions.",
+      "checkpoint": "A timed 30-minute task setting permissions from a written requirement, plus three octal-mode reading questions. Pass: the contractor's write, delete and restricted sudo attempts give the expected allowed or denied result, sudo -l matches the brief, and no extra privilege exists.",
       "outcomes": [
         "O2",
         "O3"
@@ -247,7 +246,7 @@
       ],
       "lab": "Update the server, install nginx and a monitoring tool, start and stop a runaway process on purpose, write a systemd unit for a tiny script and show it restarts after being killed.",
       "deliverable": "A package log, a process investigation note, the unit file and journalctl output showing the restart after the process was killed.",
-      "checkpoint": "A 10-question check on packages, processes and units, plus a practical task: bring a stopped service back.",
+      "checkpoint": "A 10-question check on packages, processes and units, plus a practical task: bring a stopped service back. Pass: journalctl -u shows the automatic restart after the kill, and systemctl is-enabled shows enabled after a reboot.",
       "outcomes": [
         "O3"
       ],
@@ -269,14 +268,14 @@
       "title": "Services at boot, IP networking and ports",
       "theory": [
         "Order the steps of starting a service: boot, systemd, unit loaded, ExecStart, status, logs",
-        "Make a service survive reboot and crashes: enable, Restart=on-failure, a reboot test and systemd-analyze security with two hardening options",
-        "IP address, subnet, gateway, DNS and ports; VirtualBox NAT, bridged and host-only networks",
+        "Make a service survive reboot and crashes: enable, Restart=on-failure and a reboot test",
+        "IP address, subnet, gateway, DNS and ports; VirtualBox host-only network for the lab",
         "Inspecting the network with ip addr, ip route, ss -tulpn, ping and dig",
-        "A static address with netplan or the distribution's network files, and confirming name resolution"
+        "A port can be held by only one process: find who holds a port with ss -tulpn or lsof -i :PORT, then stop or reconfigure that service the safe way with systemctl, never with kill -9"
       ],
-      "lab": "Set up a server and a client VM on a host-only network. Set a static address, enable nginx at boot, add two hardening options to its unit, reboot, and prove the service and its port with ss and curl.",
-      "deliverable": "A network diagram with addresses, the netplan or network file, the hardened unit, and command output showing the service running after reboot and after a forced crash.",
-      "checkpoint": "A 10-question check on services and network settings, plus ordering the steps of starting a service.",
+      "lab": "Set up a server and a client VM on a host-only network. Set a static address, enable nginx at boot, reboot, and prove the service and its port with ss and curl. Then start a second small web server on port 80 so it clashes with nginx, find which process holds the port with ss -tulpn, and fix it by stopping or moving the second server with systemctl or its own setting, leaving nginx and other units active. All commands are safe on a throw-away practice VM; never run them on a machine that holds real data.",
+      "deliverable": "A network diagram with addresses, the netplan or network file, and command output showing the service running after reboot and after a forced crash. Also a port-conflict note: the ss output naming the process, the safe fix and the check afterwards.",
+      "checkpoint": "A 10-question check on services and network settings, plus ordering the steps of starting a service. Pass: the port clash is fixed without kill -9, systemctl status shows two other services still active, and curl returns 200 on the port.",
       "outcomes": [
         "O4"
       ],
@@ -290,7 +289,7 @@
           "theory": 288
         }
       ],
-      "homework": "Draw the packet path from the client to the nginx page, naming each address and port involved."
+      "homework": "Draw the packet path from the client to the nginx page, naming each address and port involved. Optional extension: run systemd-analyze security on the nginx unit and add two hardening options; read about the NAT and bridged VirtualBox modes."
     },
     {
       "n": 6,
@@ -299,14 +298,13 @@
       "theory": [
         "Match networking commands to tasks: ping, traceroute, ss, ip, dig and curl, and what each answers",
         "How an SSH login works, host keys and the first-connection warning",
-        "Secure SSH access: ssh-keygen, authorized_keys permissions, and sshd_config for no root login and no password login",
-        "A host firewall with ufw or nftables: default deny, allow SSH and HTTP, rule order, testing from the second VM; on Ubuntu, aa-status for AppArmor",
-        "Auditing your own server: list listening ports, sudo rules and authorized_keys; test only inside the lab, with a written scope",
+        "Secure SSH access: ssh-keygen -t ed25519, authorized_keys permissions, and a drop-in file for no root login and no password login, checked with sshd -T",
+        "A host firewall with ufw or nftables: default deny, allow SSH and HTTP, rule order, testing from the second VM",
         "Bash basics: shebang, variables, quoting, arguments and exit codes"
       ],
-      "lab": "Log in by key from the client VM, disable password and root login, enable the firewall and test each rule. Then write a first Bash script that prints host name, date and disk use.",
+      "lab": "Log in by key from the client VM, disable password and root login, enable the firewall and test each rule from the client. Then write a first Bash script that prints host name, date and disk use. Keep a second SSH session open while you change sshd settings so you cannot lock yourself out. All commands are safe on a throw-away practice VM; never run them on a machine that holds real data.",
       "deliverable": "The changed sshd_config lines, ufw status output, a test table of allowed and blocked connections and the first script with its output.",
-      "checkpoint": "A 10-question check matching commands to tasks, plus a practical: lock down SSH on a given server and show the tests.",
+      "checkpoint": "A 10-question check matching commands to tasks, plus a practical: lock down SSH on a given server and show the tests. Pass all 4: ssh -o PubkeyAuthentication=no is refused, nc -zv server 8080 fails, curl on port 80 returns 200, and sshd -T shows passwordauthentication no.",
       "outcomes": [
         "O4",
         "O5"
@@ -326,7 +324,7 @@
           "theory": 161
         }
       ],
-      "homework": "Keep a note of which ports are open on your server and why each one needs to be open."
+      "homework": "Keep a note of which ports are open on your server and why each one needs to be open. Optional extension: run aa-status and note what AppArmor protects; write a one-page scope for auditing your own lab server (listening ports, sudo rules, authorized_keys), to be used only inside the lab."
     },
     {
       "n": 7,
@@ -337,12 +335,12 @@
         "Safe scripting: set -euo pipefail, checking input, no secrets in scripts and checking with shellcheck",
         "Logs: /var/log, journalctl filters by unit and time, keeping the journal across reboots, and spotting repeated failed logins",
         "Scheduling with cron and systemd timers, and capturing script output to a log",
-        "Backups with tar and rsync, full versus incremental, checksums, restore tests and the 3-2-1 rule",
-        "Reading the portfolio project brief; an idempotent setup script and configuration in Git; why cloud-init and Ansible exist for many servers"
+        "Backups with tar and rsync, checksums with sha256sum, restore tests and the 3-2-1 rule",
+        "Reading the portfolio project brief and keeping scripts and configuration in Git"
       ],
-      "lab": "Write a status script and a dated backup script, schedule both, review the logs from two runs, delete a file and restore it from the archive. Draft the portfolio project build plan and commit the scripts to Git.",
+      "lab": "Write a status script and a dated backup script, schedule both, review the logs from two runs, delete a file and restore it from the archive. Make the backup script exit with a non-zero code when the source folder is empty. Draft the portfolio project build plan and commit the scripts to Git. All commands are safe on a throw-away practice VM; never run them on a machine that holds real data.",
       "deliverable": "Both scripts, the schedule entry, a log of two runs, a checksum list, a restore test showing the recovered file and a portfolio project build plan.",
-      "checkpoint": "A 10-question check on script output prediction, plus a trainer inspection of the restore evidence.",
+      "checkpoint": "A 10-question check on script output prediction, plus a trainer inspection of the restore evidence. Pass all 3: sha256sum -c passes on the restored file, the backup script exits non-zero on an empty source folder, and two scheduled runs are logged.",
       "outcomes": [
         "O5",
         "O6"
@@ -362,23 +360,23 @@
           "theory": 79
         }
       ],
-      "homework": "Add an argument check to the backup script so it stops with a clear message when no folder is given."
+      "homework": "Add an argument check to the backup script so it stops with a clear message when no folder is given. Optional extension: try incremental backups with rsync -a --link-dest; read what an idempotent setup script, cloud-init and Ansible are for."
     },
     {
       "n": 8,
       "module": "M6",
       "title": "Portfolio project build, troubleshooting and recovery",
       "theory": [
-        "Containers in context: a container shares the host kernel; run one web container with Docker or Podman and compare it with a VM and a service",
         "A calm method for troubleshooting a failing service: describe, check status and logs, test one cause, fix, verify",
-        "Diagnose a full disk: df, du, ncdu, a large log directory, deleted-but-open files and inodes; lsblk and /etc/fstab for a spare virtual disk",
+        "Occupied-port drill: ss -tulpn to name the process, systemctl to stop or reconfigure it, a check that unrelated units stay active",
+        "Diagnose a full disk: df, du, ncdu and a large log directory; lsblk and /etc/fstab with nofail for a spare virtual disk, tested with mount -a",
         "Monitoring with a health script and thresholds, and log review",
         "Failure and recovery drills: restore from a snapshot or backup, update the Git changelog and write a short runbook",
         "Presenting a five-minute demo and answering viva questions on design and recovery"
       ],
-      "lab": "Finish the office server and mount a spare virtual disk by fstab. Fill a test disk on purpose and diagnose it, break a service and a firewall rule and fix them, run one web container, write the runbook and rehearse the demo.",
+      "lab": "Finish the office server and mount a spare virtual disk by fstab. Fill a test disk on purpose and diagnose it, run the occupied-port drill, break a service and a firewall rule and fix them, write the runbook and rehearse the demo. All commands are safe on a throw-away practice VM; never run them on a machine that holds real data.",
       "deliverable": "The portfolio project Git repository with scripts, configuration and runbook, a failure-drill report, and a recorded or live five-minute demo.",
-      "checkpoint": "Portfolio project demo and viva: show the services, firewall and backup, run a recovery, and explain one design choice and one fault you fixed.",
+      "checkpoint": "Portfolio project demo and viva: show the services, firewall and backup, run a recovery, and explain one design choice and one fault you fixed. Pass both: the port conflict is fixed without kill -9 and with two unrelated services still active, and a restore into an empty directory gives a matching checksum list.",
       "outcomes": [
         "O6"
       ],
@@ -392,24 +390,24 @@
           "theory": 288
         }
       ],
-      "homework": "Write a short reflection on what would be needed to make this server ready for real users."
+      "homework": "Write a short reflection on what would be needed to make this server ready for real users. Optional extension: run one web container with Docker or Podman and compare it with a VM and a service; it shares the host kernel."
     }
   ],
   "projects": [
     {
-      "title": "Office Linux server: build, monitor and recover",
-      "problem": "A fictional small office needs a lab Linux server with a web page, three user roles, remote access by SSH keys and daily backups. Build it in a VM, keep scripts and configuration in Git, show it is monitored, then break and recover it.",
+      "title": "Office Linux server: take over, fix, secure and recover",
+      "problem": "A small office's old lab server was set up in a hurry. You receive two practice VMs (server and client), an office brief with three roles, one web page, a daily backup and a recovery target of one hour, and a Git repository with the previous admin's scripts. Not every fault is listed in the brief: find them, fix them, prove each fix and recover the server. All commands are safe on a throw-away practice VM; never run them on a machine that holds real data.",
       "tasks": [
-        "Write a build plan listing users, groups, services, open ports, backup schedule and a recovery target",
-        "Create the users, groups and a shared folder with least-privilege permissions and one limited sudo rule",
-        "Install and enable a web service as a systemd unit with two hardening options, and secure SSH with keys and a default-deny firewall",
-        "Write a health script and a dated backup script, schedule them and prove a restore from the archive",
-        "Break the service, a permission and a firewall rule on purpose, then diagnose and fix each with a logged method",
-        "Commit scripts and configuration to Git, write a short runbook and demonstrate the server",
-        "Learner diagnoses the occupied port without stopping an unrelated service and restores a backup into a clean test directory."
+        "Write a build plan listing users, groups, services, open ports, backup schedule and the one-hour recovery target",
+        "Audit the server and write a findings table. Deliberate faults include: SSH allows password and root login, a shared folder is mode 777, a contractor has a sudoers entry for ALL, a second service holds the web port, a backup script exits 0 on an empty archive, a cron line with a relative path fails silently, a log directory fills a small spare disk, the firewall default is allow, and a password is stored in a script in Git",
+        "For each finding record the command that exposed it, the fix and the test after the fix",
+        "Fix the permissions and the sudo rule, and secure SSH with keys and a default-deny firewall",
+        "Free the occupied web port by stopping or moving the right service, without kill -9 and without stopping unrelated services",
+        "Fix the backup script so it fails loudly on an empty source, and prove a restore into a clean test directory with a matching checksum list",
+        "Reboot and show the web service is back; commit scripts and configuration to Git with no password in the history, write a short runbook and demonstrate the server. A reviewer gives one changed input, such as a new user and a new port, to handle live"
       ],
-      "sampleInput": "A fresh Ubuntu Server or Debian VM, a written office brief with three roles, one web page, a daily backup and a recovery target of one hour, and a second VM acting as the client.",
-      "expectedOutput": "A running server with the web page after reboot, SSH key login only, firewall status, a backup archive with a successful restore test, a health-check log, a drill report and a Git history. Include a changed-input run, a fault diagnosis and an explanation of the checks performed.",
+      "sampleInput": "Two practice VMs (server and client), an office brief with three roles, one web page, a daily backup and a recovery target of one hour, and a Git repository holding the previous admin's scripts. Faults are planted and not all are listed in the brief.",
+      "expectedOutput": "A server that serves the web page after reboot, with sshd -T showing key-only login, ufw status output, an occupied port freed with two unrelated services still active, a backup script that fails on an empty source, a restore whose checksum list matches, a findings table (faults found out of 9), the time taken to restore against the one-hour target, an AI-use log of each question asked, what was tested in the VM and what was wrong, and a Git history with no password in it. Skill Passport evidence: the Git history link and last commit, the findings table, sshd -T and ufw status output, the backup and restore checksum evidence and the viva note. A reviewer checks that the evidence comes from your own VMs and that you can explain one fix without notes.",
       "rubric": [
         {
           "criterion": "Working and secure configuration",
@@ -432,7 +430,7 @@
           "weight": 15
         }
       ],
-      "extension": "Add a second service, such as a file share or a database, with its own limited user and backup, and compare resource use before and after."
+      "extension": "Add a second service, such as a file share or a database, with its own limited user and backup, and compare resource use before and after. You may also add the web container from the week 8 extension."
     }
   ],
   "lessons": [
@@ -555,7 +553,7 @@
     {
       "week": 1,
       "title": "Guided workshop: Operating systems, installing Linux and the shell",
-      "explain": "This instructor-led workshop applies the following course concepts: What an operating system does: kernel, shell, process, file and device management, and where Linux fits; Distributions, server versus desktop, long-term support releases and why servers run without a GUI; Installing a server in VirtualBox, a first login, snapshots and the rules for a safe lab; Navigation and file commands: pwd, ls -l, cd, cp, mv, rm, mkdir, and why rm cannot be undone; Viewing and searching with cat, less, head, tail, grep, find and man; pipes, > redirection, sort, uniq and cut. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this guided workshop you practise these topics: What an operating system does: kernel, shell, process, file and device management, and where Linux fits; Distributions, server versus desktop, long-term support releases and why servers run without a GUI; Installing a server in VirtualBox, a first login, snapshots and the rules for a safe lab; Navigation and file commands: pwd, ls -l, cd, cp, mv, rm, mkdir, and why rm cannot be undone; Viewing and searching with cat, less, head, tail, grep, find and man; pipes, > redirection, sort, uniq and cut. Work in your own practice VM, keep the original input and note the checks you ran before you say a task is done.",
       "steps": [
         "Review the brief and explain: What an operating system does: kernel, shell, process, file and device management, and where Linux fits",
         "Complete the practical: Install an Ubuntu Server or Debian VM and snapshot it. Create an office folder tree, find files with find and grep, and answer five questions about a sample log using pipes.",
@@ -600,7 +598,7 @@
     {
       "week": 2,
       "title": "Guided workshop: Filesystem layout, editing, users and groups",
-      "explain": "This instructor-led workshop applies the following course concepts: The filesystem hierarchy: /etc, /home, /var, /tmp, /usr and /bin; relate folder names to purposes; links with ln -s; Editing with nano and checking changes with diff; asking an AI assistant to explain a command and testing it first; Users and the files /etc/passwd, /etc/shadow and /etc/group; UID, GID and home folders; Creating, locking and removing accounts with adduser, passwd, usermod and userdel; Primary and supplementary groups, and the id and groups commands; Password habits: strong passwords, locking unused accounts and never sharing a login. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this guided workshop you practise these topics: The filesystem hierarchy: /etc, /home, /var, /tmp, /usr and /bin; relate folder names to purposes; links with ln -s; Editing with nano and checking changes with diff; asking an AI assistant to explain a command and testing it first; Users and the files /etc/passwd, /etc/shadow and /etc/group; UID, GID and home folders; Creating, locking and removing accounts with adduser, passwd, usermod and userdel; Primary and supplementary groups, and the id and groups commands; Password habits: strong passwords, locking unused accounts and never sharing a login. Work in your own practice VM, keep the original input and note the checks you ran before you say a task is done.",
       "steps": [
         "Review the brief and explain: The filesystem hierarchy: /etc, /home, /var, /tmp, /usr and /bin; relate folder names to purposes; links with ln -s",
         "Complete the practical: Finish the filesystem map with ten folders and their purposes. Create five fictional users and three groups, set their passwords, lock one account and check each with id.",
@@ -645,7 +643,7 @@
     {
       "week": 3,
       "title": "Guided workshop: Permissions, least privilege and package management",
-      "explain": "This instructor-led workshop applies the following course concepts: Permission bits rwx for user, group and others; read octal permissions such as 640, 644 and 755; chmod, chown, chgrp, umask and setgid on a shared folder; Explain least privilege and apply it for contractors: read-only access, setfacl for one extra reader, one limited sudo command with visudo; Package managers: apt, repositories, signed packages and apt update versus apt upgrade; Installing, inspecting with apt show and dpkg -L, and removing a package. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this guided workshop you practise these topics: Permission bits rwx for user, group and others; read octal permissions such as 640, 644 and 755; chmod, chown, chgrp, umask and setgid on a shared folder; Explain least privilege and apply it for contractors: read-only access, setfacl for one extra reader, one limited sudo command with visudo; Package managers: apt, repositories, signed packages and apt update versus apt upgrade; Installing, inspecting with apt show and dpkg -L, and removing a package. Work in your own practice VM, keep the original input and note the checks you ran before you say a task is done.",
       "steps": [
         "Review the brief and explain: Permission bits rwx for user, group and others; read octal permissions such as 640, 644 and 755",
         "Complete the practical: Create a shared project folder with the right group and setgid bit, give a contractor read-only access, grant one limited sudo command, and test every allowed and denied action. Then install and remove a small package and log it.",
@@ -690,7 +688,7 @@
     {
       "week": 4,
       "title": "Guided workshop: Safe packages, processes and systemd services",
-      "explain": "This instructor-led workshop applies the following course concepts: Choose safe package management practice: trusted repositories, reading what will change, removing unused software and unattended security updates; Processes: ps, top or htop, PID and PPID, background jobs, signals and kill versus kill -9; Resource checks with free, df, du, uptime and load average; systemd units: systemctl start, stop, status, enable and disable; Reading service logs with journalctl -u, and a simple unit file with ExecStart and Restart; Installing a real service such as nginx and testing it with curl. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this guided workshop you practise these topics: Choose safe package management practice: trusted repositories, reading what will change, removing unused software and unattended security updates; Processes: ps, top or htop, PID and PPID, background jobs, signals and kill versus kill -9; Resource checks with free, df, du, uptime and load average; systemd units: systemctl start, stop, status, enable and disable; Reading service logs with journalctl -u, and a simple unit file with ExecStart and Restart; Installing a real service such as nginx and testing it with curl. Work in your own practice VM, keep the original input and note the checks you ran before you say a task is done.",
       "steps": [
         "Review the brief and explain: Choose safe package management practice: trusted repositories, reading what will change, removing unused software and unattended security updates",
         "Complete the practical: Update the server, install nginx and a monitoring tool, start and stop a runaway process on purpose, write a systemd unit for a tiny script and show it restarts after being killed.",
@@ -735,7 +733,7 @@
     {
       "week": 5,
       "title": "Guided workshop: Services at boot, IP networking and ports",
-      "explain": "This instructor-led workshop applies the following course concepts: Order the steps of starting a service: boot, systemd, unit loaded, ExecStart, status, logs; Make a service survive reboot and crashes: enable, Restart=on-failure, a reboot test and systemd-analyze security with two hardening options; IP address, subnet, gateway, DNS and ports; VirtualBox NAT, bridged and host-only networks; Inspecting the network with ip addr, ip route, ss -tulpn, ping and dig; A static address with netplan or the distribution's network files, and confirming name resolution. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this guided workshop you practise these topics: Order the steps of starting a service: boot, systemd, unit loaded, ExecStart, status, logs; Make a service survive reboot and crashes: enable, Restart=on-failure and a reboot test; IP address, subnet, gateway, DNS and ports; VirtualBox host-only network for the lab; Inspecting the network with ip addr, ip route, ss -tulpn, ping and dig; A port can be held by only one process: find who holds a port with ss -tulpn or lsof -i :PORT, then stop or reconfigure that service the safe way with systemctl, never with kill -9. Work in your own practice VM, keep the original input and note the checks you ran before you say a task is done.",
       "steps": [
         "Review the brief and explain: Order the steps of starting a service: boot, systemd, unit loaded, ExecStart, status, logs",
         "Complete the practical: Set up a server and a client VM on a host-only network. Set a static address, enable nginx at boot, add two hardening options to its unit, reboot, and prove the service and its port with ss and curl.",
@@ -780,7 +778,7 @@
     {
       "week": 6,
       "title": "Guided workshop: SSH, firewalls and first Bash scripts",
-      "explain": "This instructor-led workshop applies the following course concepts: Match networking commands to tasks: ping, traceroute, ss, ip, dig and curl, and what each answers; How an SSH login works, host keys and the first-connection warning; Secure SSH access: ssh-keygen, authorized_keys permissions, and sshd_config for no root login and no password login; A host firewall with ufw or nftables: default deny, allow SSH and HTTP, rule order, testing from the second VM; on Ubuntu, aa-status for AppArmor; Auditing your own server: list listening ports, sudo rules and authorized_keys; test only inside the lab, with a written scope; Bash basics: shebang, variables, quoting, arguments and exit codes. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this guided workshop you practise these topics: Match networking commands to tasks: ping, traceroute, ss, ip, dig and curl, and what each answers; How an SSH login works, host keys and the first-connection warning; Secure SSH access: ssh-keygen -t ed25519, authorized_keys permissions, and a drop-in file for no root login and no password login, checked with sshd -T; A host firewall with ufw or nftables: default deny, allow SSH and HTTP, rule order, testing from the second VM; Bash basics: shebang, variables, quoting, arguments and exit codes. Work in your own practice VM, keep the original input and note the checks you ran before you say a task is done.",
       "steps": [
         "Review the brief and explain: Match networking commands to tasks: ping, traceroute, ss, ip, dig and curl, and what each answers",
         "Complete the practical: Log in by key from the client VM, disable password and root login, enable the firewall and test each rule. Then write a first Bash script that prints host name, date and disk use.",
@@ -825,7 +823,7 @@
     {
       "week": 7,
       "title": "Guided workshop: Scripts, logs, schedules and backups",
-      "explain": "This instructor-led workshop applies the following course concepts: if, case, for and while in Bash, test conditions, and predict shell script output by tracing variables and $?; Safe scripting: set -euo pipefail, checking input, no secrets in scripts and checking with shellcheck; Logs: /var/log, journalctl filters by unit and time, keeping the journal across reboots, and spotting repeated failed logins; Scheduling with cron and systemd timers, and capturing script output to a log; Backups with tar and rsync, full versus incremental, checksums, restore tests and the 3-2-1 rule; Reading the portfolio project brief; an idempotent setup script and configuration in Git; why cloud-init and Ansible exist for many servers. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this guided workshop you practise these topics: if, case, for and while in Bash, test conditions, and predict shell script output by tracing variables and $?; Safe scripting: set -euo pipefail, checking input, no secrets in scripts and checking with shellcheck; Logs: /var/log, journalctl filters by unit and time, keeping the journal across reboots, and spotting repeated failed logins; Scheduling with cron and systemd timers, and capturing script output to a log; Backups with tar and rsync, checksums with sha256sum, restore tests and the 3-2-1 rule; Reading the portfolio project brief and keeping scripts and configuration in Git. Work in your own practice VM, keep the original input and note the checks you ran before you say a task is done.",
       "steps": [
         "Review the brief and explain: if, case, for and while in Bash, test conditions, and predict shell script output by tracing variables and $?",
         "Complete the practical: Write a status script and a dated backup script, schedule both, review the logs from two runs, delete a file and restore it from the archive. Draft the portfolio project build plan and commit the scripts to Git.",
@@ -870,7 +868,7 @@
     {
       "week": 8,
       "title": "Guided workshop: Portfolio project build, troubleshooting and recovery",
-      "explain": "This instructor-led workshop applies the following course concepts: Containers in context: a container shares the host kernel; run one web container with Docker or Podman and compare it with a VM and a service; A calm method for troubleshooting a failing service: describe, check status and logs, test one cause, fix, verify; Diagnose a full disk: df, du, ncdu, a large log directory, deleted-but-open files and inodes; lsblk and /etc/fstab for a spare virtual disk; Monitoring with a health script and thresholds, and log review; Failure and recovery drills: restore from a snapshot or backup, update the Git changelog and write a short runbook; Presenting a five-minute demo and answering viva questions on design and recovery. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "explain": "In this guided workshop you practise these topics: A calm method for troubleshooting a failing service: describe, check status and logs, test one cause, fix, verify; Occupied-port drill: ss -tulpn to name the process, systemctl to stop or reconfigure it, a check that unrelated units stay active; Diagnose a full disk: df, du, ncdu and a large log directory; lsblk and /etc/fstab with nofail for a spare virtual disk, tested with mount -a; Monitoring with a health script and thresholds, and log review; Failure and recovery drills: restore from a snapshot or backup, update the Git changelog and write a short runbook; Presenting a five-minute demo and answering viva questions on design and recovery. Work in your own practice VM, keep the original input and note the checks you ran before you say a task is done.",
       "steps": [
         "Review the brief and explain: Containers in context: a container shares the host kernel; run one web container with Docker or Podman and compare it with a VM and a service",
         "Complete the practical: Finish the office server and mount a spare virtual disk by fstab. Fill a test disk on purpose and diagnose it, break a service and a firewall rule and fix them, run one web container, write the runbook and rehearse the demo.",
@@ -915,7 +913,7 @@
   ],
   "assessmentBlueprint": {
     "weeklyFormat": "Suggested weighting (for academic approval): weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
-    "practical": "Portfolio project output: Version-controlled, monitored infrastructure/server lab deployment. Completion is subject to the course-specific proposed policy below; practical evidence is mandatory. Rubric focus: Config, security, recoverability and cost rubric. Institute certificate only; external/vendor certification separate. Independent final check: Learner diagnoses the occupied port without stopping an unrelated service and restores a backup into a clean test directory. Proposed completion: 70% overall and 70% in the portfolio practical; critical accuracy, permission and privacy failures require correction and observed reassessment. This policy needs academic approval before use for awards.",
+    "practical": "Portfolio project output: Version-controlled, monitored infrastructure/server lab deployment. Completion is subject to the course-specific proposed policy below; practical evidence is mandatory. Rubric focus: Config, security, recoverability and cost rubric. Institute certificate only; external/vendor certification separate. Independent final check: Learner frees the occupied port, as taught in weeks 5 and 8, without stopping an unrelated service and restores a backup into a clean test directory. Proposed completion: 70% overall and 70% in the portfolio practical; critical accuracy, permission and privacy failures require correction and observed reassessment. This policy needs academic approval before use for awards.",
     "rubric": [
       {
         "criterion": "Weekly labs",
@@ -1526,7 +1524,7 @@
           "Unit 3.3: Processes: ps, top or htop, PID and PPID, foreground and background jobs, signals and kill",
           "Unit 3.4: Resource use: free, df, du, uptime and load average; finding what is using memory or disk",
           "Unit 3.5: systemd basics: units, systemctl start, stop, status, enable and disable",
-          "Unit 3.6: Reading a service with journalctl -u, writing a simple unit file with ExecStart and Restart, and limiting it with User= and NoNewPrivileges",
+          "Unit 3.6: Reading a service with journalctl -u, writing a simple unit file with ExecStart and Restart=on-failure, and limiting it with User= and NoNewPrivileges",
           "Unit 3.7: Installing and controlling one real service, such as nginx or Apache, and testing it with curl"
         ],
         "hours": 17.3,
@@ -1544,21 +1542,21 @@
         "title": "Networks, SSH and firewalls",
         "units": [
           "Unit 4.1: Network basics on a server: IP address, subnet, gateway, DNS, ports and the VirtualBox modes NAT, bridged and host-only",
-          "Unit 4.2: Inspecting the network: ip addr, ip route, ping, traceroute, ss -tulpn, dig or nslookup and curl",
+          "Unit 4.2: Inspecting the network: ip addr, ip route, ping, traceroute, ss -tulpn, lsof -i, dig or nslookup and curl; finding and safely freeing an occupied port with systemctl",
           "Unit 4.3: A static address with netplan or the distribution's network files, and checking name resolution",
           "Unit 4.4: SSH: how a login works, ssh and scp, host keys and the first-connection warning",
           "Unit 4.5: Key-based login: ssh-keygen, authorized_keys, file permissions, and sshd_config options for disabling root and password login",
-          "Unit 4.6: A host firewall with ufw or nftables: default deny, allow SSH and HTTP, rule order; on Ubuntu, aa-status for AppArmor",
+          "Unit 4.6: A host firewall with ufw or nftables: default deny, allow SSH and HTTP, rule order; optional extension: aa-status for AppArmor",
           "Unit 4.7: Testing safely: from a second lab VM only, on your own network, with a written scope"
         ],
         "hours": 17.3,
         "theory": 6.92,
         "lab": 10.38,
         "outcome": "You can configure and test networking, harden SSH with keys, and restrict access with a host firewall.",
-        "labBrief": "Using two VMs on a host-only network, set a static address on the server, prove connectivity with ping, ss and curl, log in by SSH key and turn off password and root login, then enable a firewall that allows only SSH and HTTP and test each rule from the second VM.",
+        "labBrief": "Using two VMs on a host-only network, set a static address on the server, prove connectivity with ping, ss and curl, clear a port conflict by stopping or moving the second service, log in by SSH key and turn off password and root login, then enable a firewall that allows only SSH and HTTP and test each rule from the second VM.",
         "labId": "ADV26-046-L04",
         "evidence": "A network diagram with addresses, command output for each test, the changed sshd_config lines, ufw status output and a test table of allowed and blocked connections.",
-        "assessment": "10-question check on networking commands and ports (40%); practical task: lock down a given server and show the tests (60%)."
+        "assessment": "10-question check on networking commands and ports (40%); practical task: free an occupied port and lock down a given server, showing the tests (60%)."
       },
       {
         "id": "ADV26-046-M05",
@@ -1588,12 +1586,12 @@
         "title": "Linux server operations portfolio project",
         "units": [
           "Unit 6.1: From a written brief to a build plan: users, services, ports, backups and a recovery target",
-          "Unit 6.2: A repeatable build: an idempotent setup script, configuration in Git, a changelog, and why cloud-init and Ansible exist",
+          "Unit 6.2: A repeatable build: configuration in Git and a changelog; optional extension: idempotent setup scripts, cloud-init and Ansible",
           "Unit 6.3: Monitoring the server: a health script, disk and memory thresholds, service checks and log review",
           "Unit 6.4: A calm method for troubleshooting a failing service: describe, check status and logs, test the cause, fix and verify",
-          "Unit 6.5: Disk problems and mounts: lsblk, df, du, ncdu, a spare disk in /etc/fstab, deleted-but-open files and inodes",
+          "Unit 6.5: Disk problems and mounts: lsblk, df, du, ncdu and a spare disk in /etc/fstab with nofail, tested with mount -a",
           "Unit 6.6: Failure and recovery drills: break a service, a permission and a firewall rule, then restore from snapshot or backup",
-          "Unit 6.7: Containers in context: shared host kernel; run one web container with Docker or Podman and compare it with a VM",
+          "Unit 6.7: Occupied-port drill: ss -tulpn, systemctl, and a check that unrelated services stay active; optional extension: one web container with Docker or Podman",
           "Unit 6.8: A short runbook and a five-minute demonstration with viva questions"
         ],
         "hours": 15.3,
@@ -1790,7 +1788,7 @@
     },
     {
       "title": "LPI exam 101 objectives",
-      "url": "https://www.lpi.org/our-certifications/exam-101-objectives/",
+      "url": "https://www.lpi.org/our-certifications/exam-101-102-objectives/",
       "checked": "2026-10-14"
     },
     {

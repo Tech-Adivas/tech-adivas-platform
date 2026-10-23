@@ -8,11 +8,12 @@ const tiers = ['school', 'college', 'professional'];
 
 test('every subject and audience level can produce a full challenge', () => {
   for (const s of tx.subjects) for (const t of tiers) {
+    if (!ch.offeredSubjects().includes(s.id)) { assert.equal(ch.startChallenge(s.id, t, 'seed-1'), null, `${s.id} has no public programme, so it offers no challenge`); continue; }
     if (!ch.subjectAvailable(s.id, t)) { assert.equal(ch.startChallenge(s.id, t, 'seed-1'), null, `${s.id}/${t} has no programme at this level, so it offers no challenge`); continue; }
     const c = ch.startChallenge(s.id, t, 'seed-1');
     assert.ok(c, `${s.id}/${t}`);
     assert.equal(c.questions.length, 15, `${s.id}/${t} has ${c.questions.length}`);
-    assert.ok(c.questions.filter(q => q.diagram).length >= 3, `${s.id}/${t} should include several diagram questions`);
+    assert.ok(c.questions.filter(q => q.diagram).length >= 2, `${s.id}/${t} should include some diagram questions`);
     assert.equal(new Set(c.questions.map(q => q.id)).size, 15, 'no repeated question');
   }
 });
@@ -22,7 +23,7 @@ test('the payload carries no answer keys or explanations, and both languages', (
   const text = JSON.stringify(c);
   for (const banned of ['"explain"', '"answer"', '"perm"', '"correct"']) assert.ok(!text.includes(banned), banned);
   for (const q of c.questions) assert.ok(q.en.q && q.ta === null, 'Tamil is not sent to college learners');
-  const sc = ch.startChallenge('programming', 'school', 'abc'); for (const q of sc.questions) { assert.ok(q.en.q && q.ta.q); assert.ok(/[஀-௿]/.test(q.ta.q)); }
+  const sc = ch.startChallenge('ai-data', 'school', 'abc'); for (const q of sc.questions) { assert.ok(q.en.q && q.ta.q); assert.ok(/[஀-௿]/.test(q.ta.q)); }
   assert.ok(c.questions.some(q => q.diagram), 'at least one diagram question');
   assert.ok(new Set(c.questions.map(q => q.type)).size >= 2, 'mixed question types');
 });
@@ -58,7 +59,7 @@ function perfect(c) {
 }
 
 test('grading is done on the server: perfect answers score 100%, blanks 0%, junk is ignored', () => {
-  for (const [s, t] of [['programming', 'college'], ['accounting', 'professional'], ['cad-design', 'school'], ['hardware-security', 'school']]) {
+  for (const [s, t] of [['programming', 'college'], ['digital-business', 'college'], ['ai-data', 'school'], ['cloud-devops', 'professional']]) {
     const c = ch.startChallenge(s, t, 'g1');
     const full = ch.gradeChallenge(c.ticket, perfect(c));
     assert.equal(full.percent, 100, `${s}/${t}`); assert.equal(full.toDevelop.length, 0);
@@ -89,19 +90,20 @@ test('the roadmap is explainable, ordered by level, and carries no fees or guara
     const lv = r => tx.levels.find(l => l.label === r.roadmap.startAt.level).rank;
     assert.ok(lv(strong) >= lv(weak), `${s.id}/${t}: a strong result never starts earlier than a weak one`);
   }
-  const weak = ch.gradeChallenge(ch.startChallenge('programming', 'school', 'r2').ticket, {});
+  const weak = ch.gradeChallenge(ch.startChallenge('ai-data', 'school', 'r2').ticket, {});
   assert.ok(weak.roadmap.practiceFirst.length > 0 && weak.roadmap.firstWeeks.length > 0 && weak.roadmap.prerequisites.length > 0);
 });
 
 test('each level gets its own questions, ordered from easier to harder, with a good share of diagram questions', () => {
-  const ids = t => ch.startChallenge('programming', t, 'level-check').questions.map(q => q.id);
+  const ids = t => ch.startChallenge('ai-data', t, 'level-check').questions.map(q => q.id);
   const [a, b, c] = ['school', 'college', 'professional'].map(ids);
   assert.equal(a.filter(x => b.includes(x) || c.includes(x)).length, 0, 'school questions are not reused at other levels');
   assert.equal(b.filter(x => c.includes(x)).length, 0, 'college and professional sets differ');
   // Cloud & DevOps programmes are written for college and working learners (audiences corrected 2026-10-20), so it offers no school challenge.
   assert.equal(ch.startChallenge('cloud-devops', 'school', 'x'), null);
-  const q = ch.startChallenge('fundamentals', 'school', 'x').questions;
+  const q = ch.startChallenge('ai-data', 'school', 'x').questions;
   assert.ok(q.filter(x => x.diagram).length >= 5, 'at least five diagram questions where available');
+  assert.equal(ch.startChallenge('fundamentals', 'school', 'x'), null, 'no public programme in this subject, so no challenge');
 });
 
 test('a ticket for fifteen questions grades correctly end to end', () => {
@@ -116,8 +118,8 @@ test('across many seeds every level and subject still gets fifteen distinct ques
     const qs = ch.startChallenge(s.id, t, seed).questions;
     assert.equal(new Set(qs.map(q => q.id)).size, 15, `${s.id}/${t}/${seed}`);
     // Five or more diagram questions at college and professional level. School pools are smaller since course audiences were corrected
-    // (advanced and workplace programmes no longer lend school questions), so school needs at least three.
-    assert.ok(qs.filter(q => q.diagram).length >= (t === 'school' ? 3 : 5), `${s.id}/${t}/${seed} diagrams`);
+    // (advanced and workplace programmes no longer lend school questions), so school needs at least three. College and professional need two: with the hidden courses gone, programming has no related public subject to borrow diagrams from.
+    assert.ok(qs.filter(q => q.diagram).length >= (t === 'school' ? 3 : 2), `${s.id}/${t}/${seed} diagrams`);
   }
 });
 
@@ -160,4 +162,17 @@ test('a school student is never given a question from a diploma or postgraduate 
   for (const s of tx.subjects) { if (!ch.subjectAvailable(s.id, 'school')) continue;
     for (const seed of ['a', 'b', 'c', 'd']) for (const p of ch.selectQuestions(s.id, 'school', seed)) assert.ok(!higher.has(p.course.id), `${s.id}: ${p.course.id} is a diploma or postgraduate programme`); }
   assert.equal(ch.subjectAvailable('digital-business', 'school'), false, 'a subject with no school-level programme offers no school challenge');
+});
+
+test('the challenge only offers subjects, questions and roadmap steps that belong to a public programme', () => {
+  const offered = ch.offeredSubjects();
+  assert.ok(offered.length > 0 && offered.length < tx.subjects.length, 'subjects with no public programme are not offered');
+  for (const s of tx.subjects.filter(x => !offered.includes(x.id))) assert.ok(!tx.publicCourses.some(c => c.subject === s.id));
+  for (const s of offered) for (const t of tiers) {
+    const c = ch.startChallenge(s, t, 'seed-hidden'); if (!c) continue;
+    for (const q of c.questions) assert.ok(tx.isPublicCourse(q.id.slice(0, q.id.indexOf(':'))), q.id + ' comes from a hidden course');
+    const g = ch.gradeChallenge(c.ticket, {});
+    for (const p of g.roadmap.path) { assert.ok(tx.isPublicCourse(p.id), p.id); for (const a of p.alternatives) assert.ok(tx.isPublicCourse(a.id), a.id); }
+    if (g.roadmap.startAt) assert.ok(tx.isPublicCourse(g.roadmap.startAt.id));
+  }
 });

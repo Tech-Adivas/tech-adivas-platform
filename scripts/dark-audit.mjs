@@ -3,7 +3,7 @@
 import puppeteer from 'puppeteer-core';
 const BASE = process.env.BASE || 'http://localhost:3112';
 if (!/localhost|127\.0\.0\.1/.test(BASE)) process.exit(1);
-const PUBLIC = ['/school', '/school/courses', '/school/courses/computer-basics', '/school/courses/dim', '/school/challenge', '/school/career', '/school/path', '/school/how-you-learn', '/school/contact', '/school/placements', '/school/privacy', '/learn', '/verify', '/', '/services', '/contact'];
+const PUBLIC = ['/school', '/school/courses', '/school/courses/ai-productivity', '/school/courses/mern-full-stack', '/school/challenge', '/school/help', '/school/path', '/school/how-you-learn', '/school/contact', '/school/certificates', '/school/privacy', '/learn', '/verify', '/', '/services', '/contact'];
 const ROLES = {learner: ['/learn/home', '/learn/assignments', '/learn/quiz', '/learn/results', '/learn/certificates', '/learn/passport', '/learn/profile'], academic: ['/admin/studio', '/admin/questions', '/admin/batches'], institute: ['/admin', '/admin/leads']};
 const b = await puppeteer.launch({executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true});
 const scan = () => {

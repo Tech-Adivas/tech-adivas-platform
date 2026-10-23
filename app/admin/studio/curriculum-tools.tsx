@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {useMemo, useState} from 'react';
 import {checkOverlay, briefFromCourse, importFile, modulesToCsv, overlayFromCourse, weeksToCsv} from '@/lib/curriculum-overlay';
 
@@ -46,7 +47,7 @@ export function CurriculumTools({json, setJson, courseId}: {json: string; setJso
           <li><strong>Syllabus spreadsheet:</strong> one row per module with its objective, units, lab brief, evidence and assessment.</li>
           <li><strong>Curriculum text (.json):</strong> everything at once: outcomes, modules, weeks, labs, portfolio project and sources. It must match this course&apos;s modules and weeks exactly.</li>
           <li><strong>A whole course file (.json)</strong> replaces the draft, and the studio&apos;s quality checks then run when you save.</li>
-          <li>Practice questions are entered or imported under <a href="/admin/questions">Assessments → Questions</a>; teaching files are attached below.</li>
+          <li>Practice questions are entered or imported under <Link prefetch={false} href="/admin/questions">Assessments → Questions</Link>; teaching files are attached below.</li>
         </ul>
       </div>}
 

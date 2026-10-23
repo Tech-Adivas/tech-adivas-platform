@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer-core';
 const b = await puppeteer.launch({executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--no-sandbox']});
-const pages = ['/school', '/school/courses', '/school/courses/dcad', '/school/path', '/school/career', '/school/how-you-learn', '/school/contact'];
+const pages = ['/school', '/school/courses', '/school/courses/cloud-devops', '/school/path', '/school/help', '/school/how-you-learn', '/school/contact'];
 for (const w of [1440, 390]) {
   const p = await b.newPage(); await p.setViewport({width: w, height: 900});
   for (const u of pages) {

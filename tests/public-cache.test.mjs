@@ -22,3 +22,9 @@ test('browsers always revalidate, so nobody keeps old page scripts after a relea
   for (const r of hit) { const v = r.headers.find(h => h.key === 'Cache-Control').value; assert.match(v, /^public, max-age=0, s-maxage=\d+, stale-while-revalidate=\d+$/); }
   assert.ok(!rules.some(r => r.headers.some(h => h.key === 'Cache-Control' && /immutable|max-age=[1-9]/.test(h.value))), 'no long browser cache for pages');
 });
+
+test('every public TCPS page is offered to shared caches and no per-person path is', () => {
+  const pages = cfg.publicPages;
+  for (const p of ['/tcps', '/tcps/courses', '/tcps/courses/:id', '/tcps/contact', '/tcps/privacy']) assert.ok(pages.includes(p), p + ' missing');
+  assert.ok(!pages.some(p => /^\/(learn|admin|api|verify|passport|notifications)(\/|$)/.test(p)));
+});

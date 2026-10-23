@@ -18,7 +18,7 @@ test('recipients are chosen by permission and course scope, excluding the actor 
   const r = await N.recipientsWith(db, 'content.approve', {exclude: ['ah']});
   assert.deepEqual([...r].sort(), ['ad', 'ad2', 'ah2', 'ia']);                      // not trainers (no approve), not 'off' (inactive), not the actor
   assert.deepEqual((await N.recipientsWith(db, 'assignments.review', {courseId: 'computer-basics'})).filter(x => x.startsWith('t')), ['t1']);
-  assert.deepEqual(await N.recipientsWith(db, 'fees.approve', {exclude: ['ad']}), ['ad2']);   // institute administrators no longer approve fees
+  assert.deepEqual((await N.recipientsWith(db, 'fees.approve', {exclude: ['ad']})).sort(), ['ad2', 'ah', 'ah2', 'fin']);   // super administrators, academic heads and finance approve fees; institute administrators do not
 });
 
 test('notify stores in-app notices, ignores duplicates and unsafe links, and never throws', async () => {
@@ -93,7 +93,8 @@ test('events: content review, fee proposals and decisions notify the right peopl
 
   const p = await F.proposeFee(db, as('fin'), 'dca', 30000, 'Annual revision after cost review');
   assert.ok((await ids('ad')).some(n => n.kind === 'fee.proposal') && (await ids('ad2')).some(n => n.kind === 'fee.proposal'));
-  assert.ok(!(await ids('ah')).some(n => n.kind === 'fee.proposal'), 'academic heads cannot approve fees, so are not told');
+  assert.ok((await ids('ah')).some(n => n.kind === 'fee.proposal'), 'academic heads can approve fees, so are told');
+  assert.ok(!(await ids('fin')).some(n => n.kind === 'fee.proposal'), 'the proposer is not told about their own proposal');
   assert.ok(!JSON.stringify(await ids('ad')).includes('30000'), 'amounts are never put in notifications');
   await F.decideFee(db, as('ad'), p.id, true);
   assert.ok((await ids('fin')).some(n => n.kind === 'fee.decided'));

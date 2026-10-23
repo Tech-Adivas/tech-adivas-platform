@@ -170,10 +170,14 @@ export async function publishVersion(db: Db, actor: Actor | null, id: string, no
   const body = JSON.parse(v.body), problems = gate(body, v.course_id, v.weeks);
   if (problems.length) throw new Denied(409, 'The content no longer passes the quality check: ' + problems.slice(0, 3).join('; '));
   body.status = 'approved'; body.version = `${v.version}.0`; body.reviewed = new Date(now + 19_800_000).toISOString().slice(0, 10);
-  await db.batch([
-    db.prepare("UPDATE course_content_versions SET status='archived',updated=? WHERE course_id=? AND status IN ('published','scheduled_review')").bind(now, v.course_id),
+  // One transaction. The first statement takes a lock on the approved version (and matches nothing if it was archived or discarded since it
+  // was read); the live version is retired only while that approved row still exists, so a lost race can never leave a course with no live content.
+  const done = await db.batch([
+    db.prepare("UPDATE course_content_versions SET updated=updated WHERE id=? AND status='approved'").bind(id),
+    db.prepare("UPDATE course_content_versions SET status='archived',updated=? WHERE course_id=? AND status IN ('published','scheduled_review') AND EXISTS (SELECT 1 FROM course_content_versions WHERE id=? AND status='approved')").bind(now, v.course_id, id),
     db.prepare("UPDATE course_content_versions SET status='published',body=?,published_by=?,published_at=?,review_due=?,updated=? WHERE id=? AND status='approved'").bind(JSON.stringify(body), actor!.id, now, now + REVIEW_INTERVAL_MS, now, id),
-  ]);
+  ]) as Array<{meta?: {changes?: number}}>;
+  if (done[0]?.meta?.changes === 0) throw new Denied(409, 'This version changed while it was being published. Nothing was changed; open it again and retry.');
   await audit(db, actor!, 'content-publish', `${v.course_id}:v${v.version}`);
   await notify(db, [v.created_by], {kind: 'content.published', title: `${v.course_title} content version ${v.version} is now live`, link: '/admin/studio', dedupeKey: `published:${id}`}, now);
   return {ok: true, version: v.version, courseId: v.course_id as string};
@@ -183,7 +187,10 @@ export async function publishVersion(db: Db, actor: Actor | null, id: string, no
 export async function flagForReview(db: Db, actor: Actor | null, courseId: string) {
   await scoped(db, actor, 'content.publish', courseId);
   const r = await db.prepare("UPDATE course_content_versions SET status='scheduled_review',updated=? WHERE course_id=? AND status='published'").bind(Date.now(), courseId).run();
-  if (!r.meta.changes) throw new Denied(404, 'There is no published version to flag.');
+  if (!r.meta.changes) {
+    if (await db.prepare("SELECT 1 AS ok FROM course_content_versions WHERE course_id=? AND status='scheduled_review'").bind(courseId).first()) return {ok: true, already: true};   // flagging twice is harmless
+    throw new Denied(404, 'There is no published version to flag.');
+  }
   await audit(db, actor!, 'content-flag-review', courseId);
   return {ok: true};
 }

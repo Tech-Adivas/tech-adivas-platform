@@ -71,7 +71,7 @@ export function Footer() {
           </div>
           <div>
             <h2>ADIVAS education</h2>
-            <span style={{display: 'block', lineHeight: 1.6}}>Technology programmes for school students, college students and working professionals.</span>
+            <span style={{display: 'block', lineHeight: 1.6}}>Advanced AI and full-stack engineering programmes in Madurai.</span>
             <a href="/school">Visit ADIVAS School <ArrowUpRight size={14} aria-hidden="true" /></a>
           </div>
         </div>

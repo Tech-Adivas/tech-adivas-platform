@@ -3,6 +3,7 @@ import {sameOrigin} from '@/lib/origin';
 import {storageFromEnv} from '@/lib/storage';
 import {submitWorkWithFiles, uploadCourseAsset, openFile, allowedExtensions, MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES} from '@/lib/uploads';
 import {Denied} from '@/lib/rbac';
+import {submitWork} from '@/lib/work';
 import {fail, json} from '../_http';
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +26,9 @@ export async function POST(request: Request) {
     if (form.get('courseId')) {                       // staff teaching file for a course (one at a time)
       if (files.length !== 1) throw new Denied(400, 'Choose one file.');
       return json(await uploadCourseAsset(database(), storageFromEnv(), actor, String(form.get('courseId')).slice(0, 100), files[0]));
+    }
+    if (form.get('workId')) {                         // a learner submitting student work with one file (needs a bucket and a working virus scanner)
+      return json(await submitWork(database(), storageFromEnv(), actor, String(form.get('workId')).slice(0, 100), {body: form.get('body'), link: form.get('link')}, files));
     }
     throw new Denied(404, 'Written submissions have been retired. Use quiz assessments.');
   } catch (e) { return fail(e); }

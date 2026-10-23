@@ -155,8 +155,9 @@ export async function uploadCourseAsset(db: Db, storage: Storage | null, actor: 
 /** Authorises and returns a file. Owners can open their own files; reviewers only files for courses they review. Everyone else gets not-found. */
 export async function openFile(db: Db, storage: Storage | null, actor: Actor | null, fileId: string) {
   if (!actor) throw new Denied(403, 'Sign in to continue.');
-  const f = await db.prepare(`SELECT f.id,f.name,f.mime,f.size,f.storage_key,f.owner_id,f.context,f.context_id,a.course_id FROM files f
-      LEFT JOIN assignment_submissions s ON f.context='assignment_submission' AND s.id=f.context_id LEFT JOIN assignments a ON a.id=s.assignment_id WHERE f.id=? AND f.deleted_at IS NULL`).bind(fileId).first<any>();
+  const f = await db.prepare(`SELECT f.id,f.name,f.mime,f.size,f.storage_key,f.owner_id,f.context,f.context_id,a.course_id,wi.course_id AS work_course,ws.student_id AS work_student FROM files f
+      LEFT JOIN assignment_submissions s ON f.context='assignment_submission' AND s.id=f.context_id LEFT JOIN assignments a ON a.id=s.assignment_id
+      LEFT JOIN work_submissions ws ON f.context='work_submission' AND ws.id=f.context_id LEFT JOIN work_items wi ON wi.id=ws.item_id WHERE f.id=? AND f.deleted_at IS NULL`).bind(fileId).first<any>();
   let allowedToOpen = !!f && f.owner_id === actor.id;
   let staffAccess = false;
   const asset = !!f && f.context === 'course_asset';
@@ -168,6 +169,11 @@ export async function openFile(db: Db, storage: Storage | null, actor: Actor | n
   }
   if (f && !asset && !allowedToOpen && f.course_id && await can(db, actor, 'assignments.review')) {
     allowedToOpen = actor.role !== 'trainer' || !!await db.prepare('SELECT 1 AS ok FROM teaching WHERE staff_id=? AND course_id=?').bind(actor.id, f.course_id).first();
+    staffAccess = allowedToOpen;
+  }
+  if (f && f.context === 'work_submission' && !allowedToOpen && f.work_course && await can(db, actor, 'assignments.review')) {
+    // A learner's submitted work: reviewers for that course; a trainer only for learners in their own batches.
+    allowedToOpen = actor.role !== 'trainer' || !!await db.prepare("SELECT 1 AS ok FROM batch_members m JOIN batches b ON b.id=m.batch_id WHERE m.student_id=? AND b.course_id=? AND b.trainer_id=? AND m.status IN ('active','completed')").bind(f.work_student, f.work_course, actor.id).first();
     staffAccess = allowedToOpen;
   }
   if (!f || !allowedToOpen) throw new Denied(404, 'File not found.');

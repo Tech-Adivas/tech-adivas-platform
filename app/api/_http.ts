@@ -3,6 +3,7 @@ import {Invalid} from '@/lib/invalid';
 import {cleanStrings, dbProblem} from '@/lib/safe-input';
 export {dbProblem};
 import {sameOrigin} from '@/lib/origin';
+import {log, newRef, trimStack} from '@/lib/log';
 
 /** Failed responses are logged with their exact reason (Cloud Run logs); people only ever see a generic message (app/error-shield.tsx). */
 export const logFailure = (status: number, data: unknown) => { if (status >= 400 && data && typeof data === 'object' && 'error' in (data as any)) console.warn(JSON.stringify({severity: status >= 500 ? 'ERROR' : 'WARNING', message: 'api-failure', status, error: (data as any).error, fields: (data as any).fields})); };
@@ -14,8 +15,9 @@ export function fail(e: unknown) {
   if (e instanceof Denied) return json({error: e.message, ...((e as any).conflicts ? {conflicts: (e as any).conflicts} : {})}, e.status);
   const db = dbProblem(e);
   if (db) return json({error: db.message}, db.status);
-  console.error('API error', e instanceof Error ? e.message : 'unknown');
-  return json({error: 'The request could not be completed. Please try again.'}, 503);
+  const ref = newRef();   // unexpected failure: the full reason and stack go to the log under this reference; the person sees a generic message and the reference
+  log('ERROR', 'api-error', {ref, error: e instanceof Error ? e.message : 'unknown', name: e instanceof Error ? e.name : undefined, stack: trimStack(e)});
+  return json({error: 'The request could not be completed. Please try again.', ref}, 503);
 }
 
 /** Same-origin JSON body with a size limit. Throws Denied(400) when malformed. */

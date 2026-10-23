@@ -38,8 +38,8 @@ test('public course data carries no fee fields; hours, weeks and titles are unch
 });
 
 test('the internal fee seed covers every course and preserves Cloud & DevOps at 34,900', () => {
-  assert.deepEqual(Object.keys(initialFees).sort(), catalogue.filter(c => !proposedAIIds.includes(c.id)).map(c => c.id).sort());
-  assert.ok(proposedAIIds.every(id => !(id in initialFees)), 'proposed courses have no invented fee');
+  assert.deepEqual(Object.keys(initialFees).sort(), catalogue.map(c => c.id).sort(), 'every course has a fee: the 54 from the October 2026 workbook and 15 approximate ones set on 2026-10-22');
+  assert.equal(Object.keys(initialFees).length, catalogue.length);
   assert.equal(initialFees['cloud-devops'], 34900);
   assert.ok(Object.values(initialFees).every(n => Number.isInteger(n) && n > 0));
 });

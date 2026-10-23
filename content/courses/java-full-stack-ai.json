@@ -40,19 +40,18 @@
     }
   ],
   "prerequisites": [
-    "You have written simple programs in any language: variables, conditions, loops and functions. Core Java Foundation or equivalent is the best preparation.",
-    "You can read simple SQL such as SELECT with WHERE; a week 1 diagnostic on programming logic and Java reading decides who needs extra support.",
-    "School learners (Class 11-12) should have tried basic programming and can follow English instructions; they build a smaller version of each project.",
-    "A laptop or lab PC that can run an IDE, Docker Desktop or an equivalent, a database and Node.js, plus a free GitHub account made by the learner or a guardian."
+    "You have written simple programs in any language: variables, conditions, loops and functions. Week 1 teaches Java from this starting point at a fast pace; an entry check on programming logic confirms you are ready. Core Java Foundation is the best preparation and makes weeks 1 to 3 easy revision.",
+    "You can read simple SQL such as SELECT with WHERE; week 4 builds from there.",
+    "A laptop or lab PC that can run an IDE, Docker Desktop or an equivalent, a database and Node.js, plus a free GitHub account."
   ],
   "tools": [
-    "JDK 21 or the current long-term-support release that the chosen Spring Boot version supports, to compile and run Java",
+    "JDK 25, the current long-term-support release, or a newer one that the chosen Spring Boot version supports, to compile and run Java",
     "IntelliJ IDEA Community Edition or VS Code with the Java extensions, or an equivalent, as editor and debugger",
     "Maven (through the Maven wrapper) for dependencies, builds and test runs",
-    "Spring Boot with Spring Web, Spring Data JPA, Validation and Spring Security, created with Spring Initializr, using the current stable release",
+    "Spring Boot with Spring Web, Spring Data JPA, Validation and Spring Security, created with Spring Initializr, using the Spring Boot 4.1 line (check the exact patch release on the day of delivery); Spring Boot 4.1 needs Java 17 or later",
     "PostgreSQL (or MySQL) with a SQL client such as DBeaver or psql, plus Flyway or Liquibase for migrations",
     "Node.js LTS, npm and React with Vite for the frontend; Angular is covered as orientation only",
-    "JUnit 5, Mockito, Vitest with Testing Library, and Postman or curl for tests and API calls",
+    "JUnit 6, Mockito, Vitest with Testing Library, and Postman or curl for tests and API calls",
     "Git and GitHub with GitHub Actions for version history, pull requests and a build pipeline, or an equivalent",
     "Docker (or an equivalent container tool) and an AI coding assistant used with review and no private data"
   ],
@@ -88,7 +87,7 @@
     },
     {
       "id": "M3",
-      "title": "React or Angular frontend",
+      "title": "React front end (with an Angular orientation)",
       "objective": "Build a React frontend with Vite using components, state, forms, routing and API calls with loading, error and empty states.",
       "weeks": [
         8,
@@ -119,7 +118,7 @@
     },
     {
       "id": "M5",
-      "title": "Docker/deployment and responsible coding AI",
+      "title": "Containers, pipeline and a safe AI feature",
       "objective": "Containerise, build and deploy the application, manage configuration and secrets, and add an AI feature with safe handling of data and keys.",
       "weeks": [
         17,
@@ -401,7 +400,7 @@
         "Lists with map and stable keys, conditional rendering and empty states",
         "useState, immutable updates and why mutating state does not update the screen",
         "Controlled inputs: a search box and a create form with validation messages",
-        "Debug SQL injection risk: the same untrusted-input rule on the front end, with React escaping and the danger of dangerouslySetInnerHTML"
+        "Explain why the front end must never be trusted for validation and where input is checked on the server, with React escaping and the danger of dangerouslySetInnerHTML"
       ],
       "lab": "Build RequestCard, RequestList and SearchBar components over a local array of 20 requests, add a controlled form, fix a supplied state-mutation bug, and review a supplied code snippet for injection and unsafe HTML.",
       "deliverable": "A Vite React repository with at least five components, a component tree sketch, a fix note for the state bug, and a one-paragraph review of the injection and unsafe-HTML snippet.",
@@ -516,7 +515,7 @@
         "Authentication versus authorisation, sessions versus stateless tokens in plain terms",
         "Password hashing with BCrypt and a PasswordEncoder, and why plain text, MD5 and unsalted hashes are wrong",
         "A users table, registration endpoint and validation of password rules without echoing passwords in logs",
-        "Spring Security basics: the default filter chain, a SecurityFilterChain bean and what it blocks",
+        "Spring Security basics: the default filter chain, a SecurityFilterChain bean and what it blocks (check the release notes of the version in your starter project, as details can differ between versions)",
         "Revisiting the React form: input types, autocomplete attributes and not storing passwords in state longer than needed"
       ],
       "lab": "Add a users table with a migration, a registration endpoint with hashed passwords, a basic login endpoint and a first SecurityFilterChain, then inspect stored hashes in the database and log output for leaked values.",
@@ -974,8 +973,8 @@
           "ta": "உலாவியிலிருந்து API அடுக்குகள் வழியாக database வரை சென்று திரும்பும் கோரிக்கை ஓட்டம்."
         },
         "caption": {
-          "en": "One request, five stops, one JSON response.",
-          "ta": "ஒரு கோரிக்கை, ஐந்து நிறுத்தங்கள், ஒரு JSON பதில்."
+          "en": "One request, six stops, one JSON response.",
+          "ta": "ஒரு கோரிக்கை, ஆறு நிறுத்தங்கள், ஒரு JSON பதில்."
         }
       }
     },
@@ -1041,7 +1040,7 @@
     }
   ],
   "assessmentBlueprint": {
-    "weeklyFormat": "Suggested weighting (for academic approval): weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
+    "weeklyFormat": "Suggested weighting: weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
     "practical": "Portfolio project output: Working tested software application with source code and technical README. Suggested passing criteria: 70% suggested (60% for entry foundation / short interventions); practical evidence mandatory. Rubric focus: Code quality, security, testing and demonstration. Institute certificate only; external/vendor certification separate.",
     "rubric": [
       {
@@ -1071,166 +1070,6 @@
   ],
   "questions": [
     {
-      "id": "jf-s1",
-      "week": 10,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Client-server idea",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 1,
-      "en": {
-        "q": "In a restaurant, you give your order to the waiter, who takes it to the kitchen and brings the food back. In a web app, which part is like the waiter?",
-        "options": [
-          "The database",
-          "The server/API",
-          "The mouse"
-        ],
-        "explain": "The API receives your request, gets what is needed from the data store (the kitchen) and returns the result.",
-        "hint": "Who carries requests and responses between you and the data?"
-      },
-      "ta": {
-        "q": "உணவகத்தில் உங்கள் ஆர்டரை பணியாளரிடம் கொடுக்கிறீர்கள்; அவர் சமையலறைக்குச் சென்று உணவை எடுத்து வருகிறார். இணைய செயலியில் பணியாளரைப் போன்றது எது?",
-        "options": [
-          "Database",
-          "Server/API",
-          "மவுஸ்"
-        ],
-        "explain": "API உங்கள் கோரிக்கையைப் பெற்று, தரவு சேமிப்பிலிருந்து (சமையலறை) தேவையானதை எடுத்து முடிவைத் திருப்பித் தருகிறது.",
-        "hint": "கோரிக்கையையும் பதிலையும் சுமந்து செல்வது யார்?"
-      },
-      "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Client (browser)",
-            "ta": "Client (உலாவி)"
-          },
-          {
-            "en": "Server / API",
-            "ta": "Server / API (சேவையகம்)"
-          },
-          {
-            "en": "Database",
-            "ta": "Database (தரவுத்தளம்)"
-          }
-        ],
-        "alt": {
-          "en": "Client sends a request to the server, which uses the database.",
-          "ta": "Client கோரிக்கையை server-க்கு அனுப்ப, server database-ஐப் பயன்படுத்தும்."
-        }
-      },
-      "outcome": "O3",
-      "outcomeAuto": true
-    },
-    {
-      "id": "jf-s2",
-      "week": 7,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Table and primary key",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 2,
-      "en": {
-        "q": "A school keeps a table of students. Why does each student get a unique roll number?",
-        "options": [
-          "To make the table look neat",
-          "To save memory",
-          "To tell two students with the same name apart"
-        ],
-        "explain": "A unique key identifies exactly one row, even when names repeat. In databases this is the primary key."
-      },
-      "ta": {
-        "q": "பள்ளி மாணவர்களின் அட்டவணையில் ஒவ்வொருவருக்கும் தனித்த roll எண் ஏன் தரப்படுகிறது?",
-        "options": [
-          "அட்டவணை அழகாகத் தெரிய",
-          "நினைவகத்தைச் சேமிக்க",
-          "ஒரே பெயருடைய மாணவர்களைப் பிரித்தறிய"
-        ],
-        "explain": "தனித்த key ஒரு வரிசையை மட்டும் சரியாக அடையாளம் காட்டும்; பெயர்கள் ஒன்றாக இருந்தாலும். Database-இல் இது primary key."
-      },
-      "outcome": "O2",
-      "outcomeAuto": true
-    },
-    {
-      "id": "jf-s3",
-      "week": 5,
-      "tier": "school",
-      "type": "match",
-      "skill": "Choose a collection",
-      "difficulty": 1,
-      "marks": 2,
-      "en": {
-        "q": "Match each real-life collection with the Java idea that fits it.",
-        "pairs": [
-          {
-            "l": "A queue of customers in order",
-            "r": "List"
-          },
-          {
-            "l": "A set of unique roll numbers",
-            "r": "Set"
-          },
-          {
-            "l": "A phone book: name to number",
-            "r": "Map"
-          }
-        ],
-        "explain": "A List keeps order, a Set keeps unique items and a Map links a key to a value."
-      },
-      "ta": {
-        "q": "ஒவ்வொரு நிஜ வாழ்க்கைத் தொகுப்பையும் பொருத்தமான Java கருத்துடன் பொருத்துங்கள்.",
-        "pairs": [
-          {
-            "l": "வரிசையில் நிற்கும் வாடிக்கையாளர்கள்",
-            "r": "List"
-          },
-          {
-            "l": "தனித்த roll எண்களின் தொகுப்பு",
-            "r": "Set"
-          },
-          {
-            "l": "தொலைபேசி புத்தகம்: பெயர் முதல் எண்",
-            "r": "Map"
-          }
-        ],
-        "explain": "List வரிசையைப் பாதுகாக்கும்; Set தனித்த உருப்படிகளை வைக்கும்; Map ஒரு key-ஐ ஒரு மதிப்புடன் இணைக்கும்."
-      },
-      "outcome": "O2",
-      "outcomeAuto": true
-    },
-    {
-      "id": "jf-s4",
-      "week": 22,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Check AI answers",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 0,
-      "en": {
-        "q": "An AI tool writes a program for your homework. What should you do before you submit it?",
-        "options": [
-          "Run it, understand it and check it with some examples",
-          "Submit it because AI is never wrong",
-          "Share your passwords so the AI can improve it"
-        ],
-        "explain": "AI can make mistakes. You should understand and test the work, and never share passwords."
-      },
-      "ta": {
-        "q": "உங்கள் வீட்டுப்பாடத்துக்கு ஒரு AI கருவி நிரல் எழுதித் தருகிறது. சமர்ப்பிக்கும் முன் என்ன செய்ய வேண்டும்?",
-        "options": [
-          "இயக்கிப் பார்த்து, புரிந்துகொண்டு, சில எடுத்துக்காட்டுகளால் சோதிப்பது",
-          "AI தவறு செய்யாது என்பதால் அப்படியே சமர்ப்பிப்பது",
-          "AI மேம்பட கடவுச்சொற்களைப் பகிர்வது"
-        ],
-        "explain": "AI தவறு செய்யலாம். வேலையைப் புரிந்து, சோதிக்க வேண்டும்; கடவுச்சொற்களை ஒருபோதும் பகிரக்கூடாது."
-      },
-      "outcome": "O6",
-      "outcomeAuto": true
-    },
-    {
       "id": "jf-c1",
       "week": 3,
       "tier": "college",
@@ -1240,7 +1079,7 @@
       "marks": 2,
       "answer": 1,
       "en": {
-        "q": "What does this program print?",
+        "q": "What is printed by this code about the number of students created?",
         "scenario": "Code:\nclass Student {\n  static int count = 0;\n  Student() { count++; }\n}\nStudent a = new Student();\nStudent b = new Student();\nSystem.out.println(Student.count);",
         "options": [
           "Prints 1",
@@ -1251,7 +1090,7 @@
         "hint": "Is count stored per object or once for the class?"
       },
       "ta": {
-        "q": "இந்த நிரல் என்ன அச்சிடும்?",
+        "q": "What is printed by this code about the number of students created?",
         "scenario": "நிரல்:\nclass Student {\n  static int count = 0;\n  Student() { count++; }\n}\nStudent a = new Student();\nStudent b = new Student();\nSystem.out.println(Student.count);",
         "options": [
           "1 அச்சிடும்",
@@ -1422,7 +1261,7 @@
         "explain": "எல்லை (சரியான இருப்பு), தோல்வி (overdraw), தவறான உள்ளீடு (எதிர்மறை) ஆகியவை பிழைகளைக் கண்டுபிடிக்கும்; ஒரே சாதாரண நிலை போதாது.",
         "hint": "எல்லையும் தவறான உள்ளீடும் எண்ணுங்கள்."
       },
-      "outcome": "O2",
+      "outcome": "O4",
       "outcomeAuto": true
     },
     {
@@ -1652,145 +1491,6 @@
       "outcomeAuto": true
     },
     {
-      "id": "jf-s5",
-      "week": 1,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Encapsulation: private fields",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 1,
-      "en": {
-        "q": "A bank locker can be opened only by staff who first check your identity; nobody touches the money directly. Which Java idea is like keeping fields private and changing them only through methods?",
-        "options": [
-          "Inheritance: reusing a parent class",
-          "Encapsulation",
-          "Looping: repeating steps"
-        ],
-        "explain": "Encapsulation hides the data (private fields) and lets other code change it only through methods, which can check the rules first.",
-        "hint": "Which idea protects data behind a controlled door?"
-      },
-      "ta": {
-        "q": "வங்கி லாக்கரைத் திறக்கும் முன் ஊழியர் உங்கள் அடையாளத்தைச் சரிபார்க்கிறார்; பணத்தை யாரும் நேரடியாகத் தொட முடியாது. fields-ஐ private ஆக வைத்து methods வழியாக மட்டும் மாற்றும் Java கருத்து இதைப் போன்றது எது?",
-        "options": [
-          "Inheritance (மரபுரிமை): பெற்றோர் வகுப்பை மீண்டும் பயன்படுத்துதல்",
-          "Encapsulation (உறைபொதியாக்கம்)",
-          "Looping (சுழற்சி): படிகளைத் திரும்பச் செய்தல்"
-        ],
-        "explain": "Encapsulation தரவை (private fields) மறைத்து, விதிகளைச் சரிபார்க்கும் methods வழியாக மட்டுமே மாற்ற அனுமதிக்கும்.",
-        "hint": "கட்டுப்பாட்டுடன் கூடிய கதவின் பின்னால் தரவைப் பாதுகாக்கும் கருத்து எது?"
-      },
-      "outcome": "O1",
-      "outcomeAuto": true
-    },
-    {
-      "id": "jf-s6",
-      "week": 6,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Status codes: 404",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 2,
-      "en": {
-        "q": "You type a web address that does not exist and the page shows \"Error 404\". What does the code 404 mean?",
-        "options": [
-          "Your internet connection is too slow",
-          "You typed your password wrongly",
-          "The item is not there"
-        ],
-        "explain": "404 Not Found means the server is working but has nothing at that address. An API returns 404 when the id you asked for does not exist."
-      },
-      "ta": {
-        "q": "இல்லாத இணைய முகவரியை உள்ளிட்டதும் பக்கம் \"Error 404\" எனக் காட்டுகிறது. 404 என்ற குறியீட்டின் பொருள் என்ன?",
-        "options": [
-          "உங்கள் இணைய இணைப்பு மிகவும் மெதுவாக உள்ளது",
-          "கடவுச்சொல்லைத் தவறாகத் தட்டச்சு செய்தீர்கள்",
-          "அந்தப் பொருள் இல்லை"
-        ],
-        "explain": "404 Not Found என்றால் server இயங்குகிறது, ஆனால் அந்த முகவரியில் எதுவும் இல்லை என்று பொருள். கேட்ட id இல்லாதபோது API 404 தரும்."
-      },
-      "outcome": "O2",
-      "outcomeAuto": true
-    },
-    {
-      "id": "jf-s7",
-      "week": 13,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Password hashing",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 0,
-      "en": {
-        "q": "A website does not keep your password as you typed it; it keeps a scrambled code (a hash) instead. Why is this safer?",
-        "options": [
-          "Stolen data does not show the real passwords",
-          "The site can email your password if you forget it",
-          "The password then takes much less space to store"
-        ],
-        "explain": "A hash cannot easily be turned back into the password, so a leaked database does not hand out everyone's real passwords. A site that can email your old password is storing it in a readable way."
-      },
-      "ta": {
-        "q": "இணையதளம் உங்கள் கடவுச்சொல்லை நீங்கள் தட்டச்சு செய்தபடி வைக்காமல், குழப்பிய குறியீடாக (hash) வைக்கிறது. இது ஏன் பாதுகாப்பானது?",
-        "options": [
-          "தரவு திருடப்பட்டாலும் உண்மையான கடவுச்சொற்கள் தெரியாது",
-          "மறந்தால் இணையதளம் கடவுச்சொல்லை மின்னஞ்சலில் அனுப்பலாம்",
-          "கடவுச்சொல் சேமிக்க மிகக் குறைந்த இடம் போதும்"
-        ],
-        "explain": "Hash-ஐ மீண்டும் கடவுச்சொல்லாக மாற்றுவது எளிதல்ல; அதனால் தரவுத்தளம் கசிந்தாலும் உண்மையான கடவுச்சொற்கள் தெரியாது. பழைய கடவுச்சொல்லை மின்னஞ்சலில் அனுப்ப முடிந்தால், அது படிக்கக்கூடிய வடிவில் சேமிக்கப்பட்டுள்ளது என்று பொருள்."
-      },
-      "outcome": "O3",
-      "outcomeAuto": true
-    },
-    {
-      "id": "jf-s8",
-      "week": 17,
-      "tier": "school",
-      "type": "match",
-      "skill": "Docker image and container",
-      "difficulty": 1,
-      "marks": 2,
-      "en": {
-        "q": "Docker is like packing a meal. Match each Docker word with its everyday meaning.",
-        "pairs": [
-          {
-            "l": "Dockerfile",
-            "r": "The recipe with step-by-step instructions"
-          },
-          {
-            "l": "Image",
-            "r": "The packed meal prepared from the recipe"
-          },
-          {
-            "l": "Container",
-            "r": "The meal being served and eaten (running)"
-          }
-        ],
-        "explain": "A Dockerfile lists the steps, an image is the packed result built from it, and a container is an image that is running."
-      },
-      "ta": {
-        "q": "Docker என்பது உணவைப் பொதி செய்வது போன்றது. ஒவ்வொரு Docker சொல்லையும் அன்றாடப் பொருளுடன் பொருத்துங்கள்.",
-        "pairs": [
-          {
-            "l": "Dockerfile",
-            "r": "படிப்படியான வழிமுறைகள் உள்ள சமையல் குறிப்பு"
-          },
-          {
-            "l": "Image",
-            "r": "குறிப்பிலிருந்து தயாரித்துப் பொதி செய்த உணவு"
-          },
-          {
-            "l": "Container",
-            "r": "பரிமாறப்பட்டு உண்ணப்படும் (இயங்கும்) உணவு"
-          }
-        ],
-        "explain": "Dockerfile படிகளைப் பட்டியலிடும்; image அதிலிருந்து உருவான பொதி; container என்பது இயங்கும் image."
-      },
-      "outcome": "O4",
-      "outcomeAuto": true
-    },
-    {
       "id": "jf-c5",
       "week": 2,
       "tier": "college",
@@ -1800,7 +1500,7 @@
       "marks": 2,
       "answer": 1,
       "en": {
-        "q": "What does this program print?",
+        "q": "What is printed by this call to an overridden method?",
         "scenario": "Code:\nclass Animal { String sound() { return \"...\"; } }\nclass Dog extends Animal { String sound() { return \"Woof\"; } }\nAnimal a = new Dog();\nSystem.out.println(a.sound());",
         "options": [
           "...",
@@ -1811,7 +1511,7 @@
         "hint": "Which method runs: the variable's type or the real object's?"
       },
       "ta": {
-        "q": "What does this program print?",
+        "q": "What is printed by this call to an overridden method?",
         "scenario": "Code:\nclass Animal { String sound() { return \"...\"; } }\nclass Dog extends Animal { String sound() { return \"Woof\"; } }\nAnimal a = new Dog();\nSystem.out.println(a.sound());",
         "options": [
           "...",
@@ -1834,7 +1534,7 @@
       "marks": 2,
       "answer": 0,
       "en": {
-        "q": "What does this program print?",
+        "q": "What is printed by this stream pipeline?",
         "scenario": "Code:\nList<Integer> nums = List.of(5, 12, 8, 20);\nSystem.out.println(nums.stream().filter(n -> n > 9).map(n -> n * 2).toList());",
         "options": [
           "[24, 40]",
@@ -1845,7 +1545,7 @@
         "hint": "Filter first, then double what is left."
       },
       "ta": {
-        "q": "What does this program print?",
+        "q": "What is printed by this stream pipeline?",
         "scenario": "Code:\nList<Integer> nums = List.of(5, 12, 8, 20);\nSystem.out.println(nums.stream().filter(n -> n > 9).map(n -> n * 2).toList());",
         "options": [
           "[24, 40]",
@@ -2036,7 +1736,7 @@
   "syllabus": {
     "source": "ADIVAS_2026_2027_All_55_Course_Curriculum_Syllabus.xlsx",
     "reviewed": "2026-10-13",
-    "status": "ACADEMIC REVIEW DRAFT — NOT AN APPROVED/PUBLISHED REPLACEMENT",
+    "status": "Academic review draft; independent delivery validation pending",
     "courseCode": "ADV26-035",
     "subjectArea": "Programming & Software Development",
     "level": "Advanced",
@@ -2091,7 +1791,7 @@
       {
         "id": "ADV26-035-M03",
         "seq": 3,
-        "title": "React or Angular frontend",
+        "title": "React front end (with an Angular orientation)",
         "units": [
           "Unit 3.1: Node, npm and Vite, project structure, JSX rules and one component per file",
           "Unit 3.2: Props, composition, lists with stable keys, conditional rendering and empty states",
@@ -2117,7 +1817,7 @@
         "title": "Authentication, security and testing",
         "units": [
           "Unit 4.1: Authentication versus authorisation, password hashing with BCrypt and why plain text or fast hashes are wrong",
-          "Unit 4.2: Spring Security: SecurityFilterChain, stateless tokens, roles and method-level checks",
+          "Unit 4.2: Spring Security: SecurityFilterChain, stateless tokens, roles and method-level checks (check the release notes of the version in your starter project)",
           "Unit 4.3: Reading insecure login code and fixing it: plain passwords, user enumeration and weak token handling",
           "Unit 4.4: The login flow from React: where to keep a token, protected routes, 401 and 403 handling and logout",
           "Unit 4.5: OWASP-style API risks: broken access control, injection, XSS, CSRF reasoning, CORS and secrets in source",
@@ -2136,7 +1836,7 @@
       {
         "id": "ADV26-035-M05",
         "seq": 5,
-        "title": "Docker/deployment and responsible coding AI",
+        "title": "Containers, pipeline and a safe AI feature",
         "units": [
           "Unit 5.1: Containers versus virtual machines, images, layers and a Dockerfile for a Spring Boot jar",
           "Unit 5.2: A multi-stage build, a Vite production build served by a web server, and a Docker Compose file for app, database and frontend",
@@ -2199,7 +1899,7 @@
         "title": "SQL schema and REST API on PostgreSQL",
         "brief": "Design a normalised schema with Flyway, write join reports, and build validated CRUD endpoints with JPA, correct status codes, tests and a fixed injection-prone query.",
         "evidence": "Migrations, reports.sql, a Spring Boot API with a Postman collection, a status-code table, a passing test run and an injection note.",
-        "tools": "PostgreSQL, a SQL client, Spring Boot, Spring Data JPA, Flyway, JUnit 5, Mockito and Postman; all data is synthetic.",
+        "tools": "PostgreSQL, a SQL client, Spring Boot, Spring Data JPA, Flyway, JUnit 6, Mockito and Postman; all data is synthetic.",
         "rubric": "Schema and reports 25%; endpoints, validation and status codes 30%; tests and case choice 25%; injection fix and notes 20%",
         "submission": "Individual assessment, evidence upload",
         "status": "Proposed; trainer to prepare actual files",
@@ -2223,7 +1923,7 @@
         "title": "Secured application with tests",
         "brief": "Add hashed passwords, token login, roles and owner rules to the API, connect login and protected routes in React, fix an insecure login class and prove the rules with unit, slice and integration tests.",
         "evidence": "A secured application, a fixed-login review note, a risk-to-test table, a report of at least 25 passing tests and screenshots of 401, 403 and a protected route.",
-        "tools": "Spring Security, JUnit 5, Mockito, Testcontainers or an equivalent, React, Postman and browser DevTools.",
+        "tools": "Spring Security, JUnit 6, Mockito, Testcontainers or an equivalent, React, Postman and browser DevTools.",
         "rubric": "Correct authentication and hashing 25%; role and owner rules 25%; test quality and risk mapping 30%; review note 20%",
         "submission": "Individual assessment, evidence upload",
         "status": "Proposed; trainer to prepare actual files",
@@ -2247,7 +1947,7 @@
         "title": "Portfolio project design, AI review and build sprint",
         "brief": "Write the portfolio project design pack, review AI-generated code with a checklist, evaluate an AI tool against criteria, and build the first slices with tests, a security checklist started and a peer design review.",
         "evidence": "A design pack with schema, API contract and wireframes, an AI review log, a tool evaluation, and a repository with two vertical slices and passing tests.",
-        "tools": "JDK, Spring Boot, PostgreSQL, React, Git, JUnit 5, Vitest and an AI coding assistant used with no private data.",
+        "tools": "JDK, Spring Boot, PostgreSQL, React, Git, JUnit 6, Vitest and an AI coding assistant used with no private data.",
         "rubric": "Design pack and peer review 25%; AI review log and tool evaluation 25%; slices meet the contract 30%; tests and Git 20%",
         "submission": "Individual assessment, evidence upload",
         "status": "Proposed; trainer to prepare actual files",
@@ -2259,7 +1959,7 @@
         "title": "Service desk full-stack portfolio project",
         "brief": "Complete a co-operative society service desk with a Spring Boot API, PostgreSQL migrations, React screens, role security, an AI category suggestion with human review, at least 30 tests, Compose, a pipeline and a README, then demonstrate it.",
         "evidence": "The final repository, test and pipeline output, README with architecture diagram, security checklist, AI-use log, Git log and a five-minute demo.",
-        "tools": "JDK, Spring Boot, PostgreSQL, React, Docker Compose, GitHub Actions, JUnit 5, Vitest, Postman and an AI assistant used with checked review.",
+        "tools": "JDK, Spring Boot, PostgreSQL, React, Docker Compose, GitHub Actions, JUnit 6, Vitest, Postman and an AI assistant used with checked review.",
         "rubric": "Working features 25%; security and AI safety 20%; tests 20%; deployment, README and Git 20%; demo and viva 15%",
         "submission": "Project artefacts + viva + trainer sign-off",
         "status": "Proposed; trainer to prepare rubric and sample data",
@@ -2319,6 +2019,24 @@
         "status": "Academic review pending",
         "priority": "Medium",
         "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Verify and pin the Spring Boot line in tools. Boot 4.1 is current; Boot 4.0 support ends 2026-12-31. NEEDS-EXPERT: confirm the token library and any Spring Security 7 or Boot 4.1 test-support changes before weeks 13 to 16 are taught; do not copy older tutorials.",
+        "status": "NEEDS-EXPERT",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "Verify the free tools named for secret scanning and dependency checks (for example Gitleaks and OWASP dependency check) before week 21.",
+        "status": "NEEDS-EXPERT",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "Owner decision: sell the Java ladder as this course alone or after Core Java and Advanced Java Backend. Retitle without \"AI\" or add two weeks of retrieval with evaluation. Intensive track needs a bridge for weeks 1 to 3, a batch cap and trainer availability.",
+        "status": "Owner decision pending",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
       }
     ]
   },

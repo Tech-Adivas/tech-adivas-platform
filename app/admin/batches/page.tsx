@@ -1,5 +1,5 @@
 'use client';
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {Fragment, useEffect, useMemo, useRef, useState} from 'react';
 import {Building2, CalendarDays, Layers, Pencil, Plus, Search, Trash2, Users, X} from 'lucide-react';
 import {TimetablePanel} from './timetable-panel';
 import {Gate, Msg, api, fmtDate, fmtDateTime, fromIstInput, toIstInput, useLoad} from '@/app/portal-kit';
@@ -69,6 +69,8 @@ export default function Batches() {
   const pick = useLoad<any>('/api/ops?op=pick');
   const rooms = useLoad<any>('/api/ops?op=rooms');
   const hols = useLoad<any>('/api/ops?op=holidays');
+  const hc = useLoad<any>('/api/ops?op=holiday-conflicts');
+  const [moving, setMoving] = useState('');
   const [sel, setSel] = useState(''), [tab, setTab] = useState<'learners' | 'timetable' | 'classes'>('learners');
   const roster = useLoad<any>(sel ? `/api/ops?op=roster&id=${sel}` : null, [sel]);
   const sessions = useLoad<any>(sel ? `/api/ops?op=sessions&id=${sel}` : null, [sel]);
@@ -78,7 +80,7 @@ export default function Batches() {
 
   const call = async (body: unknown, ok: string) => {
     setBusy(true);
-    try { await api('/api/ops', body); setMsg({t: 'ok', m: ok}); batches.reload(); rooms.reload(); hols.reload(); if (sel) { roster.reload(); sessions.reload(); } return true; }
+    try { await api('/api/ops', body); setMsg({t: 'ok', m: ok}); batches.reload(); rooms.reload(); hols.reload(); hc.reload(); if (sel) { roster.reload(); sessions.reload(); } return true; }
     catch (e) { setMsg({t: 'err', m: (e as Error).message}); batches.reload(); return false; }
     finally { setBusy(false); }
   };
@@ -106,7 +108,7 @@ export default function Batches() {
 
         <section className="bx-card">
           <div className="bx-toolbar" role="search">
-            <label className="bx-search"><Search size={16} aria-hidden="true" /><span className="sr-only">Search batches</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search code, course or trainer" /></label>
+            <label className="bx-search sf"><Search size={16} aria-hidden="true" /><span className="sr-only">Search batches</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search code, course or trainer" /></label>
             <label><span className="sr-only">Status</span><select value={fStatus} onChange={e => setFStatus(e.target.value)}><option value="active">Active (not closed)</option><option value="">All statuses</option>{STATUSES.map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></label>
             <label><span className="sr-only">Mode</span><select value={fMode} onChange={e => setFMode(e.target.value)}><option value="">All modes</option>{Object.entries(MODE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
             <span className="bx-count" role="status">{shown.length} of {all.length} batches</span>
@@ -161,11 +163,21 @@ export default function Batches() {
                 <label className="bx-check bx-span"><input type="checkbox" name="hol" /> This is a make-up class on a holiday</label>
                 <div className="bx-actions bx-span"><button disabled={busy}>Schedule class</button></div></form></details>}
             {sessions.data.sessions.length ? <div className="bx-table"><table><thead><tr><th>When</th><th>Where</th><th>Topic</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>
-              {sessions.data.sessions.map((s: any) => <tr key={s.id}><td>{fmtDateTime(s.starts)} – {fmtDateTime(s.ends).split(', ').pop()}</td><td>{s.room ? `${s.room}${roomById[s.room_id] ? ' · ' + roomLabel(roomById[s.room_id].kind) : ''}` : 'Online'}</td><td>{s.topic || '—'}</td>
-                <td><Chip tone={s.status === 'held' ? 'ok' : s.status === 'cancelled' ? 'danger' : 'info'}>{s.status === 'held' ? 'Held' : s.status === 'cancelled' ? 'Cancelled' : 'Scheduled'}</Chip></td>
-                <td className="bx-row-actions">{s.status === 'scheduled' && <button className="bx-link danger" onClick={() => { const why = window.prompt('Reason for cancelling this class? (at least 5 characters)'); if (why) void call({action: 'cancel-session', sessionId: s.id, reason: why}, 'Class cancelled.'); }}>Cancel</button>}</td></tr>)}
+              {sessions.data.sessions.map((s: any) => <Fragment key={s.id}><tr><td>{fmtDateTime(s.starts)} – {fmtDateTime(s.ends).split(', ').pop()}</td><td>{s.room ? `${s.room}${roomById[s.room_id] ? ' · ' + roomLabel(roomById[s.room_id].kind) : ''}` : 'Online'}</td><td>{s.topic || '—'}</td>
+                <td><Chip tone={s.status === 'held' ? 'ok' : s.status === 'cancelled' ? 'danger' : 'info'}>{s.status === 'held' ? 'Held' : s.status === 'cancelled' ? 'Cancelled' : 'Scheduled'}</Chip>{s.status === 'cancelled' && s.cancel_reason && <small> {s.cancel_reason}</small>}</td>
+                <td className="bx-row-actions">{s.status === 'scheduled' && !closedStatus(chosen.status) && <button className="bx-link" onClick={() => setMoving(moving === s.id ? '' : s.id)}>Reschedule</button>}{s.status === 'scheduled' && <button className="bx-link danger" onClick={() => { const why = window.prompt('Reason for cancelling this class? (at least 5 characters)'); if (why) void call({action: 'cancel-session', sessionId: s.id, reason: why}, 'Class cancelled.'); }}>Cancel</button>}</td></tr>
+                {moving === s.id && <tr><td colSpan={5}><form className="bx-form" onSubmit={async e => { e.preventDefault(); const f = new FormData(e.currentTarget), start = fromIstInput(String(f.get('start'))); if (await call({action: 'reschedule', sessionId: s.id, starts: start, ends: start + Number(f.get('hours')) * 3600_000, allowHoliday: f.get('hol') === 'on'}, 'Class moved. Learners and the trainer were notified.')) setMoving(''); }}>
+                  <label>New start (India time)<input name="start" type="datetime-local" required defaultValue={toIstInput(Number(s.starts))} /></label>
+                  <label>Hours<input name="hours" type="number" min={0.5} step={0.5} defaultValue={Math.round((Number(s.ends) - Number(s.starts)) / 1800_000) / 2} required /></label>
+                  <label className="bx-check bx-span"><input type="checkbox" name="hol" /> The new date is a holiday and this is a make-up class</label>
+                  <div className="bx-actions bx-span"><button type="button" className="sec" onClick={() => setMoving('')}>Close</button><button disabled={busy}>Move class</button></div></form></td></tr>}</Fragment>)}
             </tbody></table></div> : <Empty icon={CalendarDays} title="No classes yet" text="Build a weekly timetable or schedule a single class." />}
           </div>}
+        </section>}
+
+        {hc.data?.classes?.length > 0 && <section className="bx-card" aria-label="Classes on holidays">
+          <div className="bx-card-head"><h2>Classes that fall on a holiday</h2><p className="bx-muted">Move or cancel these. Open the batch, go to Classes, and choose Reschedule or Cancel.</p></div>
+          <ul className="bx-hols">{hc.data.classes.map((c: any) => <li key={c.id}><span><strong>{c.batch}</strong> {fmtDateTime(c.starts)} ({c.day})</span><button className="bx-link" onClick={() => { const b = all.find(x => x.code === c.batch); if (b) { open(b.id); setTab('classes'); } }}>Open batch</button></li>)}</ul>
         </section>}
 
         <section className="bx-card">

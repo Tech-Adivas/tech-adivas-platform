@@ -1,5 +1,6 @@
-import {database, sessionActor} from '@/lib/security';
-import {feeSchedule, staffFeeNotes, quoteFee, proposeFee, decideFee, withdrawFeeProposal, grantQuotePermission, revokeQuotePermission, myInvoices, getInvoice, createInvoice} from '@/lib/fees';
+import {database, sessionActor, limited} from '@/lib/security';
+import {feeSchedule, staffFeeNotes, quoteFee, proposeFee, decideFee, withdrawFeeProposal, grantQuotePermission, revokeQuotePermission, myInvoices, getInvoice, createInvoice, recordPayment, recordRefund, voidInvoice} from '@/lib/fees';
+import {Denied} from '@/lib/rbac';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
 
@@ -8,6 +9,7 @@ export async function GET(request: Request) {
   try {
     if (process.env.APP_SURFACE === 'engineering') return json({error: 'Not found.'}, 404);
     const url = new URL(request.url), op = url.searchParams.get('op'), id = (url.searchParams.get('id') || '').slice(0, 100), db = database(), actor = await sessionActor();
+    if (actor && await limited('fees:' + actor.id, 120, 60_000)) throw new Denied(429, 'Too many requests. Please wait a minute and try again.');
     if (op === 'schedule') return json(await feeSchedule(db, actor));
     if (op === 'staff-notes') return json(await staffFeeNotes(db, actor));
     if (op === 'quote') return json(await quoteFee(db, actor, id));
@@ -27,7 +29,10 @@ export async function POST(request: Request) {
       case 'withdraw': return json(await withdrawFeeProposal(db, actor, s(b.proposalId)));
       case 'grant-quote': return json(await grantQuotePermission(db, actor, s(b.userId)));
       case 'revoke-quote': return json(await revokeQuotePermission(db, actor, s(b.userId)));
-      case 'create-invoice': return json(await createInvoice(db, actor, s(b.studentId), s(b.courseId), b.amount));
+      case 'create-invoice': return json(await createInvoice(db, actor, s(b.studentId), s(b.courseId), b.amount, s(b.email, 160)));
+      case 'record-payment': return json(await recordPayment(db, actor, s(b.invoiceId), b));
+      case 'record-refund': return json(await recordRefund(db, actor, s(b.invoiceId), b));
+      case 'void-invoice': return json(await voidInvoice(db, actor, s(b.invoiceId), b.reason));
       default: return json({error: 'Unknown operation.'}, 400);
     }
   } catch (e) { return fail(e); }

@@ -6,7 +6,7 @@ export const proposedAICourses = [
     "duration": "2 months · 48 training hrs",
     "hours": 48,
     "weeks": 8,
-    "summary": "Use AI to create checked emails, summaries and simple reports without programming. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Use AI to create checked emails, summaries and simple reports without programming.",
     "topics": [
       "AI strengths and errors",
       "Prompt improvement",
@@ -25,7 +25,7 @@ export const proposedAICourses = [
     "duration": "2 months · 48 training hrs",
     "hours": 48,
     "weeks": 8,
-    "summary": "Build a supervised business workflow with validated data, duplicate protection and failure recovery. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Build a supervised business workflow with validated data, duplicate protection and failure recovery.",
     "topics": [
       "Process mapping and suitability",
       "Structured input validation",
@@ -44,7 +44,7 @@ export const proposedAICourses = [
     "duration": "2 months · 40 training hrs",
     "hours": 40,
     "weeks": 8,
-    "summary": "Prepare and defend checked teaching materials, differentiated practice and assessment items. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Prepare and defend checked teaching materials, differentiated practice and assessment items.",
     "topics": [
       "Teacher agency and AI limits",
       "Learning objectives and alignment",
@@ -63,7 +63,7 @@ export const proposedAICourses = [
     "duration": "2 months · 48 training hrs",
     "hours": 48,
     "weeks": 8,
-    "summary": "Produce an edited campaign portfolio with consistent design, checked claims and provenance records. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Produce an edited campaign portfolio with consistent design, checked claims and provenance records.",
     "topics": [
       "Audience brief and hierarchy",
       "Image generation and iteration",
@@ -82,7 +82,7 @@ export const proposedAICourses = [
     "duration": "2 months · 64 training hrs",
     "hours": 64,
     "weeks": 8,
-    "summary": "Deliver reproducible analysis with independently checked formulas, SQL and evidence-linked conclusions. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Deliver reproducible analysis with independently checked formulas, SQL and evidence-linked conclusions.",
     "topics": [
       "Decision and KPI framing",
       "Data dictionary and quality",
@@ -101,7 +101,7 @@ export const proposedAICourses = [
     "duration": "2 months · 64 training hrs",
     "hours": 64,
     "weeks": 8,
-    "summary": "Compare retrieval configurations using held-out answers, evidence checks and measured cost and latency. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Compare retrieval configurations using held-out answers, evidence checks and measured cost and latency.",
     "topics": [
       "Data provenance and access",
       "Chunking baselines",
@@ -120,7 +120,7 @@ export const proposedAICourses = [
     "duration": "2 months · 64 training hrs",
     "hours": 64,
     "weeks": 8,
-    "summary": "Test and improve an AI application’s permissions, output checks, operational limits and recovery. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Test and improve an AI application’s permissions, output checks, operational limits and recovery.",
     "topics": [
       "Threat modelling and scope",
       "Direct and indirect injection",
@@ -139,7 +139,7 @@ export const proposedAICourses = [
     "duration": "2 months · 32 training hrs",
     "hours": 32,
     "weeks": 8,
-    "summary": "A playful first look at AI for children aged 8–12: how AI learns from examples, safe and kind use, and a simple picture-sorting game. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "A playful first look at AI for children aged 8–12: how AI learns from examples, safe and kind use, and a simple picture-sorting game.",
     "topics": [
       "What AI is and is not",
       "Learning from examples",
@@ -158,7 +158,7 @@ export const proposedAICourses = [
     "duration": "3 months · 48 training hrs",
     "hours": 48,
     "weeks": 12,
-    "summary": "Python basics and hands-on AI for Classes 8–12: a chatbot, a simple prediction model and an AI-assisted school project, with safe and honest use. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Python basics and hands-on AI for Classes 8–12: a chatbot, a simple prediction model and an AI-assisted school project, with safe and honest use.",
     "topics": [
       "Python basics for AI",
       "Data and patterns",
@@ -177,7 +177,7 @@ export const proposedAICourses = [
     "duration": "1.5 months · 30 training hrs",
     "hours": 30,
     "weeks": 6,
-    "summary": "Choose, plan and govern AI in a team or business: use-case selection, risk, measuring value and leading change. No programming required. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Choose, plan and govern AI in a team or business: use-case selection, risk, measuring value and leading change. No programming required.",
     "topics": [
       "What AI can and cannot do for a business",
       "Finding and ranking use cases",
@@ -194,7 +194,7 @@ export const proposedAICourses = [
     "duration": "2 months · 40 training hrs",
     "hours": 40,
     "weeks": 8,
-    "summary": "Use AI to read invoices, support reconciliation and draft reports, with every figure checked against source records. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Use AI to read invoices, support reconciliation and draft reports, with every figure checked against source records.",
     "topics": [
       "AI in finance work and its limits",
       "Invoice and receipt extraction",
@@ -213,7 +213,7 @@ export const proposedAICourses = [
     "duration": "2 months · 40 training hrs",
     "hours": 40,
     "weeks": 8,
-    "summary": "Plan campaigns, research customers and draft follow-ups with AI, with checked claims, consistent brand voice and measured results. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Plan campaigns, research customers and draft follow-ups with AI, with checked claims, consistent brand voice and measured results.",
     "topics": [
       "AI in sales and marketing",
       "Customer and market research",
@@ -232,7 +232,7 @@ export const proposedAICourses = [
     "duration": "2 months · 40 training hrs",
     "hours": 40,
     "weeks": 8,
-    "summary": "Draft job descriptions, support screening and onboarding with AI, with fairness checks, privacy and a person making every hiring decision. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Draft job descriptions, support screening and onboarding with AI, with fairness checks, privacy and a person making every hiring decision.",
     "topics": [
       "AI in HR and its limits",
       "Job descriptions and inclusive language",
@@ -251,7 +251,7 @@ export const proposedAICourses = [
     "duration": "2.5 months · 80 training hrs",
     "hours": 80,
     "weeks": 10,
-    "summary": "Build AI agents that use tools, follow approval rules and recover from failures, then test them before they touch real systems. Proposed programme; academic approval and batch confirmation pending.",
+    "summary": "Build AI agents that use tools, follow approval rules and recover from failures, then test them before they touch real systems.",
     "topics": [
       "How AI agents work",
       "Tools, functions and APIs",
@@ -261,6 +261,29 @@ export const proposedAICourses = [
       "Testing and evaluation of agents",
       "Failure recovery, limits and cost",
       "Deployed agent project"
+    ]
+  },
+  {
+    "id": "digital-marketing",
+    "title": "Digital Marketing with AI",
+    "category": "Other Courses",
+    "duration": "3 months · 96 training hrs",
+    "hours": 96,
+    "weeks": 12,
+    "summary": "Practical local-business digital marketing: Google Business Profile, on-page SEO, social content, Meta and Google Search ads, consent-based email and WhatsApp, and reporting, with AI used honestly.",
+    "topics": [
+      "Customer journey, goals and KPIs",
+      "Audience research and positioning",
+      "Google Business Profile and local search",
+      "Website SEO basics and Search Console",
+      "Keyword research",
+      "Social content calendar",
+      "Responsible use of AI",
+      "Meta ads",
+      "Google Search ads",
+      "Email and WhatsApp with consent",
+      "GA4, UTM tagging and Looker Studio",
+      "Local business growth pack portfolio"
     ]
   }
 ] as const;

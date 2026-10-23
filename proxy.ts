@@ -1,4 +1,20 @@
 import {NextRequest,NextResponse} from 'next/server';
+import {PUBLIC_HIDDEN} from './lib/taxonomy';
+// Pages the school site no longer has, and where each one now goes. Audience pages keep their audience filter on the course list.
+const AUDIENCE_OF:Record<string,string>={college:'college',career:'college',work:'professional',restart:'professional',business:'professional','my-child':'school'};
+const RETIRED_ROUTES=new Set(['data-analytics-bi','workplace-ai','ai-digital-explorer-kids','school-ai-coding']);
+function retiredSchoolPage(path:string):string|null{
+ const p=path.length>1?path.replace(/\/+$/,''):path;
+ if(p==='/school/career')return '/school/path';
+ if(p==='/school/ai-pathways')return '/school/courses?group=ai';
+ if(p==='/school/placements')return '/school/certificates';
+ if(p==='/school/for')return '/school/courses';
+ const f=p.match(/^\/school\/for\/([^/]+)$/);
+ if(f){let slug=f[1];try{slug=decodeURIComponent(slug)}catch{}const tier=AUDIENCE_OF[slug];return tier?'/school/courses?audience='+tier:'/school/courses'}
+ const r=p.match(/^\/school\/routes\/([^/]+)$/);
+ if(r){let id=r[1];try{id=decodeURIComponent(id)}catch{}if(RETIRED_ROUTES.has(id))return '/school/routes'}
+ return null;
+}
 // Optional separate Cloud Run services share an image, with distinct route surfaces.
 export function proxy(request:NextRequest){
  const path=request.nextUrl.pathname,surface=process.env.APP_SURFACE;
@@ -6,12 +22,29 @@ export function proxy(request:NextRequest){
  // One address per site: the corporate site answers on www.techadivas.com only (CANONICAL_URL); the bare domain redirects there permanently, so search engines never see two copies.
  const canonical=process.env.CANONICAL_URL,host=(request.headers.get('host')||'').toLowerCase().split(':')[0];
  if(canonical&&['GET','HEAD'].includes(request.method)){try{const want=new URL(canonical).host.toLowerCase();if(host&&host!==want&&!/^(localhost|127\.0\.0\.1|.*\.run\.app)$/.test(host)&&(host===want.replace(/^www\./,'')||'www.'+host===want))return NextResponse.redirect(new URL(path+request.nextUrl.search,canonical),308)}catch{}}
+ // The TCPS site is separate from the ADIVAS school site: it answers only its own pages (and the enquiry API), and no other site answers /tcps.
+ if(surface==='tcps'){
+  // One address per page: the home page is '/', so '/tcps' (its internal path) permanently redirects there.
+  if(path==='/tcps')return NextResponse.redirect(new URL('/'+request.nextUrl.search,canonical||request.url),308);
+  if(path==='/')return NextResponse.rewrite(new URL('/tcps',request.url));
+  // TCPS has its own icon (no ADIVAS logo): the icon addresses are answered by app/tcps/icon.
+  if(path==='/icon.png'||path==='/apple-icon.png')return NextResponse.rewrite(new URL('/tcps/icon',request.url));
+  // The only API on this site is the enquiry form (POST) and the health check. Staff actions on /api/leads, /api/verify and /api/e are not offered here.
+  const own=path.startsWith('/tcps/')||path==='/sitemap.xml'||path==='/robots.txt'||path==='/opengraph-image'||(path==='/api/leads'&&request.method==='POST')||(path==='/api/health'&&['GET','HEAD'].includes(request.method));
+  if(!own)return new NextResponse('This website section is unavailable.',{status:404});
+ }else if((surface==='education'||surface==='engineering')&&(path==='/tcps'||path.startsWith('/tcps/')))return new NextResponse('This website section is unavailable.',{status:404});
  if(surface==='engineering'){
-  if(['/api/lms','/api/recruiter','/api/fees','/api/leads','/api/desk','/api/audit','/api/question-coverage','/api/quiz','/api/learn','/api/ops','/api/certs','/api/files','/api/parent','/api/guardians','/api/studio','/api/notifications','/api/tutor','/api/interview','/api/passport','/api/placement','/api/outbox','/api/announcements','/api/ai','/api/profile','/api/exports','/api/verify'].some(p=>path===p||path.startsWith(p+'/')))return new NextResponse('Not found',{status:404});
+  if(['/api/lms','/api/recruiter','/api/fees','/api/courses','/api/leads','/api/desk','/api/audit','/api/question-coverage','/api/quiz','/api/learn','/api/ops','/api/certs','/api/files','/api/parent','/api/guardians','/api/studio','/api/notifications','/api/tutor','/api/interview','/api/passport','/api/placement','/api/outbox','/api/announcements','/api/ai','/api/profile','/api/exports','/api/verify','/api/work','/api/admissions','/api/calendar','/api/messaging'].some(p=>path===p||path.startsWith(p+'/')))return new NextResponse('Not found',{status:404});
   if(path.startsWith('/school')||path.startsWith('/trainer')||path.startsWith('/recruiter')||path.startsWith('/parent')||path.startsWith('/verify')||path==='/learn'||path.startsWith('/learn/')||path==='/admin'||path.startsWith('/admin/'))return redirect(process.env.EDUCATION_URL,path+request.nextUrl.search);
  }
  if(surface==='education'){
-  if(path==='/')return NextResponse.redirect(new URL('/school',request.url));
+  // The school site teaches AI and full-stack only. Every address of a course it does not show (page, curriculum, share image, anything below it) goes to the course list permanently; unknown ids stay a plain 404.
+  const hid=path.match(/^\/school\/courses\/([^/]+)(?:\/.*)?$/);
+  if(hid){let id=hid[1];try{id=decodeURIComponent(id)}catch{}if(PUBLIC_HIDDEN.has(id))return NextResponse.redirect(new URL('/school/courses',canonical||request.url),308)}
+  // Retired and merged pages go permanently to the closest live page (old links, emails and search results keep working). The query string is not carried over.
+  const gone=retiredSchoolPage(path);
+  if(gone)return NextResponse.redirect(new URL(gone,canonical||request.url),308);
+  if(path==='/')return NextResponse.rewrite(new URL('/school',request.url));   // the bare address shows the home page itself (readers that do not follow redirects see content); its canonical address stays /school
   if(path==='/engineering')return redirect(process.env.ENGINEERING_URL,'/');
   if(path==='/services'||path.startsWith('/services/')||path==='/contact'||path==='/readiness'||path==='/privacy')return redirect(process.env.ENGINEERING_URL,path+request.nextUrl.search);
  }

@@ -1,16 +1,16 @@
 import {ImageResponse} from 'next/og';
 
 export const dynamic = 'force-dynamic';           // which website this is comes from the environment at run time
-export const alt = 'Tech Adivas and ADIVAS School of Future Technologies';
+export const alt = 'Share card for this website';   // one file serves three sites, so the alt text must be neutral
 export const size = {width: 1200, height: 630};
 export const contentType = 'image/png';
 
 /** The default share card: brand red, a clear name and one line about what the site is. */
 export default function Image() {
-  const corp = process.env.APP_SURFACE === 'engineering';
-  const name = corp ? 'TECH ADIVAS' : 'ADIVAS', sub = corp ? 'SOFTWARE SOLUTIONS PVT LTD' : 'SCHOOL OF FUTURE TECHNOLOGIES';
-  const title = corp ? 'Engineering the systems your business depends on.' : 'Technology education built on practice and proof.';
-  const line = corp ? 'Enterprise software · Applied AI · Cloud' : 'School students · College students · Working professionals';
+  const corp = process.env.APP_SURFACE === 'engineering', tcps = process.env.APP_SURFACE === 'tcps';
+  const name = tcps ? 'TCPS' : corp ? 'TECH ADIVAS' : 'ADIVAS', sub = tcps ? 'STUDY CENTRE' : corp ? 'SOFTWARE SOLUTIONS PVT LTD' : 'SCHOOL OF FUTURE TECHNOLOGIES';
+  const title = tcps ? 'Diploma and certificate courses in Madurai.' : corp ? 'Engineering the systems your business depends on.' : 'Advanced AI and full-stack engineering.';
+  const line = tcps ? 'Computing · Accounting · Programming · Design' : corp ? 'Enterprise software · Applied AI · Cloud' : 'AI · Full-stack · Cloud · Portfolio projects';
   return new ImageResponse(
     <div style={{width: '100%', height: '100%', display: 'flex', background: 'linear-gradient(135deg,#ffffff 0%,#fbf1ec 100%)', fontFamily: 'sans-serif'}}>
       <div style={{width: 18, height: '100%', background: '#da0202', display: 'flex'}} />

@@ -4,12 +4,12 @@ import {loadLib} from './load-ts.mjs';
 import {newDb} from './pg-adapter.mjs';
 
 // The learner-first layer (routes, goals, finder, sample questions, enquiries, analytics): built only from real data, honest, and free of personal data in analytics.
-const load = await loadLib(['catalogue', 'taxonomy', 'course-content', 'course-content-server', 'content-store', 'grading', 'quarantine', 'challenge', 'flagship-routes', 'audiences', 'rbac', 'mailer', 'site', 'outbox', 'enquiry', 'notifications', 'verify', 'validate', 'invalid', 'leads', 'events']);
-const tx = await load('taxonomy'), fr = await load('flagship-routes'), au = await load('audiences'), q = await load('quarantine'), ch = await load('challenge'), cc = await load('course-content-server'), L = await load('leads'), ev = await load('events');
+const load = await loadLib(['catalogue', 'taxonomy', 'course-content', 'course-content-server', 'content-store', 'grading', 'quarantine', 'challenge', 'flagship-routes', 'rbac', 'mailer', 'site', 'outbox', 'enquiry', 'notifications', 'verify', 'validate', 'invalid', 'leads', 'events']);
+const tx = await load('taxonomy'), fr = await load('flagship-routes'), q = await load('quarantine'), ch = await load('challenge'), cc = await load('course-content-server'), L = await load('leads'), ev = await load('events');
 const ids = new Set(tx.courses.map(c => c.id));
 
 test('every flagship route uses only real catalogue programmes, starts with a start step, and states what it does not make you', () => {
-  assert.ok(fr.flagshipRoutes.length >= 6 && fr.flagshipRoutes.length <= 8);
+  assert.deepEqual(fr.flagshipRoutes.map(r => r.id), ['software-development', 'applied-generative-ai'], 'only the two most future-focused routes remain');
   for (const r of fr.flagshipRoutes) {
     for (const s of r.steps) assert.ok(ids.has(s.course), `${r.id}: ${s.course} is not in the catalogue`);
     assert.ok(r.steps.some(s => s.role === 'start'), `${r.id} needs a starting step`);
@@ -21,17 +21,11 @@ test('every flagship route uses only real catalogue programmes, starts with a st
   }
 });
 
-test('no route or goal promises a job or calls an introductory course an engineering qualification', () => {
-  const text = JSON.stringify([fr.flagshipRoutes, au.audiences]).toLowerCase();
+test('no route promises a job or calls an introductory course an engineering qualification', () => {
+  const text = JSON.stringify(fr.flagshipRoutes).toLowerCase();
   assert.ok(!/guaranteed (job|placement|employment)|job guarantee|100% placement|assured (job|placement)/.test(text), 'no guarantee claims');
-  assert.ok(text.includes('we do not guarantee employment'), 'the employment boundary is stated');
+  assert.ok(/does not guarantee a developer job|do not guarantee employment/.test(text), 'the employment boundary is stated');
   assert.ok(!/become an? (ai|software) engineer|become a data scientist/.test(text));
-  for (const a of au.audiences) { assert.equal(a.faqs.length >= 3, true); assert.ok(fr.routesFor(a.id).length >= 1, `${a.slug} has at least one route`); }
-  assert.equal(new Set(au.audiences.map(a => a.slug)).size, au.audiences.length, 'goal slugs are unique');
-});
-
-test("children's routes do not require programming or professional tools to start", () => {
-  for (const r of fr.routesFor('child')) { assert.ok(/no (computer|coding) experience/i.test(r.startingKnowledge), r.id); assert.ok(!/placement assistance/i.test(r.careerScope), r.id); }
 });
 
 test('quarantined questions never reach the public challenge, and AI challenges use only AI & Data programmes', () => {
@@ -59,10 +53,10 @@ test('analytics events accept only known codes or real course ids, never persona
 test('a centre-visit request stores the callback preference and our own page path only', async () => {
   const {db, pg} = await newDb();
   await pg.query("INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role,active) VALUES('c1','Anand','c1@x.test','9000000000','p','h','s',1,'counsellor',1)");
-  await L.createLead(db, {name: 'Visit Person', phone: '9811111111', consent: true, requestType: 'visit', callbackWindow: 'evening', landing: '/school/routes/data-analytics-bi', source: 'route:data-analytics-bi'}, {emails: false});
+  await L.createLead(db, {name: 'Visit Person', phone: '9811111111', consent: true, requestType: 'visit', callbackWindow: 'evening', landing: '/school/routes/software-development', source: 'route:software-development'}, {emails: false});
   await L.createLead(db, {name: 'Other Person', phone: '9822222222', consent: true, requestType: 'visit', callbackWindow: '7pm sharp', landing: 'https://evil.example/x?y=1'}, {emails: false});
   const rows = (await pg.query('SELECT name,request_type,callback_window,landing,priority,owner_id FROM leads ORDER BY name')).rows;
-  assert.deepEqual(rows.map(r => [r.name, r.request_type, r.callback_window, r.landing, r.priority]), [['Other Person', 'visit', '', '', 'hot'], ['Visit Person', 'visit', 'evening', '/school/routes/data-analytics-bi', 'hot']]);
+  assert.deepEqual(rows.map(r => [r.name, r.request_type, r.callback_window, r.landing, r.priority]), [['Other Person', 'visit', '', '', 'hot'], ['Visit Person', 'visit', 'evening', '/school/routes/software-development', 'hot']]);
   assert.ok(rows.every(r => r.owner_id === 'c1'), 'visit requests are assigned to a counsellor');
   assert.equal((await pg.query('SELECT count(*)::int AS n FROM email_outbox')).rows[0].n, 0, 'no emails when the caller asked for none');
 });

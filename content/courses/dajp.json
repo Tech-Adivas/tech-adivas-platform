@@ -45,13 +45,13 @@
     "No database or web knowledge is assumed. Week 1 teaches the Java platform from the start."
   ],
   "tools": [
-    "JDK 17 or later long-term-support release to compile and run all code, or an equivalent supported LTS",
+    "JDK 25 or later long-term-support release to compile and run all code, or an equivalent supported LTS",
     "IntelliJ IDEA Community Edition or VS Code with Java extensions as editor and debugger, or an equivalent",
     "Maven, using the Maven wrapper where available, for builds, dependencies and tests",
     "MySQL Community Server and MySQL Workbench for schema design and queries, or a compatible equivalent",
     "Apache Tomcat as the Jakarta Servlet container for the legacy orientation weeks",
-    "Spring Boot generated with Spring Initializr, using the current stable release the lab machines support",
-    "JUnit 5, Mockito and Spring test support for unit, slice and integration tests",
+    "Spring Boot 4.1 generated with Spring Initializr, running on JDK 25; the trainer confirms the exact patch release against the official requirements page before each batch",
+    "JUnit 6, Mockito and Spring test support for unit, slice and integration tests",
     "Git with a local or free hosted remote, and Postman or curl to call APIs",
     "A free AI assistant for explaining errors and reviewing code, with no private data and every answer run and checked"
   ],
@@ -153,7 +153,7 @@
       "title": "Java platform, types, control flow and methods",
       "theory": [
         "Understand platform independence: source, javac, bytecode, the JVM and why the same .class file runs on Windows, Linux and macOS",
-        "JDK, JRE and JVM roles; installing a JDK 17 or later LTS and checking it with java -version",
+        "JDK, JRE and JVM roles; installing JDK 25 or a later LTS and checking it with java -version",
         "Primitive types, BigDecimal for money, var, casting and integer-division traps",
         "if, switch expressions, loops, and methods with overloading and return values",
         "Maven project layout from the command line and the IDE; first Git repository"
@@ -358,7 +358,7 @@
       "title": "DAO tests, JUnit for JDBC code, then HTTP basics",
       "theory": [
         "The DAO pattern: an interface, a JDBC implementation and keeping SQL out of business code",
-        "JUnit 5 for DAOs against a throwaway test schema, and Mockito for the layer above",
+        "JUnit 6 for DAOs against a throwaway test schema, and Mockito for the layer above",
         "Choose a test that exposes a bug: boundary values, empty results, duplicates and failed constraints",
         "HTTP as request and response: URL, method, headers, status classes and body",
         "Using browser developer tools and curl to inspect a real request"
@@ -391,7 +391,7 @@
       "module": "M3",
       "title": "HTTP in depth and the servlet container",
       "theory": [
-        "Understand why databases are used: persistence, shared access, integrity and queries, compared with files",
+        "Recap why servlet code reads from a database instead of files: persistence, shared access, integrity and queries",
         "HTTP methods, idempotency, cookies, caching headers and HTTPS in outline",
         "A servlet container (Apache Tomcat) and the Jakarta Servlet specification at a high level",
         "Servlet lifecycle: init, service, destroy, and annotation mapping versus web.xml",
@@ -1020,7 +1020,7 @@
     }
   ],
   "assessmentBlueprint": {
-    "weeklyFormat": "Suggested weighting (for academic approval): weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
+    "weeklyFormat": "Suggested weighting: weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
     "practical": "Portfolio project output: Working tested software application with source code and technical README. Suggested passing criteria: 70% suggested (60% for entry foundation / short interventions); practical evidence mandatory. Rubric focus: Code quality, security, testing and demonstration. Institute certificate only; external/vendor certification separate.",
     "rubric": [
       {
@@ -1048,189 +1048,6 @@
     "Builds a foundation for further study of cloud deployment, microservices and messaging."
   ],
   "questions": [
-    {
-      "id": "dj-s1",
-      "week": 1,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Understand platform independence",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 2,
-      "en": {
-        "q": "A Java program written on a Windows laptop runs unchanged on a Linux computer. Which part makes this possible?",
-        "options": [
-          "The monitor",
-          "The keyboard",
-          "The Java Virtual Machine (JVM)",
-          "The mouse"
-        ],
-        "explain": "Java is compiled into bytecode, and each system has its own JVM that runs the same bytecode.",
-        "hint": "Each computer has its own Java engine."
-      },
-      "ta": {
-        "q": "Windows மடிக்கணினியில் எழுதிய Java நிரல் மாற்றமின்றி Linux கணினியிலும் இயங்குகிறது. இதற்குக் காரணமான பகுதி எது?",
-        "options": [
-          "மானிட்டர்",
-          "விசைப்பலகை",
-          "Java Virtual Machine (JVM)",
-          "மவுஸ்"
-        ],
-        "explain": "Java பைட்கோடாகத் தொகுக்கப்படும்; ஒவ்வொரு கணினியிலும் உள்ள JVM அந்த ஒரே பைட்கோடை இயக்கும்.",
-        "hint": "ஒவ்வொரு கணினியிலும் தனக்கான Java இயந்திரம் இருக்கும்."
-      },
-      "outcome": "O1",
-      "outcomeAuto": true
-    },
-    {
-      "id": "dj-s2",
-      "week": 13,
-      "tier": "school",
-      "type": "match",
-      "skill": "Relate web terms to a restaurant",
-      "difficulty": 1,
-      "marks": 3,
-      "en": {
-        "q": "Match each web term with the restaurant idea.",
-        "pairs": [
-          {
-            "l": "Client (browser)",
-            "r": "The customer"
-          },
-          {
-            "l": "Server",
-            "r": "The kitchen"
-          },
-          {
-            "l": "Request",
-            "r": "The order slip"
-          },
-          {
-            "l": "Response",
-            "r": "The served food"
-          }
-        ],
-        "explain": "The browser asks (request), the server prepares the answer, and the response comes back, like ordering and being served.",
-        "hint": "Who asks and who prepares?"
-      },
-      "ta": {
-        "q": "ஒவ்வொரு வலைச் சொல்லையும் உணவகக் கருத்துடன் பொருத்துக.",
-        "pairs": [
-          {
-            "l": "Client (browser)",
-            "r": "வாடிக்கையாளர்"
-          },
-          {
-            "l": "Server",
-            "r": "சமையலறை"
-          },
-          {
-            "l": "Request",
-            "r": "ஆர்டர் சீட்டு"
-          },
-          {
-            "l": "Response",
-            "r": "பரிமாறிய உணவு"
-          }
-        ],
-        "explain": "உலாவி கேட்கும் (request), சேவையகம் தயாரிக்கும், பதில் (response) திரும்பி வரும்; ஆர்டர் செய்து உணவு பெறுவது போல.",
-        "hint": "யார் கேட்கிறார், யார் தயாரிக்கிறார்?"
-      },
-      "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Browser sends request",
-            "ta": "உலாவி கோரிக்கை அனுப்புகிறது"
-          },
-          {
-            "en": "Server runs Java code",
-            "ta": "சேவையகம் Java குறியீட்டை இயக்குகிறது"
-          },
-          {
-            "en": "Database is queried",
-            "ta": "தரவுத்தளம் வினவப்படுகிறது"
-          },
-          {
-            "en": "Response returns to browser",
-            "ta": "பதில் உலாவிக்குத் திரும்புகிறது"
-          }
-        ],
-        "alt": {
-          "en": "Browser request to server, database query and response back.",
-          "ta": "உலாவி கோரிக்கை, சேவையகம், தரவுத்தள வினவல், பதில் என்ற ஓட்டம்."
-        }
-      },
-      "outcome": "O4",
-      "outcomeAuto": true
-    },
-    {
-      "id": "dj-s3",
-      "week": 9,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Understand why databases are used",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 1,
-      "en": {
-        "q": "A school moves its fee register from paper to a database. What is the biggest benefit?",
-        "options": [
-          "The paper becomes heavier",
-          "Records can be searched and updated quickly and by many staff safely",
-          "Fees are cancelled automatically",
-          "Nobody needs a password"
-        ],
-        "explain": "A database stores records in an organised way so they can be searched, updated and shared with rules.",
-        "hint": "Think about finding one student's record."
-      },
-      "ta": {
-        "q": "ஒரு பள்ளி தன் கட்டணப் பதிவேட்டைக் காகிதத்திலிருந்து தரவுத்தளத்துக்கு மாற்றுகிறது. மிகப்பெரிய பயன் எது?",
-        "options": [
-          "காகிதம் கனமாகும்",
-          "பதிவுகளை விரைவாகத் தேடவும் மாற்றவும் பலர் பாதுகாப்பாகப் பயன்படுத்தவும் முடியும்",
-          "கட்டணங்கள் தானாக ரத்தாகும்",
-          "யாருக்கும் கடவுச்சொல் தேவையில்லை"
-        ],
-        "explain": "தரவுத்தளம் பதிவுகளை ஒழுங்காகச் சேமிப்பதால் தேடுவது, மாற்றுவது, விதிகளுடன் பகிர்வது எளிது.",
-        "hint": "ஒரு மாணவரின் பதிவைக் கண்டுபிடிப்பதை நினைத்துப் பாருங்கள்."
-      },
-      "outcome": "O3",
-      "outcomeAuto": true
-    },
-    {
-      "id": "dj-s4",
-      "week": 14,
-      "tier": "school",
-      "type": "sequence",
-      "skill": "Order what happens when a page opens",
-      "difficulty": 1,
-      "marks": 2,
-      "en": {
-        "q": "Arrange what happens when you open a website.",
-        "items": [
-          "You type the website address",
-          "The browser sends a request to the server",
-          "The server prepares the page",
-          "The browser shows the page"
-        ],
-        "explain": "Every page view follows the order: ask, prepare, show.",
-        "hint": "Someone must ask before anything is sent."
-      },
-      "ta": {
-        "q": "ஒரு வலைத்தளத்தைத் திறக்கும்போது நடப்பவற்றை வரிசைப்படுத்துக.",
-        "items": [
-          "நீங்கள் வலைத்தள முகவரியைத் தட்டச்சு செய்கிறீர்கள்",
-          "உலாவி சேவையகத்துக்குக் கோரிக்கை அனுப்புகிறது",
-          "சேவையகம் பக்கத்தைத் தயாரிக்கிறது",
-          "உலாவி பக்கத்தைக் காட்டுகிறது"
-        ],
-        "explain": "ஒவ்வொரு பக்கக் காட்சியும் கேட்பது, தயாரிப்பது, காட்டுவது என்ற வரிசையில் நடக்கும்.",
-        "hint": "எதுவும் அனுப்பப்படும் முன் யாராவது கேட்க வேண்டும்."
-      },
-      "outcome": "O4",
-      "outcomeAuto": true
-    },
     {
       "id": "dj-c1",
       "week": 4,
@@ -1278,7 +1095,7 @@
       "marks": 2,
       "answer": 1,
       "en": {
-        "q": "What is printed?",
+        "q": "What is printed by this HashMap code?",
         "scenario": "Map<String, Integer> m = new HashMap<>();\nm.put(\"A\", 1);\nm.put(\"B\", 2);\nm.put(\"A\", 3);\nSystem.out.println(m.size() + \" \" + m.get(\"A\"));",
         "options": [
           "3 1",
@@ -1290,7 +1107,7 @@
         "hint": "Map keys are unique."
       },
       "ta": {
-        "q": "என்ன அச்சாகும்?",
+        "q": "What is printed by this HashMap code?",
         "scenario": "குறியீடு:\nMap<String, Integer> m = new HashMap<>();\nm.put(\"A\", 1);\nm.put(\"B\", 2);\nm.put(\"A\", 3);\nSystem.out.println(m.size() + \" \" + m.get(\"A\"));",
         "options": [
           "3 1",
@@ -1609,6 +1426,1141 @@
       "scope": "course",
       "outcome": "O6",
       "outcomeAuto": true
+    },
+    {
+      "id": "dj-c5",
+      "week": 1,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Predict integer division",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "What does this integer division print?",
+        "scenario": "int x = 7, y = 2;\ndouble r = x / y;\nSystem.out.println(r);",
+        "options": [
+          "3.5",
+          "3.0",
+          "3",
+          "4.0"
+        ],
+        "explain": "x / y uses two ints, so the division is done as integers first and gives 3. Only then is 3 widened to the double 3.0. Write (double) x / y to get 3.5.",
+        "hint": "Division happens before the result is stored in a double."
+      },
+      "ta": {
+        "q": "What does this integer division print?",
+        "scenario": "int x = 7, y = 2;\ndouble r = x / y;\nSystem.out.println(r);",
+        "options": [
+          "3.5",
+          "3.0",
+          "3",
+          "4.0"
+        ],
+        "explain": "x / y uses two ints, so the division is done as integers first and gives 3. Only then is 3 widened to the double 3.0. Write (double) x / y to get 3.5.",
+        "hint": "Division happens before the result is stored in a double."
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c6",
+      "week": 1,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Know why money is not stored in double",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "What does this double comparison print?",
+        "scenario": "System.out.println(0.1 + 0.2 == 0.3);",
+        "options": [
+          "true",
+          "false",
+          "Compilation error",
+          "0.3"
+        ],
+        "explain": "double cannot store 0.1 and 0.2 exactly, so the sum is not exactly 0.3 and == gives false. This is why shop billing code uses BigDecimal for money.",
+        "hint": "Think about how decimals are stored in binary."
+      },
+      "ta": {
+        "q": "What does this double comparison print?",
+        "scenario": "System.out.println(0.1 + 0.2 == 0.3);",
+        "options": [
+          "true",
+          "false",
+          "Compilation error",
+          "0.3"
+        ],
+        "explain": "double cannot store 0.1 and 0.2 exactly, so the sum is not exactly 0.3 and == gives false. This is why shop billing code uses BigDecimal for money.",
+        "hint": "Think about how decimals are stored in binary."
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c7",
+      "week": 2,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Use records",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "What does this record comparison print?",
+        "scenario": "record P(int x) { }\n...\nP a = new P(1);\nP b = new P(1);\nSystem.out.println(a.equals(b) + \" \" + a);",
+        "options": [
+          "false P@1",
+          "true P[x=1]",
+          "true P(1)",
+          "false P[x=1]"
+        ],
+        "explain": "A record generates equals, hashCode and toString from its components. Equal values make equals true, and toString prints P[x=1]. A normal class without equals would give false.",
+        "hint": "Records compare by their data, not by address."
+      },
+      "ta": {
+        "q": "What does this record comparison print?",
+        "scenario": "record P(int x) { }\n...\nP a = new P(1);\nP b = new P(1);\nSystem.out.println(a.equals(b) + \" \" + a);",
+        "options": [
+          "false P@1",
+          "true P[x=1]",
+          "true P(1)",
+          "false P[x=1]"
+        ],
+        "explain": "A record generates equals, hashCode and toString from its components. Equal values make equals true, and toString prints P[x=1]. A normal class without equals would give false.",
+        "hint": "Records compare by their data, not by address."
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c8",
+      "week": 2,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Compare strings correctly",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "What does this string comparison print?",
+        "scenario": "String s = new String(\"hi\");\nString t = new String(\"hi\");\nSystem.out.println((s == t) + \" \" + s.equals(t));",
+        "options": [
+          "true true",
+          "true false",
+          "false true",
+          "false false"
+        ],
+        "explain": "new String creates two separate objects, so == (same object) is false. equals compares the text, so it is true. Use equals for text.",
+        "hint": "== compares references."
+      },
+      "ta": {
+        "q": "What does this string comparison print?",
+        "scenario": "String s = new String(\"hi\");\nString t = new String(\"hi\");\nSystem.out.println((s == t) + \" \" + s.equals(t));",
+        "options": [
+          "true true",
+          "true false",
+          "false true",
+          "false false"
+        ],
+        "explain": "new String creates two separate objects, so == (same object) is false. equals compares the text, so it is true. Use equals for text.",
+        "hint": "== compares references."
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c9",
+      "week": 2,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Explain why equals and hashCode matter",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "A class Item has a name field but no equals or hashCode. Two Item objects are created with the same name \"a\" and both are added to a HashSet<Item>. What is set.size()?",
+        "options": [
+          "1",
+          "2",
+          "0",
+          "It throws an exception"
+        ],
+        "explain": "Without equals and hashCode the default identity versions are used, so two different objects are different elements. Size is 2. Override both to treat equal names as one item.",
+        "hint": "Default equals checks whether it is the same object."
+      },
+      "ta": {
+        "q": "A class Item has a name field but no equals or hashCode. Two Item objects are created with the same name \"a\" and both are added to a HashSet<Item>. What is set.size()?",
+        "options": [
+          "1",
+          "2",
+          "0",
+          "It throws an exception"
+        ],
+        "explain": "Without equals and hashCode the default identity versions are used, so two different objects are different elements. Size is 2. Override both to treat equal names as one item.",
+        "hint": "Default equals checks whether it is the same object."
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c10",
+      "week": 3,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Trace try and finally",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "What is the output order of f()?",
+        "scenario": "static int f() {\n  try { return 1; }\n  finally { System.out.println(\"F\"); }\n}\nSystem.out.println(f());",
+        "options": [
+          "1 then F",
+          "F then 1",
+          "F only",
+          "1 only"
+        ],
+        "explain": "The finally block runs before the method actually returns, so F is printed first and then the returned 1 is printed by the caller.",
+        "hint": "finally always runs before control leaves the method."
+      },
+      "ta": {
+        "q": "What is the output order of f()?",
+        "scenario": "static int f() {\n  try { return 1; }\n  finally { System.out.println(\"F\"); }\n}\nSystem.out.println(f());",
+        "options": [
+          "1 then F",
+          "F then 1",
+          "F only",
+          "1 only"
+        ],
+        "explain": "The finally block runs before the method actually returns, so F is printed first and then the returned 1 is printed by the caller.",
+        "hint": "finally always runs before control leaves the method."
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c11",
+      "week": 3,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Read a stream pipeline",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "What does this stream pipeline print?",
+        "scenario": "List<Integer> r = List.of(1, 2, 3, 4).stream()\n  .filter(n -> n % 2 == 0)\n  .map(n -> n * n)\n  .toList();\nSystem.out.println(r);",
+        "options": [
+          "[2, 4]",
+          "[4, 16]",
+          "[1, 9]",
+          "[1, 4, 9, 16]"
+        ],
+        "explain": "filter keeps 2 and 4, then map squares them to 4 and 16. A common mistake is reading map before filter.",
+        "hint": "Apply filter first, then map."
+      },
+      "ta": {
+        "q": "What does this stream pipeline print?",
+        "scenario": "List<Integer> r = List.of(1, 2, 3, 4).stream()\n  .filter(n -> n % 2 == 0)\n  .map(n -> n * n)\n  .toList();\nSystem.out.println(r);",
+        "options": [
+          "[2, 4]",
+          "[4, 16]",
+          "[1, 9]",
+          "[1, 4, 9, 16]"
+        ],
+        "explain": "filter keeps 2 and 4, then map squares them to 4 and 16. A common mistake is reading map before filter.",
+        "hint": "Apply filter first, then map."
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c12",
+      "week": 5,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Filter grouped results",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "A report must list only departments with more than 5 employees. Which SQL clause filters the groups after GROUP BY?",
+        "options": [
+          "WHERE COUNT(*) > 5",
+          "HAVING COUNT(*) > 5",
+          "ORDER BY COUNT(*) > 5",
+          "LIMIT 5"
+        ],
+        "explain": "WHERE filters rows before grouping and cannot use aggregates. HAVING filters groups after GROUP BY, so HAVING COUNT(*) > 5 is correct.",
+        "hint": "The condition uses an aggregate on groups."
+      },
+      "ta": {
+        "q": "A report must list only departments with more than 5 employees. Which SQL clause filters the groups after GROUP BY?",
+        "options": [
+          "WHERE COUNT(*) > 5",
+          "HAVING COUNT(*) > 5",
+          "ORDER BY COUNT(*) > 5",
+          "LIMIT 5"
+        ],
+        "explain": "WHERE filters rows before grouping and cannot use aggregates. HAVING filters groups after GROUP BY, so HAVING COUNT(*) > 5 is correct.",
+        "hint": "The condition uses an aggregate on groups."
+      },
+      "scope": "course",
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c13",
+      "week": 5,
+      "tier": "college",
+      "type": "match",
+      "skill": "Match SQL clauses to their job",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each SQL part to what it does.",
+        "pairs": [
+          {
+            "l": "INNER JOIN",
+            "r": "Keeps only rows that match in both tables"
+          },
+          {
+            "l": "LEFT JOIN",
+            "r": "Keeps all left-table rows even without a match"
+          },
+          {
+            "l": "GROUP BY",
+            "r": "Collects rows into groups for aggregates"
+          },
+          {
+            "l": "ORDER BY",
+            "r": "Sorts the result rows"
+          }
+        ],
+        "explain": "Joins decide which rows are combined, GROUP BY builds groups for COUNT or SUM, and ORDER BY only sorts the output.",
+        "hint": "Think about which rows survive each clause."
+      },
+      "ta": {
+        "q": "Match each SQL part to what it does.",
+        "pairs": [
+          {
+            "l": "INNER JOIN",
+            "r": "Keeps only rows that match in both tables"
+          },
+          {
+            "l": "LEFT JOIN",
+            "r": "Keeps all left-table rows even without a match"
+          },
+          {
+            "l": "GROUP BY",
+            "r": "Collects rows into groups for aggregates"
+          },
+          {
+            "l": "ORDER BY",
+            "r": "Sorts the result rows"
+          }
+        ],
+        "explain": "Joins decide which rows are combined, GROUP BY builds groups for COUNT or SUM, and ORDER BY only sorts the output.",
+        "hint": "Think about which rows survive each clause."
+      },
+      "scope": "course",
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c14",
+      "week": 7,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Spot SQL injection",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "A login method builds SQL by joining text. A user types x' OR '1'='1 as the name. What is the effect?",
+        "scenario": "String sql = \"SELECT * FROM users WHERE name = '\" + n + \"'\";",
+        "options": [
+          "The query matches no rows",
+          "The condition becomes always true and rows are returned",
+          "The database refuses the query before running it",
+          "Only a case-insensitive match happens"
+        ],
+        "explain": "The input closes the quote and adds OR '1'='1', which is always true, so the query can return every user. PreparedStatement with ? keeps input as data and prevents this.",
+        "hint": "The input becomes part of the SQL text."
+      },
+      "ta": {
+        "q": "A login method builds SQL by joining text. A user types x' OR '1'='1 as the name. What is the effect?",
+        "scenario": "String sql = \"SELECT * FROM users WHERE name = '\" + n + \"'\";",
+        "options": [
+          "The query matches no rows",
+          "The condition becomes always true and rows are returned",
+          "The database refuses the query before running it",
+          "Only a case-insensitive match happens"
+        ],
+        "explain": "The input closes the quote and adds OR '1'='1', which is always true, so the query can return every user. PreparedStatement with ? keeps input as data and prevents this.",
+        "hint": "The input becomes part of the SQL text."
+      },
+      "scope": "course",
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c15",
+      "week": 9,
+      "tier": "college",
+      "type": "match",
+      "skill": "Match HTTP status codes",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each HTTP status code with its meaning.",
+        "pairs": [
+          {
+            "l": "200",
+            "r": "OK, request succeeded"
+          },
+          {
+            "l": "302",
+            "r": "Redirect to another URL"
+          },
+          {
+            "l": "404",
+            "r": "Resource not found"
+          },
+          {
+            "l": "500",
+            "r": "Server failed to handle the request"
+          }
+        ],
+        "explain": "2xx means success, 3xx redirection, 4xx a problem with the request and 5xx a server fault.",
+        "hint": "First digit gives the class."
+      },
+      "ta": {
+        "q": "Match each HTTP status code with its meaning.",
+        "pairs": [
+          {
+            "l": "200",
+            "r": "OK, request succeeded"
+          },
+          {
+            "l": "302",
+            "r": "Redirect to another URL"
+          },
+          {
+            "l": "404",
+            "r": "Resource not found"
+          },
+          {
+            "l": "500",
+            "r": "Server failed to handle the request"
+          }
+        ],
+        "explain": "2xx means success, 3xx redirection, 4xx a problem with the request and 5xx a server fault.",
+        "hint": "First digit gives the class."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Browser sends request",
+            "ta": "உலாவி கோரிக்கை அனுப்புகிறது"
+          },
+          {
+            "en": "Server runs Java code",
+            "ta": "சேவையகம் Java குறியீட்டை இயக்குகிறது"
+          },
+          {
+            "en": "Database is queried",
+            "ta": "தரவுத்தளம் வினவப்படுகிறது"
+          },
+          {
+            "en": "Response returns to browser",
+            "ta": "பதில் உலாவிக்குத் திரும்புகிறது"
+          }
+        ],
+        "alt": {
+          "en": "Browser request to server, database query and response back.",
+          "ta": "உலாவி கோரிக்கை, சேவையகம், தரவுத்தள வினவல், பதில் என்ற ஓட்டம்."
+        }
+      },
+      "scope": "course",
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c16",
+      "week": 10,
+      "tier": "college",
+      "type": "sequence",
+      "skill": "Order the servlet lifecycle",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Arrange the lifecycle of a servlet in the container.",
+        "items": [
+          "The container loads the servlet class and creates one instance",
+          "The container calls init() once",
+          "For each request the container calls service(), which calls doGet or doPost",
+          "On shutdown the container calls destroy()"
+        ],
+        "explain": "One instance is created and initialised once, handles many requests, and is destroyed when the application stops.",
+        "hint": "Create, initialise, serve many times, destroy."
+      },
+      "ta": {
+        "q": "Arrange the lifecycle of a servlet in the container.",
+        "items": [
+          "The container loads the servlet class and creates one instance",
+          "The container calls init() once",
+          "For each request the container calls service(), which calls doGet or doPost",
+          "On shutdown the container calls destroy()"
+        ],
+        "explain": "One instance is created and initialised once, handles many requests, and is destroyed when the application stops.",
+        "hint": "Create, initialise, serve many times, destroy."
+      },
+      "scope": "course",
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c17",
+      "week": 10,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Understand sessions and cookies",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "A servlet app stores the logged-in user in HttpSession. What does the browser cookie normally hold?",
+        "options": [
+          "The user's password",
+          "The whole user object",
+          "A session id that the server uses to find the stored data",
+          "The SQL connection"
+        ],
+        "explain": "Session data stays on the server. The cookie, usually JSESSIONID, carries only an id. Storing passwords or objects in cookies is a common mistake.",
+        "hint": "Data stays on the server."
+      },
+      "ta": {
+        "q": "A servlet app stores the logged-in user in HttpSession. What does the browser cookie normally hold?",
+        "options": [
+          "The user's password",
+          "The whole user object",
+          "A session id that the server uses to find the stored data",
+          "The SQL connection"
+        ],
+        "explain": "Session data stays on the server. The cookie, usually JSESSIONID, carries only an id. Storing passwords or objects in cookies is a common mistake.",
+        "hint": "Data stays on the server."
+      },
+      "scope": "course",
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-c18",
+      "week": 13,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Explain dependency injection",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "In Spring Boot, what happens with this class?",
+        "scenario": "@Service\nclass CourseService {\n  private final CourseRepository repo;\n  CourseService(CourseRepository repo) {\n    this.repo = repo;\n  }\n}",
+        "options": [
+          "The code fails because new is never called",
+          "Spring finds a CourseRepository bean and passes it to the constructor",
+          "repo stays null until a setter is called",
+          "Every request creates a new CourseRepository by hand"
+        ],
+        "explain": "Spring creates beans and injects their dependencies through the constructor. You do not call new for the repository, and constructor injection keeps the field final.",
+        "hint": "Spring builds the objects for you."
+      },
+      "ta": {
+        "q": "In Spring Boot, what happens with this class?",
+        "scenario": "@Service\nclass CourseService {\n  private final CourseRepository repo;\n  CourseService(CourseRepository repo) {\n    this.repo = repo;\n  }\n}",
+        "options": [
+          "The code fails because new is never called",
+          "Spring finds a CourseRepository bean and passes it to the constructor",
+          "repo stays null until a setter is called",
+          "Every request creates a new CourseRepository by hand"
+        ],
+        "explain": "Spring creates beans and injects their dependencies through the constructor. You do not call new for the repository, and constructor injection keeps the field final.",
+        "hint": "Spring builds the objects for you."
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p5",
+      "week": 3,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Order of try-with-resources closing",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "In what order are the resources opened and closed?",
+        "scenario": "try (R a = new R(\"A\"); R b = new R(\"B\")) {\n  System.out.println(\"body\");\n}\n// R prints \"open X\" in its constructor\n// and \"close X\" in close()",
+        "options": [
+          "open A, open B, body, close A, close B",
+          "open A, open B, body, close B, close A",
+          "open A, body, open B, close B, close A",
+          "body, open A, open B, close A, close B"
+        ],
+        "explain": "Resources open in the order written and close in reverse order, B before A, after the body finishes.",
+        "hint": "Last opened is first closed."
+      },
+      "ta": {
+        "q": "In what order are the resources opened and closed?",
+        "scenario": "try (R a = new R(\"A\"); R b = new R(\"B\")) {\n  System.out.println(\"body\");\n}\n// R prints \"open X\" in its constructor\n// and \"close X\" in close()",
+        "options": [
+          "open A, open B, body, close A, close B",
+          "open A, open B, body, close B, close A",
+          "open A, body, open B, close B, close A",
+          "body, open A, open B, close A, close B"
+        ],
+        "explain": "Resources open in the order written and close in reverse order, B before A, after the body finishes.",
+        "hint": "Last opened is first closed."
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p6",
+      "week": 4,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Fix a race condition",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Two threads each run counter++ 1000 times on a shared int field. The final value is sometimes below 2000. Which fix is correct?",
+        "options": [
+          "Make the field private",
+          "Use AtomicInteger.incrementAndGet() or synchronise the update",
+          "Call Thread.sleep(1) in the loop",
+          "Declare the field final"
+        ],
+        "explain": "counter++ is read, add, write, so two threads can overwrite each other. An atomic or synchronised update makes it one safe step. Sleeping only hides the bug.",
+        "hint": "The increment is not one step."
+      },
+      "ta": {
+        "q": "Two threads each run counter++ 1000 times on a shared int field. The final value is sometimes below 2000. Which fix is correct?",
+        "options": [
+          "Make the field private",
+          "Use AtomicInteger.incrementAndGet() or synchronise the update",
+          "Call Thread.sleep(1) in the loop",
+          "Declare the field final"
+        ],
+        "explain": "counter++ is read, add, write, so two threads can overwrite each other. An atomic or synchronised update makes it one safe step. Sleeping only hides the bug.",
+        "hint": "The increment is not one step."
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p7",
+      "week": 4,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "Use executors safely",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": [
+        0,
+        1
+      ],
+      "en": {
+        "q": "Which statements about ExecutorService are correct?",
+        "options": [
+          "Future.get() waits until the task has finished",
+          "Call shutdown() when finished, or pool threads may keep the program alive",
+          "submit() runs the task on the calling thread",
+          "Creating a new Thread for every request is always better than using a pool"
+        ],
+        "explain": "A pool reuses worker threads and runs tasks on them, not on the caller. Future.get blocks for the result, and non-daemon workers keep the JVM running until shutdown.",
+        "hint": "Pools run work on their own threads and must be closed."
+      },
+      "ta": {
+        "q": "Which statements about ExecutorService are correct?",
+        "options": [
+          "Future.get() waits until the task has finished",
+          "Call shutdown() when finished, or pool threads may keep the program alive",
+          "submit() runs the task on the calling thread",
+          "Creating a new Thread for every request is always better than using a pool"
+        ],
+        "explain": "A pool reuses worker threads and runs tasks on them, not on the caller. Future.get blocks for the result, and non-daemon workers keep the JVM running until shutdown.",
+        "hint": "Pools run work on their own threads and must be closed."
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p8",
+      "week": 6,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Read a ResultSet correctly",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "What happens at line 2 for a query that returns rows?",
+        "scenario": "ResultSet rs = ps.executeQuery();\nint id = rs.getInt(1);\nwhile (rs.next()) { ... }",
+        "options": [
+          "id gets the first row's value",
+          "A SQLException is thrown because next() was not called",
+          "id is 0",
+          "The code does not compile"
+        ],
+        "explain": "A new ResultSet cursor sits before the first row. Call rs.next() first, then read columns. Reading earlier throws SQLException.",
+        "hint": "Where does the cursor start?"
+      },
+      "ta": {
+        "q": "What happens at line 2 for a query that returns rows?",
+        "scenario": "ResultSet rs = ps.executeQuery();\nint id = rs.getInt(1);\nwhile (rs.next()) { ... }",
+        "options": [
+          "id gets the first row's value",
+          "A SQLException is thrown because next() was not called",
+          "id is 0",
+          "The code does not compile"
+        ],
+        "explain": "A new ResultSet cursor sits before the first row. Call rs.next() first, then read columns. Reading earlier throws SQLException.",
+        "hint": "Where does the cursor start?"
+      },
+      "scope": "course",
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p9",
+      "week": 7,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Order a JDBC transaction",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Arrange the steps of a safe JDBC transfer between two accounts.",
+        "items": [
+          "Get a Connection from the pool",
+          "Call setAutoCommit(false)",
+          "Run the debit and credit updates",
+          "Call commit(), or rollback() if an exception occurred",
+          "Close the connection to return it to the pool"
+        ],
+        "explain": "Auto-commit must be off before the updates so both belong to one transaction, which is then committed or rolled back as a whole.",
+        "hint": "Turn off auto-commit before updating."
+      },
+      "ta": {
+        "q": "Arrange the steps of a safe JDBC transfer between two accounts.",
+        "items": [
+          "Get a Connection from the pool",
+          "Call setAutoCommit(false)",
+          "Run the debit and credit updates",
+          "Call commit(), or rollback() if an exception occurred",
+          "Close the connection to return it to the pool"
+        ],
+        "explain": "Auto-commit must be off before the updates so both belong to one transaction, which is then committed or rolled back as a whole.",
+        "hint": "Turn off auto-commit before updating."
+      },
+      "scope": "course",
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p10",
+      "week": 11,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Prevent XSS in JSP",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "A JSP prints a search box value with ${param.q} directly inside HTML, and a user sends <script>alert(1)</script> as q. What is the risk and fix?",
+        "options": [
+          "No risk, the container escapes it automatically",
+          "Script injection (XSS); output it with <c:out value=\"${param.q}\"/>",
+          "SQL injection; use PreparedStatement",
+          "Session fixation; change the cookie name"
+        ],
+        "explain": "Raw output lets user input run as script in the browser. c:out escapes special characters. PreparedStatement protects SQL, not HTML.",
+        "hint": "The problem appears in the browser, not the database."
+      },
+      "ta": {
+        "q": "A JSP prints a search box value with ${param.q} directly inside HTML, and a user sends <script>alert(1)</script> as q. What is the risk and fix?",
+        "options": [
+          "No risk, the container escapes it automatically",
+          "Script injection (XSS); output it with <c:out value=\"${param.q}\"/>",
+          "SQL injection; use PreparedStatement",
+          "Session fixation; change the cookie name"
+        ],
+        "explain": "Raw output lets user input run as script in the browser. c:out escapes special characters. PreparedStatement protects SQL, not HTML.",
+        "hint": "The problem appears in the browser, not the database."
+      },
+      "scope": "course",
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p11",
+      "week": 14,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Map request data in a controller",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Which URL calls this method and gives id the value 5?",
+        "scenario": "@GetMapping(\"/courses/{id}\")\npublic Course get(@PathVariable Long id) { ... }",
+        "options": [
+          "GET /courses?id=5",
+          "GET /courses/5",
+          "POST /courses/5",
+          "GET /course/5"
+        ],
+        "explain": "{id} in the mapping takes the value from the path segment, so GET /courses/5 matches. ?id=5 would need @RequestParam, and POST is a different method.",
+        "hint": "Path variables sit inside the URL path."
+      },
+      "ta": {
+        "q": "Which URL calls this method and gives id the value 5?",
+        "scenario": "@GetMapping(\"/courses/{id}\")\npublic Course get(@PathVariable Long id) { ... }",
+        "options": [
+          "GET /courses?id=5",
+          "GET /courses/5",
+          "POST /courses/5",
+          "GET /course/5"
+        ],
+        "explain": "{id} in the mapping takes the value from the path segment, so GET /courses/5 matches. ?id=5 would need @RequestParam, and POST is a different method.",
+        "hint": "Path variables sit inside the URL path."
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p12",
+      "week": 15,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Place a business rule in the service layer",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "The rule 'a student cannot enrol in the same course twice' should live where?",
+        "options": [
+          "In the controller's URL mapping",
+          "In the service layer, which checks it before calling the repository",
+          "In the JSON field names of the response",
+          "In the HTML page only"
+        ],
+        "explain": "The service layer holds business rules so they apply to every caller. Controllers handle HTTP, and a rule only in the page can be bypassed.",
+        "hint": "Which layer owns the rules?"
+      },
+      "ta": {
+        "q": "The rule 'a student cannot enrol in the same course twice' should live where?",
+        "options": [
+          "In the controller's URL mapping",
+          "In the service layer, which checks it before calling the repository",
+          "In the JSON field names of the response",
+          "In the HTML page only"
+        ],
+        "explain": "The service layer holds business rules so they apply to every caller. Controllers handle HTTP, and a rule only in the page can be bypassed.",
+        "hint": "Which layer owns the rules?"
+      },
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "Controller (HTTP)",
+            "ta": "கட்டுப்படுத்தி (HTTP)"
+          },
+          {
+            "en": "Service (business rules)",
+            "ta": "Service (வணிக விதிகள்)"
+          },
+          {
+            "en": "Repository (JPA)",
+            "ta": "களஞ்சியம் (JPA)"
+          },
+          {
+            "en": "MySQL database",
+            "ta": "MySQL தரவுத்தளம்"
+          }
+        ],
+        "alt": {
+          "en": "Spring Boot layers from controller to database.",
+          "ta": "controller முதல் தரவுத்தளம் வரை Spring Boot அடுக்குகள்."
+        }
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p13",
+      "week": 16,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "Apply Bean Validation",
+      "difficulty": 2,
+      "marks": 3,
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "en": {
+        "q": "Which statements about validating a request body in Spring Boot are correct?",
+        "options": [
+          "@Valid on the @RequestBody parameter makes the constraints run",
+          "@NotBlank rejects null, empty and whitespace-only strings",
+          "A failed validation normally returns 500 Internal Server Error",
+          "A @RestControllerAdvice class can turn validation errors into one clear JSON error format"
+        ],
+        "explain": "Constraints run only when @Valid is present. A failure is a client error (400), not a server fault, and central error handling keeps responses consistent.",
+        "hint": "Failed validation is the client's mistake."
+      },
+      "ta": {
+        "q": "Which statements about validating a request body in Spring Boot are correct?",
+        "options": [
+          "@Valid on the @RequestBody parameter makes the constraints run",
+          "@NotBlank rejects null, empty and whitespace-only strings",
+          "A failed validation normally returns 500 Internal Server Error",
+          "A @RestControllerAdvice class can turn validation errors into one clear JSON error format"
+        ],
+        "explain": "Constraints run only when @Valid is present. A failure is a client error (400), not a server fault, and central error handling keeps responses consistent.",
+        "hint": "Failed validation is the client's mistake."
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p14",
+      "week": 19,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Recognise the N+1 query problem",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "With lazy loading, what does this code usually cause for 20 courses?",
+        "scenario": "List<Course> cs = courseRepo.findAll();\nfor (Course c : cs) {\n  System.out.println(c.getEnrolments().size());\n}",
+        "options": [
+          "One query in total",
+          "About 21 queries: one for courses and one per course for enrolments",
+          "Two queries in total",
+          "No queries, because lazy means never"
+        ],
+        "explain": "findAll loads courses with one query, then each lazy collection is loaded with its own query. Fix it with a fetch join or an entity graph.",
+        "hint": "One query for the list plus one per item."
+      },
+      "ta": {
+        "q": "With lazy loading, what does this code usually cause for 20 courses?",
+        "scenario": "List<Course> cs = courseRepo.findAll();\nfor (Course c : cs) {\n  System.out.println(c.getEnrolments().size());\n}",
+        "options": [
+          "One query in total",
+          "About 21 queries: one for courses and one per course for enrolments",
+          "Two queries in total",
+          "No queries, because lazy means never"
+        ],
+        "explain": "findAll loads courses with one query, then each lazy collection is loaded with its own query. Fix it with a fetch join or an entity graph.",
+        "hint": "One query for the list plus one per item."
+      },
+      "scope": "course",
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p15",
+      "week": 19,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Know default transaction rollback",
+      "difficulty": 3,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "A @Transactional Spring method throws a checked Exception (not a RuntimeException) with no extra settings. What is the default?",
+        "options": [
+          "The transaction rolls back",
+          "The transaction commits",
+          "The transaction waits for a retry",
+          "The method is skipped"
+        ],
+        "explain": "By default Spring rolls back for unchecked exceptions and errors only. For a checked exception use rollbackFor, or throw a RuntimeException.",
+        "hint": "Default rollback rule depends on exception type."
+      },
+      "ta": {
+        "q": "A @Transactional Spring method throws a checked Exception (not a RuntimeException) with no extra settings. What is the default?",
+        "options": [
+          "The transaction rolls back",
+          "The transaction commits",
+          "The transaction waits for a retry",
+          "The method is skipped"
+        ],
+        "explain": "By default Spring rolls back for unchecked exceptions and errors only. For a checked exception use rollbackFor, or throw a RuntimeException.",
+        "hint": "Default rollback rule depends on exception type."
+      },
+      "scope": "course",
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p16",
+      "week": 21,
+      "tier": "professional",
+      "type": "match",
+      "skill": "Match test kinds to their purpose",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each kind of test to what it checks.",
+        "pairs": [
+          {
+            "l": "Unit test",
+            "r": "One class with its collaborators replaced by fakes"
+          },
+          {
+            "l": "Integration test",
+            "r": "Several layers working together, such as service and database"
+          },
+          {
+            "l": "API test",
+            "r": "An HTTP request and its status code and JSON"
+          },
+          {
+            "l": "Regression test",
+            "r": "Old behaviour still works after a change"
+          }
+        ],
+        "explain": "Test kinds differ in scope. Small fast unit tests give quick feedback, while wider tests prove that the pieces work together.",
+        "hint": "Think of how many parts each test involves."
+      },
+      "ta": {
+        "q": "Match each kind of test to what it checks.",
+        "pairs": [
+          {
+            "l": "Unit test",
+            "r": "One class with its collaborators replaced by fakes"
+          },
+          {
+            "l": "Integration test",
+            "r": "Several layers working together, such as service and database"
+          },
+          {
+            "l": "API test",
+            "r": "An HTTP request and its status code and JSON"
+          },
+          {
+            "l": "Regression test",
+            "r": "Old behaviour still works after a change"
+          }
+        ],
+        "explain": "Test kinds differ in scope. Small fast unit tests give quick feedback, while wider tests prove that the pieces work together.",
+        "hint": "Think of how many parts each test involves."
+      },
+      "scope": "course",
+      "outcome": "O6",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p17",
+      "week": 23,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "Package and run safely",
+      "difficulty": 2,
+      "marks": 3,
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "en": {
+        "q": "Which practices are correct when packaging the portfolio API?",
+        "options": [
+          "Build with mvn package and run the jar with java -jar",
+          "Supply the database password through an environment variable or secret, not the source code",
+          "Commit a file containing the production password so the team can find it",
+          "Run the tests before packaging"
+        ],
+        "explain": "A Spring Boot jar is built by Maven and run with java -jar. Secrets stay outside the repository, and tests run first so a broken build is not released.",
+        "hint": "Secrets never go in source control."
+      },
+      "ta": {
+        "q": "Which practices are correct when packaging the portfolio API?",
+        "options": [
+          "Build with mvn package and run the jar with java -jar",
+          "Supply the database password through an environment variable or secret, not the source code",
+          "Commit a file containing the production password so the team can find it",
+          "Run the tests before packaging"
+        ],
+        "explain": "A Spring Boot jar is built by Maven and run with java -jar. Secrets stay outside the repository, and tests run first so a broken build is not released.",
+        "hint": "Secrets never go in source control."
+      },
+      "scope": "course",
+      "outcome": "O6",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "dj-p18",
+      "week": 24,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Order a pre-demo checklist",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Arrange a sensible checklist before demonstrating the API.",
+        "items": [
+          "Run the whole test suite",
+          "Build the jar with mvn package",
+          "Start the jar with configuration from the environment",
+          "Call the main endpoints and check status codes",
+          "Update the README with the verified run steps"
+        ],
+        "explain": "Test first, then package, then run what you built, then verify through the real endpoints and record the working steps.",
+        "hint": "Test before you build, build before you run."
+      },
+      "ta": {
+        "q": "Arrange a sensible checklist before demonstrating the API.",
+        "items": [
+          "Run the whole test suite",
+          "Build the jar with mvn package",
+          "Start the jar with configuration from the environment",
+          "Call the main endpoints and check status codes",
+          "Update the README with the verified run steps"
+        ],
+        "explain": "Test first, then package, then run what you built, then verify through the real endpoints and record the working steps.",
+        "hint": "Test before you build, build before you run."
+      },
+      "scope": "course",
+      "outcome": "O6",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; facts awaiting academic head review"
     }
   ],
   "syllabus": {
@@ -1770,7 +2722,7 @@
         "title": "Clinic schema, SQL and JDBC DAO",
         "brief": "Design and create the clinic schema, write 12 SQL queries and build a JDBC DAO layer with PreparedStatement, a transaction with rollback and JUnit tests on a throwaway test schema.",
         "evidence": "schema.sql, queries.sql, JDBC project, test results and a note on the planted bug found.",
-        "tools": "MySQL Community Server and Workbench, JDBC driver, JUnit 5, Mockito, Maven.",
+        "tools": "MySQL Community Server and Workbench, JDBC driver, JUnit 6, Mockito, Maven.",
         "rubric": "Correct SQL 30%; safe JDBC and transactions 30%; tests 25%; documentation 15%",
         "submission": "Individual assessment, evidence upload",
         "status": "Proposed; trainer to prepare actual files",
@@ -1794,7 +2746,7 @@
         "title": "Clinic REST API on Spring Boot",
         "brief": "Build the layered clinic API with controllers, DTOs, service tests, Bean Validation, a global error handler, a REST design table and OpenAPI documentation.",
         "evidence": "Repository, Postman collection export, design table and generated API documentation.",
-        "tools": "Spring Boot with Spring Initializr, Maven wrapper, Postman or curl, JUnit 5, Mockito.",
+        "tools": "Spring Boot with Spring Initializr, Maven wrapper, Postman or curl, JUnit 6, Mockito.",
         "rubric": "Correct endpoints and status codes 35%; validation and errors 25%; layering and tests 25%; documentation 15%",
         "submission": "Individual assessment, evidence upload",
         "status": "Proposed; trainer to prepare actual files",
@@ -1830,7 +2782,7 @@
         "title": "Integrated portfolio project: tested API-backed Java application",
         "brief": "Build, harden and demonstrate the full portfolio project API from the project brief, with a runnable JAR, README, API documentation, CI run and a live viva.",
         "evidence": "Tagged repository, runnable JAR, README, OpenAPI document, CI result and demo recording or live demonstration.",
-        "tools": "Spring Boot, MySQL, JPA, Spring Security, JUnit 5, Git, Maven, curl or Postman.",
+        "tools": "Spring Boot, MySQL, JPA, Spring Security, JUnit 6, Git, Maven, curl or Postman.",
         "rubric": "Functionality 30%; code quality and design 20%; security 20%; testing 15%; documentation and demonstration 15%",
         "submission": "Project artefacts + viva + trainer sign-off",
         "status": "Proposed; trainer to prepare rubric and sample data",
@@ -1856,7 +2808,7 @@
         "responsible": "Trainer/Academic Lead"
       },
       {
-        "action": "Confirm Spring Boot, Spring Security and Jakarta EE versions installed in the labs; Spring Boot currently needs Java 17 or later and Tomcat must match the Jakarta namespace.",
+        "action": "Confirm Spring Boot, Spring Security and Jakarta EE versions installed in the labs; the lab line is Spring Boot 4.1 on JDK 25, and Tomcat must match the Jakarta namespace.",
         "status": "Academic review pending",
         "priority": "Medium",
         "responsible": "Trainer/Academic Lead"

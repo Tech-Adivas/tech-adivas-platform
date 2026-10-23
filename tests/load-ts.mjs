@@ -17,5 +17,7 @@ export async function loadLib(names) {
     out = out.replace(/from '\.\/([\w-]+)'/g, "from './$1.mjs'");
     writeFileSync(join(dir, n + '.mjs'), out);
   }
-  return n => import(pathToFileURL(join(dir, n + '.mjs')).href);
+  const load = n => import(pathToFileURL(join(dir, n + '.mjs')).href);
+  load.dir = dir;   // so a test can compile one more file (for example proxy.ts) next to the libraries
+  return load;
 }

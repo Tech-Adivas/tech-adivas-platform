@@ -1,5 +1,5 @@
 import {createHmac, timingSafeEqual} from 'node:crypto';
-import {courses, levels, subjects, levelLabel, type Course, type Subject} from './taxonomy';
+import {publicCourses as courses, levels, subjects, levelLabel, type Course, type Subject} from './taxonomy';
 import {gradeQuestion, seededOrder} from './grading';
 import {baselineContent} from './content-store';
 import {diagramEnglishOnly, type CourseContent, type Question, type Tier} from './course-content';
@@ -10,6 +10,9 @@ import {isQuarantined} from './quarantine';
  * and the result explains itself. It is a learning aid, not a test of aptitude and not a career prediction.
  */
 export const CHALLENGE_SIZE = 15;
+// `courses` here is the PUBLIC list only (the school site teaches AI and full-stack): questions, roadmaps and e-mail links never mention a course that has no page on the school site.
+/** Subjects with at least one public programme; the others are not offered, so nobody is sent to a course the site does not show. */
+export const offeredSubjects = (): Subject[] => subjects.filter(s => courses.some(c => c.subject === s.id)).map(s => s.id);
 export const MIN_DIAGRAMS = 5;          // at least this many diagram-based questions when the pool has them
 const MAX_TICKET_IDS = 25;
 const TTL_MS = 2 * 60 * 60 * 1000;
@@ -98,7 +101,7 @@ export function selectQuestions(subject: Subject, tier: Tier, seed: string, size
   return chosen.slice(0, size).sort((a, b) => a.q.difficulty - b.q.difficulty || a.q.week - b.q.week || String(a.q.id).localeCompare(String(b.q.id)));
 }
 
-const find = (id: string, provide: Provider) => { const [cid, rest] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)]; const c = provide(cid); const q = c?.questions.find(x => x.id === rest); return c && q ? {content: c, q, course: courses.find(x => x.id === cid)!} : null; };
+const find = (id: string, provide: Provider) => { const [cid, rest] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)]; const c = provide(cid); const q = c?.questions.find(x => x.id === rest); const course = courses.find(x => x.id === cid); return c && q && course ? {content: c, q, course} : null; };
 
 function present(q: Question, perm: number[]) {
   const lang = (l: any) => { const o: any = {q: l.q, hint: l.hint}; if (l.scenario) o.scenario = l.scenario;
@@ -112,10 +115,12 @@ const permFor = (q: Question, seed: string, id: string) => seededOrder(q.type ==
 
 /** Whether a subject can offer a challenge at a level. At school level that needs enough questions from programmes other than diplomas and postgraduate programmes. */
 export function subjectAvailable(subject: Subject, tier: Tier, provide: Provider = fromBaseline): boolean {
-  return tier !== 'school' || dedupe(poolOf(subject, tier, provide, 'exclude')).length >= 10;
+  if (!offeredSubjects().includes(subject)) return false;                 // no public programme in this subject
+  if (tier === 'school') return dedupe(poolOf(subject, tier, provide, 'exclude')).length >= 10;
+  return pool(subject, tier, provide, CHALLENGE_SIZE, 'availability').length >= CHALLENGE_SIZE;   // public programmes (and the closest public subjects) must supply a full set
 }
 export function startChallenge(subject: Subject, tier: Tier, seed: string, now = Date.now(), provide: Provider = fromBaseline) {
-  if (!subjects.some(s => s.id === subject) || !['school', 'college', 'professional'].includes(tier)) return null;
+  if (!offeredSubjects().includes(subject) || !['school', 'college', 'professional'].includes(tier)) return null;
   if (!subjectAvailable(subject, tier, provide)) return null;
   const picks = selectQuestions(subject, tier, seed, CHALLENGE_SIZE, provide);
   if (picks.length < 10) return null;
@@ -173,7 +178,7 @@ export function gradeChallenge(token: string, responses: Record<string, unknown>
   const first = path[0] ? provide(path[0].id) : null;
   const roadmap = {
     summary: `You tried ${items.length} questions in ${subjects.find(s => s.id === t.s)!.label} at the ${t.t} level and answered ${review.filter(r => r.correct).length} fully. This is a measured snapshot of this one session, not a judgement about your future.`,
-    startAt: path[0] ? {id: path[0].id, title: path[0].title, level: levelLabel(path[0].level), why: foundationFirst ? 'There is no programme in this area at your starting level yet, so we suggest building core computer skills first and then moving into this subject.' : percent >= 80 ? 'You handled most of these questions well, so you can start a step beyond the very first programme.' : percent >= 50 ? 'You know part of this already; starting at the beginning of the pathway will fill the gaps.' : 'These ideas are new for you, which is fine: the gentlest programme in this area is the best place to start.'} : null,
+    startAt: path[0] ? {id: path[0].id, title: path[0].title, level: levelLabel(path[0].level), why: foundationFirst ? 'There is no programme in this area at your starting level yet, so the route begins at the nearest programme. Check what to know first on its page and ask a counsellor how to prepare.' : percent >= 80 ? 'You handled most of these questions well, so you can start a step beyond the very first programme.' : percent >= 50 ? 'You know part of this already; starting at the beginning of the pathway will fill the gaps.' : 'These ideas are new for you, which is fine: the gentlest programme in this area is the best place to start.'} : null,
     path: steps.map((x, i) => ({step: i + 1, id: x.primary.id, title: x.primary.title, level: levelLabel(x.primary.level), weeks: x.primary.weeks, subject: x.primary.subject, alternatives: x.alternatives.map(a => ({id: a.id, title: a.title, weeks: a.weeks}))})),
     practiceFirst: toDevelop.slice(0, 4),
     firstWeeks: first ? first.weeks.slice(0, 2).map(w => ({week: w.n, title: w.title, lab: w.lab})) : [],

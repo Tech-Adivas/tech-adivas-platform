@@ -7,7 +7,7 @@ const BASE = process.env.BASE || 'http://localhost:3112';
 if (!/localhost|127\.0\.0\.1/.test(BASE)) process.exit(1);
 const creds = JSON.parse(readFileSync('.local/test-credentials.json', 'utf8')).accounts, by = p => creds.find(a => a.email.startsWith(p + '@'));
 const PLAN = {
-  visitor: [null, ['/contact', '/readiness', '/school/contact', '/school/challenge', '/school/career', '/verify', '/learn', '/learn/reset']],
+  visitor: [null, ['/contact', '/readiness', '/school/contact', '/school/challenge', '/school/help', '/verify', '/learn', '/learn/reset']],
   learner: ['learner', ['/learn/assignments', '/learn/profile', '/learn/placements', '/learn/resume', '/learn/passport', '/learn/interview']],
   trainer: ['trainer', ['/trainer/assignments', '/trainer/announcements', '/trainer/quizzes', '/admin/questions']],
   counsellor: ['counsellor', ['/admin/leads']],

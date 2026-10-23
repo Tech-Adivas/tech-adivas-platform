@@ -72,9 +72,10 @@ export async function notifyReviewsDue(db: Db, now = Date.now()) {
 
 // ---- reading and managing your own notifications -------------------------------------------------------------------------
 const me = (actor: Actor | null) => { if (!actor) throw new Denied(403, 'Sign in to continue.'); return actor; };
-export async function myNotifications(db: Db, actor: Actor | null, limit = 30) {
+/** scope 'unread' (default, the bell) lists unread only; 'all' adds read history, newest first. The unread count is the same either way. */
+export async function myNotifications(db: Db, actor: Actor | null, limit = 30, scope: 'unread' | 'all' = 'unread') {
   const a = me(actor);
-  const items = (await db.prepare('SELECT id,kind,title,body,link,created,read_at FROM notifications WHERE user_id=? AND read_at IS NULL ORDER BY created DESC,id DESC LIMIT ?').bind(a.id, Math.min(Math.max(limit, 1), 100)).all()).results;
+  const items = (await db.prepare('SELECT id,kind,title,body,link,created,read_at FROM notifications WHERE user_id=?'+(scope === 'all' ? '' : ' AND read_at IS NULL')+' ORDER BY created DESC,id DESC LIMIT ?').bind(a.id, Math.min(Math.max(limit, 1), 100)).all()).results;
   const unread = Number((await db.prepare('SELECT count(*)::int AS n FROM notifications WHERE user_id=? AND read_at IS NULL').bind(a.id).first<{n: number}>())!.n);
   const pref = await db.prepare('SELECT email_enabled FROM notification_prefs WHERE user_id=?').bind(a.id).first<{email_enabled: number}>();
   return {items, unread, emailEnabled: pref ? Number(pref.email_enabled) === 1 : true, emailAvailable: emailConfigured()};

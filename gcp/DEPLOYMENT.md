@@ -39,7 +39,7 @@ Deploy two services from the same immutable image, with distinct route surfaces 
 | Education/LMS | `learn.techadivas.com` | `APP_SURFACE=education` | LMS application tables; no schema changes |
 | Migration job | No public address | Job, one task | Schema owner, isolated from web services |
 
-`gcp/proxy.ts.in` becomes `proxy.ts` in the exported app. It sends visitors to the correct business, redirects the education root to `/school`, and blocks LMS API access on the engineering surface. The engineering portal handler accepts business enquiries only. Use separate service accounts and passwords; a shared database does not require sharing database privileges.
+The root `proxy.ts` is exported as is. It sends visitors to the correct business, redirects the education root to `/school`, and blocks LMS API access on the engineering surface. The engineering portal handler accepts business enquiries only. Use separate service accounts and passwords; a shared database does not require sharing database privileges.
 
 Use Cloud SQL for PostgreSQL, Secret Manager, Artifact Registry, Cloud Build and Cloud Run. Cloud Run’s writable filesystem is ephemeral, so learner data must stay in Cloud SQL. No upload feature is included in this release; add private Cloud Storage with scoped access and malware scanning if uploads are introduced.
 
@@ -179,9 +179,12 @@ After successful migration, connect as `adivas_migrator` (the table owner) and g
 
 ```sql
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO adivas_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO adivas_app;   -- counters (the audit table's "seq"); without this every audit write fails. Migration 052 also grants it.
 REVOKE ALL ON schema_migrations FROM adivas_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE adivas_migrator IN SCHEMA public
   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO adivas_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE adivas_migrator IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO adivas_app;
 
 GRANT INSERT ON enquiries TO adivas_engineering;
 GRANT SELECT, INSERT, UPDATE, DELETE ON limits TO adivas_engineering;
