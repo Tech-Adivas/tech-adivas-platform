@@ -63,7 +63,7 @@ const anon = new Client();
 
 console.log('Ask ADIVAS and the job-advert check');
 { const q1 = await anon.post('/api/ask', {mode: 'ask', q: 'What does the course fee include?'});
-  ok(q1.status === 200 && q1.json.mode === 'facts' && /GST/.test(q1.json.answer) && q1.json.sources.length >= 1, 'a question about fees is answered from the site facts (no AI provider in this test)', JSON.stringify(q1.json).slice(0, 200));
+  ok(q1.status === 200 && q1.json.mode === 'facts' && /fee/i.test(q1.json.answer) && !/GST/.test(q1.json.answer) && q1.json.sources.length >= 1, 'a question about fees is answered from the site facts (no AI provider in this test)', JSON.stringify(q1.json).slice(0, 200));
   const q2 = await anon.post('/api/ask', {mode: 'ask', q: 'tell me a joke'});
   ok(q2.status === 200 && q2.json.mode === 'refused' && q2.json.handoff === true, 'an off-topic question is refused with a counsellor handoff');
   const q3 = await anon.post('/api/ask', {mode: 'ask', q: 'call me on 9876543210'});
@@ -98,8 +98,9 @@ ok((await U.finance.c.get('/api/fees?op=schedule')).json.canApprove === true && 
 { const page = await anon.get('/school/courses/cloud-devops'), list = await anon.get('/school/courses'), pending = await anon.get('/school/courses/ai-productivity');
   ok(page.status === 200 && page.text.includes('₹34,900'), 'the approved fee is shown to every visitor on the course page');
   ok(/"offers"[^}]*"price":34900[^}]*"priceCurrency":"INR"/.test(page.text), 'the fee is also published as an offer in the course data');
-  ok(page.text.includes('GST as applicable is charged separately'), 'the page says the fee is the course fee only and that GST as applicable is charged separately');
-  ok(/"description":"Course fee only\. GST as applicable is charged separately\."/.test(page.text), 'the published offer carries the same exclusion');
+  ok(page.text.includes('Course fee only.') && !/GST/.test(page.text.replace(/<script[\s\S]*?<\/script>/g, '')), 'the page says the fee is the course fee only and never mentions GST (GST_APPLIES is false)');
+  ok(/"description":"Course fee only\."/.test(page.text), 'the published offer carries the same course-fee-only note');
+  for (const path of ['/school', '/school/courses', '/school/contact', '/school/placements', '/school/help']) ok(!/\bGST\b/.test((await fetch(BASE + path).then(r => r.text())).replace(/<script[\s\S]*?<\/script>/g, '')), `no GST wording on ${path} while GST does not apply`);
   ok(list.text.includes('₹34,900') && list.text.includes('₹990'), 'the course catalogue shows each approved fee', JSON.stringify({status: list.status, len: list.text.length, has34900: list.text.includes('34,900'), has990: list.text.includes('990'), head: list.text.slice(0, 200)}));
   ok(pending.status === 200 && pending.text.includes('₹9,900') && !/to be announced/i.test(pending.text), 'a programme priced on 2026-10-22 (AI Productivity) shows its approximate fee like any other', JSON.stringify({status: pending.status, has6900: pending.text.includes('9,900')}));
   const priv = await anon.get('/api/fees?op=schedule'); ok([401, 403].includes(priv.status) && !priv.text.includes('34900'), 'the fee schedule, proposals and approval history stay private'); }
@@ -986,7 +987,7 @@ console.log('Search and sharing (SEO)');
   { const home = await page('/school'), hw = await words('/school'), cw = await words('/school/courses/python-full-stack-genai');
     ok(hw <= 560 && cw <= 700, `home stays concise (about 500 words with the conversion sections, was 1,228) and a course page about 650 now that fits and prerequisites are shown in full`, `${hw} / ${cw}`);
     ok(/Get Fees &amp; Batch Details/.test(home.html) && /href="https:\/\/wa\.me\/917904490016\?text=/.test(home.html) && />Explore Courses</.test(home.html), 'home hero has the WhatsApp primary button and Explore Courses');
-    ok(['python-full-stack-genai', 'java-full-stack-ai', 'generative-ai', 'data-science', 'ai-machine-learning', 'cloud-devops'].every(id => home.html.includes('href="/school/courses/' + id + '"')) && !/ai-explorers-kids|Ask ADIVAS|Try it in 60 seconds|Frequently|Who teaches you/i.test(home.html.match(/<main[\s\S]*?<\/main>/)[0]), 'home leads with the six AI and full-stack courses and has no Ask box, quiz or team block');
+    ok(['python-full-stack-genai', 'generative-ai', 'data-science', 'cloud-devops'].every(id => home.html.includes('href="/school/courses/' + id + '"')) && !/ai-explorers-kids|Ask ADIVAS|Try it in 60 seconds|Frequently|Who teaches you/i.test(home.html.match(/<main[\s\S]*?<\/main>/)[0]), 'home links the four quick-link courses (the six-course grid and the trust strip were removed) and has no Ask box, quiz or team block');
     ok(!/href="\/school\/(career|ai-pathways|for\/)/.test(home.html) && /href="\/school\/help"/.test(home.html), 'the home page, header and footer link to no retired page, and to Help');
     ok(/ptc-choice/.test(home.html) && /Which technology skill could open your next opportunity/.test(home.html), 'Find my course (interest chips) is on the home page'); }
   { const c = (await page('/school/courses/python-full-stack-genai')).html, mods = [...c.matchAll(/<article[^>]*><span class="co-number">(\d+)<\/span><h3>([^<]*)<\/h3>/g)];
@@ -1145,7 +1146,7 @@ console.log('Commercial terms (payment methods, plans, offers)');
   const ot = 'E2E offer ' + tag, of = await post(U.finance, {action: 'create', item: 'offer', data: {kind: 'other', title: ot, discountAmount: 500, eligibility: 'Learners joining a full programme', refundPolicy: 'Refund terms as written by management', terms: 'Terms written by management for this test.'}});
   ok(of.status === 200 && (await post(U.finance, {action: 'propose', item: 'offer', id: of.json.id})).status === 200 && (await post(U.sup, {action: 'approve', item: 'offer', id: of.json.id})).status === 200, 'an offer is written, proposed and approved by two people');
   const op = await fetch(BASE + '/school/offers/' + of.json.id), opt = await op.text();
-  ok(op.status === 200 && opt.includes(ot) && /GST as applicable is added/.test(opt), 'the approved offer has a public page with its terms');
+  ok(op.status === 200 && opt.includes(ot) && !/GST/.test(opt), 'the approved offer has a public page with its terms');
   ok(new RegExp('/school/offers/' + of.json.id).test(await (await fetch(BASE + '/sitemap.xml')).text()), 'the sitemap lists the approved offer');
   ok((await post(U.finance, {action: 'retire', item: 'offer', id: of.json.id})).status === 200 && (await fetch(BASE + '/school/offers/' + of.json.id)).status === 404, 'a retired offer page is 404 again');
   const adminScreen = await U.finance.c.get('/admin/commercial');

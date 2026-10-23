@@ -63,11 +63,11 @@ test('an approved fee appears in the description, and the course keeps a unique 
 test('a price never appears without its exclusion: GST is extra', () => {
   for (const c of T.publicCourses) for (const fee of [990, 8900, 39900]) {
     const d = S.courseSeo(c, fee).description;
-    if (d.includes('₹')) assert.match(d, /GST extra/, `${c.id}: price shown without the exclusion: ${d}`);
+    assert.doesNotMatch(d, /GST/i, `${c.id}: no tax wording while GST does not apply`);
     assert.ok(d.length <= S.DESCRIPTION_MAX, c.id);
   }
-  assert.match(S.courseSeo({title: 'Tally Prime + GST', weeks: 8, hours: 100, summary: 'x'.repeat(200)}, 8900).description, /course fee ₹8,900 \(GST extra\)/);
-  assert.match(S.courseLd({id: 'x', title: 'X', description: 'D', fee: 8900}).offers.description, /GST as applicable is charged separately/);
+  assert.match(S.courseSeo({title: 'Tally Prime + GST', weeks: 8, hours: 100, summary: 'x'.repeat(200)}, 8900).description, /course fee ₹8,900\./);
+  assert.match(S.courseLd({id: 'x', title: 'X', description: 'D', fee: 8900}).offers.description, /^Course fee only\.$/);
 });
 
 test('switched-off diplomas are out of public lists but advanced programming diplomas stay; every course is in a group', () => {

@@ -41,7 +41,7 @@ export default async function CareersPage() {
   try { s = await publicSummary(database()); } catch { s = null; }
   return <>
     <EducationHeader />
-    <main id="main" className="cx-page cr">
+    <main id="main" className="cx-page cr" data-accent="coral">
       <JsonLd data={breadcrumbLd([{name: 'School', path: '/school'}, {name: 'Careers', path: '/school/placements'}])} />
       <TrackView name="goal" refId="careers-view" />
       <section className="cr-hero"><div className="container">

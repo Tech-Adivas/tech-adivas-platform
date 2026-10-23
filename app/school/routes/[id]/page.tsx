@@ -1,3 +1,4 @@
+import {FEE_NOTE} from '@/lib/fee-format';
 import {notFound} from 'next/navigation';
 import {durationLabel} from '@/lib/taxonomy';
 import {EducationHeader, EducationFooter} from '@/app/education';
@@ -30,11 +31,11 @@ export default async function RoutePage({params}: {params: Promise<{id: string}>
     ['How long does this route take?', `The required steps add up to ${durationLabel(m.weeks)}. Optional steps are extra.`],
     ['What do I need before I start?', r.startingKnowledge],
     ['Will this get me a job?', `${r.notThis} ${r.careerScope}`],
-    ['How much does it cost?', 'The course fee of each course in the route is shown on its course page, or the page says to ask a counsellor. Course fee only. GST as applicable is charged separately.'],
+    ['How much does it cost?', 'The course fee of each course in the route is shown on its course page, or the page says to ask a counsellor. ' + FEE_NOTE],
   ];
   return <>
     <EducationHeader /><TrackView name="route_view" refId={r.id} />
-    <main id="main" className="cx-page"><div className="container cx-wrap pg fr">
+    <main id="main" className="cx-page" data-accent="mint"><div className="container cx-wrap pg fr">
       <JsonLd data={[breadcrumbLd([{name: 'School', path: '/school'}, {name: 'Learning routes', path: '/school/routes'}, {name: r.title, path: '/school/routes/' + r.id}]), faqLd(faqs)]} />
       <p className="fr-crumb"><a href="/school/routes">Learning routes</a> / {r.title}</p>
       <span className="pg-eyebrow">Learning route</span>
@@ -67,7 +68,7 @@ export default async function RoutePage({params}: {params: Promise<{id: string}>
         <section className="pg-card" aria-labelledby="fr-cert"><h2 id="fr-cert">Certificate</h2>
           <p>ADIVAS issues an institute certificate for each programme when its requirements are met: the course weeks, the graded quizzes and, where recorded, attendance. It is an ADIVAS certificate, not an external or vendor qualification, and anyone can check it with its code.</p>
           <p className="pg-small"><a href="/school/certificates">How certificates and the Skill Passport work →</a></p></section>
-        <section className="pg-card" aria-labelledby="fr-career"><h2 id="fr-career">Career support</h2><p>{r.careerScope}</p><p className="pg-small">We prepare you for employment; we do not guarantee employment.</p></section>
+        <section className="pg-card" aria-labelledby="fr-career"><h2 id="fr-career">Career support</h2><p>{r.careerScope}</p></section>
       </div>
 
       <section aria-labelledby="fr-batch"><h2 id="fr-batch">Batches</h2>

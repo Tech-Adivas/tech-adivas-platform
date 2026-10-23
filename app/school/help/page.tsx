@@ -6,7 +6,7 @@ import {JsonLd} from '@/app/json-ld';
 export const metadata = pageMeta({title: 'Help: ask a question or check a job advert', description: 'Ask ADIVAS answers questions about joining from this website, and can check which skills in a job advert our courses teach. A counsellor confirms anything important.', path: '/school/help'});
 
 export default function Page() {
-  return <><EducationHeader /><main id="main" className="cx-page"><div className="container cx-wrap">
+  return <><EducationHeader /><main id="main" className="cx-page" data-accent="blue"><div className="container cx-wrap">
     <JsonLd data={breadcrumbLd([{name: 'School', path: '/school'}, {name: 'Help', path: '/school/help'}])} />
     <p className="cx-eyebrow">Help</p>
     <h1>Ask a question.</h1>

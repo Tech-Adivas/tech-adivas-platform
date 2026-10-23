@@ -1,3 +1,4 @@
+import {GST_APPLIES} from './fee-format';
 import {PDFDocument, PDFFont, StandardFonts, rgb} from 'pdf-lib';
 import type {PublicCourseOverview} from './public-course-overview';
 import {pdfText} from './pdf-text';
@@ -42,7 +43,7 @@ export async function buildSyllabusPdf(d: SyllabusData): Promise<Uint8Array> {
   para('ADIVAS School of Future Technologies, Madurai', {size: 9, font: bold, color: MUTED, gap: 2});
   para(d.title, {size: 20, font: bold, gap: 4});
   para(`${d.level} | ${d.duration} | ${d.subject}`, {size: 10, color: MUTED, gap: 2});
-  para(d.fee ? `Course fee ${rupees(d.fee)}. GST as applicable is charged separately; a counsellor gives you the full cost.` : 'The course fee is confirmed by a counsellor. GST as applicable is charged separately.', {size: 10, gap: 8});
+  para(d.fee ? `Course fee ${rupees(d.fee)}.${GST_APPLIES ? ' GST as applicable is charged separately; a counsellor gives you the full cost.' : ' A counsellor gives you the full cost.'}` : `The course fee is confirmed by a counsellor.${GST_APPLIES ? ' GST as applicable is charged separately.' : ''}`, {size: 10, gap: 8});
   head('What you will be able to do'); para(d.overview.outcome, {gap: 4});
   for (const o of d.overview.outcomes) para('- ' + o, {indent: 6, gap: 2});
   if (d.overview.prerequisites.length) { head('Who it suits and what to know first'); for (const p of d.overview.prerequisites) para('- ' + p, {indent: 6, gap: 2}); }

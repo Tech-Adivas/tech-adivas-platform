@@ -1,4 +1,4 @@
-import {FEE_NOTE, rupees} from './fee-format';
+import {FEE_NOTE, GST_APPLIES, GST_LINE, rupees} from './fee-format';
 import {modeLabel} from './batch-labels';
 import type {PublicOffer, PublicPlan, PublicTerms, PublicMethod} from './commercial-public';
 
@@ -45,7 +45,7 @@ export type FeeView = {
   /** The total before tax, in whole rupees, when shown. */ total: number | null;
   /** Said under the total, and under every fee breakdown. */ gstLine: string;
 };
-export const GST_LINE = 'GST as applicable is added';
+export {GST_LINE};   // empty when GST does not apply (lib/fee-format.ts)
 const money = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 /** An extra charge for a row: its amount, "No separate charge" for an explicit 0, or the written-quotation line when not stated. */
 const chargeValue = (v: number | null | undefined, fallback: string) => (money(v) ? (v === 0 ? 'No separate charge' : rupees(v)) : fallback);
@@ -56,7 +56,7 @@ export function feeView(amount: number | undefined | null, terms?: Pick<PublicTe
     hasFee: ok, amount: ok ? rupees(amount) : null, note: ok ? FEE_NOTE : null, requestLabel: ok ? null : REQUEST_FEE_TEXT, totalShown: total !== null, total, gstLine: GST_LINE,
     rows: [
       {label: 'Course fee', value: ok ? rupees(amount) : REQUEST_FEE_TEXT},
-      {label: 'GST', value: 'As applicable, charged separately'},
+      ...(GST_APPLIES ? [{label: 'GST', value: 'As applicable, charged separately'}] : []),
       {label: 'Study material', value: chargeValue(terms?.materialFee, IN_QUOTATION)},
       {label: 'Project evaluation', value: chargeValue(terms?.projectEvaluationFee, IN_QUOTATION)},
       {label: 'Optional services', value: IN_QUOTATION},
@@ -74,7 +74,7 @@ export function planViews(plans: readonly PublicPlan[], courseId: string, fee: n
   return plans.filter(p => p.courseId === null || p.courseId === courseId).map(p => {
     const payable = hasFee && money(p.chargesAmount) ? (fee as number) + p.chargesAmount : null;
     return {id: p.id, name: p.name, count: `${p.instalments} instalments`, schedule: p.schedule, downPayment: p.downPayment, charges: p.charges, validTo: p.validTo, payable,
-      payableText: payable !== null ? `Full amount payable on this plan: ${rupees(payable)} (course fee ${rupees(fee as number)}${p.chargesAmount ? ' plus charges ' + rupees(p.chargesAmount) : ', no plan charges'}). ${GST_LINE}.` : `The full amount payable on this plan is ${IN_QUOTATION.toLowerCase()}.`};
+      payableText: payable !== null ? `Full amount payable on this plan: ${rupees(payable)} (course fee ${rupees(fee as number)}${p.chargesAmount ? ' plus charges ' + rupees(p.chargesAmount) : ', no plan charges'}).${GST_LINE ? ' ' + GST_LINE + '.' : ''}` : `The full amount payable on this plan is ${IN_QUOTATION.toLowerCase()}.`};
   });
 }
 

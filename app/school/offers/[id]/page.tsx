@@ -1,3 +1,4 @@
+import {GST_APPLIES} from '@/lib/fee-format';
 import {notFound} from 'next/navigation';
 import {EducationHeader, EducationFooter} from '@/app/education';
 import {WhatsAppCta} from '@/app/whatsapp-cta';
@@ -19,7 +20,7 @@ export default async function OfferPage({params}: {params: Promise<{id: string}>
   const v = offerView(o), titles = o.courseIds.map(c => publicCourses.find(x => x.id === c)?.title).filter(Boolean);
   return <>
     <EducationHeader />
-    <main id="main" className="cx-page"><div className="container cx-wrap pg">
+    <main id="main" className="cx-page" data-accent="coral"><div className="container cx-wrap pg">
       <p className="pg-small"><a href="/school/courses">Courses</a> / {o.title}</p>
       <span className="pg-eyebrow">Offer</span>
       <h1>{o.title}</h1>
@@ -33,7 +34,7 @@ export default async function OfferPage({params}: {params: Promise<{id: string}>
       </dl>
       {o.terms && <section aria-labelledby="of-terms"><h2 id="of-terms">Terms</h2><p style={{whiteSpace: 'pre-line'}}>{o.terms}</p></section>}
       {o.refundPolicy && <section aria-labelledby="of-refund"><h2 id="of-refund">Refund policy</h2><p style={{whiteSpace: 'pre-line'}}>{o.refundPolicy}</p></section>}
-      <p className="pg-small">GST as applicable is added.</p>
+      {GST_APPLIES && <p className="pg-small">GST as applicable is added.</p>}
       <div className="pg-actions"><WhatsAppCta kind="offer" offer={o.title} label="Enquire on WhatsApp" /></div>
     </div></main>
     <EducationFooter />

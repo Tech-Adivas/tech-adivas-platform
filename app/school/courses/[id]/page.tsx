@@ -45,7 +45,7 @@ export default async function CoursePage({params}: Props) {
   const next = batches[0], weekly = course.weeks > 1 ? Math.max(1, Math.round(course.hoursPerWeek)) : 0;
   return <>
     <EducationHeader /><TrackView name="course_view" refId={course.id} />
-    <main id="main" className="cx-page">
+    <main id="main" className="cx-page" data-accent={({'ai-data': 'violet', programming: 'blue', 'cloud-devops': 'mint', 'digital-business': 'coral', employability: 'yellow'} as Record<string, string>)[course.subject] ?? 'indigo'}>
       <JsonLd data={jsonLd} />
       <div className="container cx-wrap">
         <nav className="cx-crumbs" aria-label="Breadcrumb"><a href="/school">ADIVAS</a><span aria-hidden="true">/</span><a href="/school/courses">Courses</a><span aria-hidden="true">/</span><span aria-current="page">{course.title.split(' - ')[0]}</span></nav>
@@ -76,8 +76,6 @@ export default async function CoursePage({params}: Props) {
           <LeadForm privacyHref="/school/privacy" org="ADIVAS" site="school" feeShown={!!fee} courseId={course.id} courseTitle={course.title} heading="Enquire about this course." twoWay compact />
         </section>
         </div></div></div>
-
-        <p className="cx-fine">You get an ADIVAS institute certificate, not a job guarantee. <a href="/school/certificates">How certificates work</a></p>
 
         {!!related.length && <section className="cx-related" aria-labelledby="related-h">
           <h2 id="related-h">Other courses in {subjectLabel(course.subject)}</h2>

@@ -123,14 +123,14 @@ test('public query: instalment plans and course terms follow the same rule, and 
 });
 
 test('explorer rules (owner decision: no exam fee, no total): the fee view never carries an exam row or a total; GST is never computed', () => {
-  const v = F.feeView(10000, {materialFee: 0, projectEvaluationFee: 500}); assert.equal(v.totalShown, false); assert.equal(v.total, null); assert.equal(v.gstLine, 'GST as applicable is added');
+  const v = F.feeView(10000, {materialFee: 0, projectEvaluationFee: 500}); assert.equal(v.totalShown, false); assert.equal(v.total, null); assert.equal(v.gstLine, ''); assert.ok(!v.rows.some(r => /gst/i.test(r.label)), 'no GST row while GST does not apply');
   assert.ok(!v.rows.some(r => /exam|total payable/i.test(r.label)));
   assert.equal(F.feeView(10000).totalShown, false);
 });
 
 test('explorer rules: instalments show the full payable amount (fee plus stated charges) and never claim 0% interest', () => {
   const plan = {id: 'p', name: 'Plan', courseId: null, instalments: 4, schedule: 'Monthly', downPayment: 'A quarter', charges: 'Processing charge', chargesAmount: 600, validFrom: null, validTo: null};
-  const [v] = F.planViews([plan], 'c1', 10000); assert.equal(v.payable, 10600); assert.match(v.payableText, /10,600/); assert.match(v.payableText, /GST as applicable is added/); assert.doesNotMatch(JSON.stringify(v), /0%|interest-free|zero interest/i);
+  const [v] = F.planViews([plan], 'c1', 10000); assert.equal(v.payable, 10600); assert.match(v.payableText, /10,600/); assert.doesNotMatch(v.payableText, /GST/); assert.doesNotMatch(JSON.stringify(v), /0%|interest-free|zero interest/i);
   assert.equal(F.planViews([plan], 'c1', undefined)[0].payable, null, 'no fee, no payable');
   assert.equal(F.planViews([{...plan, chargesAmount: null}], 'c1', 10000)[0].payable, null, 'charges not stated as an amount: payable is left to the quotation');
   assert.equal(F.planViews([{...plan, courseId: 'c2'}], 'c1', 10000).length, 0, 'a plan for another course is not shown');

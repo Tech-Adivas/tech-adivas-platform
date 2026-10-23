@@ -2,6 +2,8 @@
 import {CourseFee} from './course-fee';
 import {FEE_NOTE} from '@/lib/fee-format';
 import {lineOf} from '@/lib/lines';
+/** Colour of the strip on a course card, per subject (see app/styles/sites/school-canvas.css, data-k). */
+const SUBJECT_K: Record<string, string> = {'ai-data': '3', programming: '0', 'cloud-devops': '2', 'digital-business': '1', employability: '4', 'hardware-security': '5', fundamentals: '2'};
 import {shortSubject} from '@/lib/short-subject';
 import {courseCode} from './course-code';
 
@@ -66,7 +68,7 @@ export function CourseCatalogue({tiers = {}, fees = {}, extra}: {tiers?: Record<
 
   return <>
     <EducationHeader />
-    <main id="main" className="cx-page">
+    <main id="main" className="cx-page" data-accent="indigo">
       <div className="container cx-wrap">
         <div className="row cx-headrow align-items-start">
           <header className="cx-head col-12 col-lg-8">
@@ -108,7 +110,7 @@ export function CourseCatalogue({tiers = {}, fees = {}, extra}: {tiers?: Record<
             <p className="cx-count" role="status" aria-live="polite">{results.length} of {courses.length} programmes · {f.query ? 'best match first' : 'AI programmes shown first'}</p>
             <ul className="cx-grid row row-cols-1 row-cols-md-2 g-4">
               {results.map(c => (
-                <li key={c.id} className="col"><article className="cx-card" style={{['--line' as string]: lineOf[c.subject].color}}>
+                <li key={c.id} className="col"><article className="cx-card" data-k={SUBJECT_K[c.subject] ?? '5'} style={{['--line' as string]: lineOf[c.subject].color}}>
                   <div className="cx-tags">
                     <span className="cx-id">{courseCode(c.id)} · {durationLabel(c.weeks)}</span>
                     <span className="cx-code">{shortSubject(c.subject)}</span>
