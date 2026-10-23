@@ -34,3 +34,28 @@ Not done: the "..." in the page meta description (`lib/seo.ts`, SEO text, left a
 - Course page fact "Weekly time: About 12/13 hours a week" (weekly, acceptable).
 - Home: "Opening hours" (centre hours).
 - Content: `content/courses/generative-ai.json` positioning "eight weeks, 96 guided hours" (total hours; contract: should change, content not edited); `content/courses/tally-prime-gst.json` 1 occurrence (not on school site); `content/courses/computer-basics.json` 12 occurrences ("in addition to the guided hours", not public school courses).
+
+---
+
+# Release 72: Bootstrap grid and the Gen-Z product look
+
+## Bootstrap usage rules (school site only)
+- Package: `bootstrap@5.3.8`. Imported ONLY in `app/styles/for-school.css` (so corporate, TCPS and the portal never load it): `bootstrap-grid.min.css` and `bootstrap-utilities.min.css`.
+- Used: `container`, `row`, `col-*`, `row-cols-*`, `g-*`, `d-*`, flex utilities (`align-items-*`, `justify-content-*`, `flex-wrap`), `gap-*`, spacing utilities, `ratio`, `visually-hidden`.
+- NOT used: Bootstrap reboot, its JavaScript, and every component stylesheet (`.btn`, `.card`, `.navbar`, ...). Our own components stay in `school.css`, `components.css` and `school-genz.css`.
+- Avoid Bootstrap colour utilities (`.text-*`, `.bg-*`, `.border-*`): colours come from tokens. Our class names must not reuse Bootstrap names (`row`, `col`, `container`, `border`, `shadow`, `rounded`, `p-*`, `m-*`, `d-*`, `g-*`); none do today (checked against the compiled class list).
+- Breakpoints (Bootstrap's): 576, 768, 992, 1200, 1400. Container max-widths 540, 720, 960, 1140, 1320, mirrored in `--lay-cmax` for wrappers that cannot take the class (404 page, shared components).
+- Gutter: one system. `--bs-gutter-x` is 1rem below 768px and 2rem from 768px, set on `html` and `.container`. Card rows use `g-4` (1.5rem). `school-layout.css` forces the container box with `!important` because older per-wrapper width rules exist; delete those rules gradually.
+- Section vertical padding: `--lay-sec` = clamp(40px, 6vw, 80px).
+
+## Gen-Z tokens (`school-genz.css`, loaded last)
+- Palette: red `#da0202` (dark mode `#ff5a52`), ink `#14171f`, warm off-white `#faf8f4`, tint `#f1ede4`, hairline `#e6e1d6`. Dark: page `#0d0f14`, card `#161a22`, line `#2a2f3b`.
+- Type: sans stack (Manrope) 800 for h1/h2, 700 for h3, letter-spacing -0.02em; h1 clamp 2.5-3.75rem; body 17px/1.6. The serif italic is only the hero emphasis ("Build What the Industry Uses.").
+- Shape: cards radius 18px with 1px hairline, buttons and chips 999px pills, 44px minimum height, hover lift 2px over 150ms (disabled under `prefers-reduced-motion`). No gradients, no glow, no photos, no emoji.
+- One accent band per page: red on the home final call to action; ink block (`.pg-actions`, middle why-different tile) elsewhere. The footer stays light.
+
+## Adding a page
+1. Wrap content in `<main id="main" className="cx-page"><div className="container cx-wrap">` (or `.sh` sections with `container sh-wrap`).
+2. Grids: `<ul className="row g-4">` with `<li className="col-12 col-md-6 col-lg-4">` and the card inside the `li`.
+3. Two-column pages: `row g-4` with `col-12 col-lg-8` plus `col-12 col-lg-4`; put sticky content in `.gz-sticky`.
+4. Use existing component classes (`sh-btn`, `sh-btn red`, `fr-grid`, `gz-tile`); add new rules to `school-genz.css` using tokens, never hard-coded colours.

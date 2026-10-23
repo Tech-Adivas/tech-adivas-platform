@@ -7,7 +7,7 @@ export const revalidate = 120;
 export const metadata = pageMeta({title: 'Find my course: three questions', description: 'Answer three questions and see up to three ADIVAS courses that fit, each with one line on what you will build. No sign-in, and nothing is sent anywhere.', path: '/school/path'});
 
 export default async function Page() {
-  return <><EducationHeader /><main id="main" className="cx-page"><div className="cx-wrap">
+  return <><EducationHeader /><main id="main" className="cx-page"><div className="container cx-wrap">
     <p className="cx-eyebrow">Find my course</p>
     <h1>Three questions. Up to three courses.</h1>
     <p className="cx-lead">No sign-in, and nothing is sent anywhere. Your answers stay in your browser.</p>

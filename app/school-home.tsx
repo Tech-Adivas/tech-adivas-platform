@@ -4,8 +4,11 @@ import {QuickContact} from './quick-contact';
 import {PathFinder} from './path-finder-client';
 import {WhatsAppCta, StickyWhatsApp} from './whatsapp-cta';
 import {TrackView} from './track';
-import {finderCourses, startCards, oneLine} from '@/lib/finder-data';
+import {finderCourses, startCards} from '@/lib/finder-data';
 import {OFFICE_ADDRESS, OPENING_HOURS, CONTACT_PHONE, CONTACT_PHONE_LABEL} from '@/lib/site';
+
+/** An outcome line ended at a complete phrase: drops a trailing ellipsis and any dangling joining word, then closes with a full stop. */
+const tidy = (s: string) => { let t = s.replace(/…$/, '').trim(); if (t.length > 84) { const head = t.slice(0, 96), comma = head.lastIndexOf(','); t = comma >= 40 ? head.slice(0, comma) : t.slice(0, 84).replace(/\s+\S*$/, ''); } for (let i = 0; i < 4; i++) t = t.replace(/[\s,;:]+(and|or|with|to|for|of|a|an|the|in|on|using|by|from)$/i, '').replace(/[,;:\s]+$/, ''); return /[.!?]$/.test(t) ? t : t + '.'; };
 
 /** The four stages every course follows, one line each, matched to Learn, Practise, Build, Prove. */
 const stages = [
@@ -33,7 +36,7 @@ export async function SchoolHome() {
     <EducationHeader />
     <TrackView name="home_view" />
     <main id="main" className="sh">
-      <section className="rh" aria-labelledby="sh-h1"><div className="rh-in solo"><div className="rh-copy">
+      <section className="rh" aria-labelledby="sh-h1"><div className="container rh-in solo"><div className="row g-4 g-lg-5 align-items-center"><div className="col-12 col-lg-7 rh-copy">
         <p className="rh-kicker">ADIVAS School of Future Technologies</p>
         <h1 id="sh-h1">Don&rsquo;t Just Learn Technology.<br /><em>Build What the Industry Uses.</em></h1>
         <p className="rh-lede">Learn AI, Software Development, Data Analytics and Cloud through guided practice, real-world projects and practical skill assessments.</p>
@@ -44,37 +47,37 @@ export async function SchoolHome() {
         <p className="rh-trust"><strong>Engineering-Backed Learning in Madurai.</strong> An educational initiative backed by Tech Adivas Software Solutions Pvt Ltd.</p>
         <p className="rh-modes">Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
       </div>
-      <aside className="rh-steps" aria-labelledby="sh-learn">
+      <div className="col-12 col-lg-5"><aside className="rh-steps" aria-labelledby="sh-learn">
         <h2 id="sh-learn">Learn. Practise. Build. Prove.</h2>
         <ol className="sh-stages">{stages.map(s => <li key={s.t} className="sh-stage"><s.i size={24} strokeWidth={1.7} aria-hidden="true" /><div><h3>{s.t}</h3><p>{s.d}</p><small className="sh-stage-s">{s.s}</small></div></li>)}</ol>
-      </aside>
-      </div></section>
+      </aside></div>
+      </div></div></section>
 
-      <section id="find" className="sh-sec sh-alt" aria-labelledby="sh-find"><div className="sh-wrap">
+      <section id="find" className="sh-sec sh-alt" aria-labelledby="sh-find"><div className="container sh-wrap">
         <p className="sh-eyebrow">Find my course</p>
         <h2 id="sh-find">Start with what you want to build.</h2>
         <PathFinder courses={courses} name="home" />
       </div></section>
 
-      <section className="sh-sec" aria-labelledby="sh-why"><div className="sh-wrap">
+      <section className="sh-sec" aria-labelledby="sh-why"><div className="container sh-wrap">
         <h2 id="sh-why">Why ADIVAS is different.</h2>
-        <ul className="sh-why3">{different.map(x => <li key={x.t}><h3>{x.t}</h3><p>{x.d}</p></li>)}</ul>
+        <ul className="sh-why3 row g-4">{different.map((x, i) => <li key={x.t} className={"col-12 col-md-6 col-lg-4" + (i === 1 ? " is-ink" : "")}><div className="gz-tile"><h3>{x.t}</h3><p>{x.d}</p></div></li>)}</ul>
       </div></section>
 
-      <section id="start" className="sh-sec sh-alt" aria-labelledby="sh-start"><div className="sh-wrap">
+      <section id="start" className="sh-sec sh-alt" aria-labelledby="sh-start"><div className="container sh-wrap">
         <p className="sh-eyebrow">Start here</p>
         <h2 id="sh-start">Six courses to begin with.</h2>
-        <ul className="fr-grid">{cards.map(c => <li key={c.id}><a href={'/school/courses/' + c.id}><b>{c.title}</b><span>{oneLine(c.outcome, 80)}</span><em>{c.months} · {c.level}</em></a></li>)}</ul>
+        <ul className="fr-grid row g-4">{cards.map(c => <li key={c.id} className="col-12 col-md-6 col-lg-4"><a href={'/school/courses/' + c.id}><b>{c.title}</b><span>{tidy(c.outcome)}</span><em>{c.months} · {c.level}</em></a></li>)}</ul>
         <p className="sh-sub"><a href="/school/courses">See all courses</a></p>
       </div></section>
 
 
-      <section className="sh-sec sh-alt" aria-labelledby="sh-proj"><div className="sh-wrap">
+      <section className="sh-sec sh-alt" aria-labelledby="sh-proj"><div className="container sh-wrap">
         <h2 id="sh-proj">What you could build.</h2>
-        <ul className="sh-projects">{cards.filter(c => c.project).slice(0, 4).map(c => <li key={c.id}><a href={'/school/courses/' + c.id}><b>{c.project}</b><span>{c.title.split(' - ')[0]}</span></a></li>)}</ul>
+        <ul className="sh-projects row g-4">{cards.filter(c => c.project).slice(0, 4).map(c => <li key={c.id} className="col-12 col-md-6"><a href={'/school/courses/' + c.id}><b>{c.project}</b><span>{c.title.split(' - ')[0]}</span></a></li>)}</ul>
       </div></section>
 
-      <section className="sh-sec" aria-labelledby="sh-trust"><div className="sh-wrap sh-visit"><div>
+      <section className="sh-sec" aria-labelledby="sh-trust"><div className="container sh-wrap sh-visit"><div>
         <h2 id="sh-trust">Visit us in Madurai.</h2>
         <p className="sh-sub">Backed by Tech Adivas Software Solutions Pvt Ltd. Written for 2026 by Tech Adivas engineers · expert review in progress.</p>
         <address>{OFFICE_ADDRESS.line1}<br />{OFFICE_ADDRESS.line2}<br />{OFFICE_ADDRESS.line3}<br /><a href={`tel:${CONTACT_PHONE}`}>{CONTACT_PHONE_LABEL}</a></address>
@@ -82,12 +85,12 @@ export async function SchoolHome() {
         <QuickContact />
       </div></div></section>
 
-      <section className="sh-sec sh-alt" aria-labelledby="sh-faq"><div className="sh-wrap">
+      <section className="sh-sec sh-alt" aria-labelledby="sh-faq"><div className="container sh-wrap">
         <h2 id="sh-faq">Questions.</h2>
         <dl className="sh-faq">{faqs.map(f => <div key={f.q}><dt>{f.q}</dt><dd>{f.a}{f.href && <> <a href={f.href}>{f.link}</a></>}</dd></div>)}</dl>
       </div></section>
 
-      <section className="sh-sec sh-final" aria-labelledby="sh-final"><div className="sh-wrap">
+      <section className="sh-sec sh-final" aria-labelledby="sh-final"><div className="container sh-wrap">
         <h2 id="sh-final">Talk to a counsellor.</h2>
         <p className="sh-sub">Fees, the next batch and where to start, confirmed by a person.</p>
         <div className="rh-cta">

@@ -46,9 +46,10 @@ export default async function CoursePage({params}: Props) {
     <EducationHeader /><TrackView name="course_view" refId={course.id} />
     <main id="main" className="cx-page">
       <JsonLd data={jsonLd} />
-      <div className="cx-wrap">
+      <div className="container cx-wrap">
         <nav className="cx-crumbs" aria-label="Breadcrumb"><a href="/school">ADIVAS</a><span aria-hidden="true">/</span><a href="/school/courses">Courses</a><span aria-hidden="true">/</span><span aria-current="page">{course.title.split(' - ')[0]}</span></nav>
 
+        <div className="row g-4 g-xl-5 align-items-start"><div className="col-12 col-lg-8">
         <header className="cx-detail-head" style={{['--line' as string]: lineOf[course.subject].color}}>
           <div>
             <div className="cx-tags"><span className="cx-code">{shortSubject(course.subject)}</span><span className={'cx-level cx-l' + course.level}>{levelLabel(course.level)}</span></div>
@@ -65,17 +66,19 @@ export default async function CoursePage({params}: Props) {
 
         {content && <CourseSummary content={content} showSchool={suitsSchool(course)} />}
 
+        </div><div className="col-12 col-lg-4"><div className="gz-sticky">
         <p className="cx-wa"><WhatsAppCta kind="course" course={course.title} courseId={course.id} label="Ask about this course on WhatsApp" className="sh-btn" /></p>
 
         <section id="request" className="cx-request course-enquiry" aria-label="Enquire about this course">
           <LeadForm privacyHref="/school/privacy" org="ADIVAS" site="school" feeShown={!!fee} courseId={course.id} courseTitle={course.title} heading="Enquire about this course." twoWay compact />
         </section>
+        </div></div></div>
 
         <p className="cx-fine">You get an ADIVAS institute certificate, not a job guarantee. <a href="/school/certificates">How certificates work</a></p>
 
         {!!related.length && <section className="cx-related" aria-labelledby="related-h">
           <h2 id="related-h">Other courses in {subjectLabel(course.subject)}</h2>
-          <ul>{related.map(r => <li key={r.id}><a href={'/school/courses/' + r.id}><strong>{r.title}</strong><span>{levelLabel(r.level)} · {durationLabel(r.weeks)}</span></a></li>)}</ul>
+          <ul className="row g-4">{related.map(r => <li key={r.id} className="col-12 col-md-6"><a href={'/school/courses/' + r.id}><strong>{r.title}</strong><span>{levelLabel(r.level)} · {durationLabel(r.weeks)}</span></a></li>)}</ul>
         </section>}
       </div>
     </main>

@@ -15,7 +15,7 @@ export default async function CertificatesPage() {
   try { s = await publicSummary(database()); } catch { s = null; }
   return <>
     <EducationHeader />
-    <main id="main" className="cx-page"><div className="cx-wrap pg fr">
+    <main id="main" className="cx-page"><div className="container cx-wrap pg fr">
       <JsonLd data={breadcrumbLd([{name: 'School', path: '/school'}, {name: 'Certificates and careers', path: '/school/certificates'}])} />
       <span className="pg-eyebrow">Certificates and careers</span>
       <h1>What you receive, and how to prove it.</h1>

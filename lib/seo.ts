@@ -96,7 +96,8 @@ export function courseSeo(c: {id?: string; title: string; weeks: number; hours: 
   const priced = fee && fee > 0 ? `${name}${noun} in Madurai: ${durationLabel(c.weeks)}, course fee ₹${fee.toLocaleString('en-IN')} (GST and exam fee extra). ` : '';
   const lead = priced && priced.length <= DESCRIPTION_MAX - 30 ? priced : base;
   const full = lead + c.summary.trim();
-  const description = full.length <= DESCRIPTION_MAX ? full : (full.slice(0, DESCRIPTION_MAX - 1).replace(/\s+\S*$/, '').replace(/[,;:.\s]+$/, '') + '…');
+  const cutAt = (t: string) => { const head = t.slice(0, DESCRIPTION_MAX), sentence = head.lastIndexOf('. '); if (sentence >= 120) return head.slice(0, sentence + 1); let w = head.replace(/\s+\S*$/, ''); for (let i = 0; i < 4; i++) w = w.replace(/[,;:\s]+(and|or|with|to|for|of|a|an|the|in|on|using|by|from)$/i, ''); return w.replace(/[,;:.\s]+$/, '') + '.'; };
+  const description = full.length <= DESCRIPTION_MAX ? full : cutAt(full);   // never ends in an ellipsis
   return {title, description};
 }
 export const courseListLd = (items: {name: string; id: string}[]) => ({'@context': 'https://schema.org', '@type': 'CollectionPage', name: 'ADIVAS course catalogue', url: abs('/school/courses'), about: 'AI and full-stack engineering courses in Madurai', mainEntity: {'@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((c, i) => ({'@type': 'ListItem', position: i + 1, name: c.name, url: abs('/school/courses/' + c.id)}))}});

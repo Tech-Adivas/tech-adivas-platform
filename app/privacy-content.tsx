@@ -4,7 +4,7 @@ const UPDATED = '13 October 2026';
 /** The learner and parent privacy notice, shared by the public page and the in-portal page so both always say the same thing. It describes what the platform actually does. */
 export function PrivacyBody() {
   return (
-    <main id="main" className="wrap policy-page">
+    <main id="main" className="container wrap policy-page">
       <span className="eyebrow">ADIVAS / LEARNER PRIVACY</span>
       <h1>Your learning.<br /><span>Handled with care.</span></h1>
       <p>This notice is for learners and parents of ADIVAS School of Future Technologies. Last updated {UPDATED}.</p>
