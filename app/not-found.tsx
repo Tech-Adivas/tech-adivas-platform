@@ -1,6 +1,8 @@
 import {isCorporate} from '@/lib/seo';
 import {isTcps} from '@/lib/sites';
 import './tcps/tcps.css';
+import {EducationHeader, EducationFooter} from './education';
+import './styles/for-school.css';   // the school 404 page uses the school layout; every rule is scoped to the school site
 
 export async function generateMetadata() {
   return {title: isTcps() ? {absolute: 'Page not found | TCPS'} : 'Page not found', robots: {index: false, follow: false}};
@@ -18,8 +20,10 @@ export default function NotFound() {
       <div className="tc-actions"><a className="tc-btn" href="/">TCPS home</a><a className="tc-btn tc-btn-line" href="/tcps/courses">Browse courses</a><a className="tc-btn tc-btn-line" href="/tcps/contact">Speak to a counsellor</a></div>
     </main>
   );
+  const edu = !corporate;   // the school site keeps its header and footer on the 404 page, so a visitor is never stranded
   return (
-    <main id="main" className={corporate ? 'nf nf-corp' : 'nf'}>
+    <>{edu && <EducationHeader />}
+    <main id="main" className={corporate ? 'nf nf-corp' : 'nf nf-edu container'}>
       <p className="nf-code" aria-hidden="true">404</p>
       <h1>{tcps ? 'This page could not be found.' : 'This stop is not on the map.'}</h1>
       <p className="nf-text">The page you asked for does not exist, or it has moved. Try one of these instead.</p>
@@ -31,5 +35,6 @@ export default function NotFound() {
       </ul>
       <i className="nf-stripe" aria-hidden="true" />
     </main>
+    {edu && <EducationFooter />}</>
   );
 }

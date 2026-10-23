@@ -57,17 +57,31 @@ export function CourseCatalogue({tiers = {}, fees = {}, extra}: {tiers?: Record<
   const aiRank = (c: (typeof courses)[number]) => c.subject === 'ai-data' ? 0 : groupOf(c) === 'ai' ? 1 : 2;
   const results = filterCourses(courses, f).filter(c => !f.audience || (tiers[c.id] ?? []).includes(f.audience)).map((c, i) => ({c, i})).sort((a, b) => (f.query ? 0 : aiRank(a.c) - aiRank(b.c)) || a.i - b.i).map(x => x.c);   // a typed search keeps best-match-first order
   const active = keys.some(k => f[k]);
+  // Facts for the summary beside the heading: only what the catalogue itself holds.
+  const levelsShown = levels.filter(l => courses.some(c => c.level === l.id)).map(l => l.label.replace(' Specialisation', ''));
+  const levelsText = levelsShown.length > 2 ? `${levelsShown[0]} to ${levelsShown[levelsShown.length - 1]}` : levelsShown.join(' and ');
+  const wk = courses.map(c => c.weeks).filter(w => w > 0), monthsShown = durationLabel(Math.min(...wk)) === durationLabel(Math.max(...wk)) ? durationLabel(Math.min(...wk)) : `${durationLabel(Math.min(...wk)).replace(' months', '').replace(' month', '')} to ${durationLabel(Math.max(...wk))}`;
   const start = (TABS.find(t => t.id === (f.audience || ''))?.start ?? []).map(id => courses.find(c => c.id === id)).filter((c): c is (typeof courses)[number] => !!c);
 
   return <>
     <EducationHeader />
     <main id="main" className="cx-page">
       <div className="container cx-wrap">
-        <header className="cx-head">
-          <span className="cx-eyebrow">Course catalogue</span>
-          <h1>AI and full-stack engineering programmes.</h1>
-          <p>Each course shows its level, months and fee. Not sure where to start? <a href="/school/path">Find my course</a>, or see the <a href="/school/routes">learning routes</a>. {FEE_NOTE}</p>
-        </header>
+        <div className="row cx-headrow align-items-start">
+          <header className="cx-head col-12 col-lg-8">
+            <span className="cx-eyebrow">Course catalogue</span>
+            <h1>AI and full-stack engineering programmes.</h1>
+            <p>Each course shows its level, months and fee. Not sure where to start? <a href="/school/path">Find my course</a>, or see the <a href="/school/routes">learning routes</a>. {FEE_NOTE}</p>
+          </header>
+          <aside className="col-12 col-lg-4" aria-label="At a glance"><div className="cx-glance">
+            <dl>
+              <div><dt>Levels</dt><dd>{levelsText}</dd></div>
+              <div><dt>Months</dt><dd>{monthsShown}</dd></div>
+              <div><dt>Fee</dt><dd>Shown per course</dd></div>
+            </dl>
+            <a className="sh-btn" href="/school/path">Find my course <ArrowUpRight size={16} aria-hidden="true" /></a>
+          </div></aside>
+        </div>
 
         <div className="cx-tabs" role="group" aria-label="Who the learning is for">{TABS.map(t => <button key={t.id || 'all'} type="button" aria-pressed={(f.audience || '') === t.id} onClick={() => update({audience: t.id})}>{t.label}</button>)}</div>
         {!f.query && start.length > 0 && <section className="cx-start" aria-label="Good places to start"><p className="cx-start-k">Good places to start</p>

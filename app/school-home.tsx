@@ -4,6 +4,7 @@ import {QuickContact} from './quick-contact';
 import {PathFinder} from './path-finder-client';
 import {WhatsAppCta, StickyWhatsApp} from './whatsapp-cta';
 import {TrackView} from './track';
+import {CampusPhoto} from './campus-photo';
 import {finderCourses, startCards} from '@/lib/finder-data';
 import {OFFICE_ADDRESS, OPENING_HOURS, CONTACT_PHONE, CONTACT_PHONE_LABEL} from '@/lib/site';
 
@@ -77,12 +78,15 @@ export async function SchoolHome() {
         <ul className="sh-projects row g-4">{cards.filter(c => c.project).slice(0, 4).map(c => <li key={c.id} className="col-12 col-md-6"><a href={'/school/courses/' + c.id}><b>{c.project}</b><span>{c.title.split(' - ')[0]}</span></a></li>)}</ul>
       </div></section>
 
-      <section className="sh-sec" aria-labelledby="sh-trust"><div className="container sh-wrap sh-visit"><div>
-        <h2 id="sh-trust">Visit us in Madurai.</h2>
-        <p className="sh-sub">Backed by Tech Adivas Software Solutions Pvt Ltd. Written for 2026 by Tech Adivas engineers · expert review in progress.</p>
-        <address>{OFFICE_ADDRESS.line1}<br />{OFFICE_ADDRESS.line2}<br />{OFFICE_ADDRESS.line3}<br /><a href={`tel:${CONTACT_PHONE}`}>{CONTACT_PHONE_LABEL}</a></address>
-        <dl className="sh-hours" aria-label="Opening hours">{OPENING_HOURS.map(h => <div key={h.days}><dt>{h.days}</dt><dd>{h.label}</dd></div>)}<div><dt>Sunday</dt><dd>Closed</dd></div></dl>
-        <QuickContact />
+      <section className="sh-sec" aria-labelledby="sh-trust"><div className="container sh-wrap"><div className="row g-4 align-items-center sh-visit">
+        <div className="col-12 col-lg-6 order-2 order-lg-1">
+          <h2 id="sh-trust">Visit us in Madurai.</h2>
+          <p className="sh-sub">Backed by Tech Adivas Software Solutions Pvt Ltd. Written for 2026 by Tech Adivas engineers · expert review in progress.</p>
+          <address>{OFFICE_ADDRESS.line1}<br />{OFFICE_ADDRESS.line2}<br />{OFFICE_ADDRESS.line3}<br /><a href={`tel:${CONTACT_PHONE}`}>{CONTACT_PHONE_LABEL}</a></address>
+          <dl className="sh-hours" aria-label="Opening hours">{OPENING_HOURS.map(h => <div key={h.days}><dt>{h.days}</dt><dd>{h.label}</dd></div>)}<div><dt>Sunday</dt><dd>Closed</dd></div></dl>
+          <QuickContact />
+        </div>
+        <div className="col-12 col-lg-6 order-1 order-lg-2"><CampusPhoto id="adivas-glass-cabins" /></div>
       </div></div></section>
 
       <section className="sh-sec sh-alt" aria-labelledby="sh-faq"><div className="container sh-wrap">

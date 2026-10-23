@@ -59,3 +59,37 @@ Not done: the "..." in the page meta description (`lib/seo.ts`, SEO text, left a
 2. Grids: `<ul className="row g-4">` with `<li className="col-12 col-md-6 col-lg-4">` and the card inside the `li`.
 3. Two-column pages: `row g-4` with `col-12 col-lg-8` plus `col-12 col-lg-4`; put sticky content in `.gz-sticky`.
 4. Use existing component classes (`sh-btn`, `sh-btn red`, `fr-grid`, `gz-tile`); add new rules to `school-genz.css` using tokens, never hard-coded colours.
+
+
+---
+
+# Release 72 compact pass and the acceptance test
+
+## Acceptance test: `scripts/ui-check.mjs`
+Run it before every release of the school or TCPS site. It fails (exit 1, readable table) on any of: (a) left edges of header logo, page h1, every block in the content container(s), filter panel, tab row and footer logo differing by more than 1px at every width; (b) h1 above 44px (desktop) / 40px (tablet) / 32px (phone), h2 above 30px, an empty band above the first content above 48px (32px phone), a section with more than 56px (32px phone) above or below its content, a gap above 32px between blocks, the home hero taller than 540px at 1200px and up; (c) sideways page scroll, an element sticking out of its container, clipped text; (d) cards in one row with different heights; (e) nav, form and button tap targets under 44px; (f) console errors, failed or 4xx/5xx requests, images without width, height or alt, or that do not load; (g) any internal link found on the pages answering other than 200 (redirects must settle on 200); (h) visitor flows: contact form (empty, bad phone, valid; desktop and phone), fee quotation request, finder with every interest (plan shown, WhatsApp link to 917904490016 with an encoded message), search palette (keyboard and phone button), Ask ADIVAS, theme toggle, Tab reaching the main call to action, the sticky WhatsApp bar (phones only, only after scrolling).
+
+    bash scripts/demo-local.sh                 # DEMO_PROD=1 bash scripts/demo-local.sh  checks the real production build
+    node scripts/ui-check.mjs                  # school site, 22 pages x 375/768/1024/1440/1920 x light/dark
+    APP_SURFACE=tcps NEXT_DIST_DIR=.next-tcps next dev --webpack -p 3113   # TCPS (own dist dir so it can run beside the school server)
+    APP_SURFACE=tcps node scripts/ui-check.mjs http://localhost:3113
+    Options: WIDTHS=375,1440 THEMES=light ONLY=/school/courses NOFLOWS=1 NOCRAWL=1 SHOTS=docs/adivas/shots-compact
+
+First run against the release-72 layout before the compact pass: 2,208 failures, all 220 page views failing. After: 0 failures.
+
+## What the compact pass changed (`app/styles/sites/school-compact.css`, loaded last)
+- One Bootstrap container for header, page heads, sections and footer: gutter 16px phone, 24px from 768px (`--k-gut`). The older wrappers (`.cx-wrap`, `.sh-wrap`, `.gd-wrap`, `.rh-in`, `.nav-shell`, footer `.wrap`) get that same padding and max-width and nothing else; the catalogue head no longer is a padded card, so its h1 shares the logo edge. The contact page now uses `container` + `row` instead of the old `.wrap` grid.
+- Scale: h1 clamp(1.75rem, 2.6vw, 2.5rem); h2 1.5-1.75rem; body 1rem/1.55; page head 32px (20px phone); section 40px (24px phone); card gap 16px; card padding 20px; tabs are 44px hit areas with a 36px painted pill.
+- Course catalogue head is two columns: title and intro left, an "At a glance" panel right (levels, months, fee shown per course, Find my course), all computed from the catalogue.
+- Home hero 520px or less at 1440; the finder has no outer card; the 404 page keeps the school header and footer.
+- Campus photos (`lib/campus.ts`, `app/campus-photo.tsx`): school site uses only adivas-glass-cabins (home, Visit us) and adivas-lab (contact, how it works); TCPS uses tcps-lab-front (home), tcps-entrance (contact), tcps-lab-wall (courses). `<picture>` webp + jpg, width/height, fixed 16/10 or 4/5 crop, lazy below the fold. The TCPS proxy now serves `/campus/tcps-*`.
+- `/verify/<code>` is rate-limited in `proxy.ts` (`verifyPageGate`): the same counter and limits as `/api/certs?code=` (60 per hour per address, 600 for the shared gateway bucket); over the limit it answers a plain 429. Tested in `tests/proxy.test.mjs`.
+
+## Final run (release gate)
+```
+site http://localhost:3112: 22 pages x 5 widths x 2 theme(s) = 220 page views, 44 internal links, all flows ran; 118s
+page views with a failure: 0 of 220
+failures by rule: none
+TOTAL FAILURES: 0
+RESULT: PASS
+```
+Screenshots: `docs/adivas/shots-compact/` (home, courses, a course page, path with a result, contact, careers, certificates at 375 and 1440 light; home dark).

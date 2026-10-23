@@ -1,5 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {PUBLIC_HIDDEN} from './lib/taxonomy';
+import {networkKey} from './lib/network';
 // Pages the school site no longer has, and where each one now goes. Audience pages keep their audience filter on the course list.
 const AUDIENCE_OF:Record<string,string>={college:'college',career:'college',work:'professional',restart:'professional',business:'professional','my-child':'school'};
 const RETIRED_ROUTES=new Set(['data-analytics-bi','workplace-ai','ai-digital-explorer-kids','school-ai-coding']);
@@ -14,8 +15,18 @@ function retiredSchoolPage(path:string):string|null{
  if(r){let id=r[1];try{id=decodeURIComponent(id)}catch{}if(RETIRED_ROUTES.has(id))return '/school/routes'}
  return null;
 }
+// The public certificate page /verify/<code> is rate-limited per visitor address exactly like the JSON check (/api/certs?code=): the same counter and the same limits.
+// Over the limit the visitor gets a plain 429 (no page, no detail). A database that cannot be reached never blocks the page.
+const VERIFY_PAGE=/^\/verify\/[^/]+\/?$/;
+export async function verifyPageGate(request:Request,limitedFn?:(key:string,max:number,windowMs:number)=>Promise<boolean>):Promise<NextResponse|null>{
+ try{
+  const limited=limitedFn??(await import('./lib/security')).limited,ip=networkKey(request);
+  if(await limited('verify:'+ip,ip==='gateway'?600:60,3600000))return new NextResponse('Too many checks. Please try again later.',{status:429,headers:{'Content-Type':'text/plain; charset=utf-8','Retry-After':'3600','Cache-Control':'no-store'}});
+ }catch{/* limiter unavailable: the page still answers */}
+ return null;
+}
 // Optional separate Cloud Run services share an image, with distinct route surfaces.
-export function proxy(request:NextRequest){
+export function proxy(request:NextRequest):NextResponse|Promise<NextResponse>{
  const path=request.nextUrl.pathname,surface=process.env.APP_SURFACE;
  const redirect=(origin:string|undefined,target:string)=>origin?NextResponse.redirect(new URL(target,origin)):new NextResponse('This website section is unavailable.',{status:404});
  // One address per site: the corporate site answers on www.techadivas.com only (CANONICAL_URL); the bare domain redirects there permanently, so search engines never see two copies.
@@ -29,7 +40,7 @@ export function proxy(request:NextRequest){
   // TCPS has its own icon (no ADIVAS logo): the icon addresses are answered by app/tcps/icon.
   if(path==='/icon.png'||path==='/apple-icon.png')return NextResponse.rewrite(new URL('/tcps/icon',request.url));
   // The only API on this site is the enquiry form (POST) and the health check. Staff actions on /api/leads, /api/verify and /api/e are not offered here.
-  const own=path.startsWith('/tcps/')||path==='/sitemap.xml'||path==='/robots.txt'||path==='/opengraph-image'||(path==='/api/leads'&&request.method==='POST')||(path==='/api/health'&&['GET','HEAD'].includes(request.method));
+  const own=path.startsWith('/tcps/')||path==='/sitemap.xml'||path==='/robots.txt'||path==='/opengraph-image'||path.startsWith('/campus/tcps-')||(path==='/api/leads'&&request.method==='POST')||(path==='/api/health'&&['GET','HEAD'].includes(request.method));
   if(!own)return new NextResponse('This website section is unavailable.',{status:404});
  }else if((surface==='education'||surface==='engineering')&&(path==='/tcps'||path.startsWith('/tcps/')))return new NextResponse('This website section is unavailable.',{status:404});
  if(surface==='engineering'){
@@ -47,6 +58,7 @@ export function proxy(request:NextRequest){
   if(path==='/engineering')return redirect(process.env.ENGINEERING_URL,'/');
   if(path==='/services'||path.startsWith('/services/')||path==='/contact'||path==='/readiness'||path==='/privacy')return redirect(process.env.ENGINEERING_URL,path+request.nextUrl.search);
  }
+ if(surface!=='engineering'&&surface!=='tcps'&&['GET','HEAD'].includes(request.method)&&VERIFY_PAGE.test(path))return verifyPageGate(request).then(r=>r??NextResponse.next());
  return NextResponse.next();
 }
 export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|brand/|fonts/).*)']};

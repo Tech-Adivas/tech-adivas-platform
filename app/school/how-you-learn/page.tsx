@@ -2,6 +2,7 @@ import {EducationFooter, EducationHeader} from '@/app/education';
 import '@/app/guidance.css';
 import {pageMeta, breadcrumbLd} from '@/lib/seo';
 import {JsonLd} from '@/app/json-ld';
+import {CampusPhoto} from '@/app/campus-photo';
 
 export const metadata = pageMeta({title: 'How it works: labs, checkpoints, portfolio project', description: 'How an ADIVAS course runs: Learn, Practise, Checkpoint and Portfolio Project, week by week, with trainer feedback and an institute certificate.', path: '/school/how-you-learn'});
 
@@ -36,8 +37,10 @@ export default function Page() {
       </div></section>
 
       <section className="gd-sec alt"><div className="container gd-wrap">
+        <div className="row g-4 align-items-start"><div className="col-12 col-lg-8">
         <h2>From first call to certificate.</h2>
         <ol className="hl-steps">{journey.map(s => <li key={s.t}><h3>{s.t}</h3><p>{s.p}</p></li>)}</ol>
+        </div><div className="col-12 col-lg-4"><CampusPhoto id="adivas-lab" /></div></div>
         <p>Your Skill Passport records each skill from explored to proven, based on your own work. With your consent a parent or guardian can follow your progress.</p>
         <p><a href="/school/certificates">How certificates and the Skill Passport work</a> · <a href="/school/placements">Career support</a> · <a href="/school/sample">See a sample lesson</a> · <a className="gd-btn" href="/school/path">Find my course</a></p>
       </div></section>

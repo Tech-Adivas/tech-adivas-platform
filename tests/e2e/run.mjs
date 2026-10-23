@@ -1115,5 +1115,9 @@ console.log('Fee explorer and finder (owner brief 39)');
   const pf = await (await fetch(BASE + '/school/path')).text();
   ok(/Find my course/.test(pf) && !/salary/i.test(pf), 'the finder page has no salary figures');
 }
+{ // The public certificate page is rate-limited like the JSON check (see proxy.ts); a normal visit still answers with the page.
+  const vp = await fetch(BASE + '/verify/ADV-FAKE-FAKE-FAKE');
+  ok(vp.status === 200 && /No certificate found/.test(await vp.text()), 'the /verify/<code> page answers a normal visit');
+}
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
