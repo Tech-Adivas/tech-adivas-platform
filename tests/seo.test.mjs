@@ -12,8 +12,8 @@ test('the canonical base prefers CANONICAL_URL, then SITE_URL, never a test doma
 });
 
 test('page metadata carries a canonical path, share cards and a title and description of sensible length', () => {
-  const m = S.pageMeta({title: 'Career guidance', description: 'A free 20-question guide.', path: '/school/career'});
-  assert.equal(m.alternates.canonical, '/school/career'); assert.equal(m.openGraph.url, '/school/career'); assert.equal(m.twitter.card, 'summary_large_image');
+  const m = S.pageMeta({title: 'Find my course', description: 'Three questions.', path: '/school/path'});
+  assert.equal(m.alternates.canonical, '/school/path'); assert.equal(m.openGraph.url, '/school/path'); assert.equal(m.twitter.card, 'summary_large_image');
   assert.equal(S.pageMeta({title: 'Home', description: 'd', path: '/', absoluteTitle: true}).title.absolute, 'Home');
   assert.deepEqual(S.pageMeta({title: 'x', description: 'd', path: '/x', noindex: true}).robots, {index: false, follow: false});
   for (const surface of ['engineering', undefined]) {

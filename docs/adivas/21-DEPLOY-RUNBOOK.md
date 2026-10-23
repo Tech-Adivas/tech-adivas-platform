@@ -22,17 +22,13 @@ REPO=asia-south2-docker.pkg.dev/tech-adivas/adivas-images/adivas-education
 
 Rules: nothing here is committed to git automatically; if the release has a new migration file in `gcp/migrations/`, it must be new (numbered after the last one) and additive. Migrations are hash-locked, so never edit one that has already been applied.
 
-## 1. Check the code (recommended)
+## 1. Check the code (the release gate)
 
 ```bash
-pnpm run test 2>&1 | grep -E "^# (pass|fail)"
+bash scripts/ci.sh
 ```
 
-```bash
-npx tsc --noEmit -p . && pnpm run validate-content 2>&1 | grep -c FAIL
-```
-
-Optional, with the local demo stopped: `pnpm run e2e` (expects "0 failed").
+This is the same gate CI runs: locked install, typecheck, content validation, unit tests, the end-to-end suite, the production build and a dependency audit (see `22-CI-AND-OBSERVABILITY.md`). It must end with "All gates passed". Read the audit lines even though they do not fail the gate.
 
 ## 2. Back up the database
 
@@ -96,7 +92,7 @@ gcloud run jobs execute adivas-corp-smoke --region asia-south2 --wait
 for j in adivas-school-smoke adivas-corp-smoke; do echo "== $j"; gcloud logging read "resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"$j\" AND textPayload:\"SMOKE\"" --limit 50 --format="value(timestamp,textPayload)" --freshness=15m | sort | cut -c28-180; done
 ```
 
-Good results: pages 200; `anon ... 403`; `fee-leak none`; `gcs put/get/delete 200/200/204`; the corporate job ends with `enquiry row removed ok`. The smoke script itself is stored in the job's `SMOKE` environment variable (base64); to add a check, decode it, edit, re-encode and run `gcloud run jobs update adivas-school-smoke --region asia-south2 --update-env-vars "SMOKE=<base64>"`.
+Good results (the school smoke script also asserts that retired written-assignment actions answer 404: keep them that way): pages 200; `anon ... 403`; `fee-leak none`; `gcs put/get/delete 200/200/204`; the corporate job ends with `enquiry row removed ok`. The smoke script itself is stored in the job's `SMOKE` environment variable (base64); to add a check, decode it, edit, re-encode and run `gcloud run jobs update adivas-school-smoke --region asia-south2 --update-env-vars "SMOKE=<base64>"`.
 
 ## 8. Move live traffic (only after Step 7 looks right)
 
@@ -114,7 +110,7 @@ gcloud run services update-traffic adivas-engineering --region asia-south2 --to-
 for u in https://school.techadivas.com/school https://school.techadivas.com/school/challenge https://school.techadivas.com/learn https://www.techadivas.com/; do printf "%s " $u; curl -s -o /dev/null -w "%{http_code}\n" $u; done
 ```
 
-Then open the release's new pages in a browser, sign in as a test learner and a staff user, and try the main changes by hand. Check traffic:
+Also check `https://school.techadivas.com/api/health?jobs=1` returns 200 (the notification job is running). Then open the release's new pages in a browser, sign in as a test learner and a staff user, and try the main changes by hand. Check traffic:
 
 ```bash
 gcloud run services describe adivas-education --region asia-south2 --format="value(status.traffic)"

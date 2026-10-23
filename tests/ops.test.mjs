@@ -122,7 +122,12 @@ test('attendance: only the batch trainer (or operations staff) can mark it, for 
   await denied(ops.markAttendance(db, as('t1'), first, [{studentId: 'l1', status: 'maybe'}], NOW), 400);
   await denied(ops.markAttendance(db, as('t1'), first, [], NOW), 400);
   assert.deepEqual(await ops.markAttendance(db, as('t1'), first, entries, NOW), {ok: true, marked: 3});
-  await ops.markAttendance(db, as('t1'), first, [{studentId: 'l3', status: 'excused'}], NOW);                 // correcting a mark overwrites it
+  await denied(ops.markAttendance(db, as('t1'), first, [{studentId: 'l3', status: 'excused'}], NOW), 400);   // a correction must give a reason
+  await denied(ops.markAttendance(db, as('t1'), first, [{studentId: 'l3', status: 'excused'}], NOW, 'short'), 400);
+  await ops.markAttendance(db, as('t1'), first, [{studentId: 'l3', status: 'excused'}], NOW, 'Medical note shown on the day');   // correcting a mark overwrites it
+  const aud = (await pg.query("SELECT detail FROM audit WHERE action='attendance-mark' ORDER BY seq DESC LIMIT 1")).rows[0].detail;
+  assert.deepEqual(aud.changes, [{studentId: 'l3', from: 'absent', to: 'excused'}]); assert.equal(aud.reason, 'Medical note shown on the day');
+  await denied(ops.markAttendance(db, as('t1'), first, [{studentId: 'l3', status: 'present'}], NOW + 31 * 24 * 3600_000, 'Late correction attempt'), 403);   // trainers cannot rewrite old classes
   assert.equal((await pg.query('SELECT status FROM attendance WHERE session_id=$1 AND student_id=\'l3\'', [first])).rows[0].status, 'excused');
   assert.equal((await pg.query('SELECT status FROM batch_sessions WHERE id=$1', [first])).rows[0].status, 'held');
   const cancelled = (await pg.query("SELECT id FROM batch_sessions WHERE status='cancelled' AND batch_id=$1 LIMIT 1", [bOff2])).rows[0]?.id;

@@ -15,7 +15,7 @@ export function CoursePicker({courses,value,onChange,label="Select a course"}:{c
  const choose=(c:Course)=>{onChange(c.id);close();};
  return <div className="qb-course-picker" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))close();}}>
   <label htmlFor={id}>{label}</label>
-  <div className={'qb-course-input'+(open?' is-open':'')}><Search size={19} aria-hidden="true"/>
+  <div className={'sf qb-course-input'+(open?' is-open':'')}><Search size={19} aria-hidden="true"/>
    <input ref={input} id={id} role="combobox" aria-label="Search and select a course" aria-autocomplete="list" aria-expanded={open} aria-controls={id+'-options'} aria-activedescendant={open&&results[active]?id+'-option-'+active:undefined} autoComplete="off" placeholder="Search courses by name…" value={open?query:selected?.title||''}
     onFocus={()=>{setOpen(true);setQuery('');setActive(0);}}
     onChange={e=>{setQuery(e.target.value);setActive(0);setOpen(true);}}

@@ -7,6 +7,7 @@ import * as V from './validate';
 import {mapJson, mapRows, parseCsv, rowsToObjects, type ImportItem} from './question-import';
 import {Invalid, assertValid} from './invalid';
 import {sharesFor, sharedWeek} from './shared-questions';
+import {notify} from './notifications';
 
 /**
  * Assessment engine. Server-authoritative: the server times attempts, shuffles, grades and decides when results are released.
@@ -71,10 +72,13 @@ export async function importQuestions(db: Db, actor: Actor | null, courseId: str
   try {
     items = input.format === 'json' ? mapJson(courseId, Number(course.weeks), JSON.parse(input.text)) : mapRows(courseId, Number(course.weeks), rowsToObjects(parseCsv(input.text)));
   } catch (e) { throw new Denied(400, e instanceof SyntaxError ? 'The file is not valid JSON.' : (e as Error).message); }
-  const have = new Set((await db.prepare('SELECT type,body FROM questions WHERE course_id=?').bind(courseId).all<any>()).results.map(r => `${r.type}|${String(JSON.parse(r.body)?.en?.q ?? '').toLowerCase().replace(/\s+/g, ' ')}`));
+  const norm = (type: string, stem: string) => `${type}|${stem.toLowerCase().replace(/\s+/g, ' ').trim()}`;
+  const have = new Set((await db.prepare('SELECT type,body FROM questions WHERE course_id=?').bind(courseId).all<any>()).results.map(r => norm(r.type, String(JSON.parse(r.body)?.en?.q ?? ''))));
   const rows = items.map(it => {
-    const dup = it.question && have.has(`${it.question.type}|${it.question.en.q.toLowerCase().replace(/\s+/g, ' ')}`);
-    return {line: it.line, status: it.errors.length ? 'error' as const : dup ? 'duplicate' as const : 'ok' as const, errors: dup ? ['This question is already in the bank.'] : it.errors,
+    const inBank = !!it.question && !it.errors.length && have.has(norm(it.question.type, it.question.en.q)), inFile = it.duplicateOf !== undefined;
+    const dup = inBank || inFile;
+    const dupMsg = inBank ? 'Skipped: this question is already in the bank.' : it.errors[0];
+    return {line: it.line, status: dup ? 'duplicate' as const : it.errors.length ? 'error' as const : 'ok' as const, errors: dup ? [dupMsg] : it.errors,
       preview: it.question ? {type: it.question.type, week: it.question.week, level: it.question.tier, skill: it.question.skill, question: it.question.en.q.slice(0, 120)} : null, question: it.question};
   });
   const good = rows.filter(r => r.status === 'ok' && r.question);
@@ -156,11 +160,18 @@ export async function reviewQuestion(db: Db, actor: Actor | null, id: string, ap
 }
 
 /** Staff question list. Keys are included only for people who may author or review the question. */
-export async function listQuestions(db: Db, actor: Actor | null, courseId: string, status?: string) {
+export type QuestionFilters = {difficulty?: string; tier?: string; skill?: string; outcome?: string};
+export async function listQuestions(db: Db, actor: Actor | null, courseId: string, status?: string, f: QuestionFilters = {}) {
   await scoped(db, actor, 'questions.write', courseId);
   const rows = (await db.prepare('SELECT q.id,q.week,q.outcome,q.tier,q.type,q.skill,q.difficulty,q.marks,q.review_status,q.source,q.created_by,q.body,k.answer FROM questions q LEFT JOIN question_keys k ON k.question_id=q.id WHERE q.course_id=? ORDER BY q.week,q.id').bind(courseId).all<any>()).results;
   const own = rows.map(r => ({...r, body: JSON.parse(r.body), answer: r.answer == null ? null : JSON.parse(r.answer)}));
-  return [...own, ...await sharedQuestions(db, courseId)].filter(r => !status || r.review_status === status);
+  const all = [...own, ...await sharedQuestions(db, courseId)];
+  // How many (non-archived) quizzes each question sits in, so the bank can show where it is used.
+  const ids = all.map(r => r.id), used = new Map<string, number>();
+  if (ids.length) for (const u of (await db.prepare("SELECT p.question_id,count(DISTINCT p.quiz_id)::int AS n FROM quiz_pool p JOIN quizzes z ON z.id=p.quiz_id WHERE z.state<>'archived' AND p.question_id = ANY(?) GROUP BY p.question_id").bind(ids).all<any>()).results) used.set(u.question_id, Number(u.n));
+  const skill = (f.skill || '').toLowerCase().trim();
+  return all.map(r => ({...r, usedInQuizzes: used.get(r.id) ?? 0})).filter(r => (!status || r.review_status === status)
+    && (!f.difficulty || String(r.difficulty) === String(f.difficulty)) && (!f.tier || r.tier === f.tier) && (!f.outcome || (r.outcome || '') === f.outcome) && (!skill || String(r.skill).toLowerCase().includes(skill)));
 }
 
 /** Approved questions borrowed from another course (lib/shared-questions.ts), shown under this course's week. Reviewed and edited only in their own course. */
@@ -255,16 +266,22 @@ export async function setQuizPool(db: Db, actor: Actor | null, quizId: string, q
   return {ok: true, size: questionIds.length};
 }
 
-/** Changes a draft quiz's settings. The kind, audience level and window stay as created; the week cannot move once questions are chosen. */
-export async function updateQuiz(db: Db, actor: Actor | null, quizId: string, i: {title: unknown; week?: unknown; durationMinutes: unknown; passPercent?: unknown; maxAttempts?: unknown; resultsRelease?: unknown}) {
+/** Changes a draft quiz's settings, including its opening and closing time (send them to change them; leave them out to keep the saved ones). The kind and audience level stay as created; the week cannot move once questions are chosen. */
+export async function updateQuiz(db: Db, actor: Actor | null, quizId: string, i: {title: unknown; week?: unknown; durationMinutes: unknown; passPercent?: unknown; maxAttempts?: unknown; resultsRelease?: unknown; opens?: unknown; closes?: unknown}) {
   const quiz = await quizRow(db, quizId);
   await scoped(db, actor, 'quizzes.manage', quiz.course_id);
   if (quiz.state !== 'draft') throw new Denied(409, 'Only a draft quiz can be edited.');
   const course = (await db.prepare('SELECT weeks FROM courses WHERE id=?').bind(quiz.course_id).first<{weeks: number}>())!;
-  const v = cleanQuiz({courseId: quiz.course_id, title: i.title as string, kind: quiz.kind, week: i.week as number, tier: quiz.tier, durationMinutes: i.durationMinutes as number, passPercent: i.passPercent as number, maxAttempts: i.maxAttempts as number, poolSize: Number(quiz.pool_size), opens: Number(quiz.opens), closes: Number(quiz.closes) && Number(quiz.closes) <= Date.now() ? 0 : Number(quiz.closes), resultsRelease: i.resultsRelease as string}, course, Date.now());
+  const now = Date.now(), opens = i.opens === undefined ? Number(quiz.opens) : i.opens, closes = i.closes === undefined ? Number(quiz.closes) : i.closes;
+  // The saved closing time is never silently reset: if it has passed, say exactly what to change.
+  if (i.closes === undefined && Number(quiz.closes) && Number(quiz.closes) <= now) {
+    const needs = (i.resultsRelease ?? quiz.results_release) === 'after_close';
+    throw new Invalid({closes: `This draft's closing time (${new Date(Number(quiz.closes)).toLocaleString('en-IN')}) has already passed. Choose a new closing time in the future${needs ? ' (required, because results show after the quiz closes)' : ', or clear it to leave the quiz without an end'}.`});
+  }
+  const v = cleanQuiz({courseId: quiz.course_id, title: i.title as string, kind: quiz.kind, week: i.week as number, tier: quiz.tier, durationMinutes: i.durationMinutes as number, passPercent: i.passPercent as number, maxAttempts: i.maxAttempts as number, poolSize: Number(quiz.pool_size), opens: opens as number, closes: closes as number, resultsRelease: (i.resultsRelease ?? quiz.results_release) as string}, course, now);
   if (quiz.kind === 'weekly' && !v.week) throw new Invalid({week: 'A weekly checkpoint belongs to a week. Choose which one.'});
   if (v.week !== Number(quiz.week) && await poolCount(db, quizId)) throw new Invalid({week: 'Questions are already chosen for this week. Clear the question set before changing the week.'});
-  const r = await db.prepare("UPDATE quizzes SET title=?,week=?,duration_minutes=?,pass_percent=?,max_attempts=?,results_release=? WHERE id=? AND state='draft'").bind(v.title, v.week, v.dur, v.pass, v.max, v.release, quizId).run();
+  const r = await db.prepare("UPDATE quizzes SET title=?,week=?,duration_minutes=?,pass_percent=?,max_attempts=?,results_release=?,opens=?,closes=? WHERE id=? AND state='draft'").bind(v.title, v.week, v.dur, v.pass, v.max, v.release, v.opens, v.closes, quizId).run();
   if (!r.meta.changes) throw new Denied(409, 'This quiz was just sent for review by someone else.');
   await audit(db, actor!, 'quiz-update', quizId);
   return {ok: true};
@@ -300,6 +317,32 @@ export async function submitQuizForReview(db: Db, actor: Actor | null, quizId: s
   { const n = await publicPracticeInPool(db, quizId); if (n) throw practiceRefusal(n); }
   await db.prepare("UPDATE quizzes SET state='under_review' WHERE id=?").bind(quizId).run();
   await audit(db, actor!, 'quiz-submit-review', quizId);
+  return {ok: true};
+}
+
+/** A reviewer returns a quiz under review to draft with a reason (at least 10 characters); the author is told. */
+export async function sendBackQuiz(db: Db, actor: Actor | null, quizId: string, reason: unknown) {
+  const quiz = await quizRow(db, quizId);
+  await scoped(db, actor, 'content.approve', quiz.course_id);
+  requireAcademicApprover(actor);
+  const why = V.paragraph(reason, 10, 500, 'The reason'); if (!why.ok) throw new Denied(400, why.error);
+  if (quiz.state !== 'under_review') throw new Denied(409, 'This quiz is not awaiting review.');
+  const r = await db.prepare("UPDATE quizzes SET state='draft',approved_by=NULL WHERE id=? AND state='under_review'").bind(quizId).run();
+  if (!r.meta.changes) throw new Denied(409, 'This quiz is no longer awaiting review.');
+  await audit(db, actor!, 'quiz-send-back', `${quizId}:${why.value}`);
+  if (quiz.created_by) await notify(db, [quiz.created_by], {kind: 'quiz.sent_back', title: `Returned to draft: ${quiz.title}`, body: why.value, link: '/admin/questions?tab=assessments', dedupeKey: `quiz-sent-back:${quizId}:${Date.now()}`});
+  return {ok: true};
+}
+
+/** The author takes their own quiz back from review to draft (for example to fix something before a reviewer looks at it). */
+export async function withdrawQuiz(db: Db, actor: Actor | null, quizId: string) {
+  const quiz = await quizRow(db, quizId);
+  await scoped(db, actor, 'quizzes.manage', quiz.course_id);
+  if (quiz.state !== 'under_review') throw new Denied(409, 'Only a quiz under review can be withdrawn.');
+  if (quiz.created_by !== actor!.id) throw new Denied(403, 'Only the author can withdraw a quiz from review. A reviewer can send it back with a reason.');
+  const r = await db.prepare("UPDATE quizzes SET state='draft',approved_by=NULL WHERE id=? AND state='under_review'").bind(quizId).run();
+  if (!r.meta.changes) throw new Denied(409, 'This quiz is no longer awaiting review.');
+  await audit(db, actor!, 'quiz-withdraw', quizId);
   return {ok: true};
 }
 
@@ -437,6 +480,7 @@ export async function startAttempt(db: Db, actor: Actor | null, quizId: string) 
   if (open) {
     if (now <= open.deadline + GRACE_MS) return attemptView(open);                       // resume safely after a dropped connection
     await finish(db, open, JSON.parse(open.answers), true, quiz.results_release === 'immediate');   // expired: grade the last saved answers
+    if (!acc.ok) throw new Denied(404, 'Quiz not found.');   // the window closed or the assignment was withdrawn: the expired attempt is graded, but no new one may begin
   }
   const prior = (await db.prepare('SELECT served FROM quiz_attempts WHERE quiz_id=? AND student_id=?').bind(quizId, a.id).all<any>()).results;
   if (quiz.max_attempts > 0 && prior.length >= quiz.max_attempts) throw new Denied(409, 'You have used all your attempts.');
@@ -543,65 +587,116 @@ export async function myAttempts(db: Db, actor: Actor | null) {
 }
 
 // ---- staff: release, override, analytics -----------------------------------------------------------------------------
-export async function releaseResults(db: Db, actor: Actor | null, quizId: string, assignmentId?: string) {
+/** Learners in the batches this person teaches for the course (trainers); academic head and administrator roles are not limited. */
+const ownLearners = (actor: Actor, courseAlias = 'q.course_id') => actor.role === 'trainer'
+  ? {sql: ` AND EXISTS(SELECT 1 FROM batch_members m JOIN batches b ON b.id=m.batch_id WHERE m.student_id=t.student_id AND b.course_id=${courseAlias} AND b.trainer_id=? AND m.status IN ('active','completed'))`, args: [actor.id]}
+  : {sql: '', args: [] as string[]};
+
+/** What releasing would do, so the screen can ask for confirmation: attempts affected and the batches/assignment they belong to. */
+export async function releasePreview(db: Db, actor: Actor | null, quizId: string, assignmentId: string) {
+  const a = await releaseTarget(db, actor, quizId, assignmentId);
+  const n = (await db.prepare("SELECT count(*)::int AS n FROM quiz_attempts WHERE assignment_id=? AND status='submitted' AND released=0").bind(assignmentId).first<{n: number}>())!.n;
+  const m = (await db.prepare("SELECT count(*)::int AS n FROM quiz_attempts WHERE assignment_id=? AND status='submitted' AND released=1").bind(assignmentId).first<{n: number}>())!.n;
+  return {assignmentId, batch: a.code, attempts: Number(n), released: Number(m)};
+}
+async function releaseTarget(db: Db, actor: Actor | null, quizId: string, assignmentId: string) {
   const quiz = await quizRow(db, quizId);
-  if (await can(db, actor, 'quizzes.manage') && !assignmentId) {
-    await scoped(db, actor, 'quizzes.manage', quiz.course_id);
-    const r = await db.prepare("UPDATE quiz_attempts SET released=1 WHERE quiz_id=? AND status='submitted'").bind(quizId).run();
-    await audit(db, actor!, 'quiz-release', quizId);
-    return {ok: true, released: r.meta.changes};
-  }
-  // A trainer releases results only for an assignment to their own batch.
   await requirePermission(db, actor, 'quizzes.assign');
-  const a = assignmentId ? await db.prepare('SELECT a.id,b.trainer_id FROM quiz_assignments a JOIN batches b ON b.id=a.batch_id WHERE a.id=? AND a.quiz_id=?').bind(assignmentId, quizId).first<any>() : null;
+  const a = assignmentId ? await db.prepare('SELECT a.id,b.trainer_id,b.code FROM quiz_assignments a JOIN batches b ON b.id=a.batch_id WHERE a.id=? AND a.quiz_id=?').bind(assignmentId, quizId).first<any>() : null;
   if (!a || (a.trainer_id !== actor!.id && !await can(db, actor, 'quizzes.manage'))) throw new Denied(404, 'Assignment not found.');
-  const r = await db.prepare("UPDATE quiz_attempts SET released=1 WHERE assignment_id=? AND status='submitted'").bind(assignmentId).run();
-  await audit(db, actor!, 'quiz-release-assignment', assignmentId!);
+  if (await can(db, actor, 'quizzes.manage')) await scoped(db, actor, 'quizzes.manage', quiz.course_id);
+  return a;
+}
+
+/** Releases submitted results for ONE assignment (one batch). It never touches other batches' attempts. */
+export async function releaseResults(db: Db, actor: Actor | null, quizId: string, assignmentId?: string) {
+  await requirePermission(db, actor, 'quizzes.assign');
+  if (!assignmentId) throw new Denied(400, 'Choose which batch assignment to release. Results are released one assignment at a time.');
+  await releaseTarget(db, actor, quizId, assignmentId);
+  const r = await db.prepare("UPDATE quiz_attempts SET released=1 WHERE assignment_id=? AND status='submitted' AND released=0").bind(assignmentId).run();
+  await audit(db, actor!, 'quiz-release-assignment', `${assignmentId}:${r.meta.changes}`);
   return {ok: true, released: r.meta.changes};
 }
 
+/** Takes back a manual release for one assignment. Results that show because the quiz is "immediate" or its window has closed are not affected. */
+export async function unreleaseResults(db: Db, actor: Actor | null, quizId: string, assignmentId: string) {
+  await releaseTarget(db, actor, quizId, String(assignmentId || ''));
+  const r = await db.prepare("UPDATE quiz_attempts SET released=0 WHERE assignment_id=? AND status='submitted' AND released=1").bind(assignmentId).run();
+  await audit(db, actor!, 'quiz-unrelease-assignment', `${assignmentId}:${r.meta.changes}`);
+  return {ok: true, unreleased: r.meta.changes};
+}
+
+/** Staff views answer "not allowed" before looking anything up, so a signed-out or unrelated caller cannot tell which ids exist. */
+async function requireStaffView(db: Db, actor: Actor | null) { if (!actor || !await can(db, actor, 'analytics.read')) throw new Denied(403); }
+
 export async function listAttempts(db: Db, actor: Actor | null, quizId: string) {
+  await requireStaffView(db, actor);
   const quiz = await quizRow(db, quizId);
-  await scoped(db, actor, 'analytics.read', quiz.course_id);
-  return (await db.prepare("SELECT t.id,s.name,t.attempt_no,t.status,t.submitted_at,t.late,t.score,t.max_score FROM quiz_attempts t JOIN students s ON s.id=t.student_id WHERE t.quiz_id=? ORDER BY t.started DESC LIMIT 500").bind(quizId).all()).results;
+  const who = await scoped(db, actor, 'analytics.read', quiz.course_id), own = ownLearners(who, '?');
+  return (await db.prepare(`SELECT t.id,s.name,t.attempt_no,t.status,t.submitted_at,t.late,t.score,t.max_score FROM quiz_attempts t JOIN students s ON s.id=t.student_id WHERE t.quiz_id=?${own.sql} ORDER BY t.started DESC LIMIT 500`).bind(quizId, ...(own.args.length ? [quiz.course_id, ...own.args] : [])).all()).results;
 }
 
 /** Trainer/academic override of a single question's marks. A reason is mandatory, the original grade is kept in mark_overrides. */
 export async function overrideMarks(db: Db, actor: Actor | null, attemptId: string, questionId: string, marks: unknown, reason: unknown) {
   const a = await db.prepare('SELECT t.*,q.course_id FROM quiz_attempts t JOIN quizzes q ON q.id=t.quiz_id WHERE t.id=?').bind(attemptId).first<any>();
   if (!a) throw new Denied(404, 'Attempt not found.');
-  await scoped(db, actor, 'grades.override', a.course_id);
+  const who = await scoped(db, actor, 'grades.override', a.course_id);
+  if (who.role === 'trainer' && !await db.prepare("SELECT 1 AS ok FROM batch_members m JOIN batches b ON b.id=m.batch_id WHERE m.student_id=? AND b.course_id=? AND b.trainer_id=? AND m.status IN ('active','completed')").bind(a.student_id, a.course_id, who.id).first()) throw new Denied(403, 'This learner is not in one of your batches.');
   if (a.status !== 'submitted') throw new Denied(409, 'Only submitted attempts can be adjusted.');
   const why = V.paragraph(reason, 10, 500, 'The reason'); if (!why.ok) throw new Denied(400, why.error);
   const graded: Graded[] = JSON.parse(a.graded), g = graded.find(x => x.qid === questionId);
   if (!g) throw new Denied(404, 'Question not in this attempt.');
   if (typeof marks !== 'number' || !Number.isInteger(marks) || marks < 0 || marks > g.max) throw new Denied(400, `Marks must be from 0 to ${g.max}.`);
-  g.earned = marks; g.overridden = true;
+  const before = g.earned; g.earned = marks; g.overridden = true;
   await db.batch([
     db.prepare('UPDATE quiz_attempts SET graded=?,score=? WHERE id=?').bind(JSON.stringify(graded), sum(graded, x => x.earned), attemptId),
     db.prepare('INSERT INTO mark_overrides(id,attempt_id,question_id,marks,reason,by_user,created) VALUES(?,?,?,?,?,?,?)').bind(crypto.randomUUID(), attemptId, questionId, marks, why.value, actor!.id, Date.now()),
   ]);
-  await audit(db, actor!, 'mark-override', `${attemptId}:${questionId}`);
+  await audit(db, actor!, 'mark-override', `${attemptId}:${questionId}`, {from: before, to: marks, reason: why.value});
   return {ok: true};
+}
+
+/** One submitted attempt as staff see it: each question with what the learner answered, the correct answer and the marks, so a mark can be adjusted with a reason. */
+export async function staffAttempt(db: Db, actor: Actor | null, attemptId: string) {
+  await requireStaffView(db, actor);
+  const a = await db.prepare('SELECT t.*,q.course_id,q.title,q.pass_percent,s.name AS learner FROM quiz_attempts t JOIN quizzes q ON q.id=t.quiz_id JOIN students s ON s.id=t.student_id WHERE t.id=?').bind(attemptId).first<any>();
+  if (!a) throw new Denied(404, 'Attempt not found.');
+  const who = await scoped(db, actor, 'analytics.read', a.course_id);
+  if (who.role === 'trainer' && !await db.prepare("SELECT 1 AS ok FROM batch_members m JOIN batches b ON b.id=m.batch_id WHERE m.student_id=? AND b.course_id=? AND b.trainer_id=? AND m.status IN ('active','completed')").bind(a.student_id, a.course_id, who.id).first()) throw new Denied(404, 'Attempt not found.');
+  if (a.status !== 'submitted') return {id: a.id, learner: a.learner, title: a.title, attempt_no: Number(a.attempt_no), status: a.status, questions: []};
+  const served: Served[] = JSON.parse(a.served), graded: Graded[] = JSON.parse(a.graded);
+  const said = (s: Served, r: unknown): string => {
+    try {
+      const l = s.q.en, p = s.perm;
+      if (r === null || r === undefined) return '(no answer)';
+      if (s.q.type === 'mcq') return typeof r === 'number' ? String(l.options[p[r]]) : '(no answer)';
+      if (s.q.type === 'multi') return Array.isArray(r) && r.length ? r.map((i: number) => l.options[p[i]]).join(' | ') : '(no answer)';
+      if (s.q.type === 'sequence') return Array.isArray(r) && r.length ? r.map((i: number) => l.items[p[i]]).join(' → ') : '(no answer)';
+      return Array.isArray(r) && r.length ? r.map((ri: number, li: number) => `${l.pairs[li]?.l} = ${l.pairs[p[ri]]?.r}`).join(' | ') : '(no answer)';
+    } catch { return '(not shown)'; }
+  };
+  return {id: a.id, learner: a.learner, title: a.title, attempt_no: Number(a.attempt_no), status: a.status, late: Number(a.late) > 0, score: Number(a.score), max_score: Number(a.max_score), pass_percent: Number(a.pass_percent),
+    questions: served.map((s, i) => ({id: s.qid, type: s.q.type, skill: s.q.skill, text: String(s.q.en.q ?? ''), earned: graded[i].earned, max: graded[i].max, correct: graded[i].correct, overridden: !!graded[i].overridden, yourAnswer: said(s, graded[i].response), correctAnswer: display(s, 'en')}))};
 }
 
 /** Question-level analytics: how many got it right, and which wrong answers were most common (by original option index). */
 export async function quizAnalytics(db: Db, actor: Actor | null, quizId: string) {
+  await requireStaffView(db, actor);
   const quiz = await quizRow(db, quizId);
-  await scoped(db, actor, 'analytics.read', quiz.course_id);
-  const attempts = (await db.prepare("SELECT served,graded,score,max_score FROM quiz_attempts WHERE quiz_id=? AND status='submitted'").bind(quizId).all<any>()).results;
-  const by: Record<string, {skill: string; asked: number; correct: number; wrong: Record<string, number>}> = {};
+  const who = await scoped(db, actor, 'analytics.read', quiz.course_id), own = ownLearners(who, '?');
+  const attempts = (await db.prepare(`SELECT t.served,t.graded,t.score,t.max_score FROM quiz_attempts t WHERE t.quiz_id=? AND t.status='submitted'${own.sql}`).bind(quizId, ...(own.args.length ? [quiz.course_id, ...own.args] : [])).all<any>()).results;
+  const by: Record<string, {skill: string; text: string; options: string[] | null; asked: number; correct: number; wrong: Record<string, number>}> = {};
   for (const t of attempts) {
     const served: Served[] = JSON.parse(t.served), graded: Graded[] = JSON.parse(t.graded);
     served.forEach((s, i) => {
-      const e = (by[s.qid] ||= {skill: s.q.skill, asked: 0, correct: 0, wrong: {}});
+      const e = (by[s.qid] ||= {skill: s.q.skill, text: String(s.q.en?.q ?? ''), options: Array.isArray(s.q.en?.options) ? s.q.en.options : null, asked: 0, correct: 0, wrong: {}});
       e.asked++; if (graded[i].correct) e.correct++;
       else if (s.q.type === 'mcq' && typeof graded[i].response === 'number') { const orig = String(s.perm[graded[i].response as number]); e.wrong[orig] = (e.wrong[orig] || 0) + 1; }
     });
   }
   const scores = attempts.map(t => (t.max_score ? t.score / t.max_score : 0));
   return {attempts: attempts.length, averagePercent: scores.length ? Math.round(100 * scores.reduce((a, b) => a + b, 0) / scores.length) : null,
-    questions: Object.entries(by).map(([id, e]) => ({id, skill: e.skill, asked: e.asked, percentCorrect: Math.round(100 * e.correct / e.asked), commonWrongOptions: Object.entries(e.wrong).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([option, count]) => ({option: Number(option), count}))}))};
+    questions: Object.entries(by).map(([id, e]) => ({id, skill: e.skill, text: e.text, asked: e.asked, percentCorrect: Math.round(100 * e.correct / e.asked), commonWrongOptions: Object.entries(e.wrong).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([option, count]) => ({option: Number(option), count, text: e.options?.[Number(option)] ?? null}))}))};
 }
 
 /** Courses a staff member may author assessments for: trainers see their assigned courses; academic and admin roles see all active courses. */

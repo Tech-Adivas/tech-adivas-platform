@@ -131,12 +131,10 @@ test('the student dashboard assembles real data and only for the learner themsel
   assert.deepEqual(d.continue, {courseId: 'c1', title: 'Course One', week: 2});
   assert.equal(d.nextClass.id, s); assert.equal(d.nextClass.topic, 'Folders and backups');
   assert.equal(d.attendance.length, 1);
-  assert.deepEqual(d.pendingAssignments.map(x => x.title), []);                         // l1's only open task is accepted
-  assert.deepEqual(d.feedback, []);
+  assert.equal(d.pendingAssignments, undefined); assert.equal(d.feedback, undefined);   // written work is retired: no stub fields
   assert.deepEqual(d.certificates, []);
   const d2 = await L.dashboard(db, as('l2'), NOW + 4 * DAY);
-  assert.equal(d2.awaitingReview, 0);
-  assert.equal(d2.pendingAssignments.length, 0);
+  assert.equal(d2.awaitingReview, undefined);
   const d3 = await L.dashboard(db, as('l3'), NOW); assert.deepEqual([d3.courses, d3.continue, d3.nextClass], [[], null, null]);
   for (const u of ['t1', 'a1', 'c1']) await denied(L.dashboard(db, as(u), NOW), 403);
   await denied(L.dashboard(db, null, NOW));

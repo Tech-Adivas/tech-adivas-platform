@@ -1,0 +1,23 @@
+name: CI
+# Runs the release gate (scripts/ci.sh) on every push and pull request. Nothing here deploys; deployment stays a deliberate manual release (docs/adivas/21-DEPLOY-RUNBOOK.md).
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4          # version comes from "packageManager" in package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Release gate
+        run: bash scripts/ci.sh

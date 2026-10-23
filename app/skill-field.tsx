@@ -65,7 +65,7 @@ export function SkillField({areas, headline}: {areas: Area[]; headline: React.Re
         <p className="sh-probe" aria-live="polite">{probe ? <><b>{probe.label}</b> · {probe.courses} course{probe.courses === 1 ? '' : 's'}. You will build {probe.builds}.</> : 'Point at a skill area to see what you will build there.'}</p>
         <div className="sh-cta">
           <a className="sh-btn red" href="/school/courses">Explore Courses <ArrowUpRight size={18} aria-hidden="true" /></a>
-          <a className="sh-btn line" href="/school/path">Discover Your Learning Path</a>
+          <a className="sh-btn line" href="/school/path">Find my course</a>
         </div>
       </div>
     </section>

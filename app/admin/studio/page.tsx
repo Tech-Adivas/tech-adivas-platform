@@ -54,8 +54,9 @@ export default function Studio() {
       <p>Edit course content safely. Changes are drafts until a different academic reviewer approves them and an authorised person publishes. Every version is kept, so you can always roll back.</p>
       {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
 
+      {!course && (() => { const due = courses.filter(c => c.live_version && c.review_due && c.review_due <= Date.now()); return due.length ? <p className="st-msg err" role="status"><b>{due.length} course{due.length === 1 ? ' is' : 's are'} due for their content review:</b> {due.map(c => c.title).join(', ')}. Open a course, start a draft, and have a different academic reviewer approve it. Use "Flag for review" to mark one as under review.</p> : null; })()}
       {!course && <div className="st-wrap"><table><thead><tr><th scope="col">Course</th><th scope="col">Live version</th><th scope="col">In progress</th><th scope="col">Review due</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead><tbody>
-        {courses.map(c => <tr key={c.id}><td>{c.title}</td><td>{c.live_version ? `v${c.live_version}.0` : 'Baseline draft'}</td><td>{c.open_status ? label[c.open_status] : '—'}</td><td>{date(c.review_due)}</td><td><button onClick={() => pick(c)}>Open</button></td></tr>)}
+        {courses.map(c => <tr key={c.id}><td>{c.title}</td><td>{c.live_version ? `v${c.live_version}.0` : 'Baseline draft'}</td><td>{c.open_status ? label[c.open_status] : '—'}</td><td>{date(c.review_due)}{c.live_version && c.review_due && c.review_due <= Date.now() ? <small> · overdue</small> : null}</td><td><button onClick={() => pick(c)}>Open</button>{c.live_version ? <> <button type="button" className="sec" disabled={busy} onClick={() => void run(async () => { const r = await api('/api/studio', {action: 'flag', courseId: c.id}); return r; }, 'Marked as due for review. It stays live while the review happens.')}>Flag for review</button></> : null}</td></tr>)}
       </tbody></table></div>}
 
       {course && !open && <section aria-label={course.title}>

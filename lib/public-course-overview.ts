@@ -5,7 +5,8 @@ export function publicCourseOverview(c: CourseContent) {
  const concise = (s:string, n=170) => s.length <= n ? s : s.slice(0,n).replace(/\s+\S*$/, '')+'…';
  return {
   outcome:c.oneLineOutcome, prerequisites:c.prerequisites, outcomes:c.outcomes.slice(0,5).map(o=>o.text),
-  modules:c.modules.map(m=>({title:m.title, concept:concise(m.objective)})),
+  // `finish`: what the learner has made by the end of the module (the deliverable of its last week that no other module shares, first sentence only; a week shared by two modules is a hand-over week and belongs to neither). The weekly plan itself stays private.
+  modules:c.modules.map(m=>{const own=c.weeks.filter(w=>m.weeks.includes(w.n)&&c.modules.filter(x=>x!==m&&x.weeks.includes(w.n)).length===0),last=(own.length?own:c.weeks.filter(w=>m.weeks.includes(w.n))).sort((a,b)=>a.n-b.n).pop();const first=(last?.deliverable||'').trim().split(/(?<=[.;])\s/)[0];return {title:m.title, concept:concise(m.objective), finish:first?concise(first.replace(/[.;]$/,''),150):''};}),
   concepts:c.weeks.map(w=>({week:w.n,title:concise(w.title,110),concept:concise(c.outcomes.find(o=>o.id===w.outcomes[0])?.text || c.oneLineOutcome)})),
   samples:c.lessons.filter(l=>!l.id||l.sample).slice(0,2).map(l=>({week:l.week,title:l.title,explain:l.explain,worked:l.worked})),
   trial:['school','college','professional'].filter(t=>c.audiences.some(a=>a.tier===t)).flatMap(t=>c.questions.filter(q=>q.tier===t&&!isQuarantined(c.id,q.id)).slice(0,1)),

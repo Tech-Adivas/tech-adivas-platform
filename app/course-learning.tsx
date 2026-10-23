@@ -25,7 +25,28 @@ function Code({e}: {e: Any}) {
   );
 }
 
-function LessonBody({l, done, busy, onDone}: {l: Any; done: boolean; busy: boolean; onDone: () => void}) {
+/** The self-check: the learner writes an answer to each question, submits them (stored on the server), and only then sees the model answers and can mark the lesson complete. */
+function SelfCheck({l, courseId, saved, onSaved}: {l: Any; courseId: string; saved: string[] | null; onSaved: (a: string[]) => void}) {
+  const [ans, setAns] = useState<string[]>(() => l.selfCheck.map((_: Any, i: number) => saved?.[i] ?? '')), [busy, setBusy] = useState(false), [err, setErr] = useState('');
+  const ready = ans.every(x => x.trim());
+  const submit = async (e: React.FormEvent) => { e.preventDefault(); if (!ready || busy) return; setBusy(true); setErr(''); try { await api('/api/learn', {action: 'self-check', courseId, lessonId: l.id, answers: ans}); onSaved(ans.map(x => x.trim())); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } };
+  return (
+    <form onSubmit={submit} className="cl-selfform">
+      <h4>Check yourself</h4>
+      <p className="cl-note">Write your own answer to each question, then check. Right or wrong does not matter here; it is for you to see how well you understood.</p>
+      {l.selfCheck.map((s: Any, i: number) => <div key={s.q} className="cl-self">
+        <label>{s.q}<textarea rows={2} maxLength={1000} value={ans[i]} onChange={e => setAns(a => a.map((x, j) => j === i ? e.target.value : x))} /></label>
+        {saved && <details><summary>Model answer</summary><p>{s.a}</p></details>}
+      </div>)}
+      {err && <p className="st-msg err" role="alert">{err}</p>}
+      <button type="submit" disabled={!ready || busy}>{busy ? 'Saving…' : saved ? 'Update my answers' : 'Check my answers'}</button>
+      {!ready && <small className="cl-note"> Answer every question to continue.</small>}
+    </form>
+  );
+}
+
+function LessonBody({l, courseId, saved, onSaved, done, busy, onDone}: {l: Any; courseId: string; saved: string[] | null; onSaved: (a: string[]) => void; done: boolean; busy: boolean; onDone: () => void}) {
+  const needsCheck = !!l.selfCheck?.length, blocked = needsCheck && !saved;
   return (
     <article className="cl-lesson">
       <p className="cl-meta"><Chip tone={l.kind === 'lab' ? 'brand' : 'info'}>{l.kind === 'lab' ? 'Practical' : 'Theory'}</Chip> {mins(l.minutes)} guided{l.lab && <> · part of <a href={`#lab-${l.lab}`}>{l.lab}</a></>}</p>
@@ -42,9 +63,9 @@ function LessonBody({l, done, busy, onDone}: {l: Any; done: boolean; busy: boole
       <h4>Troubleshooting</h4><dl className="cl-trouble">{l.troubleshooting.map((t: Any) => <div key={t.problem}><dt>{t.problem}</dt><dd>{t.fix}</dd></div>)}</dl>
       <h4>Practice</h4><ol>{l.practice.map((p: string) => <li key={p}>{p}</li>)}</ol>
       <h4>Key takeaways</h4><ul>{l.takeaways.map((t: string) => <li key={t}>{t}</li>)}</ul>
-      <h4>Check yourself</h4>{l.selfCheck.map((s: Any) => <details key={s.q} className="cl-self"><summary>{s.q}</summary><p>{s.a}</p></details>)}
+      {needsCheck && <SelfCheck l={l} courseId={courseId} saved={saved} onSaved={onSaved} />}
       <div className="cl-done"><p><strong>To complete this lesson:</strong> {l.completion}</p>
-        {done ? <Chip tone="ok">Lesson complete</Chip> : <button type="button" disabled={busy} onClick={onDone}>{busy ? 'Saving…' : 'Mark this lesson complete'}</button>}</div>
+        {done ? <Chip tone="ok">Lesson complete</Chip> : <><button type="button" disabled={busy || blocked} aria-describedby={blocked ? `why-${l.id}` : undefined} onClick={onDone}>{busy ? 'Saving…' : 'Mark this lesson complete'}</button>{blocked && <small id={`why-${l.id}`} className="cl-note"> Answer the “Check yourself” questions above first.</small>}</>}</div>
     </article>
   );
 }
@@ -59,11 +80,15 @@ function LessonItem({o, courseId, done, busy, onDone}: {o: Any; courseId: string
     </details>
   );
 }
+function LessonWithCheck({data, courseId, done, busy, onDone}: {data: Any; courseId: string; done: boolean; busy: boolean; onDone: () => void}) {
+  const [saved, setSaved] = useState<string[] | null>(data.selfCheckAnswers ?? null);
+  return <LessonBody l={data.lesson} courseId={courseId} saved={saved} onSaved={setSaved} done={done} busy={busy} onDone={onDone} />;
+}
 function LessonLoader({courseId, lessonId, done, busy, onDone}: {courseId: string; lessonId: string; done: boolean; busy: boolean; onDone: () => void}) {
   const {data, state, error} = useLoad<Any>(`/api/learn?op=lesson&id=${encodeURIComponent(courseId)}&lesson=${encodeURIComponent(lessonId)}`);
   if (state !== 'ok' && state !== 'loading') return <p className="st-msg err" role="alert">{error || 'We could not load this lesson. Please try again.'}</p>;
   if (!data) return <p className="cl-note" role="status">Loading the lesson…</p>;
-  return <LessonBody l={data.lesson} done={done} busy={busy} onDone={onDone} />;
+  return <LessonWithCheck data={data} courseId={courseId} done={done} busy={busy} onDone={onDone} />;
 }
 
 function LabCard({l}: {l: Any}) {

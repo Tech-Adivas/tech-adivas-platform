@@ -9,7 +9,7 @@ const {db, pg} = await newDb();
 const denied = (p, status) => assert.rejects(p, e => e instanceof rbac.Denied && (status === undefined || e.status === status));
 const rules = async () => R.listRules(db);
 const rank = l => T.levels.find(x => x.id === l).rank;
-const regular = T.courses.filter(c => !['junior', 'corporate'].includes(c.programType));
+const regular = T.publicCourses.filter(c => !['junior', 'corporate'].includes(c.programType));
 const mk = async (id, role) => db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role) VALUES(?,?,?,?,?,?,?,?,?)').bind(id, id, id + '@x.test', '9000000000', 'p', 'h', 's', 1, role).run();
 for (const [id, role] of [['l1', 'learner'], ['l2', 'learner'], ['ia', 'institute_admin'], ['t1', 'trainer']]) await mk(id, role);
 const as = (id, role) => ({id, role});

@@ -6,8 +6,9 @@ await mkdir(target,{recursive:true});
 for(const folder of ['app','lib','public'])await cp(folder,join(target,folder),{recursive:true});
 await cp('gcp',join(target,'gcp'),{recursive:true});
 await writeFile(join(target,'lib/platform.ts'),await readFile('gcp/postgres-adapter.ts.in','utf8'));
-await cp('gcp/next.config.mjs',join(target,'next.config.mjs'));
-await cp('gcp/proxy.ts.in',join(target,'proxy.ts'));
+// The live proxy and config are exported as they are (including the TCPS surface rules); there are no second copies to drift.
+await cp('next.config.mjs',join(target,'next.config.mjs'));
+await cp('proxy.ts',join(target,'proxy.ts'));
 await cp('gcp/Dockerfile',join(target,'Dockerfile'));
 await cp('gcp/.dockerignore',join(target,'.dockerignore'));
 await cp('pnpm-workspace.yaml',join(target,'pnpm-workspace.yaml'));

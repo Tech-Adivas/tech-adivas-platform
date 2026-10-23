@@ -22,7 +22,7 @@ const waitText = (page, re, ms = 15000) => page.waitForFunction(r => new RegExp(
   await p.type('input[name=name]', 'UI Flow Tester'); await p.type('input[name=email]', 'flow@example.test'); await p.type('input[name=phone]', '9876543210'); await p.select('select[name=interest]', 'Technology consultation'); await p.type('textarea[name=message]', 'Automated UI test of the contact form.'); await p.click('.consent input');
   await p.click('form button.primary, form button[type=submit], form button'); step(await waitText(p, /Thank you\. We have your enquiry/), 'corporate contact form saves an enquiry and thanks the visitor'); step(!p.errs.length, 'no page errors on the contact page ' + p.errs.join('|')); }
 // 2. school course enquiry
-{ const p = await fresh(); await p.goto(BASE + '/school/courses/dca', {waitUntil: 'domcontentloaded'}); await p.waitForSelector('.lf input[name=name]'); await sleep(500);
+{ const p = await fresh(); await p.goto(BASE + '/school/courses/python-full-stack-genai', {waitUntil: 'domcontentloaded'}); await p.waitForSelector('.lf input[name=name]'); await sleep(500);
   await p.type('.lf input[name=name]', 'Course Lead Tester'); await p.type('.lf input[name=phone]', '9876543211'); await p.click('.lf input[name=consent]'); await p.click('.lf button');
   step(await waitText(p, /Thank you\. We have your request/), 'course page enquiry form submits'); }
 // 3. career guidance -> results -> counsellor opt-in

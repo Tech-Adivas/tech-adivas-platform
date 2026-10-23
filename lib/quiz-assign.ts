@@ -77,3 +77,25 @@ export async function cancelAssignment(db: Db, actor: Actor | null, assignmentId
   await audit(db, actor!, 'quiz-assign-cancel', assignmentId);
   return {ok: true};
 }
+
+/** Moves an active assignment's closing time LATER (never earlier) without cancelling it. Learners are told once about each new date. */
+export async function extendAssignment(db: Db, actor: Actor | null, assignmentId: string, closes: unknown, now = Date.now()) {
+  const a = typeof assignmentId === 'string' && assignmentId ? await db.prepare('SELECT a.id,a.status,a.opens,a.closes,a.created,a.batch_id,a.quiz_id,b.trainer_id,q.title,q.closes AS quiz_closes FROM quiz_assignments a JOIN batches b ON b.id=a.batch_id JOIN quizzes q ON q.id=a.quiz_id WHERE a.id=?').bind(assignmentId).first<any>() : null;
+  if (!a) throw new Denied(404, 'Assignment not found.');
+  await mayHandle(db, actor, a);
+  if (a.status !== 'active') throw new Denied(409, 'Only an active assignment can be extended.');
+  const t = assertValid(V.check({closes: V.moment(closes, 'The new closing time', {required: true, future: true, now})})).values.closes;
+  const old = Number(a.closes), opens = Number(a.opens);
+  if (!old) throw new Denied(409, 'This assignment has no closing time, so there is nothing to extend.');
+  if (t <= old) throw new Denied(400, `The new closing time must be later than the current one (${new Date(old).toLocaleString('en-IN')}). To close earlier, cancel the assignment.`);
+  if (t - (opens || now) > MAX_WINDOW_MS) throw new Denied(400, 'A quiz can stay open for at most 90 days.');
+  if (Number(a.quiz_closes) && t > Number(a.quiz_closes)) throw new Denied(400, `You cannot keep the quiz open past its own closing date (${new Date(Number(a.quiz_closes)).toLocaleString('en-IN')}).`);
+  await db.batch([
+    db.prepare("UPDATE quiz_assignments SET closes=? WHERE id=? AND status='active'").bind(t, assignmentId),
+    db.prepare('UPDATE quiz_attempts SET window_closes=? WHERE assignment_id=? AND window_closes=?').bind(t, assignmentId, old),   // results shown "after close" follow the new date
+  ]);
+  const members = (await db.prepare("SELECT student_id FROM batch_members WHERE batch_id=? AND status='active'").bind(a.batch_id).all<{student_id: string}>()).results.map(r => r.student_id);
+  const notified = await notify(db, members, {kind: 'quiz.extended', title: `New deadline: ${a.title}`, body: `Your trainer extended it. It now closes on ${new Date(t).toLocaleString('en-IN')}.`, link: '/learn/quiz', dedupeKey: `quiz-extended:${assignmentId}:${new Date(t).toISOString().slice(0, 16)}`}, now);
+  await audit(db, actor!, 'quiz-assign-extend', `${assignmentId}:${old}->${t}`);
+  return {ok: true, closes: t, notified};
+}

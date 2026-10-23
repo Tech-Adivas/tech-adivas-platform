@@ -180,6 +180,6 @@ export async function listTimetables(db: Db, actor: Actor | null, batchId: strin
 export async function holidayConflicts(db: Db, actor: Actor | null, now = Date.now()) {
   await requirePermission(db, actor, 'batches.manage');
   const hol = new Set((await db.prepare('SELECT day FROM holidays').all<{day: string}>()).results.map(r => r.day));
-  const rows = (await db.prepare("SELECT s.id,s.starts,b.code FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.status='scheduled' AND s.starts>? ORDER BY s.starts").bind(now).all<any>()).results;
+  const rows = (await db.prepare("SELECT s.id,s.starts,b.code FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.status='scheduled' AND b.status IN ('planned','open','running') AND s.starts>? ORDER BY s.starts").bind(now).all<any>()).results;
   return rows.filter(r => hol.has(istDay(Number(r.starts)))).map(r => ({id: r.id, batch: r.code, starts: Number(r.starts), day: istDay(Number(r.starts))}));
 }

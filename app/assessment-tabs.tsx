@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {Archive} from 'lucide-react';
 import {useSession} from './session';
 
@@ -21,7 +22,7 @@ export function AssessmentTabs({current}: {current: (typeof steps)[number]['key'
             <span className="as-n" aria-hidden="true">{i + 1}</span><span><b>{s.label}</b><small>{s.hint}</small></span>
           </a></li>))}
       </ol>
-      {archive && <a className="as-archive" href="/admin?tab=content" aria-current={current === 'archive' ? 'page' : undefined}><Archive size={15} aria-hidden="true" /> Archive</a>}
+      {archive && <Link prefetch={false} className="as-archive" href="/admin?tab=content" aria-current={current === 'archive' ? 'page' : undefined}><Archive size={15} aria-hidden="true" /> Archive</Link>}
     </nav>
   );
 }

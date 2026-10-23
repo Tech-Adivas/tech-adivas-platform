@@ -1,5 +1,5 @@
 import type {Db} from './db-types';
-import {Denied, audit, requirePermission, type Actor} from './rbac';
+import {Denied, audit, can, requirePermission, type Actor} from './rbac';
 import type {CourseContent} from './course-content';
 import {courseProgress} from './learning';
 
@@ -177,15 +177,30 @@ export async function reportAnswer(db: Db, actor: Actor | null, messageId: strin
   return {ok: true};
 }
 
-export async function listReports(db: Db, actor: Actor | null) {
-  await requirePermission(db, actor, 'content.approve');
-  return (await db.prepare("SELECT r.id,r.course_id,c.title AS course_title,r.question,r.answer,r.reason,r.created FROM tutor_reports r JOIN courses c ON c.id=r.course_id WHERE r.status='open' ORDER BY r.created DESC LIMIT 100").all()).results;
+export const REPORTS_PAGE = 100;
+/** Content approvers see every open report; a trainer sees only reports about courses they teach. Optional course filter and 100-per-page paging. */
+async function reportScope(db: Db, actor: Actor | null) {
+  if (!actor) throw new Denied(403, 'Sign in to continue.');
+  if (await can(db, actor, 'content.approve')) return {all: true, sql: '', args: [] as unknown[]};
+  if (actor.role === 'trainer' && await can(db, actor, 'content.edit')) return {all: false, sql: ' AND r.course_id IN (SELECT course_id FROM teaching WHERE staff_id=?)', args: [actor.id]};
+  throw new Denied(403);
 }
-export async function resolveReport(db: Db, actor: Actor | null, id: string, now = Date.now()) {
-  await requirePermission(db, actor, 'content.approve');
-  const r = await db.prepare("UPDATE tutor_reports SET status='resolved',resolved_by=?,resolved_at=? WHERE id=? AND status='open'").bind(actor!.id, now, id).run();
+export async function reportsPage(db: Db, actor: Actor | null, opts: {course?: unknown; page?: unknown} = {}) {
+  const sc = await reportScope(db, actor);
+  const course = typeof opts.course === 'string' && opts.course ? opts.course.slice(0, 100) : '', page = Math.min(Math.max(Math.floor(Number(opts.page)) || 1, 1), 10_000);
+  const where = `r.status='open'${sc.sql}${course ? ' AND r.course_id=?' : ''}`, args = [...sc.args, ...(course ? [course] : [])];
+  const reports = (await db.prepare(`SELECT r.id,r.course_id,c.title AS course_title,r.question,r.answer,r.reason,r.created FROM tutor_reports r JOIN courses c ON c.id=r.course_id WHERE ${where} ORDER BY r.created DESC,r.id LIMIT ${REPORTS_PAGE} OFFSET ${(page - 1) * REPORTS_PAGE}`).bind(...args).all()).results;
+  const total = Number((await db.prepare(`SELECT count(*)::int AS n FROM tutor_reports r WHERE ${where}`).bind(...args).first<{n: number}>())?.n ?? 0);
+  const courses = (await db.prepare(`SELECT DISTINCT r.course_id AS id,c.title FROM tutor_reports r JOIN courses c ON c.id=r.course_id WHERE r.status='open'${sc.sql} ORDER BY c.title`).bind(...sc.args).all()).results;
+  return {reports, total, page, pageSize: REPORTS_PAGE, courses};
+}
+export async function listReports(db: Db, actor: Actor | null, opts: {course?: unknown; page?: unknown} = {}) { return (await reportsPage(db, actor, opts)).reports; }
+export async function resolveReport(db: Db, actor: Actor | null, id: string, note: unknown = '', now = Date.now()) {
+  const sc = await reportScope(db, actor);
+  const why = typeof note === 'string' ? note.trim().slice(0, 500) : '';
+  const r = await db.prepare(`UPDATE tutor_reports SET status='resolved',resolved_by=?,resolved_at=?,resolution_note=? WHERE id=? AND status='open'${sc.all ? '' : ' AND course_id IN (SELECT course_id FROM teaching WHERE staff_id=?)'}`).bind(actor!.id, now, why || null, id, ...(sc.all ? [] : [actor!.id])).run();
   if (!r.meta.changes) throw new Denied(404, 'Report not found.');
-  await audit(db, actor!, 'tutor-report-resolve', id);
+  await audit(db, actor!, 'tutor-report-resolve', id, why ? {note: why} : {});
   return {ok: true};
 }
 

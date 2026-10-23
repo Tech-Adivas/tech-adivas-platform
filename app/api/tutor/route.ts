@@ -1,7 +1,7 @@
 import {database, sessionActor, limited} from '@/lib/security';
 import {metered} from '@/lib/ai-usage';
 import {providerFromEnv} from '@/lib/tutor';
-import {askTutor, tutorHistory, clearConversation, reportAnswer, listReports, resolveReport, tutorAvailable} from '@/lib/tutor';
+import {askTutor, tutorHistory, clearConversation, reportAnswer, reportsPage, resolveReport, tutorAvailable} from '@/lib/tutor';
 import {getContent} from '@/lib/content-store';
 import {Denied} from '@/lib/rbac';
 import {fail, json, readJson} from '../_http';
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const p = new URL(request.url).searchParams, op = p.get('op'), db = database(), actor = await sessionActor();
     if (op === 'status') return json({available: tutorAvailable()});
     if (op === 'history') return json(await tutorHistory(db, actor, s(p.get('course'))));
-    if (op === 'reports') return json({reports: await listReports(db, actor)});
+    if (op === 'reports') return json(await reportsPage(db, actor, {course: s(p.get('course')), page: p.get('page')}));
     return json({error: 'Unknown operation.'}, 400);
   } catch (e) { return fail(e); }
 }
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
         return json(await askTutor(db, actor, s(b.courseId), b.message, getContent, metered(db, actor?.id ?? null, 'tutor', providerFromEnv())));
       case 'clear': return json(await clearConversation(db, actor, s(b.courseId)));
       case 'report': return json(await reportAnswer(db, actor, s(b.messageId), b.reason));
-      case 'resolve': return json(await resolveReport(db, actor, s(b.id)));
+      case 'resolve': return json(await resolveReport(db, actor, s(b.id), b.note));
       default: return json({error: 'Unknown operation.'}, 400);
     }
   } catch (e) { return fail(e); }

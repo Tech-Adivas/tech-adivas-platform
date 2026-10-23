@@ -32,7 +32,7 @@
   "audiences": [
     {
       "tier": "college",
-      "fit": "College students preparing for data-structure, operating-system and placement-style coding courses."
+      "fit": "College students preparing for data-structure, operating-system and coding-test practice."
     },
     {
       "tier": "professional",
@@ -40,11 +40,10 @@
     }
   ],
   "prerequisites": [
-    "You can already write and compile basic C or C++ programs with variables, loops, functions, arrays and structs.",
+    "You can already write and compile basic C programs with variables, loops, functions, arrays and structs. C-only learners should take Foundation first, as week 3 moves into C++ classes.",
     "You have used a compiler from a terminal and have seen pointers at least once; week 1 revises them from the address up.",
     "A short diagnostic in week 1 (read a 20-line program and predict its output) places learners who need a pointer refresher.",
-    "Complete the stated entry diagnostic before admission; use a separate bridge and reassessment if required. Later modules require an observed progression checkpoint.",
-    "Before the modern C++ section, demonstrate classes, constructors and object lifetime; C-only entrants complete a separate C++ bridge."
+    "Complete the entry diagnostic before admission. You need to show classes, constructors and object lifetime before the modern C++ weeks; a bridge and a checkpoint are used if you need them."
   ],
   "tools": [
     "GCC or Clang, in the current release, to compile and run all programs, or an equivalent",
@@ -408,7 +407,7 @@
         "Learner repairs use-after-free, explains why unique_ptr cannot be copied and demonstrates both correct output and measured performance."
       ],
       "sampleInput": "A generated words.txt of 500,000 words from a 2,000-word synthetic vocabulary, a k value of 10, and small test files that are empty, contain one word, or contain repeated punctuation.",
-      "expectedOutput": "The ten most frequent words with counts, identical for both data structures, a timing table showing the improvement, and test and sanitizer runs reporting no failures or memory errors. Include a changed-input run, a fault diagnosis and an explanation of the checks performed.",
+      "expectedOutput": "The ten most frequent words with counts, identical for both data structures, a timing table showing the improvement, and test and sanitizer runs reporting no failures or memory errors.",
       "rubric": [
         {
           "criterion": "Working features and correct output",
@@ -549,8 +548,8 @@
     },
     {
       "week": 1,
-      "title": "Guided workshop: Addresses, pointers and predicting what code does",
-      "explain": "This instructor-led workshop applies the following course concepts: Memory as numbered bytes: the idea of an address / pointer, & and * and printing a pointer with %p; Predict pointer write: tracing what *p = 5 changes, with a memory diagram on paper; Pointer arithmetic, arrays as pointers, and why sizeof of a decayed array is the pointer size; Stack frames and automatic lifetime; a function that returns the address of a local variable; Heap memory with malloc and free, checking for NULL, and pairing every allocation with one free; Uninitialised reads and undefined behaviour: why code that seems to work may be wrong; compile with -Wall -Wextra -g. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "title": "Addresses, pointers and predicting what code does",
+      "explain": "Concepts covered in this session: Memory as numbered bytes: the idea of an address / pointer, & and * and printing a pointer with %p; Predict pointer write: tracing what *p = 5 changes, with a memory diagram on paper; Pointer arithmetic, arrays as pointers, and why sizeof of a decayed array is the pointer size; Stack frames and automatic lifetime; a function that returns the address of a local variable; Heap memory with malloc and free, checking for NULL, and pairing every allocation with one free; Uninitialised reads and undefined behaviour: why code that seems to work may be wrong; compile with -Wall -Wextra -g. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
       "steps": [
         "Review the brief and explain: Memory as numbered bytes: the idea of an address / pointer, & and * and printing a pointer with %p",
         "Complete the practical: Take the diagnostic, then trace ten short pointer programs on paper before running them. Start the C string-buffer module: allocate, fill, print and free, compiling with -Wall -Wextra and -g.",
@@ -594,8 +593,8 @@
     },
     {
       "week": 2,
-      "title": "Guided workshop: Dynamic memory, leaks, use-after-free and the first list",
-      "explain": "This instructor-led workshop applies the following course concepts: Dynamic memory and leak-free code: realloc growth, the lost original pointer and a free on every path; Spot use-after-free and double free by reading code, and why setting a freed pointer to NULL helps; What AddressSanitizer finds: heap overflow, use-after-free and leaks, and reading its report; Unbounded C copies and size arithmetic that overflows before malloc: strcpy versus bounded copies and a checked multiply; Singly linked list node struct and malloc for each node, and the idea of a head pointer; Dynamic array doubling gives amortised O(1) append; counting steps and reading O(1), O(n) and O(log n). Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "title": "Dynamic memory, leaks, use-after-free and the first list",
+      "explain": "Concepts covered in this session: Dynamic memory and leak-free code: realloc growth, the lost original pointer and a free on every path; Spot use-after-free and double free by reading code, and why setting a freed pointer to NULL helps; What AddressSanitizer finds: heap overflow, use-after-free and leaks, and reading its report; Unbounded C copies and size arithmetic that overflows before malloc: strcpy versus bounded copies and a checked multiply; Singly linked list node struct and malloc for each node, and the idea of a head pointer; Dynamic array doubling gives amortised O(1) append; counting steps and reading O(1), O(n) and O(log n). Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
       "steps": [
         "Review the brief and explain: Dynamic memory and leak-free code: realloc growth, the lost original pointer and a free on every path",
         "Complete the practical: Compile a faulty buffer.c with -fsanitize=address, read each report, and fix a leak, an overflow and a use-after-free. Add realloc growth with an overflow-safe size check and write a dynamic int array with push and free.",
@@ -639,8 +638,8 @@
     },
     {
       "week": 3,
-      "title": "Guided workshop: Linked lists, hash tables and moving to C++ classes",
-      "explain": "This instructor-led workshop applies the following course concepts: Linked lists step by step: insert at head of a linked list, tail insert, search and traversal; Deleting a node: pointer-to-pointer method, empty list, one node and the head node; freeing the whole list under a sanitizer; Hash tables: hash function, collisions with chaining, load factor and a poor hash that clusters keys; From struct to class: constructors, destructors, const member functions, references and overloading operator<< and ==; std::vector and std::string as safer replacements for malloc'd arrays, and iterator invalidation on growth. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "title": "Linked lists, hash tables and moving to C++ classes",
+      "explain": "Concepts covered in this session: Linked lists step by step: insert at head of a linked list, tail insert, search and traversal; Deleting a node: pointer-to-pointer method, empty list, one node and the head node; freeing the whole list under a sanitizer; Hash tables: hash function, collisions with chaining, load factor and a poor hash that clusters keys; From struct to class: constructors, destructors, const member functions, references and overloading operator<< and ==; std::vector and std::string as safer replacements for malloc'd arrays, and iterator invalidation on growth. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
       "steps": [
         "Review the brief and explain: Linked lists step by step: insert at head of a linked list, tail insert, search and traversal",
         "Complete the practical: Implement a singly linked list of student records in C with insert at head, tail insert, search, delete and free-all, then a small chaining hash table keyed by roll number, and port the list to a C++ class with a destructor.",
@@ -684,8 +683,8 @@
     },
     {
       "week": 4,
-      "title": "Guided workshop: Stack and queue, trees, STL containers, algorithms and lambdas",
-      "explain": "This instructor-led workshop applies the following course concepts: Stack idea (LIFO) and queue idea (FIFO): array, list and std::stack and std::queue versions; Binary search trees: insert, search, in-order traversal and the sorted-input worst case, and how std::map and std::set relate; std::map, std::unordered_map, std::set and std::deque: lookup and insertion costs; Iterators and range-based for, structured bindings and auto, with std::sort, std::find and std::count_if; Lambdas as short comparison and filter functions, with capture by value and by reference. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "title": "Stack and queue, trees, STL containers, algorithms and lambdas",
+      "explain": "Concepts covered in this session: Stack idea (LIFO) and queue idea (FIFO): array, list and std::stack and std::queue versions; Binary search trees: insert, search, in-order traversal and the sorted-input worst case, and how std::map and std::set relate; std::map, std::unordered_map, std::set and std::deque: lookup and insertion costs; Iterators and range-based for, structured bindings and auto, with std::sort, std::find and std::count_if; Lambdas as short comparison and filter functions, with capture by value and by reference. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
       "steps": [
         "Review the brief and explain: Stack idea (LIFO) and queue idea (FIFO): array, list and std::stack and std::queue versions",
         "Complete the practical: Reimplement the student records with std::vector and std::unordered_map, sort by marks with a lambda, build a roll-number BST with in-order print, then use std::stack for bracket matching and std::queue for a token counter.",
@@ -729,8 +728,8 @@
     },
     {
       "week": 5,
-      "title": "Guided workshop: Templates, RAII, unique_ptr, views and searching",
-      "explain": "This instructor-led workshop applies the following course concepts: Function templates and class templates: writing Stack<T> and testing with int and std::string; RAII: a FileHandle class that closes in its destructor, even when an exception is thrown; Understand unique_ptr ownership: make_unique, std::move, a moved-from pointer being null; Binary search idea on a sorted array, with the off-by-one traps in low, high and mid; Match complexity to algorithm: linear scan, binary search, sort-then-search and hash lookup; std::optional for a missing result, std::variant, and std::string_view and std::span views: bounds and dangling-view traps. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "title": "Templates, RAII, unique_ptr, views and searching",
+      "explain": "Concepts covered in this session: Function templates and class templates: writing Stack<T> and testing with int and std::string; RAII: a FileHandle class that closes in its destructor, even when an exception is thrown; Understand unique_ptr ownership: make_unique, std::move, a moved-from pointer being null; Binary search idea on a sorted array, with the off-by-one traps in low, high and mid; Match complexity to algorithm: linear scan, binary search, sort-then-search and hash lookup; std::optional for a missing result, std::variant, and std::string_view and std::span views: bounds and dangling-view traps. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
       "steps": [
         "Review the brief and explain: Function templates and class templates: writing Stack<T> and testing with int and std::string",
         "Complete the practical: Write Stack<T> with push, pop and size, an RAII FileHandle, and a sorted int array in a unique_ptr. Write binary search over std::span returning std::optional, and count comparisons for 1,000 and 1,000,000 elements.",
@@ -774,8 +773,8 @@
     },
     {
       "week": 6,
-      "title": "Guided workshop: Shared ownership, cycles, move semantics and first profiling",
-      "explain": "This instructor-led workshop applies the following course concepts: Move constructors and move assignment, the rule of three, five and zero, and a moved-from object; shared_ptr, make_shared and use_count, then a reference cycle that leaks and the weak_ptr fix; Virtual functions, a virtual destructor and unique_ptr to a base class holding a derived object; why deleting without one is undefined; Read a function template: spotting the type parameter, the deduced type and the failing line in an error; Choose an STL container: a decision table based on lookup, insertion, order and memory layout; Measuring before changing with std::chrono, a first flat profile, and GDB basics (break, run, next, print, backtrace) on a small crash. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "title": "Shared ownership, cycles, move semantics and first profiling",
+      "explain": "Concepts covered in this session: Move constructors and move assignment, the rule of three, five and zero, and a moved-from object; shared_ptr, make_shared and use_count, then a reference cycle that leaks and the weak_ptr fix; Virtual functions, a virtual destructor and unique_ptr to a base class holding a derived object; why deleting without one is undefined; Read a function template: spotting the type parameter, the deduced type and the failing line in an error; Choose an STL container: a decision table based on lookup, insertion, order and memory layout; Measuring before changing with std::chrono, a first flat profile, and GDB basics (break, run, next, print, backtrace) on a small crash. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
       "steps": [
         "Review the brief and explain: Move constructors and move assignment, the rule of three, five and zero, and a moved-from object",
         "Complete the practical: Build a tree where children use unique_ptr and parents use raw non-owning pointers, add a base Node class with a virtual destructor, show a shared_ptr cycle leak with use_count and fix it with weak_ptr, then time vector against list for 100,000 inserts.",
@@ -819,8 +818,8 @@
     },
     {
       "week": 7,
-      "title": "Guided workshop: Sanitizers, automated tests and the project plan",
-      "explain": "This instructor-led workshop applies the following course concepts: AddressSanitizer with UndefinedBehaviorSanitizer, Valgrind memcheck and reading their stack traces; Profiling with perf or gprof: flat profile, hot function and the cost of optimisation flags; Compiler warnings and a static analyser such as clang-tidy; the Core Guidelines profiles for type, bounds and lifetime safety; Automated tests: assert checks or a framework, with normal, boundary, empty and invalid cases and a regression test per bug; Using an AI assistant to explain a sanitizer report or a warning, without sharing private code, and verifying the fix; Reading the project brief into requirements, data structures and a test plan; understand unique_ptr ownership: which class owns each buffer. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "title": "Sanitizers, automated tests and the project plan",
+      "explain": "Concepts covered in this session: AddressSanitizer with UndefinedBehaviorSanitizer, Valgrind memcheck and reading their stack traces; Profiling with perf or gprof: flat profile, hot function and the cost of optimisation flags; Compiler warnings and a static analyser such as clang-tidy; the Core Guidelines profiles for type, bounds and lifetime safety; Automated tests: assert checks or a framework, with normal, boundary, empty and invalid cases and a regression test per bug; Using an AI assistant to explain a sanitizer report or a warning, without sharing private code, and verifying the fix; Reading the project brief into requirements, data structures and a test plan; understand unique_ptr ownership: which class owns each buffer. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
       "steps": [
         "Review the brief and explain: AddressSanitizer with UndefinedBehaviorSanitizer, Valgrind memcheck and reading their stack traces",
         "Complete the practical: Run the provided program with a crash, a leak and a slow loop under GDB, a sanitizer and a profiler. Clear compiler and static-analysis warnings, fix all three faults, write a regression test for each, and write the word-frequency project plan.",
@@ -864,8 +863,8 @@
     },
     {
       "week": 8,
-      "title": "Guided workshop: Performance project build, debugging with tools and demonstration",
-      "explain": "This instructor-led workshop applies the following course concepts: Debug a crash with tools: reproduce, run under a sanitizer, take a GDB backtrace and isolate the cause; Project layout with a Makefile or CMake file that enables warnings and sanitizer flags; Profiling-led optimisation, one measured change at a time; contiguous vector storage compared with node-based containers; Technical README with a results table, and a Git history with clear commit messages; Peer code review with a checklist: ownership, bounds, lifetimes, tests and clear names; Presenting a five-minute demo and answering viva questions on ownership and cost. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "title": "Performance project build, debugging with tools and demonstration",
+      "explain": "Concepts covered in this session: Debug a crash with tools: reproduce, run under a sanitizer, take a GDB backtrace and isolate the cause; Project layout with a Makefile or CMake file that enables warnings and sanitizer flags; Profiling-led optimisation, one measured change at a time; contiguous vector storage compared with node-based containers; Technical README with a results table, and a Git history with clear commit messages; Peer code review with a checklist: ownership, bounds, lifetimes, tests and clear names; Presenting a five-minute demo and answering viva questions on ownership and cost. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
       "steps": [
         "Review the brief and explain: Debug a crash with tools: reproduce, run under a sanitizer, take a GDB backtrace and isolate the cause",
         "Complete the practical: Finish the word-frequency tool: compare two data structures, profile the slower one, make one measured improvement, run all tests under sanitizers, write the README, review one classmate's code with the checklist and rehearse the demo.",
@@ -909,8 +908,8 @@
     }
   ],
   "assessmentBlueprint": {
-    "weeklyFormat": "Suggested weighting (for academic approval): weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
-    "practical": "Portfolio project output: Working tested software application with source code and technical README. Completion is subject to the course-specific proposed policy below; practical evidence is mandatory. Rubric focus: Code quality, security, testing and demonstration. Institute certificate only; external/vendor certification separate. Independent final check: Learner repairs use-after-free, explains why unique_ptr cannot be copied and demonstrates both correct output and measured performance. Proposed completion: 70% overall and 70% in the portfolio practical; critical accuracy, permission and privacy failures require correction and observed reassessment. This policy needs academic approval before use for awards.",
+    "weeklyFormat": "Suggested weighting: weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
+    "practical": "Portfolio project output: Working tested software application with source code and technical README. Completion follows the rule below; practical evidence is mandatory. Rubric focus: Code quality, security, testing and demonstration. Institute certificate only; external/vendor certification separate. Independent final check: Learner repairs use-after-free, explains why unique_ptr cannot be copied and demonstrates both correct output and measured performance. Completion rule: 70% overall and 70% in the portfolio practical; critical accuracy, permission and privacy failures require correction and observed reassessment.",
     "rubric": [
       {
         "criterion": "Weekly labs",
@@ -931,153 +930,12 @@
     ]
   },
   "careerOutcomes": [
-    "Prepares you to apply for entry-level roles such as junior C++ developer trainee or embedded and systems programming trainee.",
+    "Builds the memory-safety and data-structure skills that operating-system, data-structure and C++ coursework need.",
     "Builds a foundation for operating-system, data-structure and algorithm courses and for the Software Engineering diplomas.",
     "Lets you show a tested C++ project with a sanitizer-clean run, a profiling note and a Git history to a trainer or interviewer.",
     "Helps you read and fix memory-related crashes in existing C and C++ code."
   ],
   "questions": [
-    {
-      "id": "ca-s1",
-      "week": 1,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Idea of an address / pointer",
-      "difficulty": 1,
-      "marks": 1,
-      "en": {
-        "q": "A postman finds a house using its house number. In programming, a pointer stores…",
-        "options": [
-          "The address (location) of a value in memory",
-          "The colour of the screen",
-          "A copy of the whole program"
-        ],
-        "explain": "Just as a house number tells where a house is, a pointer holds the memory address where a value lives."
-      },
-      "ta": {
-        "q": "தபால்காரர் வீட்டு எண்ணைக் கொண்டு வீட்டைக் கண்டுபிடிக்கிறார். நிரலாக்கத்தில் ஒரு சுட்டி (pointer) எதைச் சேமிக்கிறது?",
-        "options": [
-          "நினைவகத்தில் ஒரு மதிப்பு இருக்கும் முகவரியை",
-          "திரையின் நிறத்தை",
-          "முழு நிரலின் நகலை"
-        ],
-        "explain": "வீட்டு எண் வீடு எங்கே உள்ளது எனக் காட்டுவது போல, சுட்டி ஒரு மதிப்பு இருக்கும் நினைவக முகவரியைக் கொண்டிருக்கும்."
-      },
-      "answer": 0,
-      "outcome": "O1",
-      "outcomeAuto": true
-    },
-    {
-      "id": "ca-s2",
-      "week": 4,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Stack idea (LIFO)",
-      "difficulty": 1,
-      "marks": 1,
-      "en": {
-        "q": "In a stack of plates you always take the plate that was put on last. Which rule is this?",
-        "options": [
-          "Last in, first out (stack)",
-          "First in, first out (queue)",
-          "Random choice"
-        ],
-        "explain": "A stack removes the most recently added item first: last in, first out."
-      },
-      "ta": {
-        "q": "தட்டுகளை அடுக்கி வைக்கும்போது கடைசியாக வைத்த தட்டையே முதலில் எடுப்போம். இது எந்த விதி?",
-        "options": [
-          "கடைசியில் வந்தது முதலில் வெளியே (stack)",
-          "முதலில் வந்தது முதலில் வெளியே (queue)",
-          "தற்செயலான தேர்வு"
-        ],
-        "explain": "Stack, கடைசியாகச் சேர்த்த உருப்படியை முதலில் அகற்றும்: last in, first out."
-      },
-      "answer": 0,
-      "diagram": {
-        "kind": "layers",
-        "nodes": [
-          {
-            "en": "Top plate: taken first",
-            "ta": "மேல் தட்டு: முதலில் எடுக்கப்படும்"
-          },
-          {
-            "en": "Middle plates",
-            "ta": "நடுத் தட்டுகள்"
-          },
-          {
-            "en": "Bottom plate: taken last",
-            "ta": "கீழ்த் தட்டு: கடைசியில் எடுக்கப்படும்"
-          }
-        ],
-        "alt": {
-          "en": "A stack of plates with the top plate removed first.",
-          "ta": "மேல் தட்டு முதலில் எடுக்கப்படும் தட்டு அடுக்கு."
-        }
-      },
-      "outcome": "O3",
-      "outcomeAuto": true
-    },
-    {
-      "id": "ca-s3",
-      "week": 4,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Queue idea (FIFO)",
-      "difficulty": 1,
-      "marks": 1,
-      "en": {
-        "q": "At a bank token counter, the person who came first is served first. This is the idea of a…",
-        "options": [
-          "Stack",
-          "Queue",
-          "Pointer"
-        ],
-        "explain": "A queue serves items in the order they arrived: first in, first out."
-      },
-      "ta": {
-        "q": "வங்கி டோக்கன் கவுண்டரில் முதலில் வந்தவருக்கு முதலில் சேவை கிடைக்கிறது. இது எந்தக் கருத்து?",
-        "options": [
-          "Stack",
-          "Queue",
-          "Pointer"
-        ],
-        "explain": "Queue, வந்த வரிசைப்படியே சேவை செய்யும்: first in, first out."
-      },
-      "answer": 1,
-      "outcome": "O3",
-      "outcomeAuto": true
-    },
-    {
-      "id": "ca-s4",
-      "week": 5,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Binary search idea",
-      "difficulty": 1,
-      "marks": 1,
-      "en": {
-        "q": "You must guess a number between 1 and 100. After each guess a friend says \"higher\" or \"lower\". Which first guess removes the most possibilities?",
-        "options": [
-          "1",
-          "50",
-          "100"
-        ],
-        "explain": "Guessing the middle removes half the numbers every time. Binary search works the same way on a sorted list."
-      },
-      "ta": {
-        "q": "1 முதல் 100 வரை ஒரு எண்ணை ஊகிக்க வேண்டும். ஒவ்வொரு ஊகத்துக்கும் நண்பர் \"அதிகம்\" அல்லது \"குறைவு\" என்கிறார். முதல் ஊகமாக எது அதிக வாய்ப்புகளை நீக்கும்?",
-        "options": [
-          "1",
-          "50",
-          "100"
-        ],
-        "explain": "நடு எண்ணை ஊகித்தால் ஒவ்வொரு முறையும் பாதி எண்கள் நீங்கும். வரிசைப்படுத்தப்பட்ட பட்டியலில் binary search இப்படித்தான் வேலை செய்யும்."
-      },
-      "answer": 1,
-      "outcome": "O4",
-      "outcomeAuto": true
-    },
     {
       "id": "ca-c1",
       "week": 1,
@@ -1485,160 +1343,6 @@
       "outcomeAuto": true
     },
     {
-      "id": "ca-s5",
-      "week": 3,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Idea of a linked list",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 1,
-      "en": {
-        "q": "In a treasure hunt, each clue tells you where the next clue is hidden. Which data structure works in the same way?",
-        "options": [
-          "A single number",
-          "A linked list",
-          "A calculator",
-          "A colour palette"
-        ],
-        "explain": "In a linked list, every item (node) stores where the next item is, so you follow the links one by one, like the clues in a treasure hunt.",
-        "hint": "Each item points to the next."
-      },
-      "ta": {
-        "q": "புதையல் வேட்டையில் ஒவ்வொரு துப்பும் அடுத்த துப்பு எங்கே என்று சொல்கிறது. இதே முறையில் செயல்படும் தரவுக் கட்டமைப்பு எது?",
-        "options": [
-          "ஒரு தனி எண்",
-          "இணைப்புப் பட்டியல் (linked list)",
-          "கணக்கீட்டுக் கருவி",
-          "வண்ணத் தட்டு"
-        ],
-        "explain": "linked list இல் ஒவ்வொரு உறுப்பும் (node) அடுத்த உறுப்பு எங்கே என்பதைச் சேமிக்கிறது; புதையல் துப்புகளைப் போல இணைப்புகளைத் தொடர்ந்து செல்கிறோம்.",
-        "hint": "ஒவ்வொன்றும் அடுத்ததைச் சுட்டுகிறது."
-      },
-      "outcome": "O2",
-      "outcomeAuto": true
-    },
-    {
-      "id": "ca-s6",
-      "week": 2,
-      "tier": "school",
-      "type": "sequence",
-      "skill": "Order the life of a borrowed memory block",
-      "difficulty": 1,
-      "marks": 2,
-      "en": {
-        "q": "Programs borrow memory like library books. Put the steps in the correct order.",
-        "items": [
-          "Ask the computer for a block of memory",
-          "Use the block to store data",
-          "Give the block back when you are finished"
-        ],
-        "explain": "You must get the memory before using it, and you should return it when done so it can be used again, just like a library book.",
-        "hint": "Borrow, use, return."
-      },
-      "ta": {
-        "q": "நிரல்கள் நூலகப் புத்தகத்தைப் போல நினைவகத்தை இரவல் வாங்குகின்றன. படிகளைச் சரியான வரிசையில் அமைக்கவும்.",
-        "items": [
-          "கணினியிடம் ஒரு நினைவகத் தொகுதியைக் கேட்டல்",
-          "அந்தத் தொகுதியில் தரவைச் சேமித்துப் பயன்படுத்துதல்",
-          "வேலை முடிந்ததும் தொகுதியைத் திருப்பிக் கொடுத்தல்"
-        ],
-        "explain": "பயன்படுத்தும் முன் நினைவகம் கிடைக்க வேண்டும்; முடிந்ததும் திருப்பிக் கொடுத்தால் மீண்டும் பயன்படுத்தலாம் — நூலகப் புத்தகம் போல.",
-        "hint": "வாங்கு, பயன்படுத்து, திருப்பு."
-      },
-      "outcome": "O1",
-      "outcomeAuto": true
-    },
-    {
-      "id": "ca-s7",
-      "week": 1,
-      "tier": "school",
-      "type": "match",
-      "skill": "Relate memory to a street of houses",
-      "difficulty": 1,
-      "marks": 3,
-      "en": {
-        "q": "Think of memory as a street of houses. Match each idea with its programming meaning.",
-        "pairs": [
-          {
-            "l": "House number",
-            "r": "An address (the value a pointer holds)"
-          },
-          {
-            "l": "The family living inside",
-            "r": "The value stored at that address"
-          },
-          {
-            "l": "The whole street",
-            "r": "Memory"
-          },
-          {
-            "l": "Telling a friend your house number",
-            "r": "Passing a pointer"
-          }
-        ],
-        "explain": "A house number is like an address (pointer value), the family inside is the value stored there, the whole street is memory, and telling a friend the house number is like passing a pointer."
-      },
-      "ta": {
-        "q": "நினைவகத்தை வீடுகள் நிறைந்த ஒரு தெருவாக நினைத்துக்கொள்ளுங்கள். ஒவ்வொன்றையும் நிரலாக்கப் பொருளுடன் பொருத்துக.",
-        "pairs": [
-          {
-            "l": "வீட்டு எண்",
-            "r": "முகவரி (pointer வைத்திருக்கும் மதிப்பு)"
-          },
-          {
-            "l": "உள்ளே வாழும் குடும்பம்",
-            "r": "அந்த முகவரியில் சேமித்த மதிப்பு"
-          },
-          {
-            "l": "தெரு முழுவதும்",
-            "r": "நினைவகம்"
-          },
-          {
-            "l": "நண்பருக்கு வீட்டு எண்ணைச் சொல்வது",
-            "r": "pointer ஐக் கொடுப்பது"
-          }
-        ],
-        "explain": "வீட்டு எண் என்பது முகவரி (pointer வைத்திருக்கும் மதிப்பு); உள்ளே வாழும் குடும்பம் அங்கே சேமித்த மதிப்பு; தெரு முழுவதும் நினைவகம்; நண்பருக்கு வீட்டு எண்ணைச் சொல்வது pointer ஐக் கொடுப்பது போன்றது."
-      },
-      "outcome": "O1",
-      "outcomeAuto": true
-    },
-    {
-      "id": "ca-s8",
-      "week": 3,
-      "tier": "school",
-      "type": "mcq",
-      "skill": "Idea of a hash table",
-      "difficulty": 1,
-      "marks": 1,
-      "answer": 0,
-      "en": {
-        "q": "A school gives each student a locker number worked out from the roll number, so a locker is found without searching. Which programming idea is this?",
-        "options": [
-          "Hashing",
-          "Compiling",
-          "Recursion",
-          "Printing"
-        ],
-        "explain": "Hashing turns a key (such as a roll number) into a position, so an item can be found directly without checking every place.",
-        "hint": "The locker number is calculated from the roll number."
-      },
-      "ta": {
-        "q": "ஒரு பள்ளி ஒவ்வொரு மாணவருக்கும் வரிசை எண்ணிலிருந்து கணக்கிட்ட பெட்டி எண்ணைத் தருகிறது; தேடாமலேயே பெட்டியைக் கண்டுபிடிக்கலாம். இது எந்த நிரலாக்கக் கருத்து?",
-        "options": [
-          "Hashing",
-          "Compiling",
-          "Recursion",
-          "Printing"
-        ],
-        "explain": "Hashing ஒரு திறவுச்சொல்லை (வரிசை எண் போன்றது) ஒரு இடமாக மாற்றும்; எல்லா இடங்களையும் தேடாமல் நேரடியாகப் பொருளைக் கண்டுபிடிக்கலாம்.",
-        "hint": "பெட்டி எண் வரிசை எண்ணிலிருந்து கணக்கிடப்படுகிறது."
-      },
-      "outcome": "O2",
-      "outcomeAuto": true
-    },
-    {
       "id": "ca-c5",
       "week": 2,
       "tier": "college",
@@ -1910,7 +1614,7 @@
   "syllabus": {
     "source": "ADIVAS_2026_2027_All_55_Course_Curriculum_Syllabus.xlsx",
     "reviewed": "2026-10-13",
-    "status": "Academic review draft — corrected examples and guided workshop briefs; independent delivery validation pending",
+    "status": "Academic review draft; independent delivery validation pending",
     "courseCode": "ADV26-033",
     "subjectArea": "Programming & Software Development",
     "level": "Advanced",
@@ -2209,6 +1913,24 @@
       {
         "action": "Add a short build/debug/ownership diagnostic and a C-to-C++ bridge where needed. Fix the compiler standard and toolchain in the lab sheet; compare profiles on identical inputs with a correctness check.",
         "status": "Draft revision prepared; academic acceptance evidence required",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "NEEDS-EXPERT: choose the C and C++ language standards to teach and put an explicit -std= flag in every compile line and the Makefile. GCC 15 changes the default C dialect to C23, so the same lab can behave differently on a trainer machine with an older GCC.",
+        "status": "NEEDS-EXPERT",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "Owner decision: perf is Linux-only, so Windows learners need WSL. Confirm whether perf is acceptable or gprof is the fallback, and set the batch cap (suggested 20) and trainer hours.",
+        "status": "Owner decision pending",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "Owner decision: make the C++ bridge a named course or a week-1 diagnostic only. Weeks 3 to 6 need C++ (classes, templates, span, optional, move semantics).",
+        "status": "Owner decision pending",
         "priority": "Medium",
         "responsible": "Academic Head and subject trainer"
       }

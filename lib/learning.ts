@@ -240,13 +240,36 @@ export async function lessonsDone(db: Db, studentId: string, courseId: string): 
   return (await db.prepare('SELECT lesson_id FROM progress WHERE student_id=? AND lesson_id LIKE ?').bind(studentId, pre + '%').all<{lesson_id: string}>()).results.map(r => r.lesson_id.slice(pre.length));
 }
 /** `lessons` is the course's lesson list from its content ({id, week}); a lesson can be completed only once its week has opened. */
-export async function markLessonComplete(db: Db, actor: Actor | null, courseId: string, lessonId: unknown, lessons: {id?: string; week: number}[], now = Date.now()) {
+type SelfCheckLesson = {id?: string; week: number; selfCheck?: {q: string; a?: string}[]};
+const MAX_SELFCHECK_ANSWER = 1000;
+/** Records the learner's own answers to a lesson's self-check (replacing an earlier attempt). Every question needs a non-empty answer; right or wrong is not judged here. */
+export async function submitSelfCheck(db: Db, actor: Actor | null, courseId: string, lessonId: unknown, answers: unknown, lessons: SelfCheckLesson[], now = Date.now()) {
   const a = await learner(db, actor);
   const en = await enrolment(db, a.id, courseId);
   if (!en) throw new Denied(404, 'Course not found.');
   const l = typeof lessonId === 'string' ? lessons.find(x => x.id === lessonId) : undefined;
   if (!l) throw new Denied(400, 'Unknown lesson.');
   if (l.week > reachedWeek(en.starts, en.weeks, now)) throw new Denied(409, 'This lesson has not opened yet.');
+  const qs = l.selfCheck || [];
+  if (!qs.length) throw new Denied(400, 'This lesson has no self-check.');
+  if (!Array.isArray(answers) || answers.length !== qs.length || answers.some(x => typeof x !== 'string' || !x.trim() || x.length > MAX_SELFCHECK_ANSWER)) throw new Denied(400, 'Answer every self-check question in your own words (up to 1000 characters each).');
+  await db.prepare('INSERT INTO lesson_selfchecks(student_id,course_id,lesson_id,answers,checked_at) VALUES(?,?,?,?,?) ON CONFLICT(student_id,course_id,lesson_id) DO UPDATE SET answers=EXCLUDED.answers,checked_at=EXCLUDED.checked_at')
+    .bind(a.id, courseId, l.id!, JSON.stringify((answers as string[]).map(x => x.trim())), now).run();
+  return {ok: true};
+}
+/** The learner's saved self-check answers for one lesson, or null when none were submitted. */
+export async function mySelfCheck(db: Db, studentId: string, courseId: string, lessonId: string): Promise<string[] | null> {
+  const r = await db.prepare('SELECT answers FROM lesson_selfchecks WHERE student_id=? AND course_id=? AND lesson_id=?').bind(studentId, courseId, lessonId).first<{answers: string}>();
+  try { return r ? JSON.parse(r.answers) : null; } catch { return null; }
+}
+export async function markLessonComplete(db: Db, actor: Actor | null, courseId: string, lessonId: unknown, lessons: SelfCheckLesson[], now = Date.now()) {
+  const a = await learner(db, actor);
+  const en = await enrolment(db, a.id, courseId);
+  if (!en) throw new Denied(404, 'Course not found.');
+  const l = typeof lessonId === 'string' ? lessons.find(x => x.id === lessonId) : undefined;
+  if (!l) throw new Denied(400, 'Unknown lesson.');
+  if (l.week > reachedWeek(en.starts, en.weeks, now)) throw new Denied(409, 'This lesson has not opened yet.');
+  if (l.selfCheck?.length && !await db.prepare('SELECT 1 AS ok FROM lesson_selfchecks WHERE student_id=? AND course_id=? AND lesson_id=?').bind(a.id, courseId, l.id!).first()) throw new Denied(409, 'Answer the "Check yourself" questions first, then mark the lesson complete.');
   await db.prepare('INSERT INTO progress(student_id,lesson_id,completed) VALUES(?,?,?) ON CONFLICT DO NOTHING').bind(a.id, lessonKey(courseId, l.id!), now).run();
   return {ok: true};
 }
@@ -274,17 +297,13 @@ export async function dashboard(db: Db, actor: Actor | null, now = Date.now()) {
   const courses = (await Promise.all(ids.map(id => courseProgress(db, a.id, id, now)))).filter(Boolean) as NonNullable<Awaited<ReturnType<typeof courseProgress>>>[];
   const continueWith = courses.filter(c => c.nextWeek).sort((x, y) => x.nextWeek! - y.nextWeek!)[0] || null;
   const sched = await studentSchedule(db, actor, now);
-  const assignments: Awaited<ReturnType<typeof availableAssignments>> = [];
   const quizzes = await availableQuizzes(db, actor);
-  const certificates = await myCertificates(db, actor);
+  const certificates = (await myCertificates(db, actor)).filter((c: any) => !c.revoked_at);          // a withdrawn certificate is not shown as one of yours (the certificates page does the same)
   return {
     courses,
     continue: continueWith ? {courseId: continueWith.courseId, title: continueWith.title, week: continueWith.nextWeek} : null,
     nextClass: sched.upcoming[0] || null, upcomingClasses: sched.upcoming.slice(0, 3), attendance: sched.attendance,
-    pendingAssignments: assignments.filter(x => ['not_started', 'needs_resubmission'].includes(x.state)).map(x => ({id: x.id, title: x.title, courseTitle: x.courseTitle, week: x.week, due: x.due, overdue: x.overdue, state: x.state})),
-    awaitingReview: assignments.filter(x => x.state === 'awaiting_review').length,
     quizzes: quizzes.map((q: any) => ({id: q.id, title: q.title, courseTitle: q.course_title, closes: q.closes, open: !!q.open_attempt})),
-    feedback: [],
     certificates,
   };
 }
@@ -345,7 +364,7 @@ export async function issueCertificate(db: Db, actor: Actor | null, studentId: s
   try { await db.prepare('INSERT INTO certificates(id,student_id,course_id,verify_code,issued_by,issued_at,override_reason) VALUES(?,?,?,?,?,?,?)').bind(id, studentId, courseId, code, actor!.id, now, el.eligible ? '' : reason).run(); }
   catch (e: any) { if (/duplicate key|certificates_student_id/i.test(String(e?.message))) throw new Denied(409, 'A certificate has already been issued for this learner and course.'); throw e; }
   await audit(db, actor!, el.eligible ? 'certificate-issue' : 'certificate-issue-override', id, {student: studentId, course: courseId, ...(el.eligible ? {} : {overrideReason: reason, unmet: el.checks.filter((c: {ok: boolean}) => !c.ok).map((c: {name: string}) => c.name)})});
-  await notify(db, [studentId], {kind: 'certificate.issued', title: 'Your certificate is ready', link: '/learn/home', dedupeKey: `cert:${id}`}, now);
+  await notify(db, [studentId], {kind: 'certificate.issued', title: 'Your certificate is ready', link: '/learn/certificates', dedupeKey: `cert:${id}`}, now);
   return {id, verifyCode: code};
 }
 export async function revokeCertificate(db: Db, actor: Actor | null, id: string, reason: unknown) {

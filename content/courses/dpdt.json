@@ -48,7 +48,7 @@
     "Comfort with simple arithmetic and reading tables; a short diagnostic in week 1 sets the pace for each learner."
   ],
   "tools": [
-    "Current Python 3 release with venv and pip, used for all programs and tests, or an equivalent",
+    "Python 3.14 with venv and pip, used for all programs and tests, or an equivalent",
     "Visual Studio Code with the Python extension, used as editor and debugger, or an equivalent",
     "MySQL Community Server with MySQL Workbench or DBeaver, used for schema design and queries",
     "mysql-connector-python, used to run parameterised queries from Python",
@@ -767,7 +767,7 @@
       "title": "Module 5 review, portfolio project planning and Flask routes",
       "theory": [
         "Review of the data layer: parameters, transactions, tests and permissions",
-        "Requirements, user stories and picking a portfolio project from the approved list",
+        "Requirements, user stories and choosing and scoping the portfolio project",
         "Drawing the portfolio project ER diagram and a page map",
         "Flask basics: app, routes, templates and Jinja2 loops",
         "HTML forms and reading request data safely"
@@ -1059,7 +1059,7 @@
     }
   ],
   "assessmentBlueprint": {
-    "weeklyFormat": "Suggested weighting (for academic approval): weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
+    "weeklyFormat": "Suggested weighting: weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
     "practical": "Portfolio project output: Working tested software application with source code and technical README. Suggested passing criteria: 70% suggested (60% for entry foundation / short interventions); practical evidence mandatory. Rubric focus: Code quality, security, testing and demonstration. Institute certificate only; external/vendor certification separate.",
     "rubric": [
       {
@@ -1634,6 +1634,920 @@
       },
       "outcome": "O3",
       "outcomeAuto": true
+    },
+    {
+      "id": "dpdt-s5",
+      "week": 1,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Know that input() gives text",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 1,
+      "en": {
+        "q": "A student types 12 when the program asks for age. The code is age = input('Age: ') and then print(age + 1). What happens?",
+        "options": [
+          "It prints 13",
+          "It shows an error, because input() gives text",
+          "It prints 121"
+        ],
+        "explain": "input() always returns text (str). Text and a number cannot be added, so Python shows a TypeError. Use int(age) first.",
+        "hint": "What type does input() give?"
+      },
+      "ta": {
+        "q": "மாணவர் வயது கேட்கும்போது 12 என்று தட்டச்சு செய்கிறார். குறியீடு: age = input('Age: ') பிறகு print(age + 1). என்ன நடக்கும்?",
+        "options": [
+          "13 என்று அச்சிடும்",
+          "பிழை வரும், ஏனெனில் input() உரையைத் தருகிறது",
+          "121 என்று அச்சிடும்"
+        ],
+        "explain": "input() எப்போதும் உரையை (str) தரும். உரையுடன் எண்ணைக் கூட்ட முடியாது, எனவே Python பிழை காட்டும். முதலில் int(age) பயன்படுத்துங்கள்.",
+        "hint": "input() என்ன வகை தரும்?"
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-s6",
+      "week": 12,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "See why repeated data causes trouble",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 0,
+      "en": {
+        "q": "A school writes the same office phone number in all 500 student rows. Then the number changes. What problem can happen?",
+        "options": [
+          "Some rows may be missed, so different numbers remain",
+          "Nothing, the computer fixes it by itself",
+          "All rows delete themselves"
+        ],
+        "explain": "Saving the same fact many times means every copy must be changed. Keeping it once in its own table and linking by a key avoids this.",
+        "hint": "If you change one copy, what about the others?"
+      },
+      "ta": {
+        "q": "ஒரு பள்ளி அதே அலுவலக தொலைபேசி எண்ணை 500 மாணவர் வரிசைகளிலும் எழுதி வைக்கிறது. பிறகு எண் மாறுகிறது. என்ன சிக்கல் வரலாம்?",
+        "options": [
+          "சில வரிசைகள் விடுபட்டு, வெவ்வேறு எண்கள் இருக்கலாம்",
+          "எதுவும் இல்லை, கணினி தானே சரிசெய்யும்",
+          "எல்லா வரிசைகளும் தானே அழிந்துவிடும்"
+        ],
+        "explain": "ஒரே தகவலைப் பலமுறை சேமித்தால் ஒவ்வொரு நகலையும் மாற்ற வேண்டும். அதை ஒருமுறை மட்டும் தனி அட்டவணையில் வைத்து key மூலம் இணைத்தால் இந்தச் சிக்கல் வராது.",
+        "hint": "ஒரு நகலை மாற்றினால் மற்றவை என்ன ஆகும்?"
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-c5",
+      "week": 1,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Predict string slicing and f-string style output",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "What does this slicing code print for a member name?",
+        "scenario": "name = \"Meena Rao\"\nprint(name[0:5].upper() + str(len(name)))",
+        "options": [
+          "MEENA 9",
+          "MEENA9",
+          "Meena9",
+          "MEEN9"
+        ],
+        "explain": "name[0:5] stops before index 5, giving 'Meena'; upper() makes it MEENA; len is 9 (the space counts). Result: MEENA9. A slice never includes its end index.",
+        "hint": "Count characters, including the space."
+      },
+      "ta": {
+        "q": "What does this slicing code print for a member name?",
+        "scenario": "name = \"Meena Rao\"\nprint(name[0:5].upper() + str(len(name)))",
+        "options": [
+          "MEENA 9",
+          "MEENA9",
+          "Meena9",
+          "MEEN9"
+        ],
+        "explain": "name[0:5] stops before index 5, giving 'Meena'; upper() makes it MEENA; len is 9 (the space counts). Result: MEENA9. A slice never includes its end index.",
+        "hint": "Count characters, including the space."
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-c6",
+      "week": 3,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Spot a shared class attribute",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Two members are created and only one borrows a book. What does the last line print?",
+        "scenario": "class Member:\n    books = []\n    def __init__(self, name):\n        self.name = name\n    def borrow(self, b):\n        self.books.append(b)\n\na = Member(\"A\"); b = Member(\"B\")\na.borrow(\"Python\")\nprint(len(b.books), b.books)",
+        "options": [
+          "0 []",
+          "1 ['Python']",
+          "AttributeError"
+        ],
+        "explain": "books is a class attribute, so every Member shares one list. A's borrow changes what B sees. Create self.books = [] inside __init__ to give each object its own list.",
+        "hint": "Where is the list created?"
+      },
+      "ta": {
+        "q": "Two members are created and only one borrows a book. What does the last line print?",
+        "scenario": "class Member:\n    books = []\n    def __init__(self, name):\n        self.name = name\n    def borrow(self, b):\n        self.books.append(b)\n\na = Member(\"A\"); b = Member(\"B\")\na.borrow(\"Python\")\nprint(len(b.books), b.books)",
+        "options": [
+          "0 []",
+          "1 ['Python']",
+          "AttributeError"
+        ],
+        "explain": "books is a class attribute, so every Member shares one list. A's borrow changes what B sees. Create self.books = [] inside __init__ to give each object its own list.",
+        "hint": "Where is the list created?"
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-c7",
+      "week": 5,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Use dict.get when counting",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "A word-counting loop finishes. What does the last line print?",
+        "scenario": "words = [\"sql\", \"py\", \"sql\", \"db\", \"py\", \"sql\"]\ncount = {}\nfor w in words:\n    count[w] = count.get(w, 0) + 1\nprint(count[\"sql\"], count.get(\"go\", 0))",
+        "options": [
+          "3 None",
+          "3 0",
+          "3 followed by a KeyError"
+        ],
+        "explain": "get(w, 0) returns 0 for a missing key, so counting works. 'sql' appears 3 times. count.get('go', 0) returns the default 0, not None and no error; only count['go'] would raise KeyError.",
+        "hint": "What does get return for a missing key when a default is given?"
+      },
+      "ta": {
+        "q": "A word-counting loop finishes. What does the last line print?",
+        "scenario": "words = [\"sql\", \"py\", \"sql\", \"db\", \"py\", \"sql\"]\ncount = {}\nfor w in words:\n    count[w] = count.get(w, 0) + 1\nprint(count[\"sql\"], count.get(\"go\", 0))",
+        "options": [
+          "3 None",
+          "3 0",
+          "3 followed by a KeyError"
+        ],
+        "explain": "get(w, 0) returns 0 for a missing key, so counting works. 'sql' appears 3 times. count.get('go', 0) returns the default 0, not None and no error; only count['go'] would raise KeyError.",
+        "hint": "What does get return for a missing key when a default is given?"
+      },
+      "scope": "course",
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-c8",
+      "week": 5,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Compare lists with set operations",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 0,
+      "en": {
+        "q": "Two sets of course ids are compared. What does this code print?",
+        "scenario": "x = {1, 2, 3, 4}\ny = {3, 4, 5}\nprint(sorted(x - y), sorted(x & y), sorted(x | y))",
+        "options": [
+          "[1, 2] [3, 4] [1, 2, 3, 4, 5]",
+          "[5] [3, 4] [1, 2, 3, 4, 5]",
+          "[1, 2] [1, 2, 3, 4, 5] [3, 4]",
+          "[3, 4] [1, 2] [5]"
+        ],
+        "explain": "x - y keeps items only in x: [1, 2]. x & y keeps common items: [3, 4]. x | y joins all unique items: [1, 2, 3, 4, 5]. The other options swap difference, intersection or union.",
+        "hint": "Difference, intersection, union, in that order."
+      },
+      "ta": {
+        "q": "Two sets of course ids are compared. What does this code print?",
+        "scenario": "x = {1, 2, 3, 4}\ny = {3, 4, 5}\nprint(sorted(x - y), sorted(x & y), sorted(x | y))",
+        "options": [
+          "[1, 2] [3, 4] [1, 2, 3, 4, 5]",
+          "[5] [3, 4] [1, 2, 3, 4, 5]",
+          "[1, 2] [1, 2, 3, 4, 5] [3, 4]",
+          "[3, 4] [1, 2] [5]"
+        ],
+        "explain": "x - y keeps items only in x: [1, 2]. x & y keeps common items: [3, 4]. x | y joins all unique items: [1, 2, 3, 4, 5]. The other options swap difference, intersection or union.",
+        "hint": "Difference, intersection, union, in that order."
+      },
+      "scope": "course",
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-c9",
+      "week": 7,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Know that csv values are text",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "The csv module reads this data. What does the last line print?",
+        "scenario": "import csv, io\ndata = \"name,marks\\nAnu,80\\nBala,72\\n\"\nrows = list(csv.DictReader(io.StringIO(data)))\nprint(rows[0][\"marks\"] + rows[1][\"marks\"])",
+        "options": [
+          "152",
+          "8072",
+          "A TypeError"
+        ],
+        "explain": "csv gives every value as text, so adding two strings joins them: '80' + '72' = '8072'. Convert with int() before adding and validate each row.",
+        "hint": "What type is a value read from a CSV file?"
+      },
+      "ta": {
+        "q": "The csv module reads this data. What does the last line print?",
+        "scenario": "import csv, io\ndata = \"name,marks\\nAnu,80\\nBala,72\\n\"\nrows = list(csv.DictReader(io.StringIO(data)))\nprint(rows[0][\"marks\"] + rows[1][\"marks\"])",
+        "options": [
+          "152",
+          "8072",
+          "A TypeError"
+        ],
+        "explain": "csv gives every value as text, so adding two strings joins them: '80' + '72' = '8072'. Convert with int() before adding and validate each row.",
+        "hint": "What type is a value read from a CSV file?"
+      },
+      "scope": "course",
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-c10",
+      "week": 8,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Predict logging level filtering",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Which lines does this program print?",
+        "scenario": "import logging\nlogging.basicConfig(level=logging.WARNING,\n    format=\"%(levelname)s:%(message)s\")\nlogging.debug(\"a\")\nlogging.info(\"b\")\nlogging.warning(\"c\")\nlogging.error(\"d\")",
+        "options": [
+          "Only ERROR:d",
+          "WARNING:c and ERROR:d",
+          "All four lines",
+          "DEBUG:a and INFO:b only"
+        ],
+        "explain": "Level WARNING shows messages at WARNING and above. debug and info are below it and are dropped, so warning and error appear.",
+        "hint": "Levels go DEBUG, INFO, WARNING, ERROR."
+      },
+      "ta": {
+        "q": "Which lines does this program print?",
+        "scenario": "import logging\nlogging.basicConfig(level=logging.WARNING,\n    format=\"%(levelname)s:%(message)s\")\nlogging.debug(\"a\")\nlogging.info(\"b\")\nlogging.warning(\"c\")\nlogging.error(\"d\")",
+        "options": [
+          "Only ERROR:d",
+          "WARNING:c and ERROR:d",
+          "All four lines",
+          "DEBUG:a and INFO:b only"
+        ],
+        "explain": "Level WARNING shows messages at WARNING and above. debug and info are below it and are dropped, so warning and error appear.",
+        "hint": "Levels go DEBUG, INFO, WARNING, ERROR."
+      },
+      "scope": "course",
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-c11",
+      "week": 12,
+      "tier": "college",
+      "type": "match",
+      "skill": "Name the normalisation problem",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "Match each symptom in a flat table with the problem it shows.",
+        "pairs": [
+          {
+            "l": "A student's city is repeated in every enrolment row and must be edited many times",
+            "r": "Update anomaly"
+          },
+          {
+            "l": "A new course cannot be saved until a student enrols in it",
+            "r": "Insert anomaly"
+          },
+          {
+            "l": "Deleting the last enrolment also loses the course name",
+            "r": "Delete anomaly"
+          },
+          {
+            "l": "A non-key column depends on only part of a composite key",
+            "r": "Partial dependency (breaks 2NF)"
+          }
+        ],
+        "explain": "Update, insert and delete anomalies come from storing different facts in one table. A partial dependency is the 2NF rule being broken. Splitting the table fixes all four."
+      },
+      "ta": {
+        "q": "Match each symptom in a flat table with the problem it shows.",
+        "pairs": [
+          {
+            "l": "A student's city is repeated in every enrolment row and must be edited many times",
+            "r": "Update anomaly"
+          },
+          {
+            "l": "A new course cannot be saved until a student enrols in it",
+            "r": "Insert anomaly"
+          },
+          {
+            "l": "Deleting the last enrolment also loses the course name",
+            "r": "Delete anomaly"
+          },
+          {
+            "l": "A non-key column depends on only part of a composite key",
+            "r": "Partial dependency (breaks 2NF)"
+          }
+        ],
+        "explain": "Update, insert and delete anomalies come from storing different facts in one table. A partial dependency is the 2NF rule being broken. Splitting the table fixes all four."
+      },
+      "scope": "course",
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-c12",
+      "week": 13,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Read a LEFT JOIN with COUNT",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Customers are Anu (1), Bala (2), Charu (3). Orders belong to customers 1, 1 and 3. What does this query return?",
+        "scenario": "SELECT c.name, COUNT(o.total) AS n\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.name\nORDER BY c.name;",
+        "options": [
+          "Anu 2, Charu 1",
+          "Anu 2, Bala 0, Charu 1",
+          "Anu 2, Bala 1, Charu 1"
+        ],
+        "explain": "LEFT JOIN keeps Bala with NULL order columns. COUNT(o.total) ignores NULL, so Bala counts 0. COUNT(*) would count the joined row and show 1, a common mistake. Dropping Bala is what an INNER JOIN would do.",
+        "hint": "Does COUNT(column) count NULL?"
+      },
+      "ta": {
+        "q": "Customers are Anu (1), Bala (2), Charu (3). Orders belong to customers 1, 1 and 3. What does this query return?",
+        "scenario": "SELECT c.name, COUNT(o.total) AS n\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.name\nORDER BY c.name;",
+        "options": [
+          "Anu 2, Charu 1",
+          "Anu 2, Bala 0, Charu 1",
+          "Anu 2, Bala 1, Charu 1"
+        ],
+        "explain": "LEFT JOIN keeps Bala with NULL order columns. COUNT(o.total) ignores NULL, so Bala counts 0. COUNT(*) would count the joined row and show 1, a common mistake. Dropping Bala is what an INNER JOIN would do.",
+        "hint": "Does COUNT(column) count NULL?"
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-c13",
+      "week": 14,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Predict a partly rolled-back transaction",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "Account A has 100 and B has 50, with autocommit on. What are the balances after these statements?",
+        "scenario": "START TRANSACTION;\nUPDATE acc SET bal = bal - 30 WHERE id = 'A';\nROLLBACK;\nUPDATE acc SET bal = bal + 30 WHERE id = 'B';\nCOMMIT;",
+        "options": [
+          "A 70, B 80",
+          "A 100, B 50",
+          "A 100, B 80"
+        ],
+        "explain": "ROLLBACK undoes only the first update, so A stays 100. The second update runs after the transaction ended; with autocommit it is saved at once, so B becomes 80. Both steps of a transfer must sit inside one transaction.",
+        "hint": "Which update is inside the transaction?"
+      },
+      "ta": {
+        "q": "Account A has 100 and B has 50, with autocommit on. What are the balances after these statements?",
+        "scenario": "START TRANSACTION;\nUPDATE acc SET bal = bal - 30 WHERE id = 'A';\nROLLBACK;\nUPDATE acc SET bal = bal + 30 WHERE id = 'B';\nCOMMIT;",
+        "options": [
+          "A 70, B 80",
+          "A 100, B 50",
+          "A 100, B 80"
+        ],
+        "explain": "ROLLBACK undoes only the first update, so A stays 100. The second update runs after the transaction ended; with autocommit it is saved at once, so B becomes 80. Both steps of a transfer must sit inside one transaction.",
+        "hint": "Which update is inside the transaction?"
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-c14",
+      "week": 16,
+      "tier": "college",
+      "type": "multi",
+      "skill": "Apply the leftmost-prefix rule of a composite index",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": [
+        0,
+        1
+      ],
+      "en": {
+        "q": "There is an index on orders(customer_id, order_date). Which queries match its leftmost-prefix rule, so the index can be used for the search?",
+        "options": [
+          "WHERE customer_id = 5",
+          "WHERE customer_id = 5 AND order_date >= '2026-01-01'",
+          "WHERE order_date = '2026-01-01' only",
+          "WHERE order_date >= '2026-01-01' ORDER BY customer_id DESC only"
+        ],
+        "explain": "A composite index is sorted by customer_id first, then order_date. Searches that start with customer_id (alone or with order_date) can use it. A search on order_date alone does not start at the leftmost column. Column order matters.",
+        "hint": "The index starts with customer_id."
+      },
+      "ta": {
+        "q": "There is an index on orders(customer_id, order_date). Which queries match its leftmost-prefix rule, so the index can be used for the search?",
+        "options": [
+          "WHERE customer_id = 5",
+          "WHERE customer_id = 5 AND order_date >= '2026-01-01'",
+          "WHERE order_date = '2026-01-01' only",
+          "WHERE order_date >= '2026-01-01' ORDER BY customer_id DESC only"
+        ],
+        "explain": "A composite index is sorted by customer_id first, then order_date. Searches that start with customer_id (alone or with order_date) can use it. A search on order_date alone does not start at the leftmost column. Column order matters.",
+        "hint": "The index starts with customer_id."
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-c15",
+      "week": 18,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Calculate pagination with LIMIT and OFFSET",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "A page shows 10 books ordered by id (ids 1 to 100). Which query returns page 3, and what are its ids?",
+        "options": [
+          "LIMIT 10 OFFSET 30, ids 31 to 40",
+          "LIMIT 10 OFFSET 20, ids 21 to 30",
+          "LIMIT 20 OFFSET 10, ids 11 to 30",
+          "LIMIT 3 OFFSET 10, ids 11 to 13"
+        ],
+        "explain": "OFFSET skips (page - 1) x page size rows: 2 x 10 = 20, so rows 21 to 30 appear. Always add ORDER BY, or the pages are not stable.",
+        "hint": "Skip the first two pages."
+      },
+      "ta": {
+        "q": "A page shows 10 books ordered by id (ids 1 to 100). Which query returns page 3, and what are its ids?",
+        "options": [
+          "LIMIT 10 OFFSET 30, ids 31 to 40",
+          "LIMIT 10 OFFSET 20, ids 21 to 30",
+          "LIMIT 20 OFFSET 10, ids 11 to 30",
+          "LIMIT 3 OFFSET 10, ids 11 to 13"
+        ],
+        "explain": "OFFSET skips (page - 1) x page size rows: 2 x 10 = 20, so rows 21 to 30 appear. Always add ORDER BY, or the pages are not stable.",
+        "hint": "Skip the first two pages."
+      },
+      "scope": "course",
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-p5",
+      "week": 19,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Order a pytest fixture test lifecycle",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Order the steps of one repository test that uses a pytest fixture.",
+        "items": [
+          "The fixture creates a test database and its tables",
+          "The test inserts the rows it needs",
+          "The test calls the repository method",
+          "The test asserts on the result and on the table",
+          "The fixture drops the test database"
+        ],
+        "explain": "A fixture prepares a clean state, the test acts and asserts, then cleanup runs so tests never depend on each other or touch real data."
+      },
+      "ta": {
+        "q": "Order the steps of one repository test that uses a pytest fixture.",
+        "items": [
+          "The fixture creates a test database and its tables",
+          "The test inserts the rows it needs",
+          "The test calls the repository method",
+          "The test asserts on the result and on the table",
+          "The fixture drops the test database"
+        ],
+        "explain": "A fixture prepares a clean state, the test acts and asserts, then cleanup runs so tests never depend on each other or touch real data."
+      },
+      "scope": "course",
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-p6",
+      "week": 20,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "Choose safe database security practices",
+      "difficulty": 2,
+      "marks": 3,
+      "answer": [
+        0,
+        1
+      ],
+      "en": {
+        "q": "Which practices make the application's database access safer?",
+        "options": [
+          "Keep the password in an environment variable or a .env file that is listed in .gitignore",
+          "Store only a salted hash of each user password",
+          "Connect as a user with ALL PRIVILEGES on every database",
+          "Show the full SQL error text to the user for easy debugging"
+        ],
+        "explain": "Secrets stay out of Git and passwords are hashed with a salt. Full privileges let an injection or bug drop tables, and raw SQL errors leak table names. Use least privilege and a safe message.",
+        "hint": "Two protect secrets; two widen the damage."
+      },
+      "ta": {
+        "q": "Which practices make the application's database access safer?",
+        "options": [
+          "Keep the password in an environment variable or a .env file that is listed in .gitignore",
+          "Store only a salted hash of each user password",
+          "Connect as a user with ALL PRIVILEGES on every database",
+          "Show the full SQL error text to the user for easy debugging"
+        ],
+        "explain": "Secrets stay out of Git and passwords are hashed with a salt. Full privileges let an injection or bug drop tables, and raw SQL errors leak table names. Use least privilege and a safe message.",
+        "hint": "Two protect secrets; two widen the damage."
+      },
+      "scope": "course",
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-p7",
+      "week": 20,
+      "tier": "professional",
+      "type": "match",
+      "skill": "Match a security practice with the risk it reduces",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each practice with the risk it reduces.",
+        "pairs": [
+          {
+            "l": "Salted password hash",
+            "r": "A leaked table does not reveal passwords"
+          },
+          {
+            "l": "Least-privilege MySQL user",
+            "r": "A bug or injection cannot drop tables"
+          },
+          {
+            "l": ".env file kept out of Git",
+            "r": "Secrets are not published in the repository"
+          },
+          {
+            "l": "Generic error message",
+            "r": "Attackers learn no table or column names"
+          }
+        ],
+        "explain": "Each practice closes one specific door. Layering them means one mistake does not expose everything."
+      },
+      "ta": {
+        "q": "Match each practice with the risk it reduces.",
+        "pairs": [
+          {
+            "l": "Salted password hash",
+            "r": "A leaked table does not reveal passwords"
+          },
+          {
+            "l": "Least-privilege MySQL user",
+            "r": "A bug or injection cannot drop tables"
+          },
+          {
+            "l": ".env file kept out of Git",
+            "r": "Secrets are not published in the repository"
+          },
+          {
+            "l": "Generic error message",
+            "r": "Attackers learn no table or column names"
+          }
+        ],
+        "explain": "Each practice closes one specific door. Layering them means one mistake does not expose everything."
+      },
+      "scope": "course",
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-p8",
+      "week": 21,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Keep Flask routes thin",
+      "difficulty": 2,
+      "marks": 3,
+      "answer": 1,
+      "en": {
+        "q": "A Flask route shows a page of books. Where should the SQL for the list live?",
+        "scenario": "@app.route(\"/books\")\ndef books():\n    page = request.args.get(\"page\", 1, type=int)\n    rows = repo.list_books(page)\n    return render_template(\"books.html\", rows=rows)",
+        "options": [
+          "Inside books.html, so the page is self-contained",
+          "In the repository method list_books, which the route calls",
+          "In the route, built with an f-string using page"
+        ],
+        "explain": "The route reads the request and renders. The repository owns SQL with bound parameters, so it can be tested without Flask. Templates only display data, and f-strings invite injection.",
+        "hint": "Which layer should own SQL?"
+      },
+      "ta": {
+        "q": "A Flask route shows a page of books. Where should the SQL for the list live?",
+        "scenario": "@app.route(\"/books\")\ndef books():\n    page = request.args.get(\"page\", 1, type=int)\n    rows = repo.list_books(page)\n    return render_template(\"books.html\", rows=rows)",
+        "options": [
+          "Inside books.html, so the page is self-contained",
+          "In the repository method list_books, which the route calls",
+          "In the route, built with an f-string using page"
+        ],
+        "explain": "The route reads the request and renders. The repository owns SQL with bound parameters, so it can be tested without Flask. Templates only display data, and f-strings invite injection.",
+        "hint": "Which layer should own SQL?"
+      },
+      "scope": "course",
+      "outcome": "O6",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-p9",
+      "week": 23,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Read a GROUP BY with HAVING for a report",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": 0,
+      "en": {
+        "q": "The orders table has these rows: Anu 500, Anu 250, Bala 300, Charu 900, Bala 150. What does the report return?",
+        "scenario": "SELECT customer, COUNT(*) AS n, SUM(total) AS s\nFROM orders\nGROUP BY customer\nHAVING SUM(total) > 500\nORDER BY s DESC;",
+        "options": [
+          "Charu 1 900; Anu 2 750",
+          "Charu 1 900; Anu 2 750; Bala 2 450",
+          "Anu 2 750; Charu 1 900",
+          "Charu 1 900 only"
+        ],
+        "explain": "GROUP BY makes one row per customer: Anu 750, Bala 450, Charu 900. HAVING filters groups after summing, so Bala (450) is removed. ORDER BY s DESC puts 900 first. WHERE cannot use SUM.",
+        "hint": "HAVING filters groups, after SUM."
+      },
+      "ta": {
+        "q": "The orders table has these rows: Anu 500, Anu 250, Bala 300, Charu 900, Bala 150. What does the report return?",
+        "scenario": "SELECT customer, COUNT(*) AS n, SUM(total) AS s\nFROM orders\nGROUP BY customer\nHAVING SUM(total) > 500\nORDER BY s DESC;",
+        "options": [
+          "Charu 1 900; Anu 2 750",
+          "Charu 1 900; Anu 2 750; Bala 2 450",
+          "Anu 2 750; Charu 1 900",
+          "Charu 1 900 only"
+        ],
+        "explain": "GROUP BY makes one row per customer: Anu 750, Bala 450, Charu 900. HAVING filters groups after summing, so Bala (450) is removed. ORDER BY s DESC puts 900 first. WHERE cannot use SUM.",
+        "hint": "HAVING filters groups, after SUM."
+      },
+      "scope": "course",
+      "outcome": "O6",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-p10",
+      "week": 24,
+      "tier": "professional",
+      "type": "match",
+      "skill": "Defend a design choice in the viva",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each viva question with the best short answer.",
+        "pairs": [
+          {
+            "l": "Why does place_order use a transaction?",
+            "r": "If the stock update fails, the order insert is undone"
+          },
+          {
+            "l": "Why use parameterised queries?",
+            "r": "Input stays data and can never change the SQL"
+          },
+          {
+            "l": "Why index orders.customer_id?",
+            "r": "A WHERE or JOIN on it avoids a full table scan"
+          },
+          {
+            "l": "Why a LEFT JOIN in the customer report?",
+            "r": "Customers with no orders must still appear"
+          }
+        ],
+        "explain": "A clear answer names the problem and how the design prevents it. These four are the common viva questions on rollback, injection, indexes and joins."
+      },
+      "ta": {
+        "q": "Match each viva question with the best short answer.",
+        "pairs": [
+          {
+            "l": "Why does place_order use a transaction?",
+            "r": "If the stock update fails, the order insert is undone"
+          },
+          {
+            "l": "Why use parameterised queries?",
+            "r": "Input stays data and can never change the SQL"
+          },
+          {
+            "l": "Why index orders.customer_id?",
+            "r": "A WHERE or JOIN on it avoids a full table scan"
+          },
+          {
+            "l": "Why a LEFT JOIN in the customer report?",
+            "r": "Customers with no orders must still appear"
+          }
+        ],
+        "explain": "A clear answer names the problem and how the design prevents it. These four are the common viva questions on rollback, injection, indexes and joins."
+      },
+      "scope": "course",
+      "outcome": "O6",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-p11",
+      "week": 16,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Find why an index is not used",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": 1,
+      "en": {
+        "q": "order_date has an index, yet EXPLAIN shows a full scan for this query. What is the best fix?",
+        "scenario": "SELECT * FROM orders\nWHERE YEAR(order_date) = 2026;",
+        "options": [
+          "Add a second index on order_date",
+          "Rewrite as order_date >= '2026-01-01' AND order_date < '2027-01-01'",
+          "Change SELECT * to SELECT COUNT(*)"
+        ],
+        "explain": "Wrapping the column in a function stops the index being used for the search. A plain range on order_date can use it. A second identical index would not help, and COUNT(*) does not change how rows are found.",
+        "hint": "What is applied to the indexed column?"
+      },
+      "ta": {
+        "q": "order_date has an index, yet EXPLAIN shows a full scan for this query. What is the best fix?",
+        "scenario": "SELECT * FROM orders\nWHERE YEAR(order_date) = 2026;",
+        "options": [
+          "Add a second index on order_date",
+          "Rewrite as order_date >= '2026-01-01' AND order_date < '2027-01-01'",
+          "Change SELECT * to SELECT COUNT(*)"
+        ],
+        "explain": "Wrapping the column in a function stops the index being used for the search. A plain range on order_date can use it. A second identical index would not help, and COUNT(*) does not change how rows are found.",
+        "hint": "What is applied to the indexed column?"
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-p12",
+      "week": 14,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Prevent a lost update",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": 1,
+      "en": {
+        "q": "Balance is 100. Two sessions each read it, add 50 in Python, and write the result back. Both read before either wrote. What is the final balance and the best fix?",
+        "options": [
+          "200, nothing to fix",
+          "150, use UPDATE acc SET bal = bal + 50 in one statement inside a transaction",
+          "150, call ROLLBACK after both writes",
+          "250, add a CHECK constraint"
+        ],
+        "explain": "Both wrote 150 from the same old value, so one update is lost. A single UPDATE that adds to the stored value (or SELECT ... FOR UPDATE) makes the database serialise the change. Rolling back both would not repair it.",
+        "hint": "Both worked from the old value 100."
+      },
+      "ta": {
+        "q": "Balance is 100. Two sessions each read it, add 50 in Python, and write the result back. Both read before either wrote. What is the final balance and the best fix?",
+        "options": [
+          "200, nothing to fix",
+          "150, use UPDATE acc SET bal = bal + 50 in one statement inside a transaction",
+          "150, call ROLLBACK after both writes",
+          "250, add a CHECK constraint"
+        ],
+        "explain": "Both wrote 150 from the same old value, so one update is lost. A single UPDATE that adds to the stored value (or SELECT ... FOR UPDATE) makes the database serialise the change. Rolling back both would not repair it.",
+        "hint": "Both worked from the old value 100."
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-p13",
+      "week": 18,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Handle a duplicate-key error from Python",
+      "difficulty": 2,
+      "marks": 3,
+      "answer": 1,
+      "en": {
+        "q": "The email column is UNIQUE. What does the last line print?",
+        "scenario": "def add(e):\n    try:\n        con.execute(\"INSERT INTO u VALUES (?)\", (e,))\n        return \"ok\"\n    except sqlite3.IntegrityError:\n        return \"duplicate\"\n\nprint(add(\"a@x.in\"), add(\"a@x.in\"),\n      con.execute(\"SELECT COUNT(*) FROM u\").fetchone()[0])",
+        "options": [
+          "ok ok 2",
+          "ok duplicate 1",
+          "ok duplicate 2",
+          "duplicate duplicate 0"
+        ],
+        "explain": "The first insert works. The second breaks the UNIQUE rule, raising IntegrityError, so 'duplicate' is returned and no row is added: the table has 1 row. Catch the specific error and show a friendly message. (sqlite3 uses ? markers; MySQL connectors use %s.)",
+        "hint": "The UNIQUE rule rejects the second insert."
+      },
+      "ta": {
+        "q": "The email column is UNIQUE. What does the last line print?",
+        "scenario": "def add(e):\n    try:\n        con.execute(\"INSERT INTO u VALUES (?)\", (e,))\n        return \"ok\"\n    except sqlite3.IntegrityError:\n        return \"duplicate\"\n\nprint(add(\"a@x.in\"), add(\"a@x.in\"),\n      con.execute(\"SELECT COUNT(*) FROM u\").fetchone()[0])",
+        "options": [
+          "ok ok 2",
+          "ok duplicate 1",
+          "ok duplicate 2",
+          "duplicate duplicate 0"
+        ],
+        "explain": "The first insert works. The second breaks the UNIQUE rule, raising IntegrityError, so 'duplicate' is returned and no row is added: the table has 1 row. Catch the specific error and show a friendly message. (sqlite3 uses ? markers; MySQL connectors use %s.)",
+        "hint": "The UNIQUE rule rejects the second insert."
+      },
+      "scope": "course",
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-p14",
+      "week": 13,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Read a window-function ranking",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": 1,
+      "en": {
+        "q": "Employees: Anu IT 60, Bala IT 80, Charu HR 50, Dev HR 55, Esha IT 70. Which names does this query return?",
+        "scenario": "SELECT name FROM (\n  SELECT name, ROW_NUMBER() OVER (\n    PARTITION BY dept ORDER BY salary DESC) AS rn\n  FROM emp\n) t WHERE rn = 1\nORDER BY name;",
+        "options": [
+          "Bala only, the highest salary overall",
+          "Bala and Dev, the top earner of each dept",
+          "Anu and Charu, the lowest of each dept",
+          "Every employee, with rank numbers"
+        ],
+        "explain": "PARTITION BY dept restarts numbering for each department; ordered by salary descending, rn = 1 is the top earner of each. IT gives Bala (80), HR gives Dev (55).",
+        "hint": "PARTITION BY restarts the numbering."
+      },
+      "ta": {
+        "q": "Employees: Anu IT 60, Bala IT 80, Charu HR 50, Dev HR 55, Esha IT 70. Which names does this query return?",
+        "scenario": "SELECT name FROM (\n  SELECT name, ROW_NUMBER() OVER (\n    PARTITION BY dept ORDER BY salary DESC) AS rn\n  FROM emp\n) t WHERE rn = 1\nORDER BY name;",
+        "options": [
+          "Bala only, the highest salary overall",
+          "Bala and Dev, the top earner of each dept",
+          "Anu and Charu, the lowest of each dept",
+          "Every employee, with rank numbers"
+        ],
+        "explain": "PARTITION BY dept restarts numbering for each department; ordered by salary descending, rn = 1 is the top earner of each. IT gives Bala (80), HR gives Dev (55).",
+        "hint": "PARTITION BY restarts the numbering."
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
+    },
+    {
+      "id": "dpdt-p15",
+      "week": 7,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Know how json.dumps converts Python values",
+      "difficulty": 2,
+      "marks": 3,
+      "answer": 1,
+      "en": {
+        "q": "A Python dict is converted with json.dumps. What is printed?",
+        "scenario": "import json\nprint(json.dumps({\"ok\": True, \"n\": None, \"t\": (1, 2)}))",
+        "options": [
+          "{\"ok\": True, \"n\": None, \"t\": (1, 2)}",
+          "{\"ok\": true, \"n\": null, \"t\": [1, 2]}",
+          "{\"ok\": \"True\", \"n\": \"None\", \"t\": \"(1, 2)\"}"
+        ],
+        "explain": "JSON has true, false and null, and no tuple; json.dumps writes True as true, None as null and a tuple as a list. Reading it back gives a list, not a tuple.",
+        "hint": "JSON has its own spellings."
+      },
+      "ta": {
+        "q": "A Python dict is converted with json.dumps. What is printed?",
+        "scenario": "import json\nprint(json.dumps({\"ok\": True, \"n\": None, \"t\": (1, 2)}))",
+        "options": [
+          "{\"ok\": True, \"n\": None, \"t\": (1, 2)}",
+          "{\"ok\": true, \"n\": null, \"t\": [1, 2]}",
+          "{\"ok\": \"True\", \"n\": \"None\", \"t\": \"(1, 2)\"}"
+        ],
+        "explain": "JSON has true, false and null, and no tuple; json.dumps writes True as true, None as null and a tuple as a list. Reading it back gives a list, not a tuple.",
+        "hint": "JSON has its own spellings."
+      },
+      "scope": "course",
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-22 for this course's weeks; Tamil (school tier only) and facts awaiting academic head review"
     }
   ],
   "syllabus": {

@@ -7,9 +7,9 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
   try {
     if (process.env.APP_SURFACE === 'engineering') return json({error: 'Not found.'}, 404);
-    const op = new URL(request.url).searchParams.get('op'), db = database(), actor = await sessionActor();
+    const url = new URL(request.url), op = url.searchParams.get('op'), db = database(), actor = await sessionActor();
     if (op === 'count') return json({unread: await unreadCount(db, actor)});
-    return json(await myNotifications(db, actor));
+    return url.searchParams.get('scope') === 'all' ? json(await myNotifications(db, actor, 100, 'all')) : json(await myNotifications(db, actor));
   } catch (e) { return fail(e); }
 }
 

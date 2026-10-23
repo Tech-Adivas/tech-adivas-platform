@@ -128,3 +128,13 @@ test('members are told about a new assignment, and every action is audited', asy
   assert.deepEqual(rows.map(r => r.user_id).sort(), ['l1', 'l3']); assert.match(rows[0].title, /Notify me/); assert.match(rows[0].body, /week 1/);
   assert.ok((await pg.query("SELECT count(*)::int n FROM audit WHERE action='quiz-assign'")).rows[0].n >= 3);
 });
+
+test('an expired open attempt on a closed quiz is graded but never leads to a fresh attempt', async () => {
+  const q = await mkQuiz({max_attempts: 3});
+  await QA.assignQuiz(db, as('t1'), {quizId: q, batchId: 'b1', closes: now + H});
+  await pg.query('UPDATE quiz_assignments SET closes=$1 WHERE quiz_id=$2', [now - 2 * H, q]);                 // the window has closed
+  await pg.query("INSERT INTO quiz_attempts(id,quiz_id,student_id,attempt_no,started,deadline,status,served,answers) VALUES ('x-att',$1,'l1',1,$2,$3,'in_progress','[]','{}')", [q, now - 3 * H, now - 2 * H]);
+  await denied(quiz.startAttempt(db, as('l1'), q), 404);
+  const rows = (await pg.query('SELECT status FROM quiz_attempts WHERE quiz_id=$1 AND student_id=$2', [q, 'l1'])).rows;
+  assert.deepEqual(rows.map(r => r.status), ['submitted'], 'the expired attempt was closed and graded; no second attempt exists');
+});

@@ -1,5 +1,6 @@
 'use client';
 import {Suspense, useEffect, useState} from 'react';
+import Link from 'next/link';
 import {usePathname, useSearchParams} from 'next/navigation';
 import {FileText, Bell, BarChart3, User, Award, BookOpen, Briefcase, Calendar, CheckSquare, ClipboardList, Cpu, HelpCircle, Home, Lock, Mail, Megaphone, MessageSquare, ScrollText, Settings, ShieldCheck, Sparkles, Users, Wallet, X, Circle} from 'lucide-react';
 import {AppBar} from './app-bar';
@@ -22,7 +23,7 @@ function Sidebar({role, corporate, open, close}: {role: string | null; corporate
           {groups.length === 0 ? <div className="shell-skeleton" aria-hidden="true"><i /><i /><i /><i /></div> : groups.map(g => (
             <div className="shell-group" key={g.label}>
               <p className="shell-group-title">{g.label}</p>
-              <ul>{g.items.map(i => { const Icon = icons[i.icon] || Circle, on = staffItemActive(i.href, path, tab); return <li key={i.href}><a href={i.href} aria-current={on ? 'page' : undefined}><Icon size={17} aria-hidden="true" /><span>{i.label}</span></a></li>; })}</ul>
+              <ul>{g.items.map(i => { const Icon = icons[i.icon] || Circle, on = staffItemActive(i.href, path, tab); return <li key={i.href}><Link href={i.href} prefetch={false} aria-current={on ? 'page' : undefined}><Icon size={17} aria-hidden="true" /><span>{i.label}</span></Link></li>; })}</ul>
             </div>))}
         </nav>
       </aside>
@@ -62,6 +63,9 @@ function Crumbs({role, corporate}: {role: string | null; corporate: boolean}) {
 export function WorkspaceShell({children}: {children: React.ReactNode}) {
   useInlineValidation();
   const [signedOut, setSignedOut] = useState(false), [role, setRole] = useState<string | null>(null), [corporate, setCorporate] = useState(false), [open, setOpen] = useState(false);
+  // Show the last known role at once so the navigation does not blink from a placeholder to the real list on a reload.
+  useEffect(() => { try { const k = JSON.parse(sessionStorage.getItem('ws-shell') || 'null'); if (k?.role) { setRole(k.role); setCorporate(!!k.corporate); } } catch { /* private mode */ } }, []);
+  useEffect(() => { if (role) try { sessionStorage.setItem('ws-shell', JSON.stringify({role, corporate})); } catch { /* private mode */ } }, [role, corporate]);
   useEffect(() => {
     let live = true;
     fetch('/api/portal', {cache: 'no-store'}).then(r => r.json()).then(j => {

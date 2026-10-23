@@ -1,4 +1,5 @@
 import {notFound} from 'next/navigation';
+import {durationLabel} from '@/lib/taxonomy';
 import {EducationHeader, EducationFooter} from '@/app/education';
 import {JsonLd} from '@/app/json-ld';
 import {LeadForm} from '@/app/lead-form';
@@ -26,10 +27,10 @@ export default async function RoutePage({params}: {params: Promise<{id: string}>
   let batches: Awaited<ReturnType<typeof openBatchesFor>> = [];
   try { batches = await openBatchesFor(database(), steps.map(s => s.course)); } catch { batches = []; }
   const faqs: [string, string][] = [
-    ['How long does this route take?', `The required steps add up to ${m.weeks} weeks and ${m.hours} training hours (about ${m.perWeekMin === m.perWeekMax ? m.perWeekMin : m.perWeekMin + '–' + m.perWeekMax} hours a week). Optional steps are extra.`],
+    ['How long does this route take?', `The required steps add up to ${durationLabel(m.weeks)}. Optional steps are extra.`],
     ['What do I need before I start?', r.startingKnowledge],
     ['Will this get me a job?', `${r.notThis} ${r.careerScope}`],
-    ['How much does it cost?', 'Fees depend on the programmes and batch you choose. A counsellor shares current fees, batch timings and a suitable learning plan when you ask.'],
+    ['How much does it cost?', 'The course fee of each course in the route is shown on its course page, or the page says to ask a counsellor. Course fee only. GST as applicable and the examination fee are charged separately.'],
   ];
   return <>
     <EducationHeader /><TrackView name="route_view" refId={r.id} />
@@ -39,11 +40,10 @@ export default async function RoutePage({params}: {params: Promise<{id: string}>
       <span className="pg-eyebrow">Learning route</span>
       <h1>{r.title}</h1>
       <p className="pg-lead">{r.short} {r.learner}</p>
-      <div className="pg-actions"><a className="button primary" href="#enquire">Get fees, batch timings and a learning plan</a><a className="button outline" href="/school/path">Not sure? Find my learning path</a></div>
+      <div className="pg-actions"><a className="button primary" href="#enquire">Get fees, batch timings and a learning plan</a><a className="button outline" href="/school/path">Not sure? Find my course</a></div>
 
       <dl className="fr-facts">
-        <div><dt>Length</dt><dd>{m.weeks} weeks · {m.hours} training hours</dd></div>
-        <div><dt>Weekly effort</dt><dd>About {m.perWeekMin === m.perWeekMax ? m.perWeekMin : `${m.perWeekMin}–${m.perWeekMax}`} hours a week</dd></div>
+        <div><dt>Length</dt><dd>{durationLabel(m.weeks)}</dd></div>
         <div><dt>Start with</dt><dd>{r.startingKnowledge}</dd></div>
         <div><dt>Language</dt><dd>{r.language}</dd></div>
       </dl>
@@ -56,7 +56,7 @@ export default async function RoutePage({params}: {params: Promise<{id: string}>
           <li key={s.course} className={'fr-step ' + s.role}>
             <span className="fr-role">{roleLabel[s.role]}</span>
             <h3><a href={'/school/courses/' + s.course}>{s.c.title}</a></h3>
-            <p className="fr-meta">{levelOf(s.course)} · {s.c.weeks} weeks · {s.c.hours} training hours</p>
+            <p className="fr-meta">{levelOf(s.course)} · {durationLabel(s.c.weeks)}</p>
             <p>{s.why}</p>
             {p && <p className="fr-proj"><b>Portfolio Project:</b> {p.title}</p>}
             {s.content?.assessmentBlueprint?.practical && <p className="fr-assess"><b>How it is checked:</b> {s.content.assessmentBlueprint.practical}</p>}
@@ -80,9 +80,9 @@ export default async function RoutePage({params}: {params: Promise<{id: string}>
       </section>
 
       <section id="enquire" aria-label="Ask about this route" className="fr-enquire">
-        <LeadForm entry={'route:' + r.id} context={'Learning route: ' + r.title} courseId={steps.find(s => s.role === 'start')?.course} courseTitle={undefined} heading={`Ask about ${r.title}`} requestType="fee_request" />
+        <LeadForm privacyHref="/school/privacy" org="ADIVAS" site="school" entry={'route:' + r.id} context={'Learning route: ' + r.title} courseId={steps.find(s => s.role === 'start')?.course} courseTitle={undefined} heading={`Ask about ${r.title}`} requestType="fee_request" />
       </section>
-      <p className="pg-small">Curriculum outlines are drafts under academic review; a counsellor confirms what the current batch covers. Other routes: {flagshipRoutes.filter(x => x.id !== r.id).slice(0, 4).map((x, i) => <span key={x.id}>{i ? ', ' : ''}<a href={'/school/routes/' + x.id}>{x.title}</a></span>)}.</p>
+      <p className="pg-small">Course outlines are written for 2026 by Tech Adivas engineers and expert review is in progress; a counsellor confirms what the current batch covers. Other routes: {flagshipRoutes.filter(x => x.id !== r.id).slice(0, 4).map((x, i) => <span key={x.id}>{i ? ', ' : ''}<a href={'/school/routes/' + x.id}>{x.title}</a></span>)}.</p>
     </div></main>
     <EducationFooter />
   </>;

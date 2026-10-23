@@ -12,6 +12,12 @@ import {assertValid, Invalid} from './invalid';
  */
 export const INVITE_TTL_MS = 72 * 3600_000;
 const adminLevel: string[] = ['super_admin', 'institute_admin', 'admin'];
+/** Accounts an institute administrator may not manage: administrators, and Finance (the only role besides super administrator that sees fees and invoices). */
+const protectedRoles: string[] = [...adminLevel, 'finance_admin'];
+/** Roles that sign in with real authority over records; a one-time link for one of these must never be shown to a non-super administrator, or they could simply become that person. */
+const staffRoles: string[] = ['academic_head', 'finance_admin', 'counsellor', 'trainer', ...adminLevel];
+/** The one-time link is shown on screen only to a super administrator, or when the person it is for holds no staff authority (the e-mail is the normal route). */
+export const showLink = (actorRole: string, targetRole: string, url: string) => (actorRole === 'super_admin' || actorRole === 'admin' || !staffRoles.includes(targetRole)) ? url : '';
 export type InviteInput = {name: unknown; email: unknown; phone: unknown; place: unknown; role: unknown; audience?: unknown; employerId?: unknown};
 
 const text = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
@@ -20,7 +26,7 @@ const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 /** Least privilege: administrator-level accounts can be created and managed only by a super administrator (or the original owner account, role "admin"); institute administrators manage everyone else. */
 export function mayCreateRole(actorRole: string, target: string) {
   if (actorRole === 'super_admin' || actorRole === 'admin') return true;
-  if (actorRole === 'institute_admin') return !adminLevel.includes(target);
+  if (actorRole === 'institute_admin') return !protectedRoles.includes(target);
   return false;
 }
 
@@ -59,7 +65,7 @@ export async function inviteUser(db: Db, actor: {id: string; role: string} | nul
   await audit(db, actor, 'account-invite', `${id}:${role}`);
   const queued = await queueEmail(db, {kind: 'invite', to: email, subject: 'Your ADIVAS account invitation', body: body(name, url), dedupeKey: `invite:${id}:${now}`}, now);
   await flushOutbox(db, 3, now).catch(() => {});
-  return {id, inviteUrl: url, expires: now + INVITE_TTL_MS, emailQueued: !!queued};
+  return {id, inviteUrl: showLink(actor.role, role, url), expires: now + INVITE_TTL_MS, emailQueued: !!queued};
 }
 
 export async function resendInvite(db: Db, actor: {id: string; role: string} | null, userId: string, baseUrl: string, now = Date.now()) {
@@ -73,7 +79,7 @@ export async function resendInvite(db: Db, actor: {id: string; role: string} | n
   await audit(db, actor, 'account-invite-resend', u.id);
   const queued = await queueEmail(db, {kind: 'invite', to: u.email, subject: 'Your ADIVAS account invitation', body: body(u.name, url), dedupeKey: `invite:${u.id}:${now}`}, now);
   await flushOutbox(db, 3, now).catch(() => {});
-  return {inviteUrl: url, expires: now + INVITE_TTL_MS, emailQueued: !!queued};
+  return {inviteUrl: showLink(actor.role, u.role, url), expires: now + INVITE_TTL_MS, emailQueued: !!queued};
 }
 
 /** Account status for administrators: invited (waiting), active, or deactivated. */
@@ -100,5 +106,5 @@ export async function adminResetLink(db: Db, actor: {id: string; role: string} |
   const queued = await queueEmail(db, {kind: 'admin-reset', to: u.email, subject: 'Choose a new ADIVAS password', dedupeKey: `admin-reset:${u.id}:${now}`,
     body: `Hello ${u.name},\n\nAn administrator has reset access to your ADIVAS account. Use this link to choose a new password (valid for 24 hours, one use):\n${url}\n\nIf you did not expect this, contact your institute.\n\nADIVAS`}, now);
   await flushOutbox(db, 3, now).catch(() => {});
-  return {inviteUrl: url, expires: now + 24 * 3600_000, emailQueued: !!queued};
+  return {inviteUrl: showLink(actor.role, u.role, url), expires: now + 24 * 3600_000, emailQueued: !!queued};
 }

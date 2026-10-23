@@ -25,7 +25,7 @@ export async function postAnnouncement(db: Db, actor: Actor | null, i: {batchId?
     batch = typeof i.batchId === 'string' ? await db.prepare('SELECT id,code,trainer_id,status FROM batches WHERE id=?').bind(i.batchId).first<any>() : null;
     if (!batch) throw new Denied(404, 'Batch not found.');
     if (!await ownsBatch(db, actor!, batch)) throw new Denied(403, 'You can write only to batches you teach.');
-    if (['cancelled'].includes(batch.status)) throw new Denied(409, 'This batch was cancelled.');
+    if (!['planned', 'open', 'running'].includes(batch.status)) throw new Denied(409, `This batch is ${batch.status}. Announcements can be posted only to planned, open or running batches.`);
   }
   const recent = (await db.prepare('SELECT count(*)::int AS n FROM announcements WHERE author_id=? AND created>?').bind(actor!.id, now - 3600_000).first<{n: number}>())!.n;
   if (recent >= MAX_ACTIVE_PER_HOUR) throw new Denied(429, 'You have posted a lot in the last hour. Please wait a little before posting again.');
@@ -46,8 +46,10 @@ export async function removeAnnouncement(db: Db, actor: Actor | null, id: unknow
   if (a.removed_at) throw new Denied(409, 'It was already removed.');
   if (a.author_id !== actor!.id && !await can(db, actor, 'batches.manage')) throw new Denied(403, 'You can remove only your own announcements.');
   await db.prepare('UPDATE announcements SET removed_at=? WHERE id=?').bind(now, a.id).run();
-  await audit(db, actor!, 'announcement-remove', a.id);
-  return {ok: true};
+  // Retract what was already sent: the notifications created for this announcement (same dedupe key as postAnnouncement) disappear from learners' inboxes.
+  const retracted = (await db.prepare('DELETE FROM notifications WHERE dedupe_key=?').bind(`announcement:${a.id}`).run()).meta.changes;
+  await audit(db, actor!, 'announcement-remove', a.id, {notificationsRetracted: retracted});
+  return {ok: true, retracted};
 }
 
 /** What the signed-in learner may read: their batches' announcements and the all-learner ones, newest first. */

@@ -14,6 +14,7 @@ export type Permission =
   | 'leads.read_all' | 'leads.read_assigned' | 'leads.write' | 'leads.assign'
   | 'questions.write' | 'content.approve' | 'quizzes.manage' | 'quizzes.assign' | 'announcements.post' | 'grades.override' | 'analytics.read'
   | 'batches.manage' | 'attendance.mark' | 'assignments.manage' | 'assignments.review' | 'progress.read' | 'certificates.issue' | 'guardians.manage' | 'content.edit' | 'content.publish' | 'placement.manage' | 'recommendations.manage'
+  | 'courses.read' | 'courses.write'
   | 'permissions.grant' | 'audit.read';
 
 /** Permissions that can be granted to an individual user on top of their role (explicit, audited). */
@@ -23,14 +24,16 @@ const academic: Permission[] = ['questions.write', 'content.approve', 'quizzes.m
 /** Course content (studio versions) and question approval belong to the academic head, with the super administrator as fallback (decided 2026-10-20). Checked in lib/studio.ts and lib/quiz.ts. */
 export const ACADEMIC_APPROVERS = ['academic_head', 'super_admin'];
 export function requireAcademicApprover(actor: Actor | null) { if (!actor || !ACADEMIC_APPROVERS.includes(actor.role)) throw new Denied(403, 'Course content and questions are approved by the academic head.'); }
-// Institute administrators can quote an approved fee to an enquirer, but fee records are for Finance and the Super administrator.
+// Institute administrators can quote an approved fee to an enquirer, but fee records are for Finance, the Academic head and the Super administrator.
+// Fee changes are maker-checker (decided 2026-10-23): Finance and the Academic head can each propose and each approve or reject the other's; the Super administrator can too.
+// Nobody approves their own proposal (checked in lib/fees.ts and by a database constraint).
 const admin: Permission[] = [...academic, 'fees.quote', 'leads.read_all', 'leads.write', 'leads.assign', 'permissions.grant', 'audit.read'];
 export const roleMatrix: Record<Role, Permission[]> = {
-  super_admin: [...admin, 'fees.read', 'fees.propose', 'fees.approve', 'invoices.read_all', 'invoices.write'],
+  super_admin: [...admin, 'courses.read', 'courses.write', 'fees.read', 'fees.propose', 'fees.approve', 'invoices.read_all', 'invoices.write'],
   institute_admin: admin,
   admin,
-  finance_admin: ['fees.read', 'fees.propose', 'fees.quote', 'invoices.read_all', 'invoices.write'],
-  academic_head: academic,
+  finance_admin: ['fees.read', 'fees.propose', 'fees.approve', 'fees.quote', 'invoices.read_all', 'invoices.write'],
+  academic_head: [...academic, 'courses.read', 'courses.write', 'fees.read', 'fees.propose', 'fees.approve'],
   // Trainers get these only for courses they are assigned to (checked in lib/quiz.ts).
   trainer: ['questions.write', 'quizzes.assign', 'announcements.post', 'grades.override', 'analytics.read', 'attendance.mark', 'assignments.manage', 'assignments.review', 'progress.read', 'content.edit'],   // trainers draft questions and edit content, assign approved quizzes to their own batches, and mark; they never author, approve or publish quizzes
   counsellor: ['leads.read_assigned', 'leads.write'],

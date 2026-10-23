@@ -50,8 +50,8 @@ export default function Interview() {
 
           {view && <section aria-label="Interview">
             <p><small>{view.course} · {kindLabel[view.kind]} · AI practice interviewer</small></p>
-            <div role="log" aria-live="polite" style={{display: 'grid', gap: 8, margin: '8px 0'}}>
-              {view.turns.map((t: any) => <div key={t.n} style={{justifySelf: t.role === 'candidate' ? 'end' : 'start', maxWidth: '90%', padding: '8px 12px', borderRadius: 12, background: t.role === 'candidate' ? '#fde8ea' : '#f4f4f5', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'}}>
+            <div role="log" aria-live="polite" className="chat-log">
+              {view.turns.map((t: any) => <div key={t.n} className={t.role === 'candidate' ? 'chat-bubble me' : 'chat-bubble'}>
                 <span className="sr-only">{t.role === 'candidate' ? 'You: ' : 'Interviewer (AI): '}</span>{t.content}</div>)}
               <div ref={end} />
             </div>

@@ -1,23 +1,23 @@
 /** Navigation for the signed-in areas, by role. Pure data so it can be tested; hiding a link is never the access control (the server checks every request). */
 export type NavLink = {href: string; label: string};
 const learner: NavLink[] = [
-  {href: '/learn/home', label: 'Dashboard'}, {href: '/learn/quiz', label: 'Quizzes'}, {href:'/learn/gradebook',label:'Gradebook'}, {href: '/learn/results', label: 'Quiz results'}, {href: '/learn/attendance', label: 'Attendance'}, {href: '/learn/certificates', label: 'Certificates'},
+  {href: '/learn/home', label: 'Dashboard'}, {href: '/learn/quiz', label: 'Quizzes'}, {href: '/learn/work', label: 'My work'}, {href:'/learn/gradebook',label:'Gradebook'}, {href: '/learn/attendance', label: 'Attendance'}, {href: '/learn/certificates', label: 'Certificates'},
   {href: '/learn/launchpad', label: 'Career launchpad'}, {href: '/learn/passport', label: 'Skill Passport'}, {href: '/learn/placements', label: 'Placements'}, {href: '/learn/interview', label: 'Mock interview'}, {href: '/learn/resume', label: 'Resume'}, {href: '/learn/profile', label: 'My profile'},
 ];
 const trainer: NavLink[] = [
-  {href: '/trainer', label: 'My batches'}, {href: '/trainer/attendance', label: 'Attendance'}, {href: '/trainer/quizzes', label: 'Assessments'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/studio', label: 'Content studio'},
+  {href: '/trainer', label: 'My batches'}, {href: '/trainer/attendance', label: 'Attendance'}, {href: '/trainer/quizzes', label: 'Assessments'}, {href: '/trainer/work', label: 'Student work'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/tutor-reports', label: 'Tutor reports'},
 ];
 const academic: NavLink[] = [
-  {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href:'/admin/assessments',label:'Assessments'}, {href:'/admin/question-coverage',label:'Question coverage'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/studio', label: 'Content studio'},
-  {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'}, {href: '/admin/placements', label: 'Placements'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'},
+  {href: '/admin/courses', label: 'Courses'}, {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href:'/admin/assessments',label:'Assessments'}, {href: '/trainer/work', label: 'Student work'}, {href:'/admin/question-coverage',label:'Question coverage'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/studio', label: 'Content studio'},
+  {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'}, {href: '/admin/placements', label: 'Placements'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/ask-insights', label: 'Ask ADIVAS insights'}, {href: '/admin/fees', label: 'Fees'},
 ];
 const admin: NavLink[] = [
-  {href: '/admin', label: 'Overview'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'},
-  {href:'/admin/assessments',label:'Assessments'}, {href:'/admin/question-coverage',label:'Question coverage'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/placements', label: 'Placements'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/bulk-accounts', label: 'Bulk accounts'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/data-requests', label: 'Data requests'},
+  {href: '/admin', label: 'Overview'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/admissions', label: 'Applications'}, {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'},
+  {href:'/admin/assessments',label:'Assessments'}, {href:'/admin/question-coverage',label:'Question coverage'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/placements', label: 'Placements'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/bulk-accounts', label: 'Bulk accounts'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/ask-insights', label: 'Ask ADIVAS insights'}, {href: '/admin/data-requests', label: 'Data requests'}, {href: '/admin/audit', label: 'Audit log'},
 ];
 // Finance and admissions each get a home page built from the records they work with (lib/desk.ts).
 const finance: NavLink[] = [{href: '/admin/collections', label: 'Collections'}, {href: '/admin/invoices', label: 'Invoices'}, {href: '/admin/fees', label: 'Fees'}];
-const counsellor: NavLink[] = [{href: '/admin/my-day', label: 'My day'}, {href: '/admin/leads', label: 'Leads'}];
+const counsellor: NavLink[] = [{href: '/admin/my-day', label: 'My day'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/admissions', label: 'Applications'}];
 export const roleLabel: Record<string, string> = {
   learner: 'Learner', trainer: 'Trainer', parent: 'Parent', counsellor: 'Counsellor', finance_admin: 'Finance', academic_head: 'Academic head',
   admin: 'Administrator', institute_admin: 'Administrator', super_admin: 'Super administrator', recruiter: 'Recruiter',
@@ -29,7 +29,7 @@ export function linksFor(role: string | null): NavLink[] {
     case 'academic_head': return academic;
     case 'admin': case 'institute_admin': return admin;
     // Fees are a finance matter: only Finance and the Super administrator see them
-    case 'super_admin': { const i = admin.findIndex(l => l.href === '/admin/studio'); return [...admin.slice(0, i + 1), ...finance, ...admin.slice(i + 1)]; }
+    case 'super_admin': { const i = admin.findIndex(l => l.href === '/admin/studio'); return [...admin.slice(0, i + 1), {href: '/admin/courses', label: 'Courses'}, ...finance, ...admin.slice(i + 1)]; }
     case 'finance_admin': return finance;
     case 'counsellor': return counsellor;
     case 'parent': return [{href: '/parent', label: 'My children'}];
@@ -50,7 +50,7 @@ export function safeNext(next: unknown, role: string | null): string | null {
   if (typeof next !== 'string' || !role) return null;
   if (next.length > 200 || !next.startsWith('/') || next.startsWith('//') || /[\\\u0000-\u001F\u007F]/.test(next)) return null;
   const path = next.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
-  const area = role === 'learner' ? ['/learn/home', '/learn/quiz', '/learn/results', '/learn/attendance', '/learn/certificates', '/learn/launchpad', '/learn/passport', '/learn/placements', '/learn/interview', '/learn/resume', '/learn/profile', '/learn/course/', '/notifications']
+  const area = role === 'learner' ? ['/learn/home', '/learn/quiz', '/learn/work', '/learn/results', '/learn/gradebook', '/learn/announcements', '/learn/attendance', '/learn/certificates', '/learn/launchpad', '/learn/passport', '/learn/placements', '/learn/interview', '/learn/resume', '/learn/profile', '/learn/course/', '/notifications']
     : role === 'parent' ? ['/parent', '/notifications'] : role === 'recruiter' ? ['/recruiter', '/notifications'] : ['/trainer', '/admin', '/notifications'];
   return area.some(p => (p.endsWith('/') ? path.startsWith(p) : path === p || path.startsWith(p + '/'))) ? next : null;
 }
@@ -62,14 +62,14 @@ export type StaffItem = {href: string; label: string; icon: string};
 export type StaffGroup = {label: string; items: StaffItem[]};
 const where: Record<string, {group: string; icon: string; label?: string}> = {
   '/admin': {group: 'Workspace', icon: 'home', label: 'Summary'}, '/trainer': {group: 'Workspace', icon: 'home', label: 'My batches'},
-  '/admin/my-day': {group: 'Admissions', icon: 'home'}, '/admin/leads': {group: 'Admissions', icon: 'users'},
-  '/admin/batches': {group: 'Teaching', icon: 'calendar'}, '/admin/attendance': {group: 'Teaching', icon: 'check', label: 'Attendance'}, '/trainer/attendance': {group: 'Teaching', icon: 'check', label: 'Attendance'}, '/trainer/quizzes': {group: 'Teaching', icon: 'check'},
+  '/admin/my-day': {group: 'Admissions', icon: 'home'}, '/admin/leads': {group: 'Admissions', icon: 'users'}, '/admin/admissions': {group: 'Admissions', icon: 'clipboard'},
+  '/admin/batches': {group: 'Teaching', icon: 'calendar'}, '/admin/attendance': {group: 'Teaching', icon: 'check', label: 'Attendance'}, '/trainer/attendance': {group: 'Teaching', icon: 'check', label: 'Attendance'}, '/trainer/quizzes': {group: 'Teaching', icon: 'check'}, '/trainer/work': {group: 'Teaching', icon: 'clipboard', label: 'Student work'},
   '/admin/assessments':{group:'Teaching',icon:'clipboard'}, '/admin/question-coverage':{group:'Teaching',icon:'chart'}, '/trainer/gradebook':{group:'Records',icon:'check'},
   '/trainer/announcements': {group: 'Teaching', icon: 'megaphone'}, '/admin/questions': {group: 'Teaching', icon: 'help'}, '/admin/studio': {group: 'Teaching', icon: 'book'},
   '/admin/certificates': {group: 'Records', icon: 'award'}, '/admin/guardians': {group: 'Records', icon: 'shield'}, '/admin/placements': {group: 'Records', icon: 'briefcase'},
   '/admin/tutor-reports': {group: 'Records', icon: 'message'}, '/admin/recommendations': {group: 'Records', icon: 'sparkles'},
-  '/admin/collections': {group: 'Finance', icon: 'chart'}, '/admin/invoices': {group: 'Finance', icon: 'file'}, '/admin/fees': {group: 'Finance', icon: 'wallet'},
-  '/admin/bulk-accounts': {group: 'Administration', icon: 'users'}, '/admin/data-requests': {group: 'Administration', icon: 'lock'}, '/admin/ai-usage': {group: 'Administration', icon: 'cpu'},
+  '/admin/collections': {group: 'Finance', icon: 'chart'}, '/admin/invoices': {group: 'Finance', icon: 'file'}, '/admin/fees': {group: 'Finance', icon: 'wallet'}, '/admin/courses': {group: 'Teaching', icon: 'book', label: 'Course registry'},
+  '/admin/bulk-accounts': {group: 'Administration', icon: 'users'}, '/admin/data-requests': {group: 'Administration', icon: 'lock'}, '/admin/audit': {group: 'Administration', icon: 'lock'}, '/admin/ai-usage': {group: 'Administration', icon: 'cpu'}, '/admin/ask-insights': {group: 'Administration', icon: 'sparkles'},
   '/admin/corporate-queries': {group: 'Administration', icon: 'mail'},
 };
 const panelTabs = (role: string): StaffItem[] => {
@@ -103,7 +103,7 @@ export function staffItemActive(href: string, path: string, tab: string | null) 
 // ---- every signed-in role gets the same frame; only the groups differ -----------------------------------------------------------------
 export function learnerGroups(): StaffGroup[] {
   return [
-    {label: 'Learn', items: [{href: '/learn/home', label: 'Dashboard', icon: 'home'}, {href: '/learn/quiz', label: 'Quizzes', icon: 'check'}, {href: '/learn/results', label: 'Results', icon: 'chart'}, {href: '/learn/attendance', label: 'Attendance', icon: 'calendar'}]},
+    {label: 'Learn', items: [{href: '/learn/home', label: 'Dashboard', icon: 'home'}, {href: '/learn/quiz', label: 'Quizzes', icon: 'check'}, {href: '/learn/work', label: 'My work', icon: 'clipboard'}, {href: '/learn/gradebook', label: 'Grades', icon: 'chart'}, {href: '/learn/attendance', label: 'Attendance', icon: 'calendar'}]},
     {label: 'Grow', items: [{href: '/learn/launchpad', label: 'Career launchpad', icon: 'sparkles'}, {href: '/learn/passport', label: 'Skill passport', icon: 'award'}, {href: '/learn/certificates', label: 'Certificates', icon: 'award'}, {href: '/learn/placements', label: 'Placement support', icon: 'briefcase'}, {href: '/learn/interview', label: 'Mock interview', icon: 'message'}, {href: '/learn/resume', label: 'Resume builder', icon: 'file'}]},
     {label: 'Account', items: [{href: '/notifications', label: 'Notifications', icon: 'bell'}, {href: '/learn/profile', label: 'My profile', icon: 'user'}]},
   ];

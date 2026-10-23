@@ -503,12 +503,12 @@ const existingCatalogue = [
     "duration": "4.5 months · 180 training hrs",
     "hours": 180,
     "weeks": 18,
-    "summary": "Accounting concepts, TallyPrime, GST, TDS/TCS examples, receivables/payables, bank reconciliation and financial reporting.",
+    "summary": "Accounting concepts, TallyPrime, GST, TDS examples, receivables/payables, bank reconciliation and financial reporting.",
     "topics": [
       "Accounting concepts",
       "TallyPrime",
       "GST",
-      "TDS/TCS examples",
+      "TDS examples",
       "receivables/payables",
       "bank reconciliation",
       "financial reporting"
@@ -635,12 +635,12 @@ const existingCatalogue = [
     "duration": "6 months · 312 training hrs",
     "hours": 312,
     "weeks": 24,
-    "summary": "Java, Spring Boot, SQL, React or Angular, REST APIs, testing, deployment and reviewed AI-assisted coding.",
+    "summary": "Java, Spring Boot, SQL, React (with an Angular orientation), REST APIs, testing, deployment and reviewed AI-assisted coding.",
     "topics": [
       "Java",
       "Spring Boot",
       "SQL",
-      "React or Angular",
+      "React (with an Angular orientation)",
       "REST APIs",
       "testing",
       "deployment",
@@ -850,14 +850,15 @@ const existingCatalogue = [
     "duration": "5 months · 240 training hrs",
     "hours": 240,
     "weeks": 20,
-    "summary": "Python, statistics, data preparation, machine-learning models, evaluation and practical projects.",
+    "summary": "For learners who already know Python and basic statistics: the machine-learning workflow, neural networks, computer vision, language models, forecasting, and deploying a tested model behind an API. Data Science first, or the same grounding, is the best preparation.",
     "topics": [
-      "Python",
-      "statistics",
-      "data preparation",
-      "machine-learning models",
-      "evaluation",
-      "practical projects"
+      "machine-learning workflow",
+      "neural networks",
+      "computer vision",
+      "language models",
+      "forecasting",
+      "model deployment and monitoring",
+      "portfolio project"
     ]
   },
   {
@@ -975,14 +976,14 @@ const existingCatalogue = [
   },
   {
     "id": "ai-mock-interview",
-    "title": "AI Mock Interview",
+    "title": "AI Mock Interview Workshop",
     "category": "Other Courses",
     "duration": "1 week",
     "hours": 2,
     "weeks": 1,
-    "summary": "Two AI-supported mock interview sessions, response review and human feedback.",
+    "summary": "A single 2-hour workshop: two AI-supported mock interviews, response review and human feedback.",
     "topics": [
-      "Two AI-supported mock interview sessions",
+      "Two AI-supported mock interviews in one workshop",
       "response review",
       "human feedback"
     ]

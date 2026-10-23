@@ -1,5 +1,7 @@
 import type {Metadata} from 'next';
 import {CONTACT_PHONE, OPENING_HOURS} from './site';
+import {durationLabel} from './taxonomy';
+import {TCPS_SITE, isTcps} from './sites';
 
 /**
  * Search and sharing metadata, defined once. Every public page gets a unique title and description, a canonical address, share cards,
@@ -24,7 +26,7 @@ export function pageMeta({title, description, path, absoluteTitle = false, noind
     title: absoluteTitle ? {absolute: title} : title,
     description,
     alternates: {canonical: path},
-    openGraph: {title, description, url: path, type: 'website', siteName: isCorporate() ? COMPANY.short : SCHOOL.short, locale: 'en_IN', images},
+    openGraph: {title, description, url: path, type: 'website', siteName: isTcps() ? TCPS_SITE.name : isCorporate() ? COMPANY.short : SCHOOL.short, locale: 'en_IN', images},
     twitter: {card: 'summary_large_image', title, description, images: [image]},
     ...(noindex ? {robots: {index: false, follow: false}} : {}),
   };
@@ -33,13 +35,17 @@ export function pageMeta({title, description, path, absoluteTitle = false, noind
 /** Site-wide defaults, set in the root layout. */
 export function rootMeta(): Metadata {
   const corp = isCorporate();
+  if (isTcps()) {   // the TCPS site never carries ADIVAS names, cards or icons (its own icon is served by app/tcps/icon/route.tsx)
+    return {metadataBase: new URL(siteBase()), title: {default: TCPS_SITE.name, template: '%s | TCPS'}, description: TCPS_SITE.tagline, applicationName: TCPS_SITE.short,
+      openGraph: {siteName: TCPS_SITE.name, locale: 'en_IN', type: 'website'}, twitter: {card: 'summary_large_image'}};
+  }
   const verification: Metadata['verification'] = {};
   if (process.env.GOOGLE_SITE_VERIFICATION) verification.google = process.env.GOOGLE_SITE_VERIFICATION;
   if (process.env.BING_SITE_VERIFICATION) verification.other = {'msvalidate.01': process.env.BING_SITE_VERIFICATION};
   return {
     metadataBase: new URL(siteBase()),
-    title: corp ? {default: 'Enterprise software, AI & cloud engineering | Tech Adivas', template: '%s | Tech Adivas'} : {default: 'ADIVAS School of Future Technologies | Courses in Madurai', template: '%s | ADIVAS'},
-    description: corp ? 'Enterprise software, applied AI and cloud engineering from Tech Adivas in Madurai: governed delivery, security by design and clear architecture.' : 'Technology programmes for school students, college students and working professionals in Madurai, with labs and verifiable certificates.',
+    title: corp ? {default: 'Enterprise software, AI & cloud engineering | Tech Adivas', template: '%s | Tech Adivas'} : {default: 'ADIVAS | AI & Full-Stack Engineering Courses in Madurai', template: '%s | ADIVAS'},
+    description: corp ? 'Enterprise software, applied AI and cloud engineering from Tech Adivas in Madurai: governed delivery, security by design and clear architecture.' : 'Advanced AI and full-stack engineering programmes in Madurai: labs, checkpoints, portfolio projects and an institute certificate.',
     applicationName: corp ? COMPANY.short : SCHOOL.short,
     verification,
     openGraph: {siteName: corp ? COMPANY.short : SCHOOL.short, locale: 'en_IN', type: 'website'},
@@ -56,3 +62,51 @@ export const breadcrumbLd = (items: {name: string; path: string}[]) => ({'@conte
 export const faqLd = (qa: [string, string][]) => ({'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))});
 export const servicesLd = (items: {name: string; description: string; path: string}[]) => ({'@context': 'https://schema.org', '@type': 'ItemList', itemListElement: items.map((s, i) => ({'@type': 'ListItem', position: i + 1, item: {'@type': 'Service', name: s.name, description: s.description, url: abs(s.path), provider: {'@type': 'Organization', name: COMPANY.name, url: abs('/')}, areaServed: 'IN'}}))});
 export const contactLd = () => ({'@context': 'https://schema.org', '@type': 'ContactPage', name: `Contact ${COMPANY.short}`, url: abs('/contact'), mainEntity: organizationLd()});
+
+/**
+ * Title and description for a course page: the name people search for, the city, and concrete facts from the catalogue (weeks, training hours),
+ * kept inside search-result limits. Titles are unique per course (the code, such as "DOA / COA", is the fallback for very long names).
+ */
+/**
+ * Search title, description and page heading for the flagship courses, in the words people in Madurai search with. Every claim in them is checked against the
+ * course itself (what it teaches, how long it is): the data course teaches no Python, so those are not claimed here.
+ */
+export const FLAGSHIP_SEO: Record<string, {title: string; description: (months: string) => string; h1: string}> = {
+  'python-full-stack-genai': {title: 'Python Full Stack & GenAI Course in Madurai | ADIVAS', h1: 'Python Full Stack Developer & Applied Generative AI Course in Madurai (with portfolio projects)',
+    description: m => `Learn Python, Django, React and GenAI features in Madurai, with portfolio projects reviewed by trainers. ${m} for students and career changers.`},
+  'data-analytics-power-bi': {title: 'Data Analytics & Power BI Course in Madurai | ADIVAS', h1: 'Data Analytics, SQL & Power BI Training in Madurai',
+    description: m => `Learn Excel, SQL, Power Query, DAX and Power BI in Madurai. Build a multi-branch business dashboard and a portfolio project. ${m}.`},
+  'cloud-devops': {title: 'AWS Cloud & DevOps Training in Madurai | ADIVAS', h1: 'AWS Cloud & DevOps Training in Madurai: Linux, Docker, Terraform and CI/CD',
+    description: m => `Learn Linux, AWS, GitHub Actions, Docker and Terraform in Madurai, finishing with a monitored cloud deployment. ${m} for IT learners.`},
+};
+export const flagshipH1 = (id: string) => FLAGSHIP_SEO[id]?.h1;
+
+export function courseSeo(c: {id?: string; title: string; weeks: number; hours: number; summary: string}, fee?: number): {title: string; description: string} {
+  const fl = c.id ? FLAGSHIP_SEO[c.id] : undefined;
+  if (fl) {
+    const d = fl.description(durationLabel(c.weeks).replace(/^./, ch => ch.toUpperCase())), priced = fee && fee > 0 ? ` Course fee ₹${fee.toLocaleString('en-IN')} (GST and exam fee extra).` : '';
+    return {title: fl.title, description: d.length + priced.length <= DESCRIPTION_MAX ? d + priced : d};   // a price only ever with its exclusion; left out when it would not fit
+  }
+  const [code, name] = c.title.includes(' - ') ? [c.title.split(' - ')[0], c.title.split(' - ').slice(1).join(' - ')] : ['', c.title];
+  const noun = /^(diploma|certificate|post graduate|advanced diploma|master)/i.test(name) ? '' : ' course';
+  const options = [`${name}${noun} in Madurai (${durationLabel(c.weeks)}) | ADIVAS`, `${name}${noun} in Madurai | ADIVAS`, `${code || name} course in Madurai | ADIVAS`];
+  const title = options.find(t => t.length <= TITLE_MAX) ?? `${(code || name).slice(0, TITLE_MAX - 31)} course in Madurai | ADIVAS`;
+  // A price is only ever shown with its exclusion ("GST and exam fee extra"); when the sentence would not fit, the price is left out rather than shown alone.
+  const base = `${name}${noun} in Madurai: ${durationLabel(c.weeks)}, hands-on labs and a verifiable certificate. `;
+  const priced = fee && fee > 0 ? `${name}${noun} in Madurai: ${durationLabel(c.weeks)}, course fee ₹${fee.toLocaleString('en-IN')} (GST and exam fee extra). ` : '';
+  const lead = priced && priced.length <= DESCRIPTION_MAX - 30 ? priced : base;
+  const full = lead + c.summary.trim();
+  const description = full.length <= DESCRIPTION_MAX ? full : (full.slice(0, DESCRIPTION_MAX - 1).replace(/\s+\S*$/, '').replace(/[,;:.\s]+$/, '') + '…');
+  return {title, description};
+}
+export const courseListLd = (items: {name: string; id: string}[]) => ({'@context': 'https://schema.org', '@type': 'CollectionPage', name: 'ADIVAS course catalogue', url: abs('/school/courses'), about: 'AI and full-stack engineering courses in Madurai', mainEntity: {'@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((c, i) => ({'@type': 'ListItem', position: i + 1, name: c.name, url: abs('/school/courses/' + c.id)}))}});
+export const schoolContactLd = () => ({'@context': 'https://schema.org', '@type': 'ContactPage', name: 'Speak to an ADIVAS counsellor', url: abs('/school/contact'), mainEntity: schoolLd()});
+
+export type CourseLdInput = {id: string; title: string; description: string; code?: string; mode?: 'online' | 'offline' | 'mixed'; fee?: number | null; batches?: {mode: string; startsOn: number; code?: string}[]};
+/** Course structured data. `offers` appears only when a staff-approved fee is passed in; `hasCourseInstance` lists open batches. */
+export const courseLd = (c: CourseLdInput) => ({
+  '@context': 'https://schema.org', '@type': 'Course', name: c.title, description: c.description, url: abs('/school/courses/' + c.id), courseCode: c.code ?? c.id, inLanguage: 'en-IN',
+  provider: {'@type': 'EducationalOrganization', name: SCHOOL.name, url: abs('/school'), address: {'@type': 'PostalAddress', ...ADDRESS}},
+  ...(c.fee && c.fee > 0 ? {offers: {'@type': 'Offer', category: 'Paid', price: c.fee, priceCurrency: 'INR', description: 'Course fee only. GST as applicable and the examination fee are charged separately.', url: abs('/school/courses/' + c.id)}} : {}),
+  ...(c.batches?.length ? {hasCourseInstance: c.batches.map(b => ({'@type': 'CourseInstance', courseMode: b.mode === 'online' ? 'Online' : 'Onsite', startDate: new Date(b.startsOn + 19_800_000).toISOString().slice(0, 10), location: b.mode === 'online' ? undefined : {'@type': 'Place', address: {'@type': 'PostalAddress', ...ADDRESS}}}))} : {}),
+});

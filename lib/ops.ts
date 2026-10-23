@@ -1,7 +1,10 @@
 import type {Db} from './db-types';
+import {joinState} from './online';
 import {Denied, audit, can, requirePermission, type Actor} from './rbac';
 import * as V from './validate';
 import {withVersion, checkVersion, BATCH_FIELDS} from './concurrency';
+import {notify} from './notifications';
+import {publicCourses} from './taxonomy';
 
 /**
  * Institute operations: rooms, batches, holidays, timetable, membership and attendance.
@@ -138,6 +141,7 @@ export async function updateBatch(db: Db, actor: Actor | null, batchId: string, 
   try { await db.batch(stmts); }
   catch (e: any) { if (/duplicate key|batches_code_key/i.test(String(e?.message))) throw new Denied(409, 'A batch with this code already exists.'); clash(e); }
   await audit(db, actor!, 'batch-update', batchId);
+  if (c.trainerId && c.trainerId !== b.trainer_id) await tellClass(db, batchId, [c.trainerId, b.trainer_id], {kind: 'batch.trainer_changed', title: `Trainer changed for ${c.code}. Upcoming classes now have a new trainer.`, key: `batch-trainer:${batchId}:${c.trainerId}`}, now);
   return {ok: true};
 }
 
@@ -179,10 +183,22 @@ export async function setBatchStatus(db: Db, actor: Actor | null, batchId: strin
   if (!cur) throw new Denied(404, 'Batch not found.');
   const allowed: Record<string, string[]> = {planned: ['open', 'running', 'cancelled'], open: ['planned', 'running', 'cancelled'], running: ['completed', 'cancelled'], completed: [], cancelled: []};
   if (cur.status !== status && !allowed[cur.status].includes(status)) throw new Denied(409, `A ${cur.status} batch cannot become ${status}.`);
-  const r = await db.prepare('UPDATE batches SET status=? WHERE id=?').bind(status, batchId).run();
-  if (!r.meta.changes) throw new Denied(404, 'Batch not found.');
-  await audit(db, actor!, 'batch-status', `${batchId}:${status}`);
-  return {ok: true};
+  const now = Date.now();
+  let cancelledClasses = 0;
+  if (status === 'cancelled' && cur.status !== 'cancelled') {
+    // Cancelling a batch also cancels its future scheduled classes, in one transaction. Held classes and attendance are never touched.
+    const res: any[] = await db.batch([
+      db.prepare('UPDATE batches SET status=? WHERE id=?').bind(status, batchId),
+      db.prepare("UPDATE batch_sessions SET status='cancelled',modified=1,cancel_reason='Batch cancelled',cancelled_by=? WHERE batch_id=? AND status='scheduled' AND starts>=?").bind(actor!.id, batchId, now),
+    ]);
+    if (!res[0].meta.changes) throw new Denied(404, 'Batch not found.');
+    cancelledClasses = Number(res[1].meta.changes || 0);
+  } else {
+    const r = await db.prepare('UPDATE batches SET status=? WHERE id=?').bind(status, batchId).run();
+    if (!r.meta.changes) throw new Denied(404, 'Batch not found.');
+  }
+  await audit(db, actor!, 'batch-status', `${batchId}:${status}`, {from: cur.status, to: status, cancelledClasses});
+  return {ok: true, cancelledClasses};
 }
 
 async function loadBatch(db: Db, id: string) {
@@ -204,8 +220,8 @@ export async function trainerBatches(db: Db, actor: Actor | null) {
   const rows = (await db.prepare(`SELECT b.id,b.code,b.course_id,c.title AS course_title,b.mode,b.capacity,b.starts_on,b.status,b.trainer_id,t.name AS trainer_name,
       (SELECT count(*)::int FROM batch_members m WHERE m.batch_id=b.id AND m.status='active') AS members,
       (SELECT count(*)::int FROM batch_sessions s WHERE s.batch_id=b.id AND s.status<>'cancelled') AS classes,
-      (SELECT min(s.starts) FROM batch_sessions s WHERE s.batch_id=b.id AND s.status='scheduled' AND s.starts>=?) AS next_session
-    FROM batches b JOIN courses c ON c.id=b.course_id LEFT JOIN students t ON t.id=b.trainer_id ${mine ? 'WHERE b.trainer_id=?' : ''} ORDER BY b.status,b.code`).bind(...(mine ? [Date.now(), actor!.id] : [Date.now()])).all()).results;
+      CASE WHEN b.status IN ('planned','open','running') THEN (SELECT min(s.starts) FROM batch_sessions s WHERE s.batch_id=b.id AND s.status='scheduled' AND s.starts>=?) END AS next_session
+    FROM batches b JOIN courses c ON c.id=b.course_id LEFT JOIN students t ON t.id=b.trainer_id ${mine ? 'WHERE b.trainer_id=?' : ''} ORDER BY CASE b.status WHEN 'running' THEN 0 WHEN 'open' THEN 1 WHEN 'planned' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END,b.code`).bind(...(mine ? [Date.now(), actor!.id] : [Date.now()])).all()).results;
   return withVersion(rows as any[], BATCH_FIELDS);
 }
 
@@ -270,6 +286,15 @@ const clash = (e: any): never => {
   throw e;
 };
 
+/** Tells a batch's active learners and its trainer about a change to one class. Never blocks the change itself (notify swallows its own errors). */
+async function tellClass(db: Db, batchId: string, extra: string[], n: {kind: string; title: string; key: string}, now = Date.now()) {
+  try {
+    const ids = (await db.prepare("SELECT student_id FROM batch_members WHERE batch_id=? AND status='active'").bind(batchId).all<{student_id: string}>()).results.map(r => r.student_id);
+    await notify(db, [...ids, ...extra.filter(Boolean)], {kind: n.kind, title: n.title, link: '/learn/attendance', dedupeKey: n.key}, now);
+  } catch { /* the class change is already saved */ }
+}
+const when = (ms: number) => new Date(ms + IST_MS).toISOString().slice(0, 16).replace('T', ' ') + ' IST';
+
 export type SessionInput = {batchId: unknown; starts: unknown; ends: unknown; topic?: unknown; roomId?: unknown; allowHoliday?: unknown};
 
 export async function scheduleSession(db: Db, actor: Actor | null, i: SessionInput) {
@@ -293,41 +318,55 @@ export async function scheduleSession(db: Db, actor: Actor | null, i: SessionInp
   try { await db.prepare('INSERT INTO batch_sessions(id,batch_id,trainer_id,room_id,starts,ends,topic) VALUES(?,?,?,?,?,?,?)').bind(id, b.id, b.trainer_id, roomId, starts, ends, topic).run(); }
   catch (e) { clash(e); }
   await audit(db, actor!, 'session-schedule', id);
+  await tellClass(db, b.id, [b.trainer_id], {kind: 'class.new', title: `New class for ${b.code}: ${when(starts)}`, key: `class-new:${id}`});
   return {id};
 }
 
 export async function cancelSession(db: Db, actor: Actor | null, sessionId: string, reason: unknown) {
   await requirePermission(db, actor, 'batches.manage');
   const why = text(reason, 5, 200, 'Reason');
-  const r = await db.prepare("UPDATE batch_sessions SET status='cancelled',modified=1 WHERE id=? AND status='scheduled'").bind(sessionId).run();
-  if (!r.meta.changes) throw new Denied(404, 'Only a scheduled class can be cancelled.');
+  const s = await db.prepare('SELECT s.starts,s.batch_id,s.trainer_id,b.code FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?').bind(sessionId).first<any>();
+  const r = await db.prepare("UPDATE batch_sessions SET status='cancelled',modified=1,cancel_reason=?,cancelled_by=? WHERE id=? AND status='scheduled'").bind(why, actor!.id, sessionId).run();
+  if (!r.meta.changes || !s) throw new Denied(404, 'Only a scheduled class can be cancelled.');
   await audit(db, actor!, 'session-cancel', `${sessionId}:${why}`);
+  await tellClass(db, s.batch_id, [s.trainer_id], {kind: 'class.cancelled', title: `Class cancelled for ${s.code}: ${when(Number(s.starts))}. ${why}`, key: `class-cancel:${sessionId}`});
   return {ok: true};
 }
 
-export async function rescheduleSession(db: Db, actor: Actor | null, sessionId: string, starts: unknown, ends: unknown) {
+export async function rescheduleSession(db: Db, actor: Actor | null, sessionId: string, starts: unknown, ends: unknown, allowHoliday: unknown = false, now = Date.now()) {
   await requirePermission(db, actor, 'batches.manage');
   const s = whole(starts, MIN_CLASS_TIME, MAX_CLASS_TIME, 'Start time'), e = whole(ends, MIN_CLASS_TIME, MAX_CLASS_TIME + 43_200_000, 'End time');
   if (e <= s || e - s > 12 * 3600_000) throw new Denied(400, 'A class must end after it starts and last at most 12 hours.');
-  const hol = await db.prepare('SELECT name FROM holidays WHERE day=?').bind(istDay(s)).first<{name: string}>();
-  if (hol) throw new Denied(409, `${istDay(s)} is a holiday (${hol.name}).`);
+  if (s < now) throw new Denied(400, 'A class cannot be moved into the past.');
+  const cur = await db.prepare('SELECT s.id,s.batch_id,s.starts,s.room_id,s.trainer_id,s.status,b.code,b.status AS batch_status,b.capacity FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?').bind(sessionId).first<any>();
+  if (!cur || cur.status !== 'scheduled') throw new Denied(404, 'Only a scheduled class can be moved.');
+  if (!['planned', 'open', 'running'].includes(cur.batch_status)) throw new Denied(409, 'This batch is closed.');
+  const day = istDay(s), hol = await db.prepare('SELECT name FROM holidays WHERE day=?').bind(day).first<{name: string}>();
+  if (hol && allowHoliday !== true) throw new Denied(409, `${day} is a holiday (${hol.name}). Confirm to move the class onto a holiday as a make-up class.`);
+  if (cur.room_id) {
+    const room = await db.prepare('SELECT capacity,active FROM rooms WHERE id=?').bind(cur.room_id).first<any>();
+    if (room && Number(room.capacity) < Number(cur.capacity)) throw new Denied(409, `This room seats ${room.capacity}; the batch has a capacity of ${cur.capacity}.`);
+  }
+  const clashes = (await db.prepare("SELECT trainer_id,room_id FROM batch_sessions WHERE id<>? AND status<>'cancelled' AND ends>? AND starts<? AND (trainer_id=? OR (room_id IS NOT NULL AND room_id=?))").bind(sessionId, s, e, cur.trainer_id, cur.room_id).all<any>()).results;
+  if (clashes.length) throw new Denied(409, clashes.some(c => c.trainer_id === cur.trainer_id) ? `The trainer already has a class on ${day} at that time.` : `That room or lab is already booked on ${day} at that time.`);
   try {
     const r = await db.prepare("UPDATE batch_sessions SET starts=?,ends=?,modified=1 WHERE id=? AND status='scheduled'").bind(s, e, sessionId).run();
     if (!r.meta.changes) throw new Denied(404, 'Only a scheduled class can be moved.');
   } catch (err) { if (err instanceof Denied) throw err; clash(err); }
-  await audit(db, actor!, 'session-reschedule', sessionId);
+  await audit(db, actor!, 'session-reschedule', sessionId, {fromStarts: Number(cur.starts), toStarts: s, holiday: !!hol});
+  await tellClass(db, cur.batch_id, [cur.trainer_id], {kind: 'class.rescheduled', title: `Class moved for ${cur.code}: now ${when(s)} (was ${when(Number(cur.starts))})`, key: `class-move:${sessionId}:${s}`}, now);
   return {ok: true};
 }
 
 export async function batchSessions(db: Db, actor: Actor | null, batchId: string) {
   await batchAccess(db, actor, 'attendance.mark', batchId);
-  return (await db.prepare('SELECT s.id,s.starts,s.ends,s.topic,s.status,s.room_id,r.name AS room FROM batch_sessions s LEFT JOIN rooms r ON r.id=s.room_id WHERE s.batch_id=? ORDER BY s.starts').bind(batchId).all()).results;
+  return (await db.prepare('SELECT s.id,s.starts,s.ends,s.topic,s.status,s.room_id,s.cancel_reason,s.meeting_url,s.recording_url,s.class_notes,r.name AS room FROM batch_sessions s LEFT JOIN rooms r ON r.id=s.room_id WHERE s.batch_id=? ORDER BY s.starts').bind(batchId).all()).results;
 }
 
 // ---- attendance --------------------------------------------------------------------------------------------------------------
 export type AttendanceEntry = {studentId: string; status: string};
 
-export async function markAttendance(db: Db, actor: Actor | null, sessionId: string, entries: unknown, nowMs = Date.now()) {
+export async function markAttendance(db: Db, actor: Actor | null, sessionId: string, entries: unknown, nowMs = Date.now(), reason: unknown = '') {
   await requirePermission(db, actor, 'attendance.mark');
   const s = await db.prepare('SELECT s.id,s.batch_id,s.starts,s.status,b.trainer_id FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?').bind(sessionId).first<any>();
   if (!s || (actor!.role === 'trainer' && s.trainer_id !== actor!.id)) throw new Denied(404, 'Class not found.');
@@ -336,6 +375,14 @@ export async function markAttendance(db: Db, actor: Actor | null, sessionId: str
   if (!Array.isArray(entries) || !entries.length || entries.length > 500) throw new Denied(400, 'Send the attendance list.');
   const members = new Set((await db.prepare("SELECT student_id FROM batch_members WHERE batch_id=? AND status='active'").bind(s.batch_id).all<{student_id: string}>()).results.map(r => r.student_id));
   const now = nowMs, stmts = [];
+  // A correction (an existing mark changed) must say why, trainers cannot rewrite classes older than 30 days, and the audit keeps who changed from what to what.
+  const before = new Map((await db.prepare('SELECT student_id,status FROM attendance WHERE session_id=?').bind(sessionId).all<{student_id: string; status: string}>()).results.map(r => [r.student_id, r.status]));
+  const changes = (entries as AttendanceEntry[]).filter(e => e && before.has(e.studentId) && before.get(e.studentId) !== e.status).map(e => ({studentId: e.studentId, from: before.get(e.studentId), to: e.status}));
+  const why = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
+  if (changes.length) {
+    if (actor!.role === 'trainer' && s.starts < nowMs - 30 * 24 * 3600_000) throw new Denied(403, 'Attendance older than 30 days can be corrected only by an administrator.');
+    if (why.length < 10) throw new Denied(400, 'Say why attendance is being corrected (at least 10 characters).');
+  }
   for (const e of entries as AttendanceEntry[]) {
     if (!e || typeof e.studentId !== 'string' || !attendanceStatuses.includes(e.status)) throw new Denied(400, 'Each entry needs a learner and a status (present, absent, late or excused).');
     if (!members.has(e.studentId)) throw new Denied(400, 'A listed learner is not in this batch.');
@@ -343,15 +390,15 @@ export async function markAttendance(db: Db, actor: Actor | null, sessionId: str
   }
   stmts.push(db.prepare("UPDATE batch_sessions SET status='held' WHERE id=?").bind(sessionId));
   await db.batch(stmts);
-  await audit(db, actor!, 'attendance-mark', sessionId);
-  return {ok: true, marked: entries.length};
+  await audit(db, actor!, 'attendance-mark', sessionId, {marked: (entries as unknown[]).length, corrected: changes.length, changes: changes.slice(0, 100), ...(changes.length ? {reason: why} : {})});
+  return {ok: true, marked: (entries as unknown[]).length};
 }
 
 export async function attendanceSessionSheet(db: Db, actor: Actor | null, sessionId: string) {
   await requirePermission(db, actor, 'attendance.mark');
   const s = await db.prepare('SELECT s.id,s.batch_id,s.starts,s.status,s.topic,b.trainer_id FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?').bind(sessionId).first<any>();
   if (!s || (actor!.role === 'trainer' && s.trainer_id !== actor!.id)) throw new Denied(404, 'Class not found.');
-  const rows = (await db.prepare("SELECT m.student_id,u.name,a.status FROM batch_members m JOIN students u ON u.id=m.student_id LEFT JOIN attendance a ON a.session_id=? AND a.student_id=m.student_id WHERE m.batch_id=? AND m.status='active' ORDER BY u.name").bind(sessionId, s.batch_id).all()).results;
+  const rows = (await db.prepare("SELECT m.student_id,u.name,a.status,j.first_joined AS joined_at,j.clicks FROM batch_members m JOIN students u ON u.id=m.student_id LEFT JOIN attendance a ON a.session_id=? AND a.student_id=m.student_id LEFT JOIN session_joins j ON j.session_id=? AND j.student_id=m.student_id WHERE m.batch_id=? AND m.status='active' ORDER BY u.name").bind(sessionId, sessionId, s.batch_id).all<any>()).results.map(r => ({...r, joined_at: r.joined_at == null ? null : Number(r.joined_at), clicks: Number(r.clicks ?? 0)}));
   return {session: {id: s.id, starts: s.starts, status: s.status, topic: s.topic}, learners: rows};
 }
 
@@ -367,24 +414,31 @@ export async function attendanceSummary(db: Db, studentId: string, batchId?: str
 // ---- learner views ------------------------------------------------------------------------------------------------------------
 export async function studentSchedule(db: Db, actor: Actor | null, now = Date.now()) {
   if (!actor) throw new Denied(403, 'Sign in to continue.');
-  const upcoming = (await db.prepare(`SELECT s.id,s.starts,s.ends,s.topic,b.code AS batch,b.mode,b.course_id,c.title AS course_title,r.name AS room,t.name AS trainer
+  const upcoming = (await db.prepare(`SELECT s.id,s.starts,s.ends,s.topic,b.code AS batch,b.mode,b.course_id,c.title AS course_title,r.name AS room,t.name AS trainer,(coalesce(s.meeting_url,b.default_meeting_url,'')<>'') AS has_link
       FROM batch_members m JOIN batches b ON b.id=m.batch_id JOIN batch_sessions s ON s.batch_id=b.id JOIN courses c ON c.id=b.course_id
       LEFT JOIN rooms r ON r.id=s.room_id LEFT JOIN students t ON t.id=s.trainer_id
-      WHERE m.student_id=? AND m.status='active' AND s.status='scheduled' AND s.ends>=? ORDER BY s.starts LIMIT 10`).bind(actor.id, now).all()).results;
+      WHERE m.student_id=? AND m.status='active' AND s.status='scheduled' AND s.ends>=? ORDER BY s.starts LIMIT 10`).bind(actor.id, now).all<any>()).results.map(({has_link, ...c}) => ({...c, ...joinState({starts: c.starts, ends: c.ends, mode: c.mode, has_link}, now)}));
   const batches = (await db.prepare("SELECT m.batch_id,b.code,b.course_id,c.title AS course_title FROM batch_members m JOIN batches b ON b.id=m.batch_id JOIN courses c ON c.id=b.course_id WHERE m.student_id=? AND m.status='active'").bind(actor.id).all<any>()).results;
   const attendance = await Promise.all(batches.map(async b => ({...b, ...(await attendanceSummary(db, actor.id, b.batch_id))})));
-  return {upcoming, attendance};
+  const cancelled = (await db.prepare(`SELECT s.id,s.starts,s.topic,s.cancel_reason,b.code AS batch,c.title AS course_title
+      FROM batch_members m JOIN batches b ON b.id=m.batch_id JOIN batch_sessions s ON s.batch_id=b.id JOIN courses c ON c.id=b.course_id
+      WHERE m.student_id=? AND m.status='active' AND s.status='cancelled' AND s.ends>=? ORDER BY s.starts LIMIT 10`).bind(actor.id, now).all()).results;
+  return {upcoming, cancelled, attendance};
 }
+
+const emptyCounts = () => ({present: 0, late: 0, absent: 0, excused: 0});
+const summarise = (c: Record<string, number>) => { const counted = c.present + c.late + c.absent; return {...c, held: counted + c.excused, percent: counted ? Math.round(100 * (c.present + c.late) / counted) : null}; };
 
 export async function batchRoster(db: Db, actor: Actor | null, batchId: string) {
   const b = await batchAccess(db, actor, 'progress.read', batchId);
   const members = (await db.prepare("SELECT m.student_id AS id,u.name,u.email,m.joined FROM batch_members m JOIN students u ON u.id=m.student_id WHERE m.batch_id=? AND m.status='active' ORDER BY u.name").bind(batchId).all<any>()).results;
-  const out = [];
-  for (const m of members) {
-    const weeks = (await db.prepare("SELECT count(*)::int AS n FROM progress WHERE student_id=? AND lesson_id LIKE ?").bind(m.id, `wk:${b.course_id}:%`).first<{n: number}>())!.n;
-    out.push({...m, attendance: await attendanceSummary(db, m.id, batchId), weeksDone: weeks});
-  }
-  return {batch: {id: b.id, code: b.code, course_id: b.course_id, course_title: b.course_title, mode: b.mode, capacity: b.capacity, status: b.status}, learners: out};
+  // Two grouped queries for the whole roster instead of two per learner.
+  const att = (await db.prepare("SELECT a.student_id,a.status,count(*)::int AS n FROM attendance a JOIN batch_sessions s ON s.id=a.session_id WHERE s.batch_id=? AND s.status='held' GROUP BY a.student_id,a.status").bind(batchId).all<any>()).results;
+  const wk = (await db.prepare("SELECT p.student_id,count(*)::int AS n FROM progress p JOIN batch_members m ON m.student_id=p.student_id AND m.batch_id=? AND m.status='active' WHERE p.lesson_id LIKE ? GROUP BY p.student_id").bind(batchId, `wk:${b.course_id}:%`).all<any>()).results;
+  const counts = new Map<string, Record<string, number>>(), weeks = new Map(wk.map(r => [r.student_id, Number(r.n)]));
+  for (const r of att) { const c: Record<string, number> = counts.get(r.student_id) ?? emptyCounts(); c[r.status] = Number(r.n); counts.set(r.student_id, c); }
+  const out = members.map(m => ({...m, attendance: summarise(counts.get(m.id) ?? emptyCounts()), weeksDone: weeks.get(m.id) ?? 0}));
+  return {batch: {id: b.id, code: b.code, course_id: b.course_id, course_title: b.course_title, mode: b.mode, capacity: b.capacity, status: b.status, default_meeting_url: b.default_meeting_url ?? null}, learners: out};
 }
 
 /** Pick-lists for the batch screens. Only operations staff. */
@@ -403,7 +457,7 @@ export {can, requirePermission};
 /** A learner's own attendance: the percentage for each batch and their recent classes with how each one was marked. */
 export async function myAttendanceDetail(db: Db, actor: Actor | null, now = Date.now()) {
   const sched = await studentSchedule(db, actor, now);
-  const classes = (await db.prepare(`SELECT s.id,s.starts,s.topic,s.status AS class_status,b.code AS batch,c.title AS course_title,a.status AS mine
+  const classes = (await db.prepare(`SELECT s.id,s.starts,s.topic,s.status AS class_status,s.cancel_reason,s.recording_url,s.class_notes,b.code AS batch,c.title AS course_title,a.status AS mine
       FROM batch_members m JOIN batches b ON b.id=m.batch_id JOIN batch_sessions s ON s.batch_id=b.id JOIN courses c ON c.id=b.course_id
       LEFT JOIN attendance a ON a.session_id=s.id AND a.student_id=m.student_id
       WHERE m.student_id=? AND m.status IN ('active','completed') AND s.status IN ('held','cancelled') AND s.starts<=? ORDER BY s.starts DESC LIMIT 60`).bind(actor!.id, now).all<any>()).results;
@@ -414,35 +468,54 @@ export async function myAttendanceDetail(db: Db, actor: Actor | null, now = Date
  * The attendance board for staff who mark attendance (a trainer sees their own batches; academic and administrative staff see all):
  * classes waiting to be marked, today's and upcoming classes, and for each batch the overall rate and the learners below 75%.
  */
-export async function attendanceBoard(db: Db, actor: Actor | null, now = Date.now()) {
+export const BOARD_WINDOW_DAYS = 60;
+export async function attendanceBoard(db: Db, actor: Actor | null, now = Date.now(), opts: {includeFinished?: boolean} = {}) {
   await requirePermission(db, actor, 'attendance.mark');
   const mine = actor!.role === 'trainer', own = mine ? 'AND b.trainer_id=?' : '', args = (...a: unknown[]) => (mine ? [...a, actor!.id] : a);
+  const active = "b.status IN ('planned','open','running')";
+  // "Marked" counts only marks for learners who are active in the batch now, so a class with an unmarked active learner stays waiting.
   const classes = (await db.prepare(`SELECT s.id,s.batch_id,s.starts,s.topic,s.status,b.code AS batch,c.title AS course_title,
       (SELECT count(*)::int FROM batch_members m WHERE m.batch_id=b.id AND m.status='active') AS members,
-      (SELECT count(*)::int FROM attendance a WHERE a.session_id=s.id) AS marked
+      (SELECT count(*)::int FROM attendance a JOIN batch_members m ON m.batch_id=s.batch_id AND m.student_id=a.student_id AND m.status='active' WHERE a.session_id=s.id) AS marked
     FROM batch_sessions s JOIN batches b ON b.id=s.batch_id JOIN courses c ON c.id=b.course_id
-    WHERE s.status IN ('scheduled','held') AND s.starts BETWEEN ? AND ? ${own} ORDER BY s.starts`).bind(...args(now - 14 * 86400_000, now + 36 * 3600_000)).all<any>()).results;
+    WHERE s.status IN ('scheduled','held') AND ${active} AND s.starts BETWEEN ? AND ? ${own} ORDER BY s.starts`).bind(...args(now - BOARD_WINDOW_DAYS * 86400_000, now + 36 * 3600_000)).all<any>()).results
+    .map(c => ({...c, starts: Number(c.starts)}));
   const toMark = classes.filter(c => c.starts <= now && c.marked < c.members), upcoming = classes.filter(c => c.starts > now), recent = classes.filter(c => c.starts <= now && c.marked >= c.members && c.members > 0);
-  const batches = (await db.prepare(`SELECT b.id,b.code,b.status,c.title AS course_title FROM batches b JOIN courses c ON c.id=b.course_id WHERE b.status <> 'cancelled' ${own} ORDER BY b.code`).bind(...args()).all<any>()).results;
-  const out = [];
-  for (const b of batches) {
-    const members = (await db.prepare("SELECT m.student_id AS id,u.name FROM batch_members m JOIN students u ON u.id=m.student_id WHERE m.batch_id=? AND m.status='active' ORDER BY u.name").bind(b.id).all<any>()).results;
-    let counted = 0, attended = 0; const low: {id: string; name: string; percent: number}[] = [];
-    for (const m of members) { const a = await attendanceSummary(db, m.id, b.id), c = a as unknown as Record<string, number>; counted += c.present + c.late + c.absent; attended += c.present + c.late; if (a.percent !== null && a.percent < 75) low.push({id: m.id, name: m.name, percent: a.percent}); }
-    const held = Number((await db.prepare("SELECT count(*)::int AS n FROM batch_sessions WHERE batch_id=? AND status='held'").bind(b.id).first<{n: number}>())?.n ?? 0);
-    out.push({...b, members: members.length, held, percent: counted ? Math.round(100 * attended / counted) : null, low});
+  const older = Number((await db.prepare(`SELECT count(*)::int AS n FROM batch_sessions s JOIN batches b ON b.id=s.batch_id
+    WHERE s.status IN ('scheduled','held') AND ${active} AND s.starts<? ${own}
+      AND (SELECT count(*) FROM batch_members m WHERE m.batch_id=b.id AND m.status='active') > (SELECT count(*) FROM attendance a JOIN batch_members m ON m.batch_id=s.batch_id AND m.student_id=a.student_id AND m.status='active' WHERE a.session_id=s.id)`)
+    .bind(...args(now - BOARD_WINDOW_DAYS * 86400_000)).first<{n: number}>())?.n ?? 0);
+  const batches = (await db.prepare(`SELECT b.id,b.code,b.status,c.title AS course_title FROM batches b JOIN courses c ON c.id=b.course_id WHERE ${opts.includeFinished ? "b.status <> 'cancelled'" : active} ${own} ORDER BY b.code`).bind(...args()).all<any>()).results;
+  const ids = batches.map(b => b.id), out: any[] = [];
+  if (ids.length) {
+    // One grouped query for every active learner's marks across all the listed batches, one for held-class counts.
+    const rows = (await db.prepare(`SELECT m.batch_id,m.student_id AS id,u.name,a.status,count(a.session_id)::int AS n
+      FROM batch_members m JOIN students u ON u.id=m.student_id LEFT JOIN batch_sessions s ON s.batch_id=m.batch_id AND s.status='held' LEFT JOIN attendance a ON a.session_id=s.id AND a.student_id=m.student_id
+      WHERE m.status='active' AND m.batch_id = ANY(?::text[]) GROUP BY m.batch_id,m.student_id,u.name,a.status ORDER BY u.name`).bind(ids).all<any>()).results;
+    const heldRows = (await db.prepare("SELECT batch_id,count(*)::int AS n FROM batch_sessions WHERE status='held' AND batch_id = ANY(?::text[]) GROUP BY batch_id").bind(ids).all<any>()).results, held = new Map(heldRows.map(r => [r.batch_id, Number(r.n)]));
+    const per = new Map<string, Map<string, {name: string; c: Record<string, number>}>>();
+    for (const r of rows) {
+      const bm = per.get(r.batch_id) ?? new Map(), m = bm.get(r.id) ?? {name: r.name, c: emptyCounts()};
+      if (r.status) m.c[r.status] = Number(r.n);
+      bm.set(r.id, m); per.set(r.batch_id, bm);
+    }
+    for (const b of batches) {
+      let counted = 0, attended = 0; const low: {id: string; name: string; percent: number}[] = [], bm = per.get(b.id) ?? new Map();
+      for (const [id, m] of bm) { const a = summarise(m.c); counted += m.c.present + m.c.late + m.c.absent; attended += m.c.present + m.c.late; if (a.percent !== null && a.percent < 75) low.push({id, name: m.name, percent: a.percent}); }
+      out.push({...b, members: bm.size, held: held.get(b.id) ?? 0, percent: counted ? Math.round(100 * attended / counted) : null, low});
+    }
   }
-  return {toMark, upcoming, recent: recent.slice(-8).reverse(), batches: out, minimum: 75};
+  return {toMark, upcoming, recent: recent.slice(-8).reverse(), batches: out, minimum: 75, olderUnmarked: older, windowDays: BOARD_WINDOW_DAYS};
 }
 
-/** Public: up to `limit` batches open for admission that have not started more than a week ago, with seats left. No names or personal data. */
+/** Public (school site): up to `limit` batches open for admission that have not started more than a week ago, with seats left, for PUBLIC courses only: a batch of a course the school site does not show is never listed. No names or personal data. */
 export async function openBatches(db: Db, limit = 2, now = Date.now()) {
   return (await db.prepare(`SELECT b.code,b.course_id,c.title AS course_title,b.mode,b.starts_on,b.capacity,
       b.capacity - (SELECT count(*)::int FROM batch_members m WHERE m.batch_id=b.id AND m.status='active') AS seats_left
     FROM batches b JOIN courses c ON c.id=b.course_id
-    WHERE b.status='open' AND b.starts_on >= ? AND c.active=1
+    WHERE b.status='open' AND b.starts_on >= ? AND c.active=1 AND b.course_id = ANY(?::text[])
       AND (SELECT count(*)::int FROM batch_members m WHERE m.batch_id=b.id AND m.status='active') < b.capacity
-    ORDER BY b.starts_on LIMIT ?`).bind(now - 7 * 86_400_000, limit).all<any>()).results;
+    ORDER BY b.starts_on LIMIT ?`).bind(now - 7 * 86_400_000, publicCourses.map(c => c.id), limit).all<any>()).results;
 }
 
 /** Upcoming batches with free seats for the given programmes (route and course pages). Counts only; nothing about learners. */

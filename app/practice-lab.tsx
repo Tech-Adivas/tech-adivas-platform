@@ -5,7 +5,7 @@ import {track} from './track';
 import {Diagram, type Lang} from './diagram';
 import {tiers, type Question, type Tier} from '@/lib/course-content';
 
-type Answer = {sel?: number; multi?: number[]; order?: number[]; match?: Record<number, string>; confidence?: 'sure' | 'unsure'; checked?: boolean; hint?: boolean};
+type Answer = {sel?: number; multi?: number[]; order?: number[]; match?: Record<number, string>;checked?: boolean; hint?: boolean};
 
 // Deterministic shuffle so server and client render the same order.
 function seeded(seed: string) {
@@ -73,14 +73,11 @@ export function PracticeLab({questions, courseId}: {questions: Question[]; cours
     const results = list.map(x => ({x, ok: isCorrect(x, x.type === 'sequence' ? {...answers[x.id], order: answers[x.id]?.order ?? shuffled(x.en.items!.length, x.id)} : answers[x.id] || {}), a: answers[x.id] || {}}));
     const right = results.filter(r => r.ok).length;
     const skillsOk = [...new Set(results.filter(r => r.ok).map(r => r.x.skill))], skillsNo = [...new Set(results.filter(r => !r.ok).map(r => r.x.skill))];
-    const overconfident = results.some(r => !r.ok && r.a.confidence === 'sure'), lucky = results.some(r => r.ok && r.a.confidence === 'unsure');
     return (
       <div className="pl" lang={lang === 'ta' ? 'ta' : 'en'}>
         <h3 className="pl-big">{T.score} {right} {T.of} {list.length} {T.right}.</h3>
         {!!skillsNo.length && <><h4>{T.revisit}</h4><ul className="pl-skills no">{skillsNo.map(s => <li key={s}>{s}</li>)}</ul></>}
         {!!skillsOk.length && <><h4>{T.strong}</h4><ul className="pl-skills ok">{skillsOk.map(s => <li key={s}>{s}</li>)}</ul></>}
-        {overconfident && <p className="pl-note">{T.calibration}</p>}
-        {lucky && <p className="pl-note">{T.lucky}</p>}
         <div className="pl-next"><button className="pl-btn" onClick={() => reset(tier)}>{T.restart}</button>{courseId && <a className="pl-btn pl-enquire" href="#request" onClick={() => { try { sessionStorage.setItem('trial:' + courseId, `${right} of ${list.length}`); } catch { /* optional */ } }}>Discuss this course with a counsellor</a>}</div>
       </div>
     );
@@ -146,12 +143,7 @@ export function PracticeLab({questions, courseId}: {questions: Question[]; cours
           <div className="pl-actions">
             {txt.hint && <button className="pl-link" onClick={() => set(q.id, {hint: true})}>{T.hint}</button>}
             {a.hint && txt.hint && <p className="pl-hintbox">{txt.hint}</p>}
-            <fieldset className="pl-conf">
-              <legend>{T.confidence}</legend>
-              <button aria-pressed={a.confidence === 'sure'} className={a.confidence === 'sure' ? 'on' : ''} onClick={() => set(q.id, {confidence: 'sure'})}>{T.sure}</button>
-              <button aria-pressed={a.confidence === 'unsure'} className={a.confidence === 'unsure' ? 'on' : ''} onClick={() => set(q.id, {confidence: 'unsure'})}>{T.unsure}</button>
-            </fieldset>
-            <button className="pl-btn" disabled={!ready || !a.confidence} onClick={() => set(q.id, {checked: true, order})}>{T.check}</button>
+            <button className="pl-btn" disabled={!ready} onClick={() => set(q.id, {checked: true, order})}>{T.check}</button>
           </div>
         )}
 

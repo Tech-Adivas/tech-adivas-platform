@@ -8,7 +8,7 @@ import type {TutorProvider, TutorRequest} from './tutor';
  * prices (AI_PRICE_INPUT_PER_MTOK and AI_PRICE_OUTPUT_PER_MTOK, US dollars per million tokens), otherwise it is left empty rather than guessed.
  */
 export const monthlyTokenBudget = () => { const n = Number(process.env.AI_MONTHLY_TOKEN_BUDGET); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 3_000_000; };
-const monthStart = (now: number) => { const d = new Date(now + 19_800_000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - 19_800_000; };
+export const monthStart = (now: number) => { const d = new Date(now + 19_800_000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - 19_800_000; };
 export const costMicro = (input: number, output: number) => {
   const pi = Number(process.env.AI_PRICE_INPUT_PER_MTOK), po = Number(process.env.AI_PRICE_OUTPUT_PER_MTOK);
   return Number.isFinite(pi) && Number.isFinite(po) && pi >= 0 && po >= 0 && (pi || po) ? Math.round(input * pi + output * po) : null;   // micro-dollars: tokens x ($/M) = micro-dollars
@@ -41,9 +41,10 @@ export async function usageSummary(db: Db, now = Date.now()) {
     pricesSet: costMicro(1, 1) !== null};
 }
 
-import {requirePermission, type Actor} from './rbac';
+import {can, type Actor} from './rbac';
 /** For administrators: this month's AI calls and tokens by feature against the budget. */
 export async function usageReport(db: Db, actor: Actor | null) {
-  await requirePermission(db, actor, 'audit.read');
+  if (!actor) throw new Denied(403, 'Sign in to continue.');
+  if (!await can(db, actor, 'audit.read') && !await can(db, actor, 'content.approve')) throw new Denied(403, 'You do not have permission to view AI usage.');
   return usageSummary(db);
 }

@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {useEffect, useState} from 'react';
 import {Check, Plus, Save} from 'lucide-react';
 import * as V from '@/lib/validate';
@@ -66,11 +67,11 @@ export function AccountsTab({data, busy, run, call, refresh, setNotice, temporar
       <h2>Invite a person</h2>
       <form className="field-grid" onSubmit={create} onInput={e => invite.clear((e.target as HTMLInputElement).name)} noValidate>
         <Fields id="inv" errs={invite.errs} superLevel={superLevel} editing={false} domains={domains} role={role} setRole={setRole} employers={employers} />
-        <p className="form-note field-span">Trainers and counsellors also need explicit assignments after they join. An administrator has institute-wide access. Many people at once: use <a href="/admin/bulk-accounts">Bulk accounts</a>.</p>
+        <p className="form-note field-span">Trainers and counsellors also need explicit assignments after they join. An administrator has institute-wide access. Many people at once: use <Link prefetch={false} href="/admin/bulk-accounts">Bulk accounts</Link>.</p>
         <div className="field-span"><button className="button primary" disabled={busy}>Send invitation <Plus size={17} /></button></div>
       </form>
     </section>
-    {temporary && <div className="temporary-password" role="status"><h3>{temporary.emailQueued ? 'Invitation queued for sending' : 'Invitation link ready'}</h3><p>{temporary.emailQueued ? 'An email with a one-time link is on its way. You can also hand over the link below yourself.' : 'Email is not switched on for this site. Share this one-time link privately.'} It expires {new Date(temporary.expires).toLocaleString('en-IN')} and works once.</p><code style={{wordBreak: 'break-all'}}>{temporary.inviteUrl}</code><button className="button outline" onClick={() => setTemporary(null)}>Done <Check size={16} /></button></div>}
+    {temporary && <div className="temporary-password" role="status"><h3>{temporary.emailQueued ? 'Invitation queued for sending' : 'Invitation link ready'}</h3><p>{temporary.emailQueued ? 'An email with a one-time link is on its way. You can also hand over the link below yourself.' : 'Email is not switched on for this site. Share this one-time link privately.'} It expires {new Date(temporary.expires).toLocaleString('en-IN')} and works once.</p>{temporary.inviteUrl ? <code style={{wordBreak: 'break-all'}}>{temporary.inviteUrl}</code> : <p>For this role the link is sent by e-mail only. If it does not arrive, ask a super administrator to resend it.</p>}<button className="button outline" onClick={() => setTemporary(null)}>Done <Check size={16} /></button></div>}
     {rolesFor && <section className="panel-card" key={'roles' + rolesFor.id}>
       <h2>Roles for {rolesFor.name}</h2>
       <p>Main role: <strong>{roleLabel[rolesFor.role] || rolesFor.role}</strong>. Tick any other roles this person may act as. They choose one from the account menu at the top; while acting as a role they have exactly that role's access, never a mix. Assignments such as a trainer's courses stay with the account.</p>
@@ -90,7 +91,7 @@ export function AccountsTab({data, busy, run, call, refresh, setNotice, temporar
     </section>}
     <h2 className="workspace-section-title">Institute accounts</h2>
     <div className="field-grid acct-filters" role="search" aria-label="Filter accounts">
-      <label>Search<input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Name or email" maxLength={80} /></label>
+      <label>Search<span className="sf"><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Name or email" maxLength={80} /></span></label>
       <label>Role<select value={roleF} onChange={e => setRoleF(e.target.value)}><option value="">All roles</option>{Object.keys(roleLabel).filter(r => data.accounts.some((a: any) => a.role === r)).map(r => <option key={r} value={r}>{roleLabel[r]}</option>)}</select></label>
       <label>Status<select value={stateF} onChange={e => setStateF(e.target.value)}><option value="">Any status</option><option value="active">Active</option><option value="pending">Invitation pending</option><option value="disabled">Disabled</option></select></label>
     </div>

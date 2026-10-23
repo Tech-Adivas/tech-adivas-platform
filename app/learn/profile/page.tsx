@@ -4,6 +4,7 @@ import * as V from '@/lib/validate';
 import {FieldError, aria, serverFields} from '@/app/fields';
 import {Gate, Msg, fmtDate, useLoad} from '@/app/portal-kit';
 import {PageHeader} from '@/app/ds';
+import {MessagingPrefs} from '@/app/messaging-prefs';
 
 export default function Profile() {
   const me = useLoad<any>('/api/profile');
@@ -46,6 +47,7 @@ export default function Profile() {
                     <div><button>Send my deletion request</button> <button type="button" className="sec" onClick={() => setConfirming(false)}>Cancel</button></div></form>}</>}
           </section>}
         </>}</Gate>
+        <MessagingPrefs />
       </main>
     </>
   );

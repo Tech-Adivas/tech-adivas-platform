@@ -44,7 +44,7 @@ const TYPE_ALIASES: Record<string, string> = {mcq: 'mcq', single: 'mcq', 'single
 const DIFFICULTY: Record<string, number> = {'1': 1, easy: 1, '2': 2, medium: 2, '3': 3, hard: 3};
 
 export type ImportQuestion = {courseId: string; caseGroup?: string; week: number; tier: string; type: string; skill: string; difficulty: number; marks: number; outcome?: string; en: any; ta: any; answer?: number | number[]};
-export type ImportItem = {line: number; question?: ImportQuestion; errors: string[]};
+export type ImportItem = {line: number; question?: ImportQuestion; errors: string[]; duplicateOf?: number};
 
 const optionList = (c: Record<string, string>, lang: 'en' | 'ta') => Array.from({length: OPTION_SLOTS}, (_, i) => c[`option${i + 1}_${lang}`] ?? '').map(s => s.trim()).reduce<string[]>((out, s, i, all) => (s || all.slice(i).some(Boolean) ? [...out, s] : out), []);
 /** "A", "b", "2" -> index 0, 1, 1. Returns -1 for anything else. */
@@ -91,11 +91,11 @@ export function rowToQuestion(courseId: string, weeks: number, cells: Record<str
 
 /** Maps every row of a parsed file, and flags the same question appearing twice in the file. */
 export function mapRows(courseId: string, weeks: number, rows: {line: number; cells: Record<string, string>}[]): ImportItem[] {
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   return rows.map(r => {
     const out = rowToQuestion(courseId, weeks, r.cells), key = `${out.question?.type}|${out.question?.en.q.toLowerCase().replace(/\s+/g, ' ')}`;
-    if (out.question && seen.has(key)) return {line: r.line, errors: ['This question appears more than once in the file.']};
-    if (out.question) seen.add(key);
+    if (out.question && seen.has(key)) return {line: r.line, errors: [`Skipped: this question appears more than once in the file (first on line ${seen.get(key)}).`], duplicateOf: seen.get(key)};
+    if (out.question) seen.set(key, r.line);
     return {line: r.line, ...out};
   });
 }
@@ -104,13 +104,13 @@ export function mapRows(courseId: string, weeks: number, rows: {line: number; ce
 export function mapJson(courseId: string, weeks: number, data: unknown): ImportItem[] {
   if (!Array.isArray(data)) throw new Error('The file must contain a list of questions.');
   if (data.length > MAX_IMPORT_ROWS) throw new Error(`A file can hold at most ${MAX_IMPORT_ROWS} questions. Split it into smaller files.`);
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   return data.map((raw: any, i) => {
     const q: ImportQuestion = {courseId, week: raw?.week, tier: raw?.tier ?? raw?.level ?? 'college', type: TYPE_ALIASES[String(raw?.type).toLowerCase()] ?? raw?.type, skill: String(raw?.skill ?? ''), difficulty: raw?.difficulty ?? 1, marks: raw?.marks ?? 1, outcome: raw?.outcome || undefined, en: raw?.en, ta: raw?.ta, answer: raw?.answer};
     const errors = typeof raw === 'object' && raw ? validateQuestionShape({id: 'row', ...q}, weeks).map(p => p.replace(/^question row[.:]?\w*:? ?/, '')) : ['This entry is not a question.'];
     const key = `${q.type}|${String(q.en?.q ?? '').toLowerCase().replace(/\s+/g, ' ')}`;
-    if (!errors.length && seen.has(key)) errors.push('This question appears more than once in the file.');
-    if (!errors.length) seen.add(key);
+    if (!errors.length && seen.has(key)) return {line: i + 1, errors: [`Skipped: this question appears more than once in the file (first on entry ${seen.get(key)}).`], duplicateOf: seen.get(key)};
+    if (!errors.length) seen.set(key, i + 1);
     return errors.length ? {line: i + 1, errors} : {line: i + 1, question: q, errors};
   });
 }

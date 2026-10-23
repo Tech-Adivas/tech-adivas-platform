@@ -1,4 +1,5 @@
 import {catalogue} from './catalogue';
+import {searchCourses} from './course-search';
 
 /**
  * Course taxonomy for ADIVAS.
@@ -64,6 +65,7 @@ const classification: Record<string, Row> = {
   'ai-for-sales-marketing': [PC, 'ai-data', 'beginner'],
   'ai-for-hr': [PC, 'ai-data', 'beginner'],
   'ai-agents-builder': [PC, 'ai-data', 'advanced'],
+  'digital-marketing': [PC, 'digital-business', 'beginner'],
   // Diplomas
   'dca': [D, 'fundamentals', 'beginner'],
   'dcad': [D, 'cad-design', 'intermediate'],
@@ -144,7 +146,6 @@ export const courses: Course[] = catalogue.map(c => {
   return {...c, programType: row[0], subject: row[1], level: row[2], classificationStatus: 'proposed', hoursPerWeek: Math.round((c.hours / c.weeks) * 10) / 10};
 });
 
-export const courseById = (id: string) => courses.find(c => c.id === id);
 /** Intensive pace used for estimates: three hours a day, six days a week. */
 export const INTENSIVE_HOURS_PER_WEEK = 18;
 /** Weeks needed at the intensive pace, or null when the published pace is already that fast (or the course is a single week). */
@@ -161,7 +162,25 @@ export function durationLabel(weeks: number): string {
   const m = Math.round((weeks / 4) * 10) / 10;
   return `${m} month${m === 1 ? '' : 's'}`;
 }
+/** The two top-level groups visitors browse by: AI courses, and full-stack and cloud engineering (the internal id stays 'skills'). */
+export const courseGroups = [{id: 'ai', label: 'AI Courses'}, {id: 'skills', label: 'Full-Stack & Cloud Engineering'}] as const;
+export type CourseGroup = (typeof courseGroups)[number]['id'];
+export const groupOf = (c: {subject: string; title: string}): CourseGroup => c.subject === 'ai-data' || /\b(ai|artificial intelligence|generative|machine learning|prompt)\b/i.test(c.title) ? 'ai' : 'skills';
+/**
+ * The ADIVAS school site teaches AI and full-stack engineering only (owner decision, 2026-10-23): every AI course, plus the full-stack, front-end and cloud programmes below.
+ * Every other course (diplomas, accounting, office, CAD, foundation programming) is left off the school site. It stays in the data so enrolled learners, batches,
+ * certificates and fees keep working, and it belongs to the separate TCPS site (lib/sites.ts). To show a course on the school site, add its id to SCHOOL_EXTRA.
+ */
+const SCHOOL_EXTRA: ReadonlySet<string> = new Set(['java-full-stack-ai', 'python-full-stack-genai', 'mern-full-stack', 'frontend-development-with-ai', 'cloud-devops']);
+export const PUBLIC_HIDDEN: ReadonlySet<string> = new Set(courses.filter(c => !(groupOf(c) === 'ai' || SCHOOL_EXTRA.has(c.id))).map(c => c.id));
+export const isPublicCourse = (id: string) => !PUBLIC_HIDDEN.has(id);
+/** What visitors can see on the school site. */
+export const publicCourses: Course[] = courses.filter(c => isPublicCourse(c.id));
+export const publicCourseById = (id: string) => publicCourses.find(c => c.id === id);
+export const courseById = (id: string) => courses.find(c => c.id === id);
 export const programTypeLabel = (id: ProgramType) => programTypes.find(x => x.id === id)!.label;
+/** The type label for the ADIVAS school site. Its only 'foundation' programmes are the two young-learner AI courses, so they are labelled by audience, not as a generic Beginner type (TCPS keeps programTypeLabel). */
+export const schoolTypeLabel = (id: ProgramType) => id === 'foundation' ? 'Young learners' : programTypeLabel(id);
 export const subjectLabel = (id: Subject) => subjects.find(x => x.id === id)!.label;
 export const normalizeLevel = (id: string) => ['foundation', 'foundational', 'basic'].includes(id.toLowerCase()) ? 'beginner' : id;
 export const levelLabel = (id: Level) => levels.find(x => x.id === id)!.label;
@@ -174,37 +193,29 @@ export const durationBands = [
 ] as const;
 export type DurationBand = (typeof durationBands)[number]['id'];
 
-export type Filters = {query?: string; programType?: string; subject?: string; level?: string; duration?: string};
-
-/** Lower-case words only: "E-Commerce" and "e commerce" both become "e commerce". */
-const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim();
-/** Alternative names people type, added to what a programme is searched by. */
-const ALIASES: [RegExp, string][] = [[/\be commerce\b/, 'ecommerce online shop online selling'], [/\bmicrosoft office\b|\bms office\b/, 'msoffice ms office microsoft office'], [/\bartificial intelligence\b/, 'ai'], [/\bmachine learning\b/, 'ml'], [/\bjavascript\b/, 'js'], [/\bpower bi\b/, 'powerbi'], [/\bcyber ?security\b/, 'cybersecurity security'], [/\bautocad\b/, 'cad'], [/\bdevops\b/, 'cloud'], [/\bc\+\+\b/, 'cpp']];
-/** Words and joined forms to search a programme by. */
-const haystack = (c: Course) => { let h = norm(`${c.id} ${c.title} ${c.summary} ${c.topics.join(' ')}`); for (const [re, add] of ALIASES) if (re.test(h)) h += ' ' + add; return h; };
+export type Filters = {query?: string; group?: string; programType?: string; subject?: string; level?: string; duration?: string};
 
 /**
- * Course search that forgives spacing, hyphens, case and joined words: "ecommerce", "e-commerce" and "e commerce" all find the same programmes,
- * and every word the person typed must appear somewhere in the programme's title, summary, topics or alternative names.
+ * Course search and filters. Text search is shared with the quick-search box and "Ask ADIVAS" (lib/course-search.ts): it forgives spacing, hyphens,
+ * case, joined words, part-typed words and one wrong letter, and returns the best match first when a query is typed.
  */
 export function filterCourses(list: readonly Course[], f: Filters): Course[] {
-  const q = norm(f.query || ''), words = q ? q.split(' ') : [], joined = q.replace(/ /g, '');
   const band = durationBands.find(b => b.id === f.duration);
-  return list.filter(c => {
+  const pool = list.filter(c => {
+    if (f.group && groupOf(c) !== f.group) return false;
     if (f.programType && c.programType !== f.programType) return false;
     if (f.subject && c.subject !== f.subject) return false;
     if (f.level && c.level !== normalizeLevel(f.level)) return false;
     if (band && !band.test(c.weeks)) return false;
-    if (!q) return true;
-    const h = haystack(c);
-    return words.every(w => h.includes(w)) || h.replace(/ /g, '').includes(joined);
+    return true;
   });
+  return f.query && f.query.trim() ? searchCourses(pool, f.query, {loose: false}).items : pool;
 }
 
 /** Related programmes: same subject, nearest level rank first. Used for "where next" suggestions. */
 export function relatedCourses(course: Course, limit = 3): Course[] {
   const rank = (l: Level) => levels.find(x => x.id === l)!.rank;
-  return courses
+  return publicCourses
     .filter(c => c.id !== course.id && c.subject === course.subject)
     .sort((a, b) => Math.abs(rank(a.level) - rank(course.level)) - Math.abs(rank(b.level) - rank(course.level)) || a.title.localeCompare(b.title))
     .slice(0, limit);

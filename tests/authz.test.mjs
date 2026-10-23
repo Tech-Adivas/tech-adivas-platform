@@ -22,14 +22,16 @@ test('anonymous visitors cannot read the fee schedule or a quotation', async () 
   await denied(fees.myInvoices(db, null));
 });
 
-test('learners, parents, trainers and academic heads cannot read fee data', async () => {
-  for (const u of ['l1', 'p1', 't1', 'ah']) { await denied(fees.feeSchedule(db, as(u))); await denied(fees.quoteFee(db, as(u), 'cloud-devops')); }
+test('learners, parents and trainers cannot read fee data; the academic head can, to check fee changes', async () => {
+  for (const u of ['l1', 'p1', 't1']) { await denied(fees.feeSchedule(db, as(u))); await denied(fees.quoteFee(db, as(u), 'cloud-devops')); }
+  await fees.feeSchedule(db, as('ah'));                                   // the academic head checks fee changes, so can read the schedule
+  assert.equal((await fees.quoteFee(db, as('ah'), 'cloud-devops')).amount, 34900);
 });
 
-test('only finance and super-admin roles have fee permissions in the matrix', () => {
+test('only finance, academic head and super-admin roles have fee permissions in the matrix', () => {
   for (const [role, perms] of Object.entries(rbac.roleMatrix)) {
     const hasFee = perms.some(p => p.startsWith('fees.read') || p === 'fees.approve' || p === 'fees.propose');
-    assert.equal(hasFee, ['super_admin', 'finance_admin'].includes(role), role);
+    assert.equal(hasFee, ['super_admin', 'finance_admin', 'academic_head'].includes(role), role);
   }
   assert.ok(!rbac.roleMatrix.counsellor.includes('fees.quote'), 'counsellors need an explicit grant');
 });
@@ -53,19 +55,33 @@ test('finance and super-admin roles can read the schedule; institute administrat
   for (const u of ['f1', 'sa']) { const s = await fees.feeSchedule(db, as(u)); assert.equal(s.fees.find(f => f.course_id === 'cloud-devops').amount, 34900); }
 });
 
-test('fee changes use maker-checker: proposer cannot approve; finance cannot approve; a second approver can', async () => {
+test('fee changes use maker-checker: proposer cannot approve; learners, trainers and institute administrators cannot; a second approver can', async () => {
   await denied(fees.proposeFee(db, as('l1'), 'dca', 13900, 'learner should not propose'));
   await denied(fees.proposeFee(db, as('f1'), 'dca', -1, 'negative amount invalid'), 400);
   await denied(fees.proposeFee(db, as('f1'), 'dca', 13900, 'short'), 400);
   const {id} = await fees.proposeFee(db, as('f1'), 'dca', 13900, 'Market review: align with similar diplomas');
   await denied(fees.proposeFee(db, as('f2'), 'dca', 14000, 'second pending proposal for same course'), 409);
-  await denied(fees.decideFee(db, as('f1'), id, true));               // finance has no fees.approve
+  await denied(fees.decideFee(db, as('f1'), id, true));               // the proposer cannot approve their own change
   await denied(fees.decideFee(db, as('t1'), id, true));
   await denied(fees.decideFee(db, as('a1'), id, true));               // institute administrators no longer approve fees
   assert.equal((await fees.quoteFee(db, as('f1'), 'dca')).amount, 12900, 'unchanged until approved');
   await fees.decideFee(db, as('sa'), id, true);
   assert.equal((await fees.quoteFee(db, as('f1'), 'dca')).amount, 13900);
   await denied(fees.decideFee(db, as('sb'), id, true), 409);          // already decided
+});
+
+test('finance and the academic head check each other; neither approves their own change', async () => {
+  await pg.exec("INSERT INTO courses(id,title,category,summary,duration,fee,weeks) VALUES ('doa-coa','DOA','Diploma','s','24w',0,24)");
+  const a = await fees.proposeFee(db, as('f1'), 'doa-coa', 9900, 'Finance proposes; the academic head decides');
+  await denied(fees.decideFee(db, as('f1'), a.id, true));
+  await fees.decideFee(db, as('ah'), a.id, true);
+  assert.equal((await fees.feeSchedule(db, as('f1'))).fees.find(f => f.course_id === 'doa-coa').amount, 9900);
+  const b = await fees.proposeFee(db, as('ah'), 'doa-coa', 10400, 'The academic head proposes; finance decides');
+  assert.equal((await fees.feeSchedule(db, as('ah'))).canApprove, true);
+  await denied(fees.decideFee(db, as('ah'), b.id, true));
+  await fees.decideFee(db, as('f1'), b.id, true);
+  assert.equal((await fees.feeSchedule(db, as('f2'))).fees.find(f => f.course_id === 'doa-coa').amount, 10400);
+  for (const u of ['t1', 'a1', 'l1']) await denied(fees.proposeFee(db, as(u), 'doa-coa', 11000, 'not allowed to propose'));
 });
 
 test('an approver cannot approve their own proposal, in the service or directly in the database', async () => {
@@ -151,6 +167,8 @@ test('lead data is scoped: counsellors only see and change their own leads', asy
   await leads.updateLead(db, as('c1'), dcaLead, {status: 'contacted', nextFollowUp: now + 86400000});
   await denied(leads.updateLead(db, as('c1'), dcaLead, {status: 'bogus'}), 400);
   await denied(leads.updateLead(db, as('c1'), dcaLead, {status: 'enrolled'}));         // only admins mark enrolled
+  // Transition table (2026-10-21): enrolment must follow an admission offer.
+  for (const st of ['qualified', 'admission_offered']) await leads.updateLead(db, as('a1'), dcaLead, {status: st});
   await leads.updateLead(db, as('a1'), dcaLead, {status: 'enrolled'});
   assert.equal((await leads.listLeads(db, as('a1'))).length >= 3, true);
   // an enrolled lead is closed: the same phone can enquire again and creates a fresh open lead

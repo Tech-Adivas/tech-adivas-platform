@@ -1,3 +1,4 @@
+import {setSessionOnline, setBatchMeeting, joinSession} from '@/lib/online';
 import {Denied} from '@/lib/rbac';
 import {assignWritten,cancelWritten} from '@/lib/written-delivery';
 import {database, sessionActor} from '@/lib/security';
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
     switch (op) {
       case 'batches': return json({batches: await ops.trainerBatches(db, actor), canDelete: !!actor && ['super_admin', 'institute_admin', 'admin'].includes(actor.role)});
       case 'batch-delete-check': await ops.requirePermission(db, actor, 'batches.manage'); return json({blockers: await ops.batchDeleteBlockers(db, id)});
-      case 'attendance-board': return json(await ops.attendanceBoard(db, actor));
+      case 'attendance-board': return json(await ops.attendanceBoard(db, actor, Date.now(), {includeFinished: p.get('finished') === '1'}));
       case 'roster': return json(await ops.batchRoster(db, actor, id));
       case 'sessions': return json({sessions: await ops.batchSessions(db, actor, id)});
       case 'sheet': return json(await ops.attendanceSessionSheet(db, actor, id));
@@ -59,8 +60,11 @@ export async function POST(request: Request) {
       case 'end-timetable': return json(await TT.endTimetable(db, actor, s(b.ruleId), b.fromDate));
       case 'schedule': return json(await ops.scheduleSession(db, actor, b as any));
       case 'cancel-session': return json(await ops.cancelSession(db, actor, s(b.sessionId), b.reason));
-      case 'reschedule': return json(await ops.rescheduleSession(db, actor, s(b.sessionId), b.starts, b.ends));
-      case 'mark-attendance': return json(await ops.markAttendance(db, actor, s(b.sessionId), b.entries));
+      case 'reschedule': return json(await ops.rescheduleSession(db, actor, s(b.sessionId), b.starts, b.ends, b.allowHoliday === true));
+      case 'set-session-online': return json(await setSessionOnline(db, actor, s(b.sessionId), b));
+      case 'join-session': return json(await joinSession(db, actor, s(b.sessionId)));          // a trainer or administrator opening the link to start the class
+      case 'set-batch-meeting': return json(await setBatchMeeting(db, actor, s(b.batchId), b.url));
+      case 'mark-attendance': return json(await ops.markAttendance(db, actor, s(b.sessionId), b.entries, Date.now(), b.reason));
       case 'set-holiday': return json(await ops.setHoliday(db, actor, b.day, b.name));
       case 'remove-holiday': return json(await ops.removeHoliday(db, actor, s(b.day)));
       case 'assign-written': return json(await assignWritten(db,actor,s(b.assignmentId),s(b.batchId)));

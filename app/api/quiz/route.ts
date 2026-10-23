@@ -5,7 +5,7 @@ import {providerFromEnv, tutorAvailable} from '@/lib/tutor';
 import {getContent} from '@/lib/content-store';
 import {database, sessionActor} from '@/lib/security';
 import * as quiz from '@/lib/quiz';
-import {assignmentOverview, assignQuiz, cancelAssignment} from '@/lib/quiz-assign';
+import {assignmentOverview, assignQuiz, cancelAssignment, extendAssignment} from '@/lib/quiz-assign';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
 
@@ -22,10 +22,12 @@ export async function GET(request: Request) {
       case 'available': return json({quizzes: await quiz.availableQuizzes(db, actor)});
       case 'attempts': return json({attempts: await quiz.myAttempts(db, actor)});
       case 'result': return json(await quiz.getResult(db, actor, id));
-      case 'questions': return json({questions: await quiz.listQuestions(db, actor, course, s(p.get('status')) || undefined)});
+      case 'questions': return json({questions: await quiz.listQuestions(db, actor, course, s(p.get('status')) || undefined, {difficulty: s(p.get('difficulty'), 3), tier: s(p.get('tier'), 20), skill: s(p.get('skill')), outcome: s(p.get('outcome'), 20)})});
       case 'quizzes': return json({quizzes: await quiz.listQuizzes(db, actor, course)});
+      case 'staff-attempt': return json({attempt: await quiz.staffAttempt(db, actor, id)});
       case 'staff-attempts': return json({attempts: await quiz.listAttempts(db, actor, id)});
       case 'analytics': return json(await quiz.quizAnalytics(db, actor, id));
+      case 'release-preview': return json(await quiz.releasePreview(db, actor, id, s(p.get('assignmentId'))));
       default: return json({error: 'Unknown operation.'}, 400);
     }
   } catch (e) { return fail(e); }
@@ -53,9 +55,13 @@ export async function POST(request: Request) {
       case 'archive-quiz': return json(await quiz.archiveQuiz(db, actor, s(b.quizId)));
       case 'set-pool': return json(await quiz.setQuizPool(db, actor, s(b.quizId), Array.isArray(b.questionIds) ? b.questionIds.map(x => s(x)) : []));
       case 'submit-quiz': return json(await quiz.submitQuizForReview(db, actor, s(b.quizId)));
+      case 'send-back-quiz': return json(await quiz.sendBackQuiz(db, actor, s(b.quizId), b.reason));
+      case 'withdraw-quiz': return json(await quiz.withdrawQuiz(db, actor, s(b.quizId)));
       case 'approve-quiz': return json(await quiz.approveQuiz(db, actor, s(b.quizId)));
       case 'publish-quiz': return json(await quiz.publishQuiz(db, actor, s(b.quizId)));
       case 'release': return json(await quiz.releaseResults(db, actor, s(b.quizId), s(b.assignmentId) || undefined));
+      case 'unrelease': return json(await quiz.unreleaseResults(db, actor, s(b.quizId), s(b.assignmentId)));
+      case 'extend-assignment': return json(await extendAssignment(db, actor, s(b.assignmentId), b.closes));
       case 'assign-quiz': return json(await assignQuiz(db, actor, {quizId: s(b.quizId), batchId: s(b.batchId), opens: b.opens, closes: b.closes, afterWeek: b.afterWeek}));
       case 'cancel-assignment': return json(await cancelAssignment(db, actor, s(b.assignmentId)));
       case 'override': return json(await quiz.overrideMarks(db, actor, s(b.attemptId), s(b.questionId), b.marks, b.reason));

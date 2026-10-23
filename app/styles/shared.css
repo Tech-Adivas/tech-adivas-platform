@@ -22,7 +22,7 @@ p{line-height:1.8}
 .premium-hero-copy>p{font-size:1.04rem;line-height:1.8;letter-spacing:-.015em}
 .premium-hero .hero-actions{gap:24px;margin-top:24px}
 .hero-secondary{border-bottom:1px solid var(--line);padding:12px 0}
-.hero-signature{display:flex;align-items:center;gap:14px;font-size:.6rem;letter-spacing:.2em;font-weight:700;margin-top:18px;color:var(--muted)}
+.hero-signature{display:flex;align-items:center;gap:14px;font-size:.85rem;letter-spacing:.04em;font-weight:700;margin-top:18px;color:var(--muted)}
 .signature-line{width:35px;height:1px;background:var(--red)}
 .premium-hero-art{position:relative;min-width:0;margin:0}
 .premium-art{height:auto;aspect-ratio:4/3;background:none;isolation:auto;position:relative;border-radius:6px;overflow:hidden}
@@ -303,7 +303,7 @@ form label{font-size:.75rem;line-height:1.7}
  .premium-hero-copy>p{font-size:.95rem}
  .premium-hero .hero-actions{margin-top:22px;gap:24px}
  .hero-secondary{font-size:.8rem}
- .hero-signature{font-size:.56rem;margin-top:16px}
+ .hero-signature{margin-top:16px}
  .premium-hero-art{margin:0 auto;width:min(480px,100%);max-height:none}
  .premium-art{width:100%;height:auto;aspect-ratio:4/3}
  .premium-values .wrap{display:grid;grid-template-columns:1fr 1fr;gap:15px 25px;padding-block:21px;font-size:.67rem}
@@ -1109,7 +1109,18 @@ html[data-theme=dark] .rh-pathlist strong{color:var(--color-ink)!important}
 .rs-verified{background:var(--color-page);border-radius:6px;padding:2px 12px 10px;margin-top:16px}
 @media(max-width:560px){.rs-two{grid-template-columns:1fr}}
 @media print{
-  body *{visibility:hidden!important}
+  body:has(.rs-sheet) *{visibility:hidden!important}   /* only while printing the resume sheet; other pages print normally */
   .rs-verified{background:none;border:1px solid #bbb}
   @page{margin:16mm}
 }
+
+/* Chat bubbles (tutor panel, mock interview): theme tokens so they read in light and dark. */
+.chat-log{display:grid;gap:8px;margin:8px 0}
+.chat-bubble{max-width:90%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;justify-self:start;background:var(--color-surface);color:var(--color-text,var(--color-ink));border:1px solid var(--color-line)}
+.chat-bubble.me{justify-self:end;background:var(--color-brand-soft);border-color:var(--color-brand-soft)}
+.chat-report{display:grid;gap:6px;margin-top:6px;white-space:normal}.chat-report textarea{width:100%}
+
+/* Resume print: page margins, no split sections, and a plain white sheet whatever the theme. */
+@page{margin:14mm}
+@media print{.rs-sheet{background:#fff!important;color:#000!important}.rs-sheet section,.rs-sheet .rs-item{break-inside:avoid}}
+.cl-selfform textarea{width:100%}.cl-selfform .cl-self{margin:0 0 10px}

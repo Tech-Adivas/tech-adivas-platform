@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {loadLib} from './load-ts.mjs';
 import {newDb} from './pg-adapter.mjs';
 const load=await loadLib(['public-course-overview','curriculum-access']);
@@ -8,13 +8,24 @@ const {publicCourseOverview}=await load('public-course-overview');
 const {mayReadCurriculum}=await load('curriculum-access');
 test('public overview keeps concepts and selected trials but excludes private teaching material',()=>{
  const c=JSON.parse(readFileSync('content/courses/python-foundation-programming-foundation-with-python.json'));
- c.weeks[0].lab='PRIVATE_LAB';c.weeks[0].homework='PRIVATE_HOMEWORK';c.weeks[0].deliverable='PRIVATE_DELIVERABLE';
+ c.weeks[0].lab='PRIVATE_LAB';c.weeks[0].homework='PRIVATE_HOMEWORK';c.weeks[1].deliverable='PRIVATE_DELIVERABLE';   // week 2 is a hand-over week (two modules share it), so no module publishes its deliverable as its finish line
  c.syllabus.modules[0].units=['PRIVATE_SYLLABUS'];c.lessons[0].resources=[{type:'file',title:'Private file',fileId:'PRIVATE_FILE'}];
  const p=publicCourseOverview(c),s=JSON.stringify(p);
  assert.equal(p.concepts.length,c.weeks.length);assert.equal(p.modules.length,c.modules.length);
  assert.ok(p.samples.length<=2);assert.equal(p.trial.length,3);
  for(const token of ['PRIVATE_LAB','PRIVATE_HOMEWORK','PRIVATE_DELIVERABLE','PRIVATE_SYLLABUS','PRIVATE_FILE'])assert.ok(!s.includes(token),token);
  assert.deepEqual(Object.keys(p.concepts[0]).sort(),['concept','title','week']);
+});
+test('each module "You finish with" line is the deliverable of one of that module\'s own weeks, never another module\'s',()=>{
+ for(const f of readdirSync('content/courses').filter(f=>f.endsWith('.json'))){
+  const c=JSON.parse(readFileSync('content/courses/'+f)),p=publicCourseOverview(c),sentence=t=>(t||'').trim().split(/(?<=[.;])\s/)[0].replace(/[.;]$/,'');
+  p.modules.forEach((m,i)=>{
+   if(!m.finish)return;const mod=c.modules[i],own=c.weeks.filter(w=>mod.weeks.includes(w.n));
+   assert.ok(own.some(w=>m.finish.startsWith(sentence(w.deliverable).slice(0,60).replace(/…$/,''))),f+': '+mod.title+' finish line is not from its own weeks');
+   const others=c.weeks.filter(w=>!mod.weeks.includes(w.n));
+   assert.ok(!others.some(w=>w.deliverable&&m.finish===sentence(w.deliverable)),f+': '+mod.title+' ends with another module\'s deliverable');
+  });
+ }
 });
 test('full curriculum admits academic staff, assigned trainers and active enrolled learners only',async()=>{
  const {db,pg}=await newDb();try{

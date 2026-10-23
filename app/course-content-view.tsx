@@ -1,6 +1,6 @@
 import {moduleTopics} from '@/lib/module-topics';
 import {Diagram} from './diagram';
-import {INTENSIVE_HOURS_PER_WEEK, durationLabel, intensiveWeeks} from '@/lib/taxonomy';
+import {durationLabel} from '@/lib/taxonomy';
 import {PracticeLab} from './practice-lab';
 import {tiers, type CourseContent} from '@/lib/course-content';
 import {PrintButton} from './print-button';
@@ -30,9 +30,7 @@ export function CourseContentView({c, meta, weeklyPlan = false}: {c: CourseConte
           <div><dt>Level</dt><dd>{meta.level}</dd></div>
           <div><dt>Programme type</dt><dd>{meta.programType}</dd></div>
           <div><dt>Subject area</dt><dd>{meta.subject}</dd></div>
-          <div><dt>Duration</dt><dd>{durationLabel(meta.weeks)} (proposed)</dd></div>
-          <div><dt>Training hours</dt><dd>{meta.hours} hours · about {meta.hoursPerWeek} a week</dd></div>
-          {intensiveWeeks(meta.hours, meta.weeks) && <div><dt>Pace options</dt><dd>Standard: {durationLabel(meta.weeks)} at about {meta.hoursPerWeek} hours a week. Intensive (estimate): about {intensiveWeeks(meta.hours, meta.weeks)} weeks at {INTENSIVE_HOURS_PER_WEEK} hours a week (three hours a day, six days). A counsellor confirms what is available.</dd></div>}
+          <div><dt>Duration</dt><dd>{durationLabel(meta.weeks)}</dd></div>
           <div><dt>Structure</dt><dd>{c.modules.length} modules · {c.weeks.length} weekly plans with a {c.weeks.some(w => w.homework) ? 'lab, homework, deliverable and checkpoint' : 'practical, deliverable and checkpoint'} · {c.projects.length} {c.syllabus ? 'portfolio project' : 'project'}{c.projects.length > 1 ? 's' : ''}</dd></div>
           <div><dt>Language</dt><dd>English. School-level practice questions and explanations also have Tamil</dd></div>
           <div><dt>Prerequisites</dt><dd>{c.prerequisites.join(' ')}</dd></div>
@@ -50,7 +48,7 @@ export function CourseContentView({c, meta, weeklyPlan = false}: {c: CourseConte
         <h3 className="cc-h3">Syllabus overview</h3>
         <ol className="cc-modlist">
           {c.modules.map((m, i) => { const units = moduleTopics(c, m.id).map(u => u.replace(/^Unit [\d.]+: /, '')), lab = sy?.modules[i]?.labBrief; return (
-            <li key={m.id}><span aria-hidden="true">{i + 1}</span><div><strong>{m.title}</strong><small>Week{m.weeks.length > 1 ? 's' : ''} {m.weeks[0]}{m.weeks.length > 1 ? '–' + m.weeks[m.weeks.length - 1] : ''}{m.hours ? ` · ${m.hours} hours${m.theory !== undefined && m.practical !== undefined ? ` (${m.practical} hands-on)` : ''}` : ''}</small><p>{m.objective}</p>
+            <li key={m.id}><span aria-hidden="true">{i + 1}</span><div><strong>{m.title}</strong><small>Week{m.weeks.length > 1 ? 's' : ''} {m.weeks[0]}{m.weeks.length > 1 ? '–' + m.weeks[m.weeks.length - 1] : ''}</small><p>{m.objective}</p>
               <ul className="cc-units">{units.slice(0, 4).map(u => <li key={u}>{u}</li>)}</ul>
               {units.length > 4 && <details className="cc-more"><summary>{units.length - 4} more topics</summary><ul className="cc-units">{units.slice(4).map(u => <li key={u}>{u}</li>)}</ul></details>}
               {lab && <p className="cc-hands"><b>Hands-on:</b> {lab}</p>}</div></li>); })}

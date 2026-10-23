@@ -6,6 +6,7 @@ import {createResetToken, completeReset, RESET_TTL_MS} from '@/lib/reset';
 import {sendMail} from '@/lib/mailer';
 import {publicBaseUrl} from '@/lib/origin';
 import {Denied, requirePermission} from '@/lib/rbac';
+import {mayCreateRole} from '@/lib/invite';
 import {fail, json, readJson} from '../_http';
 import {cookies} from 'next/headers';
 export const dynamic = 'force-dynamic';
@@ -76,8 +77,10 @@ export async function POST(request: Request) {
       const actor = await sessionActor();
       await requirePermission(db, actor, 'permissions.grant');
       const target = s(b.userId, 100);
-      if (!await db.prepare('SELECT 1 AS ok FROM students WHERE id=?').bind(target).first()) throw new Denied(404, 'Account not found.');
+      const t = await db.prepare('SELECT role FROM students WHERE id=?').bind(target).first<{role: string}>();
+      if (!t) throw new Denied(404, 'Account not found.');
       if (target === actor!.id) throw new Denied(403, 'Another administrator must reset your authenticator.');
+      if (!mayCreateRole(actor!.role, t.role)) throw new Denied(403, 'Only a super administrator can reset the authenticator of an administrator or Finance account.');
       await resetMfa(db, actor!.id, actor!.role, target);
       return json({ok: true});
     }

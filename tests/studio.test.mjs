@@ -146,7 +146,8 @@ test('periodic review: due versions are listed, flagged versions stay live', asy
   await S.flagForReview(db, as('ah'), CB);
   const live = await S.liveVersion(db, CB);
   assert.deepEqual([live.version, live.status], [3, 'scheduled_review']);                                    // still live
-  await denied(S.flagForReview(db, as('ah'), CB), 404);                                                      // nothing in the published state now
+  assert.equal((await S.flagForReview(db, as('ah'), CB)).already, true);                                    // flagging again is harmless
+  await denied(S.flagForReview(db, as('ah'), 'dca'), 404);                                                  // a course with nothing live cannot be flagged
   const d4 = await S.startDraft(db, as('t1'), CB, baseline); await fix(d4.id, as('t1'), null);
   await S.submitForReview(db, as('t1'), d4.id); await S.reviewVersion(db, as('ah'), d4.id, true); await S.publishVersion(db, as('ah'), d4.id);
   assert.deepEqual((await S.listVersions(db, as('ah'), CB)).filter(v => v.version >= 3).map(v => [v.version, v.status]), [[4, 'published'], [3, 'archived']]);
@@ -208,4 +209,15 @@ test('version review controls match permission and ownership, without exposing m
   assert.equal(approved.reviewer, 'Name ah2');
   assert.equal((await S.getVersion(db, as('t1'), draft.id)).canPublish, false);
   await S.archiveVersion(db, as('ah'), draft.id);
+});
+
+test('a publish that loses a race to a discard leaves the live version in place', async () => {
+  const approved = async text => { const d = await S.startDraft(db, as('t1'), CB, baseline); await fix(d.id, as('t1'), b => { b.oneLineOutcome = text; }); await S.submitForReview(db, as('t1'), d.id); await S.reviewVersion(db, as('ah2'), d.id, true); return d; };
+  const d3 = await approved('Use a computer confidently: manage files, stay safe online, and make a document and spreadsheet at work.');
+  await S.publishVersion(db, as('ah'), d3.id);
+  const liveBefore = (await S.liveVersion(db, CB)).version;
+  const d4 = await approved('Use a computer confidently: manage files, stay safe online, and build a simple document and spreadsheet.');
+  const racing = {...db, batch: async list => { await pg.query("UPDATE course_content_versions SET status='archived' WHERE id=$1", [d4.id]); return db.batch(list); }};   // the new version is discarded just before the write
+  await denied(S.publishVersion(racing, as('ah'), d4.id), 409);
+  assert.equal((await S.liveVersion(db, CB)).version, liveBefore, 'the course still has its live version');
 });

@@ -4,6 +4,7 @@ import {queueEmail, flushOutbox} from './outbox';
 import {CONTACT_EMAIL, contactInbox} from './site';
 import {check, email as emailRule, line, name as nameRule, paragraph, phone as phoneRule} from './validate';
 import {assertValid} from './invalid';
+import {TCPS_SITE} from './sites';
 
 /**
  * Public enquiries (corporate and school contact forms). The row is stored first; e-mails go through the outbox, so a mail
@@ -35,11 +36,13 @@ export async function saveEnquiry(db: Db, input: EnquiryInput, education: boolea
 }
 
 /** Staff notification and applicant confirmation for a NEW admissions lead (not for a repeat of an open one). */
-export async function queueLeadEmails(db: Db, lead: {id: string; name: string; email: string; phone: string; requestType: string; courseTitle: string; message: string; contactPref: string}, now = Date.now()) {
-  const kind = ({fee_request: 'fee request', demo: 'demo class request', callback: 'callback request', counselling: 'counselling request', visit: 'centre visit request'} as Record<string, string>)[lead.requestType] || 'enquiry';
-  await queueEmail(db, {kind: 'lead-staff', to: contactInbox(), subject: `New ADIVAS ${kind}${lead.courseTitle ? ': ' + lead.courseTitle : ''}`, dedupeKey: `lead:${lead.id}`,
-    body: `A new ${kind} was submitted on the ADIVAS website.\n\nName: ${lead.name}\nPhone: ${lead.phone}\nEmail: ${lead.email || 'not given'}\nPrefers: ${lead.contactPref}\nProgramme: ${lead.courseTitle || 'not specified'}\n\nMessage:\n${lead.message || '(none)'}\n\nOpen the admissions workspace to assign and follow up. Reference: ${lead.id}`}, now);
-  if (lead.email) await queueEmail(db, {kind: 'lead-confirm', to: lead.email, subject: 'We received your request | ADIVAS School', dedupeKey: `lead-confirm:${lead.id}`,
-    body: `Hello ${lead.name},\n\nThank you for contacting ADIVAS School of Future Technologies. We have received your ${kind} and a counsellor will contact you by ${lead.contactPref === 'email' ? 'email' : lead.contactPref}. No payment is needed to ask.\n\nQuestions in the meantime: ${CONTACT_EMAIL}\n\nADIVAS`}, now);
+export async function queueLeadEmails(db: Db, lead: {id: string; name: string; email: string; phone: string; requestType: string; courseTitle: string; message: string; contactPref: string; site?: string}, now = Date.now()) {
+  const tcps = lead.site === 'tcps';   // a TCPS enquiry never carries ADIVAS wording
+  const kind = ({fee_request: 'fee request', demo: 'demo class request', callback: 'callback request', counselling: 'counselling request', visit: tcps ? 'centre visit request' : 'visit request'} as Record<string, string>)[lead.requestType] || 'enquiry';
+  await queueEmail(db, {kind: 'lead-staff', to: contactInbox(), subject: `New ${tcps ? TCPS_SITE.short : 'ADIVAS'} ${kind}${lead.courseTitle ? ': ' + lead.courseTitle : ''}`, dedupeKey: `lead:${lead.id}`,
+    body: `A new ${kind} was submitted on the ${tcps ? TCPS_SITE.short : 'ADIVAS'} website.\n\nName: ${lead.name}\nPhone: ${lead.phone}\nEmail: ${lead.email || 'not given'}\nPrefers: ${lead.contactPref}\nProgramme: ${lead.courseTitle || 'not specified'}\n\nMessage:\n${lead.message || '(none)'}\n\nOpen the admissions workspace to assign and follow up. Reference: ${lead.id}`}, now);
+  if (lead.email) await queueEmail(db, {kind: 'lead-confirm', to: lead.email, subject: tcps ? `We received your request | ${TCPS_SITE.name}` : 'We received your request | ADIVAS School', dedupeKey: `lead-confirm:${lead.id}`,
+    body: tcps ? `Hello ${lead.name},\n\nThank you for contacting ${TCPS_SITE.name}. We have received your ${kind} and a counsellor will contact you by ${lead.contactPref === 'email' ? 'email' : lead.contactPref}. No payment is needed to ask.\n\nQuestions in the meantime: call ${TCPS_SITE.phone}\n\n${TCPS_SITE.name}`
+      : `Hello ${lead.name},\n\nThank you for contacting ADIVAS School of Future Technologies. We have received your ${kind} and a counsellor will contact you by ${lead.contactPref === 'email' ? 'email' : lead.contactPref}. No payment is needed to ask.\n\nQuestions in the meantime: ${CONTACT_EMAIL}\n\nADIVAS`}, now);
   await flushOutbox(db, 5, now).catch(() => {});
 }

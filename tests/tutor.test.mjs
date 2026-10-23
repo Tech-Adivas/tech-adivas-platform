@@ -76,7 +76,7 @@ test('reports show staff only the flagged exchange', async () => {
   await denied(T.reportAnswer(db, as('l1'), a.id, 'no'), 400);
   await T.reportAnswer(db, as('l1'), a.id, 'This answer is wrong');
   await denied(T.reportAnswer(db, as('l1'), a.id, 'This answer is wrong'), 409);
-  await denied(T.listReports(db, as('l1')), 403); await denied(T.listReports(db, as('t1')), 403);
+  await denied(T.listReports(db, as('l1')), 403); assert.equal((await T.listReports(db, as('t1'))).length, 0);   // a trainer sees only reports about courses they teach (none here)
   const rs = await T.listReports(db, as('ah'));
   assert.equal(rs.length, 1); assert.equal(rs[0].question, 'second question that is wrong'); assert.equal(rs[0].answer, 'A wrong answer');
   assert.ok(!JSON.stringify(rs).includes('first private question'), 'the rest of the conversation stays private');
