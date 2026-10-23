@@ -3,7 +3,7 @@
 // (so the check uses real records from the demo data). The certificate check, shared passport and studio preview use the records the demo
 // seed creates (`links` in .local/test-credentials.json); without them they are visited in their not-found state. Every page in app/ appears here at least once; tests/audit-plan.test.mjs checks that.
 export const PUBLIC = ['/', '/services', '/readiness', '/contact', '/privacy', '/engineering', '/school', '/school/courses', '/school/courses/python-full-stack-genai', '/school/courses/python-full-stack-genai/curriculum',
-  '/school/courses/ai-productivity', '/school/how-you-learn', '/school/challenge', '/school/routes', '/school/routes/software-development', '/school/certificates', '/school/contact', '/school/privacy', '/school/sample',
+  '/school/courses/ai-productivity', '/school/how-you-learn', '/school/challenge', '/school/routes', '/school/routes/software-development', '/school/certificates', '/school/placements', '/school/contact', '/school/privacy', '/school/sample',
   '/school/path', '/school/help', '/verify', '/learn', '/learn/reset', '/learn/privacy', '/tcps', '/tcps/courses', '/tcps/courses/dca', '/tcps/contact', '/tcps/privacy'];
 
 export function plan(creds, links = {}) {
