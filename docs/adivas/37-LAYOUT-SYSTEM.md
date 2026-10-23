@@ -93,3 +93,53 @@ TOTAL FAILURES: 0
 RESULT: PASS
 ```
 Screenshots: `docs/adivas/shots-compact/` (home, courses, a course page, path with a result, contact, careers, certificates at 375 and 1440 light; home dark).
+
+---
+
+# Release 75: owner screenshot defects and the new checker rules
+
+The owner's screenshots of the live site (release 74, 2000px wide) showed defects `scripts/ui-check.mjs` did not catch, because it measured sizes and overflow but never relations between elements. Fixes are in `app/styles/sites/school-polish.css` (loads last), `app/lead-form.tsx`, `app/education.tsx` (footer), `app/school/courses/[id]/page.tsx`, `app/path-finder-client.tsx`.
+
+## New rules in `scripts/ui-check.mjs` (every page, width and theme, header and footer included)
+| Rule | Name | Fails when |
+|---|---|---|
+| A | `overlap` | two text-bearing elements (neither inside the other) have painted text rects that intersect by more than 2px. Glyph height only, clipped for line-clamp, closed `<details>` ignored. |
+| B | `align` | children of a flex row (not column, not `.row`, none taller than 96px) have text centres more than 3px apart on one line (breadcrumbs, nav, button groups, logo). |
+| C | `button` | a `.sh-btn`/`.button`/`.btn`/`.nav-cta`/`.au-btn`/`.pl-btn`/`.tc-btn`/`.cx-explore`/`.lf button`/submit button is not a pill (radius >= half its height) or is under 44px; two adjacent buttons are both filled red; adjacent buttons differ in height. |
+| D | `logo` | in header or footer the wordmark is not to the right of the mark, or the two are more than 3px off one centre line. |
+| E | `columns` | columns of a `row-cols-*` row differ in width; a grid with 3+ columns has unequal tracks. |
+| H | `columns` | stacked cards/buttons in one Bootstrap column or `.gz-sticky` differ in width or left edge. |
+| F | `edge` | an h1/h2 or a first-level block of a `.container` does not start at the container content edge (+-1px). Later columns of a grid/flex row, cards, centred text are not "first level". |
+| G | `rhythm` | an h1-h3 has less than 4px to the block above or below it. |
+
+I checked the rules do detect the owner's defects: with the fixes for the WhatsApp pill and the facts card removed, the checker reported `a.sh-btn 322px vs section#request 413px` and `dl has unequal grid columns 224/166/166/166`.
+
+## Failing list BEFORE the fixes (refined rules, 21 school pages, 375 and 1440, light)
+174 failures: `logo` 84 (footer wordmark stacked under the mark, 3 centre lines off), `button` 68 (`a.cx-explore` 36px tall 46x; `Send my request`, `Call me back`, `Ask about fee and next batch` square 8px corners, two filled red side by side; `pl-btn`/`au-btn` not pill), `rhythm` 14 (route page h2 touching the card above, role label 3.5px above card titles), `align` 4 (course breadcrumb items 11px off one line), `overlap` 4 (finder: hidden refine options inside a closed details, later recognised as a checker false positive and excluded).
+First draft of the rules on all 220 views gave 2350 findings; most were rule noise (text content boxes vs line boxes, clamped text, flex bars inside containers) and the rules were refined before the numbers above.
+Found while extending the rules (not in the owner's screenshots): between 761 and 1279px the main menu was drawn open on top of the page (`school-genz.css` forced `display:flex` for the menu from 761px while `school.css` makes it a dropdown below 1280px). Overlap rule A now counts absolutely positioned text, so this class is caught. Fixed by moving the breakpoint to 1280px.
+TCPS (production build, `APP_SURFACE=tcps`, `NEXT_DIST_DIR=.next-tcps`): with the new rules 35 failures (16+16 footer headings judged by rule F as off the container edge although they are grid columns, 3 `tc-sechead` baseline-aligned items). Its buttons were square-ish (10px radius, 48px) and were changed with the shared lead form.
+
+## After
+School: 220 page views (22 pages x 5 widths x light/dark), 44 internal links, 12 flows: 0 failures. TCPS: 25 page views: 0 failures.
+
+## Fixes
+1. Breadcrumb: one flex row, `align-items:center`, every item and separator `min-height:44px`, `margin-bottom:12px`.
+2. Rhythm: breadcrumb 12px, tag pills 12px, h1 `margin:0 0 12px`, intro directly after.
+3. WhatsApp button: `display:flex;width:100%` as the first row of the sticky column, so it has the card's width and left edge.
+4. Enquiry buttons: `lf-btn lf-btn-primary` (red pill) and `lf-btn-secondary` (outlined pill), 44px, stacked full width in `.lf-two` with equal row heights. The base is in `components/forms.css` (corporate and school), `tcps/tcps.css` (TCPS). All `LeadForm` uses (course, contact, routes, fee explorer, TCPS) now use the same pill; the single "Send my request" button is a primary pill. `a.cx-explore`, `.pl-btn`, `.au-btn` (also `app/auth.css`, `auth-editorial.css`) are pills of 44px.
+5. Course facts: `dl.row.row-cols-1.row-cols-md-3`; the fee note has a third of the card.
+6. Footer: Bootstrap `row`; `col-lg-5` brand block (logo built from the same `EducationLogo`, so mark and wordmark sit side by side as in the header; `<address>`, hours, phone), `col-lg-7` `ul.row.row-cols-2.row-cols-md-3` links, bottom bar in its own `.container`.
+7. Home finder: the empty plan card is compact (no min-height; it fills the height of the choices column) and previews the five things the plan contains. A result is taller (720-920px) and grows downward below the choices; nothing above it moves. A fixed card sized for the result would again be a tall empty card, so this trade-off was chosen on purpose.
+Also: `au-help-actions` columns equalised (`minmax(0,1fr)`), `tc-sechead` centre-aligned, route page spacing, mobile menu breakpoint.
+
+## Exceptions (rules are not relaxed; these are what is not judged and why)
+- Rule A ignores: elements inside `position:fixed` (sticky WhatsApp bar, covers content by design), `svg`, `.sr-only`, `[hidden]`, closed dialogs and closed `<details>` content (not painted), `<option>`, and anything marked `data-ui-allow-overlap` (none is marked).
+- Rule B skips rows containing a checkbox or radio (a checkbox is top-aligned beside a multi-line label), rows with a child taller than 96px (layout columns), `.row` columns.
+- Rule F skips headings in cards, in centred text, in later columns of a row, and `[data-ui-allow-offset]` (none is marked); blocks in flex/grid containers (header bar, footer bottom bar) because the container places them.
+- Rule C skips `.lf-verify` buttons (the email-code helper) and the menu button. Circular icon buttons (search, theme) are not `.sh-btn`-style buttons and are covered by the 44px tap rule.
+- The dark-theme check waits 10s (was 3s): under four parallel browsers a slow hydration produced one flaky failure; the theme was applied in every retry.
+
+## Running it
+`DEMO_PROD=1 bash scripts/demo-local.sh` then `node scripts/ui-check.mjs`. If other servers run on the same machine use `DEMO_PORT`, `DEMO_PGPORT` and `NEXT_DIST_DIR=.next-polish` so builds do not collide. TCPS: `APP_SURFACE=tcps NEXT_DIST_DIR=.next-tcps next build --webpack`, `next start -p 3413`, `APP_SURFACE=tcps node scripts/ui-check.mjs http://localhost:3413`.
+Screenshots: `docs/adivas/shots-polish/` (course page top and footer, home finder empty and with a result, contact, careers, TCPS home; 375 and 1440).

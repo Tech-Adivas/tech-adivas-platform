@@ -57,11 +57,11 @@ export default async function CoursePage({params}: Props) {
             <p className="cx-lede">{content?.oneLineOutcome || course.summary}</p>
           </div>
         </header>
-        <aside className="cx-summary course-facts" aria-label="Course facts"><dl>
-          <div><dt>Duration</dt><dd>{durationLabel(course.weeks)}</dd></div>
-          {weekly > 0 && <div><dt>Weekly time</dt><dd>About {weekly} {weekly === 1 ? 'hour' : 'hours'} a week</dd></div>}
-          <div><dt>Course fee</dt><dd><CourseFee amount={fee} />{fee ? <small style={{display: 'block'}}>{FEE_NOTE}</small> : null}</dd></div>
-          {next && <div><dt>Next batch</dt><dd>{modeLabel(next.mode)}, starts {new Date(next.startsOn).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'})}</dd></div>}
+        <aside className="cx-summary course-facts" aria-label="Course facts"><dl className="row row-cols-1 row-cols-md-3 g-3 m-0">
+          <div className="col"><dt>Duration</dt><dd>{durationLabel(course.weeks)}</dd></div>
+          {weekly > 0 && <div className="col"><dt>Weekly time</dt><dd>About {weekly} {weekly === 1 ? 'hour' : 'hours'} a week</dd></div>}
+          <div className="col"><dt>Course fee</dt><dd><CourseFee amount={fee} />{fee ? <small style={{display: 'block'}}>{FEE_NOTE}</small> : null}</dd></div>
+          {next && <div className="col"><dt>Next batch</dt><dd>{modeLabel(next.mode)}, starts {new Date(next.startsOn).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'})}</dd></div>}
         </dl></aside>
 
         {content && <CourseSummary content={content} showSchool={suitsSchool(course)} />}

@@ -44,7 +44,7 @@ test('TCPS: its own pages, sitemap, robots, share card, health check and the enq
 });
 
 test('TCPS: nothing else answers (school, learner, admin, staff and visit-counting APIs)', () => {
-  for (const p of ['/school', '/school/courses', '/learn', '/learn/course/dca', '/admin', '/admin/leads', '/verify/abc', '/api/lms', '/api/verify', '/api/e', '/api/ask', '/services', '/contact', '/privacy']) assert.equal(status(run('tcps', p, {method: 'POST'})), 404, p);
+  for (const p of ['/school', '/school/courses', '/learn', '/learn/course/dca', '/admin', '/admin/leads', '/verify/abc', '/api/lms', '/api/commercial', '/api/verify', '/api/e', '/api/ask', '/services', '/contact', '/privacy']) assert.equal(status(run('tcps', p, {method: 'POST'})), 404, p);
   for (const p of ['/school', '/learn', '/admin']) assert.equal(status(run('tcps', p)), 404, p);
 });
 
@@ -104,4 +104,8 @@ test('the /verify/<code> page is rate-limited like the JSON check: plain 429 ove
   assert.ok(run('education', '/verify/ADV-TEST-0000-0000') instanceof Promise);
   assert.ok(!(run('tcps', '/verify/ADV-TEST-0000-0000') instanceof Promise));
   assert.ok(passes(run('tcps', '/campus/tcps-lab-front.webp')) && status(run('tcps', '/campus/adivas-lab.jpg')) === 404, 'the TCPS site serves its own campus photos only');
+});
+
+test('the corporate (engineering) site never serves the internal commercial or fee APIs', () => {
+  for (const p of ['/api/commercial', '/api/commercial/x', '/api/fees']) assert.equal(status(run('engineering', p)), 404, p);
 });

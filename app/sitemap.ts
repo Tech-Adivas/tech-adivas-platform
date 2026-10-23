@@ -18,8 +18,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Last published change per course from the content studio. Pages with no real change date carry no <lastmod>: a date that changes on every request teaches search engines to ignore it.
   const touched = new Map<string, Date>();
   try { const {database} = await import('@/lib/platform'); for (const r of (await database().prepare("SELECT course_id,max(updated) AS u FROM course_content_versions WHERE status IN ('published','scheduled_review') GROUP BY course_id").all<any>()).results) touched.set(r.course_id, new Date(Number(r.u))); } catch { /* no database: fall back to the build date */ }
+  // Offer pages exist only while an offer is approved and in date, so the sitemap lists none until then.
+  let offerIds: string[] = [];
+  try { offerIds = (await (await import('@/lib/commercial-public')).publicCommercial()).offers.map(o => o.id); } catch { offerIds = []; }
   return [
     ...pages.map(p => ({url: base + p, changeFrequency: 'monthly' as const, priority: p === '/school' ? 1 : 0.7})),
+    ...offerIds.map(id => ({url: `${base}/school/offers/${id}`, changeFrequency: 'monthly' as const, priority: 0.5})),
     ...flagshipRoutes.map(r => ({url: `${base}/school/routes/${r.id}`, changeFrequency: 'monthly' as const, priority: 0.8})),
     ...courses.map(c => ({url: `${base}/school/courses/${c.id}`, ...(touched.get(c.id) ? {lastModified: touched.get(c.id)} : {}), changeFrequency: 'monthly' as const, priority: 0.6})),
   ];

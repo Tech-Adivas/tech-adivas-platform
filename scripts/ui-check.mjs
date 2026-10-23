@@ -169,6 +169,170 @@ function measure({width, tcps}) {
     if (!img.getAttribute('width') || !img.getAttribute('height')) bad('image', `${(img.currentSrc || img.src).slice(-60)} has no width/height attributes`);
     if (img.getAttribute('alt') === null) bad('image', `${(img.currentSrc || img.src).slice(-60)} has no alt attribute`);
   }
+  // ======== Layout-system rules A-G (run on header, content and footer alike). Exceptions are marked in the markup: data-ui-allow-overlap / data-ui-allow-offset, and listed in docs/adivas/37-LAYOUT-SYSTEM.md.
+  const ROOT = document.body;
+  const closedDetails = e => { const d = e.closest('details:not([open])'); return !!d && !e.closest('summary'); };   // the content of a closed <details> is not painted
+  const hiddenCtx = e => e.closest('svg,.sr-only,.visually-hidden,[hidden],dialog:not([open]),script,style,noscript,option,datalist,[data-ui-allow-overlap]') || closedDetails(e);
+  const floating = e => { for (let n = e; n && n !== ROOT; n = n.parentElement) { const p = getComputedStyle(n).position; if (p === 'absolute' || p === 'fixed') return true; } return false; };
+  const fixedCtx = e => { for (let n = e; n && n !== ROOT; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return true; return false; };
+  const textRects = el => {   // the painted boxes of the element's OWN text (not its children's): glyph-height only (line-height padding is not paint), clipped to the element when it clips (line-clamp)
+    const rs = [], cs = getComputedStyle(el), fs = px(cs.fontSize), er = rect(el), clips = cs.overflowX !== 'visible' || cs.overflowY !== 'visible';
+    for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.width > 0.5 && q.height > 0.5) {
+      const inset = Math.max(0, (q.height - fs * 0.78) / 2); let top = q.top + inset, bottom = q.bottom - inset, left = q.left, right = q.right;
+      if (clips) { top = Math.max(top, er.top); bottom = Math.min(bottom, er.bottom); left = Math.max(left, er.left); right = Math.min(right, er.right); }
+      if (bottom - top > 0.5 && right - left > 0.5) rs.push({left, right, top, bottom, width: right - left, height: bottom - top});
+    } }
+    return rs;
+  };
+  const textCentre = el => {   // vertical centre of the element's own text; an element that only wraps other blocks is judged by its box
+    const own = textRects(el); if (!own.length) { const r = rect(el); return (r.top + r.bottom) / 2; }
+    const hasBlocks = [...el.children].some(k => vis(k) && (k.textContent || '').trim() && !/^inline$/.test(getComputedStyle(k).display));
+    if (hasBlocks) { const r = rect(el); return (r.top + r.bottom) / 2; }
+    return (Math.min(...own.map(q => q.top)) + Math.max(...own.map(q => q.bottom))) / 2;
+  };
+  const isRed = c => { const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/); return !!m && (m[4] === undefined || +m[4] > 0.5) && +m[1] > +m[2] + 80 && +m[1] > +m[3] + 80; };
+  // (A) no two text-bearing elements overlap
+  {
+    const items = [];
+    for (const el of ROOT.querySelectorAll('*')) {
+      if (!vis(el) || hiddenCtx(el)) continue;
+      const rs = textRects(el); if (!rs.length || fixedCtx(el)) continue;   // absolute elements with text (a dropdown menu) count: only fixed bars are exempt
+      let l = 1e9, t = 1e9, r = -1e9, b = -1e9; for (const q of rs) { l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); }
+      items.push({el, rs, l, t, r, b});
+    }
+    items.sort((x, y) => x.t - y.t);
+    let n = 0;
+    for (let i = 0; i < items.length && n < 6; i++) for (let j = i + 1; j < items.length && items[j].t < items[i].b - 2 && n < 6; j++) {
+      const a = items[i], c = items[j];
+      if (a.l > c.r - 2 || c.l > a.r - 2 || a.el.contains(c.el) || c.el.contains(a.el)) continue;
+      const hit = a.rs.some(p => c.rs.some(q => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2));
+      if (hit) { n++; bad('overlap', `"${a.el.textContent.trim().slice(0, 24)}" (${desc(a.el)}) overlaps "${c.el.textContent.trim().slice(0, 24)}" (${desc(c.el)})`); }
+    }
+  }
+  // (B) children of a flex row sit on one centre line (the text, not just the box)
+  {
+    let n = 0;
+    for (const p of ROOT.querySelectorAll('*')) {
+      if (n > 5 || !vis(p) || hiddenCtx(p) || floating(p)) continue;
+      const s = getComputedStyle(p); if (!/flex/.test(s.display) || s.flexDirection.startsWith('column') || p.classList.contains('row')) continue;
+      const kids = [...p.children].filter(k => vis(k) && !['absolute', 'fixed'].includes(getComputedStyle(k).position) && !hiddenCtx(k));
+      if (kids.length < 2 || kids.some(k => rect(k).height > 96) || kids.some(k => k.matches('input[type=checkbox],input[type=radio]'))) continue;   // a checkbox beside a multi-line label is top-aligned on purpose   // rows of tall cards are layout columns, not text rows
+      const lines = []; for (const k of kids.sort((a, b) => rect(a).top - rect(b).top)) { const r = rect(k), ln = lines.find(L => r.top < L.bottom - 4); if (ln) { ln.kids.push(k); ln.bottom = Math.max(ln.bottom, r.bottom); } else lines.push({kids: [k], bottom: r.bottom}); }
+      for (const L of lines) {
+        if (L.kids.length < 2) continue;
+        const cs = L.kids.map(textCentre), spread = Math.max(...cs) - Math.min(...cs);
+        if (spread > 3) { n++; bad('align', `${desc(p)}: items "${L.kids.map(k => (k.textContent || '').trim().slice(0, 14)).join('" / "')}" are ${spread.toFixed(0)}px off one centre line`); break; }
+      }
+    }
+  }
+  // (C) buttons: pill radius, min-height 44, never two filled-red primaries side by side
+  {
+    const BTN = '.sh-btn,.button,.btn,.nav-cta,.wa-cta,.gd-btn,.cp-btn,.cg-btn,.rh-ghost,.au-btn,.pl-btn,.tc-btn,.cx-explore,.lf button:not(.lf-link),form button[type=submit]';
+    const btns = [...ROOT.querySelectorAll(BTN)].filter(b => vis(b) && !hiddenCtx(b) && !b.closest('.lf-verify,.menu-button'));
+    let n = 0;
+    for (const b of btns) {
+      const s = getComputedStyle(b), r = rect(b), rad = px(s.borderTopLeftRadius);
+      if (n < 6 && (rad < Math.min(r.height / 2, 999) - 0.5)) { n++; bad('button', `${desc(b)} "${b.textContent.trim().slice(0, 24)}" has radius ${s.borderTopLeftRadius}, not the pill radius`); }
+      else if (n < 6 && r.height < 43.5) { n++; bad('button', `${desc(b)} "${b.textContent.trim().slice(0, 24)}" is ${r.height.toFixed(0)}px tall (min 44)`); }
+    }
+    for (let i = 0; i < btns.length && n < 8; i++) for (let j = i + 1; j < btns.length; j++) {
+      const a = btns[i], c = btns[j], ra = rect(a), rc = rect(c);
+      const near = Math.abs(ra.top - rc.top) < 20 ? (rc.left - ra.right < 40 && ra.left - rc.right < 40) : (a.parentElement === c.parentElement && (rc.top - ra.bottom < 40 && ra.top - rc.bottom < 40) && Math.min(ra.right, rc.right) - Math.max(ra.left, rc.left) > 0);
+      if (!near) continue;
+      if (isRed(getComputedStyle(a).backgroundColor) && isRed(getComputedStyle(c).backgroundColor)) { n++; bad('button', `two filled red buttons side by side: "${a.textContent.trim().slice(0, 20)}" and "${c.textContent.trim().slice(0, 20)}"`); }
+      if (Math.abs(ra.height - rc.height) > 1 && a.parentElement === c.parentElement) { n++; bad('button', `adjacent buttons "${a.textContent.trim().slice(0, 16)}" and "${c.textContent.trim().slice(0, 16)}" differ in height (${ra.height.toFixed(0)} vs ${rc.height.toFixed(0)})`); }
+    }
+  }
+  // (D) logo mark and wordmark: side by side, one centre line (header and footer)
+  for (const lg of ROOT.querySelectorAll('.education-logo,.tc-brand')) {
+    if (!vis(lg)) continue;
+    const kids = [...lg.children].filter(vis); if (kids.length < 2) continue;
+    const mark = kids[0], word = kids[1], rm = rect(mark), rw = rect(word);
+    const where = lg.closest('footer') ? 'footer' : 'header';
+    if (rw.left < rm.right - 1) bad('logo', `${where}: the wordmark (left ${rw.left.toFixed(0)}) is not beside the mark (right ${rm.right.toFixed(0)}); it is stacked`);
+    const dc = Math.abs((rm.top + rm.bottom) / 2 - (rw.top + rw.bottom) / 2); if (dc > 3) bad('logo', `${where}: mark and wordmark are ${dc.toFixed(0)}px off one centre line`);
+  }
+  // (E) the columns of a row-cols grid are equal
+  {
+    let n = 0;
+    for (const row of ROOT.querySelectorAll('[class*=row-cols-]')) {
+      if (n > 3 || !vis(row) || hiddenCtx(row)) continue;
+      const w = [...row.children].filter(vis).map(k => rect(k).width); if (w.length < 2) continue;
+      if (Math.max(...w) - Math.min(...w) > 1.5) { n++; bad('columns', `${desc(row)} columns have widths ${w.map(x => Math.round(x)).join('/')}`); }
+    }
+  }
+  // (E2) a grid with three or more columns has equal columns (ragged footers and fact rows)
+  {
+    let n = 0;
+    for (const g of ROOT.querySelectorAll('*')) {
+      if (n > 3 || !vis(g) || hiddenCtx(g) || g.closest('[data-ui-allow-offset]')) continue;
+      const s = getComputedStyle(g); if (s.display !== 'grid' && s.display !== 'inline-grid') continue;
+      const tr = s.gridTemplateColumns.split(' ').map(parseFloat).filter(x => x > 0);
+      if (tr.length >= 3 && Math.max(...tr) - Math.min(...tr) > 1.5) { n++; bad('columns', `${desc(g)} has unequal grid columns ${tr.map(Math.round).join('/')}`); }
+    }
+  }
+  // (H) stacked cards and buttons in one column share one width and left edge (a pill above a card is the same width as the card)
+  {
+    let n = 0;
+    const cardLike2 = e => { const s = getComputedStyle(e); return px(s.borderTopWidth) > 0 || !/rgba\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor) || s.boxShadow !== 'none'; };
+    const boxed = e => {   // the visible box this child is: itself, or the only boxed thing inside a chain of single-child wrappers
+      for (let c = e, d = 0; c && d < 4; d++) {
+        if (cardLike2(c)) return c;
+        const kids = [...c.children].filter(k => vis(k) && !/^(SCRIPT|STYLE)$/.test(k.tagName)); if (kids.length !== 1) return null; c = kids[0];
+      }
+      return null;
+    };
+    for (const col of ROOT.querySelectorAll('[class*="col-"],.gz-sticky')) {
+      if (n > 2 || !vis(col) || hiddenCtx(col)) continue;
+      const cs = getComputedStyle(col); if (/flex|grid/.test(cs.display) && !cs.flexDirection.startsWith('column') && cs.display !== 'block') continue;
+      const kids = [...col.children].filter(k => vis(k) && !['absolute', 'fixed'].includes(getComputedStyle(k).position) && !/^(SCRIPT|STYLE)$/.test(k.tagName));
+      const bx = kids.map(boxed).filter(Boolean); if (bx.length < 2) continue;
+      const ws = bx.map(b => rect(b).width), ls = bx.map(b => rect(b).left);
+      if (Math.max(...ws) - Math.min(...ws) > 1.5 || Math.max(...ls) - Math.min(...ls) > 1.5) { n++; bad('columns', `${desc(col)}: stacked boxes ${bx.map(b => desc(b) + ' ' + Math.round(rect(b).width) + 'px@' + Math.round(rect(b).left)).join(', ')} do not share one width and left edge`); }
+    }
+  }
+  // (F) headings and first-level blocks start on their container's left edge
+  {
+    let n = 0;
+    const cardLike = e => { const s = getComputedStyle(e); return px(s.borderTopWidth) > 0 || px(s.borderLeftWidth) > 0 || !/rgba\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor) || s.boxShadow !== 'none'; };
+    for (const h of ROOT.querySelectorAll('h1,h2')) {
+      if (n > 4 || !vis(h) || hiddenCtx(h) || floating(h) || h.closest('[data-ui-allow-offset],dialog')) continue;
+      const cont = h.closest('.container,.tc-wrap,.tc-foot'); if (!cont) continue;
+      const cs = getComputedStyle(cont), base = rect(cont).left + px(cs.paddingLeft) + px(cs.borderLeftWidth);
+      let skip = false;
+      for (let a = h.parentElement; a && a !== cont; a = a.parentElement) {
+        const as = getComputedStyle(a);
+        const par = a.parentElement, ps = par ? getComputedStyle(par) : null, laidOut = ps && (ps.display.includes('grid') || (ps.display.includes('flex') && !ps.flexDirection.startsWith('column'))) && par.children.length > 1 && rect(a).left - base > 2;   // a later column of a grid or flex row legitimately starts further right
+        if (laidOut || cardLike(a) || as.textAlign === 'center' || (as.display.includes('grid') && px(as.paddingLeft) > 0) || (a.className && /(^|\s)col(-|\s|$)/.test(String(a.className)) && rect(a).left + px(as.paddingLeft) - base > 2) || a.matches('li,summary,figure,blockquote,details')) { skip = true; break; }
+      }
+      if (skip || getComputedStyle(h).textAlign === 'center') continue;
+      const l = rect(h).left; if (Math.abs(l - base) > 1.01) { n++; bad('edge', `${h.tagName.toLowerCase()} "${h.textContent.trim().slice(0, 24)}" starts at ${l.toFixed(0)} but its container content edge is ${base.toFixed(0)}`); }
+    }
+    for (const cont of ROOT.querySelectorAll('.container,.tc-wrap')) {
+      if (n > 6 || !vis(cont)) continue;
+      const cs = getComputedStyle(cont), base = rect(cont).left + px(cs.paddingLeft) + px(cs.borderLeftWidth);
+      if (/flex|grid/.test(cs.display)) continue;   // a flex or grid container lays its children out itself (header bar, footer bottom bar)
+      for (const ch of cont.children) {
+        if (!vis(ch) || ['SCRIPT', 'STYLE'].includes(ch.tagName) || ['absolute', 'fixed'].includes(getComputedStyle(ch).position) || ch.matches('[data-ui-allow-offset],.sr-only,.visually-hidden,[hidden]')) continue;
+        if (getComputedStyle(ch).marginLeft === 'auto' || getComputedStyle(ch).marginInlineStart === 'auto') continue;   // a centred, narrower block (measure) is not a left-edge block
+        if (/(^|\s)row(\s|$)/.test(String(ch.className))) continue;   // rows: their columns are checked below
+        const l = rect(ch).left; if (Math.abs(l - base) > 1.01) { n++; bad('edge', `${desc(ch)} starts at ${l.toFixed(0)} but its container content edge is ${base.toFixed(0)}`); }
+      }
+    }
+  }
+  // (G) vertical rhythm: a heading never touches the block above or below it
+  {
+    let n = 0;
+    for (const h of ROOT.querySelectorAll('h1,h2,h3')) {
+      if (n > 3 || !vis(h) || hiddenCtx(h) || floating(h) || !/block|flex|grid|list-item/.test(getComputedStyle(h).display)) continue;
+      const rh = rect(h);
+      for (const sib of [h.previousElementSibling, h.nextElementSibling]) {
+        if (!sib || !vis(sib) || ['absolute', 'fixed'].includes(getComputedStyle(sib).position) || !(sib.textContent || '').trim() || /^(SCRIPT|STYLE)$/.test(sib.tagName)) continue;
+        const rs = rect(sib), above = sib === h.previousElementSibling, gap = above ? rh.top - rs.bottom : rs.top - rh.bottom;
+        if (gap > -2 && gap < 4 && Math.min(rh.right, rs.right) - Math.max(rh.left, rs.left) > 8) { n++; bad('rhythm', `${h.tagName.toLowerCase()} "${h.textContent.trim().slice(0, 24)}" has ${gap.toFixed(0)}px between it and the ${above ? 'block above' : 'block below'} (${desc(sib)}); minimum 4px`); break; }
+      }
+    }
+  }
   return out;
 }
 
@@ -197,7 +361,7 @@ async function checkPage(browser, path, width, theme) {
     await page.waitForNetworkIdle({idleTime: 300, timeout: 8000}).catch(() => {});
     for (const f of await page.evaluate(measure, {width, tcps: TCPS})) add(path, width, theme, f.rule, f.detail);
     for (const e of new Set(ctx.errs)) add(path, width, theme, 'console', e);
-    if (theme === 'dark' && !TCPS) { const dark = await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', {timeout: 3000}).then(() => true, () => false); if (!dark) add(path, width, theme, 'theme', 'dark theme was not applied: ' + JSON.stringify(await page.evaluate(() => ({ls: localStorage.getItem('adivas-theme'), attr: document.documentElement.dataset.theme, url: location.href, mq: matchMedia('(prefers-color-scheme: dark)').matches})))); }
+    if (theme === 'dark' && !TCPS) { const dark = await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', {timeout: 10000}).then(() => true, () => false); if (!dark) add(path, width, theme, 'theme', 'dark theme was not applied: ' + JSON.stringify(await page.evaluate(() => ({ls: localStorage.getItem('adivas-theme'), attr: document.documentElement.dataset.theme, url: location.href, mq: matchMedia('(prefers-color-scheme: dark)').matches})))); }
     if (width === 1440 && theme === 'light') {
       for (const href of await page.$$eval('a[href]', as => as.map(a => a.getAttribute('href')))) {
         if (!href || /^(mailto:|tel:|#|javascript:|https?:\/\/(?!localhost))/.test(href)) continue;
@@ -306,6 +470,25 @@ async function flows(browser) {
     await go(page, '/school'); const b = await page.$('.sp-open'); must(b, 'no search button'); must(await b.isVisible(), 'the search button is hidden on a phone'); await b.click(); await wait(300);
     must(await page.$('dialog[open]'), 'the search button does not open the search');
   }, 375);
+  for (const [w, label] of [[1440, 'desktop'], [375, 'phone']]) {
+    await step('course page enquiry form invalid then valid (' + label + ')', async page => {
+      await go(page, '/school/courses/generative-ai');
+      const root = '.course-enquiry';
+      must(await page.$(root + ' form'), 'no enquiry form on the course page');
+      const before = await submitAndRead(page, root);
+      must(await page.evaluate(() => [...document.querySelectorAll('.course-enquiry form input:required')].some(e => !e.validity.valid)) || /required|enter|please|check/i.test(before), 'an empty submit shows no helpful error');
+      must(!/Thank you. We have your request/i.test(before), 'an empty submit was accepted');
+      await fillContact(page, root, true);
+      const ok = await submitAndRead(page, root);
+      must(/thank you|received|sent|soon|contact you|call you/i.test(ok), 'a valid course enquiry shows no confirmation');
+    }, w);
+  }
+  await step('theme choice persists across a reload', async page => {
+    await go(page, '/school'); const b = await page.$('[aria-label*=heme i], button[title*=heme i], .theme-btn'); must(b, 'no theme control found');
+    const read = () => page.evaluate(() => document.documentElement.dataset.theme || 'light'); const was = await read();
+    await b.click(); await wait(300); const now = await read(); must(now !== was, 'theme did not change');
+    must((await page.evaluate(() => localStorage.getItem('adivas-theme'))) === now, 'the chosen theme is not stored for the next visit');   // newPage() seeds the theme on every load, so the stored value is what a reload would read
+  });
   await step('Ask ADIVAS', async page => {
     await go(page, '/school/help');
     const input = await page.$('main input[type=text], main input:not([type]), main input[type=search], main textarea'); must(input, 'no question field on /school/help');
