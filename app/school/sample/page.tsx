@@ -6,7 +6,7 @@ export const metadata = pageMeta({title: 'Try a sample lesson before you enrol',
 export default function Page(){
   const lesson=loadCourseContent('generative-ai')?.lessons?.[0];
   if(!lesson) notFound();
-  return <><EducationHeader/><main id="main" className="cx-page"><div className="cx-wrap pg">
+  return <><EducationHeader/><main id="main" className="cx-page"><div className="container cx-wrap pg">
     <span className="pg-eyebrow">Public sample lesson</span>
     <h1>{lesson.title}</h1>
     <p className="pg-lead">From Generative AI with Python, week {lesson.week}.</p>

@@ -34,7 +34,7 @@ export default async function RoutePage({params}: {params: Promise<{id: string}>
   ];
   return <>
     <EducationHeader /><TrackView name="route_view" refId={r.id} />
-    <main id="main" className="cx-page"><div className="cx-wrap pg fr">
+    <main id="main" className="cx-page"><div className="container cx-wrap pg fr">
       <JsonLd data={[breadcrumbLd([{name: 'School', path: '/school'}, {name: 'Learning routes', path: '/school/routes'}, {name: r.title, path: '/school/routes/' + r.id}]), faqLd(faqs)]} />
       <p className="fr-crumb"><a href="/school/routes">Learning routes</a> / {r.title}</p>
       <span className="pg-eyebrow">Learning route</span>

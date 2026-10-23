@@ -62,7 +62,7 @@ export function CourseCatalogue({tiers = {}, fees = {}}: {tiers?: Record<string,
   return <>
     <EducationHeader />
     <main id="main" className="cx-page">
-      <div className="cx-wrap">
+      <div className="container cx-wrap">
         <header className="cx-head">
           <span className="cx-eyebrow">Course catalogue</span>
           <h1>AI and full-stack engineering programmes.</h1>
@@ -73,8 +73,8 @@ export function CourseCatalogue({tiers = {}, fees = {}}: {tiers?: Record<string,
         {!f.query && start.length > 0 && <section className="cx-start" aria-label="Good places to start"><p className="cx-start-k">Good places to start</p>
           <ul>{start.map(c => <li key={c.id}><a href={'/school/courses/' + c.id}><strong>{c.title}</strong><span>{levelLabel(c.level)} · {durationLabel(c.weeks)}{fees[c.id] ? ' · ₹' + fees[c.id].toLocaleString('en-IN') : ''}</span></a></li>)}</ul></section>}
 
-        <div className="cx-layout">
-          <aside className="cx-filters" aria-label="Filter programmes">
+        <div className="cx-layout row g-4">
+          <aside className="cx-filters col-12 col-lg-3" aria-label="Filter programmes">
             <button className="cx-toggle" aria-expanded={open} aria-controls="cx-filter-panel" onClick={() => setOpen(!open)}>
               <SlidersHorizontal size={18} aria-hidden="true" /> Filters{active ? ' (active)' : ''}
             </button>
@@ -89,11 +89,11 @@ export function CourseCatalogue({tiers = {}, fees = {}}: {tiers?: Record<string,
             </div>
           </aside>
 
-          <section aria-label="Programmes">
+          <section aria-label="Programmes" className="col-12 col-lg-9">
             <p className="cx-count" role="status" aria-live="polite">{results.length} of {courses.length} programmes · {f.query ? 'best match first' : 'AI programmes shown first'}</p>
-            <ul className="cx-grid">
+            <ul className="cx-grid row row-cols-1 row-cols-md-2 g-4">
               {results.map(c => (
-                <li key={c.id} className="cx-card" style={{['--line' as string]: lineOf[c.subject].color}}>
+                <li key={c.id} className="col"><article className="cx-card" style={{['--line' as string]: lineOf[c.subject].color}}>
                   <div className="cx-tags">
                     <span className="cx-code">{shortSubject(c.subject)}</span>
                     <span className={'cx-level cx-l' + c.level}>{levelLabel(c.level)}</span>
@@ -105,7 +105,7 @@ export function CourseCatalogue({tiers = {}, fees = {}}: {tiers?: Record<string,
                     <CourseFee amount={fees[c.id]} row />
                   </dl>
                   <a className="cx-explore" href={'/school/courses/' + c.id}>Explore course <ArrowUpRight size={16} aria-hidden="true" /></a>
-                </li>
+                </article></li>
               ))}
             </ul>
             {!results.length && <div className="cx-empty" role="status"><h2>No programmes match these filters.</h2><p>Try removing a filter, or <a href="/school/contact?interest=Course%20guidance">ask a counsellor</a> to help you choose.</p></div>}

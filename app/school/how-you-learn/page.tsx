@@ -24,18 +24,18 @@ export default function Page() {
     <JsonLd data={breadcrumbLd([{name: 'School', path: '/school'}, {name: 'How it works', path: '/school/how-you-learn'}])} />
     <EducationHeader />
     <main id="main" className="gd">
-      <section className="gd-hero"><div className="gd-wrap">
+      <section className="gd-hero"><div className="container gd-wrap">
         <p className="gd-eyebrow">How it works</p>
         <h1>Four stages, every week.</h1>
         <p className="gd-lede">Every course follows the same four stages, so you always know where you stand.</p>
       </div></section>
 
-      <section className="gd-sec"><div className="gd-wrap">
+      <section className="gd-sec"><div className="container gd-wrap">
         <h2>The stages.</h2>
         <div className="hl-week">{stages.map(s => <div key={s.b}><b>{s.b}</b><p>{s.p}</p></div>)}</div>
       </div></section>
 
-      <section className="gd-sec alt"><div className="gd-wrap">
+      <section className="gd-sec alt"><div className="container gd-wrap">
         <h2>From first call to certificate.</h2>
         <ol className="hl-steps">{journey.map(s => <li key={s.t}><h3>{s.t}</h3><p>{s.p}</p></li>)}</ol>
         <p>Your Skill Passport records each skill from explored to proven, based on your own work. With your consent a parent or guardian can follow your progress.</p>
