@@ -8,13 +8,13 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {loadLib} from './load-ts.mjs';
 
-const load = await loadLib(['catalogue', 'taxonomy', 'sites']);
+const load = await loadLib(['catalogue', 'taxonomy', 'sites', 'network']);
 const T = await load('taxonomy'), S = await load('sites');
 const nextServer = pathToFileURL(createRequire(import.meta.url).resolve('next/server.js')).href;
 const out = ts.transpileModule(readFileSync('proxy.ts', 'utf8'), {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText
-  .replace("from 'next/server'", `from '${nextServer}'`).replace("from './lib/taxonomy'", "from './taxonomy.mjs'");
+  .replace("from 'next/server'", `from '${nextServer}'`).replace("from './lib/taxonomy'", "from './taxonomy.mjs'").replace("from './lib/network'", "from './network.mjs'");
 writeFileSync(join(load.dir, 'proxy.mjs'), out);
-const {proxy} = await load('proxy');
+const {proxy, verifyPageGate} = await load('proxy');
 const {NextRequest} = await import(nextServer);
 
 const HOST = 'https://tcps.example.test';
@@ -85,4 +85,23 @@ test('school: retired pages redirect permanently to the closest live page, and l
 
 test('every hidden school course is a TCPS course, so a redirect never sends anyone to a missing page', () => {
   for (const id of T.PUBLIC_HIDDEN) assert.ok(S.isTcpsCourse(id));
+});
+
+test('the /verify/<code> page is rate-limited like the JSON check: plain 429 over the limit, the page otherwise, same counter key', async () => {
+  const seen = [];
+  const over = async (key, max, win) => { seen.push([key, max, win]); return true; }, under = async () => false;
+  const req = new NextRequest(HOST + '/verify/ADV-TEST-0000-0000', {headers: {'x-forwarded-for': '203.0.113.9, 10.0.0.1'}});
+  const r = await verifyPageGate(req, over);
+  assert.equal(r.status, 429);
+  const body = await r.text();
+  assert.match(body, /Too many checks/); assert.ok(!/at |stack|Error/i.test(body));
+  assert.deepEqual(seen[0], ['verify:gateway', 600, 3600000]);   // no trusted proxy hop configured: one shared bucket, same limits as /api/certs
+  assert.equal(await verifyPageGate(req, under), null);
+  assert.equal(await verifyPageGate(req, async () => { throw new Error('database down'); }), null);   // a broken limiter never blocks the page
+  // The proxy itself routes only the page to the gate: other addresses and other sites are untouched.
+  assert.ok(run('education', '/verify') instanceof Response && passes(run('education', '/verify')));
+  assert.ok(run('education', '/school') instanceof Response);
+  assert.ok(run('education', '/verify/ADV-TEST-0000-0000') instanceof Promise);
+  assert.ok(!(run('tcps', '/verify/ADV-TEST-0000-0000') instanceof Promise));
+  assert.ok(passes(run('tcps', '/campus/tcps-lab-front.webp')) && status(run('tcps', '/campus/adivas-lab.jpg')) === 404, 'the TCPS site serves its own campus photos only');
 });

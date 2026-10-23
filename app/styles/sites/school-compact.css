@@ -1,0 +1,134 @@
+/* ADIVAS school site: compact layout, release 72 (docs/adivas/37-LAYOUT-SYSTEM.md). Loads LAST, after school-genz.css.
+   ONE Bootstrap container carries the side padding for the header, page heads, sections and footer. The older wrappers (.cx-wrap, .sh-wrap, .gd-wrap,
+   .rh-in, .nav-shell, .wrap, .pg) keep no width, max-width or side padding of their own on top of it.
+   Scale: gutter 16px phone / 24px from 768px; page head 32px (20px phone); section 40px (24px phone); card gap 16px; card padding 20px.
+   scripts/ui-check.mjs is the acceptance test for every number in this file. */
+html:root:root:root[data-surface=education]{--k-gut:2rem;--k-sec:24px;--k-head:20px;--k-gap:1rem;--k-pad:20px;--lay-sec:var(--k-sec);--lay-control:44px;--bs-gutter-x:var(--k-gut);--bs-gutter-y:var(--k-gap)}
+@media (min-width:768px){html:root:root:root[data-surface=education]{--k-gut:3rem;--k-sec:40px;--k-head:32px}}
+html:root:root:root[data-surface=education] .container,html:root:root:root[data-surface=education]:not([data-ed-off]):not([data-x]) :is(.container,main.nf,main.cp-wrap,.education-footer .wrap){--bs-gutter-x:var(--k-gut)}
+html:root:root:root[data-surface=education] .row.row.row{--bs-gutter-x:var(--k-gap)!important;--bs-gutter-y:var(--k-gap)!important}
+/* The old wrappers add nothing on top of the container */
+html:root:root:root[data-surface=education] :is(.cx-wrap,.sh-wrap,.gd-wrap,.rh-in,.cx-wrap.pg,.education-header .nav-shell,.education-footer .wrap){width:100%!important;max-width:var(--lay-cmax)!important;margin-inline:auto!important;padding-inline:calc(var(--k-gut)*.5)!important}
+html:root:root:root[data-surface=education] :is(.cx-wrap,.sh-wrap,.rh-in) :is(.cx-wrap,.sh-wrap,.container){padding-inline:0!important}
+/* Type scale: body 1rem/1.55; h1 1.75-2.5rem; h2 1.5-1.75rem; h3 1.125-1.25rem */
+html:root:root:root[data-surface=education] body{font-size:1rem;line-height:1.55}
+html:root:root:root[data-surface=education] :is(.sh,.cx-page,.policy-page,.gd,main) :is(p,li,dd){font-size:1rem;line-height:1.55}
+html:root:root:root[data-surface=education] :is(main,.fx) h1,html:root:root:root[data-surface=education] main .rh h1,html:root:root:root[data-surface=education] main .cx-wrap.pg h1,html:root:root:root[data-surface=education] main .cx-head h1{font-size:clamp(1.75rem,2.6vw,2.5rem)!important;line-height:1.15!important;letter-spacing:-.02em;max-width:none;margin:0 0 12px}
+html:root:root:root[data-surface=education] :is(main,.fx) h2{font-size:clamp(1.5rem,1.25rem + .5vw,1.75rem)!important;line-height:1.25!important;margin:0 0 12px}
+html:root:root:root[data-surface=education] :is(main,.fx) h3{font-size:clamp(1.125rem,1.05rem + .25vw,1.25rem);line-height:1.3;margin:0 0 8px}
+html:root:root:root[data-surface=education] :is(main,.fx) :is(p,ul,ol){margin-top:0;margin-bottom:12px}
+html:root:root:root[data-surface=education] main :is(section,.container,.sh-wrap,.cx-wrap,.cx-head,.rh-copy,.pg-card,.cx-card,.cr-support)>:last-child{margin-bottom:0}
+html:root:root:root[data-surface=education] main :is(section,.container,.sh-wrap,.cx-wrap)>:first-child{margin-top:0}
+html:root:root:root[data-surface=education] main :is(.sh-eyebrow,.cx-eyebrow,.cr-eyebrow,.pg-eyebrow,.eyebrow){margin:0 0 8px;font-size:.8125rem}
+html:root:root:root[data-surface=education] main :is(.sh-sub,.cx-lead,.cr-lede,.cr-sub,.pg-lead,.rh-lede){font-size:1rem;line-height:1.55;margin:0 0 12px;max-width:68ch}
+/* Page head and sections */
+html:root:root:root[data-surface=education] :is(main.cx-page,.cx-page,main.policy-page,main.sample-lesson,main.cp-wrap,main.nf){padding-block:var(--k-head) var(--k-sec)!important}
+html:root:root:root[data-surface=education] :is(.sh-sec,.gd-sec,.cr-sec){padding-block:var(--k-sec)!important}
+html:root:root:root[data-surface=education] .cr-hero{padding-block:var(--k-head) var(--k-sec)!important}
+html:root:root:root[data-surface=education] .rh{padding-block:var(--k-head) var(--k-sec)!important}
+html:root:root:root[data-surface=education] .cx-head{max-width:none;margin:0;background:none;border:0;border-radius:0;box-shadow:none;padding:0 calc(var(--bs-gutter-x)*.5)!important}
+/* Header and footer sizes */
+html:root:root:root[data-surface=education] .education-header .nav-shell{min-height:56px;padding-block:6px}
+html:root:root:root[data-surface=education] .education-header .education-logo{min-height:44px;display:inline-flex;align-items:center}
+html:root:root:root[data-surface=education] .education-header :is(.theme-btn,.menu-button,.sp-open){min-width:44px;min-height:44px;width:auto;height:auto}
+html:root:root:root[data-surface=education] .education-header .theme-btn{width:44px;height:44px}
+html:root:root:root[data-surface=education] .education-footer .wrap{padding-block:var(--k-sec)}
+
+/* ---- Course catalogue: head row (title + summary), tabs, filters, cards ---- */
+html:root:root:root[data-surface=education] .cx-headrow{margin-bottom:var(--k-gap)!important}
+html:root:root:root[data-surface=education] .cx-headrow>*{min-width:0}
+html:root:root:root[data-surface=education] .cx-glance{background:var(--gz-card);border:1px solid var(--gz-line);border-radius:12px;padding:var(--k-pad)}
+html:root:root:root[data-surface=education] .cx-glance dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 var(--k-gap)}
+html:root:root:root[data-surface=education] .cx-glance dt{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gz-muted)}
+html:root:root:root[data-surface=education] .cx-glance dd{margin:2px 0 0;font-weight:700;font-size:.9375rem;line-height:1.3;color:var(--gz-ink)}
+html:root:root:root[data-surface=education] .cx-glance .sh-btn{width:100%}
+@media (max-width:575.98px){html:root:root:root[data-surface=education] .cx-glance dl{grid-template-columns:1fr 1fr 1fr;gap:8px}}
+html:root:root:root[data-surface=education] .cx-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 var(--k-gap);padding:0}
+html:root:root:root[data-surface=education] .cx-tabs button{position:relative;isolation:isolate;min-height:44px;height:44px;padding:0 16px!important;border:0!important;background:transparent!important;font-size:.9375rem;transform:none!important;box-shadow:none!important;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+html:root:root:root[data-surface=education] .cx-tabs button::before{content:"";position:absolute;inset:4px 0;z-index:-1;border-radius:999px;border:1.5px solid var(--gz-line);background:var(--gz-card)}
+html:root:root:root[data-surface=education] .cx-tabs button:hover::before{border-color:var(--gz-ink)}
+html:root:root:root[data-surface=education] .cx-tabs button[aria-pressed=true]{color:var(--gz-page)!important}
+html:root:root:root[data-surface=education] .cx-tabs button[aria-pressed=true]::before{background:var(--gz-ink);border-color:var(--gz-ink)}
+html:root:root:root[data-surface=education] .cx-start{margin:0 0 var(--k-gap)}
+html:root:root:root[data-surface=education] .cx-layout{margin-top:0!important}
+html:root:root:root[data-surface=education] .cx-filters{padding:0 calc(var(--bs-gutter-x)*.5)!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0}
+html:root:root:root[data-surface=education] .cx-filters .cx-panel{padding:var(--k-pad)!important;gap:12px;border-radius:12px}
+html:root:root:root[data-surface=education] .cx-filters .cx-toggle{min-height:44px;margin:0}
+html:root:root:root[data-surface=education] .cx-count{margin:0 0 var(--k-gap)!important;font-size:.9375rem}
+html:root:root:root[data-surface=education] .cx-grid{margin-top:0!important}
+html:root:root:root[data-surface=education] .cx-card{padding:var(--k-pad)!important;border-radius:12px!important;gap:0}
+html:root:root:root[data-surface=education] .cx-card h2{font-size:1.125rem!important;line-height:1.3!important;margin:12px 0 8px!important}
+html:root:root:root[data-surface=education] .cx-card .cx-outcome{margin:0 0 12px}
+html:root:root:root[data-surface=education] .cx-card .cx-facts{margin:auto 0 12px}
+@media (min-width:992px){html:root:root:root[data-surface=education] .cx-filters{position:sticky;top:72px}}
+@media (max-width:575.98px){html:root:root:root[data-surface=education] .cx-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}html:root:root:root[data-surface=education] .cx-tabs button{height:auto;min-height:52px;white-space:normal;line-height:1.2;padding:8px 12px!important}}
+
+/* ---- Shared page pieces ---- */
+html:root:root:root[data-surface=education] main.cx-page.cr .cr-hero{padding-top:0!important}
+html:root:root:root[data-surface=education] main.gd .gd-hero{padding-block:var(--k-head) var(--k-sec)!important}
+html:root:root:root[data-surface=education] main.contact-page{display:block!important;padding-block:var(--k-head) var(--k-sec)!important;min-height:0}
+html:root:root:root[data-surface=education] .contact-copy h1{max-width:none;margin:0 0 12px}
+html:root:root:root[data-surface=education] .contact-copy>*+*{margin-top:12px}
+html:root:root:root[data-surface=education] .contact-copy>p{max-width:none}
+html:root:root:root[data-surface=education] .contact-form-box{padding:0!important}
+html:root:root:root[data-surface=education] main.nf.nf-edu{min-height:0;display:block;position:static;background:var(--gz-page);color:var(--gz-ink)}
+html:root:root:root[data-surface=education] .nf-edu .nf-code{font-size:clamp(3rem,8vw,4.5rem);line-height:1;background:none;color:var(--gz-red);-webkit-text-fill-color:var(--gz-red);margin:0 0 8px}
+html:root:root:root[data-surface=education] .nf-edu .nf-text{color:var(--gz-text);margin:0 0 12px}
+html:root:root:root[data-surface=education] .nf-edu .nf-links{margin:0;gap:8px}
+html:root:root:root[data-surface=education] .nf-edu .nf-links a,html:root:root:root[data-surface=education] .nf-edu .nf-links button{min-height:44px;border-color:var(--gz-line);color:var(--gz-ink);border-radius:999px}
+html:root:root:root[data-surface=education] .nf-edu .nf-links .nf-primary{background:var(--gz-red);border-color:var(--gz-red);color:#fff}
+html:root:root:root[data-surface=education] .nf-edu .nf-stripe{display:none}
+/* Finder: no outer card, so its step row and columns share the page edge */
+html:root:root:root[data-surface=education] .ptc{background:none;border:0;padding:0;margin-top:var(--k-gap)}
+html:root:root:root[data-surface=education] .ptc-steps{margin:0 0 var(--k-gap);padding:0 0 12px}
+html:root:root:root[data-surface=education] .ptc-choice{min-height:48px;padding:10px 14px}
+html:root:root:root[data-surface=education] .ptc-out{min-height:340px;padding:var(--k-pad)}
+html:root:root:root[data-surface=education] .ptc .ptc-row{margin-top:0}
+/* Search fields: the input itself is a 44px target */
+html:root:root:root[data-surface=education] .sf.sf.sf input:not([type=checkbox]):not([type=radio]){min-height:44px!important;height:44px}
+html:root:root:root[data-surface=education] .sf{min-height:44px}
+/* Breadcrumbs and small text links in rows are 44px targets */
+html:root:root:root[data-surface=education] .cx-crumbs a{display:inline-flex;align-items:center;min-height:44px}
+html:root:root:root[data-surface=education] .cx-crumbs{margin:0}
+/* Sign-in page */
+html:root:root:root[data-surface=education] main.au-main{padding:var(--k-head) calc(var(--k-gut)*.5) var(--k-sec)!important;place-items:start center!important;min-height:0!important}
+html:root:root:root[data-surface=education] .au-card :is(a,button){min-height:44px}
+html:root:root:root[data-surface=education] .au-card a{display:inline-flex;align-items:center}
+html:root:root:root[data-surface=education] .pw-eye{min-width:44px;min-height:44px}
+/* Long prose pages: even rhythm */
+html:root:root:root[data-surface=education] main :is(.pg-card,.pg-callout){margin:var(--k-gap) 0 0!important;padding:var(--k-pad)!important}
+html:root:root:root[data-surface=education] main .pg>section+section,html:root:root:root[data-surface=education] main .pg>p+section{margin-top:var(--k-gap)}
+html:root:root:root[data-surface=education] main .cx-fine,html:root:root:root[data-surface=education] main .cx-related{margin-top:var(--k-gap)}
+
+/* ---- Home and shared cards ---- */
+html:root:root:root[data-surface=education] .rh-steps{padding:var(--k-pad)!important;border-radius:12px}
+html:root:root:root[data-surface=education] .rh-steps h2{font-size:1.125rem!important;margin:0 0 4px}
+html:root:root:root[data-surface=education] .rh-steps .sh-stage{padding:10px 0!important;gap:12px;margin:0!important}
+html:root:root:root[data-surface=education] .rh-steps .sh-stage h3{display:inline;margin:0 8px 0 0;font-size:1rem}
+html:root:root:root[data-surface=education] .rh-steps .sh-stage p{display:inline;margin:0}
+html:root:root:root[data-surface=education] .rh-steps .sh-stage small{display:block;margin-top:2px}
+html:root:root:root[data-surface=education] .rh-lede{margin-bottom:16px}
+html:root:root:root[data-surface=education] .rh .rh-cta{margin:0 0 16px}
+html:root:root:root[data-surface=education] .rh-trust,html:root:root:root[data-surface=education] .rh-modes{margin:0 0 8px;font-size:.9375rem}
+html:root:root:root[data-surface=education] .sh-why3>li{padding:0 calc(var(--bs-gutter-x)*.5)!important}
+html:root:root:root[data-surface=education] :is(.gz-tile,.fr-grid a,.sh-projects a,.cx-related a,.cx-start a){padding:var(--k-pad)!important}
+html:root:root:root[data-surface=education] .sh-faq>div{padding:12px var(--k-pad)}
+html:root:root:root[data-surface=education] .sh-faq{gap:8px}
+html:root:root:root[data-surface=education] .sh-final .rh-cta{margin-bottom:0}
+html:root:root:root[data-surface=education] .sh-visit{display:flex!important}
+html:root:root:root[data-surface=education] .campus-photo{margin:0;border-radius:12px;overflow:hidden;background:var(--gz-tint);width:100%}
+html:root:root:root[data-surface=education] .campus-photo picture,html:root:root:root[data-surface=education] .campus-photo img{display:block;width:100%;height:100%}
+html:root:root:root[data-surface=education] .campus-photo img{object-fit:cover}
+html:root:root:root[data-surface=education] .contact-photo{margin-top:var(--k-gap);max-width:420px}
+html:root:root:root[data-surface=education] .education-footer .ef-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--k-gap);gap:0 var(--k-gap)}
+html:root:root:root[data-surface=education] .education-footer .row{--bs-gutter-y:var(--k-gap)}
+html:root:root:root[data-surface=education] main.policy-page>*{margin-bottom:0!important}
+html:root:root:root[data-surface=education] main.policy-page>*+*{margin-top:var(--k-gap)!important}
+html:root:root:root[data-surface=education] main :is(.col,[class*=col-])>:last-child{margin-bottom:0}
+
+html:root:root:root[data-surface=education] .contact-form-box{border:0!important;background:none!important;box-shadow:none!important}
+html:root:root:root[data-surface=education] .contact-form-box .lf{max-width:none;width:100%}
+html:root:root:root[data-surface=education] .education-footer .ef-links{row-gap:0!important}
+@media (min-width:768px){html:root:root:root[data-surface=education] .education-footer .ef-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html:root:root:root[data-surface=education] .education-footer .ef-links{grid-auto-rows:44px}
+@media (prefers-reduced-motion:reduce){html:root:root:root[data-surface=education] *,html:root:root:root[data-surface=education] *::before,html:root:root:root[data-surface=education] *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}html:root:root:root[data-surface=education] :is(.cx-card,.sh-btn,.cx-tabs button):hover{transform:none!important}}

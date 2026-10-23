@@ -34,6 +34,7 @@ export function SearchPalette() {
               if (e.key === 'ArrowDown') { e.preventDefault(); setI(Math.min(i + 1, results.length - 1)); }
               if (e.key === 'ArrowUp') { e.preventDefault(); setI(Math.max(i - 1, 0)); }
               if (e.key === 'Enter' && results[i]) go(results[i].id);
+              if (e.key === 'Escape') { e.preventDefault(); ref.current?.close(); }   // one press closes it (a search field would first clear its text)
             }} />
         </label>
         <p className="sp-label">{q.trim() ? `${results.length} result${results.length === 1 ? '' : 's'}` : 'Popular starting points'}</p>
