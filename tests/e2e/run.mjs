@@ -98,8 +98,8 @@ ok((await U.finance.c.get('/api/fees?op=schedule')).json.canApprove === true && 
 { const page = await anon.get('/school/courses/cloud-devops'), list = await anon.get('/school/courses'), pending = await anon.get('/school/courses/ai-productivity');
   ok(page.status === 200 && page.text.includes('₹34,900'), 'the approved fee is shown to every visitor on the course page');
   ok(/"offers"[^}]*"price":34900[^}]*"priceCurrency":"INR"/.test(page.text), 'the fee is also published as an offer in the course data');
-  ok(page.text.includes('GST as applicable and the examination fee are charged separately'), 'the page says the fee is the course fee only and that GST as applicable and the examination fee are charged separately');
-  ok(/"description":"Course fee only\. GST as applicable and the examination fee are charged separately\."/.test(page.text), 'the published offer carries the same exclusion');
+  ok(page.text.includes('GST as applicable is charged separately'), 'the page says the fee is the course fee only and that GST as applicable is charged separately');
+  ok(/"description":"Course fee only\. GST as applicable is charged separately\."/.test(page.text), 'the published offer carries the same exclusion');
   ok(list.text.includes('₹34,900') && list.text.includes('₹990'), 'the course catalogue shows each approved fee', JSON.stringify({status: list.status, len: list.text.length, has34900: list.text.includes('34,900'), has990: list.text.includes('990'), head: list.text.slice(0, 200)}));
   ok(pending.status === 200 && pending.text.includes('₹9,900') && !/to be announced/i.test(pending.text), 'a programme priced on 2026-10-22 (AI Productivity) shows its approximate fee like any other', JSON.stringify({status: pending.status, has6900: pending.text.includes('9,900')}));
   const priv = await anon.get('/api/fees?op=schedule'); ok([401, 403].includes(priv.status) && !priv.text.includes('34900'), 'the fee schedule, proposals and approval history stay private'); }
@@ -1103,7 +1103,7 @@ console.log('Website upgrade: roadmap capture and syllabus overview');
 console.log('Fee explorer and finder (owner brief 39)');
 { for (const path of ['/school/courses', '/school/contact']) {
     const h = await (await fetch(BASE + path)).text();
-    ok(/Clear Fees\. Confident Decisions\. No Surprises\./.test(h) && /id="fee-explorer"/.test(h), path + ' shows the fee explorer');
+    ok(!/Clear Fees\. Confident Decisions\. No Surprises\./.test(h) && !/id="fee-explorer"/.test(h), path + ' no longer carries the fee explorer band');
     ok(!/UPI|EMI|0% interest|Total payable: ?\u20b9/.test(h.replace(/<[^>]+>/g, ' ')), path + ' lists no payment method, no EMI and no calculated total');
   }
   const fp = '9' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0');
@@ -1128,16 +1128,16 @@ console.log('Commercial terms (payment methods, plans, offers)');
   ok(bad.status === 400, 'an empty payment method name is a 400 field error', JSON.stringify(bad.json));
   const mk = await post(U.finance, {action: 'create', item: 'method', data: {label, instructions: 'Pay at the front desk or by transfer.'}});
   ok(mk.status === 200 && mk.json.id, 'finance writes a payment method draft');
-  const page0 = await (await fetch(BASE + '/school/contact')).text();
-  ok(!page0.includes(label), 'a draft payment method is not on the public fee explorer');
+  const page0 = await (await fetch(BASE + '/school/courses/python-full-stack-genai')).text();
+  ok(!page0.includes(label), 'a draft payment method is not on the course page fee block');
   ok((await post(U.finance, {action: 'propose', item: 'method', id: mk.json.id})).status === 200, 'finance proposes it');
   ok((await post(U.finance, {action: 'approve', item: 'method', id: mk.json.id})).status === 403, 'the proposer cannot approve');
   ok((await post(U.counsellor1, {action: 'approve', item: 'method', id: mk.json.id})).status === 403, 'a counsellor cannot approve');
-  ok(!(await (await fetch(BASE + '/school/contact')).text()).includes(label), 'a proposed payment method is still not public');
+  ok(!(await (await fetch(BASE + '/school/courses/python-full-stack-genai')).text()).includes(label), 'a proposed payment method is still not public');
   ok((await post(U.academic, {action: 'approve', item: 'method', id: mk.json.id})).status === 200, 'the academic head approves it');
-  const page1 = await (await fetch(BASE + '/school/contact')).text();
-  ok(page1.includes(label), 'the approved payment method appears on the public fee explorer');
-  ok((await post(U.sup, {action: 'retire', item: 'method', id: mk.json.id})).status === 200 && !(await (await fetch(BASE + '/school/contact')).text()).includes(label), 'retiring it removes it from the public site');
+  const page1 = await (await fetch(BASE + '/school/courses/python-full-stack-genai')).text();
+  ok(page1.includes(label), 'the approved payment method appears on the course page fee block');
+  ok((await post(U.sup, {action: 'retire', item: 'method', id: mk.json.id})).status === 200 && !(await (await fetch(BASE + '/school/courses/python-full-stack-genai')).text()).includes(label), 'retiring it removes it from the public site');
   ok((await fetch(BASE + '/school/offers/starter-sprint')).status === 404 && (await fetch(BASE + '/school/offers/scholarship-voucher')).status === 404 && (await fetch(BASE + '/school/offers/no-such-offer')).status === 404, 'unapproved offer pages are 404');
   const sm = await (await fetch(BASE + '/sitemap.xml')).text();
   ok(!/\/school\/offers\//.test(sm), 'the sitemap lists no offer page while none is approved');

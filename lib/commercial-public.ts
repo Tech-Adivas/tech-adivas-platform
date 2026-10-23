@@ -7,7 +7,7 @@ import type {Db} from './db-types';
  */
 export type PublicMethod = {id: string; label: string; instructions: string};
 export type PublicPlan = {id: string; name: string; courseId: string | null; instalments: number; schedule: string; downPayment: string; charges: string; chargesAmount: number | null; validFrom: number | null; validTo: number | null};
-export type PublicTerms = {online: boolean | null; classroom: boolean | null; examFee: number | null; examFeeNote: string; materialFee: number | null; projectEvaluationFee: number | null};
+export type PublicTerms = {online: boolean | null; classroom: boolean | null; materialFee: number | null; projectEvaluationFee: number | null};
 export type PublicOffer = {id: string; kind: string; title: string; price: number | null; discountAmount: number | null; creditPercent: number | null; weeks: number | null; eligibility: string; courseIds: string[]; quantity: number | null;
   validFrom: number | null; validTo: number | null; stackable: boolean; refundPolicy: string; terms: string};
 export type PublicCommercial = {methods: PublicMethod[]; plans: PublicPlan[]; terms: Record<string, PublicTerms>; offers: PublicOffer[]};
@@ -32,7 +32,7 @@ export async function publicCommercial(now = Date.now(), db?: Db): Promise<Publi
     return {
       methods: m.map(r => ({id: r.id, label: r.label, instructions: r.instructions})),
       plans: p.map(r => ({id: r.id, name: r.name, courseId: r.course_id, instalments: Number(r.instalments), schedule: r.schedule, downPayment: r.down_payment_text, charges: r.charges_text, chargesAmount: n(r.charges_amount), validFrom: n(r.valid_from), validTo: n(r.valid_to)})),
-      terms: Object.fromEntries(t.map(r => [r.course_id, {online: r.online_available, classroom: r.classroom_available, examFee: n(r.exam_fee), examFeeNote: r.exam_fee_note, materialFee: n(r.material_fee), projectEvaluationFee: n(r.project_evaluation_fee)}])),
+      terms: Object.fromEntries(t.map(r => [r.course_id, {online: r.online_available, classroom: r.classroom_available, materialFee: n(r.material_fee), projectEvaluationFee: n(r.project_evaluation_fee)}])),
       offers: o.map(mapOffer),
     };
   } catch { return NO_COMMERCIAL; }

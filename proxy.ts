@@ -40,7 +40,7 @@ export function proxy(request:NextRequest):NextResponse|Promise<NextResponse>{
   // TCPS has its own icon (no ADIVAS logo): the icon addresses are answered by app/tcps/icon.
   if(path==='/icon.png'||path==='/apple-icon.png')return NextResponse.rewrite(new URL('/tcps/icon',request.url));
   // The only API on this site is the enquiry form (POST) and the health check. Staff actions on /api/leads, /api/verify and /api/e are not offered here.
-  const own=path.startsWith('/tcps/')||path==='/sitemap.xml'||path==='/robots.txt'||path==='/opengraph-image'||path.startsWith('/campus/tcps-')||(path==='/api/leads'&&request.method==='POST')||(path==='/api/health'&&['GET','HEAD'].includes(request.method));
+  const own=path.startsWith('/tcps/')||path==='/sitemap.xml'||path==='/robots.txt'||path==='/opengraph-image'||(path==='/api/leads'&&request.method==='POST')||(path==='/api/health'&&['GET','HEAD'].includes(request.method));
   if(!own)return new NextResponse('This website section is unavailable.',{status:404});
  }else if((surface==='education'||surface==='engineering')&&(path==='/tcps'||path.startsWith('/tcps/')))return new NextResponse('This website section is unavailable.',{status:404});
  if(surface==='engineering'){

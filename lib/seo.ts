@@ -84,16 +84,16 @@ export const flagshipH1 = (id: string) => FLAGSHIP_SEO[id]?.h1;
 export function courseSeo(c: {id?: string; title: string; weeks: number; hours: number; summary: string}, fee?: number): {title: string; description: string} {
   const fl = c.id ? FLAGSHIP_SEO[c.id] : undefined;
   if (fl) {
-    const d = fl.description(durationLabel(c.weeks).replace(/^./, ch => ch.toUpperCase())), priced = fee && fee > 0 ? ` Course fee ₹${fee.toLocaleString('en-IN')} (GST and exam fee extra).` : '';
+    const d = fl.description(durationLabel(c.weeks).replace(/^./, ch => ch.toUpperCase())), priced = fee && fee > 0 ? ` Course fee ₹${fee.toLocaleString('en-IN')} (GST extra).` : '';
     return {title: fl.title, description: d.length + priced.length <= DESCRIPTION_MAX ? d + priced : d};   // a price only ever with its exclusion; left out when it would not fit
   }
   const [code, name] = c.title.includes(' - ') ? [c.title.split(' - ')[0], c.title.split(' - ').slice(1).join(' - ')] : ['', c.title];
   const noun = /^(diploma|certificate|post graduate|advanced diploma|master)/i.test(name) ? '' : ' course';
   const options = [`${name}${noun} in Madurai (${durationLabel(c.weeks)}) | ADIVAS`, `${name}${noun} in Madurai | ADIVAS`, `${code || name} course in Madurai | ADIVAS`];
   const title = options.find(t => t.length <= TITLE_MAX) ?? `${(code || name).slice(0, TITLE_MAX - 31)} course in Madurai | ADIVAS`;
-  // A price is only ever shown with its exclusion ("GST and exam fee extra"); when the sentence would not fit, the price is left out rather than shown alone.
+  // A price is only ever shown with its exclusion ("GST extra"); when the sentence would not fit, the price is left out rather than shown alone.
   const base = `${name}${noun} in Madurai: ${durationLabel(c.weeks)}, hands-on labs and a verifiable certificate. `;
-  const priced = fee && fee > 0 ? `${name}${noun} in Madurai: ${durationLabel(c.weeks)}, course fee ₹${fee.toLocaleString('en-IN')} (GST and exam fee extra). ` : '';
+  const priced = fee && fee > 0 ? `${name}${noun} in Madurai: ${durationLabel(c.weeks)}, course fee ₹${fee.toLocaleString('en-IN')} (GST extra). ` : '';
   const lead = priced && priced.length <= DESCRIPTION_MAX - 30 ? priced : base;
   const full = lead + c.summary.trim();
   const cutAt = (t: string) => { const head = t.slice(0, DESCRIPTION_MAX), sentence = head.lastIndexOf('. '); if (sentence >= 120) return head.slice(0, sentence + 1); let w = head.replace(/\s+\S*$/, ''); for (let i = 0; i < 4; i++) w = w.replace(/[,;:\s]+(and|or|with|to|for|of|a|an|the|in|on|using|by|from)$/i, ''); return w.replace(/[,;:.\s]+$/, '') + '.'; };
@@ -108,6 +108,6 @@ export type CourseLdInput = {id: string; title: string; description: string; cod
 export const courseLd = (c: CourseLdInput) => ({
   '@context': 'https://schema.org', '@type': 'Course', name: c.title, description: c.description, url: abs('/school/courses/' + c.id), courseCode: c.code ?? c.id, inLanguage: 'en-IN',
   provider: {'@type': 'EducationalOrganization', name: SCHOOL.name, url: abs('/school'), address: {'@type': 'PostalAddress', ...ADDRESS}},
-  ...(c.fee && c.fee > 0 ? {offers: {'@type': 'Offer', category: 'Paid', price: c.fee, priceCurrency: 'INR', description: 'Course fee only. GST as applicable and the examination fee are charged separately.', url: abs('/school/courses/' + c.id)}} : {}),
+  ...(c.fee && c.fee > 0 ? {offers: {'@type': 'Offer', category: 'Paid', price: c.fee, priceCurrency: 'INR', description: 'Course fee only. GST as applicable is charged separately.', url: abs('/school/courses/' + c.id)}} : {}),
   ...(c.batches?.length ? {hasCourseInstance: c.batches.map(b => ({'@type': 'CourseInstance', courseMode: b.mode === 'online' ? 'Online' : 'Onsite', startDate: new Date(b.startsOn + 19_800_000).toISOString().slice(0, 10), location: b.mode === 'online' ? undefined : {'@type': 'Place', address: {'@type': 'PostalAddress', ...ADDRESS}}}))} : {}),
 });

@@ -33,7 +33,7 @@ export const courseLd = (c: C, weeks: string, fee?: number) => ({
 /** Questions the page itself answers, and nothing else. */
 export const faqs = (c: C, weeks: string, fee?: number) => [
   {q: `How long is ${c.title}?`, a: `The course runs for ${weeks}.`},
-  {q: 'What does the course fee cover?', a: fee ? `The course fee is Rs ${fee.toLocaleString('en-IN')}. This is the course fee only; GST as applicable and the examination fee are charged separately.` : 'A counsellor will share the course fee. The fee is for the course only; GST as applicable and the examination fee are charged separately.'},
+  {q: 'What does the course fee cover?', a: fee ? `The course fee is Rs ${fee.toLocaleString('en-IN')}. This is the course fee only; GST as applicable is charged separately.` : 'A counsellor will share the course fee. The fee is for the course only; GST as applicable is charged separately.'},
   {q: 'How do I ask about batches?', a: `Send the enquiry form on this page, or call ${TCPS_SITE.phone}.`},
 ];
 export const faqLd = (items: {q: string; a: string}[]) => ({'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(i => ({'@type': 'Question', name: i.q, acceptedAnswer: {'@type': 'Answer', text: i.a}}))});

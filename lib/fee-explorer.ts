@@ -49,21 +49,17 @@ export const GST_LINE = 'GST as applicable is added';
 const money = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 /** An extra charge for a row: its amount, "No separate charge" for an explicit 0, or the written-quotation line when not stated. */
 const chargeValue = (v: number | null | undefined, fallback: string) => (money(v) ? (v === 0 ? 'No separate charge' : rupees(v)) : fallback);
-export function feeView(amount: number | undefined | null, terms?: Pick<PublicTerms, 'examFee' | 'examFeeNote' | 'materialFee' | 'projectEvaluationFee'> | null): FeeView {
+export function feeView(amount: number | undefined | null, terms?: Pick<PublicTerms, 'materialFee' | 'projectEvaluationFee'> | null): FeeView {
   const ok = typeof amount === 'number' && Number.isInteger(amount) && amount > 0;
-  const parts = terms ? [terms.examFee, terms.materialFee, terms.projectEvaluationFee] : [];
-  const total = ok && terms && parts.every(money) ? (amount as number) + (parts as number[]).reduce((a, b) => a + b, 0) : null;
-  const exam = terms && money(terms.examFee) ? chargeValue(terms.examFee, '') + (terms.examFeeNote ? '. ' + terms.examFeeNote : '') : 'Charged separately. Amount: ' + IN_QUOTATION.toLowerCase();
+  const total: number | null = null;   // owner decision: no exam fee and no 'Total payable' line; the course fee and GST are all that is stated
   return {
     hasFee: ok, amount: ok ? rupees(amount) : null, note: ok ? FEE_NOTE : null, requestLabel: ok ? null : REQUEST_FEE_TEXT, totalShown: total !== null, total, gstLine: GST_LINE,
     rows: [
       {label: 'Course fee', value: ok ? rupees(amount) : REQUEST_FEE_TEXT},
       {label: 'GST', value: 'As applicable, charged separately'},
-      {label: 'Examination or assessment charge', value: exam},
       {label: 'Study material', value: chargeValue(terms?.materialFee, IN_QUOTATION)},
       {label: 'Project evaluation', value: chargeValue(terms?.projectEvaluationFee, IN_QUOTATION)},
       {label: 'Optional services', value: IN_QUOTATION},
-      {label: 'Total payable', value: total !== null ? rupees(total) + ' before GST' : IN_QUOTATION},
     ],
   };
 }

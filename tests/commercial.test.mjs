@@ -117,20 +117,15 @@ test('public query: instalment plans and course terms follow the same rule, and 
   await C.setCourseTerms(db, as('f1'), 'c1', {onlineAvailable: 'yes', classroomAvailable: 'no', examFee: 0, materialFee: 0, projectEvaluationFee: 0});
   assert.deepEqual((await P.publicCommercial(now, db)).terms, {});
   await approvedFlow('terms', 'c1');
-  assert.deepEqual((await P.publicCommercial(now, db)).terms.c1, {online: true, classroom: false, examFee: 0, examFeeNote: '', materialFee: 0, projectEvaluationFee: 0});
-  await C.setCourseTerms(db, as('f2'), 'c1', {onlineAvailable: 'yes', examFee: 1000});
+  assert.deepEqual((await P.publicCommercial(now, db)).terms.c1, {online: true, classroom: false, materialFee: 0, projectEvaluationFee: 0});
+  await C.setCourseTerms(db, as('f2'), 'c1', {onlineAvailable: 'yes', materialFee: 1000});
   assert.deepEqual((await P.publicCommercial(now, db)).terms, {}, 'changed terms are draft again and hidden until a second person approves');
 });
 
-test('explorer rules: a total only when the fee and every extra charge are set (an explicit 0 counts); GST is never computed', () => {
-  const full = {examFee: 1000, materialFee: 0, projectEvaluationFee: 500, examFeeNote: ''};
-  const v = F.feeView(10000, full); assert.equal(v.totalShown, true); assert.equal(v.total, 11500); assert.match(v.rows.at(-1).value, /11,500 before GST/); assert.equal(v.gstLine, 'GST as applicable is added');
-  assert.equal(F.feeView(10000, {...full, projectEvaluationFee: null}).totalShown, false, 'a missing component blocks the total');
-  assert.equal(F.feeView(undefined, full).totalShown, false, 'no published fee, no total');
-  assert.equal(F.feeView(10000).totalShown, false); assert.equal(F.feeView(10000, null).total, null);
-  assert.equal(F.feeView(10000, {examFee: 0, materialFee: 0, projectEvaluationFee: 0, examFeeNote: ''}).total, 10000);
-  assert.equal(F.feeView(10000, {...full, materialFee: 0}).rows.find(r => r.label === 'Study material').value, 'No separate charge');
-  assert.equal(F.feeView(10000, {...full, projectEvaluationFee: null}).rows.at(-1).value, 'Shared in your written quotation');
+test('explorer rules (owner decision: no exam fee, no total): the fee view never carries an exam row or a total; GST is never computed', () => {
+  const v = F.feeView(10000, {materialFee: 0, projectEvaluationFee: 500}); assert.equal(v.totalShown, false); assert.equal(v.total, null); assert.equal(v.gstLine, 'GST as applicable is added');
+  assert.ok(!v.rows.some(r => /exam|total payable/i.test(r.label)));
+  assert.equal(F.feeView(10000).totalShown, false);
 });
 
 test('explorer rules: instalments show the full payable amount (fee plus stated charges) and never claim 0% interest', () => {
