@@ -14,8 +14,9 @@ import {join} from 'node:path';
 
 const BASE = (process.argv[2] || process.env.BASE || 'http://localhost:3112').replace(/\/$/, '');
 const TCPS = process.env.APP_SURFACE === 'tcps';
+const CORP = process.env.APP_SURFACE === 'engineering';   // the corporate site: public pages /, /services, /readiness, /contact, /privacy; only spacing and alignment rules apply
 const WIDTHS = (process.env.WIDTHS || '375,768,1024,1440,1920').split(',').map(Number);
-const THEMES = (process.env.THEMES || (TCPS ? 'light' : 'light,dark')).split(',');
+const THEMES = (process.env.THEMES || (TCPS || CORP ? 'light' : 'light,dark')).split(',');
 const ONLY = process.env.ONLY || '';
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 const WA = '917904490016';
@@ -30,10 +31,13 @@ async function loadPuppeteer() {
 const puppeteer = await loadPuppeteer();
 
 const SCHOOL_EXTRA = ['/school/courses?audience=college', '/school/courses?audience=professional', '/school/courses?audience=school', '/school/courses/python-full-stack-genai', '/school/courses/generative-ai', '/school/path?interest=ai', '/learn', '/school/this-page-does-not-exist'];
+const CORP_PAGES = ['/', '/services', '/readiness', '/contact', '/privacy'];
+const CORP_RULES = new Set(['whitespace', 'space', 'align', 'columns', 'cards', 'rhythm', 'status', 'load']);   // the corporate site keeps its own look: only spacing and alignment are enforced (not its decorative marquees and clipped glows)
 const TCPS_PAGES = ['/', '/tcps/courses', '/tcps/contact', '/tcps/privacy', '/tcps/this-page-does-not-exist'];
 
 async function pageList() {
   if (TCPS) return TCPS_PAGES;
+  if (CORP) return CORP_PAGES;
   const list = new Set(['/school']);
   try {
     const xml = await (await fetch(BASE + '/sitemap.xml')).text();
@@ -49,7 +53,7 @@ async function pageList() {
 }
 
 const findings = [];      // {page, width, theme, rule, detail}
-const add = (page, width, theme, rule, detail) => findings.push({page, width, theme, rule, detail: String(detail).slice(0, 220)});
+const add = (page, width, theme, rule, detail) => CORP && !CORP_RULES.has(rule) ? 0 : findings.push({page, width, theme, rule, detail: String(detail).slice(0, 220)});
 const seenLinks = new Set();
 
 /** Runs inside the page. Returns a list of {rule, detail}. */
@@ -92,6 +96,7 @@ function measure({width, tcps}) {
   const h1max = width >= 1024 ? 44 : width >= 768 ? 40 : 32;
   for (const h of main ? Q('h1') : []) if (vis(h) && px(getComputedStyle(h).fontSize) > h1max + 0.01) bad('type', `h1 is ${getComputedStyle(h).fontSize} (max ${h1max}px)`);
   for (const h of main ? Q('h2') : []) if (vis(h) && px(getComputedStyle(h).fontSize) > 30.01) bad('type', `h2 "${h.textContent.trim().slice(0, 30)}" is ${getComputedStyle(h).fontSize} (max 30px)`);
+  const hdrFixed = !!header && getComputedStyle(header).position === 'fixed';   // the corporate header floats over the hero: its height is not blank space
   const hdrBottom = header ? rect(header).bottom : 0;
   const painted = el => {
     const s = getComputedStyle(el);
@@ -113,7 +118,7 @@ function measure({width, tcps}) {
     const smax = desktop ? 56 : 32;
     for (const s of secs) {
       const inner = allIn(s); if (!inner.length) continue;
-      const top = Math.min(...inner.map(e => rect(e).top)) - rect(s).top, bot = rect(s).bottom - Math.max(...inner.map(e => rect(e).bottom));
+      const top = Math.min(...inner.map(e => rect(e).top)) - Math.max(rect(s).top, hdrFixed ? hdrBottom : -1e9), bot = rect(s).bottom - Math.max(...inner.map(e => rect(e).bottom));
       if (top > smax + 0.5 || bot > smax + 0.5) bad('space', `${desc(s)} "${(s.querySelector('h1,h2,h3')||s).textContent.trim().slice(0, 28)}" has ${top.toFixed(0)}px above and ${bot.toFixed(0)}px below its content (max ${smax}px)`);
     }
     const conts = Q('.container, .tc-wrap, section');
@@ -121,6 +126,79 @@ function measure({width, tcps}) {
     for (const c of conts) {
       const kids = [...c.children].filter(k => vis(k) && !['SCRIPT', 'STYLE'].includes(k.tagName) && !['absolute', 'fixed'].includes(getComputedStyle(k).position)).sort((a, b) => rect(a).top - rect(b).top);
       for (let i = 1; i < kids.length; i++) { const a = rect(kids[i - 1]), b = rect(kids[i]); if (b.top >= a.bottom - 1 && b.top - a.bottom > 32.5 && gaps++ < 4) bad('space', `${(b.top - a.bottom).toFixed(0)}px gap between ${desc(kids[i - 1])} and ${desc(kids[i])} (max 32px)`); }
+    }
+  }
+  // ---- (W) whitespace: real vertical gaps from bounding boxes (release 76). Sections <= 64px apart (40 phone), blocks inside a section <= 40px,
+  //      no empty band taller than 24px, no orphan index or eyebrow line. docs/adivas/37-LAYOUT-SYSTEM.md
+  if (main) {
+    const SECSEL = 'section, .sh-sec, .gd-sec, .rh, .tc-hero, .tc-sec, .cx-head, .gd-hero, .tc-page-head, .cp-hero, .cp-page-hero';
+    const secMax = desktop ? 64 : 40, inMax = 40;
+    const inflow = k => vis(k) && !['absolute', 'fixed'].includes(getComputedStyle(k).position) && !/^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT)$/.test(k.tagName) && !k.matches('.sr-only,.visually-hidden,[hidden],dialog,.skip,.tc-skip');
+    const footer = document.querySelector('footer');
+    const isSec = k => k.matches(SECSEL);
+    const boxy = e => { const st = getComputedStyle(e); return px(st.borderTopWidth) > 0 || st.boxShadow !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(st.backgroundColor); };
+    const stretchedP = e => { let p = e.parentElement; if (p && p.children.length === 1 && p.parentElement) { e = p; p = p.parentElement; } if (!p) return false; const d = getComputedStyle(p).display; return (d === 'grid' || d === 'flex') && [...p.children].some(k => k !== e && vis(k) && Math.abs(rect(k).top - rect(e).top) < 4); };
+    const inCard = e => { for (let a = e; a && a !== main; a = a.parentElement) if (boxy(a) && !isSec(a) && a.tagName !== 'MAIN') return a; return null; };   // a boxed card: its height may be set by a neighbour
+    const inStretchedCard = e => { for (let a = e; a && a !== main; a = a.parentElement) if (boxy(a) && !isSec(a) && stretchedP(a)) return true; return false; };
+    let wn = 0;
+    const wbad = d => { if (wn++ < 8) bad('whitespace', d); };
+    const kidsOf = P => [...P.children].filter(inflow).sort((a, b) => rect(a).top - rect(b).top || rect(a).left - rect(b).left);
+    // header bottom -> first block, last block -> footer
+    const mk = kidsOf(main);
+    if (header && mk.length && getComputedStyle(header).position !== 'fixed') { const g = rect(mk[0]).top - rect(header).bottom; if (g > 24.5) wbad(`${g.toFixed(0)}px between the header and the first block ${desc(mk[0])} (max 24px)`); }
+    if (footer && vis(footer) && mk.length) { const g = rect(footer).top - Math.max(...mk.map(k => rect(k).bottom)); if (g > secMax + 0.5) wbad(`${g.toFixed(0)}px between the last block and the footer (max ${secMax}px)`); }
+    // consecutive blocks at every level
+    const parents = [main, ...main.querySelectorAll('*')].filter(P => vis(P) && !P.closest('svg,dialog,[aria-live],.sr-only') && inScope(P) || P === main);
+    for (const P of parents) {
+      const ps = getComputedStyle(P);
+      if (ps.display.includes('inline') || /^(UL|OL|DL|TABLE|TBODY|THEAD|TR|SELECT|DETAILS)$/.test(P.tagName) && false) continue;
+      if (P.closest('.cx-card,.sh-stage,.pr,.rh-steps') || inStretchedCard(P)) continue;   // an equal-height card pins its link to the bottom on purpose
+      const k = kidsOf(P); if (k.length < 2) continue;
+      for (let i = 1; i < k.length; i++) {
+        const b = rect(k[i]); const above = k.slice(0, i).filter(x => rect(x).bottom <= b.top + 1);
+        if (!above.length || k.slice(0, i).some(x => rect(x).bottom > b.top + 1 && rect(x).top < b.top - 1 && false)) continue;
+        const prev = above.reduce((m, x) => rect(x).bottom > rect(m).bottom ? x : m);
+        if (k.slice(0, i).some(x => rect(x).top < b.top - 1 && rect(x).bottom > b.top + 1)) continue;   // side by side with something taller
+        const g = b.top - rect(prev).bottom; const secs = isSec(prev) && isSec(k[i]);
+        if (g > (secs ? secMax : inMax) + 0.5) wbad(`${g.toFixed(0)}px gap between ${desc(prev)} and ${desc(k[i])} inside ${desc(P)} (max ${secs ? secMax : inMax}px)`);
+      }
+    }
+    // the stray band: a wrapper whose first or last real content sits far from its own edge
+    const atoms = [...main.querySelectorAll('*')].filter(e => vis(e) && inflow(e) && !e.closest('svg,.sr-only,[hidden],dialog') && inScope(e) && painted(e) && e !== main);
+    if (atoms.length && rect(main).height > innerHeight + 2) {   // a centred, viewport-tall page (sign-in) is not a stray band
+      const firstTop = Math.min(...atoms.map(e => rect(e).top)), lastBot = Math.max(...atoms.map(e => rect(e).bottom));
+      const top = firstTop - Math.max(rect(main).top, getComputedStyle(header || main).position === 'fixed' ? rect(header).bottom : -1e9); if (top > 48.5 && desktop || top > 32.5 && !desktop) wbad(`the first content starts ${top.toFixed(0)}px below the top of <main>`);
+      const bot = rect(main).bottom - lastBot; if (bot > secMax + 0.5) wbad(`the last content ends ${bot.toFixed(0)}px above the bottom of <main>`);
+    }
+    // empty bands
+    for (const el of main.querySelectorAll('*')) {
+      if (!vis(el) || !inflow(el) || el.closest('svg,[aria-live],.sr-only,[aria-busy=true],dialog,details:not([open]) > :not(summary)')) continue;
+      const r = rect(el); if (r.height <= 24.5) continue;
+      if ((el.textContent || '').trim() || el.querySelector('img,svg,canvas,input,select,textarea,button,video,iframe,picture,a,hr,table,progress,meter')) continue;
+      if (['IMG', 'SVG', 'CANVAS', 'VIDEO', 'IFRAME', 'INPUT', 'SELECT', 'TEXTAREA', 'HR', 'BR', 'PICTURE', 'PROGRESS', 'METER'].includes(el.tagName.toUpperCase())) continue;
+      if (el.children.length && [...el.children].some(c => vis(c) && rect(c).height > 24.5)) continue;   // its content is deeper; the deepest empty one is reported
+      wbad(`empty band ${r.height.toFixed(0)}px tall with no content: ${desc(el)}`);
+    }
+    // content gap: a paragraph and the next heading inside one section are <= 40px apart; across sections at most two section paddings
+    {
+      const heads = [...main.querySelectorAll('h2,h3')].filter(h => vis(h) && inflow(h) && inScope(h));
+      for (const h of heads) {
+        const rh = rect(h); const prior = atoms.filter(e => !e.contains(h) && !h.contains(e) && rect(e).bottom <= rh.top + 1 && Math.min(rect(e).right, rh.right) - Math.max(rect(e).left, rh.left) > 0);
+        if (!prior.length) continue;
+        const pe = prior.reduce((m, e) => rect(e).bottom > rect(m).bottom ? e : m); const g = rh.top - rect(pe).bottom;
+        const sa = pe.closest(SECSEL), sb = h.closest(SECSEL);
+        const lim = sa && sb && sa === sb ? inMax : (secMax + 24);
+        if (g > lim + 0.5 && !pe.closest('.cx-card') && !inCard(h) && !h.closest('li')) wbad(`${g.toFixed(0)}px between "${(pe.textContent || '').trim().slice(0, 22)}" and the heading "${h.textContent.trim().slice(0, 24)}" (max ${lim}px)`);
+      }
+    }
+    // orphan index or eyebrow lines
+    for (const el of document.querySelectorAll('main *')) {
+      if (!vis(el) || !inScope(el)) continue;
+      const t = (el.textContent || '').trim(), cls = String(el.className || '');
+      if (/eyebrow|kicker/.test(cls) && !el.querySelector('img,svg') && !t) wbad(`empty eyebrow ${desc(el)}`);
+      if (t && /^\d{1,2}\s*[\u2014\u2013\/.-]?\s*$/.test(t) && el.children.length === 0 && !/^(DD|TD|LI|B|STRONG|SPAN|SMALL|EM)$/.test(el.tagName) && !el.closest('table,dl,.cx-card')) wbad(`orphan index line "${t}" ${desc(el)}`);
+      const pb = getComputedStyle(el, '::before');
+      if (pb.content && /counter\(/.test(pb.content) && !/"[A-Za-z]/.test(pb.content) && pb.display === 'block' && !/eyebrow|kicker/.test(cls)) wbad(`orphan index line (counter before ${desc(el)}) with no label`);
     }
   }
   // ---- (c) horizontal scroll, overflow, clipped text
@@ -161,7 +239,8 @@ function measure({width, tcps}) {
     if (tt > 6 || !vis(el) || el.closest('.skip,.tc-skip,[hidden],dialog:not([open]),.sr-only') || el.matches('[tabindex="-1"]')) continue;
     const r = rect(el); if (r.top < -50 || r.left < -50 || r.left > innerWidth + 50) continue;
     const isLink = el.tagName === 'A';
-    if (r.height < 43.5 || (!isLink && r.width < 43.5) || (isLink && r.width < 24)) { tt++; bad('tap', `${desc(el)} "${(el.textContent || el.getAttribute('aria-label') || el.name || '').trim().slice(0, 24)}" is ${r.width.toFixed(0)}x${r.height.toFixed(0)}px (min 44)`); }
+    const minH = el.closest('footer') ? 27.5 : 43.5;   // footer links: 28px high rows 12px apart (WCAG 2.2 minimum is 24px)
+    if (r.height < minH || (!isLink && r.width < 43.5) || (isLink && r.width < 24)) { tt++; bad('tap', `${desc(el)} "${(el.textContent || el.getAttribute('aria-label') || el.name || '').trim().slice(0, 24)}" is ${r.width.toFixed(0)}x${r.height.toFixed(0)}px (min 44)`); }
   }
   // ---- (f) images
   for (const img of document.images) if (img.complete && img.naturalWidth === 0 && img.currentSrc) bad('image', `${img.currentSrc.slice(-60)} did not load`);
@@ -266,7 +345,7 @@ function measure({width, tcps}) {
     let n = 0;
     for (const g of ROOT.querySelectorAll('*')) {
       if (n > 3 || !vis(g) || hiddenCtx(g) || g.closest('[data-ui-allow-offset]')) continue;
-      const s = getComputedStyle(g); if (s.display !== 'grid' && s.display !== 'inline-grid') continue;
+      const s = getComputedStyle(g); if (s.display !== 'grid' && s.display !== 'inline-grid' || g.tagName === 'BUTTON') continue;
       const tr = s.gridTemplateColumns.split(' ').map(parseFloat).filter(x => x > 0);
       if (tr.length >= 3 && Math.max(...tr) - Math.min(...tr) > 1.5) { n++; bad('columns', `${desc(g)} has unequal grid columns ${tr.map(Math.round).join('/')}`); }
     }
@@ -371,7 +450,7 @@ async function checkPage(browser, path, width, theme) {
     const shots = process.env.SHOTS;
     if (shots) {
       const name = (path === '/' || path === '/school' ? 'home' : path.replace(/^\/(school|tcps)\//, '').replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '')) || 'page';
-      if (theme === 'light' && (width === 1440 || width === 375) || theme === 'dark' && width === 1440 && name === 'home') { mkdirSync(shots, {recursive: true}); await page.screenshot({path: join(shots, `${TCPS ? 'tcps-' : ''}${name}-${width}-${theme}.png`), fullPage: true}); }
+      if (theme === 'light' && (width === 1440 || width === 375) || theme === 'dark' && width === 1440 && name === 'home') { mkdirSync(shots, {recursive: true}); await page.screenshot({path: join(shots, `${TCPS ? 'tcps-' : CORP ? 'corp-' : ''}${name}-${width}-${theme}.png`), fullPage: true}); }
     }
   } catch (e) { add(path, width, theme, 'load', e.message); }
   await page.close();
@@ -432,22 +511,6 @@ async function flows(browser) {
       must(/thank|received|sent|soon|contact you|call you/i.test(ok), 'a valid enquiry shows no confirmation');
     }, w);
   }
-  await step('fee quotation request', async page => {
-    await go(page, '/school/contact');
-    const sel = await page.$('#fee-explorer select'); must(sel, 'fee explorer has no course selector');
-    const first = await sel.evaluate(s => [...s.options].find(o => o.value)?.value); await sel.select(first); await wait(400);
-    for (const s of (await page.$$('#fee-explorer select')).slice(1)) { const v = await s.evaluate(e => [...e.options].find(o => o.value)?.value); if (v) { await s.select(v); await wait(200); } }
-    const btn = await page.evaluateHandle(() => [...document.querySelectorAll('#fee-explorer button')].find(b => /request (fee details|a written quotation)/i.test(b.textContent)));
-    must(btn.asElement(), 'no Request Fee Details / written quotation button after choosing a course');
-    await btn.asElement().evaluate(b => b.click()); await wait(500);
-    const root = '#fee-explorer';
-    must(await page.$(`${root} form`), 'the quotation form did not open');
-    const empty = await submitAndRead(page, root);
-    must(await page.evaluate(() => [...document.querySelectorAll('#fee-explorer form input:required')].some(e => !e.validity.valid)) || /required|enter|please/i.test(empty), 'empty quotation request gives no error');
-    await fillContact(page, root, true);
-    const ok = await submitAndRead(page, root);
-    must(/thank|received|sent|soon|contact you|call you/i.test(ok), 'valid quotation request shows no confirmation');
-  });
   await step('finder: every interest gives a plan and a WhatsApp link', async page => {
     await go(page, '/school/path');
     const labels = await page.$$eval('.ptc-choice span', s => s.map(x => x.textContent.trim())); must(labels.length >= 3, 'finder shows fewer than 3 interests');
@@ -527,8 +590,8 @@ const jobs = []; for (const p of pages) for (const t of THEMES) for (const w of 
 let idx = 0;
 await Promise.all(Array.from({length: Number(process.env.JOBS || 4)}, async () => { while (idx < jobs.length) { const [p, w, t] = jobs[idx++]; await checkPage(browser, p, w, t); } }));
 let crawled = 0;
-if (!process.env.NOCRAWL && !ONLY) crawled = await crawl();
-if (!process.env.NOFLOWS && !ONLY) await flows(browser);
+if (!process.env.NOCRAWL && !ONLY && !CORP) crawled = await crawl();
+if (!process.env.NOFLOWS && !ONLY && !CORP) await flows(browser);
 await browser.close();
 
 // ---- report

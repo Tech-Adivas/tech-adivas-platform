@@ -36,7 +36,7 @@ test('the header has five links and one button; the footer has six links and pri
 });
 test('one fee wording: the published fee note, and "Ask a counsellor for the fee." when no fee is set', () => {
   const f = readFileSync('lib/fee-format.ts', 'utf8');
-  assert.match(f, /FEE_NOTE = 'Course fee only\. GST as applicable and the examination fee are charged separately\.'/);
+  assert.match(f, /FEE_NOTE = 'Course fee only\. GST as applicable is charged separately\.'/);
   assert.match(f, /FEE_PENDING = 'Ask a counsellor for the fee\.'/);
   for (const file of source) assert.doesNotMatch(readFileSync(file, 'utf8'), /fee to be announced|fee will be announced|will be announced/i, file);
 });

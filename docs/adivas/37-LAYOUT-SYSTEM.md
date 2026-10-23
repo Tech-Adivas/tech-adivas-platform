@@ -81,7 +81,7 @@ First run against the release-72 layout before the compact pass: 2,208 failures,
 - Scale: h1 clamp(1.75rem, 2.6vw, 2.5rem); h2 1.5-1.75rem; body 1rem/1.55; page head 32px (20px phone); section 40px (24px phone); card gap 16px; card padding 20px; tabs are 44px hit areas with a 36px painted pill.
 - Course catalogue head is two columns: title and intro left, an "At a glance" panel right (levels, months, fee shown per course, Find my course), all computed from the catalogue.
 - Home hero 520px or less at 1440; the finder has no outer card; the 404 page keeps the school header and footer.
-- Campus photos (`lib/campus.ts`, `app/campus-photo.tsx`): school site uses only adivas-glass-cabins (home, Visit us) and adivas-lab (contact, how it works); TCPS uses tcps-lab-front (home), tcps-entrance (contact), tcps-lab-wall (courses). `<picture>` webp + jpg, width/height, fixed 16/10 or 4/5 crop, lazy below the fold. The TCPS proxy now serves `/campus/tcps-*`.
+- Campus photos were removed from every page (school and TCPS) in release 76: `lib/campus.ts`, `app/campus-photo.tsx`, the print-frame CSS and the `/campus` allowance in `proxy.ts` are gone; the image files were moved out of the served folder to `docs/adivas/assets/campus-originals/`.
 - `/verify/<code>` is rate-limited in `proxy.ts` (`verifyPageGate`): the same counter and limits as `/api/certs?code=` (60 per hour per address, 600 for the shared gateway bucket); over the limit it answers a plain 429. Tested in `tests/proxy.test.mjs`.
 
 ## Final run (release gate)
@@ -143,3 +143,17 @@ Also: `au-help-actions` columns equalised (`minmax(0,1fr)`), `tc-sechead` centre
 ## Running it
 `DEMO_PROD=1 bash scripts/demo-local.sh` then `node scripts/ui-check.mjs`. If other servers run on the same machine use `DEMO_PORT`, `DEMO_PGPORT` and `NEXT_DIST_DIR=.next-polish` so builds do not collide. TCPS: `APP_SURFACE=tcps NEXT_DIST_DIR=.next-tcps next build --webpack`, `next start -p 3413`, `APP_SURFACE=tcps node scripts/ui-check.mjs http://localhost:3413`.
 Screenshots: `docs/adivas/shots-polish/` (course page top and footer, home finder empty and with a result, contact, careers, TCPS home; 375 and 1440).
+
+
+## Release 76: whitespace rules (scripts/ui-check.mjs rule `whitespace`)
+Measured from real bounding boxes on every page, at every width, on production builds. Fails when:
+- the gap between the header and the first block of `<main>` is over 24px (not applied to the corporate floating header);
+- the gap between consecutive sections is over 64px desktop / 40px phone, or between blocks inside a section over 40px (equal-height cards that pin a link to the bottom are exempt);
+- a paragraph and the next heading in one section are over 40px apart (across sections: two section paddings);
+- the first or last content is more than 48px (32 phone) from the top, or 64px (40 phone) from the bottom, of `<main>`; the last block is more than 64px (40) above the footer;
+- an element taller than 24px has no content (empty band);
+- an index or eyebrow line is orphaned: an empty eyebrow, a lone number, or a counter line (`NN -`) with no label.
+Scale: section padding 40px desktop / 24px phone, card gap 16px, footer padding 32px, footer link rows 12px apart (28px tall links; tap-target minimum for footer links is 28px).
+The NN index now lives only inside an eyebrow; the `h2::before` index lines are removed. The fee explorer band is gone from /school/courses and /school/contact (per-course fee, GST note, payment methods and offers stay on the course page).
+Run on all three sites: `ui-check.mjs` (school), `APP_SURFACE=tcps ... http://localhost:3113`, `APP_SURFACE=engineering ... http://localhost:3114` (corporate: /, /services, /readiness, /contact, /privacy; only spacing and alignment rules apply). Start the extra surfaces with `APP_SURFACE=tcps next start -p 3113` and `APP_SURFACE=engineering next start -p 3114` against the same build and database.
+Failures before / after (release 75 build, then release 76): school 59 -> 0 (375 and 1440 light first pass; full run 220 views 0), TCPS 17 -> 0, corporate 116 spacing/alignment findings (the first run, with all rules, showed 316) -> 0.

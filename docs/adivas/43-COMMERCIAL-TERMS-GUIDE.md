@@ -37,3 +37,5 @@ If a visitor picks a plan or an offer in the fee explorer, its name is added to 
 
 ## 7. Still open (owner decisions)
 Accepted payment methods; instalment terms; exam, material and project evaluation amounts; online and classroom availability per course; Starter Sprint and voucher terms; GST treatment (needs expert advice, so the site only says "as applicable").
+
+> Owner decision (release 76): no exam fee. Learner-facing text says "Course fee only. GST as applicable is charged separately."; there is no exam-fee component and no "Total payable" line. The `exam_fee` and `exam_fee_note` columns stay in the database untouched and are ignored (no input in the admin Commercial terms screen, nothing public); no migration was added.

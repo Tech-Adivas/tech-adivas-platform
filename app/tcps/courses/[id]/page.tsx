@@ -33,7 +33,7 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
           <div className="tc-fee"><h2>Course fee</h2>
             <p className={fee ? 'tc-fee-amount' : 'tc-fee-amount tc-fee-text'}>{fee ? 'Rs ' + fee.toLocaleString('en-IN') : 'Shared by a counsellor'}</p>
             <div className="tc-fee-row"><span>Duration</span><span>{weeks}</span></div>
-            <p className="tc-fee-note">Course fee only; GST as applicable and the examination fee are charged separately.</p></div>
+            <p className="tc-fee-note">Course fee only. GST as applicable is charged separately.</p></div>
           <LeadForm privacyHref="/tcps/privacy" org="TCPS Study Centre" site="tcps" feeShown={!!fee} courseId={c.id} courseTitle={c.title} entry="tcps-course-page" heading="Ask about fees and batches" />
         </aside>
       </div>

@@ -13,12 +13,12 @@ const text = href => decodeURIComponent(new URL(href).searchParams.get('text'));
 const B = [{id: 'b1', courseId: 'a', mode: 'online', startsOn: Date.UTC(2026, 10, 12)}, {id: 'b2', courseId: 'a', mode: 'offline', startsOn: Date.UTC(2026, 10, 2)}, {id: 'b3', courseId: 'a', mode: 'online', startsOn: Date.UTC(2026, 11, 1)}];
 
 test('fee display: published fee with the note, or Request Fee Details when missing', () => {
-  const v = F.feeView(28000 + 0); assert.equal(v.hasFee, true); assert.match(v.amount, /28,000/); assert.match(v.note, /GST as applicable and the examination fee are charged separately/);
+  const v = F.feeView(28000 + 0); assert.equal(v.hasFee, true); assert.match(v.amount, /28,000/); assert.match(v.note, /GST as applicable is charged separately/);
   for (const bad of [undefined, null, 0, -5, 1.5]) { const m = F.feeView(bad); assert.equal(m.hasFee, false); assert.equal(m.amount, null); assert.equal(m.requestLabel, 'Request Fee Details'); }
 });
 test('no total is ever shown, and unconfirmed components say they are in the written quotation', () => {
   const v = F.feeView(10000); assert.equal(v.totalShown, false);
-  assert.equal(v.rows.find(r => r.label === 'Total payable').value, 'Shared in your written quotation');
+  assert.ok(!v.rows.some(r => /total payable|exam/i.test(r.label)), 'owner decision: no exam fee and no total line');
   assert.equal(v.rows.filter(r => /\d/.test(r.value)).length, 1, 'only the course fee carries a number');
   assert.ok(!v.rows.some(r => /discount|emi|instalment|0%/i.test(r.label + r.value)));
 });
@@ -30,7 +30,7 @@ test('modes come only from real open batches; none means no mode choice', () => 
 });
 test('payment text is the counsellor line, with no method list', () => {
   assert.equal(F.PAYMENT_TEXT, 'Ask Our Counsellor About Available Payment Options.');
-  const src = readFileSync('app/fee-explorer.tsx', 'utf8') + readFileSync('lib/fee-explorer.ts', 'utf8');
+  const src = readFileSync('lib/fee-explorer.ts', 'utf8');
   assert.doesNotMatch(src, /\bUPI\b|credit card|debit card|net banking|\bEMI\b|0% interest|verified|tcps/i);
   assert.doesNotMatch(src, /1 hour|one hour/i);
 });
@@ -54,8 +54,8 @@ test('a quotation request creates a fee_request lead from fee-explorer with cons
   await assert.rejects(L.createLead(db, {name: 'No Consent', phone: '9876543211', requestType: 'fee_request', source: 'fee-explorer'}, {emails: false, site: 'school'}));
   assert.match(F.quotationContext('online', B[0]), /Written quotation request\nMode: Online\nBatch: Starts 12 November 2026/);
 });
-test('the pages mount the explorer and the finder keeps three questions, guidance wording, no salary and no contact gate', () => {
-  assert.match(readFileSync('app/school/courses/page.tsx', 'utf8'), /<FeeExplorer/); assert.match(readFileSync('app/school/contact/page.tsx', 'utf8'), /<FeeExplorer/);
+test('the fee explorer band is unmounted from courses and contact, and the finder keeps three questions, guidance wording, no salary and no contact gate', () => {
+  assert.doesNotMatch(readFileSync('app/school/courses/page.tsx', 'utf8'), /FeeExplorer/); assert.doesNotMatch(readFileSync('app/school/contact/page.tsx', 'utf8'), /FeeExplorer/);
   const f = readFileSync('app/path-finder-client.tsx', 'utf8');
   assert.match(f, /not a career prediction/); assert.match(f, /Get My Personalised Learning Plan on WhatsApp/); assert.match(f, /Explore Recommended Courses/);
   assert.doesNotMatch(f, /salary|LPA|lakh|₹|type="tel"|type="email"/i);

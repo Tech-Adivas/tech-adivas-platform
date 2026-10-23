@@ -37,7 +37,6 @@ const FIELDS: Record<Kind, Field[]> = {
     {k: 'stackable', col: 'stackable', label: 'Can be combined with other offers', type: 'bool'}, {k: 'refundPolicy', col: 'refund_policy', label: 'Refund policy', type: 'area'}, {k: 'terms', col: 'terms', label: 'Terms', type: 'area'}],
   terms: [
     {k: 'onlineAvailable', col: 'online_available', label: 'Online available', type: 'tri'}, {k: 'classroomAvailable', col: 'classroom_available', label: 'Classroom available', type: 'tri'},
-    {k: 'examFee', col: 'exam_fee', label: 'Exam fee in rupees (0 means no charge; empty means not stated)', type: 'number'}, {k: 'examFeeNote', col: 'exam_fee_note', label: 'Exam fee note'},
     {k: 'materialFee', col: 'material_fee', label: 'Study material fee in rupees', type: 'number'}, {k: 'projectEvaluationFee', col: 'project_evaluation_fee', label: 'Project evaluation fee in rupees', type: 'number'}],
 };
 const toInput = (fields: Field[], row: Row | null) => Object.fromEntries(fields.map(f => {
@@ -78,7 +77,7 @@ function summary(kind: Kind, r: Row): string[] {
   if (kind === 'offer') return [[r.price !== null && 'Price ' + money(r.price), r.discount_amount !== null && 'Discount ' + money(r.discount_amount), r.credit_percent !== null && r.credit_percent + '% credited', r.weeks && r.weeks + ' weeks'].filter(Boolean).join('. ') || 'No amounts yet',
     `Eligibility: ${r.eligibility || 'not stated'}`, `Refund policy: ${r.refund_policy || 'not stated'}`, `Terms: ${r.terms || 'not stated'}`];
   const tri = (v: boolean | null) => (v === null ? 'not stated' : v ? 'yes' : 'no');
-  return [`Online: ${tri(r.online_available)}. Classroom: ${tri(r.classroom_available)}`, `Exam fee: ${money(r.exam_fee)}${r.exam_fee_note ? ' (' + r.exam_fee_note + ')' : ''}. Material: ${money(r.material_fee)}. Project evaluation: ${money(r.project_evaluation_fee)}`];
+  return [`Online: ${tri(r.online_available)}. Classroom: ${tri(r.classroom_available)}`, `Material: ${money(r.material_fee)}. Project evaluation: ${money(r.project_evaluation_fee)}`];
 }
 
 export default function CommercialPage() {
@@ -104,7 +103,7 @@ export default function CommercialPage() {
       <div role="tablist" aria-label="Commercial terms" className="ds-actions ds-mb">{tabs.map(([k, label, key]) => <button key={k} role="tab" aria-selected={tab === k} className={'ds-btn' + (tab === k ? ' primary' : '')} onClick={() => { setTab(k); setEditing(''); setMsg(null); }}>{label} ({data[key].length})</button>)}</div>
 
       {tab === 'terms' ? <Card title="Course terms" className="ds-mb">
-        <p className="ds-note">A blank field means not stated: visitors are told to ask. An exam fee of 0 means no charge. Saving changes returns the course terms to draft until a second person approves them.</p>
+        <p className="ds-note">A blank field means not stated: visitors are told to ask. Saving changes returns the course terms to draft until a second person approves them.</p>
         <label>Course <select value={termsCourse} onChange={e => { setTermsCourse(e.target.value); setEditing(''); }}><option value="">Choose a course</option>{publicCourses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
         {termsCourse && <Form key={termsCourse + (data.terms.find((t: Row) => t.course_id === termsCourse)?.updated ?? '')} kind="terms" row={data.terms.find((t: Row) => t.course_id === termsCourse) ?? null} onSave={d => void save(termsCourse, d)} onCancel={() => setTermsCourse('')} />}
       </Card> : (data.canPropose && (editing === 'new' ? <Card title={'New ' + tabs.find(t => t[0] === tab)![1].toLowerCase().replace(/s$/, '')} className="ds-mb"><Form kind={tab} row={null} onSave={d => void save(null, d)} onCancel={() => setEditing('')} /></Card>

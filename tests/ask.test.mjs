@@ -37,7 +37,7 @@ test('Java questions find Java courses, and an unrelated question finds nothing'
 
 test('an AI reply is shown only when its numbers, sources and promises are all in the facts', () => {
   const used = ['fees'], p = (a, u = used) => A.replyProblem(a, u, facts);
-  assert.equal(p('The course fee is shown on each course page. GST and the exam fee are extra.'), null);
+  assert.equal(p('The course fee is shown on each course page. GST is extra.'), null);
   assert.equal(p('Python Full Stack with GenAI has a course fee of ₹8,900.', ['course:python-full-stack-genai']), null);
   assert.match(p('Python Full Stack with GenAI costs ₹7,500.', ['course:python-full-stack-genai']), /number 7500/);
   assert.equal(p('The fee is shown on each course page.', ['made-up-id']), 'sources');
@@ -52,7 +52,7 @@ const provider = reply => { const calls = []; const fn = async r => { calls.push
 const ask = (q, p, extra = {}) => A.askQuestion(stub(), q, {facts, provider: p, now: Date.UTC(2026, 9, 22), ...extra});
 
 test('a good AI reply is returned with its sources', async () => {
-  const p = provider(JSON.stringify({enough: true, answer: 'Python Full Stack with GenAI has a course fee of ₹8,900. GST and the exam fee are extra.', used: ['course:python-full-stack-genai']}));
+  const p = provider(JSON.stringify({enough: true, answer: 'Python Full Stack with GenAI has a course fee of ₹8,900. GST is extra.', used: ['course:python-full-stack-genai']}));
   const r = await ask('how much is the python full stack course', p);
   assert.equal(r.mode, 'ai'); assert.equal(p.calls.length, 1); assert.equal(r.sources[0].href, '/school/courses/python-full-stack-genai'); assert.equal(r.handoff, false);
   assert.match(p.calls[0].system, /Never invent/); assert.match(p.calls[0].system, /\[course:python-full-stack-genai\]/);

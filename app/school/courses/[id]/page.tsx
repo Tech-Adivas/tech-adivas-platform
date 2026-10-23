@@ -64,7 +64,7 @@ export default async function CoursePage({params}: Props) {
           <div className="col"><dt>Course fee</dt><dd><CourseFee amount={fee} />{fee ? <small style={{display: 'block'}}>{FEE_NOTE}</small> : null}</dd></div>
           {next && <div className="col"><dt>Next batch</dt><dd>{modeLabel(next.mode)}, starts {new Date(next.startsOn).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'})}</dd></div>}
         </dl>
-          <CourseOffers courseId={course.id} />
+          <CourseOffers courseId={course.id} fee={fee} />
         </aside>
 
         {content && <CourseSummary content={content} showSchool={suitsSchool(course)} />}

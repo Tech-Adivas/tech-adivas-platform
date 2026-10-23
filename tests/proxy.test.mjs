@@ -103,7 +103,7 @@ test('the /verify/<code> page is rate-limited like the JSON check: plain 429 ove
   assert.ok(run('education', '/school') instanceof Response);
   assert.ok(run('education', '/verify/ADV-TEST-0000-0000') instanceof Promise);
   assert.ok(!(run('tcps', '/verify/ADV-TEST-0000-0000') instanceof Promise));
-  assert.ok(passes(run('tcps', '/campus/tcps-lab-front.webp')) && status(run('tcps', '/campus/adivas-lab.jpg')) === 404, 'the TCPS site serves its own campus photos only');
+  assert.equal(status(run('tcps', '/campus/tcps-lab-front.webp')), 404, 'no campus photos are served');
 });
 
 test('the corporate (engineering) site never serves the internal commercial or fee APIs', () => {

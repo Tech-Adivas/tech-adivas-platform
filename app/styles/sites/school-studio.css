@@ -1,11 +1,11 @@
 /* ADIVAS "Build Log" studio theme (docs/adivas/44-STUDIO-THEME.md). Loads LAST on the school website, after school-polish.css.
    An engineering studio's workbench: blueprint dot-grid behind heads, a monospaced label voice, commit-style cards, a project-card hero,
-   a milestone track for the four stages. Brand red #da0202, ink #14171f, warm white. Flat colour (the only gradients are the faint dots).
+   a milestone track for the four stages. Cloud + electric indigo palette (docs/adivas/44-STUDIO-THEME.md); brand red #da0202. Flat colour (the only gradients are the faint dots).
    Every selector starts with the long prefix so it beats the older school sheets without new !important wars. Motion: 150ms, none for reduced-motion. */
 
 /* ---- 1. Tokens ---- */
-html:root:root:root[data-surface=education]{--st-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--st-dot:rgba(20,23,31,.04);--st-edge:#14171f;--st-t:150ms ease-out;--st-r:6px}
-html:root:root:root[data-surface=education][data-theme=dark]{--gz-page:#0f1218;--gz-tint:#141820;--gz-card:#171b24;--gz-red:#ff4d4d;--gz-red-d:#ff7a7a;--gz-link:#ff6b6b;--st-dot:rgba(255,255,255,.06);--st-edge:#3a4152}
+html:root:root:root[data-surface=education]{--st-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--st-dot:rgba(91,75,255,.07);--st-edge:#0E1233;--st-t:150ms ease-out;--st-r:6px}
+html:root:root:root[data-surface=education][data-theme=dark]{--gz-page:#0B0F25;--gz-tint:#10163A;--gz-card:#141A3A;--gz-red:#ff4d4d;--gz-red-d:#ff7a7a;--gz-link:#8F85FF;--st-dot:rgba(143,133,255,.08);--st-edge:#3A4380}
 html:root:root:root[data-surface=education] body{background-color:var(--gz-page)!important}
 
 /* ---- 2. Blueprint dot-grid: behind heads and heroes only, never behind text-heavy cards ---- */
@@ -14,7 +14,7 @@ html:root:root:root[data-surface=education] :is(main.cx-page,main.policy-page,ma
 html:root:root:root[data-surface=education] :is(main.cx-page,main.policy-page,main.sample-lesson,main.cp-wrap,main.nf)::before{content:"";position:absolute;z-index:-1;inset:0 0 auto 0;height:168px;background-image:radial-gradient(circle,var(--st-dot) 1.1px,transparent 1.4px);background-size:24px 24px;pointer-events:none}
 
 /* ---- 3. Mono label voice (eyebrows, numerals, tags, durations, fees, breadcrumbs, step markers) ---- */
-html:root:root:root[data-surface=education] :is(.sh-eyebrow,.rh-kicker,.gd-eyebrow,.pg-eyebrow,.cx-eyebrow,.cr-eyebrow,.eyebrow,.cx-crumbs,.cx-id,.cx-code,.cx-level,.cx-count,.sh-stage-s,.fr-grid em,.cx-summary dt,.fr-facts dt,.cx-facts dt,.sp-label,.fx-field>span,.fx-meta,.pr-bar,.pr-status,.education-footer-bottom,.campus-photo figcaption,.ptc-steps b,.cx-tags,.cx-fine){font-family:var(--st-mono)!important;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+html:root:root:root[data-surface=education] :is(.sh-eyebrow,.rh-kicker,.gd-eyebrow,.pg-eyebrow,.cx-eyebrow,.cr-eyebrow,.eyebrow,.cx-crumbs,.cx-id,.cx-code,.cx-level,.cx-count,.sh-stage-s,.fr-grid em,.cx-summary dt,.fr-facts dt,.cx-facts dt,.sp-label,.fx-field>span,.fx-meta,.pr-bar,.pr-status,.education-footer-bottom,.ptc-steps b,.cx-tags,.cx-fine){font-family:var(--st-mono)!important;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 html:root:root:root[data-surface=education] :is(.sh-eyebrow,.rh-kicker,.gd-eyebrow,.pg-eyebrow,.cx-eyebrow,.cr-eyebrow,.eyebrow){font-size:.75rem!important;letter-spacing:.1em!important;font-weight:700!important;text-transform:uppercase!important;color:var(--gz-muted)!important;display:flex;align-items:center;gap:8px}
 html:root:root:root[data-surface=education] :is(.sh-eyebrow,.rh-kicker,.gd-eyebrow,.pg-eyebrow,.cx-eyebrow,.cr-eyebrow,.eyebrow)::after{content:"";flex:1;height:1px;background:var(--gz-line);min-width:16px}
 html:root:root:root[data-surface=education] .cx-crumbs{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase}
@@ -44,15 +44,6 @@ html:root:root:root[data-surface=education] .rh-steps.pr .sh-stage p{display:blo
 html:root:root:root[data-surface=education] .rh-steps.pr .sh-stage small{display:block!important;margin-top:2px!important;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gz-muted)}
 html:root:root:root[data-surface=education] .pr-tick{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-top:1px;border-radius:50%;border:2px solid var(--gz-ink);background:var(--gz-ink);color:var(--gz-page);font:700 .8125rem/1 var(--st-mono)}
 html:root:root:root[data-surface=education] .sh-stage.pending .pr-tick{background:transparent;border-style:dashed;color:var(--gz-muted)}
-
-/* ---- 6. Framed campus photo as a "print" with a mono caption ---- */
-html:root:root:root[data-surface=education] .campus-photo.print{position:relative;overflow:visible;border:1px solid var(--st-edge);border-radius:2px;background:var(--gz-card);padding:8px 8px 0;transition:transform var(--st-t)}
-html:root:root:root[data-surface=education] .campus-photo.print .print-img{width:100%;overflow:hidden;background:var(--gz-tint)}
-html:root:root:root[data-surface=education] .campus-photo.print figcaption{padding:8px 0;font-size:.75rem;letter-spacing:.08em;color:var(--gz-muted)}
-html:root:root:root[data-surface=education] .campus-photo.print:hover{transform:rotate(1deg)}
-html:root:root:root[data-surface=education] .campus-photo.print::before,html:root:root:root[data-surface=education] .campus-photo.print::after{content:"";position:absolute;width:12px;height:12px;border:0 solid var(--st-edge);pointer-events:none}
-html:root:root:root[data-surface=education] .campus-photo.print::before{top:-7px;left:-7px;border-top-width:1px;border-left-width:1px}
-html:root:root:root[data-surface=education] .campus-photo.print::after{bottom:-7px;right:-7px;border-bottom-width:1px;border-right-width:1px}
 
 /* ---- 7. Commit cards: course catalogue and the other card lists ---- */
 html:root:root:root[data-surface=education] .cx-card{border-radius:var(--st-r)!important;padding:0 var(--k-pad,20px) var(--k-pad,20px)!important;overflow:visible;transition:transform var(--st-t),border-color var(--st-t),box-shadow var(--st-t)}
@@ -127,7 +118,7 @@ html:root:root:root[data-surface=education] :is(.au-card,.contact-form-box,.cs-f
 /* ---- 12. Motion: 150ms only; none when the visitor asks for less ---- */
 @media (prefers-reduced-motion:reduce){
   html:root:root:root[data-surface=education] *,html:root:root:root[data-surface=education] *::before,html:root:root:root[data-surface=education] *::after{transition:none!important;animation:none!important}
-  html:root:root:root[data-surface=education] .campus-photo.print:hover,html:root:root:root[data-surface=education] .cx-card:hover,html:root:root:root[data-surface=education] :is(.fr-grid a,.sh-projects a,.cx-related a,.cx-start a):hover{transform:none!important}
+  html:root:root:root[data-surface=education] .cx-card:hover,html:root:root:root[data-surface=education] :is(.fr-grid a,.sh-projects a,.cx-related a,.cx-start a):hover{transform:none!important}
 }
 
 html:root:root:root[data-surface=education] .cx-card .cx-facts>div{display:block}

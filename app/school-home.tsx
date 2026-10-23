@@ -1,11 +1,12 @@
-import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight} from 'lucide-react';
+import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, MapPin, Layers, Clock} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
 import {QuickContact} from './quick-contact';
 import {PathFinder} from './path-finder-client';
 import {WhatsAppCta, StickyWhatsApp} from './whatsapp-cta';
 import {TrackView} from './track';
-import {CampusPhoto} from './campus-photo';
 import {finderCourses, startCards} from '@/lib/finder-data';
+import {publicCourses} from '@/lib/taxonomy';
+import {durationLabel} from '@/lib/taxonomy';
 import {OFFICE_ADDRESS, OPENING_HOURS, CONTACT_PHONE, CONTACT_PHONE_LABEL} from '@/lib/site';
 
 /** An outcome line ended at a complete phrase: drops a trailing ellipsis and any dangling joining word, then closes with a full stop. */
@@ -24,6 +25,15 @@ const different = [
   {t: 'Written by engineers', d: 'Courses are written by Tech Adivas engineers; expert review is in progress.'},
   {t: 'A person to ask', d: 'A counsellor in Anna Nagar confirms fee, batch and entry level with you.'},
 ];
+/** Trust strip: facts counted from the course data only. */
+function trustFacts() {
+  const weeks = publicCourses.map(c => c.weeks).filter(w => w > 0).sort((a, b) => a - b);
+  return [
+    {i: Layers, v: String(publicCourses.length), l: 'courses'},
+    {i: Clock, v: durationLabel(weeks[0]) + ' to ' + durationLabel(weeks[weeks.length - 1]), l: 'course length'},
+    {i: MapPin, v: 'Anna Nagar, Madurai', l: 'our centre'},
+  ];
+}
 const faqs = [
   {q: 'What does a course cost?', a: 'The published fee is on each course page. If none is shown, ask a counsellor for the fee.'},
   {q: 'Do I get a certificate or a job?', a: 'You get an ADIVAS institute certificate, not a job guarantee.', href: '/school/certificates', link: 'How certificates work'},
@@ -39,7 +49,7 @@ export async function SchoolHome() {
     <main id="main" className="sh">
       <section className="rh" aria-labelledby="sh-h1"><div className="container rh-in solo"><div className="row g-4 g-lg-5 align-items-center"><div className="col-12 col-lg-7 rh-copy">
         <p className="rh-kicker">ADIVAS School of Future Technologies</p>
-        <h1 id="sh-h1">Don&rsquo;t Just Learn Technology.<br /><em>Build What the Industry Uses.</em></h1>
+        <h1 id="sh-h1">Don&rsquo;t Just Learn Technology.<br /><em><mark className="hl-mark">Build</mark> What the Industry Uses.</em></h1>
         <p className="rh-lede">Learn AI, Software Development, Data Analytics and Cloud through guided practice, real-world projects and practical skill assessments.</p>
         <div className="rh-cta">
           <WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" />
@@ -56,6 +66,8 @@ export async function SchoolHome() {
       </aside></div>
       </div></div></section>
 
+      <section className="ts" aria-label="At a glance"><div className="container"><ul className="ts-list">{trustFacts().map(f => <li key={f.l}><f.i size={20} aria-hidden="true" /><b>{f.v}</b><span>{f.l}</span></li>)}</ul></div></section>
+
       <section id="find" className="sh-sec sh-alt" aria-labelledby="sh-find"><div className="container sh-wrap">
         <p className="sh-eyebrow">Find my course</p>
         <h2 id="sh-find">Start with what you want to build.</h2>
@@ -67,17 +79,22 @@ export async function SchoolHome() {
         <ul className="sh-why3 row g-4">{different.map((x, i) => <li key={x.t} className={"col-12 col-md-6 col-lg-4" + (i === 1 ? " is-ink" : "")}><div className="gz-tile"><h3>{x.t}</h3><p>{x.d}</p></div></li>)}</ul>
       </div></section>
 
+      <section className="sh-sec sh-alt" aria-labelledby="sh-method"><div className="container sh-wrap">
+        <h2 id="sh-method">Four stages in every course.</h2>
+        <ol className="mt-track">{stages.map(s => <li key={s.t}><s.i size={20} aria-hidden="true" /><b>{s.t}</b><span>{s.d}</span></li>)}</ol>
+      </div></section>
+
       <section id="start" className="sh-sec sh-alt" aria-labelledby="sh-start"><div className="container sh-wrap">
         <p className="sh-eyebrow">Start here</p>
         <h2 id="sh-start">Six courses to begin with.</h2>
-        <ul className="fr-grid row g-4">{cards.map(c => <li key={c.id} className="col-12 col-md-6 col-lg-4"><a href={'/school/courses/' + c.id}><b>{c.title}</b><span>{tidy(c.outcome)}</span><em>{c.months} · {c.level}</em></a></li>)}</ul>
+        <ul className="fr-grid row g-4">{cards.map(c => <li key={c.id} className="col-12 col-md-6 col-lg-4"><a href={'/school/courses/' + c.id}><small className="cc-tag">{c.level}</small><b>{c.title}</b><span>{tidy(c.outcome)}</span><em>{c.months}</em></a></li>)}</ul>
         <p className="sh-sub"><a href="/school/courses">See all courses</a></p>
       </div></section>
 
 
       <section className="sh-sec sh-alt" aria-labelledby="sh-proj"><div className="container sh-wrap">
         <h2 id="sh-proj">What you could build.</h2>
-        <ul className="sh-projects row g-4">{cards.filter(c => c.project).slice(0, 4).map(c => <li key={c.id} className="col-12 col-md-6"><a href={'/school/courses/' + c.id}><b>{c.project}</b><span>{c.title.split(' - ')[0]}</span></a></li>)}</ul>
+        <ul className="sh-projects row g-4">{cards.filter(c => c.project).slice(0, 4).map(c => <li key={c.id} className="col-12 col-md-6"><a href={'/school/courses/' + c.id}><span className="tag-row"><small className="cc-tag">Project</small></span><b>{c.project}</b></a></li>)}</ul>
       </div></section>
 
       <section className="sh-sec" aria-labelledby="sh-trust"><div className="container sh-wrap"><div className="row g-4 align-items-center sh-visit">
@@ -88,12 +105,11 @@ export async function SchoolHome() {
           <dl className="sh-hours" aria-label="Opening hours">{OPENING_HOURS.map(h => <div key={h.days}><dt>{h.days}</dt><dd>{h.label}</dd></div>)}<div><dt>Sunday</dt><dd>Closed</dd></div></dl>
           <QuickContact />
         </div>
-        <div className="col-12 col-lg-6 order-1 order-lg-2"><CampusPhoto id="adivas-glass-cabins" caption="FIG 01 / ANNA NAGAR, MADURAI" /></div>
       </div></div></section>
 
       <section className="sh-sec sh-alt" aria-labelledby="sh-faq"><div className="container sh-wrap">
         <h2 id="sh-faq">Questions.</h2>
-        <dl className="sh-faq">{faqs.map(f => <div key={f.q}><dt>{f.q}</dt><dd>{f.a}{f.href && <> <a href={f.href}>{f.link}</a></>}</dd></div>)}</dl>
+        <div className="sh-faq">{faqs.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}{f.href && <> <a href={f.href}>{f.link}</a></>}</p></details>)}</div>
       </div></section>
 
       <section className="sh-sec sh-final" aria-labelledby="sh-final"><div className="container sh-wrap">

@@ -26,7 +26,7 @@ test('flagship search titles and descriptions only claim what the course teaches
     assert.ok(seo.title.length <= S.TITLE_MAX && /Madurai/.test(seo.title) && /\| ADIVAS$/.test(seo.title), seo.title); assert.ok(!titles.has(seo.title)); titles.add(seo.title);
     assert.ok(seo.description.length <= S.DESCRIPTION_MAX && /Madurai/.test(seo.description), id);
     assert.ok(S.flagshipH1(id).length > 20 && /Madurai/.test(S.flagshipH1(id)), id + ' heading');
-    if (seo.description.includes('₹')) assert.match(seo.description, /GST and exam fee extra/);
+    if (seo.description.includes('₹')) assert.match(seo.description, /GST extra/);
   }
   assert.ok(!/Python/.test(S.courseSeo(T.publicCourseById('data-analytics-power-bi')).description + S.flagshipH1('data-analytics-power-bi')), 'the data course teaches no Python');
 });

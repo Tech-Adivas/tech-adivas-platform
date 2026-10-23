@@ -30,7 +30,7 @@ export default async function RoutePage({params}: {params: Promise<{id: string}>
     ['How long does this route take?', `The required steps add up to ${durationLabel(m.weeks)}. Optional steps are extra.`],
     ['What do I need before I start?', r.startingKnowledge],
     ['Will this get me a job?', `${r.notThis} ${r.careerScope}`],
-    ['How much does it cost?', 'The course fee of each course in the route is shown on its course page, or the page says to ask a counsellor. Course fee only. GST as applicable and the examination fee are charged separately.'],
+    ['How much does it cost?', 'The course fee of each course in the route is shown on its course page, or the page says to ask a counsellor. Course fee only. GST as applicable is charged separately.'],
   ];
   return <>
     <EducationHeader /><TrackView name="route_view" refId={r.id} />

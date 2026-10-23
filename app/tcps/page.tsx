@@ -2,7 +2,6 @@ import {TCPS_SITE, tcpsCourses, tcpsDuration} from '@/lib/sites';
 import {programTypeLabel} from '@/lib/taxonomy';
 import {tcpsMeta} from '@/lib/tcps-seo';
 import {OFFICE_ADDRESS, OPENING_HOURS_TEXT} from '@/lib/site';
-import {CampusPhoto} from '@/app/campus-photo';
 
 export const generateMetadata = () => tcpsMeta({title: 'Diploma and Computer Courses in Madurai | TCPS Anna Nagar', description: TCPS_SITE.tagline, path: '/', absolute: true});
 
@@ -13,7 +12,7 @@ export default function Page() {
 <section className="tc-hero" aria-labelledby="tc-h1"><div className="tc-hero-grid"><div>
         <h1 id="tc-h1">{TCPS_SITE.name}</h1>
         <p className="tc-lede">{TCPS_SITE.tagline}</p>
-        <div className="tc-actions"><a className="tc-btn" href="/tcps/courses">See all {tcpsCourses.length} courses</a><a className="tc-btn tc-btn-line" href="/tcps/contact">Speak to a counsellor</a></div></div><CampusPhoto id="tcps-lab-front" priority /></div>
+        <div className="tc-actions"><a className="tc-btn" href="/tcps/courses">See all {tcpsCourses.length} courses</a><a className="tc-btn tc-btn-line" href="/tcps/contact">Speak to a counsellor</a></div></div></div>
         <ul className="tc-facts">
           <li><b>Address</b><span>{OFFICE_ADDRESS.line1}, {OFFICE_ADDRESS.line2}</span></li>
           <li><b>Hours</b><span>{OPENING_HOURS_TEXT}</span></li>

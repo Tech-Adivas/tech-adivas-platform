@@ -83,7 +83,7 @@ export function AskAdivas() {
               <span><b>{m.skill}</b>{m.taught.length ? <> taught in <a href={'/school/courses/' + m.taught[0].courseId}>{m.taught[0].courseTitle}</a>{m.taught[0].week ? `, week ${m.taught[0].week}` : ''}</> : ' is not taught at ADIVAS'}</span></li>)}</ul>
             {x.route.length > 0 && <div className="ak-route"><p className="ak-k">Best-matching courses</p>
               <ol>{x.route.map(r => <li key={r.courseId}><a href={'/school/courses/' + r.courseId}><strong>{r.courseTitle}</strong><span>{r.duration}{r.fee ? ` · ${r.fee}` : ''} · adds {r.covers.join(', ')}</span></a></li>)}</ol>
-              <p className="ak-note">You may not need all of these: the first is the closest match, and a counsellor can pick your starting point. Fees are the course fee only; GST as applicable and the exam fee are extra.</p></div>}
+              <p className="ak-note">You may not need all of these: the first is the closest match, and a counsellor can pick your starting point. Fees are the course fee only; GST as applicable fee are extra.</p></div>}
             {x.batches.length > 0 && <p className="ak-note">Open batches: {x.batches.map(b => `${b.courseTitle}, starts ${day(b.startsOn)} (${b.seatsLeft} seat${b.seatsLeft === 1 ? '' : 's'} left)`).join('; ')}</p>}
             <div className="ak-row">
               <a className="ak-pill" target="_blank" rel="noopener" href={'https://wa.me/?text=' + encodeURIComponent(x.share)}><MessageCircle size={15} aria-hidden="true" /> Share with family</a>
