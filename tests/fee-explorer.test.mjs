@@ -13,7 +13,7 @@ const text = href => decodeURIComponent(new URL(href).searchParams.get('text'));
 const B = [{id: 'b1', courseId: 'a', mode: 'online', startsOn: Date.UTC(2026, 10, 12)}, {id: 'b2', courseId: 'a', mode: 'offline', startsOn: Date.UTC(2026, 10, 2)}, {id: 'b3', courseId: 'a', mode: 'online', startsOn: Date.UTC(2026, 11, 1)}];
 
 test('fee display: published fee with the note, or Request Fee Details when missing', () => {
-  const v = F.feeView(28000 + 0); assert.equal(v.hasFee, true); assert.match(v.amount, /28,000/); assert.match(v.note, /GST as applicable is charged separately/);
+  const v = F.feeView(28000 + 0); assert.equal(v.hasFee, true); assert.match(v.amount, /28,000/); assert.equal(v.note, 'Course fee only.');
   for (const bad of [undefined, null, 0, -5, 1.5]) { const m = F.feeView(bad); assert.equal(m.hasFee, false); assert.equal(m.amount, null); assert.equal(m.requestLabel, 'Request Fee Details'); }
 });
 test('no total is ever shown, and unconfirmed components say they are in the written quotation', () => {

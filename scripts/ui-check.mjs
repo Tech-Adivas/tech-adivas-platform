@@ -239,7 +239,7 @@ function measure({width, tcps}) {
     if (tt > 6 || !vis(el) || el.closest('.skip,.tc-skip,[hidden],dialog:not([open]),.sr-only') || el.matches('[tabindex="-1"]')) continue;
     const r = rect(el); if (r.top < -50 || r.left < -50 || r.left > innerWidth + 50) continue;
     const isLink = el.tagName === 'A';
-    const minH = el.closest('footer') ? 27.5 : 43.5;   // footer links: 28px high rows 12px apart (WCAG 2.2 minimum is 24px)
+    const minH = 43.5;   // release 77: footer links are 44px high again
     if (r.height < minH || (!isLink && r.width < 43.5) || (isLink && r.width < 24)) { tt++; bad('tap', `${desc(el)} "${(el.textContent || el.getAttribute('aria-label') || el.name || '').trim().slice(0, 24)}" is ${r.width.toFixed(0)}x${r.height.toFixed(0)}px (min 44)`); }
   }
   // ---- (f) images
@@ -410,6 +410,134 @@ function measure({width, tcps}) {
         const rs = rect(sib), above = sib === h.previousElementSibling, gap = above ? rh.top - rs.bottom : rs.top - rh.bottom;
         if (gap > -2 && gap < 4 && Math.min(rh.right, rs.right) - Math.max(rh.left, rs.left) > 8) { n++; bad('rhythm', `${h.tagName.toLowerCase()} "${h.textContent.trim().slice(0, 24)}" has ${gap.toFixed(0)}px between it and the ${above ? 'block above' : 'block below'} (${desc(sib)}); minimum 4px`); break; }
       }
+    }
+  }
+  // ---- (I) inset: comfortable space INSIDE components (release 77). One spacing system (4/8/12/16/20/24/32/40/48): a bordered or filled card keeps its text and controls >= 16px from its
+  //      border box (chips >= 12px across, >= 6px down; a tab bar >= 4px); text inputs are >= 48px tall (other controls >= 44px); neighbouring chips and buttons are >= 8px apart.
+  if (!tcps) {   // the school website only: TCPS and the corporate site keep their own spacing
+    let ni = 0; const ibad = d => { if (ni++ < 8) bad('inset', d); };
+    const CTRL = /^(BUTTON|INPUT|SELECT|TEXTAREA|OPTION|SUMMARY)$/;
+    const filled = (s, ps) => !/rgba\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor) && s.backgroundColor !== ps.backgroundColor;
+    const sides = s => ['Top', 'Right', 'Bottom', 'Left'].filter(k => px(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none');
+    const isPill = (el, r, s) => px(s.borderTopLeftRadius) >= Math.min(r.height / 2, 40) - 1 && r.height <= 64 || (r.height <= 40 && s.display.includes('inline'));
+    const innerBoxes = el => {   // painted content: own text and controls/icons, anywhere inside (not absolutely positioned pieces, not hidden)
+      const out = [];
+      for (const d of [el, ...el.querySelectorAll('*')]) {
+        if (d !== el && (!vis(d) || hiddenCtx(d) || floating(d) && d.parentElement !== el && getComputedStyle(d).position === 'absolute')) continue;
+        if (d !== el && d.closest('svg') && d.tagName.toLowerCase() !== 'svg') continue;
+        for (const q of textRects(d)) out.push(q);
+        if (d !== el && (CTRL.test(d.tagName) || /^(IMG|SVG|svg)$/.test(d.tagName) || d.tagName.toLowerCase() === 'svg')) { const q = rect(d); if (q.width > 4 && q.height > 4 && !(getComputedStyle(d).position === 'absolute')) out.push({left: q.left, right: q.right, top: q.top, bottom: q.bottom}); }
+      }
+      return out;
+    };
+    const cards = [...Q('*')].filter(el => {
+      if (!el.parentElement || !vis(el) || hiddenCtx(el) || CTRL.test(el.tagName) || /^(TABLE|TR|TD|TH|THEAD|TBODY|A|LABEL|HTML|BODY|MAIN|SECTION|HEADER|FOOTER|NAV|LI|UL|OL|FIGURE|H1|H2|H3|P|SPAN|SMALL|B|EM|STRONG|SVG|svg|IMG|DL|DD|DT|ADDRESS)$/.test(el.tagName) && !(['A', 'LI', 'ARTICLE', 'DETAILS', 'ASIDE', 'FIGURE', 'SECTION'].includes(el.tagName) && el.matches('a.cx-card,.fr-grid a,.sh-projects a,.cx-start a,.cx-related a,li.cx-card,details,aside,section.co,figure,[class*=card],[class*=panel]')) && !(el.tagName === 'SECTION' && el.matches('.ptc-out,.cg-out'))) return false;
+      const r = rect(el); if (r.width >= innerWidth - 2 || r.height < 28 || el.closest('[data-ui-allow-offset],.sh-stage,.pr-bar,.sh-stages,.cx-glance dl') || el.matches('.sf,.sf-action')) return false;
+      const s = getComputedStyle(el), ps = getComputedStyle(el.parentElement);
+      if (isPill(el, r, s)) return false;
+      return sides(s).length >= 2 || filled(s, ps) || (s.boxShadow !== 'none' && px(s.borderTopLeftRadius) > 0);
+    });
+    for (const el of cards) {
+      if (ni >= 8) break;
+      const r = rect(el), s = getComputedStyle(el), boxes = innerBoxes(el).filter(b => b.right > 0 && b.left < innerWidth); if (!boxes.length) continue;
+      const bl = px(s.borderLeftWidth), br = px(s.borderRightWidth), bt = px(s.borderTopWidth), bb = px(s.borderBottomWidth);
+      const L = Math.min(...boxes.map(b => b.left)) - (r.left + bl), R = (r.right - br) - Math.max(...boxes.map(b => b.right)), T = Math.min(...boxes.map(b => b.top)) - (r.top + bt), B = (r.bottom - bb) - Math.max(...boxes.map(b => b.bottom));
+      const kids = [...el.children].filter(vis), tabbar = el.matches('[role=tablist],.ak-tabs,.cx-tabs') || (kids.length > 1 && kids.every(k => CTRL.test(k.tagName)));
+      const need = tabbar ? 4 : 16, tol = 0.6;
+      const m = Math.min(L, R, T, B);
+      if (m < need - tol) ibad(`${desc(el)} keeps its content only ${m.toFixed(0)}px from its border (left ${L.toFixed(0)}, right ${R.toFixed(0)}, top ${T.toFixed(0)}, bottom ${B.toFixed(0)}; min ${need}px)`);
+    }
+    // chips and tags: their text is >= 12px from the sides and >= 6px from top and bottom
+    for (const el of Q('*')) {
+      if (ni >= 8) break;
+      if (!el.parentElement || !vis(el) || hiddenCtx(el) || /^(A|BUTTON|LABEL|INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && !el.matches('.cv-quick a,.cg-chip,.sa-chip')) continue;
+      const r = rect(el), s = getComputedStyle(el), ps = getComputedStyle(el.parentElement);
+      if (!isPill(el, r, s) || !(sides(s).length >= 2 || filled(s, ps)) || r.width < 40) continue;
+      const bx = textRects(el); if (!bx.length) continue;
+      const L = Math.min(...bx.map(b => b.left)) - r.left, R = r.right - Math.max(...bx.map(b => b.right));
+      const ic = [...el.querySelectorAll('svg')].map(rect); const L2 = Math.min(L, ...ic.map(q => q.left - r.left)), R2 = Math.min(R, ...ic.map(q => r.right - q.right));
+      if (Math.min(L2, R2) < 11.5) ibad(`chip ${desc(el)} "${(el.textContent || '').trim().slice(0, 20)}" has only ${Math.min(L2, R2).toFixed(0)}px side padding (min 12px)`);
+    }
+    // controls: text inputs >= 48px, others >= 44px; neighbouring chips and buttons >= 8px apart
+    for (const el of Q('input,select,textarea')) {
+      if (ni >= 8) break;
+      if (!vis(el) || el.matches('[type=checkbox],[type=radio],[type=hidden],[type=file],[type=range],[type=submit],[type=button]') || el.closest('[aria-hidden=true],dialog:not([open]),.sr-only')) continue;
+      let box = el; const s = getComputedStyle(el); if (px(s.borderTopWidth) === 0 && el.parentElement) { const ps = getComputedStyle(el.parentElement); if (px(ps.borderTopWidth) > 0) box = el.parentElement; }
+      const h = rect(box).height, need = el.tagName === 'SELECT' && false ? 44 : 48;
+      if (h < need - 0.6) ibad(`${desc(el)} is ${h.toFixed(0)}px tall (min ${need}px for a field)`);
+    }
+    const padOf = e => [...e.parentElement.children].filter(k => k !== e && vis(k) && (CTRL.test(k.tagName) || k.matches('a.sh-btn,a.button,.cg-chip,.sa-chip,.cv-quick a,.ptc-choice,.cx-tabs button,.cc-tag')));
+    for (const el of Q('button,a.sh-btn,a.button,.cg-chip,.sa-chip,.cv-quick a,.ptc-choice')) {
+      if (ni >= 8) break;
+      if (!vis(el) || hiddenCtx(el) || !el.parentElement) continue;
+      const r = rect(el);
+      for (const k of padOf(el)) {
+        const q = rect(k), vo = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top), ho = Math.min(r.right, q.right) - Math.max(r.left, q.left);
+        const hg = q.left >= r.right ? q.left - r.right : r.left >= q.right ? r.left - q.right : 99, vg = q.top >= r.bottom ? q.top - r.bottom : r.top >= q.bottom ? r.top - q.bottom : 99;
+        if ((vo > 4 && hg < 7.5) || (ho > 4 && vg < 7.5)) { if (el.compareDocumentPosition(k) & 4) ibad(`"${(el.textContent || '').trim().slice(0, 18)}" and "${(k.textContent || '').trim().slice(0, 18)}" are only ${Math.min(hg, vg).toFixed(0)}px apart (min 8px)`); }
+      }
+    }
+  }
+  // ---- (K) contrast: WCAG AA for every visible text. Walks up to the nearest opaque background; translucent panels are blended with what lies behind them
+  //      (worst case over a gradient's colour stops); a gradient or image with no >=85% opaque panel between it and the text FAILS. Gradient-clipped text is
+  //      judged on its stops (large text 3:1). Large = 24px, or 18.66px bold.
+  if (!tcps) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', {willReadFrequently: true});
+    const rgba = c => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; const m = String(c).match(/(?:,|\/)\s*([\d.]+%?)\s*\)\s*$/); let a = 1; if (/^(rgba|color|hsla|oklab|oklch|lab|lch)/i.test(c) && m) a = m[1].endsWith('%') ? parseFloat(m[1]) / 100 : parseFloat(m[1]); if (/^(rgb|rgba)\(/.test(c) && !m) a = 1; if (c === 'transparent') a = 0; return [d[0], d[1], d[2], a]; };
+    const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const lum = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const over = (f, b) => [f[0] * f[3] + b[0] * (1 - f[3]), f[1] * f[3] + b[1] * (1 - f[3]), f[2] * f[3] + b[2] * (1 - f[3]), 1];
+    const stops = img => (img.match(/(rgba?\([^)]*\)|color\([^)]*\)|oklab\([^)]*\)|oklch\([^)]*\))/g) || []).map(rgba);
+    const dmemo = new Map();
+    const decor = (a, ps) => { const k = a, key = ps; let m = dmemo.get(k) || {}; dmemo.set(k, m); if (key in m) return m[key]; const q = getComputedStyle(a, ps); let r = null; if (q.content !== 'none' && q.content !== 'normal' && /gradient/.test(q.backgroundImage) && (q.webkitMaskImage || 'none') === 'none' && (q.maskImage || 'none') === 'none' && q.display !== 'none' && q.visibility !== 'hidden' && parseFloat(q.opacity) > 0) { const st = stops(q.backgroundImage).map(c => c.map((v, i) => i === 3 ? v * parseFloat(q.opacity) : v)); if (st.length) r = st; } m[key] = r; return r; };
+    const behind = el => {   // -> {bases: [rgb...], err}: the possible colours directly behind el's text
+      let layers = [], cov = 0;
+      for (let a = el; a; a = a.parentElement) {
+        const s = getComputedStyle(a), bc = rgba(s.backgroundColor), img = s.backgroundImage;
+        if (img !== 'none' && !(a === el && s.webkitBackgroundClip === 'text')) {
+          if (cov >= 0.85 || bc[3] >= 0.85 && false) { layers.push({img: stops(img).length ? stops(img) : [[255, 255, 255, 1]]}); return {layers, solid: false, panel: true}; }
+          if (/url\(/.test(img) && !/gradient/.test(img)) return {err: 'sits on an image with no solid panel behind it'};
+          if (bc[3] >= 0.999) { /* a solid colour under an image layer: the image paints over it */ }
+          const st = stops(img); if (!st.length) return {err: 'sits on a gradient/image with no solid panel behind it'};
+          return {err: 'sits on a gradient (' + img.slice(0, 40) + ') with no panel of at least 85% opacity behind it'};
+        }
+        for (const ps of ['::after', '::before']) { const d = decor(a, ps); if (d) layers.push({multi: d}); }   // a gradient painted by a pseudo-element: every stop must pass
+        if (bc[3] > 0.001) { layers.push({c: bc}); cov = 1 - (1 - cov) * (1 - bc[3]); if (bc[3] >= 0.999) return {layers, solid: true}; }
+        if (a === document.documentElement) break;
+      }
+      layers.push({c: [255, 255, 255, 1]}); return {layers, solid: true};
+    };
+    const flat = layers => {   // layers are nearest-first; the last is solid, or a gradient's stops. -> candidate opaque backdrops (worst case over every gradient stop)
+      const last = layers[layers.length - 1];
+      let cols = (last.img || last.multi || [last.c]).map(c => c[3] < 1 ? over(c, [255, 255, 255, 1]) : c);
+      for (let i = layers.length - 2; i >= 0; i--) { const L = layers[i]; cols = L.multi ? cols.flatMap(col => L.multi.map(m => over(m, col))) : cols.map(col => over(L.c, col)); }
+      return cols;
+    };
+    const seen = new Set(); let nc = 0;
+    for (const el of document.body.querySelectorAll('*')) {
+      if (nc >= 8) break;
+      if (!vis(el) || el.closest('svg,.sr-only,.visually-hidden,[hidden],dialog:not([open]),script,style,noscript,option,datalist') || closedDetails(el) || el.matches('input[type=checkbox],input[type=radio],input[type=hidden]')) continue;
+      let own = ''; for (const n of el.childNodes) if (n.nodeType === 3) own += n.textContent; own = own.trim();
+      const isField = /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && (el.value || '').trim() && el.type !== 'submit';
+      if (!own && !isField) continue;
+      if (el.disabled || el.getAttribute('aria-disabled') === 'true') continue;
+      const s = getComputedStyle(el), fs = px(s.fontSize), bold = parseInt(s.fontWeight) >= 700, large = fs >= 24 || fs >= 18.66 && bold, need = large ? 3 : 4.5;
+      let op = 1; for (let a = el; a; a = a.parentElement) op *= parseFloat(getComputedStyle(a).opacity);
+      let clipHost = null; for (let a = el; a && !clipHost; a = a.parentElement) { const cs = getComputedStyle(a); if ((cs.webkitBackgroundClip === 'text' || cs.backgroundClip === 'text') && cs.backgroundImage !== 'none') clipHost = a; }   // text painted through a gradient: judged on the gradient's stops
+      const clipped = !!clipHost;
+      const key = desc(el) + '|' + s.color + '|' + s.backgroundColor + '|' + s.backgroundImage.slice(0, 30); if (seen.has(key)) continue; seen.add(key);
+      const bg = clipped ? behind(clipHost.parentElement) : behind(el);
+      if (bg.err) { nc++; bad('contrast', `"${own.slice(0, 28)}" (${desc(el)}) ${bg.err}`); continue; }
+      let backs = flat(bg.layers);
+      let fg = clipped ? null : rgba(s.color);
+      let worst = 99, worstDesc = '';
+      for (const b of backs) {
+        const fgs = clipped ? stops(getComputedStyle(clipHost).backgroundImage) : [fg];
+        for (let f of fgs) { let top = f[3] < 1 ? over([f[0], f[1], f[2], f[3] * op], b) : (op < 1 ? over([f[0], f[1], f[2], op], b) : f); const r = ratio(top, b); if (r < worst) { worst = r; worstDesc = `${top.slice(0, 3).map(Math.round)} on ${b.slice(0, 3).map(Math.round)}`; } }
+      }
+      if (clipped && !stops(getComputedStyle(clipHost).backgroundImage).length) continue;
+      if (worst < need - 0.005) { nc++; bad('contrast', `"${own.slice(0, 28)}" (${desc(el)}) contrast ${worst.toFixed(2)}:1 < ${need}:1 (${worstDesc}, ${fs.toFixed(0)}px${bold ? ' bold' : ''})`); }
     }
   }
   return out;

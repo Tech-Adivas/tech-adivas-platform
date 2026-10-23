@@ -63,7 +63,7 @@ export async function xrayAdvert(db: Db, text: unknown, fees: Record<string, num
   const share = found.length ? [
     'Job advert check from ADIVAS School of Future Technologies, Madurai',
     `Skills I recognise: ${found.length}. ADIVAS teaches: ${covered.length}.`,
-    ...(route.length ? ['Best-matching courses: ' + route.map(r => `${r.courseTitle} (${durationLabel(r.weeks)}${fees[r.courseId] ? ', course fee ' + rupees(fees[r.courseId]) : ''})`).join('; '), `Course fees are the course fee only; ${FEE_NOTE_SHORT}.`] : []),
+    ...(route.length ? ['Best-matching courses: ' + route.map(r => `${r.courseTitle} (${durationLabel(r.weeks)}${fees[r.courseId] ? ', course fee ' + rupees(fees[r.courseId]) : ''})`).join('; '), `Course fees are the course fee only${FEE_NOTE_SHORT ? '; ' + FEE_NOTE_SHORT : ''}.`] : []),
     ...(notTaught.length ? ['Not taught here: ' + notTaught.join(', ')] : []),
     'This is a guide to what the courses cover, not a job guarantee. A counsellor confirms batches and fees.',
   ].join('\n') : '';

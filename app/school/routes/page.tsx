@@ -9,7 +9,7 @@ export const metadata = pageMeta({title: 'Learning routes: full-stack and applie
 export default function RoutesPage() {
   return <>
     <EducationHeader />
-    <main id="main" className="cx-page"><div className="container cx-wrap pg">
+    <main id="main" className="cx-page" data-accent="mint"><div className="container cx-wrap pg">
       <JsonLd data={breadcrumbLd([{name: 'School', path: '/school'}, {name: 'Learning routes', path: '/school/routes'}])} />
       <span className="pg-eyebrow">Learning routes</span>
       <h1>Choose a route, not just a course.</h1>
@@ -22,7 +22,6 @@ export default function RoutesPage() {
             <em>{durationLabel(m.weeks)}{r.steps.some(s => s.role === 'option') ? ' · options available' : ''}</em>
           </a></li>); })}
       </ul>
-      <p className="pg-small">Lengths add up the published length of each required programme. Optional steps are extra. A counsellor confirms batches and the order that suits you.</p>
     </div></main>
     <EducationFooter />
   </>;

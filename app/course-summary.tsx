@@ -17,6 +17,6 @@ export function CourseSummary({content, showSchool = false}: {content: CourseCon
     {project && <><h2>What you build</h2><p><b>{project.title}.</b> {project.problem}</p></>}
     <h2>What you learn</h2>
     <div className="co-modules">{o.modules.map((m, i) => <article key={m.title}><span className="co-number">{String(i + 1).padStart(2, '0')}</span><h3>{m.title}</h3><p>{m.concept}</p>{m.finish && <p className="co-finish"><b>You finish with:</b> {m.finish}</p>}</article>)}</div>
-    <small>{o.draft ? 'Written for 2026 by Tech Adivas engineers · expert review in progress' : `Approved for delivery${o.reviewed ? ` on ${o.reviewed}` : ''} · next review within 12 months`}</small>
+    {o.draft && <small>Written for 2026 by Tech Adivas engineers · expert review in progress</small>}
   </section>;
 }

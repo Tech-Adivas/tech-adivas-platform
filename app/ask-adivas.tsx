@@ -1,5 +1,6 @@
 'use client';
-import {useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
+import {FEE_NOTE} from '@/lib/fee-format';
 import {ArrowRight, ArrowUpRight, Check, Copy, MessageCircle, Phone, Sparkles, X as Cross} from 'lucide-react';
 
 /* "Ask ADIVAS": two tools in one box. 1) Ask a question about joining: answered by an AI assistant from this website's own facts only (lib/ask.ts).
@@ -35,6 +36,8 @@ export function AskAdivas() {
   const [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const [ans, setAns] = useState<Answer | null>(null), [x, setX] = useState<Xray | null>(null), [copied, setCopied] = useState(false);
   const live = useRef<HTMLDivElement>(null);
+  // A question handed over from the home page guide (/school/help?q=...) only fills the box: nothing is sent until the person presses Ask. Control characters are dropped and the length is capped.
+  useEffect(() => { try { const v = new URLSearchParams(location.search).get('q'); if (v) setQ(v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300)); } catch { /* no prefill */ } }, []);
 
   const run = async (fn: () => Promise<void>) => { setBusy(true); setErr(''); try { await fn(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); setTimeout(() => live.current?.scrollIntoView({block: 'nearest', behavior: 'smooth'}), 50); } };
   const ask = (text: string) => { const t = text.trim(); if (!t || busy) return; setQ(t); setX(null); return run(async () => setAns(await post({mode: 'ask', q: t, lang: /[஀-௿]/.test(t) ? 'ta' : 'en'}))); };
@@ -71,7 +74,7 @@ export function AskAdivas() {
           {ans.note && <p className="ak-note">{ans.note}</p>}
           {ans.answer.split('\n\n').map((p, i) => <p key={i} className="ak-answer">{p}</p>)}
           {ans.sources.length > 0 && <p className="ak-src">Read more: {ans.sources.map((s, i) => <span key={s.href}>{i ? ' · ' : ''}<a href={s.href}>{s.title}</a></span>)}</p>}
-          {(ans.handoff || ans.mode === 'handoff') ? <Handoff topic="Question from Ask ADIVAS" /> : <p className="ak-note">{ans.mode === 'ai' ? 'AI assistant, answering only from this website. ' : ''}Please confirm fees and dates with a counsellor.</p>}
+          {(ans.handoff || ans.mode === 'handoff') ? <Handoff topic="Question from Ask ADIVAS" /> : null}
         </div>}
 
         {x && tab === 'xray' && <div className="ak-card">
@@ -83,7 +86,7 @@ export function AskAdivas() {
               <span><b>{m.skill}</b>{m.taught.length ? <> taught in <a href={'/school/courses/' + m.taught[0].courseId}>{m.taught[0].courseTitle}</a>{m.taught[0].week ? `, week ${m.taught[0].week}` : ''}</> : ' is not taught at ADIVAS'}</span></li>)}</ul>
             {x.route.length > 0 && <div className="ak-route"><p className="ak-k">Best-matching courses</p>
               <ol>{x.route.map(r => <li key={r.courseId}><a href={'/school/courses/' + r.courseId}><strong>{r.courseTitle}</strong><span>{r.duration}{r.fee ? ` · ${r.fee}` : ''} · adds {r.covers.join(', ')}</span></a></li>)}</ol>
-              <p className="ak-note">You may not need all of these: the first is the closest match, and a counsellor can pick your starting point. Fees are the course fee only; GST as applicable fee are extra.</p></div>}
+              <p className="ak-note">You may not need all of these: the first is the closest match, and a counsellor can pick your starting point. {FEE_NOTE}</p></div>}
             {x.batches.length > 0 && <p className="ak-note">Open batches: {x.batches.map(b => `${b.courseTitle}, starts ${day(b.startsOn)} (${b.seatsLeft} seat${b.seatsLeft === 1 ? '' : 's'} left)`).join('; ')}</p>}
             <div className="ak-row">
               <a className="ak-pill" target="_blank" rel="noopener" href={'https://wa.me/?text=' + encodeURIComponent(x.share)}><MessageCircle size={15} aria-hidden="true" /> Share with family</a>

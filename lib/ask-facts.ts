@@ -47,7 +47,7 @@ const modulesOf = (id: string) => { let m = moduleTitles.get(id); if (!m) { m = 
 export function courseFacts(fees: Record<string, number>): Fact[] {
   return publicCourses.map(c => {
     const modules = modulesOf(c.id);
-    const fee = fees[c.id] ? `Course fee ${rupees(fees[c.id])} (${FEE_NOTE_SHORT}).` : 'Ask a counsellor for the fee.';
+    const fee = fees[c.id] ? `Course fee ${rupees(fees[c.id])}${FEE_NOTE_SHORT ? ` (${FEE_NOTE_SHORT})` : ''}.` : 'Ask a counsellor for the fee.';
     const summary = `${c.summary.replace(/ Proposed programme;.*$/, '')} Level: ${levelLabel(c.level)}. Length: ${durationLabel(c.weeks)}. ${fee}${modules.length ? ' Modules: ' + modules.join('; ') + '.' : ''} Subject: ${subjectLabel(c.subject)}.`;
     return {id: 'course:' + c.id, title: c.title, summary, topics: [...c.topics, ...modules], href: '/school/courses/' + c.id, kind: 'course' as const};
   });

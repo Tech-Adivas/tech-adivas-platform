@@ -56,7 +56,6 @@ const duties = [
   {title: 'Direction', text: 'The service portfolio, technology choices and engineering standards the company works to.'},
   {title: 'Delivery governance', text: 'Scope, risk, quality and transparent reporting on every engagement.'},
   {title: 'Client partnership', text: 'One accountable leader from the first conversation to handover.'},
-  {title: 'Capability', text: 'Growing technology skills in the region through ADIVAS School of Future Technologies.'},
 ];
 const ways = [
   {title: 'Project delivery', text: 'We own an outcome end to end: discovery, architecture, build and operation, with one accountable lead.'},
@@ -175,10 +174,6 @@ export function CorpHome() {
             </div>
             <ul className="sg-duties">{duties.map(d => <li key={d.title} className="sg-duty sg-rv"><strong>{d.title}</strong><p>{d.text}</p></li>)}</ul>
           </div>
-        </section>
-
-        <section className="sg-sec tight" aria-label="ADIVAS education">
-          <div className="sg-wrap"><div className="sg-school sg-rv"><BrandMark size={52} /><div><strong>ADIVAS School of Future Technologies</strong><span>Advanced AI and full-stack engineering programmes in Madurai.</span></div><a className="sg-btn sg-btn-ghost" href="/school">Visit ADIVAS School <ArrowUpRight size={16} aria-hidden="true" /></a></div></div>
         </section>
 
         <Close id="cta-h" />

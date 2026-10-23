@@ -23,7 +23,7 @@ export default function Page() {
   return <>
     <JsonLd data={breadcrumbLd([{name: 'School', path: '/school'}, {name: 'How it works', path: '/school/how-you-learn'}])} />
     <EducationHeader />
-    <main id="main" className="gd">
+    <main id="main" className="gd" data-accent="yellow">
       <section className="gd-hero"><div className="container gd-wrap">
         <p className="gd-eyebrow">How it works</p>
         <h1>Four stages, every week.</h1>

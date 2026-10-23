@@ -49,7 +49,7 @@ export default function Page() {
           </ul>
 
           <h2 id="cookies">Cookies</h2>
-          <p>This website does not set cookies for visitors and does not use analytics or advertising cookies. The separate ADIVAS School website uses a sign-in cookie for its learners and staff; it has its own <a href="/school/privacy">learner privacy notice</a>.</p>
+          <p>This website does not set cookies for visitors and does not use analytics or advertising cookies.</p>
 
           <h2 id="keep">How long we keep it</h2>
           <p>We keep an enquiry for as long as we need it to respond to you and to follow up on the conversation. You can ask us to delete it sooner at any time (see below). We delete it when you ask, unless the law requires us to keep it.</p>
@@ -65,7 +65,7 @@ export default function Page() {
           <p>Write to <a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a> from the email address you used, and say what you would like. We will reply and act on it within a reasonable time. If you are not satisfied with our reply, you may complain to the authority named in the Digital Personal Data Protection Act, 2023, as it applies to you.</p>
 
           <h2 id="other">Other notices</h2>
-          <p>This website is for businesses and is not directed at children. If you are a learner or a parent using ADIVAS School of Future Technologies, read the <a href="/school/privacy">learner privacy notice</a> instead. If we change how we use your details, we will update this page and its date.</p>
+          <p>This website is for businesses and is not directed at children. If we change how we use your details, we will update this page and its date.</p>
         </div>
       </div></section>
     </main>

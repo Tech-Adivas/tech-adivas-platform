@@ -42,7 +42,6 @@ export function Header({active = ''}: {active?: string}) {
       </header>
       <nav id="main-nav" className={'sg-sheet' + (open ? ' open' : '')} aria-label="Main navigation" aria-hidden={!open} onClick={() => setOpen(false)}>
         {nav.map(n => <a key={n.key} href={n.href} tabIndex={open ? 0 : -1} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a>)}
-        <a href="/school" tabIndex={open ? 0 : -1}>ADIVAS School ↗</a>
         <a className="sg-btn sg-btn-red" href="/contact" tabIndex={open ? 0 : -1}>Start a conversation <Arrow /></a>
       </nav>
     </>
@@ -68,11 +67,6 @@ export function Footer() {
             <a href="mailto:contact@techadivas.com">contact@techadivas.com</a>
             <span style={{display: 'block', padding: '5px 0', lineHeight: 1.6}}>{OFFICE_ADDRESS.line1},<br />{OFFICE_ADDRESS.line2},<br />{OFFICE_ADDRESS.line3}</span>
             <a href="/contact">Send an enquiry →</a>
-          </div>
-          <div>
-            <h2>ADIVAS education</h2>
-            <span style={{display: 'block', lineHeight: 1.6}}>Advanced AI and full-stack engineering programmes in Madurai.</span>
-            <a href="/school">Visit ADIVAS School <ArrowUpRight size={14} aria-hidden="true" /></a>
           </div>
         </div>
         <div className="sg-legal"><span>© {new Date().getFullYear()} Tech Adivas Software Solutions Pvt Ltd. All rights reserved.</span><a href="/privacy">Privacy notice</a></div>

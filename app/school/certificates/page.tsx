@@ -16,7 +16,7 @@ export default async function CertificatesPage() {
   const qrSvg = await QRCode.toString(`${siteBase()}/verify/${SAMPLE_CODE}`, {type: 'svg', margin: 0, errorCorrectionLevel: 'M'});
   return <>
     <EducationHeader />
-    <main id="main" className="cx-page cr">
+    <main id="main" className="cx-page cr" data-accent="mint">
       <JsonLd data={breadcrumbLd([{name: 'School', path: '/school'}, {name: 'Certificates', path: '/school/certificates'}])} />
       <TrackView name="goal" refId="certificates-view" />
       <section className="cr-hero"><div className="container">
@@ -53,7 +53,6 @@ export default async function CertificatesPage() {
           <li>If the institute has withdrawn the certificate, the page says so. If the ID is unknown, it says no certificate was found.</li>
           <li>Learners under school age are shown by first name and last initial only.</li>
         </ol>
-        <p className="cr-note mt-3">Verification confirms that ADIVAS issued the certificate and that it is still current. It does not say anything about industry recognition or about a job.</p>
       </div></section>
 
       <section className="cr-sec"><div className="container"><div className="cr-support">
