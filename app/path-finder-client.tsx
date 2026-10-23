@@ -6,6 +6,7 @@ import {INTERESTS, KNOWLEDGE, STAGES, findCourses, type Answers, type Interest} 
 import type {FinderCourse} from '@/lib/path-finder';
 import {WhatsAppCta} from './whatsapp-cta';
 import {track} from './track';
+import {courseArt} from './course-art';
 
 type Option = {id: string; label: string};
 const group = (name: string, legend: string, opts: Option[], value: string | null, set: (v: string) => void, cls = 'pt-opts') => (
@@ -43,7 +44,7 @@ export function PathFinder({courses, name = 'pf', variant = 'plan'}: {courses: F
               <h3 className="pt-path-h">Your learning plan</h3>
               <p className="pt-meta">Pathway: {interest.label}</p>
               <article className="pt-card pt-top">
-                <header><p className="pt-flag">Recommended course</p><h4><a href={'/school/courses/' + top.id}>{top.title}</a></h4><p className="pt-meta">Entry level: {levelLabel(top.level)} · {durationLabel(top.weeks)}</p></header>
+                <header className="ca-row"><div><p className="pt-flag">Recommended course</p><h4><a href={'/school/courses/' + top.id}>{top.title}</a></h4><p className="pt-meta">Entry level: {levelLabel(top.level)} · {durationLabel(top.weeks)}</p></div>{courseArt(top.id, 'ca-s')}</header>
                 <p>{top.outcome}</p>
                 {!!top.skills?.length && <><p className="pt-lab">Skills you could develop</p><ul className="pt-skills">{top.skills.map(s => <li key={s}>{s}</li>)}</ul></>}
                 {top.project && <p><span className="pt-lab">Example practical project</span><br />{top.project}</p>}

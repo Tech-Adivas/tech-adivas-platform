@@ -52,21 +52,27 @@ export function Footer() {
   return (
     <footer className="sg-foot">
       <div className="sg-wrap">
+        <div className="sg-foot-cta">
+          <h2>Start a conversation</h2>
+          <a className="sg-btn sg-btn-red" href="/contact">Send an enquiry <Arrow /></a>
+        </div>
         <div className="sg-foot-grid">
-          <div><Logo /><p>AI, digital transformation and automation. Engineering better business, inspiring what comes next.</p></div>
+          <div className="sg-foot-brand"><Logo /><p>AI, digital transformation and automation. Engineering better business, inspiring what comes next.</p></div>
           <div>
-            <h2>Company</h2>
+            <h2>Services</h2>
             <a href="/services">AI &amp; automation services</a>
             <a href="/#flow">How automation works</a>
-            <a href="/#approach">Delivery approach</a>
             <a href="/readiness">AI readiness check</a>
+          </div>
+          <div>
+            <h2>Company</h2>
+            <a href="/#approach">Delivery approach</a>
             <a href="/privacy">Privacy notice</a>
           </div>
           <div>
             <h2>Contact</h2>
             <a href="mailto:contact@techadivas.com">contact@techadivas.com</a>
-            <span style={{display: 'block', padding: '5px 0', lineHeight: 1.6}}>{OFFICE_ADDRESS.line1},<br />{OFFICE_ADDRESS.line2},<br />{OFFICE_ADDRESS.line3}</span>
-            <a href="/contact">Send an enquiry →</a>
+            <address className="sg-foot-addr">{OFFICE_ADDRESS.line1},<br />{OFFICE_ADDRESS.line2},<br />{OFFICE_ADDRESS.line3}</address>
           </div>
         </div>
         <div className="sg-legal"><span>© {new Date().getFullYear()} Tech Adivas Software Solutions Pvt Ltd. All rights reserved.</span><a href="/privacy">Privacy notice</a></div>

@@ -14,6 +14,7 @@ import {TrackView} from '@/app/track';
 import {WhatsAppCta, StickyWhatsApp} from '@/app/whatsapp-cta';
 import {breadcrumbLd, courseLd, pageMeta, courseSeo, flagshipH1} from '@/lib/seo';
 import {CourseSummary} from '@/app/course-summary';
+import {courseArt} from '@/app/course-art';
 import {getContent} from '@/lib/content-store';
 import {publicCourseById as courseById, publicCourses as courses, levelLabel, relatedCourses, subjectLabel, durationLabel} from '@/lib/taxonomy';
 import {suitsSchool} from '@/lib/path-finder';
@@ -57,6 +58,7 @@ export default async function CoursePage({params}: Props) {
             <h1>{flagshipH1(course.id) ?? course.title}</h1>
             <p className="cx-lede">{content?.oneLineOutcome || course.summary}</p>
           </div>
+          {courseArt(course.id, 'ca-head')}
         </header>
         <aside className="cx-summary course-facts" aria-label="Course facts"><dl className="row row-cols-1 row-cols-md-3 g-3 m-0">
           <div className="col"><dt>Duration</dt><dd>{durationLabel(course.weeks)}</dd></div>
