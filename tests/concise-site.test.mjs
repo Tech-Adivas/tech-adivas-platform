@@ -39,9 +39,13 @@ test('one fee wording: the published fee note, and "Ask a counsellor for the fee
   assert.match(f, /FEE_PENDING = 'Ask a counsellor for the fee\.'/);
   for (const file of source) assert.doesNotMatch(readFileSync(file, 'utf8'), /fee to be announced|fee will be announced|will be announced/i, file);
 });
-test('the home page has one main action, no team block, no Ask box and no quiz', () => {
+test('the home page: hero with a WhatsApp primary action, no team block, no Ask box, no quiz, no TCPS or accounting wording', () => {
   const home = readFileSync('app/school-home.tsx', 'utf8');
-  assert.equal((home.match(/className="sh-btn red"/g) || []).length, 1);
-  assert.match(home, />Find my course </);
+  assert.match(home, /<WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details"/);
+  assert.match(home, />Explore Courses</);
+  assert.match(home, /<PathFinder /);                       // Find my course is the discovery section right below the hero
+  assert.ok(home.indexOf('id="find"') > home.indexOf('sh-h1') && home.indexOf('id="find"') < home.indexOf('id="sh-why"'));
+  assert.ok(!/className="sh-btn red"/.test(home), 'the red primary button is the WhatsApp component');
   for (const gone of ['PeopleSection', 'AskAdivas', 'TryIt', 'faqLd', 'flagshipRoutes', 'audiences']) assert.ok(!home.includes(gone), gone);
+  assert.ok(!/tcps|tally|\bgst\b|accounting/i.test(home + readFileSync('app/path-finder-client.tsx', 'utf8') + readFileSync('app/whatsapp-cta.tsx', 'utf8') + readFileSync('lib/whatsapp.ts', 'utf8')));
 });

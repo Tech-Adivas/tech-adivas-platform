@@ -1,6 +1,7 @@
 import type {Db} from './db-types';
 import {Denied, requirePermission, type Actor} from './rbac';
 import {LANDING_REF} from './landing';
+import {splitRef, UTM_EVENTS} from './cro-events';
 
 /**
  * Anonymous first-party counters. A visit is counted as (India calendar day, event, course) plus one; nothing identifies anyone.
@@ -10,6 +11,8 @@ export const EVENTS = ['course_view', 'path_done', 'path_start', 'rec_view', 'go
 /** Events that carry a course id; events that carry a short code (goal slug, route id, form entry point); the rest carry nothing. Never names, numbers, emails or typed text. */
 const COURSE_REF = new Set(['course_view', 'rec_view', 'trial_done']);
 const CODE_REF = new Set(['goal', 'route_view', 'enquiry_start', 'challenge_start', 'challenge_done']);
+/** A WhatsApp click carries where it came from: the hero, the sticky bar, Find my course, the counselling call-to-action or a course page. */
+const WA_REF = /^(|hero|sticky|path|fee|workshop|counselling|course:[a-z0-9-]{2,100})$/;
 /** A landing event carries exactly "source:page" from a fixed list (lib/landing.ts). */
 export type EventName = (typeof EVENTS)[number];
 const IST = 19_800_000, DAY = 86_400_000;
@@ -17,12 +20,17 @@ export const istDay = (t: number) => new Date(t + IST).toISOString().slice(0, 10
 
 export async function recordEvent(db: Db, name: unknown, ref: unknown, now = Date.now()) {
   if (!(EVENTS as readonly string[]).includes(name as string)) throw new Denied(400, 'Unknown event.');
-  const r = typeof ref === 'string' ? ref : '';
+  const full = typeof ref === 'string' ? ref : '';
+  // Campaign codes (utm source, medium, campaign) may follow the code after "~", for the click and finder events only; each is re-validated here.
+  const parts = splitRef(full);
+  if (!parts || (parts.utm.length && !UTM_EVENTS.has(name as string))) throw new Denied(400, 'Bad reference.');
+  const r = parts.base;
   if (COURSE_REF.has(name as string)) { if (!/^[a-z0-9-]{2,100}$/.test(r) || !await db.prepare('SELECT 1 AS ok FROM courses WHERE id=?').bind(r).first()) throw new Denied(400, 'Unknown course.'); }
   else if (name === 'landing') { if (!LANDING_REF.test(r)) throw new Denied(400, 'Bad reference.'); }
+  else if (name === 'whatsapp_click') { if (!WA_REF.test(r)) throw new Denied(400, 'Bad reference.'); }
   else if (CODE_REF.has(name as string)) { if (!/^[a-z0-9:-]{1,60}$/.test(r)) throw new Denied(400, 'Bad reference.'); }
   else if (r !== '') throw new Denied(400, 'This event takes no reference.');
-  await db.prepare('INSERT INTO site_events(day,name,ref,hits) VALUES(?,?,?,1) ON CONFLICT(day,name,ref) DO UPDATE SET hits=site_events.hits+1').bind(istDay(now), name, r).run();
+  await db.prepare('INSERT INTO site_events(day,name,ref,hits) VALUES(?,?,?,1) ON CONFLICT(day,name,ref) DO UPDATE SET hits=site_events.hits+1').bind(istDay(now), name, full).run();
   return {ok: true};
 }
 
