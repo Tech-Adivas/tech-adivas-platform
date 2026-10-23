@@ -7,8 +7,7 @@ import {modeLabel} from './batch-labels';
 import type {SearchItem} from './course-search';
 
 /**
- * The only facts "Ask ADIVAS" may answer from. Every passage here is either copied from a page that is already public (the FAQs on the home,
- * how-you-learn and certificates pages, the career-support limits, the contact details) or built from live records (course list, fees, open batches).
+ * The only facts "Ask ADIVAS" may answer from. Every passage here is either copied from a page that is already public (the how-you-learn and certificates pages, the career-support limits, the contact details) or built from live records (course list, fees, open batches).
  * Nothing is added from outside: if a question is not covered, the assistant says so and hands over to a counsellor.
  */
 export type Fact = SearchItem & {href: string; kind: 'policy' | 'course' | 'batch'};

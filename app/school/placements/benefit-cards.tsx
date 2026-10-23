@@ -1,25 +1,22 @@
-'use client';
-import {useState} from 'react';
-import {FolderKanban, Award, Mic, FileText, Search, ChevronDown} from 'lucide-react';
+import {FolderKanban, Award, Mic, FileText, Search} from 'lucide-react';
+import {courseArt} from '@/app/course-art';
 
-export type Benefit = {id: string; icon: 'portfolio' | 'passport' | 'interview' | 'resume' | 'jobs'; title: string; body: string; more: string};
+export type Benefit = {id: string; icon: 'portfolio' | 'passport' | 'interview' | 'resume' | 'jobs'; title: string; body: string};
 const ICONS = {portfolio: FolderKanban, passport: Award, interview: Mic, resume: FileText, jobs: Search};
+/** A small decorative illustration for the two large tiles (the same flat set as the course pages). */
+const ART: Partial<Record<Benefit['icon'], string>> = {portfolio: 'ai-content-design', passport: 'ai-productivity'};
 
-/** Five benefit cards. Each is a disclosure button (aria-expanded) that opens the programme-terms detail; opening one is counted by the page-wide ClickTracker (data-ev), with no personal data. */
+/** The five benefits as a bento grid: two large tiles, then three medium ones. Plain text only (the owner's copy); each tile has its own accent colour (data-c, see school-art.css). */
 export function BenefitCards({items}: {items: Benefit[]}) {
-  const [open, setOpen] = useState<string | null>(null);
-  return <div className="row g-3 g-lg-4">{items.map(b => {
-    const Icon = ICONS[b.icon], isOpen = open === b.id;
-    return <div className="col-12 col-md-6 col-lg-4" key={b.id}>
-      <article className={'cr-card' + (isOpen ? ' open' : '')}>
-        <span className="cr-ico" aria-hidden="true"><Icon size={24} /></span>
+  return <ol className="cr-bento">{items.map((b, i) => {
+    const Icon = ICONS[b.icon], art = ART[b.icon];
+    return <li key={b.id} className={'cr-tile ' + (i < 2 ? 'cr-big' : 'cr-mid')} data-c={i + 1}>
+      <article>
+        <div className="cr-tile-top"><span className="cr-ico2" aria-hidden="true"><Icon size={i < 2 ? 30 : 26} strokeWidth={2} /></span><span className="cr-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span></div>
         <h3>{b.title}</h3>
         <p>{b.body}</p>
-        <button type="button" className="cr-toggle" aria-expanded={isOpen} aria-controls={'cr-more-' + b.id} data-ev="goal" data-ref={'career-card-' + b.id} onClick={() => setOpen(isOpen ? null : b.id)}>
-          <span>{isOpen ? 'Hide programme terms' : 'See programme terms'}</span><ChevronDown size={18} aria-hidden="true" />
-        </button>
-        <div id={'cr-more-' + b.id} className="cr-more" hidden={!isOpen}>{b.more}</div>
+        {art && courseArt(art, 'cr-art')}
       </article>
-    </div>;
-  })}</div>;
+    </li>;
+  })}</ol>;
 }

@@ -6,6 +6,7 @@ import {lineOf} from '@/lib/lines';
 const SUBJECT_K: Record<string, string> = {'ai-data': '3', programming: '0', 'cloud-devops': '2', 'digital-business': '1', employability: '4', 'hardware-security': '5', fundamentals: '2'};
 import {shortSubject} from '@/lib/short-subject';
 import {courseCode} from './course-code';
+import {courseArt} from './course-art';
 
 /** One concise line for a card: the first sentence of the summary, cut at a word boundary. */
 import {useEffect, useState} from 'react';
@@ -111,10 +112,13 @@ export function CourseCatalogue({tiers = {}, fees = {}, extra}: {tiers?: Record<
             <ul className="cx-grid row row-cols-1 row-cols-md-2 g-4">
               {results.map(c => (
                 <li key={c.id} className="col"><article className="cx-card" data-k={SUBJECT_K[c.subject] ?? '5'} style={{['--line' as string]: lineOf[c.subject].color}}>
-                  <div className="cx-tags">
-                    <span className="cx-id">{courseCode(c.id)} · {durationLabel(c.weeks)}</span>
-                    <span className="cx-code">{shortSubject(c.subject)}</span>
-                    <span className={'cx-level cx-l' + c.level}>{levelLabel(c.level)}</span>
+                  <div className="ca-row">
+                    <div className="cx-tags">
+                      <span className="cx-id">{courseCode(c.id)} · {durationLabel(c.weeks)}</span>
+                      <span className="cx-code">{shortSubject(c.subject)}</span>
+                      <span className={'cx-level cx-l' + c.level}>{levelLabel(c.level)}</span>
+                    </div>
+                    {courseArt(c.id, 'ca-card')}
                   </div>
                   <h2><a href={'/school/courses/' + c.id}>{c.title}</a></h2>
                   <p className="cx-outcome">{c.summary}</p>

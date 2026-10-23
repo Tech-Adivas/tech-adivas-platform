@@ -1,10 +1,10 @@
-import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, ArrowUpRight} from 'lucide-react';
+import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
 import {QuickContact} from './quick-contact';
 import {PathFinder} from './path-finder-client';
 import {WhatsAppCta, StickyWhatsApp} from './whatsapp-cta';
 import {TrackView} from './track';
-import {Wreath, Bars} from './canvas-art';
+import {Wreath, WreathFront} from './canvas-art';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
 import {OFFICE_ADDRESS, OPENING_HOURS, CONTACT_PHONE, CONTACT_PHONE_LABEL} from '@/lib/site';
@@ -27,10 +27,6 @@ const different = [
 ];
 /** The four courses people most often already know about, each a real course page. */
 const QUICK = ['python-full-stack-genai', 'generative-ai', 'data-science', 'cloud-devops'] as const;
-const faqs = [
-  {q: 'What does a course cost?', a: 'The fee is on each course page. Otherwise ask a counsellor.'},
-  {q: 'Which course should I start with?', a: 'Use the guide above, or ask a counsellor on WhatsApp.', href: '/school/path', link: 'Find my course'},
-];
 
 /** The home page: hero, the course guide, quick links, a sample activity, then short sections in the order a visitor decides. */
 export async function SchoolHome() {
@@ -64,7 +60,7 @@ export async function SchoolHome() {
         <h2 id="sh-learn">Learn. Practise. Build. Prove.</h2>
         <p className="pr-status">Status: <b>Prove</b> pending</p>
         <ol className="sh-stages">{stages.map((s, i) => <li key={s.t} className={'sh-stage' + (i === 3 ? ' pending' : ' done')}><span className="pr-tick" aria-hidden="true">{i === 3 ? '' : '\u2713'}</span><div><h3>{s.t}</h3><p>{s.d}</p></div><span className="sr-only">{i === 3 ? 'Pending' : 'Done'}</span></li>)}</ol>
-      </aside></div></div>
+      </aside><WreathFront /></div></div>
       </div></div></section>
 
       <section id="find" className="sh-sec cv-find" aria-labelledby="sh-find"><div className="container sh-wrap">
@@ -79,11 +75,6 @@ export async function SchoolHome() {
       <section className="sh-sec cv-try" aria-labelledby="sh-try"><div className="container sh-wrap">
         <h2 id="sh-try">Try a little. Discover a lot.</h2>
         <SampleActivity picks={picks} />
-      </div></section>
-
-      <section className="cv-band" aria-labelledby="sh-next"><div className="container cv-band-in">
-        <h2 id="sh-next">Your next step, in your hands.</h2><a className="sh-btn cv-navy" href="/school/courses">View suggested courses <ArrowUpRight size={16} aria-hidden="true" /></a>
-        <Bars />
       </div></section>
 
       <section className="sh-sec" aria-labelledby="sh-why"><div className="container sh-wrap">
@@ -105,11 +96,6 @@ export async function SchoolHome() {
           <QuickContact />
         </div>
       </div></div></section>
-
-      <section className="sh-sec" aria-labelledby="sh-faq"><div className="container sh-wrap">
-        <h2 id="sh-faq">Questions.</h2>
-        <div className="sh-faq">{faqs.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}{f.href && <> <a href={f.href}>{f.link}</a></>}</p></details>)}</div>
-      </div></section>
 
       <section className="sh-sec sh-final cv-cta" aria-labelledby="sh-final"><div className="container sh-wrap">
         <h2 id="sh-final">Like this direction? Let&rsquo;s make a learning plan.</h2>

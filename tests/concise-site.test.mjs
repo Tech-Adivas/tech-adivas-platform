@@ -25,13 +25,13 @@ test('the sitemap lists at most eight top-level school pages, all live', () => {
   assert.ok(m.includes('/school/certificates'), 'Certificates is a sub-page of the site map');
   for (const gone of ['/school/career', '/school/ai-pathways']) assert.ok(!m.includes(gone), gone);
 });
-test('the header has five links and one button; the footer has six links and privacy', () => {
+test('the header has five links and one button; the footer has nine links in three columns and privacy', () => {
   const header = edu.match(/<nav id="education-nav"[\s\S]*?<\/nav>/)[0];
   const links = [...header.matchAll(/<a href="(\/school\/[^"]+)">/g)].map(x => x[1]);
   assert.deepEqual(links, ['/school/courses', '/school/path', '/school/how-you-learn', '/school/placements', '/school/help']);
   assert.equal((header.match(/nav-cta/g) || []).length, 1);
-  const footer = edu.match(/<footer[\s\S]*<\/footer>/)[0], hrefs = [...footer.matchAll(/<a href="([^"]+)">/g)].map(x => x[1]).filter(h => h !== '/school');
-  assert.deepEqual(hrefs.sort(), ['/learn', '/school/certificates', '/school/challenge', '/school/contact', '/school/courses', '/school/help', '/school/placements', '/school/path', '/school/privacy'].sort());
+  const footer = edu.match(/<footer[\s\S]*<\/footer>/)[0], hrefs = [...footer.matchAll(/<a href="([^"]+)">/g), ...edu.matchAll(/\['(\/[^']+)', '[^']+'\]/g)].map(x => x[1]).filter(h => h !== '/school');
+  assert.deepEqual(hrefs.sort(), ['/learn', '/school/certificates', '/school/challenge', '/school/contact', '/school/courses', '/school/help', '/school/how-you-learn', '/school/placements', '/school/path', '/school/privacy'].sort());
   assert.ok(!/tcps/i.test(edu));
 });
 test('one fee wording: the published fee note, and "Ask a counsellor for the fee." when no fee is set', () => {
@@ -49,5 +49,6 @@ test('the home page: hero with a WhatsApp primary action, no team block, no Ask 
   assert.ok(home.indexOf('id="find"') > home.indexOf('sh-h1') && home.indexOf('id="find"') < home.indexOf('id="sh-why"'));
   assert.ok(!/className="sh-btn red"/.test(home), 'the red primary button is the WhatsApp component');
   for (const gone of ['PeopleSection', 'AskAdivas', 'TryIt', 'faqLd', 'flagshipRoutes', 'audiences']) assert.ok(!home.includes(gone), gone);
+  assert.ok(!/sh-faq|Questions\.|cv-band|Your next step|View suggested courses|<Bars|faqs/.test(home), 'the home page has no FAQ block and no coloured next-step band');
   assert.ok(!/tcps|tally|\bgst\b|accounting/i.test(home + readFileSync('app/path-finder-client.tsx', 'utf8') + readFileSync('app/whatsapp-cta.tsx', 'utf8') + readFileSync('lib/whatsapp.ts', 'utf8')));
 });
