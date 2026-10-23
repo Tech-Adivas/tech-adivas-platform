@@ -984,11 +984,11 @@ console.log('Search and sharing (SEO)');
   // The concise school site: short pages, one main action, six starting courses, no empty blocks, no retired pages in the navigation.
   const words = async path => { const m = ((await page(path)).html.match(/<main[\s\S]*?<\/main>/) || [''])[0]; return m.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/\s+/).filter(Boolean).length; };
   { const home = await page('/school'), hw = await words('/school'), cw = await words('/school/courses/python-full-stack-genai');
-    ok(hw <= 340 && cw <= 520, `home is about 250 words and a course page about 450`, `${hw} / ${cw}`);
-    ok((home.html.match(/class="sh-btn red"/g) || []).length === 1 && />Find my course</.test(home.html), 'home has one main button, Find my course');
+    ok(hw <= 520 && cw <= 560, `home stays concise (about 500 words with the conversion sections, was 1,228) and a course page about 450`, `${hw} / ${cw}`);
+    ok(/Get Fees &amp; Batch Details/.test(home.html) && /href="https:\/\/wa\.me\/917904490016\?text=/.test(home.html) && />Explore Courses</.test(home.html), 'home hero has the WhatsApp primary button and Explore Courses');
     ok(['python-full-stack-genai', 'java-full-stack-ai', 'generative-ai', 'data-science', 'ai-machine-learning', 'cloud-devops'].every(id => home.html.includes('href="/school/courses/' + id + '"')) && !/ai-explorers-kids|Ask ADIVAS|Try it in 60 seconds|Frequently|Who teaches you/i.test(home.html.match(/<main[\s\S]*?<\/main>/)[0]), 'home leads with the six AI and full-stack courses and has no Ask box, quiz or team block');
     ok(!/href="\/school\/(career|placements|ai-pathways|for\/)/.test(home.html) && /href="\/school\/help"/.test(home.html), 'the home page, header and footer link to no retired page, and to Help');
-    ok(/class="pt-opts"/.test(home.html) && /3\. My knowledge/.test(home.html), 'Find my course (three questions) is on the home page'); }
+    ok(/pt-opts pt-chips/.test(home.html) && /Which technology skill could open your next opportunity/.test(home.html), 'Find my course (interest chips) is on the home page'); }
   { const c = (await page('/school/courses/python-full-stack-genai')).html, mods = [...c.matchAll(/<article[^>]*><span class="co-number">(\d+)<\/span><h3>([^<]*)<\/h3>/g)];
     ok(mods.length >= 4 && !/Suggested weighting|rubric|Questions about|Career support/i.test(c), 'the course page drops weighting, rubric, FAQ and the career paragraph');
     ok(/Call me back/.test(c) && /Ask about fee and next batch/.test(c) && !/Fee to be announced/i.test(c), 'the course page has the two enquiry buttons and never says "Fee to be announced"');

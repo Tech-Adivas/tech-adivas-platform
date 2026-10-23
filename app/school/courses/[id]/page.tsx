@@ -9,6 +9,7 @@ import {EducationHeader, EducationFooter} from '@/app/education';
 import {LeadForm} from '@/app/lead-form';
 import {JsonLd} from '@/app/json-ld';
 import {TrackView} from '@/app/track';
+import {WhatsAppCta, StickyWhatsApp} from '@/app/whatsapp-cta';
 import {breadcrumbLd, courseLd, pageMeta, courseSeo, flagshipH1} from '@/lib/seo';
 import {CourseSummary} from '@/app/course-summary';
 import {getContent} from '@/lib/content-store';
@@ -62,6 +63,8 @@ export default async function CoursePage({params}: Props) {
 
         {content && <CourseSummary content={content} />}
 
+        <p className="cx-wa"><WhatsAppCta kind="course" course={course.title} courseId={course.id} label="Ask about this course on WhatsApp" className="sh-btn" /></p>
+
         <section id="request" className="cx-request course-enquiry" aria-label="Enquire about this course">
           <LeadForm privacyHref="/school/privacy" org="ADIVAS" site="school" feeShown={!!fee} courseId={course.id} courseTitle={course.title} heading="Enquire about this course." twoWay compact />
         </section>
@@ -74,6 +77,7 @@ export default async function CoursePage({params}: Props) {
         </section>}
       </div>
     </main>
+    <StickyWhatsApp course={course.title} courseId={course.id} />
     <EducationFooter />
   </>;
 }
