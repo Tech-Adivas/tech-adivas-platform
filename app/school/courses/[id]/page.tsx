@@ -4,6 +4,7 @@ import {CourseFee} from '@/app/course-fee';
 import {publicFees} from '@/lib/public-fees';
 import {FEE_NOTE} from '@/lib/fee-format';
 import {lineOf} from '@/lib/lines';
+import {shortSubject} from '@/lib/short-subject';
 import {notFound} from 'next/navigation';
 import {EducationHeader, EducationFooter} from '@/app/education';
 import {LeadForm} from '@/app/lead-form';
@@ -14,6 +15,7 @@ import {breadcrumbLd, courseLd, pageMeta, courseSeo, flagshipH1} from '@/lib/seo
 import {CourseSummary} from '@/app/course-summary';
 import {getContent} from '@/lib/content-store';
 import {publicCourseById as courseById, publicCourses as courses, levelLabel, relatedCourses, subjectLabel, durationLabel} from '@/lib/taxonomy';
+import {suitsSchool} from '@/lib/path-finder';
 import {modeLabel} from '@/lib/batch-labels';
 
 // dynamicParams stays at its default (true): with false, revalidatePath() after a studio publish left the page returning 404 in production.
@@ -49,7 +51,7 @@ export default async function CoursePage({params}: Props) {
 
         <header className="cx-detail-head" style={{['--line' as string]: lineOf[course.subject].color}}>
           <div>
-            <div className="cx-tags"><span className="cx-code">{lineOf[course.subject].code}</span><span className={'cx-level cx-l' + course.level}>{levelLabel(course.level)}</span></div>
+            <div className="cx-tags"><span className="cx-code">{shortSubject(course.subject)}</span><span className={'cx-level cx-l' + course.level}>{levelLabel(course.level)}</span></div>
             <h1>{flagshipH1(course.id) ?? course.title}</h1>
             <p className="cx-lede">{content?.oneLineOutcome || course.summary}</p>
           </div>
@@ -61,7 +63,7 @@ export default async function CoursePage({params}: Props) {
           {next && <div><dt>Next batch</dt><dd>{modeLabel(next.mode)}, starts {new Date(next.startsOn).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'})}</dd></div>}
         </dl></aside>
 
-        {content && <CourseSummary content={content} />}
+        {content && <CourseSummary content={content} showSchool={suitsSchool(course)} />}
 
         <p className="cx-wa"><WhatsAppCta kind="course" course={course.title} courseId={course.id} label="Ask about this course on WhatsApp" className="sh-btn" /></p>
 
