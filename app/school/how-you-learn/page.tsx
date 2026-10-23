@@ -16,7 +16,7 @@ const journey = [
   {t: 'Talk to a counsellor', p: 'Pick a course. A counsellor confirms the fee, batch dates, timings and what to know first.'},
   {t: 'Join a batch', p: 'You get a trainer, a class schedule and a learner account with your timetable.'},
   {t: 'Learn week by week', p: 'Your dashboard shows weeks completed, attendance, upcoming checkpoints and trainer feedback.'},
-  {t: 'Finish with a certificate', p: 'An ADIVAS certificate, with a code anyone can check. See Certificates and careers.'},
+  {t: 'Finish with a certificate', p: 'An ADIVAS certificate, with a code anyone can check. See Careers and Certificates.'},
 ];
 
 export default function Page() {
@@ -39,7 +39,7 @@ export default function Page() {
         <h2>From first call to certificate.</h2>
         <ol className="hl-steps">{journey.map(s => <li key={s.t}><h3>{s.t}</h3><p>{s.p}</p></li>)}</ol>
         <p>Your Skill Passport records each skill from explored to proven, based on your own work. With your consent a parent or guardian can follow your progress.</p>
-        <p><a href="/school/sample">See a sample lesson</a> · <a className="gd-btn" href="/school/path">Find my course</a></p>
+        <p><a href="/school/certificates">How certificates and the Skill Passport work</a> · <a href="/school/placements">Career support</a> · <a href="/school/sample">See a sample lesson</a> · <a className="gd-btn" href="/school/path">Find my course</a></p>
       </div></section>
     </main>
     <EducationFooter />

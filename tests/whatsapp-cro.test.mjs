@@ -25,7 +25,7 @@ test('templates for every kind, with and without a course or interest', () => {
   assert.equal(W.waMessage({kind: 'course'}), W.waMessage({kind: 'hero'}));
   const p = W.waMessage({kind: 'path', interest: 'Cloud & DevOps', course: 'Cloud DevOps'});
   assert.match(p, /Cloud & DevOps/); assert.match(p, /Cloud DevOps/); assert.match(p, /personalised course plan, fees and next batch/);
-  assert.match(W.waMessage({kind: 'workshop', course: 'RAG'}), /workshop on RAG/); assert.match(W.waMessage({kind: 'fee', course: 'RAG'}), /fee for RAG/); assert.match(W.waMessage({kind: 'counselling'}), /counsellor/);
+  assert.match(W.waMessage({kind: 'workshop', course: 'RAG'}), /workshop on RAG/); assert.match(W.waMessage({kind: 'fee', course: 'RAG'}), /interested in RAG\. Please share the complete fee breakdown/); assert.match(W.waMessage({kind: 'counselling'}), /counsellor/);
 });
 test('course names are shortened and cleaned; no personal data is ever asked for', () => {
   assert.equal(W.shortCourseName('  Python   Full Stack - Django and React '), 'Python Full Stack'); assert.equal(W.shortCourseName('a\u0000b\nc'), 'a b c'); assert.equal(W.shortCourseName(undefined), ''); assert.ok(W.shortCourseName('x'.repeat(300)).length <= 80);

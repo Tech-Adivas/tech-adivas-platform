@@ -33,7 +33,7 @@ function Select({label, value, onChange, options}: {label: string; value: string
   );
 }
 
-export function CourseCatalogue({tiers = {}, fees = {}}: {tiers?: Record<string, string[]>; fees?: Record<string, number>}) {
+export function CourseCatalogue({tiers = {}, fees = {}, extra}: {tiers?: Record<string, string[]>; fees?: Record<string, number>; extra?: React.ReactNode}) {
   const [f, setF] = useState<CatFilters>({});
   const [open, setOpen] = useState(false);
 
@@ -113,6 +113,7 @@ export function CourseCatalogue({tiers = {}, fees = {}}: {tiers?: Record<string,
         </div>
       </div>
     </main>
+    {extra}
     <EducationFooter />
   </>;
 }

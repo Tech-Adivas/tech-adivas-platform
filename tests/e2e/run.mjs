@@ -738,7 +738,7 @@ console.log('Placement hub');
   ok((await L.get('/api/placement?op=employers')).status === 403 && (await U.trainer.c.get('/api/placement?op=employers')).status === 403 && (await anon.get('/api/placement?op=outcomes')).status === 403, 'learners, trainers and visitors cannot manage placements');
   const emp = await ac.post('/api/placement', {action: 'create-employer', name: 'E2E Employer ' + tag, website: 'https://example.org', contactEmail: 'hr@example.org'});
   ok(emp.status === 200, 'staff add an employer');
-  const pub = async () => (await anon.download('/school/certificates')).bytes.toString('utf8');
+  const pub = async () => (await anon.download('/school/placements')).bytes.toString('utf8');
   ok((await ac.post('/api/placement', {action: 'employer-status', id: emp.json.id, status: 'active'})).status === 200, 'it is marked active');
   ok((await ac.post('/api/placement', {action: 'approve-listing', id: emp.json.id, evidence: 'signed agreement on file'})).status === 403, 'the person who added it cannot approve its public listing');
   ok(!(await pub()).includes('E2E Employer ' + tag), 'it is not public yet');
@@ -979,7 +979,7 @@ console.log('Search and sharing (SEO)');
   ok(og.status === 200 && /image\/png/.test(og.headers.get('content-type')) && (await og.arrayBuffer()).byteLength > 5000 && og2.status === 200 && /image\/png/.test(og2.headers.get('content-type')), 'share images are generated for the site and for each course');
   const robots = await page('/robots.txt'), map = await page('/sitemap.xml');
   ok(/Disallow: \/admin/.test(robots.html) && /Disallow: \/learn/.test(robots.html) && /Disallow: \/api\//.test(robots.html) && /Sitemap: https?:\/\/.+\/sitemap\.xml/.test(robots.html), 'robots.txt hides the private areas and names the sitemap');
-  ok(!/\/school\/(career|placements|ai-pathways|for\/)|routes\/(data-analytics-bi|workplace-ai|ai-digital-explorer-kids|school-ai-coding)/.test(map.html) && /\/school\/help</.test(map.html), 'the sitemap lists no retired page');
+  ok(!/\/school\/(career|ai-pathways|for\/)|routes\/(data-analytics-bi|workplace-ai|ai-digital-explorer-kids|school-ai-coding)/.test(map.html) && /\/school\/help</.test(map.html), 'the sitemap lists no retired page');
   ok((map.html.match(/<loc>/g) || []).length >= 30 && !/\/school\/courses\/(dpdt|tally-prime-gst|computer-basics)</.test(map.html) && /\/school\/courses\/python-full-stack-genai</.test(map.html) && !/\/admin|\/learn</.test(map.html), 'the sitemap lists public pages only');
   // The concise school site: short pages, one main action, six starting courses, no empty blocks, no retired pages in the navigation.
   const words = async path => { const m = ((await page(path)).html.match(/<main[\s\S]*?<\/main>/) || [''])[0]; return m.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/\s+/).filter(Boolean).length; };
@@ -987,8 +987,8 @@ console.log('Search and sharing (SEO)');
     ok(hw <= 520 && cw <= 700, `home stays concise (about 500 words with the conversion sections, was 1,228) and a course page about 650 now that fits and prerequisites are shown in full`, `${hw} / ${cw}`);
     ok(/Get Fees &amp; Batch Details/.test(home.html) && /href="https:\/\/wa\.me\/917904490016\?text=/.test(home.html) && />Explore Courses</.test(home.html), 'home hero has the WhatsApp primary button and Explore Courses');
     ok(['python-full-stack-genai', 'java-full-stack-ai', 'generative-ai', 'data-science', 'ai-machine-learning', 'cloud-devops'].every(id => home.html.includes('href="/school/courses/' + id + '"')) && !/ai-explorers-kids|Ask ADIVAS|Try it in 60 seconds|Frequently|Who teaches you/i.test(home.html.match(/<main[\s\S]*?<\/main>/)[0]), 'home leads with the six AI and full-stack courses and has no Ask box, quiz or team block');
-    ok(!/href="\/school\/(career|placements|ai-pathways|for\/)/.test(home.html) && /href="\/school\/help"/.test(home.html), 'the home page, header and footer link to no retired page, and to Help');
-    ok(/pt-opts pt-chips/.test(home.html) && /Which technology skill could open your next opportunity/.test(home.html), 'Find my course (interest chips) is on the home page'); }
+    ok(!/href="\/school\/(career|ai-pathways|for\/)/.test(home.html) && /href="\/school\/help"/.test(home.html), 'the home page, header and footer link to no retired page, and to Help');
+    ok(/ptc-choice/.test(home.html) && /Which technology skill could open your next opportunity/.test(home.html), 'Find my course (interest chips) is on the home page'); }
   { const c = (await page('/school/courses/python-full-stack-genai')).html, mods = [...c.matchAll(/<article[^>]*><span class="co-number">(\d+)<\/span><h3>([^<]*)<\/h3>/g)];
     ok(mods.length >= 4 && !/Suggested weighting|rubric|Questions about|Career support/i.test(c), 'the course page drops weighting, rubric, FAQ and the career paragraph');
     ok(/Call me back/.test(c) && /Ask about fee and next batch/.test(c) && !/Fee to be announced/i.test(c), 'the course page has the two enquiry buttons and never says "Fee to be announced"');
@@ -1099,6 +1099,21 @@ console.log('Website upgrade: roadmap capture and syllabus overview');
   ok(pdf.status === 200 && /application\/pdf/.test(pdf.headers.get('content-type')) && pdf.bytes.subarray(0, 5).toString('latin1') === '%PDF-' && pdf.bytes.length > 2000, 'the syllabus overview of a public course downloads as a PDF', pdf.status + ' ' + pdf.bytes.length);
   ok(/adivas-python-full-stack-genai-syllabus-overview\.pdf/.test((await fetch(BASE + '/api/syllabus?course=python-full-stack-genai')).headers.get('content-disposition') || ''), 'the PDF downloads with a clear file name');
   ok((await anon.download('/api/syllabus?course=dca')).status === 404 && (await anon.download('/api/syllabus?course=nope')).status === 404 && (await anon.download('/api/syllabus')).status === 404, 'a switched-off or unknown course has no syllabus PDF');
+}
+console.log('Fee explorer and finder (owner brief 39)');
+{ for (const path of ['/school/courses', '/school/contact']) {
+    const h = await (await fetch(BASE + path)).text();
+    ok(/Clear Fees\. Confident Decisions\. No Surprises\./.test(h) && /id="fee-explorer"/.test(h), path + ' shows the fee explorer');
+    ok(!/UPI|EMI|0% interest|Total payable: ?\u20b9/.test(h.replace(/<[^>]+>/g, ' ')), path + ' lists no payment method, no EMI and no calculated total');
+  }
+  const fp = '9' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0');
+  const fq = await anon.post('/api/leads', {action: 'create', name: 'Quotation Visitor', phone: fp, courseId: 'python-full-stack-genai', requestType: 'fee_request', consent: true, source: 'fee-explorer', message: 'Written quotation request'});
+  ok(fq.status === 200, 'a written quotation request creates a lead', JSON.stringify(fq.json));
+  const fl = (await admin.get('/api/leads')).json.leads.find(l => (l.phone || '').endsWith(fp.slice(-10)));
+  ok(fl && /fee-explorer/.test(JSON.stringify(fl)), 'staff see the quotation request with source fee-explorer');
+  ok((await anon.post('/api/e', {name: 'goal', ref: 'fee-start'})).status < 300, 'the fee explorer start event is accepted');
+  const pf = await (await fetch(BASE + '/school/path')).text();
+  ok(/Find my course/.test(pf) && !/salary/i.test(pf), 'the finder page has no salary figures');
 }
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

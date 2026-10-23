@@ -7,7 +7,6 @@ function retiredSchoolPage(path:string):string|null{
  const p=path.length>1?path.replace(/\/+$/,''):path;
  if(p==='/school/career')return '/school/path';
  if(p==='/school/ai-pathways')return '/school/courses?group=ai';
- if(p==='/school/placements')return '/school/certificates';
  if(p==='/school/for')return '/school/courses';
  const f=p.match(/^\/school\/for\/([^/]+)$/);
  if(f){let slug=f[1];try{slug=decodeURIComponent(slug)}catch{}const tier=AUDIENCE_OF[slug];return tier?'/school/courses?audience='+tier:'/school/courses'}
