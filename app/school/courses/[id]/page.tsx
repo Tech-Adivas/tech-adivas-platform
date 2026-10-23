@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import '@/app/course-enquiry.css';
 import {CourseFee} from '@/app/course-fee';
+import {CourseOffers} from '@/app/course-offers';
 import {publicFees} from '@/lib/public-fees';
 import {FEE_NOTE} from '@/lib/fee-format';
 import {lineOf} from '@/lib/lines';
@@ -62,7 +63,9 @@ export default async function CoursePage({params}: Props) {
           {weekly > 0 && <div className="col"><dt>Weekly time</dt><dd>About {weekly} {weekly === 1 ? 'hour' : 'hours'} a week</dd></div>}
           <div className="col"><dt>Course fee</dt><dd><CourseFee amount={fee} />{fee ? <small style={{display: 'block'}}>{FEE_NOTE}</small> : null}</dd></div>
           {next && <div className="col"><dt>Next batch</dt><dd>{modeLabel(next.mode)}, starts {new Date(next.startsOn).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'})}</dd></div>}
-        </dl></aside>
+        </dl>
+          <CourseOffers courseId={course.id} />
+        </aside>
 
         {content && <CourseSummary content={content} showSchool={suitsSchool(course)} />}
 

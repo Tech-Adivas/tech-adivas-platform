@@ -48,9 +48,11 @@ export async function SchoolHome() {
         <p className="rh-trust"><strong>Engineering-Backed Learning in Madurai.</strong> An educational initiative backed by Tech Adivas Software Solutions Pvt Ltd.</p>
         <p className="rh-modes">Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
       </div>
-      <div className="col-12 col-lg-5"><aside className="rh-steps" aria-labelledby="sh-learn">
+      <div className="col-12 col-lg-5"><aside className="rh-steps pr" aria-labelledby="sh-learn" data-ev="home-project-card">
+        <p className="pr-bar"><span>PROJECT</span><span>Learner support app</span></p>
         <h2 id="sh-learn">Learn. Practise. Build. Prove.</h2>
-        <ol className="sh-stages">{stages.map(s => <li key={s.t} className="sh-stage"><s.i size={24} strokeWidth={1.7} aria-hidden="true" /><div><h3>{s.t}</h3><p>{s.d}</p><small className="sh-stage-s">{s.s}</small></div></li>)}</ol>
+        <p className="pr-status">Status: <b>Prove</b> pending</p>
+        <ol className="sh-stages">{stages.map((s, i) => <li key={s.t} className={'sh-stage' + (i === 3 ? ' pending' : ' done')}><span className="pr-tick" aria-hidden="true">{i === 3 ? '' : '\u2713'}</span><div><h3>{s.t}</h3><p>{s.d}</p><small className="sh-stage-s">{s.s}</small></div><span className="sr-only">{i === 3 ? 'Pending' : 'Done'}</span></li>)}</ol>
       </aside></div>
       </div></div></section>
 
@@ -86,7 +88,7 @@ export async function SchoolHome() {
           <dl className="sh-hours" aria-label="Opening hours">{OPENING_HOURS.map(h => <div key={h.days}><dt>{h.days}</dt><dd>{h.label}</dd></div>)}<div><dt>Sunday</dt><dd>Closed</dd></div></dl>
           <QuickContact />
         </div>
-        <div className="col-12 col-lg-6 order-1 order-lg-2"><CampusPhoto id="adivas-glass-cabins" /></div>
+        <div className="col-12 col-lg-6 order-1 order-lg-2"><CampusPhoto id="adivas-glass-cabins" caption="FIG 01 / ANNA NAGAR, MADURAI" /></div>
       </div></div></section>
 
       <section className="sh-sec sh-alt" aria-labelledby="sh-faq"><div className="container sh-wrap">
