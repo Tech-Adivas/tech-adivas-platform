@@ -62,7 +62,7 @@ export function PathFinder({courses, name = 'pf'}: {courses: FinderCourse[]; nam
         </div>
         <div className="col-12 col-lg-7">
           <section className="ptc-out" aria-live="polite" aria-label="Your learning plan">
-            {!a.interest && <div className="ptc-empty"><h3>What you will get</h3><p className="pt-hint">Pathway, course, skills, project and months. Nothing is saved.</p></div>}
+            {!a.interest && <div className="ptc-empty"><h3>What you will get</h3><p className="pt-hint">Pathway, course, skills, project and months. Nothing is saved.</p><ul className="ptc-preview" aria-hidden="true">{['Pathway', 'Course', 'Skills', 'Project', 'Months'].map(t => <li key={t} data-label={t} />)}</ul></div>}
             {a.interest && !top && <p>No course matches these answers yet. <a href="/school/courses">See all courses</a> or <a href="/school/contact?interest=Course%20guidance">talk to a counsellor</a>.</p>}
             {top && interest && <>
               <h3 className="pt-path-h">Your learning plan</h3>

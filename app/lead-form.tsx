@@ -94,7 +94,7 @@ export function LeadForm({courseId, courseTitle, entry = 'course-page', context 
       <label className="lf-consent"><input type="checkbox" name="consent" required {...aria('lf-e-consent', errs.consent)} /><span>I agree that {org} may contact me about this request. See the <a href={privacyHref}>privacy notice</a>. Students under 18 should ask a parent or guardian to submit this form.</span></label>
       <FieldError id="lf-e-consent" error={errs.consent} />
       {error && <p className="lf-error" role="alert">{error}</p>}
-      {twoWay ? <div className="lf-two"><button name="type" value="callback" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Call me back'}</button><button name="type" value="fee_request" disabled={state === 'busy'}>Ask about fee and next batch</button></div> : <button disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Send my request'}</button>}
+      {twoWay ? <div className="lf-two"><button className="lf-btn lf-btn-primary" name="type" value="callback" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Call me back'}</button><button className="lf-btn lf-btn-secondary" name="type" value="fee_request" disabled={state === 'busy'}>Ask about fee and next batch</button></div> : <button className="lf-btn lf-btn-primary" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Send my request'}</button>}
     </form>
   );
 }

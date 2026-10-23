@@ -1,0 +1,63 @@
+/* Release 75 polish: fixes for what the owner saw on the live course page and footer, and the layout rules scripts/ui-check.mjs now enforces
+   (docs/adivas/37-LAYOUT-SYSTEM.md, "Release 75"). Loads after every other school stylesheet. Tokens only. */
+html:root:root:root[data-surface=education]{--pl-pill:999px;--pl-btn-h:44px}
+
+/* 1+2. Course page head: breadcrumb 12px, tags 12px, h1, intro 12px. One flex row, every item centred on one line. */
+html:root:root:root[data-surface=education] .cx-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:0 0 12px;line-height:1.2}
+html:root:root:root[data-surface=education] .cx-crumbs>*{display:inline-flex;align-items:center;min-height:44px;line-height:1.2;margin:0;padding:0}
+html:root:root:root[data-surface=education] .cx-crumbs>[aria-hidden]{min-height:44px;color:var(--gz-muted,#565c6b)}
+html:root:root:root[data-surface=education] .cx-detail-head .cx-tags{margin:0 0 12px}
+html:root:root:root[data-surface=education] .cx-detail-head h1{margin:0 0 12px!important;padding:0}
+html:root:root:root[data-surface=education] .cx-detail-head .cx-lede{margin:0}
+html:root:root:root[data-surface=education] .cx-page .cx-detail-head{margin-bottom:var(--sp-5,24px)}
+
+/* 3. The WhatsApp button is the card's first row: the same width and left edge as the enquiry card below it */
+html:root:root:root[data-surface=education] .gz-sticky .cx-wa{display:block;width:100%;margin:0 0 12px}
+html:root:root:root[data-surface=education] .gz-sticky .cx-wa .sh-btn{display:flex;width:100%;box-sizing:border-box}
+
+/* 4. Enquiry buttons: primary red pill, secondary outlined pill, 44px, stacked full width. (The base is in components/forms.css and tcps.css.) */
+html:root:root:root[data-surface=education] .lf button:not(.lf-link){min-height:var(--pl-btn-h);border-radius:var(--pl-pill)}
+html:root:root:root[data-surface=education] .lf button.lf-btn-primary:not(:disabled){background:var(--gz-red);border-color:var(--gz-red);color:#fff}
+html:root:root:root[data-surface=education][data-theme=dark] .lf button.lf-btn-primary:not(:disabled){color:#14171f}
+html:root:root:root[data-surface=education] .lf button.lf-btn-secondary:not(:disabled){background:transparent;border-color:var(--gz-ink);color:var(--gz-ink)}
+html:root:root:root[data-surface=education] .lf button.lf-btn-secondary:not(:disabled):hover{background:var(--gz-ink);color:var(--gz-page)}
+html:root:root:root[data-surface=education] .lf .lf-two{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:12px}
+html:root:root:root[data-surface=education] .lf .lf-two button{width:100%;height:100%;align-self:stretch}
+/* the catalogue "Explore course" link is a button: same height */
+html:root:root:root[data-surface=education] a.cx-explore{min-height:var(--pl-btn-h);display:inline-flex;align-items:center}
+html:root:root:root[data-surface=education] :is(.pl-btn,.au-btn){border-radius:var(--pl-pill)!important;min-height:var(--pl-btn-h)}
+html:root:root:root[data-surface=education][data-theme=dark] .pl-btn.sec{background:transparent!important;border:1.5px solid var(--gz-ink)!important;color:var(--gz-ink)!important}
+html:root:root:root[data-surface=education]:not([data-theme=dark]) .pl-btn.sec{background:transparent!important;border:1.5px solid var(--gz-ink)!important;color:var(--gz-ink)!important}
+
+/* 5. Course facts: an equal three-column row from 768px, stacked on phones */
+html:root:root:root[data-surface=education] .course-facts dl.row{display:flex!important;grid-template-columns:none!important;margin-bottom:0!important}
+html:root:root:root[data-surface=education] .course-facts dl.row>.col{min-width:0}
+html:root:root:root[data-surface=education] .course-facts dd{margin:2px 0 0}
+html:root:root:root[data-surface=education] .course-facts small{max-width:none}
+
+/* 6. Footer: brand block (logo like the header, address, hours, phone) and a three-column link list, one container */
+html:root:root:root[data-surface=education] .education-footer .ef-brand{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+html:root:root:root[data-surface=education] .education-footer .ef-brand>*{margin:0}
+html:root:root:root[data-surface=education] .education-footer .education-logo{display:inline-flex;flex-direction:row;align-items:center;gap:12px;min-height:44px}
+html:root:root:root[data-surface=education] .education-footer .education-logo>span:last-child{display:grid;gap:1px}
+html:root:root:root[data-surface=education] .education-footer .education-logo strong{font-size:1.375rem!important}
+html:root:root:root[data-surface=education] .education-footer .education-logo small{font-size:.62rem!important}
+html:root:root:root[data-surface=education] .education-footer .ef-address{font-style:normal;font-size:.9375rem;line-height:1.55;display:block}
+html:root:root:root[data-surface=education] .education-footer .ef-hours{display:block;font-size:.875rem;line-height:1.5;opacity:1}
+html:root:root:root[data-surface=education] .education-footer .ef-phone{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+html:root:root:root[data-surface=education] .education-footer .ef-nav{list-style:none;margin:0;padding:0}
+html:root:root:root[data-surface=education] .education-footer .ef-nav>li{min-width:0}
+html:root:root:root[data-surface=education] .education-footer .ef-nav a{display:flex;align-items:center;min-height:44px;font-weight:600;color:var(--gz-ink)!important}
+html:root:root:root[data-surface=education] .education-footer-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;border-top:1px solid var(--gz-line);padding-block:16px;margin:0}
+html:root:root:root[data-surface=education] .education-footer-bottom>*{margin:0}
+
+/* 7. Home finder: the empty plan card is compact (it takes the height of the choices column) and previews what will appear */
+html:root:root:root[data-surface=education] .ptc-out{min-height:0}
+html:root:root:root[data-surface=education] .ptc-preview{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+html:root:root:root[data-surface=education] .ptc-preview li::before{content:attr(data-label)}
+html:root:root:root[data-surface=education] .ptc-preview li{padding:8px 14px;border:1px dashed var(--gz-line);border-radius:var(--pl-pill);color:var(--gz-muted);font-size:.9375rem}
+html:root:root:root[data-surface=education] .ptc-empty h3{margin:0 0 8px}
+
+/* spacing under a role label above a card title */
+html:root:root:root[data-surface=education] .fr-role{display:block;margin-bottom:6px}
+html:root:root:root[data-surface=education] main .fr-cap+h2{margin-top:var(--sp-5,24px)!important}

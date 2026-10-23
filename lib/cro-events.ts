@@ -13,6 +13,7 @@ export const CRO_EVENTS = {
   course_interest_selected: ['goal', 'interest'],             // + ":<ai|fullstack|data|cloud>"
   recommended_course_click: ['goal', 'rec'],                  // + ":<course id>"
   fee_whatsapp_click: ['whatsapp_click', 'fee'],
+  offer_whatsapp_click: ['whatsapp_click', 'offer'],
   fee_explorer_start: ['goal', 'fee-start'],                  // the visitor chose a course in the fee explorer
   fee_enquiry_click: ['goal', 'fee-enquiry'],                 // Request Fee Details / Request a written quotation
   explore_courses_click: ['goal', 'explore-courses'],
