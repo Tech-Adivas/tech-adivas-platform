@@ -43,7 +43,12 @@ export async function SchoolHome() {
         </div>
         <p className="rh-trust"><strong>Engineering-Backed Learning in Madurai.</strong> An educational initiative backed by Tech Adivas Software Solutions Pvt Ltd.</p>
         <p className="rh-modes">Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
-      </div></div></section>
+      </div>
+      <aside className="rh-steps" aria-labelledby="sh-learn">
+        <h2 id="sh-learn">Learn. Practise. Build. Prove.</h2>
+        <ol className="sh-stages">{stages.map(s => <li key={s.t} className="sh-stage"><s.i size={24} strokeWidth={1.7} aria-hidden="true" /><div><h3>{s.t}</h3><p>{s.d}</p><small className="sh-stage-s">{s.s}</small></div></li>)}</ol>
+      </aside>
+      </div></section>
 
       <section id="find" className="sh-sec sh-alt" aria-labelledby="sh-find"><div className="sh-wrap">
         <p className="sh-eyebrow">Find my course</p>
@@ -63,10 +68,6 @@ export async function SchoolHome() {
         <p className="sh-sub"><a href="/school/courses">See all courses</a></p>
       </div></section>
 
-      <section className="sh-sec" aria-labelledby="sh-learn"><div className="sh-wrap">
-        <h2 id="sh-learn">Learn. Practise. Build. Prove.</h2>
-        <ol className="sh-stages">{stages.map(s => <li key={s.t} className="sh-stage"><s.i size={28} strokeWidth={1.7} aria-hidden="true" /><h3>{s.t}</h3><p>{s.d}</p><small className="sh-stage-s">{s.s}</small></li>)}</ol>
-      </div></section>
 
       <section className="sh-sec sh-alt" aria-labelledby="sh-proj"><div className="sh-wrap">
         <h2 id="sh-proj">What you could build.</h2>

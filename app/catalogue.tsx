@@ -2,9 +2,9 @@
 import {CourseFee} from './course-fee';
 import {FEE_NOTE} from '@/lib/fee-format';
 import {lineOf} from '@/lib/lines';
+import {shortSubject} from '@/lib/short-subject';
 
 /** One concise line for a card: the first sentence of the summary, cut at a word boundary. */
-const outcomeLine = (t: string) => { const first = t.split(/(?<=[.!?])\s/)[0]; return first.length <= 120 ? first : first.slice(0, 119).replace(/\s+\S*$/, '') + '…'; };
 import {useEffect, useState} from 'react';
 import {ArrowUpRight, Search, SlidersHorizontal} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
@@ -95,11 +95,11 @@ export function CourseCatalogue({tiers = {}, fees = {}}: {tiers?: Record<string,
               {results.map(c => (
                 <li key={c.id} className="cx-card" style={{['--line' as string]: lineOf[c.subject].color}}>
                   <div className="cx-tags">
-                    <span className="cx-code">{lineOf[c.subject].code}</span>
+                    <span className="cx-code">{shortSubject(c.subject)}</span>
                     <span className={'cx-level cx-l' + c.level}>{levelLabel(c.level)}</span>
                   </div>
                   <h2><a href={'/school/courses/' + c.id}>{c.title}</a></h2>
-                  <p className="cx-outcome">{outcomeLine(c.summary)}</p>
+                  <p className="cx-outcome">{c.summary}</p>
                   <dl className="cx-facts">
                     <div><dt>Duration</dt><dd>{durationLabel(c.weeks)}</dd></div>
                     <CourseFee amount={fees[c.id]} row />
