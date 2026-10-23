@@ -3,6 +3,7 @@ import {CourseFee} from './course-fee';
 import {FEE_NOTE} from '@/lib/fee-format';
 import {lineOf} from '@/lib/lines';
 import {shortSubject} from '@/lib/short-subject';
+import {courseCode} from './course-code';
 
 /** One concise line for a card: the first sentence of the summary, cut at a word boundary. */
 import {useEffect, useState} from 'react';
@@ -109,6 +110,7 @@ export function CourseCatalogue({tiers = {}, fees = {}, extra}: {tiers?: Record<
               {results.map(c => (
                 <li key={c.id} className="col"><article className="cx-card" style={{['--line' as string]: lineOf[c.subject].color}}>
                   <div className="cx-tags">
+                    <span className="cx-id">{courseCode(c.id)} · {durationLabel(c.weeks)}</span>
                     <span className="cx-code">{shortSubject(c.subject)}</span>
                     <span className={'cx-level cx-l' + c.level}>{levelLabel(c.level)}</span>
                   </div>

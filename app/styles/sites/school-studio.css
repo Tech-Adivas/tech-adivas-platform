@@ -1,0 +1,134 @@
+/* ADIVAS "Build Log" studio theme (docs/adivas/44-STUDIO-THEME.md). Loads LAST on the school website, after school-polish.css.
+   An engineering studio's workbench: blueprint dot-grid behind heads, a monospaced label voice, commit-style cards, a project-card hero,
+   a milestone track for the four stages. Brand red #da0202, ink #14171f, warm white. Flat colour (the only gradients are the faint dots).
+   Every selector starts with the long prefix so it beats the older school sheets without new !important wars. Motion: 150ms, none for reduced-motion. */
+
+/* ---- 1. Tokens ---- */
+html:root:root:root[data-surface=education]{--st-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--st-dot:rgba(20,23,31,.04);--st-edge:#14171f;--st-t:150ms ease-out;--st-r:6px}
+html:root:root:root[data-surface=education][data-theme=dark]{--gz-page:#0f1218;--gz-tint:#141820;--gz-card:#171b24;--gz-red:#ff4d4d;--gz-red-d:#ff7a7a;--gz-link:#ff6b6b;--st-dot:rgba(255,255,255,.06);--st-edge:#3a4152}
+html:root:root:root[data-surface=education] body{background-color:var(--gz-page)!important}
+
+/* ---- 2. Blueprint dot-grid: behind heads and heroes only, never behind text-heavy cards ---- */
+html:root:root:root[data-surface=education] :is(.rh,.gd-hero,.cr-hero,.cx-head){background-image:radial-gradient(circle,var(--st-dot) 1.1px,transparent 1.4px)!important;background-size:24px 24px!important;background-position:0 0}
+html:root:root:root[data-surface=education] :is(main.cx-page,main.policy-page,main.sample-lesson,main.cp-wrap,main.nf){position:relative;isolation:isolate}
+html:root:root:root[data-surface=education] :is(main.cx-page,main.policy-page,main.sample-lesson,main.cp-wrap,main.nf)::before{content:"";position:absolute;z-index:-1;inset:0 0 auto 0;height:168px;background-image:radial-gradient(circle,var(--st-dot) 1.1px,transparent 1.4px);background-size:24px 24px;pointer-events:none}
+
+/* ---- 3. Mono label voice (eyebrows, numerals, tags, durations, fees, breadcrumbs, step markers) ---- */
+html:root:root:root[data-surface=education] :is(.sh-eyebrow,.rh-kicker,.gd-eyebrow,.pg-eyebrow,.cx-eyebrow,.cr-eyebrow,.eyebrow,.cx-crumbs,.cx-id,.cx-code,.cx-level,.cx-count,.sh-stage-s,.fr-grid em,.cx-summary dt,.fr-facts dt,.cx-facts dt,.sp-label,.fx-field>span,.fx-meta,.pr-bar,.pr-status,.education-footer-bottom,.campus-photo figcaption,.ptc-steps b,.cx-tags,.cx-fine){font-family:var(--st-mono)!important;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+html:root:root:root[data-surface=education] :is(.sh-eyebrow,.rh-kicker,.gd-eyebrow,.pg-eyebrow,.cx-eyebrow,.cr-eyebrow,.eyebrow){font-size:.75rem!important;letter-spacing:.1em!important;font-weight:700!important;text-transform:uppercase!important;color:var(--gz-muted)!important;display:flex;align-items:center;gap:8px}
+html:root:root:root[data-surface=education] :is(.sh-eyebrow,.rh-kicker,.gd-eyebrow,.pg-eyebrow,.cx-eyebrow,.cr-eyebrow,.eyebrow)::after{content:"";flex:1;height:1px;background:var(--gz-line);min-width:16px}
+html:root:root:root[data-surface=education] .cx-crumbs{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase}
+html:root:root:root[data-surface=education] :is(.cx-fee,.course-fee,.fx-fee,.cx-facts dd,.cx-summary dd,.fx-rows dd,.sh-hours dd){font-variant-numeric:tabular-nums}
+html:root:root:root[data-surface=education] .fx-fee{font-family:var(--st-mono)!important;font-weight:700;font-size:1.75rem}
+html:root:root:root[data-surface=education] .fx-meta,.fx-field>span{font-size:.75rem!important;letter-spacing:.04em;text-transform:uppercase}
+
+/* ---- 4. Section heads: a mono index and a hairline rule ("02 - START HERE") ---- */
+html:root:root:root[data-surface=education] :is(main.sh,main.gd){counter-reset:sec}
+html:root:root:root[data-surface=education] :is(.rh,.gd-hero,.sh-sec,.gd-sec){counter-increment:sec}
+html:root:root:root[data-surface=education] :is(.sh-eyebrow,.rh-kicker,.gd-eyebrow)::before{content:counter(sec,decimal-leading-zero) " \2014";white-space:pre;color:var(--gz-red)}
+html:root:root:root[data-surface=education] .sh-sec .sh-wrap>h2:first-child::before,html:root:root:root[data-surface=education] .gd-sec .gd-wrap>h2:first-child::before{content:counter(sec,decimal-leading-zero) " \2014";display:block;font:700 .75rem/1 var(--st-mono);letter-spacing:.1em;color:var(--gz-muted);padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--gz-line)}
+html:root:root:root[data-surface=education] .sh-final :is(.sh-eyebrow,h2)::before,html:root:root:root[data-surface=education] .sh-final h2::before{color:currentColor!important;border-color:rgba(255,255,255,.55)!important}
+
+/* ---- 5. Home hero: project card (pull-request panel) ---- */
+html:root:root:root[data-surface=education] .rh-steps.pr{padding:0!important;border:1px solid var(--st-edge)!important;border-radius:var(--st-r)!important;background:var(--gz-card)!important;overflow:hidden;box-shadow:none!important}
+html:root:root:root[data-surface=education] .pr-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0!important;padding:10px 20px;background:var(--gz-tint);border-bottom:1px solid var(--st-edge);font-size:.75rem!important;letter-spacing:.06em;color:var(--gz-muted)}
+html:root:root:root[data-surface=education] .pr-bar span:last-child{color:var(--gz-ink);font-weight:700;text-transform:none;letter-spacing:0;font-size:.875rem}
+html:root:root:root[data-surface=education] .rh-steps.pr h2{font-size:1.125rem!important;margin:12px 20px 4px!important}
+html:root:root:root[data-surface=education] .pr-status{margin:0 20px 8px!important;font-size:.75rem!important;letter-spacing:.04em;color:var(--gz-muted)!important}
+html:root:root:root[data-surface=education] .pr-status b{color:var(--gz-ink)}
+html:root:root:root[data-surface=education] .rh-steps.pr .sh-stages{margin:0!important;padding:0 20px 8px!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+html:root:root:root[data-surface=education] .rh-steps.pr .sh-stage{display:grid!important;grid-template-columns:24px minmax(0,1fr)!important;gap:12px!important;align-items:start!important;padding:8px 0!important;border:0!important;border-top:1px dashed var(--gz-line)!important;border-radius:0!important;background:transparent!important;min-height:0!important;transform:none!important;box-shadow:none!important}
+html:root:root:root[data-surface=education] .rh-steps.pr .sh-stage:first-child{border-top:0!important}
+html:root:root:root[data-surface=education] .rh-steps.pr .sh-stage h3{display:block!important;margin:0 0 4px!important;font-size:1rem!important}
+html:root:root:root[data-surface=education] .rh-steps.pr .sh-stage p{display:block!important;margin:0!important;font-size:.9375rem}
+html:root:root:root[data-surface=education] .rh-steps.pr .sh-stage small{display:block!important;margin-top:2px!important;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gz-muted)}
+html:root:root:root[data-surface=education] .pr-tick{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-top:1px;border-radius:50%;border:2px solid var(--gz-ink);background:var(--gz-ink);color:var(--gz-page);font:700 .8125rem/1 var(--st-mono)}
+html:root:root:root[data-surface=education] .sh-stage.pending .pr-tick{background:transparent;border-style:dashed;color:var(--gz-muted)}
+
+/* ---- 6. Framed campus photo as a "print" with a mono caption ---- */
+html:root:root:root[data-surface=education] .campus-photo.print{position:relative;overflow:visible;border:1px solid var(--st-edge);border-radius:2px;background:var(--gz-card);padding:8px 8px 0;transition:transform var(--st-t)}
+html:root:root:root[data-surface=education] .campus-photo.print .print-img{width:100%;overflow:hidden;background:var(--gz-tint)}
+html:root:root:root[data-surface=education] .campus-photo.print figcaption{padding:8px 0;font-size:.75rem;letter-spacing:.08em;color:var(--gz-muted)}
+html:root:root:root[data-surface=education] .campus-photo.print:hover{transform:rotate(1deg)}
+html:root:root:root[data-surface=education] .campus-photo.print::before,html:root:root:root[data-surface=education] .campus-photo.print::after{content:"";position:absolute;width:12px;height:12px;border:0 solid var(--st-edge);pointer-events:none}
+html:root:root:root[data-surface=education] .campus-photo.print::before{top:-7px;left:-7px;border-top-width:1px;border-left-width:1px}
+html:root:root:root[data-surface=education] .campus-photo.print::after{bottom:-7px;right:-7px;border-bottom-width:1px;border-right-width:1px}
+
+/* ---- 7. Commit cards: course catalogue and the other card lists ---- */
+html:root:root:root[data-surface=education] .cx-card{border-radius:var(--st-r)!important;padding:0 var(--k-pad,20px) var(--k-pad,20px)!important;overflow:visible;transition:transform var(--st-t),border-color var(--st-t),box-shadow var(--st-t)}
+html:root:root:root[data-surface=education] .cx-card .cx-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 calc(var(--k-pad,20px)*-1) 0!important;padding:10px var(--k-pad,20px);background:var(--gz-tint);border-bottom:1px solid var(--gz-line);border-radius:5px 5px 0 0}
+html:root:root:root[data-surface=education] .cx-card .cx-id{flex:1 1 auto;min-width:0;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gz-ink);overflow-wrap:anywhere}
+html:root:root:root[data-surface=education] :is(.cx-card,.cx-detail-head) :is(.cx-code,.cx-level){border-radius:2px!important;font-size:.6875rem!important;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:3px 7px;line-height:1.2;border:1px solid var(--gz-line);background:var(--gz-card)!important;color:var(--gz-text)!important}
+html:root:root:root[data-surface=education] .cx-card h2{margin-top:16px!important}
+html:root:root:root[data-surface=education] .cx-card .cx-facts{border-top:1px solid var(--gz-line);padding-top:12px;margin-bottom:12px}
+html:root:root:root[data-surface=education] .cx-card .cx-facts div:first-child{display:none}
+html:root:root:root[data-surface=education] .cx-card .cx-facts dd{font-family:var(--st-mono);font-weight:700;color:var(--gz-ink)}
+html:root:root:root[data-surface=education] .cx-card:hover,html:root:root:root[data-surface=education] .cx-card:focus-within{transform:translateY(-2px);box-shadow:inset 3px 0 0 var(--gz-red)!important}
+html:root:root:root[data-surface=education] :is(.fr-grid a,.sh-projects a,.cx-related a,.cx-start a,.gz-tile,.hl-steps>li,.sh-faq>div){border-radius:var(--st-r)!important;transition:transform var(--st-t),border-color var(--st-t),box-shadow var(--st-t)}
+html:root:root:root[data-surface=education] :is(.fr-grid a,.sh-projects a,.cx-related a,.cx-start a):hover{transform:translateY(-2px);box-shadow:inset 3px 0 0 var(--gz-red)}
+html:root:root:root[data-surface=education] .fr-grid a em{font-style:normal;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gz-muted)}
+html:root:root:root[data-surface=education] .cx-detail-head .cx-tags .cx-id{display:none}
+
+/* ---- 8. The four-stage method as a horizontal milestone track ---- */
+html:root:root:root[data-surface=education] .hl-week{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0 24px!important;counter-reset:ms;margin:var(--sp-4,16px) 0 0}
+html:root:root:root[data-surface=education] .hl-week>div{position:relative;counter-increment:ms;padding:32px 0 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important}
+html:root:root:root[data-surface=education] .hl-week>div::before{content:"";position:absolute;top:0;left:0;width:16px;height:16px;box-sizing:border-box;border:2px solid var(--gz-ink);border-radius:50%;background:var(--gz-page);z-index:1}
+html:root:root:root[data-surface=education] .hl-week>div:last-child::before{background:var(--gz-red);border-color:var(--gz-red)}
+html:root:root:root[data-surface=education] .hl-week>div::after{content:"";position:absolute;top:7px;left:16px;right:-24px;height:2px;background:var(--gz-ink)}
+html:root:root:root[data-surface=education] .hl-week>div:last-child::after{display:none}
+html:root:root:root[data-surface=education] .hl-week b{display:block;margin:0 0 4px;font-size:1.125rem}
+html:root:root:root[data-surface=education] .hl-week b::before{content:counter(ms,decimal-leading-zero) " / ";font:700 .75rem var(--st-mono);letter-spacing:.08em;color:var(--gz-muted)}
+html:root:root:root[data-surface=education] .hl-week p{margin:0}
+@media (max-width:767.98px){
+  html:root:root:root[data-surface=education] .hl-week{grid-template-columns:minmax(0,1fr)!important;gap:16px 0!important}
+  html:root:root:root[data-surface=education] .hl-week>div{padding:0 0 0 36px!important}
+  html:root:root:root[data-surface=education] .hl-week>div::after{top:18px;bottom:-16px;left:7px;right:auto;width:2px;height:auto}
+}
+html:root:root:root[data-surface=education] .hl-steps{counter-reset:st;list-style:none;padding-left:0}
+html:root:root:root[data-surface=education] .hl-steps>li{counter-increment:st}
+html:root:root:root[data-surface=education] .hl-steps>li::before{content:"STEP " counter(st,decimal-leading-zero);display:block;margin-bottom:4px;font:700 .75rem var(--st-mono);letter-spacing:.1em;color:var(--gz-red)}
+
+/* ---- 9. Buttons keep their pills; focus ring is red 3px (white on the red band) ---- */
+html:root:root:root[data-surface=education] :focus-visible{outline:3px solid var(--gz-red)!important;outline-offset:3px}
+html:root:root:root[data-surface=education] :is(.sh-final,.is-ink) :focus-visible{outline-color:#fff!important}
+html:root:root:root[data-surface=education] :is(.sh-btn,.button,.gd-btn,.cp-btn,.cg-btn,.rh-ghost,.cx-explore,.au-btn,.pl-btn){transition:transform var(--st-t),background-color var(--st-t),color var(--st-t),border-color var(--st-t)!important}
+html:root:root:root[data-surface=education] .cx-explore{font-family:var(--st-mono);font-size:.8125rem;letter-spacing:.04em;text-transform:uppercase}
+
+/* ---- 10. Header, footer, search palette, Ask ADIVAS, finder, fee explorer ---- */
+html:root:root:root[data-surface=education] .education-header{border-bottom:1px solid var(--gz-line)}
+html:root:root:root[data-surface=education] .education-footer{border-top:1px solid var(--gz-line)}
+html:root:root:root[data-surface=education] .education-footer-bottom{font-size:.75rem;letter-spacing:.04em}
+html:root:root:root[data-surface=education] .sp-box{border-radius:var(--st-r)}
+html:root:root:root[data-surface=education] .sp-label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gz-muted)}
+html:root:root:root[data-surface=education] .gz-ask{border-radius:var(--st-r)}
+html:root:root:root[data-surface=education] .ptc-steps b{font-size:.8125rem}
+html:root:root:root[data-surface=education] .ptc-choice,html:root:root:root[data-surface=education] .fx-form,html:root:root:root[data-surface=education] .fx-out,html:root:root:root[data-surface=education] .ptc-out{border-radius:var(--st-r)!important}
+html:root:root:root[data-surface=education] .ptc-choice.on{box-shadow:inset 3px 0 0 var(--gz-red)}
+html:root:root:root[data-surface=education] .fx-plans{margin:16px 0;padding:0}
+html:root:root:root[data-surface=education] .fx-plans h4,html:root:root:root[data-surface=education] .fx-offers::before{margin:0 0 8px;font:700 .75rem var(--st-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gz-muted)}
+html:root:root:root[data-surface=education] .fx-plan{margin:0 0 12px;padding:12px 16px;border:1px solid var(--gz-line);border-left:3px solid var(--gz-ink);border-radius:2px var(--st-r) var(--st-r) 2px;background:var(--gz-card)}
+html:root:root:root[data-surface=education] .fx-plan p{margin:0 0 4px;font-size:.9375rem;font-variant-numeric:tabular-nums}
+html:root:root:root[data-surface=education] .fx-plan p:last-child{margin-bottom:0}
+html:root:root:root[data-surface=education] .fx-offers{display:grid;gap:12px;margin:16px 0 0;padding:0}
+html:root:root:root[data-surface=education] .fx-offers::before{content:"OFFERS";display:block}
+html:root:root:root[data-surface=education] .fx-offer{position:relative;margin:0;padding:12px 16px;border:1px dashed var(--gz-ink);border-radius:var(--st-r);background:var(--gz-tint)}
+html:root:root:root[data-surface=education] .fx-offer p{margin:0 0 4px;font-size:.9375rem}
+html:root:root:root[data-surface=education] .fx-offer p:last-child{margin-bottom:0}
+html:root:root:root[data-surface=education] .fx-offer .fx-note{font-family:var(--st-mono);font-size:.75rem;margin:0 0 4px}
+html:root:root:root[data-surface=education] .fx-offer a{font-weight:700;color:var(--gz-link);text-underline-offset:3px}
+html:root:root:root[data-surface=education] .fx-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+html:root:root:root[data-surface=education] .fx-list li{margin:0;padding:8px 12px;border:1px solid var(--gz-line);border-left:3px solid var(--gz-ink);border-radius:2px var(--st-r) var(--st-r) 2px;background:var(--gz-card);font-size:.9375rem}
+html:root:root:root[data-surface=education] .cx-summary .fx-offers{margin-top:16px}
+html:root:root:root[data-surface=education] .fx-hint{font-family:var(--st-mono);font-size:.8125rem}
+
+/* ---- 11. Sign-in, 404 and policy pages inherit the heads above; the card edge matches ---- */
+html:root:root:root[data-surface=education] :is(.au-card,.contact-form-box,.cs-form,.pg-card,.cx-summary,.co,.course-enquiry){border-radius:var(--st-r)!important}
+
+/* ---- 12. Motion: 150ms only; none when the visitor asks for less ---- */
+@media (prefers-reduced-motion:reduce){
+  html:root:root:root[data-surface=education] *,html:root:root:root[data-surface=education] *::before,html:root:root:root[data-surface=education] *::after{transition:none!important;animation:none!important}
+  html:root:root:root[data-surface=education] .campus-photo.print:hover,html:root:root:root[data-surface=education] .cx-card:hover,html:root:root:root[data-surface=education] :is(.fr-grid a,.sh-projects a,.cx-related a,.cx-start a):hover{transform:none!important}
+}
+
+html:root:root:root[data-surface=education] .cx-card .cx-facts>div{display:block}
+html:root:root:root[data-surface=education] .cx-card .cx-facts dd{margin:2px 0 0}
