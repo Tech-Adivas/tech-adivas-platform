@@ -37,7 +37,7 @@ function Select({label, value, onChange, options}: {label: string; value: string
   );
 }
 
-export function CourseCatalogue({tiers = {}, fees = {}, extra}: {tiers?: Record<string, string[]>; fees?: Record<string, number>; extra?: React.ReactNode}) {
+export function CourseCatalogue({tiers = {}, fees = {}, facts = {}, extra}: {tiers?: Record<string, string[]>; fees?: Record<string, number>; facts?: Record<string, {ship?: string; roles?: string; skills?: string}>; extra?: React.ReactNode}) {
   const [f, setF] = useState<CatFilters>({});
   const [open, setOpen] = useState(false);
 
@@ -126,6 +126,11 @@ export function CourseCatalogue({tiers = {}, fees = {}, extra}: {tiers?: Record<
                     <div><dt>Duration</dt><dd>{durationLabel(c.weeks)}</dd></div>
                     <CourseFee amount={fees[c.id]} row />
                   </dl>
+                  {(facts[c.id]?.ship || facts[c.id]?.roles || facts[c.id]?.skills) && <ul className="cx-proof">
+                    {facts[c.id]?.ship && <li><b>You ship</b><span>{facts[c.id]!.ship}</span></li>}
+                    {facts[c.id]?.roles && <li><b>Roles</b><span>{facts[c.id]!.roles}</span></li>}
+                    {!facts[c.id]?.roles && facts[c.id]?.skills && <li><b>Skills</b><span>{facts[c.id]!.skills}</span></li>}
+                  </ul>}
                 </article></li>
               ))}
             </ul>
