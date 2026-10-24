@@ -5,6 +5,7 @@ import {usePathname, useSearchParams} from 'next/navigation';
 import {FileText, Bell, BarChart3, User, Award, BookOpen, Briefcase, Calendar, CheckSquare, ClipboardList, Cpu, HelpCircle, Home, Lock, Mail, Megaphone, MessageSquare, ScrollText, Settings, ShieldCheck, Sparkles, Users, Video, Wallet, X, Circle} from 'lucide-react';
 import {AppBar} from './app-bar';
 import {Breadcrumbs, WorkspacePalette} from './shell-extras';
+import {ContentGuard} from './content-guard';
 import {workspaceGroups, staffItemActive, workspaceName, signInHref} from '@/lib/nav';
 
 const icons: Record<string, typeof Home> = {file: FileText, home: Home, users: Users, calendar: Calendar, clipboard: ClipboardList, check: CheckSquare, megaphone: Megaphone, help: HelpCircle, book: BookOpen, video: Video, award: Award, shield: ShieldCheck, briefcase: Briefcase, message: MessageSquare, sparkles: Sparkles, wallet: Wallet, lock: Lock, cpu: Cpu, mail: Mail, settings: Settings, scroll: ScrollText, dot: Circle, bell: Bell, chart: BarChart3, user: User};
@@ -62,7 +63,7 @@ function Crumbs({role, corporate, videos}: {role: string | null; corporate: bool
 /** The staff workspace frame: a slim top bar and one persistent left navigation that stays on every page, so moving around never loses your place. */
 export function WorkspaceShell({children}: {children: React.ReactNode}) {
   useInlineValidation();
-  const [signedOut, setSignedOut] = useState(false), [role, setRole] = useState<string | null>(null), [corporate, setCorporate] = useState(false), [videos, setVideos] = useState(false), [open, setOpen] = useState(false);
+  const [signedOut, setSignedOut] = useState(false), [role, setRole] = useState<string | null>(null), [who, setWho] = useState<string | null>(null), [corporate, setCorporate] = useState(false), [videos, setVideos] = useState(false), [open, setOpen] = useState(false);
   // Show the last known role at once so the navigation does not blink from a placeholder to the real list on a reload.
   useEffect(() => { try { const k = JSON.parse(sessionStorage.getItem('ws-shell') || 'null'); if (k?.role) { setRole(k.role); setCorporate(!!k.corporate); setVideos(!!k.videos); } } catch { /* private mode */ } }, []);
   useEffect(() => { if (role) try { sessionStorage.setItem('ws-shell', JSON.stringify({role, corporate, videos})); } catch { /* private mode */ } }, [role, corporate, videos]);
@@ -72,7 +73,7 @@ export function WorkspaceShell({children}: {children: React.ReactNode}) {
       if (!live) return;
       // Nobody is signed in (or the session has ended): go to sign-in and come back to this page afterwards, instead of showing an empty frame.
       if (!j?.student) { setSignedOut(true); location.replace(signInHref(location.pathname + location.search)); return; }
-      setRole(j.student.role); setVideos(!!j.features?.moduleVideos);
+      setRole(j.student.role); setWho([j.student.name, j.student.id].filter(Boolean).join(' · ')); setVideos(!!j.features?.moduleVideos);
       if (['admin', 'institute_admin', 'super_admin'].includes(j.student.role)) fetch('/api/corporate-queries?op=can', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(x => { if (live && x?.allowed) setCorporate(true); }).catch(() => {});
     }).catch(() => {});
     return () => { live = false; };
@@ -80,6 +81,7 @@ export function WorkspaceShell({children}: {children: React.ReactNode}) {
   if (signedOut) return <main id="main" className="shell-signin"><p role="status">Taking you to sign in…</p></main>;
   return (
     <div className="shell">
+      {role === 'learner' && <ContentGuard watermark={who} />}
       <AppBar kind="staff" compact onMenu={() => setOpen(true)} />
       <div className="shell-body">
         <Suspense fallback={null}><Sidebar role={role} corporate={corporate} videos={videos} open={open} close={() => setOpen(false)} /></Suspense>
