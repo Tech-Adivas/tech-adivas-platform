@@ -107,7 +107,7 @@ export async function SchoolHome() {
         <p className="sh-eyebrow">Portfolio wall</p>
         <h2 id="sh-proj">What you could build.</h2>
         <ul className="ce-wall">{cards.filter(c => c.project).slice(0, 4).map((c, i) => <li key={c.id}><a href={'/school/courses/' + c.id} data-k={i}><span className="ce-win" aria-hidden="true"><i /><i /><i /><em>{c.id}/</em></span><b>{c.project}</b><small>Portfolio Project <ArrowRight size={14} aria-hidden="true" /></small></a></li>)}</ul>
-        <p className="ce-more"><a href="/school/placements">See career and placement support <ArrowRight size={15} aria-hidden="true" /></a></p>
+        <p className="ce-more"><a href="/school/placements">See career support <ArrowRight size={15} aria-hidden="true" /></a></p>
       </div></section>
 
       <section className="ce-cta" aria-labelledby="sh-cta"><div className="container ce-cta-in">
