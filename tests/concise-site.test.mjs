@@ -44,7 +44,7 @@ test('one fee wording: the published fee note, and "Ask a counsellor for the fee
 test('the home page: hero with a WhatsApp primary action, no team block, no Ask box, no quiz, no TCPS or accounting wording', () => {
   const home = readFileSync('app/school-home.tsx', 'utf8');
   assert.match(home, /<WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details"/);
-  assert.match(home, />Explore Courses</);
+  assert.match(home, />Take the Skill Challenge</);
   assert.match(home, /<PathFinder /);                       // Find my course is the discovery section right below the hero
   assert.ok(home.indexOf('id="find"') > home.indexOf('sh-h1') && home.indexOf('id="find"') < home.indexOf('id="sh-why"'));
   assert.ok(!/className="sh-btn red"/.test(home), 'the red primary button is the WhatsApp component');
