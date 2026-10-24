@@ -15,6 +15,7 @@ import {WhatsAppCta, StickyWhatsApp} from '@/app/whatsapp-cta';
 import {breadcrumbLd, courseLd, pageMeta, courseSeo, flagshipH1} from '@/lib/seo';
 import {CourseSummary} from '@/app/course-summary';
 import {courseArt} from '@/app/course-art';
+import {ContentGuard} from '@/app/content-guard';
 import {getContent} from '@/lib/content-store';
 import {publicCourseById as courseById, publicCourses as courses, levelLabel, relatedCourses, subjectLabel, durationLabel} from '@/lib/taxonomy';
 import {suitsSchool} from '@/lib/path-finder';
@@ -85,6 +86,7 @@ export default async function CoursePage({params}: Props) {
         </section>}
       </div>
     </main>
+    <ContentGuard />
     <StickyWhatsApp course={course.title} courseId={course.id} />
     <EducationFooter />
   </>;
