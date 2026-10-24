@@ -106,7 +106,7 @@ test('the job-advert check names only skills a course unit really teaches, and s
   const r = await X.xrayAdvert(stub(), ad, fees);
   assert.ok(r.recognised >= 6);
   const by = Object.fromEntries(r.matches.map(m => [m.skill, m.taught.map(t => t.courseId)]));
-  assert.ok(by['Python'].includes('python-full-stack-genai'));
+  assert.ok(by['Python'].some(id => ['python-full-stack-genai', 'generative-ai'].includes(id)), 'Python is taught by a Python course: ' + by['Python']);   // generative-ai is now titled "Applied Generative AI with Python", so it can take one of the three places
   assert.ok(r.notTaught.includes('PHP'), 'PHP is not taught: ' + r.notTaught);
   assert.ok(r.route.length >= 1 && r.route[0].covers.length >= 3, 'the first suggestion covers most of the skills');
   assert.ok(r.route.length <= 3);

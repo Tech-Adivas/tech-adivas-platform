@@ -1,3 +1,4 @@
+import {scheduleMeet, removeMeet, recordingCandidates, attachRecording, sessionJoins} from '@/lib/live-meet';
 import {setSessionOnline, setBatchMeeting, joinSession} from '@/lib/online';
 import {Denied} from '@/lib/rbac';
 import {assignWritten,cancelWritten} from '@/lib/written-delivery';
@@ -63,6 +64,11 @@ export async function POST(request: Request) {
       case 'reschedule': return json(await ops.rescheduleSession(db, actor, s(b.sessionId), b.starts, b.ends, b.allowHoliday === true));
       case 'set-session-online': return json(await setSessionOnline(db, actor, s(b.sessionId), b));
       case 'join-session': return json(await joinSession(db, actor, s(b.sessionId)));          // a trainer or administrator opening the link to start the class
+      case 'schedule-meet': return json(await scheduleMeet(db, actor, b as any));
+      case 'remove-meet': return json(await removeMeet(db, actor, s(b.sessionId)));
+      case 'recording-candidates': return json(await recordingCandidates(db, actor, s(b.sessionId)));
+      case 'attach-recording': return json(await attachRecording(db, actor, b as any));
+      case 'session-joins': return json(await sessionJoins(db, actor, s(b.sessionId)));
       case 'set-batch-meeting': return json(await setBatchMeeting(db, actor, s(b.batchId), b.url));
       case 'mark-attendance': return json(await ops.markAttendance(db, actor, s(b.sessionId), b.entries, Date.now(), b.reason));
       case 'set-holiday': return json(await ops.setHoliday(db, actor, b.day, b.name));

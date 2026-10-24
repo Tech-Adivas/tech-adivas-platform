@@ -2,6 +2,7 @@ import {roleMatrix, type Permission, type Role} from './rbac';
 
 /** One plain-English phrase per permission. The roles screen is generated from roleMatrix through this table, so it cannot drift; tests/admin-platform-fixes.test.mjs checks every permission has a phrase. */
 export const permissionPhrase: Record<Permission, string> = {
+  'videos.read': 'see the module videos of their courses', 'videos.write': 'attach, edit, order and retire module videos (trainers for their own courses) and send them for review', 'videos.publish': 'review and publish module videos made by someone else',
   'courses.read': 'see the course registry', 'courses.write': 'create, edit, switch on or off and delete courses in the registry',
   'fees.read': 'see the fee schedule', 'fees.propose': 'propose fee changes', 'fees.approve': 'approve or reject fee proposals', 'fees.quote': 'quote approved fees to enquirers',
   'commercial.read': 'see payment methods, instalment plans, course terms and offers', 'commercial.propose': 'write and propose payment methods, instalment plans, course terms and offers', 'commercial.approve': 'approve what someone else proposed in commercial terms',

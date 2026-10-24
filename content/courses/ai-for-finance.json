@@ -98,9 +98,10 @@
       "theory": [
         "Where AI helps in accounts work: extraction, matching, drafting, checking",
         "Limits: invented figures, wrong arithmetic, outdated GST rules, no access to your books",
-        "Golden rule: every figure is verified against a source record before posting"
+        "Golden rule: every figure is verified against a source record before posting",
+        "Recompute before you trust: the difference between the AI total and your total is the first thing to explain"
       ],
-      "lab": "Give an AI assistant 5 synthetic sales bills (₹) and ask for a monthly total; recompute the total in a spreadsheet and log every difference with its cause.",
+      "lab": "Give an AI assistant 5 synthetic sales bills (₹) and ask for a monthly total; recompute the total in a spreadsheet and log every difference with its cause. A correct result is a difference log for the 5 bills that shows the recomputed total, the AI total and the difference, a cause for every difference (arithmetic, a missed bill or an invented figure) and an AI use note that says which figures you verified.",
       "homework": "Write a one-page 'AI use note' listing three finance tasks you will allow AI to draft and three you will not, with reasons. This note also serves as your entry check on the points in the prerequisites.",
       "deliverable": "AI use note and a difference log comparing the AI total with your recomputed total.",
       "outcomes": [
@@ -116,9 +117,10 @@
       "theory": [
         "Fields of a GST tax invoice: supplier GSTIN, invoice number and date, place of supply, HSN/SAC, taxable value, CGST/SGST or IGST",
         "Prompting for structured extraction into a fixed column layout",
-        "Receipts, handwritten bills and poor scans: when to stop and key in manually"
+        "Receipts, handwritten bills and poor scans: when to stop and key in manually",
+        "Mark a field low-confidence when the scan is poor or the AI is unsure, and key it in from the source instead of accepting it"
       ],
-      "lab": "Extract 10 synthetic purchase invoices (PDF/image) into a spreadsheet template with fixed columns using an approved AI tool; mark low-confidence fields for manual entry.",
+      "lab": "Extract 10 synthetic purchase invoices (PDF/image) into a spreadsheet template with fixed columns using an approved AI tool; mark low-confidence fields for manual entry. A correct result is a sheet of 10 invoices in a fixed column layout with a confidence flag on every row, every low-confidence field keyed in manually from the source, and a check that taxable value + tax = invoice total for each row.",
       "homework": "Design an extraction template with column names, data types and allowed values.",
       "deliverable": "Extraction sheet for 10 invoices with a confidence flag column.",
       "outcomes": [
@@ -134,9 +136,10 @@
       "theory": [
         "Arithmetic checks: taxable value x rate = tax; taxable + tax = invoice total",
         "Format checks: GSTIN 15-character structure, date ranges, duplicate invoice numbers",
-        "Sampling and tick-marking against the source document"
+        "Sampling and tick-marking against the source document",
+        "Check taxable value x rate = tax and taxable value + tax = invoice total on every row, not only on a sample"
       ],
-      "lab": "Run spreadsheet check formulas on the Week 2 extraction sheet; find the planted errors (one wrong rate, one duplicate, one swapped digit) and correct them from source.",
+      "lab": "Run spreadsheet check formulas on the Week 2 extraction sheet; find the planted errors (one wrong rate, one duplicate, one swapped digit) and correct them from source. A correct result is all 3 planted errors found (one wrong rate, one duplicate and one swapped digit), each corrected from the source and listed in the exceptions list with the name of the person who signed it off.",
       "homework": "Write five check formulas and explain what error each one catches.",
       "deliverable": "Checked extraction sheet with an exceptions list and corrections signed off.",
       "outcomes": [
@@ -154,7 +157,7 @@
         "Using AI to suggest matches by amount, date and narration; why suggestions are not matches",
         "Unmatched items: cheques not presented, bank charges, UPI credits not recorded"
       ],
-      "lab": "Reconcile a synthetic one-month bank statement (40 lines) with the bank book; let AI propose matches, then accept or reject each with evidence and prepare a bank reconciliation statement.",
+      "lab": "Reconcile a synthetic one-month bank statement (40 lines) with the bank book; let AI propose matches, then accept or reject each with evidence and prepare a bank reconciliation statement. A correct result is a bank reconciliation statement in which the adjusted bank balance equals the adjusted book balance, every match has a logged reason, at least one AI-proposed match is rejected with evidence, and every unmatched item is explained.",
       "homework": "Classify 10 unmatched items into timing difference, error or missing entry.",
       "deliverable": "Bank reconciliation statement with a match log (proposed, accepted, rejected, reason).",
       "outcomes": [
@@ -170,9 +173,11 @@
       "theory": [
         "Expense heads and ledger mapping; consistency with the chart of accounts",
         "GST checks: intra-state CGST+SGST vs inter-state IGST, place of supply, input tax credit eligibility questions for the reviewer",
-        "Matching purchase register with GSTR-2B style supplier data (synthetic)"
+        "Matching purchase register with GSTR-2B style supplier data (synthetic)",
+        "Within one state the GST splits into CGST and SGST; between states it is IGST. The trainer supplies the rates, which you check with an accountant",
+        "A mismatch with supplier data is a question to resolve, not an error to ignore"
       ],
-      "lab": "Ask AI to categorise 30 synthetic expense lines into ledgers and flag GST type; review every line against invoice details and record overrides with reasons.",
+      "lab": "Ask AI to categorise 30 synthetic expense lines into ledgers and flag GST type; review every line against invoice details and record overrides with reasons. A correct result is 30 lines categorised with every override logged with a reason, each GST type checked against the place of supply (CGST + SGST within the same state, IGST between states, using the rates the trainer supplies) and a mismatch list against the supplier data.",
       "homework": "List five expense types where categorisation needs a senior's decision and say why.",
       "deliverable": "Reviewed categorisation sheet with an override log and a purchase-vs-supplier-data mismatch list.",
       "outcomes": [
@@ -188,9 +193,10 @@
       "theory": [
         "Budget vs actual tables and variance percentages",
         "Drafting variance commentary with AI from a verified table only",
-        "Checking every number and cause in the commentary against the ledger"
+        "Checking every number and cause in the commentary against the ledger",
+        "Variance % = (actual - budget) / budget x 100. A positive variance on a cost line means overspend"
       ],
-      "lab": "From a verified monthly budget-vs-actual table, have AI draft commentary; tick each figure against the table and rewrite any unsupported cause.",
+      "lab": "From a verified monthly budget-vs-actual table, have AI draft commentary; tick each figure against the table and rewrite any unsupported cause. A correct result is commentary in which every figure is ticked against the table, the variance percentage = (actual - budget) / budget x 100 is recomputed for each line, and at least one unsupported cause is rewritten or removed.",
       "homework": "Rewrite three vague AI sentences into specific, evidence-backed statements.",
       "deliverable": "Variance commentary with a tick-marked figure check sheet.",
       "outcomes": [
@@ -206,9 +212,10 @@
       "theory": [
         "Maker-checker: preparer and approver are different people",
         "Audit trail: keeping source, prompt, AI output, checks and approval together",
-        "Privacy of financial data: masking account numbers, PAN and GSTIN of individuals; approved tools only"
+        "Privacy of financial data: masking account numbers, PAN and GSTIN of individuals; approved tools only",
+        "A maker prepares and a different person checks and approves. The same person cannot do both for the same item"
       ],
-      "lab": "Build a maker-checker log for the Week 4 reconciliation; mask personal data in a sample file before AI use and document what was removed.",
+      "lab": "Build a maker-checker log for the Week 4 reconciliation; mask personal data in a sample file before AI use and document what was removed. A correct result is a maker-checker log in which the preparer and the approver are different people for every item, a masked sample file with no personal PAN, GSTIN or account number, and a completed privacy checklist.",
       "homework": "Write a short privacy checklist for using AI on client books. Then extract the 25 synthetic purchase invoices of the portfolio pack into your template and run your check formulas on them, ready for week 8.",
       "deliverable": "Control pack: maker-checker log, masked sample file and privacy checklist.",
       "outcomes": [
@@ -224,9 +231,10 @@
       "theory": [
         "Assembling an evidence-backed portfolio",
         "Presenting limits honestly: what AI did, what you checked, what still needs a human",
-        "Peer review using the course rubric"
+        "Peer review using the course rubric",
+        "The final AI use note says what AI did, what you checked and what still needs a human"
       ],
-      "lab": "Using your own checked work from weeks 3 to 7, assemble the evidence folder: the checked extraction sheet for the 25 invoices (started in week 7 homework), the week 4 bank reconciliation, the week 5 override log, the week 6 commentary and the week 7 control pack. Match your exceptions list to the flaw list in the pack, write the final AI use note, and present to a peer checker for review. The 60-line statement and a second month are an optional extension outside the 5 hours.",
+      "lab": "Using your own checked work from weeks 3 to 7, assemble the evidence folder: the checked extraction sheet for the 25 invoices (started in week 7 homework), the week 4 bank reconciliation, the week 5 override log, the week 6 commentary and the week 7 control pack. Match your exceptions list to the flaw list in the pack, write the final AI use note, and present to a peer checker for review. The 60-line statement and a second month are an optional extension outside the 5 hours. A correct result is an evidence folder in which every exception matches the flaw list in the pack, a final AI use note and the peer checker's sign-off.",
       "homework": "Respond in writing to the peer checker's comments.",
       "deliverable": "Finance automation portfolio: evidence folder, exceptions list, final AI use note and a short presentation. The optional extension is a 60-line reconciliation and a second month.",
       "outcomes": [
@@ -396,6 +404,176 @@
         "alt": {
           "en": "Division of work between AI and accountant in reconciliation",
           "ta": "ஒத்திசைவில் AI-க்கும் கணக்காளருக்கும் இடையிலான வேலைப் பிரிவு"
+        }
+      }
+    },
+    {
+      "week": 2,
+      "title": "Extracting an invoice into fixed columns and flagging low confidence",
+      "explain": "An AI tool can read an invoice and put its fields into fixed columns, but it can misread digits or invent a value from a poor scan. So every row carries a confidence flag. For a clear field you check the arithmetic; for a low-confidence field you stop and key it in from the source. The simplest check is that taxable value plus tax equals the invoice total.",
+      "steps": [
+        "Define the fixed columns: supplier, GSTIN, invoice number, date, taxable value, CGST, SGST and total",
+        "Ask the tool to extract each invoice into those columns",
+        "Flag any field with low confidence or a poor scan",
+        "Check taxable value + CGST + SGST = total on every row",
+        "Key in flagged fields manually from the source"
+      ],
+      "realWorld": "A distributor receives 10 supplier invoices by phone photo. The tool misreads one total, the arithmetic check catches it, and the clerk corrects it from the original.",
+      "worked": {
+        "problem": "An invoice shows taxable value Rs 12,500, CGST Rs 1,125 and SGST Rs 1,125. The tool reports a total of Rs 14,570. Is it right?",
+        "solution": "Rs 12,500 + 1,125 + 1,125 = Rs 14,750. The tool reported Rs 14,570, so two digits are swapped. Flag the row, correct it from the source invoice and record it in the exceptions list."
+      },
+      "mistakes": [
+        "Trusting a total without adding the parts",
+        "Accepting a field from a blurred scan instead of keying it in"
+      ],
+      "practice": [
+        "Check 3 invoices for taxable value + tax = total",
+        "Write the confidence flag rule for your own sheet"
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Field",
+          "AI value",
+          "Check",
+          "Result"
+        ],
+        "rows": [
+          [
+            "Taxable value",
+            "12,500",
+            "From the source",
+            "OK"
+          ],
+          [
+            "CGST + SGST",
+            "1,125 + 1,125",
+            "9 percent each of 12,500",
+            "OK"
+          ],
+          [
+            "Total",
+            "14,570",
+            "12,500 + 2,250 = 14,750",
+            "Mismatch: correct it"
+          ],
+          [
+            "Confidence",
+            "Low",
+            "Flag the row",
+            "Key in manually"
+          ]
+        ],
+        "alt": {
+          "en": "An extraction check where the total does not match and is flagged",
+          "ta": "மொத்தம் பொருந்தாமல் குறிக்கப்பட்ட பிரித்தெடுப்புச் சரிபார்ப்பு"
+        }
+      }
+    },
+    {
+      "week": 5,
+      "title": "Checking the GST type of an expense line",
+      "explain": "The tax on a purchase depends on where the supplier and the buyer are. Within one state it is split into CGST and SGST. Between two states it is IGST. An AI tool can suggest the type, but you check it against the place of supply on the invoice and use the rates the trainer or accountant gives you. A mismatch with the supplier data is a question to resolve.",
+      "steps": [
+        "Read the supplier state and the place of supply on the invoice",
+        "Decide CGST + SGST (same state) or IGST (different states)",
+        "Compute the tax from the taxable value and the rate supplied",
+        "Compare with the AI suggestion and log any override with a reason",
+        "List mismatches against the supplier data for follow-up"
+      ],
+      "realWorld": "A Tiruchirappalli distributor buys goods from a supplier in Coimbatore (same state) and from one in Kerala (another state). The first invoice shows CGST and SGST, and the second shows IGST.",
+      "worked": {
+        "problem": "Taxable value is Rs 10,000 and the rate supplied is 18 percent (illustrative; check the current rate with the accountant). What is the tax for a same-state supplier and for a supplier in another state?",
+        "solution": "Same state: CGST 9 percent = Rs 900 and SGST 9 percent = Rs 900, a total of Rs 1,800. Another state: IGST 18 percent = Rs 1,800. The total tax is the same but it is split differently."
+      },
+      "mistakes": [
+        "Using IGST for a same-state purchase",
+        "Letting the AI choose the rate instead of using the one supplied"
+      ],
+      "practice": [
+        "Classify 5 invoices as CGST + SGST or IGST from their states",
+        "Recompute the tax for a taxable value of Rs 25,000"
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Supplier state",
+          "Place of supply",
+          "Tax type",
+          "Tax on Rs 10,000 at 18 percent"
+        ],
+        "rows": [
+          [
+            "Tamil Nadu",
+            "Tamil Nadu",
+            "CGST + SGST",
+            "900 + 900 = 1,800"
+          ],
+          [
+            "Kerala",
+            "Tamil Nadu",
+            "IGST",
+            "1,800"
+          ]
+        ],
+        "alt": {
+          "en": "A table showing the GST type for a same-state and an other-state supplier",
+          "ta": "ஒரே மாநில மற்றும் வேறு மாநில விநியோகிப்பாளருக்கான GST வகையைக் காட்டும் அட்டவணை"
+        }
+      }
+    },
+    {
+      "week": 6,
+      "title": "Variance percentage and verified commentary",
+      "explain": "A variance shows how far the actual figure is from the budget. The variance percentage is the variance divided by the budget, multiplied by 100. An AI tool can draft commentary from a verified table, but every figure and every cause must be ticked against the table and the ledger. A cause that the data does not show is removed or rewritten.",
+      "steps": [
+        "Verify the budget-versus-actual table first",
+        "Compute the variance and the variance percentage for each line",
+        "Ask the tool to draft commentary from the verified table only",
+        "Tick every figure against the table and every cause against the ledger",
+        "Rewrite or remove any unsupported cause"
+      ],
+      "realWorld": "A distributor sees that electricity cost is far above budget. The AI draft blames a price rise, but the ledger shows an extra shift, so the accountant rewrites the cause.",
+      "worked": {
+        "problem": "Budget for electricity is Rs 2,00,000 and the actual is Rs 2,30,000. What is the variance and the variance percentage?",
+        "solution": "Variance = 2,30,000 - 2,00,000 = Rs 30,000 over budget. Percentage = 30,000 / 2,00,000 x 100 = 15 percent over."
+      },
+      "mistakes": [
+        "Accepting a cause in the commentary that the ledger does not show",
+        "Computing the percentage on the actual instead of the budget"
+      ],
+      "practice": [
+        "Compute the variance percentage for three lines of a table",
+        "Tick a short commentary against a table"
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Verify the budget-vs-actual table",
+            "ta": "பட்ஜெட்-உண்மை அட்டவணையைச் சரிபார்"
+          },
+          {
+            "en": "Compute variance and variance percent",
+            "ta": "மாறுபாடு மற்றும் சதவீதத்தைக் கணக்கிடு"
+          },
+          {
+            "en": "Draft commentary from the table only",
+            "ta": "அட்டவணையிலிருந்து மட்டும் கருத்தை வரை"
+          },
+          {
+            "en": "Tick every figure and cause",
+            "ta": "ஒவ்வொரு எண்ணையும் காரணத்தையும் சரிபார்"
+          },
+          {
+            "en": "Rewrite unsupported causes",
+            "ta": "ஆதாரமற்ற காரணங்களை மாற்றி எழுது"
+          }
+        ],
+        "alt": {
+          "en": "Steps to a verified variance commentary",
+          "ta": "சரிபார்க்கப்பட்ட மாறுபாட்டுக் கருத்துக்கான படிகள்"
         }
       }
     }
@@ -1090,6 +1268,294 @@
       "answer": 2,
       "outcome": "O2",
       "reviewNote": "Written 2026-10-23 for this course's weeks; facts awaiting academic head review"
+    },
+    {
+      "id": "aif-c8",
+      "week": 1,
+      "tier": "college",
+      "skill": "Explain a difference",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "The AI total for 5 bills is Rs 48,500 and your recomputed total is Rs 47,850. What is the difference and what do you do first?",
+        "options": [
+          "Rs 650; find its cause before accepting either total",
+          "Rs 650; accept the AI total",
+          "Rs 6,500; ignore it",
+          "Rs 65; round it away"
+        ],
+        "explain": "48,500 - 47,850 = Rs 650. Find out whether it is arithmetic, a missed bill or an invented figure before anything is posted."
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 0,
+      "ta": {
+        "q": "The AI total for 5 bills is Rs 48,500 and your recomputed total is Rs 47,850. What is the difference and what do you do first?",
+        "options": [
+          "Rs 650; find its cause before accepting either total",
+          "Rs 650; accept the AI total",
+          "Rs 6,500; ignore it",
+          "Rs 65; round it away"
+        ],
+        "explain": "48,500 - 47,850 = Rs 650. Find out whether it is arithmetic, a missed bill or an invented figure before anything is posted."
+      }
+    },
+    {
+      "id": "aif-p9",
+      "week": 1,
+      "tier": "professional",
+      "skill": "Why verify every figure",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Why must every figure be verified against a source record before posting?",
+        "options": [
+          "AI is always accurate in arithmetic",
+          "It makes the report longer",
+          "Auditors do not accept spreadsheets",
+          "AI can invent or miscalculate figures and has no access to your books"
+        ],
+        "explain": "An AI tool can get arithmetic wrong, invent values or use outdated rules. The source record is the proof."
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 3,
+      "ta": {
+        "q": "Why must every figure be verified against a source record before posting?",
+        "options": [
+          "AI is always accurate in arithmetic",
+          "It makes the report longer",
+          "Auditors do not accept spreadsheets",
+          "AI can invent or miscalculate figures and has no access to your books"
+        ],
+        "explain": "An AI tool can get arithmetic wrong, invent values or use outdated rules. The source record is the proof."
+      }
+    },
+    {
+      "id": "aif-c9",
+      "week": 2,
+      "tier": "college",
+      "skill": "Poor scan",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A handwritten bill is blurred and the tool is unsure of the amount. What should you do?",
+        "options": [
+          "Accept the tool's guess",
+          "Flag it and key the amount in manually from the source",
+          "Delete the bill",
+          "Ask the tool to guess again"
+        ],
+        "explain": "A low-confidence field must be checked against the source. Guessing risks a wrong entry."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 1,
+      "ta": {
+        "q": "A handwritten bill is blurred and the tool is unsure of the amount. What should you do?",
+        "options": [
+          "Accept the tool's guess",
+          "Flag it and key the amount in manually from the source",
+          "Delete the bill",
+          "Ask the tool to guess again"
+        ],
+        "explain": "A low-confidence field must be checked against the source. Guessing risks a wrong entry."
+      }
+    },
+    {
+      "id": "aif-p10",
+      "week": 3,
+      "tier": "professional",
+      "skill": "Check an invoice total",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Taxable value is Rs 12,500 and GST is 18 percent. The extracted total is Rs 14,570. What is the correct total and what do you do?",
+        "options": [
+          "Rs 14,750; flag the mismatch and correct it from the source",
+          "Rs 14,570; accept it",
+          "Rs 12,500; remove the tax",
+          "Rs 15,000; round it"
+        ],
+        "explain": "12,500 x 1.18 = Rs 14,750. The extracted total has two digits swapped, so correct it from the source invoice."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 0,
+      "ta": {
+        "q": "Taxable value is Rs 12,500 and GST is 18 percent. The extracted total is Rs 14,570. What is the correct total and what do you do?",
+        "options": [
+          "Rs 14,750; flag the mismatch and correct it from the source",
+          "Rs 14,570; accept it",
+          "Rs 12,500; remove the tax",
+          "Rs 15,000; round it"
+        ],
+        "explain": "12,500 x 1.18 = Rs 14,750. The extracted total has two digits swapped, so correct it from the source invoice."
+      }
+    },
+    {
+      "id": "aif-c10",
+      "week": 5,
+      "tier": "college",
+      "skill": "Same-state GST type",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "The supplier and the buyer are both in Tamil Nadu. Which GST type applies?",
+        "options": [
+          "IGST",
+          "No GST",
+          "CGST and SGST",
+          "Customs duty"
+        ],
+        "explain": "Within one state the tax is split into CGST and SGST. Between states it is IGST."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 2,
+      "ta": {
+        "q": "The supplier and the buyer are both in Tamil Nadu. Which GST type applies?",
+        "options": [
+          "IGST",
+          "No GST",
+          "CGST and SGST",
+          "Customs duty"
+        ],
+        "explain": "Within one state the tax is split into CGST and SGST. Between states it is IGST."
+      }
+    },
+    {
+      "id": "aif-p11",
+      "week": 5,
+      "tier": "professional",
+      "skill": "Other-state GST amount",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A supplier in Kerala sells goods to a buyer in Tamil Nadu. The taxable value is Rs 10,000 and the rate supplied is 18 percent (illustrative). What is the GST?",
+        "options": [
+          "CGST Rs 900 and SGST Rs 900",
+          "CGST Rs 1,800",
+          "IGST of Rs 1,800",
+          "No tax"
+        ],
+        "explain": "Between states the tax is IGST: 18 percent of 10,000 is Rs 1,800."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 2,
+      "ta": {
+        "q": "A supplier in Kerala sells goods to a buyer in Tamil Nadu. The taxable value is Rs 10,000 and the rate supplied is 18 percent (illustrative). What is the GST?",
+        "options": [
+          "CGST Rs 900 and SGST Rs 900",
+          "CGST Rs 1,800",
+          "IGST of Rs 1,800",
+          "No tax"
+        ],
+        "explain": "Between states the tax is IGST: 18 percent of 10,000 is Rs 1,800."
+      }
+    },
+    {
+      "id": "aif-c11",
+      "week": 6,
+      "tier": "college",
+      "skill": "Variance percentage",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "The budget for electricity is Rs 2,00,000 and the actual is Rs 2,30,000. What is the variance percentage?",
+        "options": [
+          "13 percent over budget",
+          "30 percent over budget",
+          "15 percent under budget",
+          "15 percent over budget"
+        ],
+        "explain": "Variance = 30,000. Divided by the budget: 30,000 / 2,00,000 = 15 percent over."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 3,
+      "ta": {
+        "q": "The budget for electricity is Rs 2,00,000 and the actual is Rs 2,30,000. What is the variance percentage?",
+        "options": [
+          "13 percent over budget",
+          "30 percent over budget",
+          "15 percent under budget",
+          "15 percent over budget"
+        ],
+        "explain": "Variance = 30,000. Divided by the budget: 30,000 / 2,00,000 = 15 percent over."
+      }
+    },
+    {
+      "id": "aif-c12",
+      "week": 7,
+      "tier": "college",
+      "skill": "Who approves",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "You prepared a bank reconciliation. Who should approve it?",
+        "options": [
+          "You, after rechecking",
+          "The AI tool",
+          "Nobody, if it balances",
+          "A different person who checks it"
+        ],
+        "explain": "Maker-checker means the preparer and the approver are different people."
+      },
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 3,
+      "ta": {
+        "q": "You prepared a bank reconciliation. Who should approve it?",
+        "options": [
+          "You, after rechecking",
+          "The AI tool",
+          "Nobody, if it balances",
+          "A different person who checks it"
+        ],
+        "explain": "Maker-checker means the preparer and the approver are different people."
+      }
+    },
+    {
+      "id": "aif-p12",
+      "week": 8,
+      "tier": "professional",
+      "skill": "The AI use note",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "What belongs in the final AI use note?",
+        "options": [
+          "Only the tool name",
+          "What the AI did, what you checked and what still needs a human",
+          "Only the date",
+          "The client's account numbers"
+        ],
+        "explain": "The note tells a reviewer what was automated, what was verified and what remains a person's decision."
+      },
+      "outcome": "O6",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 1,
+      "ta": {
+        "q": "What belongs in the final AI use note?",
+        "options": [
+          "Only the tool name",
+          "What the AI did, what you checked and what still needs a human",
+          "Only the date",
+          "The client's account numbers"
+        ],
+        "explain": "The note tells a reviewer what was automated, what was verified and what remains a person's decision."
+      }
     }
   ]
 }

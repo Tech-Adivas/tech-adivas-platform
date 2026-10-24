@@ -41,7 +41,7 @@ export default function Dashboard() {
               {d.courses.map((c: any) => <Card key={c.courseId} title={<a href={`/learn/course/${c.courseId}`} className="ds-link">{c.title}</a>} action={<a className="ds-btn" href={`/learn/course/${c.courseId}`}>Open course</a>}>
                 <div className="ds-course">
                   <Ring value={c.percent} size={96} sub="complete" />
-                  <div className="ds-course-meta"><p><strong>Week {c.currentWeek}</strong> of {c.weeks} is open · {c.weeksDone} completed</p>{c.behind >= 2 ? <Chip tone="warn">{c.behind} weeks behind</Chip> : c.weeksDone >= c.weeks ? <Chip tone="ok">Course complete</Chip> : <Chip tone="ok">On schedule</Chip>}</div>
+                  <div className="ds-course-meta"><p><strong>Week {c.currentWeek}</strong> of {c.weeks} is open · {c.weeksDone} completed</p>{c.videos?.total > 0 && <p>Videos: {c.videos.done} of {c.videos.total} complete</p>}{c.behind >= 2 ? <Chip tone="warn">{c.behind} weeks behind</Chip> : c.weeksDone >= c.weeks ? <Chip tone="ok">Course complete</Chip> : <Chip tone="ok">On schedule</Chip>}</div>
                 </div>
                 <Stepper steps={c.curriculum.map((w: any) => ({label: `Week ${w.n}`, sub: w.title.length > 46 ? w.title.slice(0, 44) + '…' : w.title, state: w.status === 'completed' ? 'done' : w.status === 'open' && w.n === (c.nextWeek ?? c.currentWeek) ? 'current' : w.status === 'open' ? 'current' : 'todo', href: w.status !== 'upcoming' ? `/learn/course/${c.courseId}` : undefined}))} />
               </Card>)}

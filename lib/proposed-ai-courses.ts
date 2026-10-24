@@ -1,12 +1,12 @@
 export const proposedAICourses = [
   {
     "id": "ai-productivity",
-    "title": "AI Productivity",
+    "title": "AI Productivity & Verification for Office Work",
     "category": "Proposed AI Programmes",
     "duration": "2 months · 48 training hrs",
     "hours": 48,
     "weeks": 8,
-    "summary": "Use AI to create checked emails, summaries and simple reports without programming.",
+    "summary": "Use AI to create checked emails, summaries and simple reports in English and Tamil, without programming.",
     "topics": [
       "AI strengths and errors",
       "Prompt improvement",
@@ -54,25 +54,6 @@ export const proposedAICourses = [
       "Assessment items and answer verification",
       "Accessible materials and privacy",
       "Observed teaching portfolio"
-    ]
-  },
-  {
-    "id": "ai-content-design",
-    "title": "AI-Assisted Content and Design",
-    "category": "Proposed AI Programmes",
-    "duration": "2 months · 48 training hrs",
-    "hours": 48,
-    "weeks": 8,
-    "summary": "Produce an edited campaign portfolio with consistent design, checked claims and provenance records.",
-    "topics": [
-      "Audience brief and hierarchy",
-      "Image generation and iteration",
-      "Editing and layout",
-      "Campaign consistency",
-      "Visual storyboards",
-      "Factual and brand checks",
-      "Provenance consent and accessibility",
-      "Portfolio and live revision"
     ]
   },
   {
@@ -284,6 +265,59 @@ export const proposedAICourses = [
       "Email and WhatsApp with consent",
       "GA4, UTM tagging and Looker Studio",
       "Local business growth pack portfolio"
+    ]
+  },
+  {
+    "id": "ai-everyday-basics",
+    "title": "AI Basics for Everyday Life and Work",
+    "category": "Proposed AI Programmes",
+    "duration": "1 month · 16 training hrs",
+    "hours": 16,
+    "weeks": 4,
+    "summary": "Understand what AI assistants can and cannot do, ask clearly in English or Tamil, stay safe from AI scams and plan one checked use at work or home.",
+    "topics": [
+      "What AI assistants are and why they can be wrong",
+      "Asking clearly for everyday tasks",
+      "Scams, fakes and private information",
+      "One checked use of AI at work or home"
+    ]
+  },
+  {
+    "id": "ops-supply-chain-analytics",
+    "title": "Operations and Supply-Chain Analytics with AI",
+    "category": "Proposed AI Programmes",
+    "duration": "2 months · 64 training hrs",
+    "hours": 64,
+    "weeks": 8,
+    "summary": "Analyse stock, demand and supplier performance for a small manufacturer or trader with spreadsheets and SQL, using AI for drafts that you check.",
+    "topics": [
+      "Supply-chain flow and KPIs",
+      "Cleaning operations data",
+      "Demand analysis and simple forecasts",
+      "ABC analysis of stock",
+      "Reorder point, safety stock and order quantity",
+      "Supplier performance and lead times",
+      "Repeatable reports and checked SQL",
+      "Portfolio project and change request"
+    ]
+  },
+  {
+    "id": "ai-prompt-engineering",
+    "title": "Prompt Engineering with AI: Write, Test and Reuse Prompts",
+    "category": "Proposed AI Programmes",
+    "duration": "2 months · 40 training hrs",
+    "hours": 40,
+    "weeks": 8,
+    "summary": "Write structured prompts, test them with scored test sets, keep a reusable prompt library and defend prompts against hidden instructions, in English and Tamil.",
+    "topics": [
+      "How an assistant reads a prompt",
+      "Prompt anatomy and step-by-step improvement",
+      "Examples, delimiters and fixed formats",
+      "Prompt chains and checking",
+      "Templates and a prompt library",
+      "Testing prompts with a test set",
+      "Safe prompts and Tamil-English prompting",
+      "Portfolio and live change"
     ]
   }
 ] as const;

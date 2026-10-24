@@ -8,6 +8,8 @@ import {getContent, baselineContent, liveOverlay} from '@/lib/content-store';
 import {myRecommendations, setInterests} from '@/lib/recommend';
 import {getResume, saveResume} from '@/lib/resume';
 import {launchpad} from '@/lib/launchpad';
+import {videoSummary} from '@/lib/video';
+import {moduleVideosEnabled} from '@/lib/features';
 import {Denied} from '@/lib/rbac';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
@@ -23,7 +25,7 @@ export async function GET(request: Request) {
       case 'dashboard': {
         const d = await dashboard(db, actor);
         // The curriculum of each course: every week's title and status, with the topics once a week is open.
-        const courses = await Promise.all(d.courses.map(async c => ({...c, curriculum: buildWeeks(c, await getContent(c.courseId)).map(w => ({n: w.n, title: w.title, status: w.status, topics: 'theory' in w ? w.theory : []}))})));
+        const courses = await Promise.all(d.courses.map(async c => ({...c, videos: moduleVideosEnabled() ? await videoSummary(db, actor!.id, c.courseId) : {total: 0, done: 0, percent: 0}, curriculum: buildWeeks(c, await getContent(c.courseId)).map(w => ({n: w.n, title: w.title, status: w.status, topics: 'theory' in w ? w.theory : []}))})));
         return json({...d, courses});
       }
       case 'results': { const d=await myResults(db,actor);return json({courses:d.courses.map(c=>({courseId:c.courseId,title:c.title,quizzes:c.quizzes,summary:{quizzesTaken:c.summary.quizzesTaken,quizzesPassed:c.summary.quizzesPassed,quizAverage:c.summary.quizAverage}})),overall:{quizAverage:d.overall.quizAverage,quizzesTaken:d.overall.quizzesTaken,quizzesPassed:d.overall.quizzesPassed}}); }
@@ -56,7 +58,7 @@ export async function GET(request: Request) {
             certification: {mode:'quiz', note:'Complete your course weeks, meet attendance requirements and pass the published graded quizzes. Quiz results must be released before certification.', eligibility: await certificateEligibility(db, actor.id, id, Date.now(), policy)},
           });
         }
-        return json({progress: prog, weeks, lessons, outcomes: c?.outcomes || [], hasContent: !!c, ...extra});
+        return json({progress: prog, weeks, lessons, outcomes: c?.outcomes || [], hasContent: !!c, moduleVideos: moduleVideosEnabled(), ...extra});
       }
       case 'lesson': {                                    // one full lesson, only once its week has opened for this learner
         if (!actor) throw new Denied(403, 'Sign in to continue.');

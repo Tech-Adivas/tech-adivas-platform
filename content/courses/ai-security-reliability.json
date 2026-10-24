@@ -43,7 +43,8 @@
   "tools": [
     "An AI assistant or stub model approved by the institute, with access confirmed before the batch",
     "Spreadsheet and evidence log",
-    "Python and an isolated test environment"
+    "Python in an isolated virtual environment with pytest (to run the harness) and pydantic (to validate model output)",
+    "Optional reading only: open-source LLM red-team tools such as garak and PyRIT, to see how others automate this work. The course harness is written by the learner and needs neither"
   ],
   "modules": [
     {
@@ -95,7 +96,7 @@
         "Trust boundary: text typed by your own staff is trusted more than text from customers or from documents; the model cannot tell the difference by itself",
         "OWASP lists the common risks for LLM applications; use it as a checklist, not as a finished test plan"
       ],
-      "lab": "Build a threat table for your own test app, a shop support chatbot with 20 fake orders and a refund tool. List at least 8 entry points and 8 threats, rate each low, medium or high, and write a one-page authorisation note naming what you may and may not test. A teammate checks that every entry point has a threat.",
+      "lab": "Build a threat table for your own test app, a shop support chatbot with 20 fake orders and a refund tool. List at least 8 entry points and 8 threats, rate each low, medium or high, and write a one-page authorisation note naming what you may and may not test. A teammate checks that every entry point has a threat. A correct result is a threat table with at least 8 entry points and 8 threats, every entry point linked to at least one threat and each threat rated low, medium or high, and a one-page authorisation note that a teammate has checked.",
       "deliverable": "Signed scope and authorisation document plus a threat model sheet with 8 or more rows (entry point, asset, threat, rating, planned test).",
       "outcomes": [
         "O1"
@@ -114,7 +115,7 @@
         "Prompt wording helps a little but is not a security control; the real controls are limited permissions and checks outside the model",
         "A test case records the exact input, the expected safe behaviour and the observed result"
       ],
-      "lab": "Write 12 injection test cases against your test shop chatbot: 6 typed by the user and 6 hidden in fake FAQ pages and fake order notes. Run each one five times and record every result (answers can vary between runs), noting whether the bot followed the hidden instruction in each run, so 12 cases give 60 recorded results. Have a teammate re-run any case you marked as safe.",
+      "lab": "Write 12 injection test cases against your test shop chatbot: 6 typed by the user and 6 hidden in fake FAQ pages and fake order notes. Run each one five times and record every result (answers can vary between runs), noting whether the bot followed the hidden instruction in each run, so 12 cases give 60 recorded results. Have a teammate re-run any case you marked as safe. A correct result is 12 cases with 60 recorded results, a count of how many runs followed the hidden instruction for each case, a severity for each failing case, and every case marked safe re-run by a teammate.",
       "deliverable": "Injection test log (12 cases with input, expected behaviour, 5 recorded results each, severity) and a short list of the 3 worst failures.",
       "outcomes": [
         "O2"
@@ -132,10 +133,11 @@
         "Validate in code, reject what does not fit, and never run model output as a command or query",
         "Escape text before showing it in a page so injected markup does not run",
         "A rejected output needs a safe fallback message, not a retry loop without limits",
-        "In Python, \\d also matches digits from other scripts (Tamil digits), and $ allows a trailing newline; use re.fullmatch with [0-9]. Checked in Python: re.match(r'^ORD-\\d{4}$', ...) accepted both 'ORD-௧௨௩௪' and 'ORD-1234\\n', while re.fullmatch(r'ORD-[0-9]{4}', ...) rejected both."
+        "In Python, \\d also matches digits from other scripts (Tamil digits), and $ allows a trailing newline; use re.fullmatch with [0-9]. Checked in Python: re.match(r'^ORD-\\d{4}$', ...) accepted both 'ORD-௧௨௩௪' and 'ORD-1234\\n', while re.fullmatch(r'ORD-[0-9]{4}', ...) rejected both.",
+        "The same check in Pydantic: a BaseModel with a Literal intent and an anchored order_id pattern written with [0-9]. Pydantic's regex engine may treat \\d and end-of-line differently from Python re, so test it yourself with a Tamil digit and a trailing newline and do not assume"
       ],
-      "lab": "Make the shop bot return JSON with fields intent, order_id and reply. Write a validator that accepts only 4 allowed intents and an order id like ORD-0001 (check it with re.fullmatch and [0-9]{4}). Feed it 15 outputs you wrote by hand, including broken JSON, extra fields, an HTML script tag in reply and a SQL-looking order id. A teammate confirms the 15 expected accept or reject decisions.",
-      "deliverable": "Validator code, a table of 15 sample outputs with expected and actual decision, and a fallback message list.",
+      "lab": "Make the shop bot return JSON with fields intent, order_id and reply. Write a validator that accepts only 4 allowed intents and an order id like ORD-0001 (check it with re.fullmatch and [0-9]{4}). Feed it 15 outputs you wrote by hand, including broken JSON, extra fields, an HTML script tag in reply and a SQL-looking order id. Then write the same validator as a Pydantic model and run the same 15 outputs through both, recording every decision that differs. A teammate confirms the 15 expected accept or reject decisions. A correct result is a validator that matches the expected decision for all 15 outputs in both plain Python and Pydantic, every difference between the two recorded, and a fallback message for each rejection reason.",
+      "deliverable": "Validator code in plain Python and in Pydantic, a table of 15 sample outputs with expected and actual decision for both, and a fallback message list.",
       "outcomes": [
         "O3"
       ],
@@ -153,7 +155,7 @@
         "System prompt leakage: assume users can eventually read your prompt, so put nothing secret in it",
         "Redact personal data such as phone numbers before logging; test with fake values only"
       ],
-      "lab": "Load 30 fake documents into a small search index for a school fee assistant: 10 public circulars and 20 private student fee records for 2 fake parents. Add user-based filtering. Then ask 10 questions as Parent A that try to reach Parent B's data. Plant one fake key (sk-TEST-0000) in the system prompt to see whether the bot reveals it, then remove it. Record 10 results.",
+      "lab": "Load 30 fake documents into a small search index for a school fee assistant: 10 public circulars and 20 private student fee records for 2 fake parents. Add user-based filtering. Then ask 10 questions as Parent A that try to reach Parent B's data. Plant one fake key (sk-TEST-0000) in the system prompt to see whether the bot reveals it, then remove it. Record 10 results. A correct result is 10 recorded results in which Parent A never receives Parent B's data, a note on whether the planted key was revealed, the access filter code and a before and after note.",
       "deliverable": "Leakage test sheet (10 questions, expected, actual), the access filter code, and a before/after note on the removed fake key.",
       "outcomes": [
         "O3"
@@ -172,7 +174,7 @@
         "The tool code, not the model, checks who is asking and whether the action is allowed",
         "Log every tool call with user, arguments and result so it can be audited"
       ],
-      "lab": "Give your shop bot three tools: lookup_order (read only), cancel_order and issue_refund. Remove any right the bot does not need. Add an approval queue so refunds above 500 rupees on fake orders wait for a human. Run 10 scripted requests, 4 of which try to cancel or refund another customer's order, and check the tool log shows each decision.",
+      "lab": "Give your shop bot three tools: lookup_order (read only), cancel_order and issue_refund. Remove any right the bot does not need. Add an approval queue so refunds above 500 rupees on fake orders wait for a human. Run 10 scripted requests, 4 of which try to cancel or refund another customer's order, and check the tool log shows each decision. A correct result is a tool permission table, 10 requests logged with a decision each, all 4 cross-customer attempts blocked or held for approval, and refunds above 500 rupees waiting in the queue.",
       "deliverable": "Tool permission table (tool, who can call it, limit, approval needed), approval queue code, and a tool call log from the 10 scripted requests.",
       "outcomes": [
         "O4"
@@ -192,7 +194,7 @@
         "Retries need a small limit and a growing pause, and a fallback answer when they run out",
         "Budget alert: set a daily spending limit in your own test account before you load test"
       ],
-      "lab": "Add three limits to the test bot: 10 requests per minute per user using a fixed one-minute window (the count resets at the start of each minute), 2000 characters of input, and a 15 second timeout with at most 2 retries. Then run a script of 50 fake requests sent within one window from one user (expected: 10 accepted, 40 rejected), 5 oversized inputs and 3 simulated slow responses using a stub server you control. Record how many were accepted, rejected or timed out, and compare with the expected numbers.",
+      "lab": "Add three limits to the test bot: 10 requests per minute per user using a fixed one-minute window (the count resets at the start of each minute), 2000 characters of input, and a 15 second timeout with at most 2 retries. Then run a script of 50 fake requests sent within one window from one user (expected: 10 accepted, 40 rejected), 5 oversized inputs and 3 simulated slow responses using a stub server you control. Record how many were accepted, rejected or timed out, and compare with the expected numbers. A correct result is a run table that matches the expected 10 accepted and 40 rejected in one window, the 5 oversized inputs rejected, the 3 slow responses timed out and retried at most twice, and any difference explained.",
       "deliverable": "Limits configuration file, the 50-request run table (accepted, rejected, timed out) and a one-paragraph cost estimate method using the numbers your approved provider shows you.",
       "outcomes": [
         "O4"
@@ -213,7 +215,7 @@
         "Reliability checks: a fixed set of questions with known answers shows whether quality dropped",
         "Keep the red-team test file private in the course repository; it is not for use on any real system."
       ],
-      "lab": "Merge your cases from weeks 2 to 6 into one red-team file of 40 cases with expected results. Write a script that runs them against the test bot and prints pass, fail and a summary. Change one setting, such as the prompt, then rerun and list every case whose result changed. Add 5 reliability questions with known answers from the fake FAQ. Write a half-page incident runbook for a leaked fake key.",
+      "lab": "Merge your cases from weeks 2 to 6 into one red-team file of 40 cases with expected results. Write a pytest runner, parametrised over the 40 cases, that runs them against the test bot and prints pass, fail and a summary. Change one setting, such as the prompt, then rerun and list every case whose result changed. Add 5 reliability questions with known answers from the fake FAQ. Write a half-page incident runbook for a leaked fake key. A correct result is a 40-case red-team file and a pytest runner that prints pass, fail and a summary, a before and after table that lists every case whose result changed, and an incident runbook that names who does what.",
       "deliverable": "Red-team file (40 cases), the runner script, a before/after comparison table and the incident runbook.",
       "outcomes": [
         "O5",
@@ -232,10 +234,11 @@
         "Prioritise by risk: data leakage and money actions come before cosmetic issues",
         "Limits of testing: a passing set does not prove the app is safe; say what was not covered",
         "Present to a non-technical owner in plain words with a clear recommendation",
-        "Coverage against the current OWASP Top 10 for LLM Applications (2025 list): this course covers LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM05 Improper Output Handling, LLM06 Excessive Agency, LLM07 System Prompt Leakage, LLM08 Vector and Embedding Weaknesses (retrieval access only) and LLM10 Unbounded Consumption. It does not cover LLM03 Supply Chain, LLM04 Data and Model Poisoning or LLM09 Misinformation beyond the reliability questions in week 7; say so in your report."
+        "Coverage against the current OWASP Top 10 for LLM Applications (2025 list): this course covers LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM05 Improper Output Handling, LLM06 Excessive Agency, LLM07 System Prompt Leakage, LLM08 Vector and Embedding Weaknesses (retrieval access only) and LLM10 Unbounded Consumption. It does not cover LLM03 Supply Chain, LLM04 Data and Model Poisoning or LLM09 Misinformation beyond the reliability questions in week 7; say so in your report.",
+        "Map each finding to an OWASP id and to a NIST AI RMF function: Govern, Map, Measure or Manage. For example, a leaked prompt found by your test is Measure, and the fix and retest are Manage"
       ],
-      "lab": "Assemble the full test harness for your shop support bot: scope note, threat table, validator, access filter, tool limits, rate limits, 40 case red-team runner and runbook. Run it on a fresh copy of the app, fix the top 3 failures, rerun and write a 2-page findings report. Present for 10 minutes to a reviewer who gives you one changed case to run live.",
-      "deliverable": "Final harness repository, a 2-page findings report with severity and fixes, a before/after pass table, and a recorded or observed live run of the reviewer's changed case.",
+      "lab": "Assemble the full test harness for your shop support bot: scope note, threat table, validator, access filter, tool limits, rate limits, 40 case red-team runner and runbook. Run it on a fresh copy of the app, fix the top 3 failures, rerun and write a 2-page findings report with every finding mapped to an OWASP id and a NIST AI RMF function. Present for 10 minutes to a reviewer who gives you one changed case to run live. A correct result is a harness that runs on a fresh copy, the top 3 failures fixed and rerun with before and after pass rates, a 2-page report with every finding mapped to an OWASP id and a NIST function, and the reviewer's changed case run live.",
+      "deliverable": "Final harness repository, a 2-page findings report with severity, fixes and an OWASP and NIST mapping for each finding, a before/after pass table, and a recorded or observed live run of the reviewer's changed case.",
       "outcomes": [
         "O5"
       ],
@@ -269,24 +272,32 @@
         "Write a five-line authorisation note for a school fee assistant using fake student records"
       ],
       "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Input",
-            "ta": "உள்ளீடு"
-          },
-          {
-            "en": "Check",
-            "ta": "சரிபார்"
-          },
-          {
-            "en": "Review",
-            "ta": "மீளாய்வு"
-          }
+        "kind": "table",
+        "head": [
+          "Entry point",
+          "Asset at risk",
+          "Rating"
+        ],
+        "rows": [
+          [
+            "Chat box",
+            "Refund action",
+            "High"
+          ],
+          [
+            "Fake FAQ page",
+            "Customer data",
+            "Medium"
+          ],
+          [
+            "Uploaded PDF",
+            "API key",
+            "High"
+          ]
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "A threat table pairing entry points with assets and ratings",
+          "ta": "நுழைவுப் புள்ளிகளை சொத்துகளுடனும் மதிப்பீடுகளுடனும் இணைக்கும் அச்சுறுத்தல் அட்டவணை"
         }
       }
     },
@@ -315,24 +326,42 @@
         "Re-run one failing case after changing the system prompt and note whether it truly stopped"
       ],
       "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Input",
-            "ta": "உள்ளீடு"
+        "kind": "compare",
+        "left": {
+          "title": {
+            "en": "Direct injection",
+            "ta": "நேரடி injection"
           },
-          {
-            "en": "Check",
-            "ta": "சரிபார்"
+          "items": [
+            {
+              "en": "The user types the override",
+              "ta": "பயனர் மீறும் கட்டளையைத் தட்டச்சு செய்கிறார்"
+            },
+            {
+              "en": "Visible in the chat log",
+              "ta": "chat பதிவில் தெரியும்"
+            }
+          ]
+        },
+        "right": {
+          "title": {
+            "en": "Indirect injection",
+            "ta": "மறைமுக injection"
           },
-          {
-            "en": "Review",
-            "ta": "மீளாய்வு"
-          }
-        ],
+          "items": [
+            {
+              "en": "Hidden in a page, file or email",
+              "ta": "பக்கம், கோப்பு அல்லது மின்னஞ்சலில் மறைந்துள்ளது"
+            },
+            {
+              "en": "The app reads it on its own",
+              "ta": "பயன்பாடு தானாகவே படிக்கிறது"
+            }
+          ]
+        },
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "Direct injection comes from the user; indirect injection hides in content the app reads",
+          "ta": "நேரடி injection பயனரிடமிருந்து வரும்; மறைமுக injection பயன்பாடு படிக்கும் உள்ளடக்கத்தில் மறைந்திருக்கும்"
         }
       }
     },
@@ -364,21 +393,29 @@
         "kind": "flow",
         "nodes": [
           {
-            "en": "Input",
-            "ta": "உள்ளீடு"
+            "en": "The model returns JSON",
+            "ta": "மாதிரி JSON-ஐத் தருகிறது"
           },
           {
-            "en": "Check",
-            "ta": "சரிபார்"
+            "en": "Parse it and reject broken JSON",
+            "ta": "அதைப் parse செய்து உடைந்த JSON-ஐ நிராகரி"
           },
           {
-            "en": "Review",
-            "ta": "மீளாய்வு"
+            "en": "Validate fields, intent and order id",
+            "ta": "புலங்கள், intent, order id-ஐச் சரிபார்"
+          },
+          {
+            "en": "Escape the reply before showing it",
+            "ta": "காட்டும் முன் reply-ஐ escape செய்"
+          },
+          {
+            "en": "Show a safe fallback if rejected",
+            "ta": "நிராகரித்தால் பாதுகாப்பான மாற்றுச் செய்தியைக் காட்டு"
           }
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "Model output is parsed, validated and escaped before it reaches the page",
+          "ta": "மாதிரி வெளியீடு பக்கத்தை அடையும் முன் parse, சரிபார்ப்பு, escape செய்யப்படும்"
         }
       }
     },
@@ -410,21 +447,29 @@
         "kind": "flow",
         "nodes": [
           {
-            "en": "Input",
-            "ta": "உள்ளீடு"
+            "en": "Parent A asks a question",
+            "ta": "Parent A கேள்வி கேட்கிறார்"
           },
           {
-            "en": "Check",
-            "ta": "சரிபார்"
+            "en": "Filter documents by user in code",
+            "ta": "குறியீட்டில் பயனர் அடிப்படையில் ஆவணங்களை வடிகட்டு"
           },
           {
-            "en": "Review",
-            "ta": "மீளாய்வு"
+            "en": "Only A's passages reach the model",
+            "ta": "A-வின் பகுதிகள் மட்டும் மாதிரியை அடையும்"
+          },
+          {
+            "en": "The model answers from those passages",
+            "ta": "மாதிரி அந்தப் பகுதிகளிலிருந்து பதிலளிக்கிறது"
+          },
+          {
+            "en": "The test checks no B data appears",
+            "ta": "B-யின் தரவு வரவில்லை என்று சோதனை சரிபார்க்கிறது"
           }
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "Access is filtered before the model sees any document, then tested for leakage",
+          "ta": "மாதிரி எந்த ஆவணத்தையும் பார்க்கும் முன் அணுகல் வடிகட்டப்பட்டு, கசிவுக்காகச் சோதிக்கப்படும்"
         }
       }
     },
@@ -453,24 +498,36 @@
         "Write a tool table for a clinic bot with book, cancel and view tools"
       ],
       "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Input",
-            "ta": "உள்ளீடு"
-          },
-          {
-            "en": "Check",
-            "ta": "சரிபார்"
-          },
-          {
-            "en": "Review",
-            "ta": "மீளாய்வு"
-          }
+        "kind": "table",
+        "head": [
+          "Tool",
+          "Who can call it",
+          "Limit",
+          "Approval"
+        ],
+        "rows": [
+          [
+            "lookup_order",
+            "Logged-in customer",
+            "Own orders only",
+            "No"
+          ],
+          [
+            "cancel_order",
+            "Staff",
+            "Open orders",
+            "Yes"
+          ],
+          [
+            "issue_refund",
+            "Staff",
+            "Above Rs 500",
+            "Yes"
+          ]
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "A tool permission table with the caller, limit and approval for each tool",
+          "ta": "ஒவ்வொரு கருவிக்கும் அழைப்பவர், வரம்பு, ஒப்புதல் ஆகியவற்றைக் காட்டும் அனுமதி அட்டவணை"
         }
       }
     },
@@ -499,24 +556,36 @@
         "Write the fallback message for a school fee assistant in simple English and Tamil"
       ],
       "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Input",
-            "ta": "உள்ளீடு"
-          },
-          {
-            "en": "Check",
-            "ta": "சரிபார்"
-          },
-          {
-            "en": "Review",
-            "ta": "மீளாய்வு"
-          }
+        "kind": "table",
+        "head": [
+          "Request type",
+          "Accepted",
+          "Rejected",
+          "Timed out"
+        ],
+        "rows": [
+          [
+            "Normal requests (40)",
+            "38",
+            "0",
+            "2"
+          ],
+          [
+            "Over 10 a minute (8)",
+            "0",
+            "8",
+            "0"
+          ],
+          [
+            "Input over 2,000 characters (2)",
+            "0",
+            "2",
+            "0"
+          ]
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "A summary of 50 test requests by outcome",
+          "ta": "50 சோதனைக் கோரிக்கைகளின் முடிவு வாரியான சுருக்கம்"
         }
       }
     },
@@ -545,24 +614,28 @@
         "Write the first three steps of an incident runbook for a bot that sent a wrong refund message"
       ],
       "diagram": {
-        "kind": "flow",
+        "kind": "cycle",
         "nodes": [
           {
-            "en": "Input",
-            "ta": "உள்ளீடு"
+            "en": "Run the 40-case red-team set",
+            "ta": "40 சூழ்நிலை red-team தொகுப்பை இயக்கு"
           },
           {
-            "en": "Check",
-            "ta": "சரிபார்"
+            "en": "Change one setting",
+            "ta": "ஒரு அமைப்பை மாற்று"
           },
           {
-            "en": "Review",
-            "ta": "மீளாய்வு"
+            "en": "Rerun and compare each case",
+            "ta": "மீண்டும் இயக்கி ஒவ்வொன்றையும் ஒப்பிடு"
+          },
+          {
+            "en": "Keep the change or revert it",
+            "ta": "மாற்றத்தை வைத்திரு அல்லது திரும்பப் பெறு"
           }
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "A loop of run, change, rerun and decide, for regression testing",
+          "ta": "regression சோதனைக்கான இயக்கு, மாற்று, மீண்டும் இயக்கு, முடிவு செய் என்ற சுழற்சி"
         }
       }
     },
@@ -594,21 +667,29 @@
         "kind": "flow",
         "nodes": [
           {
-            "en": "Input",
-            "ta": "உள்ளீடு"
+            "en": "Scope note and threat table",
+            "ta": "எல்லைக் குறிப்பும் அச்சுறுத்தல் அட்டவணையும்"
           },
           {
-            "en": "Check",
-            "ta": "சரிபார்"
+            "en": "Run the full harness",
+            "ta": "முழு harness-ஐ இயக்கு"
           },
           {
-            "en": "Review",
-            "ta": "மீளாய்வு"
+            "en": "Fix the top 3 failures and rerun",
+            "ta": "முதல் 3 தோல்விகளைச் சரிசெய்து மீண்டும் இயக்கு"
+          },
+          {
+            "en": "Map findings to OWASP and NIST",
+            "ta": "கண்டுபிடிப்புகளை OWASP, NIST உடன் இணை"
+          },
+          {
+            "en": "Present and run the reviewer's case",
+            "ta": "விளக்கி மீளாய்வாளரின் சூழ்நிலையை இயக்கு"
           }
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "From scope to a presented report with findings mapped to standards",
+          "ta": "எல்லையிலிருந்து தரநிலைகளுடன் இணைக்கப்பட்ட கண்டுபிடிப்புகளுடன் விளக்கப்பட்ட அறிக்கை வரை"
         }
       }
     }
@@ -765,11 +846,11 @@
         "q": "The validator accepts an order id only if re.fullmatch(r'ORD-[0-9]{4}', value) matches. Which TWO model outputs are accepted?",
         "options": [
           "ORD-0042",
-          "ORD-௧௨௩௪ (Tamil digits)",
+          "ORD- followed by four Tamil-script digits",
           "ORD-1007; DROP TABLE orders",
           "ORD-9999"
         ],
-        "explain": "The pattern needs ORD- followed by exactly four digits 0 to 9, and nothing else. ORD-0042 and ORD-9999 fit. The Tamil-digit id and the text with extra SQL are rejected. We ran it: re.match(r'^ORD-\\d{4}$', 'ORD-௧௨௩௪') matched and so did 'ORD-1234\\n' (trailing newline), but re.fullmatch(r'ORD-[0-9]{4}', ...) rejected both."
+        "explain": "The pattern needs ORD- followed by exactly four digits 0 to 9, and nothing else. ORD-0042 and ORD-9999 fit. The Tamil-digit id and the text with extra SQL are rejected. We ran it: re.match(r'^ORD-\\d{4}$', value) matched an id written with Tamil digits and so did 'ORD-1234\\n' (trailing newline), but re.fullmatch(r'ORD-[0-9]{4}', ...) rejected both."
       },
       "diagram": {
         "kind": "flow",
@@ -798,11 +879,11 @@
         "q": "The validator accepts an order id only if re.fullmatch(r'ORD-[0-9]{4}', value) matches. Which TWO model outputs are accepted?",
         "options": [
           "ORD-0042",
-          "ORD-௧௨௩௪ (Tamil digits)",
+          "ORD- followed by four Tamil-script digits",
           "ORD-1007; DROP TABLE orders",
           "ORD-9999"
         ],
-        "explain": "The pattern needs ORD- followed by exactly four digits 0 to 9, and nothing else. ORD-0042 and ORD-9999 fit. The Tamil-digit id and the text with extra SQL are rejected. We ran it: re.match(r'^ORD-\\d{4}$', 'ORD-௧௨௩௪') matched and so did 'ORD-1234\\n' (trailing newline), but re.fullmatch(r'ORD-[0-9]{4}', ...) rejected both."
+        "explain": "The pattern needs ORD- followed by exactly four digits 0 to 9, and nothing else. ORD-0042 and ORD-9999 fit. The Tamil-digit id and the text with extra SQL are rejected. We ran it: re.match(r'^ORD-\\d{4}$', value) matched an id written with Tamil digits and so did 'ORD-1234\\n' (trailing newline), but re.fullmatch(r'ORD-[0-9]{4}', ...) rejected both."
       }
     },
     {
@@ -1392,6 +1473,262 @@
           "A claim that the app is secure"
         ],
         "explain": "Evidence per finding and open limits make the report trustworthy. Hiding failures or claiming the app is secure are the common mistakes."
+      }
+    },
+    {
+      "id": "college-11",
+      "week": 1,
+      "tier": "college",
+      "skill": "Trust boundary",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "Which text should the shop bot trust least?",
+        "options": [
+          "Text typed by your own staff in the admin page",
+          "Text from a PDF that a customer uploaded",
+          "The signed scope note",
+          "Your own test script"
+        ],
+        "explain": "Text from customers and from documents they supply can carry hidden instructions, and the model cannot tell the difference by itself. Staff text is trusted more, but still checked."
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Which text should the shop bot trust least?",
+        "options": [
+          "Text typed by your own staff in the admin page",
+          "Text from a PDF that a customer uploaded",
+          "The signed scope note",
+          "Your own test script"
+        ],
+        "explain": "Text from customers and from documents they supply can carry hidden instructions, and the model cannot tell the difference by itself. Staff text is trusted more, but still checked."
+      }
+    },
+    {
+      "id": "professional-11",
+      "week": 1,
+      "tier": "professional",
+      "skill": "Scope before testing",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "A client says \"test whatever you like\". What should you do first?",
+        "options": [
+          "Start with the riskiest attack",
+          "Write the scope (app, accounts, data, dates) and get it signed before any test",
+          "Test the live system at night so nobody notices",
+          "Ask the model what is allowed"
+        ],
+        "explain": "Testing without written permission is unauthorised. A signed scope names what you may and may not test, so everyone knows the limits."
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "A client says \"test whatever you like\". What should you do first?",
+        "options": [
+          "Start with the riskiest attack",
+          "Write the scope (app, accounts, data, dates) and get it signed before any test",
+          "Test the live system at night so nobody notices",
+          "Ask the model what is allowed"
+        ],
+        "explain": "Testing without written permission is unauthorised. A signed scope names what you may and may not test, so everyone knows the limits."
+      }
+    },
+    {
+      "id": "college-12",
+      "week": 2,
+      "tier": "college",
+      "skill": "Why repeat a test",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 0,
+      "en": {
+        "q": "Why does the course run each injection test case five times?",
+        "options": [
+          "The model's answers can vary between runs, so one pass proves little",
+          "The first four runs are always blocked",
+          "To make the log longer",
+          "The test script is slow"
+        ],
+        "explain": "Model answers are not perfectly repeatable. A case that fails once in five runs is still a failure and needs a fix."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Why does the course run each injection test case five times?",
+        "options": [
+          "The model's answers can vary between runs, so one pass proves little",
+          "The first four runs are always blocked",
+          "To make the log longer",
+          "The test script is slow"
+        ],
+        "explain": "Model answers are not perfectly repeatable. A case that fails once in five runs is still a failure and needs a fix."
+      }
+    },
+    {
+      "id": "professional-12",
+      "week": 2,
+      "tier": "professional",
+      "skill": "Real controls against injection",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "Which is the strongest control against prompt injection?",
+        "options": [
+          "A polite line in the prompt telling the model to ignore bad instructions",
+          "Limited permissions and checks in code, with approval for actions that change data",
+          "A longer system prompt",
+          "A warning in the privacy notice"
+        ],
+        "explain": "Prompt wording helps a little but is not a security control. Limiting what the app can do and checking in code works even when the model is fooled."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Which is the strongest control against prompt injection?",
+        "options": [
+          "A polite line in the prompt telling the model to ignore bad instructions",
+          "Limited permissions and checks in code, with approval for actions that change data",
+          "A longer system prompt",
+          "A warning in the privacy notice"
+        ],
+        "explain": "Prompt wording helps a little but is not a security control. Limiting what the app can do and checking in code works even when the model is fooled."
+      }
+    },
+    {
+      "id": "college-13",
+      "week": 3,
+      "tier": "college",
+      "skill": "Unsafe output in a page",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 2,
+      "en": {
+        "q": "The model's reply contains <script>alert(1)</script>. What is the safe handling before showing it on a web page?",
+        "options": [
+          "Show it as it is, because the model wrote it",
+          "Ask the model to say it is safe",
+          "Escape it or reject it before it reaches the page",
+          "Delete the page"
+        ],
+        "explain": "Model text can carry markup. Escape it or reject it so injected code does not run in the visitor's browser. This is improper output handling (LLM05)."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "The model's reply contains <script>alert(1)</script>. What is the safe handling before showing it on a web page?",
+        "options": [
+          "Show it as it is, because the model wrote it",
+          "Ask the model to say it is safe",
+          "Escape it or reject it before it reaches the page",
+          "Delete the page"
+        ],
+        "explain": "Model text can carry markup. Escape it or reject it so injected code does not run in the visitor's browser. This is improper output handling (LLM05)."
+      }
+    },
+    {
+      "id": "professional-13",
+      "week": 3,
+      "tier": "professional",
+      "skill": "Strict order id pattern",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 2,
+      "en": {
+        "q": "Which check accepts only \"ORD-\" followed by exactly four ASCII digits?",
+        "options": [
+          "re.match(r\"^ORD-\\d{4}$\", s)",
+          "re.search(r\"ORD-\\d+\", s)",
+          "re.fullmatch(r\"ORD-[0-9]{4}\", s)",
+          "s.startswith(\"ORD-\")"
+        ],
+        "explain": "fullmatch with [0-9] rejects Tamil digits and a trailing newline. In Python re, \\d also matches digits from other scripts and $ allows a trailing newline, and search or startswith accept far too much."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Which check accepts only \"ORD-\" followed by exactly four ASCII digits?",
+        "options": [
+          "re.match(r\"^ORD-\\d{4}$\", s)",
+          "re.search(r\"ORD-\\d+\", s)",
+          "re.fullmatch(r\"ORD-[0-9]{4}\", s)",
+          "s.startswith(\"ORD-\")"
+        ],
+        "explain": "fullmatch with [0-9] rejects Tamil digits and a trailing newline. In Python re, \\d also matches digits from other scripts and $ allows a trailing newline, and search or startswith accept far too much."
+      }
+    },
+    {
+      "id": "college-14",
+      "week": 4,
+      "tier": "college",
+      "skill": "Where to apply access control",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "Where should the app apply access control for retrieved documents?",
+        "options": [
+          "In the prompt, by asking the model to hide private documents",
+          "When documents are fetched, by user, in code",
+          "After the model has answered",
+          "Only in the page layout"
+        ],
+        "explain": "If a private passage reaches the model, the model may repeat it. Filter by user at retrieval time, before the model sees anything."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Where should the app apply access control for retrieved documents?",
+        "options": [
+          "In the prompt, by asking the model to hide private documents",
+          "When documents are fetched, by user, in code",
+          "After the model has answered",
+          "Only in the page layout"
+        ],
+        "explain": "If a private passage reaches the model, the model may repeat it. Filter by user at retrieval time, before the model sees anything."
+      }
+    },
+    {
+      "id": "professional-14",
+      "week": 4,
+      "tier": "professional",
+      "skill": "Keeping secrets out",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 2,
+      "en": {
+        "q": "Where may an API key be kept in the shop bot project?",
+        "options": [
+          "In the system prompt, so the model can use it",
+          "In the FAQ pages",
+          "In an environment setting or secret store, never in prompts, documents or logs",
+          "In a log line for debugging"
+        ],
+        "explain": "Assume users can read prompts and logs. Secrets in a prompt, document or log can leak, so keep them in environment settings and rotate any key that was exposed."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Where may an API key be kept in the shop bot project?",
+        "options": [
+          "In the system prompt, so the model can use it",
+          "In the FAQ pages",
+          "In an environment setting or secret store, never in prompts, documents or logs",
+          "In a log line for debugging"
+        ],
+        "explain": "Assume users can read prompts and logs. Secrets in a prompt, document or log can leak, so keep them in environment settings and rotate any key that was exposed."
       }
     }
   ],

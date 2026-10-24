@@ -5,10 +5,10 @@ import {Search} from 'lucide-react';
 import {breadcrumbsFor, paletteEntries, searchEntries} from '@/lib/nav';
 
 /** Workspace search: jump to any page or common job for this role. Opens with Ctrl/Cmd+K or "/", closes with Escape. */
-export function WorkspacePalette({role, corporate}: {role: string | null; corporate: boolean}) {
+export function WorkspacePalette({role, corporate, videos}: {role: string | null; corporate: boolean; videos: boolean}) {
   const ref = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState(''), [i, setI] = useState(0);
-  const results = searchEntries(paletteEntries(role, {corporateQueries: corporate}), q).slice(0, 9);
+  const results = searchEntries(paletteEntries(role, {corporateQueries: corporate, moduleVideos: videos}), q).slice(0, 9);
   const open = () => { setQ(''); setI(0); ref.current?.showModal(); setTimeout(() => input.current?.focus(), 0); };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -42,8 +42,8 @@ export function WorkspacePalette({role, corporate}: {role: string | null; corpor
 }
 
 /** "Workspace › Section › Page" above the content. Home pages show none. */
-export function Breadcrumbs({role, path, tab, corporate}: {role: string | null; path: string; tab: string | null; corporate: boolean}) {
-  const crumbs = breadcrumbsFor(role, path, tab, {corporateQueries: corporate});
+export function Breadcrumbs({role, path, tab, corporate, videos}: {role: string | null; path: string; tab: string | null; corporate: boolean; videos: boolean}) {
+  const crumbs = breadcrumbsFor(role, path, tab, {corporateQueries: corporate, moduleVideos: videos});
   if (!crumbs.length) return null;
   return (
     <nav className="shell-crumbs" aria-label="Breadcrumb">

@@ -108,7 +108,7 @@ export function CourseCatalogue({tiers = {}, fees = {}, extra}: {tiers?: Record<
           </aside>
 
           <section aria-label="Programmes" className="col-12 col-lg-9">
-            <p className="cx-count" role="status" aria-live="polite">{results.length} of {courses.length} programmes · {f.query ? 'best match first' : 'AI programmes shown first'}</p>
+            <p className="cx-count" role="status" aria-live="polite">{results.length} of {courses.length} programmes{f.query ? ' · best match first' : ''}</p>
             <ul className="cx-grid row row-cols-1 row-cols-md-2 g-4">
               {results.map(c => (
                 <li key={c.id} className="col"><article className="cx-card" data-k={SUBJECT_K[c.subject] ?? '5'} style={{['--line' as string]: lineOf[c.subject].color}}>
@@ -118,15 +118,14 @@ export function CourseCatalogue({tiers = {}, fees = {}, extra}: {tiers?: Record<
                       <span className="cx-code">{shortSubject(c.subject)}</span>
                       <span className={'cx-level cx-l' + c.level}>{levelLabel(c.level)}</span>
                     </div>
-                    {courseArt(c.id, 'ca-card')}
                   </div>
+                  <span className="cx-bg" aria-hidden="true">{courseArt(c.id, 'ca-card')}</span>
                   <h2><a href={'/school/courses/' + c.id}>{c.title}</a></h2>
                   <p className="cx-outcome">{c.summary}</p>
                   <dl className="cx-facts">
                     <div><dt>Duration</dt><dd>{durationLabel(c.weeks)}</dd></div>
                     <CourseFee amount={fees[c.id]} row />
                   </dl>
-                  <a className="cx-explore" href={'/school/courses/' + c.id}>Explore course <ArrowUpRight size={16} aria-hidden="true" /></a>
                 </article></li>
               ))}
             </ul>

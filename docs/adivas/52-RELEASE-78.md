@@ -1,0 +1,23 @@
+# 52. Release 78 (module videos dark, live sessions, courses page polish, TCPS theme)
+
+Status (2026-10-24): **LIVE at 100% (owner approved). Rollback: education 00206-yep, engineering 00128-tow, tcps 00014-xoy.** Migrations 062 and 063 applied to both databases. 7 jobs pinned to the digest below. School smoke (execution adivas-school-smoke-974lj) and corp smoke (adivas-corp-smoke-q77rq) passed on the same digest. No IAP annotation on any service.
+
+Canaries (0%): adivas-education 00208-cam, adivas-engineering 00130-buk, adivas-tcps 00016-yey (tag `canary`; ingress is load-balancer only, so smoke jobs are the check).
+
+- Image `release-20261024-78`, digest `sha256:23e8b0d9ee9bd71a4e6cbb1e2f9e01b19e3ccf2a8d5552d91135588ee071605f`. Backup "before release 78" (Cloud SQL `adivas-pg`).
+- Gate: `tsc` clean, content validation ok, 812 unit tests pass, e2e 688 pass, production build ok, `pnpm audit --prod` shows 3 moderate and no high advisories.
+- Rollback revisions (live, 100% traffic): adivas-education 00206-yep, adivas-engineering 00128-tow, adivas-tcps 00014-xoy. Migrations 062 and 063 are additive, so rolling back the code is safe.
+
+## Module-video kill switch
+`MODULE_VIDEOS_ENABLED` (lib/features.ts), unset = OFF. Only `1/true/yes/on` turns it on. While off:
+- `/api/video` and `/admin/videos` return 404 on every site (proxy.ts, plus the route itself).
+- No YouTube in any page policy. next.config.mjs never lists it; proxy.ts adds the video policy only on `/learn/course/<id>` and `/admin/videos` while on (checked on a production build).
+- The learner course page makes no video request (`/api/learn?op=course` returns `moduleVideos`), the dashboard summary does not read video tables, and the staff "Module videos" link is hidden from the sidebar, search and top bar (`/api/portal` returns `features.moduleVideos`).
+- To switch on later: `gcloud run services update adivas-education --region asia-south2 --update-env-vars MODULE_VIDEOS_ENABLED=1` (a new revision; no rebuild). Tests: tests/features.test.mjs, proxy.test.mjs, public-cache.test.mjs.
+
+## Live sessions without Google credentials
+Staff-only operations in `/api/ops` (schedule-meet etc.). With no `LIVE_GOOGLE_SA_JSON` in production, scheduling returns a readable 503 "not set up yet"; no screens call it and learners are untouched. Learner Join and attendance behave as before for hand-pasted links.
+
+## Release 79 (LIVE at 100%, owner approved; rollback = release 78 revisions below)
+New certificate PDF on the red-and-gold template (lib/certificate-pdf.ts; public/brand/certificate-a4-300dpi.jpg, certificate-logo.png): 300 dpi A4, vector name/course/ID/date (date as dd/mm/yyyy), no QR code, small "Verify at .../verify" note, signatures in the artwork, long course titles shrink to one line. Sample: docs/adivas/assets/certificate-sample.pdf.
+Image release-20261024-79, digest sha256:9d83a12b91a2414ebacc86bf1b533c725501b4146ee201ba34633416c256e1bc; backup "before release 79"; no new migration (migrate jobs ran clean); 7 jobs pinned. Gate: tsc, 812 tests, e2e 688, build all green. Canaries: education 00210-bit, engineering 00132-xik, tcps 00018-hiq; school and corp smoke passed (school-smoke-89pc2, corp-smoke-g5pn4). Live is release 78 (education 00208-cam, engineering 00130-buk, tcps 00016-yey = rollback).

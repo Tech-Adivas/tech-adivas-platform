@@ -48,11 +48,13 @@
     "Python 3.14 with Jupyter notebooks or Google Colab (free), or an equivalent",
     "NumPy, pandas and matplotlib for arrays, tables and charts",
     "scikit-learn for pipelines, classical models, cross-validation and metrics",
-    "PyTorch for neural networks (Keras is an acceptable equivalent)",
+    "PyTorch for neural networks and transfer learning; it is the only deep-learning framework used in the labs",
     "FastAPI to serve a model and pytest to test it",
     "Git and VS Code, or an equivalent editor, to version notebooks and the project",
     "A free AI assistant used only to explain errors, with every answer verified by running it and never given private data",
-    "Free public data sets and trainer-supplied synthetic data only; no personal data"
+    "Free public data sets and trainer-supplied synthetic data only; no personal data",
+    "MLflow with a local SQLite store (no cloud account) to record and compare training runs",
+    "Docker Desktop or Docker Engine, or a trainer-run lab machine with Docker, to package the model service. The trainer pre-pulls the slim Python base image and pre-downloads the pinned lab models (mobilenet_v3_small, all-MiniLM-L6-v2, distilbert-base-uncased-finetuned-sst-2-english) so classes with slow internet are not blocked"
   ],
   "modules": [
     {
@@ -149,7 +151,7 @@
         "A train/test split is made once, with a seed, before any fitting. Stratifying keeps the class share the same in both parts.",
         "pandas refresher used in this course: read a table, select columns, count missing values with isna().sum(), group and describe. Data Science weeks 6 and 7 teach these in depth."
       ],
-      "lab": "Generate a synthetic clinic no-show table with 1,000 rows and a fixed seed: rng = np.random.default_rng(42); age = rng.integers(5, 80, 1000); lead_days = rng.integers(0, 30, 1000); prev_missed = rng.poisson(0.8, 1000); probability of no-show p = 1/(1+exp(-(-2.2 + 0.08*lead_days + 0.5*prev_missed - 0.01*age))); no_show = (rng.random(1000) < p). Blank out 40 random ages. Audit it: you should find 1,000 rows, 40 missing ages and a no-show rate near 30 percent (30.1 percent with this seed). Split 800/200 with train_test_split(test_size=0.2, random_state=42, stratify=no_show). Score a majority-class baseline (about 0.70 accuracy on the test part), then fit LogisticRegression on lead_days and prev_missed and compare accuracy and ROC AUC (about 0.705 and 0.65 with this seed). A human checks that the notebook re-runs from a fresh kernel with identical numbers and writes one sentence on why 0.705 versus 0.70 is not a real gain.",
+      "lab": "Generate a synthetic clinic no-show table with 1,000 rows and a fixed seed: rng = np.random.default_rng(42); age = rng.integers(5, 80, 1000); lead_days = rng.integers(0, 30, 1000); prev_missed = rng.poisson(0.8, 1000); probability of no-show p = 1/(1+exp(-(-2.2 + 0.08*lead_days + 0.5*prev_missed - 0.01*age))); no_show = (rng.random(1000) < p). Blank out 40 random ages. Audit it: you should find 1,000 rows, 40 missing ages and a no-show rate near 30 percent (30.1 percent with this seed). Split 800/200 with train_test_split(test_size=0.2, random_state=42, stratify=no_show). Score a majority-class baseline (about 0.70 accuracy on the test part), then fit LogisticRegression on lead_days and prev_missed and compare accuracy and ROC AUC (about 0.705 and 0.65 with this seed). A human checks that the notebook re-runs from a fresh kernel with identical numbers and writes one sentence on why 0.705 versus 0.70 is not a real gain. A correct result is an audit that finds 1,000 rows, 40 missing ages and a no-show rate of about 30 percent, a majority-class baseline of about 0.70, a model at about 0.705 accuracy and 0.65 AUC, a notebook that re-runs from a fresh kernel with identical numbers, and one sentence that explains why 0.705 against 0.70 is not a real gain.",
       "deliverable": "A project folder with requirements.txt, a notebook that runs top to bottom, a one-page data audit table and a baseline-versus-model results table.",
       "checkpoint": "A diagnostic and a reproducibility check: a classmate runs your notebook from a clean folder and gets the same two numbers; a short quiz on pandas basics and baselines.",
       "outcomes": [
@@ -179,7 +181,7 @@
         "Data leakage is information in the features that would not exist at prediction time, such as 'recovery calls made' for a loan that has not yet defaulted. It gives near-perfect scores that vanish in use.",
         "Metrics to know: MAE and RMSE for numbers; accuracy, precision, recall and ROC AUC for classes. Data Science weeks 14 and 15 give the full treatment; here you only practise using them."
       ],
-      "lab": "Generate 2,000 synthetic loan rows: rng = np.random.default_rng(7); income = normal(40000, 12000) clipped at 10000; loan = normal(200000, 80000) clipped at 20000; ratio = (loan/60)/income; p = 1/(1+exp(-(-3 + 10*ratio - 0.00001*(income-40000)))); default = (rng.random() < p); recovery_calls = default * integers(1, 6). About 13 percent default. Hold out 25 percent as test. Build make_pipeline(StandardScaler(), LogisticRegression()) and score 5-fold stratified cross-validated ROC AUC on training rows using income, loan and ratio: with this seed the folds range from about 0.58 to 0.68 and the mean is about 0.62, and the single test AUC is about 0.73, so one split is noisy. Now add recovery_calls: every fold should show an AUC of 1.0. A human checks why that is leakage, removes the column, and writes down which columns would be known on the day a loan is approved.",
+      "lab": "Generate 2,000 synthetic loan rows: rng = np.random.default_rng(7); income = normal(40000, 12000) clipped at 10000; loan = normal(200000, 80000) clipped at 20000; ratio = (loan/60)/income; p = 1/(1+exp(-(-3 + 10*ratio - 0.00001*(income-40000)))); default = (rng.random() < p); recovery_calls = default * integers(1, 6). About 13 percent default. Hold out 25 percent as test. Build make_pipeline(StandardScaler(), LogisticRegression()) and score 5-fold stratified cross-validated ROC AUC on training rows using income, loan and ratio: with this seed the folds range from about 0.58 to 0.68 and the mean is about 0.62, and the single test AUC is about 0.73, so one split is noisy. Now add recovery_calls: every fold should show an AUC of 1.0. A human checks why that is leakage, removes the column, and writes down which columns would be known on the day a loan is approved. A correct result is five fold AUCs between about 0.58 and 0.68 with a mean near 0.62, an AUC of 1.0 in every fold once recovery_calls is added, the leaky column removed with the reason written, and a list of the columns that are known on the day a loan is approved.",
       "deliverable": "A notebook with the pipeline, a table of five fold scores with and without the leaky column, and a half-page note naming the leaky column and the day-of-decision test used to find it.",
       "checkpoint": "A 10-question check on train/validation/test roles, cross-validation, pipelines and spotting a leaky column.",
       "outcomes": [
@@ -209,7 +211,7 @@
         "A model outputs a probability. The threshold that turns it into 'flag' or 'do not flag' should come from the cost of each error, for example a missed default costs more than an extra check.",
         "Choose the threshold on validation or out-of-fold predictions, then report the test result once. Choosing it on the test set makes the test result optimistic."
       ],
-      "lab": "Generate 5,000 rows with make_classification(n_samples=5000, n_features=8, n_informative=4, weights=[0.95], flip_y=0.02, random_state=3): about 6 percent positives (6.1 percent here). Split 70/30 stratified with random_state=3. Compare logistic regression, a random forest (200 trees) and HistGradientBoostingClassifier on ROC AUC and average precision on the test part (about 0.80, 0.89 and 0.89 AUC; majority-class accuracy is 0.939). Then set costs: a missed positive costs 5,000 rupees, a false alarm 1,000 rupees. Get out-of-fold probabilities for the forest on the training rows with cross_val_predict, find the threshold from 0.01 to 0.98 with the lowest total cost (about 0.20 with this seed), and score the test part once: expect about 157,000 rupees at that threshold, 177,000 at 0.5 and 455,000 if nothing is flagged. A human checks the threshold was not chosen on the test rows and states in one sentence what the cost ratio assumes.",
+      "lab": "Generate 5,000 rows with make_classification(n_samples=5000, n_features=8, n_informative=4, weights=[0.95], flip_y=0.02, random_state=3): about 6 percent positives (6.1 percent here). Split 70/30 stratified with random_state=3. Compare logistic regression, a random forest (200 trees) and HistGradientBoostingClassifier on ROC AUC and average precision on the test part (about 0.80, 0.89 and 0.89 AUC; majority-class accuracy is 0.939). Then set costs: a missed positive costs 5,000 rupees, a false alarm 1,000 rupees. Get out-of-fold probabilities for the forest on the training rows with cross_val_predict, find the threshold from 0.01 to 0.98 with the lowest total cost (about 0.20 with this seed), and score the test part once: expect about 157,000 rupees at that threshold, 177,000 at 0.5 and 455,000 if nothing is flagged. A human checks the threshold was not chosen on the test rows and states in one sentence what the cost ratio assumes. A correct result is a three-model table (AUC about 0.80, 0.89 and 0.89), a threshold near 0.20 chosen on out-of-fold probabilities and not on the test rows, a test cost of about 157,000 rupees against about 177,000 at 0.5 and 455,000 if nothing is flagged, and one sentence on what the cost ratio assumes.",
       "deliverable": "A notebook with a three-model comparison table, a cost-versus-threshold plot and a chosen threshold with its justification.",
       "checkpoint": "A skill-test: given a confusion matrix and two costs, compute the total cost at two thresholds and pick one.",
       "outcomes": [
@@ -239,7 +241,7 @@
         "Always compare against a naive forecast such as 'same as seven days ago'. A model that cannot beat it is not worth deploying.",
         "Scikit-learn's TimeSeriesSplit gives several train/test windows that move forward in time, so you can see how stable the error is."
       ],
-      "lab": "Generate two years of daily sales for a Madurai shop: dates from 2023-01-01 for 730 days, t = 0..729, sales = 20000 + 15*t + 3000 if weekend + 2500*sin(2*pi*t/365) + normal noise with sd 1500, seed 11. Add day of week, month, lag7 (sales 7 days earlier) and roll7 (mean of the previous 7 days, shifted by one). Drop empty rows (723 remain). Train a RandomForestRegressor on the first 80 percent and test on the last 20 percent: MAE is about 1,695 rupees. The naive lag-7 forecast gives about 2,044. Then repeat with a random 80/20 split: MAE falls to about 1,196, which is too good. Finally add a leaky rolling mean that includes today (rolling(7).mean() without shift) and see the time-split MAE drop to about 1,309. A human checks which of the three numbers could be trusted in a real shop and why.",
+      "lab": "Generate two years of daily sales for a Madurai shop: dates from 2023-01-01 for 730 days, t = 0..729, sales = 20000 + 15*t + 3000 if weekend + 2500*sin(2*pi*t/365) + normal noise with sd 1500, seed 11. Add day of week, month, lag7 (sales 7 days earlier) and roll7 (mean of the previous 7 days, shifted by one). Drop empty rows (723 remain). Train a RandomForestRegressor on the first 80 percent and test on the last 20 percent: MAE is about 1,695 rupees. The naive lag-7 forecast gives about 2,044. Then repeat with a random 80/20 split: MAE falls to about 1,196, which is too good. Finally add a leaky rolling mean that includes today (rolling(7).mean() without shift) and see the time-split MAE drop to about 1,309. A human checks which of the three numbers could be trusted in a real shop and why. A correct result is a time-split MAE of about 1,695 rupees against about 2,044 for the naive lag-7 forecast, a random-split MAE of about 1,196 and a leaky-feature MAE of about 1,309, and a note that says which number could be trusted in a real shop and why.",
       "deliverable": "A notebook with a table of MAE for naive, time split, random split and leaky feature, plus a note explaining the gap.",
       "checkpoint": "A skill-test: given a feature definition, decide whether it uses only past information and fix it if not.",
       "outcomes": [
@@ -269,7 +271,7 @@
         "A gradient check compares the backprop gradient with (loss(w+e) - loss(w-e)) / 2e for a tiny e. Agreement to several digits shows the code is right.",
         "A network with one hidden layer can fit curved boundaries, such as two interleaved half-moons, that a straight line cannot."
       ],
-      "lab": "Make 200 points with make_moons(200, noise=0.2, random_state=0); use 150 to train and 50 to test. In NumPy only, build a network of 2 inputs, 8 tanh hidden units and 1 sigmoid output, weights from rng = default_rng(0) with sd 0.5. Write forward, binary cross-entropy and backward functions by hand. Run a gradient check on W1[0,0] before training: the two numbers should match to about 8 digits (about 0.0557 here). Train 2,000 steps on all 150 rows with learning rate 0.5. Loss should fall from about 0.707 to about 0.30 at step 200 and about 0.09 at step 2,000; accuracy is about 0.97 on train and 0.98 on test (50 points, so a noisy figure). A human checks the gradient-check agreement, plots the loss curve and the decision boundary, and says what happens to the curve with learning rate 5.",
+      "lab": "Make 200 points with make_moons(200, noise=0.2, random_state=0); use 150 to train and 50 to test. In NumPy only, build a network of 2 inputs, 8 tanh hidden units and 1 sigmoid output, weights from rng = default_rng(0) with sd 0.5. Write forward, binary cross-entropy and backward functions by hand. Run a gradient check on W1[0,0] before training: the two numbers should match to about 8 digits (about 0.0557 here). Train 2,000 steps on all 150 rows with learning rate 0.5. Loss should fall from about 0.707 to about 0.30 at step 200 and about 0.09 at step 2,000; accuracy is about 0.97 on train and 0.98 on test (50 points, so a noisy figure). A human checks the gradient-check agreement, plots the loss curve and the decision boundary, and says what happens to the curve with learning rate 5. A correct result is a gradient check that agrees to about 8 digits (about 0.0557), a loss that falls from about 0.707 to about 0.30 at step 200 and about 0.09 at step 2,000, accuracy of about 0.97 on train and 0.98 on test, and a note on what learning rate 5 does to the curve.",
       "deliverable": "A NumPy notebook with the gradient check output, a loss curve, a decision-boundary plot and a one-page hand derivation of the output-layer gradient.",
       "checkpoint": "A skill-test: compute one forward and backward pass on a one-neuron network by hand and match it to code.",
       "outcomes": [
@@ -297,10 +299,11 @@
         "The training loop in five lines: clear gradients (zero_grad), forward pass, loss, backward, optimiser step. Forgetting zero_grad makes gradients add up across batches.",
         "Optimisers differ: plain SGD uses one learning rate for all weights; Adam adapts a step size per weight and often trains faster on small problems.",
         "Evaluate with the model in eval mode and without gradient tracking. Track loss on a validation set after every epoch, not only training loss.",
-        "A GPU can speed up large models, but availability is not guaranteed. Write code that picks a device and always works on CPU, and compare timings only on the same data."
+        "A GPU can speed up large models, but availability is not guaranteed. Write code that picks a device and always works on CPU, and compare timings only on the same data.",
+        "Record every training run (learning rate, optimiser, epochs, validation loss) with MLflow and a local SQLite store, then compare runs side by side in mlflow ui instead of in a hand-typed table"
       ],
-      "lab": "Use make_moons(1000, noise=0.25, random_state=1) as float32 tensors: 700 train, 150 validation, 150 test. Build Sequential(Linear(2,16), ReLU, Linear(16,16), ReLU, Linear(16,1)) with BCEWithLogitsLoss, batch size 32, 30 epochs, torch.manual_seed(0). Train once with SGD at learning rate 0.01 and once with Adam at 0.01. With this seed, validation loss after 30 epochs is about 0.49 for SGD and about 0.15 for Adam; test accuracy is about 0.83 and 0.91 (150 points, so expect small differences between machines). Write the device line so the code uses a GPU if one exists and CPU otherwise; both runs take well under a minute on a laptop CPU. A human checks shapes at each step, then deliberately removes zero_grad and records what changes in the loss.",
-      "deliverable": "A notebook with a reusable train function, a table comparing SGD and Adam, a validation-loss plot and a short note on the zero_grad experiment.",
+      "lab": "Use make_moons(1000, noise=0.25, random_state=1) as float32 tensors: 700 train, 150 validation, 150 test. Build Sequential(Linear(2,16), ReLU, Linear(16,16), ReLU, Linear(16,1)) with BCEWithLogitsLoss, batch size 32, 30 epochs, torch.manual_seed(0). Train once with SGD at learning rate 0.01 and once with Adam at 0.01. With this seed, validation loss after 30 epochs is about 0.49 for SGD and about 0.15 for Adam; test accuracy is about 0.83 and 0.91 (150 points, so expect small differences between machines). Write the device line so the code uses a GPU if one exists and CPU otherwise; both runs take well under a minute on a laptop CPU. Log each of the two runs to MLflow (mlflow.set_tracking_uri(\"sqlite:///mlflow.db\"), log_params, log_metric per epoch) and open mlflow ui to compare them. A human checks shapes at each step, then deliberately removes zero_grad and records what changes in the loss. A correct result is a validation loss of about 0.49 for SGD and about 0.15 for Adam with test accuracy of about 0.83 and 0.91, both runs logged in MLflow and compared, and a note on what happens to the loss when zero_grad is removed.",
+      "deliverable": "A notebook with a reusable train function, an MLflow comparison of the SGD and Adam runs, a validation-loss plot and a short note on the zero_grad experiment.",
       "checkpoint": "A skill-test: read a training loop with two bugs and name and fix them.",
       "outcomes": [
         "O2"
@@ -329,7 +332,7 @@
         "Hyperparameters (learning rate, width, dropout, weight decay) are chosen by random or grid search scored on validation data. The test set is used once at the end.",
         "A bigger network is not always better. Compare against a simple linear model: if it matches the network, prefer the linear model."
       ],
-      "lab": "Make a small noisy data set: make_classification(600, n_features=20, n_informative=5, n_redundant=0, flip_y=0.1, random_state=0); train on 150 rows, validate on 200, test on 250. Build a 20-128-128-1 network and train full-batch with Adam at 0.001 for 300 epochs. Plot train and validation loss: validation loss is lowest near epoch 31 (about 0.395) and then climbs to about 1.0 while training loss goes to about 0.0. Then try weight decay 0.01, dropout 0.5, early stopping with patience 20, and noise augmentation; and a combination. Test accuracy lies between about 0.78 and 0.83 for all variants, and a logistic regression gets about 0.81, so differences of 2 points are within noise on 250 rows. Finish with a random search of 8 configurations scored on validation loss. A human checks the loss curves, the test set used once, and writes whether the network justified itself.",
+      "lab": "Make a small noisy data set: make_classification(600, n_features=20, n_informative=5, n_redundant=0, flip_y=0.1, random_state=0); train on 150 rows, validate on 200, test on 250. Build a 20-128-128-1 network and train full-batch with Adam at 0.001 for 300 epochs. Plot train and validation loss: validation loss is lowest near epoch 31 (about 0.395) and then climbs to about 1.0 while training loss goes to about 0.0. Then try weight decay 0.01, dropout 0.5, early stopping with patience 20, and noise augmentation; and a combination. Test accuracy lies between about 0.78 and 0.83 for all variants, and a logistic regression gets about 0.81, so differences of 2 points are within noise on 250 rows. Finish with a random search of 8 configurations scored on validation loss. A human checks the loss curves, the test set used once, and writes whether the network justified itself. A correct result is a validation loss that is lowest near epoch 31 (about 0.395) and rises to about 1.0 while training loss goes to about 0.0, a test accuracy for every variant between about 0.78 and 0.83 against about 0.81 for logistic regression, an 8-configuration random-search log and a conclusion on whether the network justified itself.",
       "deliverable": "A notebook with loss curves for each method, a results table including the logistic regression, the random-search log and a one-paragraph conclusion.",
       "checkpoint": "A skill-test: given two loss curves, diagnose which one overfits and propose two fixes.",
       "outcomes": [
@@ -384,12 +387,12 @@
       "theory": [
         "Transfer learning reuses a network trained on a large image set. Its early layers already detect edges and textures, so a small new data set can be enough",
         "Feature extraction freezes the pretrained layers and trains only a new final layer. Fine-tuning also updates some or all of the pretrained layers with a small learning rate",
-        "Inputs must be prepared the way the pretrained model expects: image size, channel order and the scaling or normalisation values published with that model",
+        "Inputs must be prepared the way the pretrained model expects: image size, channel order and the scaling or normalisation values published with that model (for the lab model, torchvision mobilenet_v3_small with its default ImageNet weights: 224 by 224 input and the mean and standard deviation in its weights metadata)",
         "Use few classes and few images to start: 40 to 100 images per class can work with transfer learning where training from scratch would not. Always keep a test set that is separate from fine-tuning images",
         "Check where the model fails: confusion matrix, per-class precision and recall, and a look at wrong images. A model can learn the background (a table, a lighting style) instead of the object",
         "Licence and consent matter: use images you have the right to use, with no identifiable people, and record where each image came from"
       ],
-      "lab": "Collect 3 classes of everyday objects (for example steel tumbler, plate, spoon) with 40 photos each taken with a phone on a plain background, or use a small free public image set your trainer names. Keep 25 percent for test, split before any training. Load a small pretrained image model your trainer names and check its expected input size and normalisation. Train only the last layer first, then unfreeze the last block and train a few epochs with a low learning rate, on CPU (small images, a few minutes; Colab's free GPU is optional). Report test accuracy for both, and per-class precision and recall. A human views every wrong test image, and also tests 10 photos taken in a different room or light to see whether accuracy holds.",
+      "lab": "Collect 3 classes of everyday objects (for example steel tumbler, plate, spoon) with 40 photos each taken with a phone on a plain background, or use a small free public image set your trainer names. Keep 25 percent for test, split before any training. Load torchvision mobilenet_v3_small with weights=\"DEFAULT\" (a small model that runs on a laptop CPU) and check its expected input size and normalisation. Train only the last layer first, then unfreeze the last block and train a few epochs with a low learning rate, on CPU (small images, a few minutes; Colab's free GPU is optional). Report test accuracy for both, and per-class precision and recall. A human views every wrong test image, and also tests 10 photos taken in a different room or light to see whether accuracy holds. A correct result is a test split made before training, test accuracy with per-class precision and recall for both training runs, a confusion matrix, a gallery of every wrong image with a note, and the accuracy on 10 photos taken in different light compared with the test accuracy.",
       "deliverable": "A notebook with the split, both training runs, a confusion matrix, a gallery of wrong images with notes, and a paragraph on the different-light test.",
       "checkpoint": "Show your test split was made before training, and explain in two sentences why freezing helps when you have only 120 images.",
       "outcomes": [
@@ -449,7 +452,7 @@
         "Compare against a baseline: TF-IDF search on the same questions. Measure with a small judged set, for example whether the right answer is in the top 3 results",
         "Embeddings carry biases and miss rare words, numbers and names. A similarity score is a ranking aid, not a measure of truth"
       ],
-      "lab": "Use 60 made-up school feedback messages in six themes (fees, transport, teachers, canteen, safety, homework) from a script or a file your trainer provides. Embed them with a small pretrained sentence encoder your trainer names, check its output size and that it runs on CPU in a minute or two. Write 15 search queries in different words from the messages, and for each record whether the right theme appears in the top 3, for both embeddings and TF-IDF. Run k-means with 6 clusters, compare clusters with the true themes, and plot the vectors in 2D with PCA. A human reads the three nearest messages for 10 queries and notes which are wrong.",
+      "lab": "Use 60 made-up school feedback messages in six themes (fees, transport, teachers, canteen, safety, homework) from a script or a file your trainer provides. Embed them with the sentence-transformers model all-MiniLM-L6-v2 (English-focused, about 90 MB), check its output size and that it runs on CPU in a minute or two. Write 15 search queries in different words from the messages, and for each record whether the right theme appears in the top 3, for both embeddings and TF-IDF. Run k-means with 6 clusters, compare clusters with the true themes, and plot the vectors in 2D with PCA. Add 5 Tamil messages and 3 Tamil queries and note where this English-focused encoder fails; the trainer may name a multilingual encoder whose model card lists Tamil, to repeat the test. A human reads the three nearest messages for 10 queries and notes which are wrong. A correct result is top-3 hit rates for 15 queries by embeddings and by TF-IDF, a k-means comparison with the true themes, a 2D plot, the Tamil failures noted, and a human review of 10 queries in which every wrong neighbour is listed.",
       "deliverable": "A notebook with the embeddings, a table of top-3 hit rates for embeddings versus TF-IDF, a 2D plot and the human review notes.",
       "checkpoint": "Explain why two messages with no shared words can still be near, and show one example from your data.",
       "outcomes": [
@@ -479,7 +482,7 @@
         "Outputs can be confident and wrong. Look at the score, but also check calibration by comparing confidence with how often it is right",
         "Compare with your week 10 TF-IDF baseline. A bigger model must earn its extra time, size and cost"
       ],
-      "lab": "Take 40 made-up customer comments (35 English, 5 Tamil) with labels you write yourself. Run a small pretrained text-classification model your trainer names, on CPU, and note the time per comment and the model's stated language support. Compute accuracy, precision, recall and F1 and a confusion matrix, and compare with the TF-IDF model from week 10. Then summarise 5 longer comments with a small pretrained summariser and mark each summary faithful, partly faithful or not faithful. Extract the amount and date from 10 invoice-style lines and check each against the source text. A human checks every wrong label and every summary sentence against its source.",
+      "lab": "Take 40 made-up customer comments (35 English, 5 Tamil) with positive or negative labels you write yourself. Run distilbert-base-uncased-finetuned-sst-2-english (an English sentiment model) on CPU, and note the time per comment and the model's stated language support. Compute accuracy, precision, recall and F1 and a confusion matrix, and compare with the TF-IDF model from week 10. Then summarise 5 longer comments with a small pretrained summariser your trainer names and pins in the lab sheet and mark each summary faithful, partly faithful or not faithful. Extract the amount and date from 10 invoice-style lines and check each against the source text. A human checks every wrong label and every summary sentence against its source. A correct result is accuracy, precision, recall and F1 with a confusion matrix, a comparison with the week 10 TF-IDF model, 5 summaries each rated faithful, partly faithful or not faithful, 10 extractions each checked against the source and a list of failure patterns.",
       "deliverable": "A notebook with the comparison table against the TF-IDF baseline, the confusion matrix, the summary ratings, the extraction check and a written list of failure patterns.",
       "checkpoint": "Explain attention in three sentences and show one example where the model is confidently wrong.",
       "outcomes": [
@@ -509,7 +512,7 @@
         "Privacy: never send personal, student, patient or customer data to a service without a written decision on where the data goes and how long it is kept. Prefer removing or masking identifiers first",
         "Cost and delay grow with input and output length and request count. Estimate using a sample of real usage, and keep a person in the loop for high-impact decisions"
       ],
-      "lab": "No new model is trained. Take a made-up scenario with a clinic's appointment reminders and a school's parent queries. For each of three tasks (reminder wording, answer from a fee policy page, tagging complaint type) choose prompting, retrieval, fine-tuning or no language model, with reasons. Build a 20-item test set with expected answers, run it against a small pretrained model your trainer names or a free assistant on made-up text only, and score each answer with a 4-point rubric. Estimate monthly requests and total text length with your own assumptions, and list data that must never be sent. A human reviewer scores 20 outputs and one more person checks the rubric.",
+      "lab": "No new model is trained. Take a made-up scenario with a clinic's appointment reminders and a school's parent queries. For each of three tasks (reminder wording, answer from a fee policy page, tagging complaint type) choose prompting, retrieval, fine-tuning or no language model, with reasons. Build a 20-item test set with expected answers, run it against a small pretrained model your trainer names or a free assistant on made-up text only, and score each answer with a 4-point rubric. Estimate monthly requests and total text length with your own assumptions, and list data that must never be sent. A human reviewer scores 20 outputs and one more person checks the rubric. A correct result is a choice among prompting, retrieval, fine-tuning or no language model for each of the 3 tasks with reasons, a 20-item test set scored on the 4-point rubric by a human and a second checker, a monthly volume and cost estimate with stated assumptions and a list of data that must never be sent.",
       "deliverable": "A decision memo of two pages with the choice per task, the 20-item test set and scores, a risk table (including injection and privacy) and a go or no-go recommendation.",
       "checkpoint": "Defend one go or no-go decision in a 5-minute viva, naming the single biggest risk.",
       "outcomes": [
@@ -539,7 +542,7 @@
         "Lag features, rolling averages and calendar features (day of week, festival flag) let ordinary regression models forecast, but each feature must use only information available at forecast time",
         "Anomalies are values far from what is expected. A simple method compares each value with a rolling median and flags large gaps. Each flag needs a human decision, since a spike may be a festival and not a fault"
       ],
-      "lab": "Generate 2 years of made-up daily sales in rupees for a Madurai sweet shop with a trend, a weekly pattern, two festival spikes and random noise, using a seeded script, and inject 6 known faults (zero days and extreme values). Compute naive and seasonal naive forecasts for the last 8 weeks, then fit a linear regression with lag and calendar features. Backtest with a rolling origin over 6 folds and report MAE and RMSE for each method. Flag anomalies with a rolling median and gap rule, and count how many of the 6 injected faults you find and how many false alarms. It runs in seconds on a laptop CPU. A human reviews every flagged day and decides whether it is a fault or an event.",
+      "lab": "Generate 2 years of made-up daily sales in rupees for a Madurai sweet shop with a trend, a weekly pattern, two festival spikes and random noise, using a seeded script, and inject 6 known faults (zero days and extreme values). Compute naive and seasonal naive forecasts for the last 8 weeks, then fit a linear regression with lag and calendar features. Backtest with a rolling origin over 6 folds and report MAE and RMSE for each method. Flag anomalies with a rolling median and gap rule, and count how many of the 6 injected faults you find and how many false alarms. It runs in seconds on a laptop CPU. A human reviews every flagged day and decides whether it is a fault or an event. A correct result is a backtest table of MAE and RMSE over 6 rolling-origin folds for three methods, a count of how many of the 6 injected faults were found and how many false alarms were raised, and a human decision on every flag.",
       "deliverable": "A notebook with the decomposition plot, a backtest table comparing three methods, a forecast chart with the actual values, and an anomaly list with a human decision for each flag.",
       "checkpoint": "Explain why a random train and test split is wrong for a sales series, and show your backtest folds.",
       "outcomes": [
@@ -594,14 +597,14 @@
       "theory": [
         "Save the fitted pipeline (scaler plus model) as one file, so serving applies the same steps as training; record the library versions and a model version string next to it",
         "Pickle-based files (including joblib) can run code when loaded: load only files you created or got from a source you trust, check a hash of the file, and prefer data-only formats where the model type allows (for example ONNX or a library's own JSON format)",
-        "A requirements file with pinned versions and a fresh virtual environment make the service run again on another laptop",
+        "A requirements file with pinned versions and a fresh virtual environment make the service run again on another laptop; a Docker image goes further and packages the Python version, libraries and app together so it runs the same everywhere",
         "A FastAPI route takes a typed request model: types, ranges, required fields and allowed values are checked before the model runs, and bad input returns status 422 with a message",
-        "Validation is about shape and range; also decide what to do with values that are valid but unusual (log them) and never return stack traces to the caller",
-        "Return the model version and a health route, so callers and operators can tell which model answered"
+        "Validation is about shape and range; also decide what to do with values that are valid but unusual (log them), never return stack traces to the caller, and return the model version and a health route so operators can tell which model answered",
+        "A Dockerfile in six lines: a slim Python base image, copy the pinned requirements and install, copy the app and model, run as a non-root user, expose the port and start uvicorn. Build, run with a port mapping, and read the container logs"
       ],
-      "lab": "Use the loan-risk pipeline from week 3 or 15 (synthetic, 3 features). Save it with joblib, write a requirements file, record the SHA-256 hash of the file, then build a FastAPI app with a /health route and a /predict route that validates age (18 to 100) and income (0 to 1,000,000). Run it with uvicorn, send four requests with curl or the built-in /docs page (one good, one out of range, one missing field, one text in a number field). A correct result: 200 with a risk between 0 and 1 and the model version, and 422 for the three bad requests. A human checks that the saved file is loaded only from your own folder and that no error shows internal paths.",
-      "deliverable": "A Git repository with train.py, the saved model, a model version file, requirements, app.py and a README with the exact commands to run it.",
-      "checkpoint": "Start the service from a fresh virtual environment and show it answers a good request and rejects a bad one.",
+      "lab": "Use the loan-risk pipeline from week 3 or 15 (synthetic, 3 features). Save it with joblib, write a requirements file, record the SHA-256 hash of the file, then build a FastAPI app with a /health route and a /predict route that validates age (18 to 100) and income (0 to 1,000,000). Run it with uvicorn, then write a Dockerfile (slim Python base image matching the course Python version, non-root user, a health check on /health), build the image, run it with the port mapped and send four requests with curl or the built-in /docs page (one good, one out of range, one missing field, one text in a number field). A correct result: 200 with a risk between 0 and 1 and the model version, and 422 for the three bad requests. A human checks that the saved file is loaded only from your own folder, that no error shows internal paths and that the container does not run as root.",
+      "deliverable": "A Git repository with train.py, the saved model, a model version file, requirements, app.py, a Dockerfile and a README with the exact commands to run it.",
+      "checkpoint": "Start the service from a fresh virtual environment and again from the Docker image, and show both answer a good request and reject a bad one.",
       "outcomes": [
         "O6"
       ],
@@ -682,15 +685,15 @@
       "module": "M6",
       "title": "Capstone II: modelling, tuning, evaluation and error analysis",
       "theory": [
-        "Change one thing at a time and record each experiment: data version, model, settings, validation score, and notes",
+        "Change one thing at a time and record each experiment in MLflow: data version, model, settings, validation score, seed and notes",
         "Tune on validation data or cross-validation; open the test set once, at the end, and report that single number",
         "Choose the threshold or the forecast horizon for the cost of mistakes, and show the confusion table or the backtest error at that choice",
         "Error analysis for your type: for images, view the worst-confused classes; for text, read wrong messages including Tamil or mixed-language ones; for tabular, group errors by feature ranges",
         "Slice the result by a group or segment that matters in your data and show the counts; say plainly where the sample is too small",
         "Stop when gains are smaller than the noise between runs; check by repeating training with three different seeds"
       ],
-      "lab": "Fit at least three candidate models on your project data (for example a classic model, a small neural network and a pretrained one, within what runs on your laptop in a few minutes each). Record every run in the experiment table, repeat the best with three seeds to see the spread, run the test set once, and read 25 wrong predictions by hand with a cause for each. Produce a slice table with group sizes. A correct result: one chosen model that beats the baseline by more than its seed-to-seed spread, one test number, and an error table. A human (peer reviewer) rechecks that the test set was used only once, using the log.",
-      "deliverable": "A modelling notebook, an experiment table with at least 8 runs, one final test result against the baseline, a 25-row error table and a slice table.",
+      "lab": "Fit at least three candidate models on your project data (for example a classic model, a small neural network and a pretrained one, within what runs on your laptop in a few minutes each). Record every run in MLflow (parameters, validation score, seed, notes) and export the run table, repeat the best with three seeds to see the spread, run the test set once, and read 25 wrong predictions by hand with a cause for each. Produce a slice table with group sizes. A correct result: one chosen model that beats the baseline by more than its seed-to-seed spread, one test number, and an error table. A human (peer reviewer) rechecks that the test set was used only once, using the log.",
+      "deliverable": "A modelling notebook, an MLflow run table export with at least 8 runs, one final test result against the baseline, a 25-row error table and a slice table.",
       "checkpoint": "Show from your log that the test set was opened once, and explain how you know.",
       "outcomes": [
         "O6"
@@ -1146,6 +1149,168 @@
         "caption": {
           "en": "Decide the limits and actions before the model goes live.",
           "ta": "model live ஆகும் முன் limit மற்றும் செயலை முடிவு செய்யுங்கள்."
+        }
+      }
+    },
+    {
+      "week": 1,
+      "title": "Why a baseline comes first",
+      "explain": "A model only means something when it beats a simple baseline. The majority-class baseline predicts the most common answer every time. If 70 percent of patients attend, always predicting \"attend\" is right 70 percent of the time. A model that scores 0.705 has not really improved on 0.70, because the difference is within the noise of a 200-row test set. You also check that the notebook re-runs from a fresh kernel with the same numbers.",
+      "steps": [
+        "Audit the data: rows, missing values and the target rate",
+        "Split the data with a fixed seed before looking at the test part",
+        "Score the majority-class baseline on the test part",
+        "Fit the model and score it the same way",
+        "Say whether the gain is bigger than the noise, and re-run from a fresh kernel"
+      ],
+      "realWorld": "A clinic no-show table has 30 percent no-shows. A baseline that predicts \"attends\" is right about 70 percent of the time, so the first model must clearly beat 0.70 to be useful.",
+      "worked": {
+        "problem": "The baseline accuracy is 0.70 and your model scores 0.705 on 200 test rows. Is it a real gain?",
+        "solution": "No. 0.705 is only 1 more correct row in 200, which is within the noise. Report it as no clear gain and look for better features or more data."
+      },
+      "mistakes": [
+        "Reporting a model without a baseline",
+        "Treating a half-point difference as an improvement"
+      ],
+      "practice": [
+        "Compute the majority baseline for a table with 25 percent positives",
+        "Re-run a notebook from a fresh kernel and compare every number"
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Model",
+          "Accuracy",
+          "AUC",
+          "Conclusion"
+        ],
+        "rows": [
+          [
+            "Majority class (always attends)",
+            "0.70",
+            "0.50",
+            "Baseline"
+          ],
+          [
+            "Logistic regression",
+            "0.705",
+            "0.65",
+            "About the same: not a real gain"
+          ]
+        ],
+        "alt": {
+          "en": "A table comparing a majority baseline and a model, with a verdict",
+          "ta": "பெரும்பான்மை அடிப்படை மற்றும் ஒரு மாதிரியை ஒப்பிடும் அட்டவணை"
+        }
+      }
+    },
+    {
+      "week": 3,
+      "title": "Choosing a decision threshold by cost",
+      "explain": "A model gives a probability, and you decide at what probability to act. When a miss and a false alarm cost different amounts, the best threshold is the one with the lowest total cost, not 0.5. You choose it from out-of-fold predictions on the training data, and you open the test set only once to report the final cost.",
+      "steps": [
+        "Get out-of-fold probabilities on the training rows",
+        "Write the cost of a miss and the cost of a false alarm",
+        "Try thresholds from low to high and compute the total cost for each",
+        "Choose the lowest-cost threshold without using the test rows",
+        "Score the test set once at that threshold and report the cost"
+      ],
+      "realWorld": "A hospital wants to flag likely no-shows. A missed no-show costs Rs 5,000 and a false alarm costs Rs 1,000, so it prefers to flag more people than a 0.5 threshold would.",
+      "worked": {
+        "problem": "At threshold 0.5 there are 10 misses and 20 false alarms. At 0.2 there are 4 misses and 45 false alarms. A miss costs Rs 5,000 and a false alarm Rs 1,000. Which threshold costs less?",
+        "solution": "At 0.5: 10 x 5,000 + 20 x 1,000 = Rs 70,000. At 0.2: 4 x 5,000 + 45 x 1,000 = Rs 65,000. Threshold 0.2 costs less, so choose it, as long as it was found on training data."
+      },
+      "mistakes": [
+        "Using 0.5 by habit",
+        "Picking the threshold on the test rows"
+      ],
+      "practice": [
+        "Compute the total cost for threshold 0.3 with 6 misses and 30 false alarms",
+        "State the cost ratio your answer assumes"
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Threshold",
+          "Misses",
+          "False alarms",
+          "Total cost (Rs)"
+        ],
+        "rows": [
+          [
+            "0.5",
+            "10",
+            "20",
+            "70,000"
+          ],
+          [
+            "0.2",
+            "4",
+            "45",
+            "65,000"
+          ]
+        ],
+        "alt": {
+          "en": "A cost table that shows threshold 0.2 costs less than 0.5",
+          "ta": "0.2 என்ற வரம்பு 0.5-ஐ விடக் குறைந்த செலவு என்பதைக் காட்டும் அட்டவணை"
+        }
+      }
+    },
+    {
+      "week": 7,
+      "title": "Stopping training at the right moment",
+      "explain": "A network with many weights can memorise a small training set. Training loss keeps falling, but validation loss reaches a lowest point and then rises. Early stopping watches validation loss and stops after it has not improved for a set number of epochs, called the patience. You then keep the weights from the best epoch.",
+      "steps": [
+        "Plot training and validation loss for every epoch",
+        "Find the epoch where validation loss is lowest",
+        "Set a patience, for example 20 epochs",
+        "Stop when validation loss has not improved for that long and keep the best weights",
+        "Report the test accuracy once"
+      ],
+      "realWorld": "A small network on 150 rows reaches its lowest validation loss near epoch 31. With a patience of 20, training stops at epoch 51 and the weights from epoch 31 are kept.",
+      "worked": {
+        "problem": "Validation loss is lowest at epoch 31 and the patience is 20. At which epoch does early stopping stop, and which weights are kept?",
+        "solution": "It stops at epoch 51 (31 + 20) and keeps the weights from epoch 31, because validation loss did not improve in the 20 epochs after it."
+      },
+      "mistakes": [
+        "Judging the model by training loss",
+        "Using the test set to decide when to stop"
+      ],
+      "practice": [
+        "Find the best epoch on a loss curve of your own",
+        "Compare the test accuracy with and without early stopping"
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Epoch",
+          "Training loss",
+          "Validation loss",
+          "Action"
+        ],
+        "rows": [
+          [
+            "10",
+            "0.45",
+            "0.40",
+            "Keep training"
+          ],
+          [
+            "31",
+            "0.20",
+            "0.395",
+            "Best weights: keep"
+          ],
+          [
+            "51",
+            "0.02",
+            "0.90",
+            "Stop (patience 20)"
+          ]
+        ],
+        "alt": {
+          "en": "A loss table showing the best epoch and where early stopping halts",
+          "ta": "சிறந்த epoch மற்றும் early stopping நிற்கும் இடத்தைக் காட்டும் இழப்பு அட்டவணை"
         }
       }
     }
@@ -1909,7 +2074,7 @@
       "type": "mcq",
       "answer": 2,
       "en": {
-        "q": "A comment classifier reads shop feedback from a file. The Tamil word வணக்கம் has 7 code points. A tool that reads the file with a different encoding shows broken characters. Which statement is correct?",
+        "q": "A comment classifier reads shop feedback from a file. A common Tamil greeting is written with 7 Unicode code points. A tool that reads the file with a different encoding shows broken characters. Which statement is correct?",
         "options": [
           "The length is 7 bytes because each Tamil letter is one byte",
           "The length is 14 bytes; Tamil needs UTF-16 and cannot use UTF-8",
@@ -1919,7 +2084,7 @@
         "explain": "Each Tamil code point here takes 3 bytes in UTF-8, so 7 x 3 = 21. Broken characters come from reading bytes with the wrong encoding, so always open files as UTF-8. A tokeniser built for English (for example one that keeps only A to Z) can drop or split Tamil text, so test it on Tamil comments."
       },
       "ta": {
-        "q": "A comment classifier reads shop feedback from a file. The Tamil word வணக்கம் has 7 code points. A tool that reads the file with a different encoding shows broken characters. Which statement is correct?",
+        "q": "A comment classifier reads shop feedback from a file. A common Tamil greeting is written with 7 Unicode code points. A tool that reads the file with a different encoding shows broken characters. Which statement is correct?",
         "options": [
           "The length is 7 bytes because each Tamil letter is one byte",
           "The length is 14 bytes; Tamil needs UTF-16 and cannot use UTF-8",
@@ -2671,6 +2836,646 @@
       },
       "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
       "outcome": "O6"
+    },
+    {
+      "id": "aiml-c21",
+      "week": 1,
+      "tier": "college",
+      "skill": "Beating a baseline",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A majority-class baseline scores 0.70 and your model scores 0.705 on 200 test rows. What is the right conclusion?",
+        "options": [
+          "No clear gain: the difference is within the noise",
+          "The model is much better",
+          "The baseline must be wrong",
+          "The test set is too large"
+        ],
+        "explain": "0.705 is one more correct row than 0.70 in 200. Report it as no clear gain."
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 0,
+      "ta": {
+        "q": "A majority-class baseline scores 0.70 and your model scores 0.705 on 200 test rows. What is the right conclusion?",
+        "options": [
+          "No clear gain: the difference is within the noise",
+          "The model is much better",
+          "The baseline must be wrong",
+          "The test set is too large"
+        ],
+        "explain": "0.705 is one more correct row than 0.70 in 200. Report it as no clear gain."
+      }
+    },
+    {
+      "id": "aiml-p21",
+      "week": 2,
+      "tier": "professional",
+      "skill": "Spot leakage",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "After you add a column to a loan model, every cross-validation fold scores an AUC of 1.0. What does this suggest?",
+        "options": [
+          "The model has become perfect",
+          "The column leaks information that is not known when the loan is approved",
+          "The data set is too small to score",
+          "The folds were shuffled"
+        ],
+        "explain": "A perfect score on every fold is a warning sign of leakage. Check which columns are known on the day of the decision."
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 1,
+      "ta": {
+        "q": "After you add a column to a loan model, every cross-validation fold scores an AUC of 1.0. What does this suggest?",
+        "options": [
+          "The model has become perfect",
+          "The column leaks information that is not known when the loan is approved",
+          "The data set is too small to score",
+          "The folds were shuffled"
+        ],
+        "explain": "A perfect score on every fold is a warning sign of leakage. Check which columns are known on the day of the decision."
+      }
+    },
+    {
+      "id": "aiml-c22",
+      "week": 3,
+      "tier": "college",
+      "skill": "Accuracy on imbalanced data",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A model that flags nobody gets 0.939 accuracy on data with 6.1 percent positives. What does this show?",
+        "options": [
+          "The model is excellent",
+          "Accuracy is misleading when positives are rare",
+          "The data is balanced",
+          "The threshold is too low"
+        ],
+        "explain": "Predicting \"no\" every time is right 93.9 percent of the time. Use AUC, precision and recall, and the cost of errors."
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 1,
+      "ta": {
+        "q": "A model that flags nobody gets 0.939 accuracy on data with 6.1 percent positives. What does this show?",
+        "options": [
+          "The model is excellent",
+          "Accuracy is misleading when positives are rare",
+          "The data is balanced",
+          "The threshold is too low"
+        ],
+        "explain": "Predicting \"no\" every time is right 93.9 percent of the time. Use AUC, precision and recall, and the cost of errors."
+      }
+    },
+    {
+      "id": "aiml-p22",
+      "week": 4,
+      "tier": "professional",
+      "skill": "Time split versus random split",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A random split gives a sales forecast MAE of about 1,196 rupees and a time split gives about 1,695. Which number should you trust for forecasting next month?",
+        "options": [
+          "The random split, because it is lower",
+          "The time split, about 1,695",
+          "Neither, you should not measure error",
+          "The average of the two"
+        ],
+        "explain": "A random split lets the model see the future, so its error is too good. A time split mimics real forecasting."
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 1,
+      "ta": {
+        "q": "A random split gives a sales forecast MAE of about 1,196 rupees and a time split gives about 1,695. Which number should you trust for forecasting next month?",
+        "options": [
+          "The random split, because it is lower",
+          "The time split, about 1,695",
+          "Neither, you should not measure error",
+          "The average of the two"
+        ],
+        "explain": "A random split lets the model see the future, so its error is too good. A time split mimics real forecasting."
+      }
+    },
+    {
+      "id": "aiml-c23",
+      "week": 5,
+      "tier": "college",
+      "skill": "Gradient check",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Your analytic gradient and the numerical gradient agree to 8 digits (about 0.0557). What does this show?",
+        "options": [
+          "The model is accurate",
+          "The learning rate is perfect",
+          "Training can stop",
+          "The backward function is very probably correct"
+        ],
+        "explain": "A gradient check compares your derivative with a numerical estimate. Agreement means the backward code is very probably right."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 3,
+      "ta": {
+        "q": "Your analytic gradient and the numerical gradient agree to 8 digits (about 0.0557). What does this show?",
+        "options": [
+          "The model is accurate",
+          "The learning rate is perfect",
+          "Training can stop",
+          "The backward function is very probably correct"
+        ],
+        "explain": "A gradient check compares your derivative with a numerical estimate. Agreement means the backward code is very probably right."
+      }
+    },
+    {
+      "id": "aiml-p23",
+      "week": 6,
+      "tier": "professional",
+      "skill": "Forgetting zero_grad",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "In PyTorch you forget optimizer.zero_grad() in the training loop. What happens?",
+        "options": [
+          "Gradients add up across batches and the updates become wrong",
+          "Nothing changes",
+          "Training becomes faster and better",
+          "The model is saved twice"
+        ],
+        "explain": "PyTorch adds new gradients to the old ones unless you clear them. That makes each update use a mix of batches."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 0,
+      "ta": {
+        "q": "In PyTorch you forget optimizer.zero_grad() in the training loop. What happens?",
+        "options": [
+          "Gradients add up across batches and the updates become wrong",
+          "Nothing changes",
+          "Training becomes faster and better",
+          "The model is saved twice"
+        ],
+        "explain": "PyTorch adds new gradients to the old ones unless you clear them. That makes each update use a mix of batches."
+      }
+    },
+    {
+      "id": "aiml-c24",
+      "week": 7,
+      "tier": "college",
+      "skill": "Overfitting curve",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Validation loss is lowest at epoch 31 and then rises while training loss keeps falling. What is happening and what do you do?",
+        "options": [
+          "Overfitting: use early stopping and keep the best weights",
+          "Underfitting: train for longer",
+          "The data is perfect",
+          "The test set is leaking"
+        ],
+        "explain": "Training loss falling while validation loss rises means the network is memorising. Stop near the best epoch."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 0,
+      "ta": {
+        "q": "Validation loss is lowest at epoch 31 and then rises while training loss keeps falling. What is happening and what do you do?",
+        "options": [
+          "Overfitting: use early stopping and keep the best weights",
+          "Underfitting: train for longer",
+          "The data is perfect",
+          "The test set is leaking"
+        ],
+        "explain": "Training loss falling while validation loss rises means the network is memorising. Stop near the best epoch."
+      }
+    },
+    {
+      "id": "aiml-p24",
+      "week": 8,
+      "tier": "professional",
+      "skill": "Convolution output size",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A 28 x 28 image goes through a 3 x 3 kernel with stride 1 and no padding. What is the output width?",
+        "options": [
+          "26",
+          "28",
+          "25",
+          "30"
+        ],
+        "explain": "(28 - 3 + 0) / 1 + 1 = 26."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 0,
+      "ta": {
+        "q": "A 28 x 28 image goes through a 3 x 3 kernel with stride 1 and no padding. What is the output width?",
+        "options": [
+          "26",
+          "28",
+          "25",
+          "30"
+        ],
+        "explain": "(28 - 3 + 0) / 1 + 1 = 26."
+      }
+    },
+    {
+      "id": "aiml-c25",
+      "week": 9,
+      "tier": "college",
+      "skill": "Feature extraction",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "What does freezing the pretrained layers of a vision model mean?",
+        "options": [
+          "The whole model is trained from scratch",
+          "The model stops working",
+          "The images are deleted",
+          "Only the new final layer is trained"
+        ],
+        "explain": "Feature extraction keeps the pretrained layers fixed and trains only a new last layer."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 3,
+      "ta": {
+        "q": "What does freezing the pretrained layers of a vision model mean?",
+        "options": [
+          "The whole model is trained from scratch",
+          "The model stops working",
+          "The images are deleted",
+          "Only the new final layer is trained"
+        ],
+        "explain": "Feature extraction keeps the pretrained layers fixed and trains only a new last layer."
+      }
+    },
+    {
+      "id": "aiml-p25",
+      "week": 10,
+      "tier": "professional",
+      "skill": "TF-IDF weight",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A word that appears in every document gets what TF-IDF weight?",
+        "options": [
+          "A very low weight",
+          "The highest weight",
+          "A negative weight",
+          "No change from term frequency"
+        ],
+        "explain": "Inverse document frequency is small for words that appear everywhere, so such words carry little information."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 0,
+      "ta": {
+        "q": "A word that appears in every document gets what TF-IDF weight?",
+        "options": [
+          "A very low weight",
+          "The highest weight",
+          "A negative weight",
+          "No change from term frequency"
+        ],
+        "explain": "Inverse document frequency is small for words that appear everywhere, so such words carry little information."
+      }
+    },
+    {
+      "id": "aiml-c26",
+      "week": 11,
+      "tier": "college",
+      "skill": "Cosine similarity",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Two embedding vectors point in perpendicular directions. What is their cosine similarity?",
+        "options": [
+          "1",
+          "-1",
+          "0.5",
+          "0"
+        ],
+        "explain": "Perpendicular vectors have a cosine similarity of 0. Similar meanings give values near 1."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 3,
+      "ta": {
+        "q": "Two embedding vectors point in perpendicular directions. What is their cosine similarity?",
+        "options": [
+          "1",
+          "-1",
+          "0.5",
+          "0"
+        ],
+        "explain": "Perpendicular vectors have a cosine similarity of 0. Similar meanings give values near 1."
+      }
+    },
+    {
+      "id": "aiml-p26",
+      "week": 12,
+      "tier": "professional",
+      "skill": "Confident but wrong",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A text model is 95 percent confident but often wrong. Which check helps?",
+        "options": [
+          "Trust the confidence number",
+          "Make the text longer",
+          "Compare its confidence with how often it is actually right (calibration)",
+          "Remove the labels"
+        ],
+        "explain": "Confidence is not accuracy. A calibration check shows whether 95 percent confidence really means about 95 percent right."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 2,
+      "ta": {
+        "q": "A text model is 95 percent confident but often wrong. Which check helps?",
+        "options": [
+          "Trust the confidence number",
+          "Make the text longer",
+          "Compare its confidence with how often it is actually right (calibration)",
+          "Remove the labels"
+        ],
+        "explain": "Confidence is not accuracy. A calibration check shows whether 95 percent confidence really means about 95 percent right."
+      }
+    },
+    {
+      "id": "aiml-c27",
+      "week": 13,
+      "tier": "college",
+      "skill": "When no language model is needed",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Which task needs no language model?",
+        "options": [
+          "Writing a friendly reply to a worried parent",
+          "Looking up a fee amount from a fixed table",
+          "Summarising a long complaint",
+          "Tagging free-text feedback"
+        ],
+        "explain": "A lookup from a fixed table is exact and cheap. Use a language model only where wording or free text matters."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 1,
+      "ta": {
+        "q": "Which task needs no language model?",
+        "options": [
+          "Writing a friendly reply to a worried parent",
+          "Looking up a fee amount from a fixed table",
+          "Summarising a long complaint",
+          "Tagging free-text feedback"
+        ],
+        "explain": "A lookup from a fixed table is exact and cheap. Use a language model only where wording or free text matters."
+      }
+    },
+    {
+      "id": "aiml-p27",
+      "week": 14,
+      "tier": "professional",
+      "skill": "Mean absolute error",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A rolling-origin backtest has absolute errors of 10, 20 and 30 (in hundreds of rupees) in three folds. What is the MAE?",
+        "options": [
+          "60",
+          "10",
+          "30",
+          "20"
+        ],
+        "explain": "MAE is the average absolute error: (10 + 20 + 30) / 3 = 20."
+      },
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 3,
+      "ta": {
+        "q": "A rolling-origin backtest has absolute errors of 10, 20 and 30 (in hundreds of rupees) in three folds. What is the MAE?",
+        "options": [
+          "60",
+          "10",
+          "30",
+          "20"
+        ],
+        "explain": "MAE is the average absolute error: (10 + 20 + 30) / 3 = 20."
+      }
+    },
+    {
+      "id": "aiml-c28",
+      "week": 15,
+      "tier": "college",
+      "skill": "Permutation importance",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Shuffling one column lowers a model's test score from 0.80 to 0.79. What does this suggest?",
+        "options": [
+          "The model relies little on that column",
+          "The column is the most important",
+          "The model is broken",
+          "The test set is too small to use"
+        ],
+        "explain": "A small drop after shuffling means the model barely used that column, though correlated columns can hide importance."
+      },
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 0,
+      "ta": {
+        "q": "Shuffling one column lowers a model's test score from 0.80 to 0.79. What does this suggest?",
+        "options": [
+          "The model relies little on that column",
+          "The column is the most important",
+          "The model is broken",
+          "The test set is too small to use"
+        ],
+        "explain": "A small drop after shuffling means the model barely used that column, though correlated columns can hide importance."
+      }
+    },
+    {
+      "id": "aiml-p28",
+      "week": 16,
+      "tier": "professional",
+      "skill": "Loading saved models",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "What is the risk of loading a joblib or pickle file from an unknown source?",
+        "options": [
+          "It makes the model slower",
+          "It can run code when loaded, so load only trusted files and check a hash",
+          "It changes the accuracy",
+          "It deletes the data"
+        ],
+        "explain": "Pickle-based files can execute code. Load only files you created or trust, and check a hash of the file."
+      },
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 1,
+      "ta": {
+        "q": "What is the risk of loading a joblib or pickle file from an unknown source?",
+        "options": [
+          "It makes the model slower",
+          "It can run code when loaded, so load only trusted files and check a hash",
+          "It changes the accuracy",
+          "It deletes the data"
+        ],
+        "explain": "Pickle-based files can execute code. Load only files you created or trust, and check a hash of the file."
+      }
+    },
+    {
+      "id": "aiml-c29",
+      "week": 17,
+      "tier": "college",
+      "skill": "Population stability index",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "The training share in a bin was 0.5 and 0.5 for two bins. Live data shows 0.4 and 0.6. What is the PSI (to two decimals)?",
+        "options": [
+          "0.10",
+          "0.40",
+          "0.00",
+          "0.04"
+        ],
+        "explain": "PSI = (0.4 - 0.5) x ln(0.4/0.5) + (0.6 - 0.5) x ln(0.6/0.5) = 0.0223 + 0.0182 = 0.0405, about 0.04, a small shift."
+      },
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 3,
+      "ta": {
+        "q": "The training share in a bin was 0.5 and 0.5 for two bins. Live data shows 0.4 and 0.6. What is the PSI (to two decimals)?",
+        "options": [
+          "0.10",
+          "0.40",
+          "0.00",
+          "0.04"
+        ],
+        "explain": "PSI = (0.4 - 0.5) x ln(0.4/0.5) + (0.6 - 0.5) x ln(0.6/0.5) = 0.0223 + 0.0182 = 0.0405, about 0.04, a small shift."
+      }
+    },
+    {
+      "id": "aiml-p29",
+      "week": 18,
+      "tier": "professional",
+      "skill": "Success metric",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A clinic wants to reduce missed appointments. Which success measure is best?",
+        "options": [
+          "The model's accuracy alone",
+          "The number of features",
+          "The size of the model file",
+          "Fewer missed appointments for the cost of the reminders sent"
+        ],
+        "explain": "A good metric links to the clinic's goal and cost, not only to model accuracy."
+      },
+      "outcome": "O6",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 3,
+      "ta": {
+        "q": "A clinic wants to reduce missed appointments. Which success measure is best?",
+        "options": [
+          "The model's accuracy alone",
+          "The number of features",
+          "The size of the model file",
+          "Fewer missed appointments for the cost of the reminders sent"
+        ],
+        "explain": "A good metric links to the clinic's goal and cost, not only to model accuracy."
+      }
+    },
+    {
+      "id": "aiml-c30",
+      "week": 19,
+      "tier": "college",
+      "skill": "Using the test set",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "How many times may the final test set be used to report the result?",
+        "options": [
+          "As often as you like",
+          "Once, at the end",
+          "Once per model type",
+          "Every epoch"
+        ],
+        "explain": "Tune on validation data or cross-validation and open the test set once, so the final number is honest."
+      },
+      "outcome": "O6",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 1,
+      "ta": {
+        "q": "How many times may the final test set be used to report the result?",
+        "options": [
+          "As often as you like",
+          "Once, at the end",
+          "Once per model type",
+          "Every epoch"
+        ],
+        "explain": "Tune on validation data or cross-validation and open the test set once, so the final number is honest."
+      }
+    },
+    {
+      "id": "aiml-p30",
+      "week": 20,
+      "tier": "professional",
+      "skill": "Model card contents",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Which set belongs in a model card?",
+        "options": [
+          "Only the accuracy number",
+          "Intended use, data, known limits, failure cases and who to contact",
+          "Only the author's name",
+          "The training code only"
+        ],
+        "explain": "A model card tells users what the model is for, what data it used and where it fails."
+      },
+      "outcome": "O6",
+      "reviewNote": "Written 2026-10-25 for the upgrade pass; English copy in the Tamil slot by design for this tier",
+      "answer": 1,
+      "ta": {
+        "q": "Which set belongs in a model card?",
+        "options": [
+          "Only the accuracy number",
+          "Intended use, data, known limits, failure cases and who to contact",
+          "Only the author's name",
+          "The training code only"
+        ],
+        "explain": "A model card tells users what the model is for, what data it used and where it fails."
+      }
     }
   ],
   "syllabus": {
@@ -2716,7 +3521,8 @@
           "Unit 2.3: A tensor is an array with a shape and a data type. Most early errors are shape errors or dtype errors, such as float64 where float32 is expected.",
           "Unit 2.4: A Dataset returns one example; a DataLoader groups examples into shuffled mini-batches, so each update uses a small batch, not all rows.",
           "Unit 2.5: Overfitting shows as training loss still falling while validation loss rises. The gap between the two is the signal to watch.",
-          "Unit 2.6: Weight decay penalises large weights. Dropout switches off a random share of units during training so units cannot rely on each other. Both are off in eval mode."
+          "Unit 2.6: Weight decay penalises large weights. Dropout switches off a random share of units during training so units cannot rely on each other. Both are off in eval mode.",
+          "Unit 2.7: Tracking training runs with MLflow: parameters, per-epoch metrics, a local SQLite store and comparing runs in mlflow ui"
         ],
         "hours": 36,
         "theory": 14.4,
@@ -2743,7 +3549,7 @@
         "theory": 9.6,
         "lab": 14.4,
         "outcome": "You can build and adapt an image classifier with transfer learning and say where it fails.",
-        "labBrief": "Train a small convolutional network on a small synthetic or public image set, fine-tune a pretrained model on the same data and list where each fails.",
+        "labBrief": "Train a small convolutional network on a small synthetic or public image set, fine-tune a pretrained model on the same data and list where each fails. Lab model: torchvision mobilenet_v3_small.",
         "labId": "ADV26-048-L03",
         "evidence": "An image-classifier notebook with an error table and a transfer-learning comparison.",
         "assessment": "Quiz on convolution and transfer learning (25%); error-analysis review (45%); viva (30%)."
@@ -2766,7 +3572,7 @@
         "theory": 19.2,
         "lab": 28.8,
         "outcome": "You can build text models with embeddings and pretrained transformers and judge language-model output.",
-        "labBrief": "Build a TF-IDF classifier on made-up shop feedback messages, add embedding search, compare with a pretrained transformer and score outputs by a written rubric.",
+        "labBrief": "Build a TF-IDF classifier on made-up shop feedback messages, add embedding search, compare with a pretrained transformer and score outputs by a written rubric. Lab models: all-MiniLM-L6-v2 for embeddings and distilbert-base-uncased-finetuned-sst-2-english for classification.",
         "labId": "ADV26-048-L04",
         "evidence": "A notebook comparing three text approaches with human-scored outputs.",
         "assessment": "Text-methods quiz (25%); human scoring review of outputs (45%); responsible-use viva (30%)."
@@ -2783,13 +3589,14 @@
           "Unit 5.5: Save the fitted pipeline (scaler plus model) as one file, so serving applies the same steps as training; record the library versions and a model version string next to it",
           "Unit 5.6: Pickle-based files (including joblib) can run code when loaded: load only files you created or got from a source you trust, check a hash of the file, and prefer data-only formats where the model type allows (for example ONNX or a library's own JSON format)",
           "Unit 5.7: pytest checks for a service: valid request returns 200, bad requests return 422, the score is between 0 and 1, the same input gives the same output, and a known example does not change score by more than a small tolerance between versions",
-          "Unit 5.8: Data checks before the model runs: expected columns, ranges, missing values; and a model test on a small fixed 'golden' file of examples with known answers"
+          "Unit 5.8: Data checks before the model runs: expected columns, ranges, missing values; and a model test on a small fixed 'golden' file of examples with known answers",
+          "Unit 5.9: Packaging the service in a Docker image: slim Python base image, pinned requirements, non-root user, health check, port mapping and a container smoke test"
         ],
         "hours": 48,
         "theory": 19.2,
         "lab": 28.8,
         "outcome": "You can forecast, explain and fairness-check a model and document it in a model card.",
-        "labBrief": "Backtest a forecast on made-up shop sales, explain and fairness-check a model, write a model card, then serve it behind a validated API with tests and a drift check.",
+        "labBrief": "Backtest a forecast on made-up shop sales, explain and fairness-check a model, write a model card, then serve it behind a validated API packaged as a Docker image with tests and a drift check.",
         "labId": "ADV26-048-L05",
         "evidence": "A model card, a tested API and a drift-check script.",
         "assessment": "Forecasting and explanation quiz (25%); API and test-suite inspection (45%); model-card review (30%)."
@@ -2804,7 +3611,8 @@
           "Unit 6.3: Change one thing at a time and record each experiment: data version, model, settings, validation score, and notes",
           "Unit 6.4: Tune on validation data or cross-validation; open the test set once, at the end, and report that single number",
           "Unit 6.5: Package the chosen model as a service: pipeline file, version string, pinned requirements, validated request model and a /health route",
-          "Unit 6.6: Write pytest tests for valid input, invalid input and golden examples from your own test data, and run them from a fresh clone"
+          "Unit 6.6: Write pytest tests for valid input, invalid input and golden examples from your own test data, and run them from a fresh clone",
+          "Unit 6.7: Recording capstone experiments in MLflow and exporting the run table as evidence"
         ],
         "hours": 36,
         "theory": 14.4,
@@ -2823,7 +3631,7 @@
         "title": "Classical models against a baseline",
         "brief": "On a synthetic clinic no-show table, build a reproducible notebook, compare linear, tree and boosting models in leakage-safe pipelines with time-aware validation, and choose a threshold by cost.",
         "evidence": "A notebook that runs top to bottom, a model comparison table, a baseline and a one-paragraph threshold justification.",
-        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn and PyTorch (or Keras); free public or synthetic data supplied by the trainer; runs on a laptop CPU.",
+        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn, PyTorch, MLflow and Docker; free public or synthetic data supplied by the trainer; runs on a laptop CPU.",
         "rubric": "Correct, leakage-free evaluation 40%; model comparison 25%; notebook runs from top to bottom 20%; explanation 15%",
         "submission": "Individual assessment, evidence upload",
         "status": "Draft; trainer to prepare actual files",
@@ -2835,7 +3643,7 @@
         "title": "A neural network, by hand and by library",
         "brief": "Build a tiny network in NumPy, retrain it with a deep-learning library on a small synthetic data set, and show overfitting and its control with dropout and early stopping.",
         "evidence": "A notebook with the hand-made network, the library version, learning curves before and after regularisation and a short debugging log.",
-        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn and PyTorch (or Keras); free public or synthetic data supplied by the trainer; runs on a laptop CPU.",
+        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn, PyTorch, MLflow and Docker; free public or synthetic data supplied by the trainer; runs on a laptop CPU.",
         "rubric": "Network correct and debugged 35%; overfitting control 30%; learning-curve reading 20%; explanation 15%",
         "submission": "Individual assessment, evidence upload",
         "status": "Draft; trainer to prepare actual files",
@@ -2847,7 +3655,7 @@
         "title": "A small image classifier and transfer learning",
         "brief": "Train a small convolutional network on a small synthetic or public image set, fine-tune a pretrained model on the same data and list where each fails.",
         "evidence": "A notebook with both models, learning curves, a table of misclassified images and a note on causes.",
-        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn and PyTorch (or Keras); free public or synthetic data supplied by the trainer; runs on a laptop CPU.",
+        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn, PyTorch, MLflow and Docker; free public or synthetic data supplied by the trainer; runs on a laptop CPU.",
         "rubric": "Working classifier 30%; transfer learning done correctly 30%; error analysis 25%; explanation 15%",
         "submission": "Individual assessment, evidence upload",
         "status": "Draft; trainer to prepare actual files",
@@ -2859,7 +3667,7 @@
         "title": "Text classifier, embeddings and a pretrained model",
         "brief": "Build a TF-IDF classifier on made-up shop feedback messages, add embedding search, compare with a pretrained transformer and score outputs by a written rubric.",
         "evidence": "A notebook with three approaches compared on one test set, a semantic-search demo and a human-scored output sample.",
-        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn and PyTorch (or Keras); free public or synthetic data supplied by the trainer; runs on a laptop CPU.",
+        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn, PyTorch, MLflow and Docker; free public or synthetic data supplied by the trainer; runs on a laptop CPU.",
         "rubric": "Three approaches compared fairly 35%; human scoring method 30%; responsible-use notes 20%; explanation 15%",
         "submission": "Individual assessment, evidence upload",
         "status": "Draft; trainer to prepare actual files",
@@ -2871,7 +3679,7 @@
         "title": "Forecast, explain and serve a model",
         "brief": "Backtest a forecast on made-up shop sales, explain and fairness-check a model, write a model card, then serve it behind a validated API with tests and a drift check.",
         "evidence": "A notebook, a model card, a small API with a pytest suite and a drift-check script.",
-        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn and PyTorch (or Keras); free public or synthetic data supplied by the trainer; runs on a laptop CPU. FastAPI and pytest for serving and tests.",
+        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn, PyTorch, MLflow and Docker; free public or synthetic data supplied by the trainer; runs on a laptop CPU. FastAPI and pytest for serving and tests.",
         "rubric": "Forecast backtest and explanation 30%; API validation and tests 35%; model card 20%; drift check 15%",
         "submission": "Individual assessment, evidence upload",
         "status": "Draft; trainer to prepare actual files",
@@ -2883,7 +3691,7 @@
         "title": "Capstone: deployed machine-learning service",
         "brief": "Deliver the chosen image, text or tabular/forecast model behind a validated API, with tests, a monitoring plan and a model card, and demonstrate it live.",
         "evidence": "A repository that runs from a fresh clone, the model card, a passing test suite, a monitoring plan and a live demo with viva.",
-        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn and PyTorch (or Keras); free public or synthetic data supplied by the trainer; runs on a laptop CPU. FastAPI and pytest for serving and tests.",
+        "tools": "Python 3.14, Jupyter or Colab, NumPy, pandas, scikit-learn, PyTorch, MLflow and Docker; free public or synthetic data supplied by the trainer; runs on a laptop CPU. FastAPI and pytest for serving and tests.",
         "rubric": "Service works from a fresh clone 30%; evaluation honesty 25%; tests and monitoring plan 20%; model card 15%; demo and viva 10%",
         "submission": "Individual assessment, evidence upload",
         "status": "Draft; trainer to prepare actual files",

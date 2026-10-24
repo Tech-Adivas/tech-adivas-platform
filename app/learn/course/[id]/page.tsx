@@ -5,10 +5,12 @@ import {Diagram} from '@/app/diagram';
 import {TutorPanel} from '@/app/tutor-panel';
 import {Gate, Msg, api, useLoad} from '@/app/portal-kit';
 import {CourseLearning} from '@/app/course-learning';
+import {WeekVideos, useCourseVideos} from '@/app/module-videos';
 
 export default function CoursePage() {
   const {id} = useParams<{id: string}>();
   const {data: d, state, error, reload} = useLoad<any>(`/api/learn?op=course&id=${encodeURIComponent(String(id))}`);
+  const videos = useCourseVideos(String(id), !!d?.moduleVideos);
   const [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null);
   const mark = async (week: number) => { try { await api('/api/learn', {action: 'mark-week', courseId: id, week}); setMsg({t: 'ok', m: `Week ${week} marked complete.`}); reload(); } catch (e) { setMsg({t: 'err', m: (e as Error).message}); } };
   return (
@@ -31,12 +33,13 @@ export default function CoursePage() {
                 <div><dt>Theory</dt><dd><ul>{w.theory.map((t: string) => <li key={t}>{t}</li>)}</ul></dd></div>
                 <div><dt>Lab</dt><dd>{w.lab}</dd></div>{w.homework && <div><dt>Homework</dt><dd>{w.homework}</dd></div>}{w.hours ? <div><dt>Time</dt><dd>{w.hours} hours{w.theoryHours ? ` (${w.theoryHours} theory, ${w.labHours} lab)` : ''}</dd></div> : null}
                 <div><dt>Deliverable</dt><dd>{w.deliverable}</dd></div><div><dt>Checkpoint</dt><dd>{w.checkpoint}</dd></div></dl>
-                {!w.done && <button onClick={() => mark(w.n)}>I have finished week {w.n}</button>}</article>
-                : w.open ? (!w.done && <button onClick={() => mark(w.n)}>I have finished week {w.n}</button>) : <p>This week opens as the course schedule reaches it.</p>}
+                <WeekVideos ctx={videos} week={w.n} />{!w.done && <button onClick={() => mark(w.n)}>I have finished week {w.n}</button>}</article>
+                : w.open ? <><WeekVideos ctx={videos} week={w.n} />{!w.done && <button onClick={() => mark(w.n)}>I have finished week {w.n}</button>}</> : <p>This week opens as the course schedule reaches it.</p>}
             </details>
           ))}
           {!!d.lessons.length && <><h2>Lessons</h2>{d.lessons.map((l: any, i: number) => <article key={i} className="cc-lesson"><p className="cc-eyebrow">Week {l.week}</p><h3>{l.title}</h3><p>{l.explain}</p><Diagram d={l.diagram} /><h4>Step by step</h4><ol>{l.steps.map((s: string) => <li key={s}>{s}</li>)}</ol><h4>Worked example</h4><div className="cc-worked"><p><strong>Problem.</strong> {l.worked.problem}</p><p><strong>Solution.</strong> {l.worked.solution}</p></div><h4>Common mistakes</h4><ul>{l.mistakes.map((m: string) => <li key={m}>{m}</li>)}</ul></article>)}</>}
           </>}
+          {d.outline && <WeekVideos ctx={videos} />}
           <TutorPanel courseId={String(id)} />
           <p><a href="/learn/quiz">Quizzes</a></p>
         </>}</Gate>

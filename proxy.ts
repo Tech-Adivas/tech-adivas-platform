@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {PUBLIC_HIDDEN} from './lib/taxonomy';
 import {networkKey} from './lib/network';
+import {moduleVideosEnabled,isVideoAddress,isVideoPage,videoPolicy} from './lib/features';
 // Pages the school site no longer has, and where each one now goes. Audience pages keep their audience filter on the course list.
 const AUDIENCE_OF:Record<string,string>={college:'college',career:'college',work:'professional',restart:'professional',business:'professional','my-child':'school'};
 const RETIRED_ROUTES=new Set(['data-analytics-bi','workplace-ai','ai-digital-explorer-kids','school-ai-coding']);
@@ -28,6 +29,9 @@ export async function verifyPageGate(request:Request,limitedFn?:(key:string,max:
 // Optional separate Cloud Run services share an image, with distinct route surfaces.
 export function proxy(request:NextRequest):NextResponse|Promise<NextResponse>{
  const path=request.nextUrl.pathname,surface=process.env.APP_SURFACE;
+ // Module videos ship dark: until MODULE_VIDEOS_ENABLED is on, their API and staff screen do not exist (404) on any site.
+ const videos=moduleVideosEnabled();
+ if(!videos&&isVideoAddress(path))return new NextResponse('Not found',{status:404});
  const redirect=(origin:string|undefined,target:string)=>origin?NextResponse.redirect(new URL(target,origin)):new NextResponse('This website section is unavailable.',{status:404});
  // One address per site: the corporate site answers on www.techadivas.com only (CANONICAL_URL); the bare domain redirects there permanently, so search engines never see two copies.
  const canonical=process.env.CANONICAL_URL,host=(request.headers.get('host')||'').toLowerCase().split(':')[0];
@@ -44,7 +48,7 @@ export function proxy(request:NextRequest):NextResponse|Promise<NextResponse>{
   if(!own)return new NextResponse('This website section is unavailable.',{status:404});
  }else if((surface==='education'||surface==='engineering')&&(path==='/tcps'||path.startsWith('/tcps/')))return new NextResponse('This website section is unavailable.',{status:404});
  if(surface==='engineering'){
-  if(['/api/lms','/api/recruiter','/api/fees','/api/commercial','/api/courses','/api/leads','/api/desk','/api/audit','/api/question-coverage','/api/quiz','/api/learn','/api/ops','/api/certs','/api/files','/api/parent','/api/guardians','/api/studio','/api/notifications','/api/tutor','/api/interview','/api/passport','/api/placement','/api/outbox','/api/announcements','/api/ai','/api/profile','/api/exports','/api/verify','/api/work','/api/admissions','/api/calendar','/api/messaging'].some(p=>path===p||path.startsWith(p+'/')))return new NextResponse('Not found',{status:404});
+  if(['/api/lms','/api/recruiter','/api/fees','/api/commercial','/api/courses','/api/leads','/api/desk','/api/audit','/api/question-coverage','/api/quiz','/api/learn','/api/ops','/api/certs','/api/files','/api/parent','/api/guardians','/api/studio','/api/notifications','/api/tutor','/api/interview','/api/passport','/api/placement','/api/outbox','/api/announcements','/api/ai','/api/profile','/api/exports','/api/verify','/api/work','/api/admissions','/api/calendar','/api/messaging','/api/video'].some(p=>path===p||path.startsWith(p+'/')))return new NextResponse('Not found',{status:404});
   if(path.startsWith('/school')||path.startsWith('/trainer')||path.startsWith('/recruiter')||path.startsWith('/parent')||path.startsWith('/verify')||path==='/learn'||path.startsWith('/learn/')||path==='/admin'||path.startsWith('/admin/'))return redirect(process.env.EDUCATION_URL,path+request.nextUrl.search);
  }
  if(surface==='education'){
@@ -59,6 +63,8 @@ export function proxy(request:NextRequest):NextResponse|Promise<NextResponse>{
   if(path==='/services'||path.startsWith('/services/')||path==='/contact'||path==='/readiness'||path==='/privacy')return redirect(process.env.ENGINEERING_URL,path+request.nextUrl.search);
  }
  if(surface!=='engineering'&&surface!=='tcps'&&['GET','HEAD'].includes(request.method)&&VERIFY_PAGE.test(path))return verifyPageGate(request).then(r=>r??NextResponse.next());
+ // The YouTube player is allowed on the learner course page and the staff video screen only, and only while the feature is on.
+ if(videos&&surface!=='engineering'&&surface!=='tcps'&&isVideoPage(path)){const r=NextResponse.next();r.headers.set('Content-Security-Policy',videoPolicy());return r}
  return NextResponse.next();
 }
 export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|brand/|fonts/).*)']};

@@ -66,12 +66,15 @@ export const initialFees: Record<string, number> = {
   "ai-for-sales-marketing": 10900,
   "ai-for-hr": 10900,
   "ai-productivity": 9900,
-  "ai-content-design": 10900,
   "ai-creative-coding-teens": 10900,
   "ai-workflow-automation": 14900,
   "ai-business-data-analysis": 15900,
   "rag-quality-evaluation": 17900,
   "ai-security-reliability": 17900,
   "digital-marketing": 18900,
+  // Proposed fees for two new programmes (2026-10-25). They are NOT inserted into production: set them through the fee proposal and approval workflow after the owner decides.
+  "ai-everyday-basics": 1900,
+  "ops-supply-chain-analytics": 14900,
+  "ai-prompt-engineering": 6900,
   "ai-agents-builder": 20900,
 };

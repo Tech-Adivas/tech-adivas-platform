@@ -64,7 +64,7 @@ export async function setBatchMeeting(db: Db, actor: Actor | null, batchId: stri
  */
 export async function joinSession(db: Db, actor: Actor | null, sessionId: string, now = Date.now()) {
   if (!actor) throw new Denied(403, 'Sign in to continue.');
-  const s = await db.prepare(`SELECT s.id,s.batch_id,s.starts,s.ends,s.status,s.trainer_id,coalesce(s.meeting_url,b.default_meeting_url) AS url FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?`).bind(sessionId).first<any>();
+  const s = await db.prepare(`SELECT s.id,s.batch_id,s.starts,s.ends,s.status,s.trainer_id,s.meet_source,coalesce(s.meeting_url,b.default_meeting_url) AS url FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?`).bind(sessionId).first<any>();
   if (!s) throw new Denied(404, 'Class not found.');
   const learner = actor.role === 'learner';
   if (learner) {
@@ -76,5 +76,7 @@ export async function joinSession(db: Db, actor: Actor | null, sessionId: string
   if (learner && now < starts - JOIN_EARLY_MS) throw new Denied(409, `Joining opens 15 minutes before the class (${new Date(starts - JOIN_EARLY_MS).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit'})}).`);
   if (learner && now > ends + JOIN_LATE_MS) throw new Denied(409, 'This class has ended.');
   if (learner) await db.prepare('INSERT INTO session_joins(session_id,student_id,first_joined,last_joined,clicks) VALUES(?,?,?,?,1) ON CONFLICT(session_id,student_id) DO UPDATE SET last_joined=EXCLUDED.last_joined,clicks=session_joins.clicks+1').bind(sessionId, actor.id, now, now).run();
+  // Classes made with a Google Meet link (lib/live-meet.ts) also record attendance on the first join: present, or late after the first 10 minutes. A trainer's own mark is never overwritten.
+  if (learner && s.meet_source) await db.prepare("INSERT INTO attendance(session_id,student_id,status,marked_by,marked_at,source) VALUES(?,?,?,?,?,'join') ON CONFLICT(session_id,student_id) DO NOTHING").bind(sessionId, actor.id, now > starts + 600_000 ? 'late' : 'present', actor.id, now).run();
   return {url: s.url as string, host: hostOf(s.url)};
 }

@@ -66,7 +66,7 @@ test('the old five-question weekly checkpoint page is no longer a learner tab', 
 test('the staff sidebar covers every destination of a role, in sensible groups, with no empty group and no other role\'s pages', () => {
   for (const role of ['super_admin', 'institute_admin', 'admin', 'academic_head', 'trainer', 'counsellor', 'finance_admin']) {
     const groups = nav.staffGroups(role), hrefs = groups.flatMap(g => g.items.map(i => i.href));
-    for (const l of nav.linksFor(role)) assert.ok(hrefs.includes(l.href), role + ' sidebar lacks ' + l.href);
+    for (const l of nav.linksFor(role)) assert.ok(l.href !== '/admin/videos' && hrefs.includes(l.href), role + ' sidebar lacks ' + l.href);
     assert.ok(groups.length && groups.every(g => g.items.length), role + ' has no empty groups'); assert.equal(new Set(hrefs).size, hrefs.length, role + ' has no duplicates');
     assert.ok(hrefs.every(h => h.startsWith('/admin') || h.startsWith('/trainer')), role);
   }

@@ -1,13 +1,11 @@
-import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight} from 'lucide-react';
+import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, MapPin, Users, Brain, CodeXml, ChartColumn, Cloud, MessageCircle} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
-import {QuickContact} from './quick-contact';
 import {PathFinder} from './path-finder-client';
 import {WhatsAppCta, StickyWhatsApp} from './whatsapp-cta';
 import {TrackView} from './track';
 import {Wreath, WreathFront} from './canvas-art';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
-import {OFFICE_ADDRESS, OPENING_HOURS, CONTACT_PHONE, CONTACT_PHONE_LABEL} from '@/lib/site';
 
 /** An outcome line ended at a complete phrase: drops a trailing ellipsis and any dangling joining word, then closes with a full stop. */
 const tidy = (s: string) => { let t = s.replace(/…$/, '').trim(); if (t.length > 84) { const head = t.slice(0, 96), comma = head.lastIndexOf(','); t = comma >= 40 ? head.slice(0, comma) : t.slice(0, 84).replace(/\s+\S*$/, ''); } for (let i = 0; i < 4; i++) t = t.replace(/[\s,;:]+(and|or|with|to|for|of|a|an|the|in|on|using|by|from)$/i, '').replace(/[,;:\s]+$/, ''); return /[.!?]$/.test(t) ? t : t + '.'; };
@@ -24,6 +22,20 @@ const different = [
   {t: 'Practice first', d: 'Guided labs, a Checkpoint and a Portfolio Project in every course.'},
   {t: 'Written by engineers', d: 'Courses are written by Tech Adivas engineers; expert review is in progress.'},
   {t: 'A person to ask', d: 'A counsellor in Anna Nagar confirms fee, batch and entry level with you.'},
+];
+/** Facts a visitor can verify on this site, shown as a strip under the hero. No figures, no claims about outcomes. */
+const trust = [
+  {i: MapPin, t: 'Classroom training', d: 'Anna Nagar, Madurai'},
+  {i: FlaskConical, t: 'Practice in every course', d: 'Guided labs, a Checkpoint and a Portfolio Project'},
+  {i: Users, t: 'A person to ask', d: 'A counsellor confirms fee, batch and entry level'},
+  {i: MessageCircle, t: 'Online batches', d: 'Ask the counsellor what is available'},
+];
+/** Four learning tracks, each with the real course pages that belong to it. */
+const tracks = [
+  {i: Brain, t: 'AI & Generative AI', d: 'Prompting, retrieval, agents and AI applications that you test and secure.', ids: ['generative-ai', 'ai-machine-learning']},
+  {i: CodeXml, t: 'Software & Full-Stack', d: 'Build, secure and deploy web applications from a Python or Java back end.', ids: ['python-full-stack-genai', 'java-full-stack-ai']},
+  {i: ChartColumn, t: 'Data & Analytics', d: 'Analyse data with SQL, Excel, Power BI and Python, and defend your numbers.', ids: ['data-science', 'data-analytics-power-bi']},
+  {i: Cloud, t: 'Cloud & DevOps', d: 'Containers, pipelines and deployments that you can show in a portfolio.', ids: ['cloud-devops']},
 ];
 /** The four courses people most often already know about, each a real course page. */
 const QUICK = ['python-full-stack-genai', 'generative-ai', 'data-science', 'cloud-devops'] as const;
@@ -63,7 +75,9 @@ export async function SchoolHome() {
       </aside><WreathFront /></div></div>
       </div></div></section>
 
-      <section id="find" className="sh-sec cv-find" aria-labelledby="sh-find"><div className="container sh-wrap">
+      <section className="ce-trust" aria-label="At a glance"><div className="container"><ul className="ce-trust-row">{trust.map(x => <li key={x.t}><span className="ce-ic" aria-hidden="true"><x.i size={20} /></span><div><strong>{x.t}</strong><span>{x.d}</span></div></li>)}</ul></div></section>
+
+      <section id="find" className="sh-sec ce-sec ce-white cv-find" aria-labelledby="sh-find"><div className="container sh-wrap">
         <p className="sh-eyebrow">Find my course</p>
         <h2 id="sh-find">Start with what you want to build.</h2>
         <PathFinder courses={courses} name="home" variant="chat" />
@@ -72,37 +86,34 @@ export async function SchoolHome() {
         </nav>
       </div></section>
 
-      <section className="sh-sec cv-try" aria-labelledby="sh-try"><div className="container sh-wrap">
+      <section className="sh-sec ce-sec ce-page ce-tracks" aria-labelledby="sh-tracks"><div className="container sh-wrap">
+        <p className="sh-eyebrow">Learning tracks</p>
+        <h2 id="sh-tracks">Choose a track and build real skills.</h2>
+        <ul className="ce-tracks-grid row g-4">{tracks.map((t, i) => <li key={t.t} className="col-12 col-md-6 col-xl-3"><div className="ce-track" data-k={i}>
+          <span className="ce-ic" aria-hidden="true"><t.i size={22} /></span>
+          <h3>{t.t}</h3><p>{t.d}</p>
+          <ul className="ce-track-links">{t.ids.filter(id => byId(id)).map(id => <li key={id}><a href={'/school/courses/' + id}>{short(byId(id)!.title.split(' - ')[0])}<ArrowRight size={15} aria-hidden="true" /></a></li>)}</ul>
+        </div></li>)}</ul>
+      </div></section>
+
+      <section className="sh-sec ce-sec ce-tint cv-try" aria-labelledby="sh-try"><div className="container sh-wrap">
         <h2 id="sh-try">Try a little. Discover a lot.</h2>
         <SampleActivity picks={picks} />
       </div></section>
 
-      <section className="sh-sec" aria-labelledby="sh-why"><div className="container sh-wrap">
+      <section className="sh-sec ce-sec ce-dark" aria-labelledby="sh-why"><div className="container sh-wrap">
         <h2 id="sh-why">Why ADIVAS is different.</h2>
         <ul className="sh-why3 row g-4">{different.map((x, i) => <li key={x.t} className={"col-12 col-md-6 col-lg-4" + (i === 1 ? " is-ink" : "")}><div className="gz-tile" data-k={i}><h3>{x.t}</h3><p>{x.d}</p></div></li>)}</ul>
       </div></section>
 
-      <section className="sh-sec" aria-labelledby="sh-proj"><div className="container sh-wrap">
+      <section className="sh-sec ce-sec ce-white" aria-labelledby="sh-proj"><div className="container sh-wrap">
         <h2 id="sh-proj">What you could build.</h2>
         <ul className="sh-projects row g-4">{cards.filter(c => c.project).slice(0, 4).map((c, i) => <li key={c.id} className="col-12 col-md-6"><a href={'/school/courses/' + c.id} data-k={i}><span className="tag-row"><small className="cc-tag">Project</small></span><b>{c.project}</b></a></li>)}</ul>
       </div></section>
 
-      <section className="sh-sec sh-alt" aria-labelledby="sh-trust"><div className="container sh-wrap"><div className="row g-4 align-items-center sh-visit">
-        <div className="col-12 col-lg-6 order-2 order-lg-1">
-          <h2 id="sh-trust">Visit us in Madurai.</h2>
-          <p className="sh-sub">Backed by Tech Adivas Software Solutions Pvt Ltd. Written by Tech Adivas engineers · expert review in progress.</p>
-          <address>{OFFICE_ADDRESS.line1}<br />{OFFICE_ADDRESS.line2}<br />{OFFICE_ADDRESS.line3}<br /><a href={`tel:${CONTACT_PHONE}`}>{CONTACT_PHONE_LABEL}</a></address>
-          <dl className="sh-hours" aria-label="Opening hours">{OPENING_HOURS.map(h => <div key={h.days}><dt>{h.days}</dt><dd>{h.label}</dd></div>)}<div><dt>Sunday</dt><dd>Closed</dd></div></dl>
-          <QuickContact />
-        </div>
-      </div></div></section>
-
-      <section className="sh-sec sh-final cv-cta" aria-labelledby="sh-final"><div className="container sh-wrap">
-        <h2 id="sh-final">Like this direction? Let&rsquo;s make a learning plan.</h2>
-        <div className="rh-cta">
-          <WhatsAppCta kind="counselling" className="sh-btn cv-navy" label="Chat with a Counsellor on WhatsApp" />
-          <a className="sh-btn cv-white" href="/school/contact">Request a callback <ArrowRight size={16} aria-hidden="true" /></a>
-        </div>
+      <section className="ce-cta" aria-labelledby="sh-cta"><div className="container ce-cta-in">
+        <div><h2 id="sh-cta">Not sure which course fits you?</h2><p>A counsellor in Anna Nagar confirms the fee, the next batch and the entry level with you. No phone number is needed to explore.</p></div>
+        <div className="ce-cta-btns"><WhatsAppCta kind="counselling" label="Talk to a counsellor" /><a className="sh-btn" href="/school/courses">Explore courses</a></div>
       </div></section>
     </main>
     <StickyWhatsApp />

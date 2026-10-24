@@ -779,7 +779,7 @@ const existingCatalogue = [
   },
   {
     "id": "generative-ai",
-    "title": "Generative AI",
+    "title": "Applied Generative AI with Python",
     "category": "Other Courses",
     "duration": "2 months · 96 training hrs",
     "hours": 96,
@@ -882,7 +882,7 @@ const existingCatalogue = [
   },
   {
     "id": "data-science",
-    "title": "Data Science",
+    "title": "Applied Data Science & Machine Learning Systems",
     "category": "Other Courses",
     "duration": "6 months · 312 training hrs",
     "hours": 312,
