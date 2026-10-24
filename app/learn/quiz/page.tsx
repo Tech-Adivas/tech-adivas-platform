@@ -44,8 +44,6 @@ export default function QuizPage() {
 
   async function submit(auto = false) {
     if (!att || submitting.current) return;
-    const blank = att.questions.filter((q: any) => { const a = answers[q.id]; return q.type === 'mcq' ? a === undefined : q.type === 'multi' ? !(Array.isArray(a) && a.length) : q.type === 'match' ? !(Array.isArray(a) && a.length === q.en.lefts.length && a.every((x: number) => x >= 0)) : false; }).length;
-    if (!auto && !window.confirm((blank ? `${blank} ${T.unanswered}\n\n` : '') + T.confirm)) return;
     submitting.current = true; setSubmitFailed(false);
     try {
       await api('/api/quiz', {action: 'submit', attemptId: att.attemptId, answers});
