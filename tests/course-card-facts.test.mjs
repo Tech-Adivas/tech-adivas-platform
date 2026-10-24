@@ -4,13 +4,12 @@ import {readFileSync} from 'node:fs';
 import {loadCourseContent} from '../lib/course-content-server.ts';
 import {cardFacts} from '../lib/course-card-facts.ts';
 
-test('card lines come from the course itself, with roles when its career line names them and skills otherwise', () => {
+test('card lines come from the course itself, with roles only when its career line names them', () => {
   const ds = cardFacts(loadCourseContent('data-science'));
   assert.match(ds.ship, /churn/i);
   assert.match(ds.roles, /junior data analyst/);
-  assert.equal(ds.skills, undefined);
   const ai = cardFacts(loadCourseContent('ai-machine-learning'));
-  assert.ok(ai.ship && !ai.roles && ai.skills.split(' · ').length === 3);
+  assert.ok(ai.ship && !ai.roles && !('skills' in ai));
   assert.deepEqual(cardFacts(null), {});
 });
 
