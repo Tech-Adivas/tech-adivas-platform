@@ -10,6 +10,11 @@ export function publicCourseOverview(c: CourseContent) {
   concepts:c.weeks.map(w=>({week:w.n,title:concise(w.title,110),concept:concise(c.outcomes.find(o=>o.id===w.outcomes[0])?.text || c.oneLineOutcome)})),
   samples:c.lessons.filter(l=>!l.id||l.sample).slice(0,2).map(l=>({week:l.week,title:l.title,explain:l.explain,worked:l.worked})),
   trial:['school','college','professional'].filter(t=>c.audiences.some(a=>a.tier===t)).flatMap(t=>c.questions.filter(q=>q.tier===t&&!isQuarantined(c.id,q.id)).slice(0,1)),
+  // The first project as a brief: what you start with, the steps, what you hand in. The rubric and the extension stay in the signed-in view.
+  ship:c.projects[0]?{title:c.projects[0].title,problem:c.projects[0].problem,start:c.projects[0].sampleInput,tasks:c.projects[0].tasks.slice(0,4).map(t=>concise(t,150)),deliver:c.projects[0].expectedOutput}:null,
+  // Roles and the skills this course assesses, from the course's own career lines and question skills. No salary or job-count figures.
+  careers:c.careerOutcomes.slice(0,3),
+  skills:[...c.questions.filter(q=>!isQuarantined(c.id,q.id)).reduce((m,q)=>m.set(q.skill,(m.get(q.skill)||0)+1),new Map<string,number>())].filter(([k])=>!!k&&/^[\x20-\x7E]+$/.test(k)).sort((x,y)=>y[1]-x[1]).slice(0,8).map(([k])=>k),
   project:c.projects[0]?.title || 'Reviewed practical portfolio',draft:c.status!=='approved',reviewed:c.status==='approved'?c.reviewed||'':''
  };
 }

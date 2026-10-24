@@ -9,8 +9,9 @@ const S = await load('seo'), T = await load('taxonomy'), P = await load('pdf-tex
 
 test('the public overview that feeds the syllabus PDF holds no private plan', () => {
   const content = C.loadCourseContent('tally-prime-gst'), overview = O.publicCourseOverview(content);
-  assert.deepEqual(Object.keys(overview).sort(), ['concepts', 'draft', 'modules', 'outcome', 'outcomes', 'prerequisites', 'project', 'reviewed', 'samples', 'trial']);
+  assert.deepEqual(Object.keys(overview).sort(), ['careers', 'concepts', 'draft', 'modules', 'outcome', 'outcomes', 'prerequisites', 'project', 'reviewed', 'samples', 'ship', 'skills', 'trial']);
   const text = JSON.stringify(overview);
+  assert.ok(!('rubric' in (overview.ship || {})) && !('extension' in (overview.ship || {})), 'the project rubric and extension stay private');
   assert.ok(!text.includes(content.weeks[0].lab.slice(0, 40)) && !text.includes(content.weeks[0].checkpoint.slice(0, 40)), 'no weekly lab or checkpoint');
 });
 
