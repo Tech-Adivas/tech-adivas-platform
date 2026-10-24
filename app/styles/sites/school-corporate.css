@@ -1,0 +1,114 @@
+/* ADIVAS school website, release 80: "Corporate edtech" look for the home page. Loads LAST.
+   Light mode: deep navy hero and bands, white cards, one red accent, cool grey page. Dark mode keeps the Canvas look and only gets the new sections.
+   Source of the colours: brand red #da0202 and charcoal from docs/adivas/18-DESIGN-SYSTEM.md; navy is the corporate tint of the same charcoal family. */
+
+/* ---------- 1. Tokens (light only): every --gz-* rule across the school site recolours from here ---------- */
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]){
+  --gz-page:#F4F6FA;--gz-tint:#E8EDF5;--gz-card:#fff;--gz-line:#D3DBE8;--gz-ink:#0B1B3A;--gz-text:#2B3A55;--gz-muted:#3F4D68;
+  --gz-ind:#1D4ED8;--gz-ind-t:#1E40AF;--gz-link:#1D4ED8;--cv-bubble:#E8EEF8;
+  --ce-navy:#0B1B3A;--ce-navy-2:#12294F;--ce-navy-3:#1B3B6F;--ce-glow:rgba(218,2,2,.30);
+}
+
+/* ---------- 2. Header: crisp white with a hairline ---------- */
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .education-header{background:#fff!important;border-bottom:1px solid var(--gz-line)!important;box-shadow:0 1px 0 rgba(11,27,58,.04)}
+
+/* ---------- 3. Hero: navy band with a faint grid and a red glow ---------- */
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh{background:var(--ce-navy-2)!important;background-image:none!important;border:0!important;position:relative;overflow:hidden;padding-block:0 24px!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(135deg,var(--ce-navy) 0%,var(--ce-navy-2) 58%,var(--ce-navy-3) 100%)!important;background-size:44px 44px,44px 44px,100% 100%!important;-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh::after{content:"";position:absolute;right:-8%;top:-30%;width:640px;height:640px;border-radius:50%;background:radial-gradient(closest-side,var(--ce-glow),transparent 70%);pointer-events:none;z-index:0}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh .rh-in{position:relative;z-index:1}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh h1,
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh h1 em{color:#fff!important;-webkit-text-fill-color:#fff!important;font-style:normal}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh h1 .hl-mark{background:none!important;box-shadow:inset 0 -.26em 0 rgba(218,2,2,.9);color:#fff!important;-webkit-text-fill-color:#fff!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh .rh-kicker{color:#FFA39B!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh .rh-lede{color:#D5E0F4!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh .rh-trust{color:#C3D1EA!important;border-top-color:rgba(255,255,255,.2)!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh .rh-trust strong{color:#fff!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh .rh-modes{color:#AEBFDB!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh .sh-btn:not(.red){background:transparent!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.62)!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh .sh-btn:not(.red):hover{background:rgba(255,255,255,.14)!important;color:#fff!important}
+
+/* ---------- 4. Trust strip: overlaps the hero, facts only ---------- */
+html:root:root:root:root[data-surface=education] .ce-trust{position:relative;z-index:2;margin-top:24px}
+html:root:root:root:root[data-surface=education] .ce-trust-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--gz-card);border:1px solid var(--gz-line);border-radius:16px;box-shadow:0 18px 40px rgba(11,27,58,.16);overflow:hidden}
+html:root:root:root:root[data-surface=education] .ce-trust-row li{display:flex;gap:14px;align-items:center;padding:18px 22px;border-left:1px solid var(--gz-line);margin:0}
+html:root:root:root:root[data-surface=education] .ce-trust-row li:first-child{border-left:0}
+html:root:root:root:root[data-surface=education] .ce-trust-row strong{display:block;font-size:.9375rem;line-height:1.3;color:var(--gz-ink)}
+html:root:root:root:root[data-surface=education] .ce-trust-row li span:not(.ce-ic){display:block;margin-top:2px;font-size:.8125rem;line-height:1.45;color:var(--gz-muted)}
+html:root:root:root:root[data-surface=education] .ce-ic{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#FDECEC;color:#A80000}
+html:root:root:root:root[data-surface=education][data-theme=dark] .ce-ic{background:rgba(255,107,100,.14);color:#FF8F89}
+@media(max-width:991.98px){html:root:root:root:root[data-surface=education] .ce-trust-row{grid-template-columns:repeat(2,1fr)}
+  html:root:root:root:root[data-surface=education] .ce-trust-row li:nth-child(odd){border-left:0}
+  html:root:root:root:root[data-surface=education] .ce-trust-row li:nth-child(n+3){border-top:1px solid var(--gz-line)}}
+@media(max-width:575.98px){html:root:root:root:root[data-surface=education] .ce-trust{margin-top:-28px}
+  html:root:root:root:root[data-surface=education] .ce-trust-row{grid-template-columns:1fr}
+  html:root:root:root:root[data-surface=education] .ce-trust-row li{border-left:0;border-top:1px solid var(--gz-line)}
+  html:root:root:root:root[data-surface=education] .ce-trust-row li:first-child{border-top:0}}
+
+/* ---------- 5. Section bands: white, cool grey, navy, white ---------- */
+html:root:root:root:root[data-surface=education] main .ce-sec{padding-block:clamp(36px,4.2vw,52px)!important}
+html:root:root:root:root[data-surface=education] main .ce-sec h2{font-size:clamp(1.5rem,2.1vw,1.875rem)!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) main .ce-white{background:#fff!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) main .ce-page{background:var(--gz-page)!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) main .ce-tint{background:var(--gz-tint)!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) main .ce-dark{background:var(--ce-navy-2)!important;color:#fff}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) main .ce-dark :is(h2,.sh-eyebrow){color:#fff!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) main .ce-dark .gz-tile{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) main .ce-dark .gz-tile h3{color:#fff!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) main .ce-dark .gz-tile p{color:#CBD8EF!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) main .ce-dark .is-ink .gz-tile{background:rgba(218,2,2,.2)!important;border-color:rgba(255,150,142,.5)!important}
+html:root:root:root:root[data-surface=education][data-theme=dark] main :is(.ce-white,.ce-page){background:var(--gz-page)!important}
+html:root:root:root:root[data-surface=education][data-theme=dark] main :is(.ce-tint,.ce-dark){background:var(--gz-tint)!important}
+
+/* ---------- 6. Learning tracks ---------- */
+html:root:root:root:root[data-surface=education] .ce-tracks-grid{list-style:none;margin-top:24px;padding:0}
+html:root:root:root:root[data-surface=education] .ce-tracks-grid>li{margin:0}
+html:root:root:root:root[data-surface=education] .ce-track{--ce-c:#1D4ED8;height:100%;background:var(--gz-card);border:1px solid var(--gz-line);border-top:4px solid var(--ce-c);border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(11,27,58,.05);transition:transform .2s ease-out,box-shadow .2s ease-out}
+html:root:root:root:root[data-surface=education] .ce-track:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(11,27,58,.13)}
+html:root:root:root:root[data-surface=education] .ce-track[data-k="1"]{--ce-c:#C20000}
+html:root:root:root:root[data-surface=education] .ce-track[data-k="2"]{--ce-c:#0F766E}
+html:root:root:root:root[data-surface=education] .ce-track[data-k="3"]{--ce-c:#475569}
+html:root:root:root:root[data-surface=education] .ce-track .ce-ic{background:color-mix(in srgb,var(--ce-c) 12%,var(--gz-card));color:var(--ce-c)}
+html:root:root:root:root[data-surface=education][data-theme=dark] .ce-track{--ce-c:#8FB0FF}
+html:root:root:root:root[data-surface=education][data-theme=dark] .ce-track[data-k="1"]{--ce-c:#FF8F89}
+html:root:root:root:root[data-surface=education][data-theme=dark] .ce-track[data-k="2"]{--ce-c:#4FD1C5}
+html:root:root:root:root[data-surface=education][data-theme=dark] .ce-track[data-k="3"]{--ce-c:#B6C2D9}
+html:root:root:root:root[data-surface=education] .ce-track h3{margin:14px 0 6px;font-size:1.125rem}
+html:root:root:root:root[data-surface=education] .ce-track p{margin:0 0 14px;font-size:.9375rem;line-height:1.55;color:var(--gz-text)}
+html:root:root:root:root[data-surface=education] .ce-track-links{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid var(--gz-line);display:grid;gap:0}
+html:root:root:root:root[data-surface=education] .ce-track-links li{margin:0}
+html:root:root:root:root[data-surface=education] .ce-track-links a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;color:var(--gz-ink)!important;font-weight:700;font-size:.9375rem;text-decoration:none}
+html:root:root:root:root[data-surface=education] .ce-track-links a:hover{color:var(--ce-c)!important}
+
+/* ---------- 7. Closing band ---------- */
+html:root:root:root:root[data-surface=education] .ce-cta{position:relative;isolation:isolate;overflow:hidden;background:#12294F;color:#fff;padding-block:clamp(36px,4.2vw,52px)}
+html:root:root:root:root[data-surface=education] .ce-cta::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(120deg,#0B1B3A 0%,#1B2F5C 62%,#3A1424 100%)}
+html:root:root:root:root[data-surface=education] .ce-cta-in{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+html:root:root:root:root[data-surface=education] .ce-cta h2{margin:0 0 8px;font-size:clamp(1.5rem,2.1vw,1.875rem)!important;color:#fff!important}
+html:root:root:root:root[data-surface=education] .ce-cta p{margin:0;max-width:58ch;color:#D5E0F4!important}
+html:root:root:root:root[data-surface=education] .ce-cta-btns{display:flex;flex-wrap:wrap;gap:12px}
+html:root:root:root:root[data-surface=education] .ce-cta .sh-btn:not(.red){background:transparent!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.62)!important}
+html:root:root:root:root[data-surface=education] .ce-cta .sh-btn:not(.red):hover{background:rgba(255,255,255,.14)!important;color:#fff!important}
+@media(max-width:575.98px){html:root:root:root:root[data-surface=education] .ce-cta-btns .sh-btn{flex:1 1 100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){html:root:root:root:root[data-surface=education] .ce-track{transition:none}html:root:root:root:root[data-surface=education] .ce-track:hover{transform:none}}
+
+/* ---------- 8. Polish after review: spacing under section titles, one accent on project cards, calm footer ---------- */
+html:root:root:root:root[data-surface=education] main .ce-tracks .ce-tracks-grid{margin-top:28px!important}
+html:root:root:root:root[data-surface=education] main .ce-sec>.container>h2{margin-bottom:0}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .sh-projects a,
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .sh-projects a[data-k]{--ac:#1D4ED8;--ac-soft:#E8EEF8;--ac-ink:#1E40AF;border-top:4px solid #1D4ED8!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .sh-projects a::before{background:#1D4ED8!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .sh-projects .cc-tag{background:#E8EEF8!important;color:#1E3A8A!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .education-footer.ef{background:var(--gz-tint)!important;border-top:1px solid var(--gz-line)!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .education-footer.ef::before,
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .education-footer.ef::after,
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .education-footer .ef-glow{display:none!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .education-footer .ef-contact svg{color:#A80000!important}
+html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .education-footer .ef-h{color:#A80000!important}
+
+@media(max-width:575.98px){
+  html:root:root:root:root[data-surface=education] main .ce-sec{padding-block:30px!important}
+  html:root:root:root:root[data-surface=education] .ce-cta{padding-block:30px}
+  html:root:root:root:root[data-surface=education]:not([data-theme=dark]) .rh{padding-block:24px 24px!important}
+}
+

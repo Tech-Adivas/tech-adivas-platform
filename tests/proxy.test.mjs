@@ -8,11 +8,11 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {loadLib} from './load-ts.mjs';
 
-const load = await loadLib(['catalogue', 'taxonomy', 'sites', 'network']);
+const load = await loadLib(['catalogue', 'taxonomy', 'sites', 'network', 'features']);
 const T = await load('taxonomy'), S = await load('sites');
 const nextServer = pathToFileURL(createRequire(import.meta.url).resolve('next/server.js')).href;
 const out = ts.transpileModule(readFileSync('proxy.ts', 'utf8'), {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText
-  .replace("from 'next/server'", `from '${nextServer}'`).replace("from './lib/taxonomy'", "from './taxonomy.mjs'").replace("from './lib/network'", "from './network.mjs'");
+  .replace("from 'next/server'", `from '${nextServer}'`).replace("from './lib/taxonomy'", "from './taxonomy.mjs'").replace("from './lib/network'", "from './network.mjs'").replace("from './lib/features'", "from './features.mjs'");
 writeFileSync(join(load.dir, 'proxy.mjs'), out);
 const {proxy, verifyPageGate} = await load('proxy');
 const {NextRequest} = await import(nextServer);
@@ -20,10 +20,10 @@ const {NextRequest} = await import(nextServer);
 const HOST = 'https://tcps.example.test';
 const run = (surface, path, {method = 'GET', env = {}} = {}) => {
   const keep = {...process.env};
-  for (const k of ['APP_SURFACE', 'CANONICAL_URL', 'EDUCATION_URL', 'ENGINEERING_URL']) delete process.env[k];
+  for (const k of ['APP_SURFACE', 'CANONICAL_URL', 'EDUCATION_URL', 'ENGINEERING_URL', 'MODULE_VIDEOS_ENABLED']) delete process.env[k];
   if (surface) process.env.APP_SURFACE = surface;
   Object.assign(process.env, env);
-  try { return proxy(new NextRequest(HOST + path, {method})); } finally { for (const k of ['APP_SURFACE', 'CANONICAL_URL', 'EDUCATION_URL', 'ENGINEERING_URL']) { if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k]; } }
+  try { return proxy(new NextRequest(HOST + path, {method})); } finally { for (const k of ['APP_SURFACE', 'CANONICAL_URL', 'EDUCATION_URL', 'ENGINEERING_URL', 'MODULE_VIDEOS_ENABLED']) { if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k]; } }
 };
 const status = (r) => r.status;
 const rewritten = (r) => r.headers.get('x-middleware-rewrite');
@@ -108,4 +108,25 @@ test('the /verify/<code> page is rate-limited like the JSON check: plain 429 ove
 
 test('the corporate (engineering) site never serves the internal commercial or fee APIs', () => {
   for (const p of ['/api/commercial', '/api/commercial/x', '/api/fees']) assert.equal(status(run('engineering', p)), 404, p);
+});
+
+const on = {MODULE_VIDEOS_ENABLED: '1'};
+test('module videos ship OFF: /api/video and /admin/videos are 404 on every site unless MODULE_VIDEOS_ENABLED is set', () => {
+  for (const surface of ['education', 'engineering', 'tcps', undefined]) for (const p of ['/api/video', '/api/video/x', '/admin/videos', '/admin/videos/']) assert.equal(status(run(surface, p)), 404, `${surface} ${p} off by default`);
+  for (const v of ['', '0', 'false', 'no', 'off', 'maybe', ' ']) assert.equal(status(run('education', '/api/video', {env: {MODULE_VIDEOS_ENABLED: v}})), 404, 'value "' + v + '" is off');
+  assert.ok(passes(run('education', '/learn/course/x')), 'other pages are untouched');
+});
+test('module videos come on when MODULE_VIDEOS_ENABLED is set, and only then does the video page policy allow YouTube', () => {
+  for (const v of ['1', 'true', 'TRUE', 'yes', 'on']) assert.ok(passes(run('education', '/api/video', {env: {MODULE_VIDEOS_ENABLED: v}})), 'value ' + v);
+  assert.ok(passes(run('education', '/admin/videos', {env: on})));
+  const csp = (surface, p, env) => run(surface, p, {env}).headers.get('content-security-policy') || '';
+  for (const p of ['/learn/course/abc', '/admin/videos']) { const v = csp('education', p, on); assert.match(v, /youtube-nocookie\.com/); assert.match(v, /frame-ancestors 'none'/); assert.equal(csp('education', p, {}), '', 'no YouTube policy while off: ' + p); }
+  for (const p of ['/learn/home', '/learn', '/school', '/admin', '/learn/course/abc/x']) assert.equal(csp('education', p, on), '', 'no YouTube policy on ' + p);
+  assert.equal(csp('engineering', '/learn/course/abc', on), '');
+  assert.equal(status(run('engineering', '/api/video', {env: on})), 404, 'still never on the corporate site');
+});
+test('the module-video API is not served by the corporate (engineering) or TCPS sites', () => {
+  for (const p of ['/api/video', '/api/video/x']) assert.equal(status(run('engineering', p)), 404, 'engineering ' + p);
+  assert.equal(status(run('tcps', '/api/video')), 404, 'tcps /api/video');
+  assert.ok(passes(run('education', '/api/video', {env: on})), 'the school site (which hosts the learner portal) does when the feature is on');
 });

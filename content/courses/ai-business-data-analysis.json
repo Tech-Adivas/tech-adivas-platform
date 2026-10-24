@@ -37,8 +37,8 @@
   ],
   "tools": [
     "Institution-approved AI and document tools with access confirmed before the batch",
-    "Excel 365/2021 or LibreOffice Calc (free) for the spreadsheet and evidence log",
-    "SQLite with DB Browser for SQLite (free) for the SQL weeks, on a supervised practice workspace; no production credentials required"
+    "Excel 365/2021 or LibreOffice Calc (free) for the spreadsheet and evidence log. XLOOKUP is in Excel 365/2021 but older LibreOffice versions lack it (it arrived in version 24.8, to our knowledge), so the trainer confirms the version on lab machines and learners use INDEX with MATCH where XLOOKUP is missing",
+    "SQLite with DB Browser for SQLite (free) for the SQL weeks, on a supervised practice workspace; no production credentials required. The trainer installs the same DB Browser for SQLite version on every lab machine"
   ],
   "modules": [
     {
@@ -266,21 +266,29 @@
         "kind": "flow",
         "nodes": [
           {
-            "en": "Input",
-            "ta": "உள்ளீடு"
+            "en": "The owner's worry",
+            "ta": "உரிமையாளரின் கவலை"
           },
           {
-            "en": "Check",
-            "ta": "சரிபார்"
+            "en": "Write the decision: what and by when",
+            "ta": "முடிவை எழுது: என்ன, எப்போதுக்குள்"
           },
           {
-            "en": "Review",
-            "ta": "மீளாய்வு"
+            "en": "Choose 4 KPIs with unit, period and source",
+            "ta": "அலகு, காலம், மூலத்துடன் 4 KPI-களைத் தேர்ந்தெடு"
+          },
+          {
+            "en": "Confirm each KPI with the owner",
+            "ta": "ஒவ்வொரு KPI-யையும் உரிமையாளருடன் உறுதிசெய்"
+          },
+          {
+            "en": "Check the data can supply them",
+            "ta": "தரவு அவற்றை வழங்கும் என்று சரிபார்"
           }
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "From an owner's worry to a decision and checked KPIs",
+          "ta": "உரிமையாளரின் கவலையிலிருந்து முடிவு மற்றும் சரிபார்க்கப்பட்ட KPI-கள் வரை"
         }
       }
     },
@@ -309,24 +317,36 @@
         "Find three different spellings of the same category in a list and write one rule to unify them"
       ],
       "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Input",
-            "ta": "உள்ளீடு"
-          },
-          {
-            "en": "Check",
-            "ta": "சரிபார்"
-          },
-          {
-            "en": "Review",
-            "ta": "மீளாய்வு"
-          }
+        "kind": "table",
+        "head": [
+          "Column",
+          "Type",
+          "Allowed values",
+          "Fault found"
+        ],
+        "rows": [
+          [
+            "qty",
+            "Number",
+            "1 to 500",
+            "Blank and -3"
+          ],
+          [
+            "order_date",
+            "Date",
+            "dd/mm/yyyy",
+            "Dates stored as text"
+          ],
+          [
+            "payment_mode",
+            "Text",
+            "Cash, UPI, Card",
+            "cash and Cash"
+          ]
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "A data dictionary row for each column with the faults found when profiling",
+          "ta": "ஒவ்வொரு நெடுவரிசைக்கும் தரவு அகராதி வரிசை மற்றும் கண்டறிந்த தவறுகள்"
         }
       }
     },
@@ -359,21 +379,29 @@
         "kind": "flow",
         "nodes": [
           {
-            "en": "Input",
-            "ta": "உள்ளீடு"
+            "en": "AI drafts the formula",
+            "ta": "AI சூத்திரத்தை வரைகிறது"
           },
           {
-            "en": "Check",
-            "ta": "சரிபார்"
+            "en": "Calculate the first 10 rows by hand",
+            "ta": "முதல் 10 வரிசைகளைக் கையால் கணக்கிடு"
           },
           {
-            "en": "Review",
-            "ta": "மீளாய்வு"
+            "en": "Compare with a pivot table",
+            "ta": "pivot அட்டவணையுடன் ஒப்பிடு"
+          },
+          {
+            "en": "Find the short range or counted duplicates",
+            "ta": "குறுகிய வரம்பு அல்லது எண்ணிய நகல்களைக் கண்டுபிடி"
+          },
+          {
+            "en": "Fix it and write the formula check log",
+            "ta": "சரிசெய்து சூத்திர சரிபார்ப்புப் பதிவை எழுது"
           }
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "A formula from AI is checked three ways before it is trusted",
+          "ta": "AI தந்த சூத்திரம் நம்புவதற்கு முன் மூன்று வழிகளில் சரிபார்க்கப்படும்"
         }
       }
     },
@@ -405,21 +433,29 @@
         "kind": "flow",
         "nodes": [
           {
-            "en": "Input",
-            "ta": "உள்ளீடு"
+            "en": "Write what the result should look like",
+            "ta": "முடிவு எப்படி இருக்க வேண்டும் என்று எழுது"
           },
           {
-            "en": "Check",
-            "ta": "சரிபார்"
+            "en": "Run the join query",
+            "ta": "join query-ஐ இயக்கு"
           },
           {
-            "en": "Review",
-            "ta": "மீளாய்வு"
+            "en": "Reconcile row count and total to the spreadsheet",
+            "ta": "வரிசை எண்ணிக்கை, மொத்தத்தை spreadsheet-உடன் ஒப்பிடு"
+          },
+          {
+            "en": "If totals are higher, look for a repeated item_code",
+            "ta": "மொத்தம் அதிகமாக இருந்தால் மீண்டும் வந்த item_code-ஐத் தேடு"
+          },
+          {
+            "en": "Fix the data or the query and rerun",
+            "ta": "தரவையோ query-யையோ சரிசெய்து மீண்டும் இயக்கு"
           }
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "An AI-written SQL query is reconciled to the spreadsheet before it is trusted",
+          "ta": "AI எழுதிய SQL query நம்புவதற்கு முன் spreadsheet-உடன் ஒப்பிடப்படும்"
         }
       }
     },
@@ -448,24 +484,28 @@
         "Rerun your workbook on a file with one blank qty and list what changed"
       ],
       "diagram": {
-        "kind": "flow",
+        "kind": "layers",
         "nodes": [
           {
-            "en": "Input",
-            "ta": "உள்ளீடு"
+            "en": "Results sheet: totals and charts",
+            "ta": "Results தாள்: மொத்தங்கள், விளக்கப்படங்கள்"
           },
           {
-            "en": "Check",
-            "ta": "சரிபார்"
+            "en": "Clean sheet: formulas that trim, standardise and remove duplicates",
+            "ta": "Clean தாள்: ஒழுங்குபடுத்தி, தரப்படுத்தி, நகல்களை நீக்கும் சூத்திரங்கள்"
           },
           {
-            "en": "Review",
-            "ta": "மீளாய்வு"
+            "en": "Raw sheet: pasted data, never edited",
+            "ta": "Raw தாள்: ஒட்டிய தரவு, திருத்தப்படாது"
+          },
+          {
+            "en": "Change log: every step with row counts",
+            "ta": "Change log: ஒவ்வொரு படியும் வரிசை எண்ணிக்கையுடன்"
           }
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "Three sheets and a change log that let another person repeat the analysis",
+          "ta": "மற்றொருவர் பகுப்பாய்வை மீண்டும் செய்ய உதவும் மூன்று தாள்களும் மாற்றப் பதிவும்"
         }
       }
     },
@@ -494,24 +534,42 @@
         "Find two other explanations for a sales rise during Diwali week"
       ],
       "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Input",
-            "ta": "உள்ளீடு"
+        "kind": "compare",
+        "left": {
+          "title": {
+            "en": "The owner's chart",
+            "ta": "உரிமையாளரின் விளக்கப்படம்"
           },
-          {
-            "en": "Check",
-            "ta": "சரிபார்"
+          "items": [
+            {
+              "en": "Axis starts at 90",
+              "ta": "அச்சு 90-இல் தொடங்குகிறது"
+            },
+            {
+              "en": "One big month lifts the average",
+              "ta": "ஒரு பெரிய மாதம் சராசரியை உயர்த்துகிறது"
+            }
+          ]
+        },
+        "right": {
+          "title": {
+            "en": "A fair check",
+            "ta": "நியாயமான சரிபார்ப்பு"
           },
-          {
-            "en": "Review",
-            "ta": "மீளாய்வு"
-          }
-        ],
+          "items": [
+            {
+              "en": "Axis starts at zero",
+              "ta": "அச்சு பூஜ்யத்தில் தொடங்குகிறது"
+            },
+            {
+              "en": "Offer and non-offer months with the same school_open, average and median",
+              "ta": "school_open ஒன்றாக உள்ள சலுகை, சலுகையற்ற மாதங்கள்; சராசரி மற்றும் இடைநிலை"
+            }
+          ]
+        },
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "Comparing a misleading chart with a like-for-like check",
+          "ta": "தவறாக வழிநடத்தும் விளக்கப்படத்தை ஒத்த நிலை ஒப்பீட்டுடன் ஒப்பிடுதல்"
         }
       }
     },
@@ -540,24 +598,36 @@
         "Draft an AI-use disclosure line for a report where AI only polished wording"
       ],
       "diagram": {
-        "kind": "flow",
-        "nodes": [
-          {
-            "en": "Input",
-            "ta": "உள்ளீடு"
-          },
-          {
-            "en": "Check",
-            "ta": "சரிபார்"
-          },
-          {
-            "en": "Review",
-            "ta": "மீளாய்வு"
-          }
+        "kind": "table",
+        "head": [
+          "Claim",
+          "Number",
+          "Source",
+          "Status"
+        ],
+        "rows": [
+          [
+            "UPI was 38 percent of invoices",
+            "76 of 200",
+            "Results sheet, row 7",
+            "Checked"
+          ],
+          [
+            "Notebooks gave 41 percent of June sales",
+            "41 percent",
+            "Results sheet, row 3",
+            "Checked"
+          ],
+          [
+            "The offer raised sales by 30 percent",
+            "Not shown",
+            "No like-for-like data",
+            "Removed"
+          ]
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "A claim-to-evidence table where each claim has a number, a source and a status",
+          "ta": "ஒவ்வொரு கூற்றுக்கும் எண், மூலம், நிலை கொண்ட கூற்று-சான்று அட்டவணை"
         }
       }
     },
@@ -589,21 +659,29 @@
         "kind": "flow",
         "nodes": [
           {
-            "en": "Input",
-            "ta": "உள்ளீடு"
+            "en": "Deliver the full pack",
+            "ta": "முழுத் தொகுப்பை வழங்கு"
           },
           {
-            "en": "Check",
-            "ta": "சரிபார்"
+            "en": "Reviewer adds a month with a duplicate and a new category",
+            "ta": "மீளாய்வாளர் நகலும் புதிய பிரிவும் உள்ள மாதத்தைச் சேர்க்கிறார்"
           },
           {
-            "en": "Review",
-            "ta": "மீளாய்வு"
+            "en": "Rerun the workbook with no hand edits",
+            "ta": "கை திருத்தம் இல்லாமல் workbook-ஐ மீண்டும் இயக்கு"
+          },
+          {
+            "en": "Explain what changed and fix what broke",
+            "ta": "என்ன மாறியது என்று விளக்கி உடைந்ததைச் சரிசெய்"
+          },
+          {
+            "en": "Record the failure and the correction",
+            "ta": "தோல்வியையும் திருத்தத்தையும் பதிவு செய்"
           }
         ],
         "alt": {
-          "en": "Input is checked before review",
-          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+          "en": "The live changed-input rerun at the portfolio review",
+          "ta": "portfolio மீளாய்வில் மாற்றிய உள்ளீட்டுடன் நேரடி மீள்இயக்கம்"
         }
       }
     }
@@ -1417,6 +1495,262 @@
           "Report 247 and mention it in the limits"
         ],
         "explain": "Expected 250 - 4 = 246, so one duplicate got through. The rule must be fixed so the next rerun works, and the change logged. Hand edits and editing Raw break reproducibility."
+      }
+    },
+    {
+      "id": "college-11",
+      "week": 3,
+      "tier": "college",
+      "skill": "Spot a short range",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 3,
+      "en": {
+        "q": "An AI formula =SUMIFS(H2:H50,D2:D50,\"Notebook\") is used on data that runs to row 200. What is the fault?",
+        "options": [
+          "SUMIFS cannot take two ranges",
+          "\"Notebook\" must be in capitals",
+          "The formula needs a pivot table",
+          "The ranges stop at row 50, so later rows are left out"
+        ],
+        "explain": "The formula runs without an error but answers a smaller question. Extend the ranges (or use a table) and check against a pivot."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "An AI formula =SUMIFS(H2:H50,D2:D50,\"Notebook\") is used on data that runs to row 200. What is the fault?",
+        "options": [
+          "SUMIFS cannot take two ranges",
+          "\"Notebook\" must be in capitals",
+          "The formula needs a pivot table",
+          "The ranges stop at row 50, so later rows are left out"
+        ],
+        "explain": "The formula runs without an error but answers a smaller question. Extend the ranges (or use a table) and check against a pivot."
+      }
+    },
+    {
+      "id": "professional-11",
+      "week": 3,
+      "tier": "professional",
+      "skill": "Absolute references",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "Cell D2 holds =C2*B1, where B1 is the tax rate, and you copy it down. Row 3 becomes =C3*B2. What is the fix?",
+        "options": [
+          "Retype each row by hand",
+          "Write =C2*$B$1 so the rate cell stays fixed when copied",
+          "Move the tax rate to column C",
+          "Delete the formula"
+        ],
+        "explain": "A relative reference moves when copied. $B$1 stays fixed, so every row uses the same tax rate cell."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Cell D2 holds =C2*B1, where B1 is the tax rate, and you copy it down. Row 3 becomes =C3*B2. What is the fix?",
+        "options": [
+          "Retype each row by hand",
+          "Write =C2*$B$1 so the rate cell stays fixed when copied",
+          "Move the tax rate to column C",
+          "Delete the formula"
+        ],
+        "explain": "A relative reference moves when copied. $B$1 stays fixed, so every row uses the same tax rate cell."
+      }
+    },
+    {
+      "id": "college-12",
+      "week": 5,
+      "tier": "college",
+      "skill": "Define a duplicate",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 3,
+      "en": {
+        "q": "Invoice 1042 has two lines, one for item N-01 and one for item P-02. Your rule says a duplicate has the same invoice_no and the same item_code. Is this a duplicate?",
+        "options": [
+          "Yes, because the invoice number repeats",
+          "Yes, because the date is the same",
+          "It cannot be decided",
+          "No, the item codes differ, so these are two real lines"
+        ],
+        "explain": "One invoice can have many item lines. Only a row that repeats both the invoice number and the item code is a duplicate."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Invoice 1042 has two lines, one for item N-01 and one for item P-02. Your rule says a duplicate has the same invoice_no and the same item_code. Is this a duplicate?",
+        "options": [
+          "Yes, because the invoice number repeats",
+          "Yes, because the date is the same",
+          "It cannot be decided",
+          "No, the item codes differ, so these are two real lines"
+        ],
+        "explain": "One invoice can have many item lines. Only a row that repeats both the invoice number and the item code is a duplicate."
+      }
+    },
+    {
+      "id": "professional-12",
+      "week": 5,
+      "tier": "professional",
+      "skill": "Write a change log entry",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 2,
+      "en": {
+        "q": "Which change-log entry is the most useful?",
+        "options": [
+          "Cleaned the data",
+          "Fixed some duplicates",
+          "Removed 6 duplicate rows (same invoice_no and item_code), 200 rows down to 194, because the file was imported twice",
+          "Data is better now"
+        ],
+        "explain": "A good entry says what changed, how many rows, and why, so another person can repeat and check the step."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Which change-log entry is the most useful?",
+        "options": [
+          "Cleaned the data",
+          "Fixed some duplicates",
+          "Removed 6 duplicate rows (same invoice_no and item_code), 200 rows down to 194, because the file was imported twice",
+          "Data is better now"
+        ],
+        "explain": "A good entry says what changed, how many rows, and why, so another person can repeat and check the step."
+      }
+    },
+    {
+      "id": "college-13",
+      "week": 6,
+      "tier": "college",
+      "skill": "Chart axis",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "A bar chart compares ₹92,000 and ₹95,000 but its axis starts at 90,000, so the second bar looks twice as tall. What is the fix?",
+        "options": [
+          "Make the chart larger",
+          "Start the axis at zero",
+          "Remove the labels",
+          "Add more colours"
+        ],
+        "explain": "A truncated axis exaggerates small gaps. Bars should start at zero so their heights match their values."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "A bar chart compares ₹92,000 and ₹95,000 but its axis starts at 90,000, so the second bar looks twice as tall. What is the fix?",
+        "options": [
+          "Make the chart larger",
+          "Start the axis at zero",
+          "Remove the labels",
+          "Add more colours"
+        ],
+        "explain": "A truncated axis exaggerates small gaps. Bars should start at zero so their heights match their values."
+      }
+    },
+    {
+      "id": "professional-13",
+      "week": 6,
+      "tier": "professional",
+      "skill": "Average or median",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 3,
+      "en": {
+        "q": "Nine customers spend ₹100 each and one spends ₹10,000. Which number better describes a typical customer?",
+        "options": [
+          "The average, ₹1,090",
+          "The total, ₹10,900",
+          "The highest, ₹10,000",
+          "The median, ₹100"
+        ],
+        "explain": "One big spender pulls the average up. The median shows what a typical customer spends, and you show both."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Nine customers spend ₹100 each and one spends ₹10,000. Which number better describes a typical customer?",
+        "options": [
+          "The average, ₹1,090",
+          "The total, ₹10,900",
+          "The highest, ₹10,000",
+          "The median, ₹100"
+        ],
+        "explain": "One big spender pulls the average up. The median shows what a typical customer spends, and you show both."
+      }
+    },
+    {
+      "id": "college-14",
+      "week": 8,
+      "tier": "college",
+      "skill": "Handle a new category",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 0,
+      "en": {
+        "q": "At review the trainer adds a month with a new category \"Gift items\", and your Results sheet misses it. What is the best response?",
+        "options": [
+          "Update the category handling in the Clean sheet so it flows through, record it in the change log and rerun",
+          "Type the missing numbers into Results by hand",
+          "Delete the new rows",
+          "Tell the reviewer the data is wrong"
+        ],
+        "explain": "A repeatable workbook handles new data through formulas or recorded steps. Hand edits vanish next month and hide the problem."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "At review the trainer adds a month with a new category \"Gift items\", and your Results sheet misses it. What is the best response?",
+        "options": [
+          "Update the category handling in the Clean sheet so it flows through, record it in the change log and rerun",
+          "Type the missing numbers into Results by hand",
+          "Delete the new rows",
+          "Tell the reviewer the data is wrong"
+        ],
+        "explain": "A repeatable workbook handles new data through formulas or recorded steps. Hand edits vanish next month and hide the problem."
+      }
+    },
+    {
+      "id": "professional-14",
+      "week": 8,
+      "tier": "professional",
+      "skill": "Disclose AI use",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "Which AI-use disclosure is best in the owner report?",
+        "options": [
+          "AI was used",
+          "AI drafted two formulas and the wording of the summary; I checked the formulas against a pivot table and verified every number against the sheet",
+          "No AI was used",
+          "The AI is always correct"
+        ],
+        "explain": "A disclosure names which steps AI helped with and how you checked them, so the owner knows what was verified."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Which AI-use disclosure is best in the owner report?",
+        "options": [
+          "AI was used",
+          "AI drafted two formulas and the wording of the summary; I checked the formulas against a pivot table and verified every number against the sheet",
+          "No AI was used",
+          "The AI is always correct"
+        ],
+        "explain": "A disclosure names which steps AI helped with and how you checked them, so the owner knows what was verified."
       }
     }
   ],

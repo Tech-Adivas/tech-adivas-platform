@@ -4,6 +4,7 @@ import {modeLabel} from '@/lib/batch-labels';
 import {useParams} from 'next/navigation';
 import {Fragment, useEffect, useState} from 'react';
 import {JoinButton} from '@/app/join-button';
+import {LivePanel} from '@/app/live-panel';
 import {Gate, Msg, api, fmtDateTime, useLoad} from '@/app/portal-kit';
 
 /** The meeting link every class of an online batch uses, unless a class has its own. */
@@ -22,12 +23,15 @@ function BatchLink({batch, onSaved}: {batch: any; onSaved: () => void}) {
 function ClassDetails({s, onSaved}: {s: any; onSaved: () => void}) {
   const [f, setF] = useState({meetingUrl: s.meeting_url || '', recordingUrl: s.recording_url || '', notes: s.class_notes || ''}), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [busy, setBusy] = useState(false);
   return (
+    <>
+    <LivePanel s={s} onChanged={onSaved} />
     <form onSubmit={async e => { e.preventDefault(); setBusy(true); setMsg(null); try { await api('/api/ops', {action: 'set-session-online', sessionId: s.id, ...f}); setMsg({t: 'ok', m: 'Saved.'}); onSaved(); } catch (er) { setMsg({t: 'err', m: (er as Error).message}); } finally { setBusy(false); } }} style={{display: 'grid', gap: 8, maxWidth: 640}}>
       <label>Link for this class only (leave empty to use the batch link)<input type="url" value={f.meetingUrl} onChange={e => setF({...f, meetingUrl: e.target.value})} maxLength={500} /></label>
       <label>Recording link (after the class)<input type="url" value={f.recordingUrl} onChange={e => setF({...f, recordingUrl: e.target.value})} maxLength={500} placeholder="https://drive.google.com/..." /></label>
       <label>Class notes for learners (homework, key points)<textarea rows={4} value={f.notes} onChange={e => setF({...f, notes: e.target.value})} maxLength={3000} /></label>
       <Msg m={msg} /><p><button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button></p>
     </form>
+    </>
   );
 }
 

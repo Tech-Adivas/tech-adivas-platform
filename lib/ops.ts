@@ -360,7 +360,7 @@ export async function rescheduleSession(db: Db, actor: Actor | null, sessionId: 
 
 export async function batchSessions(db: Db, actor: Actor | null, batchId: string) {
   await batchAccess(db, actor, 'attendance.mark', batchId);
-  return (await db.prepare('SELECT s.id,s.starts,s.ends,s.topic,s.status,s.room_id,s.cancel_reason,s.meeting_url,s.recording_url,s.class_notes,r.name AS room FROM batch_sessions s LEFT JOIN rooms r ON r.id=s.room_id WHERE s.batch_id=? ORDER BY s.starts').bind(batchId).all()).results;
+  return (await db.prepare('SELECT s.id,s.starts,s.ends,s.topic,s.status,s.room_id,s.cancel_reason,s.meeting_url,s.recording_url,s.class_notes,s.module_week,s.meet_code,s.meet_source,(SELECT c.weeks FROM batches b JOIN courses c ON c.id=b.course_id WHERE b.id=s.batch_id) AS weeks,r.name AS room FROM batch_sessions s LEFT JOIN rooms r ON r.id=s.room_id WHERE s.batch_id=? ORDER BY s.starts').bind(batchId).all()).results;
 }
 
 // ---- attendance --------------------------------------------------------------------------------------------------------------

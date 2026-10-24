@@ -1,0 +1,87 @@
+/* ADIVAS school website, release 79: courses page, course cards, hero polish and one spacing rhythm. Loads LAST.
+   Source of the look: tokens from school-canvas.css (--gz-*). Public school pages only. */
+html:root:root:root[data-surface=education]{
+  --fx-gap:clamp(32px,4vw,48px);
+  --fx-card:var(--gz-card);--fx-art:var(--ca-a);
+
+  /* ---------- 1. One vertical rhythm for every public section ---------- */
+  & main .sh-sec{padding-block:var(--fx-gap)!important}
+  & main .sh-sec.cv-find{padding-top:calc(var(--fx-gap) - 8px)!important}
+  & main .sh-sec h2{margin-top:0}
+  & main .sh-sec>.container>h2+*{margin-top:20px}
+  & .sh-why3,.sh-projects{margin-top:20px}
+  & .education-footer.ef{padding-top:40px!important;margin-top:0!important}
+  & .cx-page{padding-block:clamp(24px,3.5vw,40px) var(--fx-gap)!important}
+  & .cx-head h1{margin-block:8px 10px}
+  & .cx-tabs{margin-block:20px 16px}
+  & .cx-count{margin:0 0 14px}
+
+  /* ---------- 2. Course card ---------- */
+  & .cx-card{position:relative;isolation:isolate;overflow:hidden;display:flex!important;flex-direction:column;height:100%;padding:20px 20px 20px!important;border-radius:18px}
+  & .cx-card .ca-row{border-bottom:0!important;margin:0 0 4px!important;padding:0!important}
+  & .cx-card h2{margin:10px 0 6px!important;font-size:1.25rem;line-height:1.25}
+  & .cx-card .cx-outcome{margin:0 0 16px!important;flex:1 1 auto;color:var(--gz-text)}
+  & .cx-card[data-k]{border-top:0!important}
+  & .cx-card::before{position:absolute!important;inset:0 0 auto 0;height:5px!important;margin:0!important}
+  & .cx-card{padding-top:26px!important}
+  & .cx-card .cx-tags>*{flex:0 0 auto!important;width:auto!important}
+  & .cx-card .cx-tags{gap:6px!important}
+  & .cx-card .cx-tags>*{font-size:.6875rem!important;padding:5px 9px!important;letter-spacing:.04em!important;line-height:1.2!important;border-radius:8px!important}
+  & .cx-tabs button{padding:9px 16px!important;box-shadow:none!important}
+  /* course graphic: large, transparent, behind the text, bottom right */
+  & .cx-bg{position:absolute;z-index:-1;right:-18px;bottom:36px;width:190px;height:190px;pointer-events:none;opacity:.13;transform:rotate(-6deg);transition:opacity .25s,transform .25s}
+  & .cx-bg .ca-card{width:100%;height:100%;opacity:1;margin:0;display:block}
+  & .cx-card:hover .cx-bg,& .cx-card:focus-within .cx-bg{opacity:.2;transform:rotate(-3deg) scale(1.04)}
+  &[data-theme=dark] .cx-bg{opacity:.2}
+  /* fee: label and amount share one baseline */
+  & .cx-facts{display:block!important;background:transparent!important;margin:0 0 16px!important;padding:12px 0 0!important;border-top:1px solid var(--gz-line)}
+  & .cx-card .cx-facts>div:first-child:not(:last-child){display:none!important}
+  & .cx-facts>div:not(:first-child){display:flex!important;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:12px;row-gap:2px;margin:0}
+  & .cx-card .cx-facts dt,& .cx-card .cx-facts dd{display:block;margin:0;line-height:1.3}
+  & .cx-card .cx-facts dt{font:600 .75rem/1.3 var(--st-mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--gz-muted)}
+  & .cx-card .cx-facts dd{font-family:var(--st-sans,inherit);font-weight:700;font-size:.9375rem;flex:1 1 auto;color:var(--gz-ink);text-align:right;margin-left:auto}
+  & .cx-card .cx-facts dd small{font-weight:500;font-size:.75rem;color:var(--gz-muted)}
+  /* whole card is the CTA: the title link stretches over it */
+  & .cx-card h2 a::after{content:"";position:absolute;inset:0;z-index:1}
+  & .cx-card h2 a:focus-visible{outline:none}
+  & .cx-card:has(h2 a:focus-visible){outline:3px solid var(--gz-ind);outline-offset:3px}
+  & .cx-card{cursor:pointer}
+  & .cx-card .cx-facts{margin-bottom:0!important}
+  & .cx-grid{--bs-gutter-x:20px;--bs-gutter-y:20px}
+
+  /* ---------- 3. Catalogue header and filters ---------- */
+  & .cx-glance{padding:18px 20px!important}
+  & .cx-filters .cx-panel{gap:12px}
+  & .cx-start{margin-block:0 20px}
+
+  /* ---------- 4. Hero ---------- */
+  & .rh{position:relative;background:linear-gradient(180deg,var(--gz-tint),var(--gz-page) 100%)!important;border-bottom:0!important;padding-block:clamp(28px,4vw,48px)!important}
+  & .rh::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(var(--cv-dot) 1px,transparent 1.5px);background-size:26px 26px;-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 55%);mask-image:linear-gradient(90deg,#000 0%,transparent 55%);opacity:.55}
+  & .rh .rh-in{position:relative;z-index:1}
+  & .rh h1{letter-spacing:-.02em;line-height:1.08}
+  & .rh .rh-lede{max-width:52ch;font-size:1.0625rem;line-height:1.6;color:var(--gz-text)}
+  & .rh .rh-cta{gap:12px;margin-block:22px 20px}
+  & .rh .rh-trust,& .rh .rh-modes{max-width:52ch;margin:0;font-size:.9375rem;line-height:1.5;color:var(--gz-text)}
+  & .rh .rh-trust{padding-top:16px;border-top:1px solid var(--gz-line)}
+  & .rh .rh-modes{margin-top:6px;color:var(--gz-muted)}
+  & .cv-wreath::before{opacity:.8}
+
+  /* ---------- 5. Hero in dark mode ---------- */
+  &[data-theme=dark] .rh{background:radial-gradient(60% 90% at 78% 40%,rgba(91,75,255,.22),transparent 70%),linear-gradient(180deg,#0A1030 0%,var(--gz-page) 100%)!important;border-top:0!important}
+  &[data-theme=dark] .rh h1 em{background:none!important;-webkit-text-fill-color:currentColor!important;color:#FF8B80!important}
+  &[data-theme=dark] .rh h1 .hl-mark{background:linear-gradient(transparent 62%,rgba(224,36,36,.5) 62%)!important;color:inherit!important;-webkit-text-fill-color:currentColor!important}
+  &[data-theme=dark] .rh .sh-btn:not(.red){background:transparent!important;color:var(--gz-ink)!important;border:1.5px solid rgba(190,200,255,.6)!important}
+  &[data-theme=dark] .rh .sh-btn:not(.red):hover{background:rgba(190,200,255,.12)!important}
+  &[data-theme=dark] .rh .rh-kicker{color:#B5ABFF!important}
+  &[data-theme=dark] .rh .rh-lede,&[data-theme=dark] .rh .rh-trust{color:var(--gz-text)}
+  &[data-theme=dark] .rh .rh-modes{color:var(--gz-muted)}
+  &[data-theme=dark] .cv-wreath .rh-steps{box-shadow:0 0 0 6px rgba(124,92,255,.14),0 0 36px rgba(124,92,255,.28),0 22px 44px rgba(0,0,0,.45)!important}
+
+  @media (max-width:767.98px){
+    & .rh{padding-block:24px 8px!important}
+    & .rh .rh-cta .sh-btn{flex:1 1 100%;justify-content:center}
+    & .cx-bg{width:150px;height:150px}
+    & .cx-card{padding:18px!important}
+    & main .sh-sec{padding-block:32px!important}
+  }
+}

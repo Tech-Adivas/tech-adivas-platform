@@ -130,6 +130,7 @@ test('Tally catalogue and fallback retain the agreed eight-week, 100-hour progra
 
 test('Office has one programme with a beginner bridge and unchanged core duration', () => {
   assert.equal(t.courseById('complete-beginner-complete-beginner-office-programme'), undefined);
+  assert.equal(t.courseById('ai-content-design'), undefined);   // retired 2026-10-25: merged into Digital Marketing with AI and AI for Sales and Marketing
   const c=t.courseById('office-office-skills-word-excel-powerpoint');
   assert.equal(c.title,'Office Productivity: Word, Excel & PowerPoint');
   assert.equal(c.weeks,8); assert.equal(c.hours,48);

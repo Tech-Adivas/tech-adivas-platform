@@ -54,7 +54,6 @@ const classification: Record<string, Row> = {
   'ai-productivity': [PC, 'ai-data', 'beginner'],
   'ai-workflow-automation': [PC, 'ai-data', 'intermediate'],
   'ai-for-teachers': [PC, 'ai-data', 'beginner'],
-  'ai-content-design': [PC, 'ai-data', 'beginner'],
   'ai-business-data-analysis': [PC, 'ai-data', 'intermediate'],
   'rag-quality-evaluation': [PC, 'ai-data', 'advanced'],
   'ai-security-reliability': [PC, 'ai-data', 'advanced'],
@@ -66,6 +65,9 @@ const classification: Record<string, Row> = {
   'ai-for-hr': [PC, 'ai-data', 'beginner'],
   'ai-agents-builder': [PC, 'ai-data', 'advanced'],
   'digital-marketing': [PC, 'digital-business', 'beginner'],
+  'ai-everyday-basics': [PC, 'ai-data', 'beginner'],
+  'ops-supply-chain-analytics': [PC, 'ai-data', 'intermediate'],
+  'ai-prompt-engineering': [PC, 'ai-data', 'beginner'],
   // Diplomas
   'dca': [D, 'fundamentals', 'beginner'],
   'dcad': [D, 'cad-design', 'intermediate'],

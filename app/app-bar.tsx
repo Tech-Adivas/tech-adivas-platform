@@ -38,7 +38,7 @@ function ScrollTabs({links, label, active}: {links: NavLink[]; label: string; ac
 /** The signed-in header for every workspace: logo, workspace name, role-aware tabs, notifications and an account menu. */
 export function AppBar({kind, compact = false, onMenu}: {kind?: 'learner' | 'trainer' | 'parent' | 'staff'; compact?: boolean; onMenu?: () => void}) {
   const path = usePathname() || '';
-  const [cq, setCq] = useState(false), [me, setMe] = useState<Me | undefined>(undefined), [open, setOpen] = useState(false);
+  const [cq, setCq] = useState(false), [videos, setVideos] = useState(false), [me, setMe] = useState<Me | undefined>(undefined), [open, setOpen] = useState(false);
   const unread = useUnreadCount(!!me);
   const menu = useRef<HTMLDivElement>(null);
   const switchRole = async (r: string) => { try { const x = await fetch('/api/auth', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'switch-role', role: r})}); if (x.ok) location.href = homeFor(r); } catch { /* the menu stays open */ } };
@@ -48,6 +48,7 @@ export function AppBar({kind, compact = false, onMenu}: {kind?: 'learner' | 'tra
     fetch('/api/portal', {cache: 'no-store'}).then(r => r.json()).then(j => {
       if (!live) return;
       if (!j?.student) { setMe(null); return; }
+      setVideos(!!j.features?.moduleVideos);
       setMe({name: j.student.name, role: j.student.role, roles: j.student.roles});
       if (['admin', 'institute_admin', 'super_admin'].includes(j.student.role)) fetch('/api/corporate-queries?op=can', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(x => { if (live && x?.allowed) setCq(true); }).catch(() => {});   // shows the link for one account; the server enforces access
     }).catch(() => { if (live) setMe(null); });
@@ -62,7 +63,7 @@ export function AppBar({kind, compact = false, onMenu}: {kind?: 'learner' | 'tra
   }, [open]);
 
   const role = me ? me.role : (kind && kind !== 'staff' ? fallback[kind] : null);
-  const links: NavLink[] = cq && role && ['admin', 'institute_admin', 'super_admin'].includes(role) ? [...linksFor(role), {href: '/admin/corporate-queries', label: 'Corporate queries'}] : linksFor(role);
+  const links: NavLink[] = cq && role && ['admin', 'institute_admin', 'super_admin'].includes(role) ? [...linksFor(role, {moduleVideos: videos}), {href: '/admin/corporate-queries', label: 'Corporate queries'}] : linksFor(role, {moduleVideos: videos});
   const active = (h: string) => path === h || (h !== '/admin' && h !== '/trainer' && path.startsWith(h + '/')) || (h === '/trainer' && (path === '/trainer' || path.startsWith('/trainer/batch') || path.startsWith('/trainer/learner')));
   const initials = me ? me.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() : '';
   const signOut = async () => { try { await fetch('/api/portal', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'logout'})}); } finally { location.href = '/learn'; } };

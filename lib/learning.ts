@@ -17,7 +17,7 @@ import type {CertificationPolicy} from './course-content';
  */
 export const WEEK_MS = 7 * 24 * 3600_000;
 export const weekKey = (courseId: string, week: number) => `wk:${courseId}:${week}`;
-const reachedWeek = (starts: number, weeks: number, now: number) => (now < starts ? 0 : Math.min(weeks, Math.floor((now - starts) / WEEK_MS) + 1));
+export const reachedWeek = (starts: number, weeks: number, now: number) => (now < starts ? 0 : Math.min(weeks, Math.floor((now - starts) / WEEK_MS) + 1));
 
 async function scoped(db: Db, actor: Actor | null, permission: Permission, courseId: string): Promise<Actor> {
   await requirePermission(db, actor, permission);

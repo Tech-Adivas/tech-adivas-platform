@@ -12,6 +12,7 @@ export default function Page() {
 <section className="tc-hero" aria-labelledby="tc-h1"><div className="tc-hero-grid"><div>
         <h1 id="tc-h1">{TCPS_SITE.name}</h1>
         <p className="tc-lede">{TCPS_SITE.tagline}</p>
+        <form className="tc-hero-search" role="search" action="/tcps/courses" method="get"><label htmlFor="tc-hq">Search courses, e.g. Tally, Python, Photoshop</label><div className="tc-search-box sf"><input id="tc-hq" name="q" type="search" maxLength={80} /><button className="tc-btn" type="submit">Search</button></div></form>
         <div className="tc-actions"><a className="tc-btn" href="/tcps/courses">See all {tcpsCourses.length} courses</a><a className="tc-btn tc-btn-line" href="/tcps/contact">Speak to a counsellor</a></div></div></div>
         <ul className="tc-facts">
           <li><b>Address</b><span>{OFFICE_ADDRESS.line1}, {OFFICE_ADDRESS.line2}</span></li>
@@ -20,7 +21,7 @@ export default function Page() {
       </section>
       <section className="tc-section" aria-labelledby="tc-pop">
         <div className="tc-sechead"><h2 id="tc-pop">Popular courses</h2><a href="/tcps/courses">View all courses</a></div>
-        <ul className="tc-grid">{featured.map(c => <li key={c.id}><a className="tc-card" href={'/tcps/courses/' + c.id}><h3>{c.title}</h3><span className="tc-card-meta"><span className="tc-chip">{programTypeLabel(c.programType)}</span><span className="tc-chip">{tcpsDuration(c.weeks)}</span></span><span className="tc-card-go">View course</span></a></li>)}</ul>
+        <ul className="tc-grid">{featured.map(c => <li key={c.id}><a className="tc-card" href={'/tcps/courses/' + c.id}><h3>{c.title}</h3><span className="tc-card-meta"><span className="tc-chip">{programTypeLabel(c.programType)}</span><span className="tc-chip">{tcpsDuration(c.weeks)}</span></span><span className="tc-card-go" aria-hidden="true">→</span></a></li>)}</ul>
       </section>
     </>
   );
