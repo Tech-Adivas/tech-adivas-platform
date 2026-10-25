@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {PUBLIC_HIDDEN} from './lib/taxonomy';
 import {networkKey} from './lib/network';
+import {automatedAgent,filtersPath,overPageRate} from './lib/bot-filter';
 import {moduleVideosEnabled,isVideoAddress,isVideoPage,videoPolicy} from './lib/features';
 // Pages the school site no longer has, and where each one now goes. Audience pages keep their audience filter on the course list.
 const AUDIENCE_OF:Record<string,string>={college:'college',career:'college',work:'professional',restart:'professional',business:'professional','my-child':'school'};
@@ -29,6 +30,12 @@ export async function verifyPageGate(request:Request,limitedFn?:(key:string,max:
 // Optional separate Cloud Run services share an image, with distinct route surfaces.
 export function proxy(request:NextRequest):NextResponse|Promise<NextResponse>{
  const path=request.nextUrl.pathname,surface=process.env.APP_SURFACE;
+ // Automated page fetching: scraping libraries and empty user-agents get a plain 403, and a visitor who loads pages faster than a person can read gets a 429.
+ // Search engines, link previews and AI answer engines are always allowed. Turn off with BOT_FILTER=off.
+ if(process.env.BOT_FILTER!=='off'&&filtersPath(path,request.method)){
+  if(automatedAgent(request.headers.get('user-agent')))return new NextResponse('Automated access to these pages is not allowed. Please use a web browser, or contact us for a data request.',{status:403,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
+  if(overPageRate(networkKey(request)))return new NextResponse('Too many page requests. Please slow down and try again in a minute.',{status:429,headers:{'Content-Type':'text/plain; charset=utf-8','Retry-After':'60','Cache-Control':'no-store'}});
+ }
  // Module videos ship dark: until MODULE_VIDEOS_ENABLED is on, their API and staff screen do not exist (404) on any site.
  const videos=moduleVideosEnabled();
  if(!videos&&isVideoAddress(path))return new NextResponse('Not found',{status:404});

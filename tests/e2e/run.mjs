@@ -982,6 +982,12 @@ console.log('Search and sharing (SEO)');
   ok(/Disallow: \/admin/.test(robots.html) && /Disallow: \/learn/.test(robots.html) && /Disallow: \/api\//.test(robots.html) && /Sitemap: https?:\/\/.+\/sitemap\.xml/.test(robots.html), 'robots.txt hides the private areas and names the sitemap');
   ok(!/\/school\/(career|ai-pathways|for\/)|routes\/(data-analytics-bi|workplace-ai|ai-digital-explorer-kids|school-ai-coding)/.test(map.html) && /\/school\/help</.test(map.html), 'the sitemap lists no retired page');
   ok((map.html.match(/<loc>/g) || []).length >= 30 && !/\/school\/courses\/(dpdt|tally-prime-gst|computer-basics)</.test(map.html) && /\/school\/courses\/python-full-stack-genai</.test(map.html) && !/\/admin|\/learn</.test(map.html), 'the sitemap lists public pages only');
+  // Automated page fetching: scraping libraries get 403, search engines and browsers get the page, robots.txt and the API stay open to everyone.
+  { const get = async (path, ua) => (await fetch(BASE + path, {headers: ua ? {'user-agent': ua} : {}, redirect: 'manual'})).status;
+    const browser = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+    ok(await get('/school', 'python-requests/2.31.0') === 403 && await get('/school', 'curl/8.4.0') === 403 && await get('/school', 'Scrapy/2.11') === 403, 'scraping libraries are refused on public pages');
+    ok(await get('/school', browser) === 200 && await get('/school', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)') === 200 && await get('/school', 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)') === 200, 'browsers and search engines get the page');
+    ok(await get('/robots.txt', 'curl/8.4.0') === 200 && await get('/api/health', 'curl/8.4.0') === 200, 'robots.txt and the health check stay open to every client'); }
   // The concise school site: short pages, one main action, six starting courses, no empty blocks, no retired pages in the navigation.
   const words = async path => { const m = ((await page(path)).html.match(/<main[\s\S]*?<\/main>/) || [''])[0]; return m.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/\s+/).filter(Boolean).length; };
   { const home = await page('/school'), hw = await words('/school'), cw = await words('/school/courses/python-full-stack-genai');
