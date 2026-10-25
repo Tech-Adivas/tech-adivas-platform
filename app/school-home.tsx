@@ -3,7 +3,7 @@ import {EducationHeader, EducationFooter} from './education';
 import {PathFinder} from './path-finder-client';
 import {WhatsAppCta, StickyWhatsApp} from './whatsapp-cta';
 import {TrackView} from './track';
-import {Wreath, WreathFront} from './canvas-art';
+import {HeroOrbit} from './hero-orbit';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
 
@@ -64,12 +64,12 @@ export async function SchoolHome() {
         <p className="rh-trust"><strong>Engineering-Backed Learning in Madurai.</strong> An educational initiative backed by Tech Adivas Software Solutions Pvt Ltd.</p>
         <p className="rh-modes">Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
       </div>
-      <div className="col-12 col-lg-5"><div className="cv-wreath"><Wreath /><span className="ce-float f1" aria-hidden="true"><b>&#10003;</b> Tests passing</span><span className="ce-float f2" aria-hidden="true"><b>&#9650;</b> Deployed</span><span className="ce-float f3" aria-hidden="true"><b>&#9679;</b> Reviewed by a trainer</span><aside className="rh-steps pr" aria-labelledby="sh-learn" data-ev="home-project-card">
+      <div className="col-12 col-lg-5"><div className="cv-wreath"><HeroOrbit /><aside className="rh-steps pr" aria-labelledby="sh-learn" data-ev="home-project-card">
         <p className="pr-bar"><span>PROJECT</span><span>Learner support app</span></p>
         <h2 id="sh-learn">Learn. Practise. Build. Prove.</h2>
         <p className="pr-status">Status: <b>Prove</b> pending</p>
         <ol className="sh-stages">{stages.map((s, i) => <li key={s.t} className={'sh-stage' + (i === 3 ? ' pending' : ' done')}><span className="pr-tick" aria-hidden="true">{i === 3 ? '' : '\u2713'}</span><div><h3>{s.t}</h3><p>{s.d}</p></div><span className="sr-only">{i === 3 ? 'Pending' : 'Done'}</span></li>)}</ol>
-      </aside><WreathFront /></div></div>
+      </aside></div></div>
       </div></div></section>
 
       <section className="ce-trust" aria-label="At a glance"><div className="container"><ul className="ce-trust-row">{trust.map(x => <li key={x.t}><span className="ce-ic" aria-hidden="true"><x.i size={20} /></span><div><strong>{x.t}</strong><span>{x.d}</span></div></li>)}</ul></div></section>
