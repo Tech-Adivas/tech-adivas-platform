@@ -8,7 +8,7 @@ test('card lines come from the course itself, with roles only when its career li
   const ds = cardFacts(loadCourseContent('data-science'));
   assert.match(ds.ship, /churn/i);
   assert.match(ds.roles, /junior data analyst/);
-  const ai = cardFacts(loadCourseContent('ai-machine-learning'));
+  const ai = cardFacts(loadCourseContent('ai-prompt-engineering'));
   assert.ok(ai.ship && !ai.roles && !('skills' in ai));
   assert.deepEqual(cardFacts(null), {});
 });
@@ -23,4 +23,13 @@ test('card lines carry no pay or job-count figures', () => {
 test('submitting a quiz does not ask "are you sure"', () => {
   const src = readFileSync(new URL('../app/learn/quiz/page.tsx', import.meta.url), 'utf8');
   assert.ok(!/window\.confirm|\bconfirm\(/.test(src));
+});
+
+test('the 14 courses that lead to entry-level roles show roles; the 11 that do not, show none', () => {
+  const withRoles = ['data-analytics-power-bi', 'ai-machine-learning', 'business-accounting', 'tally-prime-gst', 'ai-for-finance', 'computer-basics',
+    'ai-agents-builder', 'ai-security-reliability', 'rag-quality-evaluation', 'ai-business-data-analysis', 'ops-supply-chain-analytics', 'ai-workflow-automation', 'ai-productivity', 'ai-for-hr'];
+  const without = ['ai-explorers-kids', 'ai-creative-coding-teens', 'ai-everyday-basics', 'ai-mock-interview', 'resume-building', 'ai-for-teachers', 'ai-for-managers',
+    'ai-prompt-engineering', 'c-c-foundation', 'c-c-foundation-advanced-combined-programme', 'advanced-c-c'];
+  for (const id of withRoles) { const r = cardFacts(loadCourseContent(id)).roles; assert.ok(r && r.length >= 8 && !/placement|promise|supervis|authoris/i.test(r), id + ': ' + r); }
+  for (const id of without) assert.equal(cardFacts(loadCourseContent(id)).roles, undefined, id);
 });
