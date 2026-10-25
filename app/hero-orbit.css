@@ -1,0 +1,36 @@
+/* Hero art. Strokes are pale so they read on the navy hero in both themes. */
+.ho{overflow:visible}
+.ho-ring{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.5}
+.ho-ring.dash{stroke-dasharray:3 13}
+.ho-ring.dot{stroke-dasharray:1 9;stroke-linecap:round;stroke:rgba(160,190,255,.55);stroke-width:3}
+.ho-track{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1.5}
+.ho-comet{fill:none;stroke:url(#ho-comet);stroke:#FF8A80;stroke-width:4;stroke-linecap:round;stroke-dasharray:9 91;transform-origin:260px 260px;filter:drop-shadow(0 0 6px rgba(255,90,79,.9));animation:ho-run 7s linear infinite}
+.ho-pulse{fill:none;stroke:rgba(120,160,255,.6);stroke-width:2;transform-origin:260px 260px;opacity:0;animation:ho-pulse 5s ease-out infinite}
+.ho-pulse.p2{animation-delay:2.5s}
+.ho-pill{fill:#fff;stroke:rgba(11,27,58,.12);stroke-width:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}
+.ho-label{fill:#0B1B3A;font:700 14px/1 Manrope,system-ui,sans-serif}
+.ho-spin{transform-origin:260px 260px}
+.ho-spin.slow{animation:ho-turn 90s linear infinite}
+.ho-spin.rev{animation:ho-turn 60s linear infinite reverse}
+.ho-orbit{transform-origin:260px 260px;animation:ho-turn 48s linear infinite}
+.ho-upright{transform-box:fill-box;transform-origin:center;animation:ho-turn 48s linear infinite reverse}
+@keyframes ho-turn{to{transform:rotate(360deg)}}
+@keyframes ho-run{to{transform:rotate(360deg)}}
+@keyframes ho-pulse{0%{transform:scale(.55);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+/* the card's four steps tick off one after another, and the last keeps a gentle ping */
+.rh-steps .sh-stage.done .pr-tick{animation:ho-tick .5s cubic-bezier(.3,1.6,.5,1) both}
+.rh-steps .sh-stage.done:nth-child(1) .pr-tick{animation-delay:.4s}
+.rh-steps .sh-stage.done:nth-child(2) .pr-tick{animation-delay:1s}
+.rh-steps .sh-stage.done:nth-child(3) .pr-tick{animation-delay:1.6s}
+.rh-steps .sh-stage.pending .pr-tick{animation:ho-ping 2.2s ease-out 2.2s infinite}
+@keyframes ho-tick{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes ho-ping{0%{box-shadow:0 0 0 0 rgba(29,78,216,.45)}70%,100%{box-shadow:0 0 0 10px rgba(29,78,216,0)}}
+@media(prefers-reduced-motion:reduce){.ho *,.rh-steps .pr-tick{animation:none!important}.ho-pulse{opacity:0}}
+@media(max-width:575.98px){.ho-pill{filter:none}}
+/* fit inside the hero's height (about 420px) so no pill is clipped */
+html:root:root:root:root[data-surface=education] .cv-wreath .ho{width:min(392px,calc(100% + 24px))!important}
+html:root:root:root:root[data-surface=education] .cv-wreath .ho{width:min(430px,calc(100% + 30px))!important}
+html:root:root:root:root[data-surface=education] .cv-wreath .rh-steps{width:min(252px,70%)!important}
+html:root:root:root:root[data-surface=education] .cv-wreath .ho{width:min(470px,calc(100% + 50px))!important}
+html:root:root:root:root[data-surface=education] .cv-wreath .rh-steps{width:min(292px,76%)!important}
+@media(max-width:575.98px){.ho-orbit{display:none}}
