@@ -140,3 +140,13 @@ Date: 2026-10-25. Status: PLAN ONLY. Nothing in this report is built yet except 
 - Whether the load balancer serves static files through a CDN.
 - Real-world performance under load: no load test has ever been run.
 - Any legal or tax matter (DPDP wording, GST, refund rules): these need a lawyer or accountant.
+
+## Status update (2026-10-25): decisions held for the next phase
+
+The owner has put these six items on hold. Nothing in them is to be started, priced or switched on until the owner reopens them:
+1. MFA for admin roles (stays OFF).
+2. Payment gateway choice.
+3. High availability for the database.
+4. Whether a pilot corporate customer exists (so SSO and the organisation model wait).
+5. Budget for the penetration test and the accessibility audit.
+6. Cloud Armor and reCAPTCHA spend.
