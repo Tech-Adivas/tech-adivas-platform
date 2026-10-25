@@ -8,22 +8,23 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {loadLib} from './load-ts.mjs';
 
-const load = await loadLib(['catalogue', 'taxonomy', 'sites', 'network', 'features']);
+const load = await loadLib(['catalogue', 'taxonomy', 'sites', 'network', 'features', 'bot-filter']);
 const T = await load('taxonomy'), S = await load('sites');
 const nextServer = pathToFileURL(createRequire(import.meta.url).resolve('next/server.js')).href;
 const out = ts.transpileModule(readFileSync('proxy.ts', 'utf8'), {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText
-  .replace("from 'next/server'", `from '${nextServer}'`).replace("from './lib/taxonomy'", "from './taxonomy.mjs'").replace("from './lib/network'", "from './network.mjs'").replace("from './lib/features'", "from './features.mjs'");
+  .replace("from 'next/server'", `from '${nextServer}'`).replace("from './lib/taxonomy'", "from './taxonomy.mjs'").replace("from './lib/network'", "from './network.mjs'").replace("from './lib/features'", "from './features.mjs'").replace("from './lib/bot-filter'", "from './bot-filter.mjs'");
 writeFileSync(join(load.dir, 'proxy.mjs'), out);
 const {proxy, verifyPageGate} = await load('proxy');
 const {NextRequest} = await import(nextServer);
 
 const HOST = 'https://tcps.example.test';
-const run = (surface, path, {method = 'GET', env = {}} = {}) => {
+const BROWSER = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+const run = (surface, path, {method = 'GET', env = {}, ua = BROWSER, ip} = {}) => {
   const keep = {...process.env};
-  for (const k of ['APP_SURFACE', 'CANONICAL_URL', 'EDUCATION_URL', 'ENGINEERING_URL', 'MODULE_VIDEOS_ENABLED']) delete process.env[k];
+  for (const k of ['APP_SURFACE', 'CANONICAL_URL', 'EDUCATION_URL', 'ENGINEERING_URL', 'MODULE_VIDEOS_ENABLED', 'BOT_FILTER', 'TRUSTED_PROXY_HOPS']) delete process.env[k];
   if (surface) process.env.APP_SURFACE = surface;
   Object.assign(process.env, env);
-  try { return proxy(new NextRequest(HOST + path, {method})); } finally { for (const k of ['APP_SURFACE', 'CANONICAL_URL', 'EDUCATION_URL', 'ENGINEERING_URL', 'MODULE_VIDEOS_ENABLED']) { if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k]; } }
+  try { return proxy(new NextRequest(HOST + path, {method, headers: {...(ua === null ? {} : {'user-agent': ua}), ...(ip ? {'x-forwarded-for': ip} : {})}})); } finally { for (const k of ['APP_SURFACE', 'CANONICAL_URL', 'EDUCATION_URL', 'ENGINEERING_URL', 'MODULE_VIDEOS_ENABLED', 'BOT_FILTER', 'TRUSTED_PROXY_HOPS']) { if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k]; } }
 };
 const status = (r) => r.status;
 const rewritten = (r) => r.headers.get('x-middleware-rewrite');
@@ -129,4 +130,21 @@ test('the module-video API is not served by the corporate (engineering) or TCPS 
   for (const p of ['/api/video', '/api/video/x']) assert.equal(status(run('engineering', p)), 404, 'engineering ' + p);
   assert.equal(status(run('tcps', '/api/video')), 404, 'tcps /api/video');
   assert.ok(passes(run('education', '/api/video', {env: on})), 'the school site (which hosts the learner portal) does when the feature is on');
+});
+
+test('automated page fetching: scraping libraries get 403, search engines and browsers pass, APIs and crawler files stay open, BOT_FILTER=off disables it', () => {
+  for (const ua of ['curl/8.4.0', 'python-requests/2.31.0', 'Scrapy/2.11', null]) assert.equal(status(run('education', '/school', {ua})), 403, String(ua));
+  assert.equal(run('education', '/school', {ua: 'curl/8.4.0'}).headers.get('cache-control'), 'no-store');
+  for (const ua of [BROWSER, 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', 'Mozilla/5.0 (compatible; bingbot/2.0)', 'node']) assert.ok(passes(run('education', '/school', {ua})), ua);
+  for (const p of ['/robots.txt', '/sitemap.xml', '/api/health', '/icon.png']) assert.notEqual(status(run('education', p, {ua: 'curl/8.4.0'})), 403, p);
+  assert.ok(passes(run('education', '/school', {ua: 'curl/8.4.0', env: {BOT_FILTER: 'off'}})), 'the switch turns the filter off');
+  assert.ok(passes(run('education', '/school', {ua: 'curl/8.4.0', method: 'POST'})) || status(run('education', '/school', {ua: 'curl/8.4.0', method: 'POST'})) !== 403, 'only GET and HEAD are filtered');
+});
+
+test('page rate: the 121st page view in a minute from one address is a 429 with Retry-After', () => {
+  let last;
+  for (let i = 0; i < 125; i++) last = run('education', '/school/courses', {ip: '203.0.113.9', env: {TRUSTED_PROXY_HOPS: '1'}});
+  assert.equal(status(last), 429); assert.equal(last.headers.get('retry-after'), '60');
+  assert.ok(passes(run('education', '/school/courses', {ip: '203.0.113.77', env: {TRUSTED_PROXY_HOPS: '1'}})), 'another address is unaffected');
+  for (let i = 0; i < 300; i++) assert.ok(passes(run('education', '/school/courses')), 'without a known client address nobody is limited');
 });
