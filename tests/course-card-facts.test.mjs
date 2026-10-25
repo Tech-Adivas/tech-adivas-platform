@@ -4,12 +4,12 @@ import {readFileSync} from 'node:fs';
 import {loadCourseContent} from '../lib/course-content-server.ts';
 import {cardFacts} from '../lib/course-card-facts.ts';
 
-test('card lines come from the course itself, with roles only when its career line names them', () => {
+test('card lines come from the course itself, with roles when its career line names them and skills otherwise', () => {
   const ds = cardFacts(loadCourseContent('data-science'));
   assert.match(ds.ship, /churn/i);
   assert.match(ds.roles, /junior data analyst/);
   const ai = cardFacts(loadCourseContent('ai-prompt-engineering'));
-  assert.ok(ai.ship && !ai.roles && !('skills' in ai));
+  assert.ok(ai.ship && !ai.roles && ai.skills.split(' · ').length === 3, 'no roles line: the card shows skills');
   assert.deepEqual(cardFacts(null), {});
 });
 
@@ -31,5 +31,5 @@ test('the 14 courses that lead to entry-level roles show roles; the 11 that do n
   const without = ['ai-explorers-kids', 'ai-creative-coding-teens', 'ai-everyday-basics', 'ai-mock-interview', 'resume-building', 'ai-for-teachers', 'ai-for-managers',
     'ai-prompt-engineering', 'c-c-foundation', 'c-c-foundation-advanced-combined-programme', 'advanced-c-c'];
   for (const id of withRoles) { const r = cardFacts(loadCourseContent(id)).roles; assert.ok(r && r.length >= 8 && !/placement|promise|supervis|authoris/i.test(r), id + ': ' + r); }
-  for (const id of without) assert.equal(cardFacts(loadCourseContent(id)).roles, undefined, id);
+  for (const id of without) { const f = cardFacts(loadCourseContent(id)); assert.equal(f.roles, undefined, id); assert.ok(f.skills, id + ' shows skills instead'); }
 });
