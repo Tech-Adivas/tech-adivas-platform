@@ -6,10 +6,10 @@ const still = () => typeof window !== 'undefined' && window.matchMedia('(prefers
 
 /**
  * "Data rain" that builds things. Thin red streams fall down the hero (a few carry faint 0/1 and hex digits). In a loop,
- * the falling data is collected into a shape, stacked from the bottom up: the letters AI, then a bar chart, a rising line
- * and a shield with a tick (AI turns data into insight and growth, securely). When a shape is complete the rain fades and the
+ * the falling data is collected into a shape, stacked from the bottom up: a robot head, then a bar chart, a rising line
+ * and a shield with a tick (automation turns data into insight and growth, securely). When a shape is complete the rain fades and the
  * shape glows; then it crumbles and the next one starts. Phones get the rain alone (a shape would sit behind the headline).
- * Decorative only; under "reduce motion" a still, finished AI is shown.
+ * Decorative only; under "reduce motion" a still, finished robot head is shown.
  */
 export function HeroField() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -27,9 +27,14 @@ export function HeroField() {
 
     // The shapes, as thick line segments inside a box centred at (cx, cy) with half-size s.
     const shapes = (cx: number, cy: number, s: number): Seg[][] => {
-      const ix = cx + s * .72, ax = cx - s * .2;
-      const ai: Seg[] = [[ax - s * .55, cy + s * .6, ax, cy - s * .6], [ax, cy - s * .6, ax + s * .55, cy + s * .6], [ax - s * .3, cy + s * .12, ax + s * .3, cy + s * .12],
-        [ix, cy - s * .6, ix, cy + s * .6], [ix - s * .18, cy - s * .6, ix + s * .18, cy - s * .6], [ix - s * .18, cy + s * .6, ix + s * .18, cy + s * .6]];
+      // A robot head: antenna, ears, two square eyes and a mouth with teeth.
+      const robot: Seg[] = [];
+      const poly = (pts: [number, number][], close = true) => { for (let i = 1; i < pts.length; i++) robot.push([cx + pts[i - 1][0] * s, cy + pts[i - 1][1] * s, cx + pts[i][0] * s, cy + pts[i][1] * s]); if (close) robot.push([cx + pts[pts.length - 1][0] * s, cy + pts[pts.length - 1][1] * s, cx + pts[0][0] * s, cy + pts[0][1] * s]); };
+      poly([[-.64, -.38], [.64, -.38], [.64, .52], [-.64, .52]]);                       // head
+      poly([[0, -.38], [0, -.7]], false); poly([[-.1, -.78], [.1, -.78], [.1, -.62], [-.1, -.62]]);   // antenna and its tip
+      poly([[-.64, -.02], [-.8, -.02], [-.8, .3], [-.64, .3]], false); poly([[.64, -.02], [.8, -.02], [.8, .3], [.64, .3]], false);   // ears
+      poly([[-.4, -.16], [-.14, -.16], [-.14, .06], [-.4, .06]]); poly([[.14, -.16], [.4, -.16], [.4, .06], [.14, .06]]);   // eyes
+      poly([[-.34, .3], [.34, .3]], false); poly([[-.17, .26], [-.17, .4]], false); poly([[0, .26], [0, .4]], false); poly([[.17, .26], [.17, .4]], false);   // mouth with teeth
       const bars: Seg[] = [[cx - s * .9, cy + s * .62, cx + s * .9, cy + s * .62]];
       [.35, .6, .45, .95].forEach((h, i) => { const x = cx - s * .62 + i * s * .42; for (let k = -1; k <= 1; k++) bars.push([x + k * s * .07, cy + s * .55, x + k * s * .07, cy + s * .55 - s * 1.15 * h]); });
       const pts: [number, number][] = [[-.9, .45], [-.45, .15], [-.1, .3], [.3, -.15], [.75, -.55]];
@@ -40,7 +45,7 @@ export function HeroField() {
       const shield: Seg[] = [];
       for (let i = 1; i < sh.length; i++) shield.push([cx + sh[i - 1][0] * s, cy + sh[i - 1][1] * s, cx + sh[i][0] * s, cy + sh[i][1] * s]);
       shield.push([cx - s * .26, cy, cx - s * .06, cy + s * .22], [cx - s * .06, cy + s * .22, cx + s * .3, cy - s * .2]);
-      return [ai, bars, line, shield];
+      return [robot, bars, line, shield];
     };
     // Cells covered by a shape, ordered bottom row first so the shape stacks up like collected data.
     const cellsOf = (segs: Seg[], thick: number) => {
