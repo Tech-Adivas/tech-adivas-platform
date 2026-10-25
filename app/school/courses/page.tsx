@@ -6,8 +6,9 @@ import {pageMeta, courseListLd, breadcrumbLd} from '@/lib/seo';
 import {JsonLd} from '@/app/json-ld';
 import {publicFees} from '@/lib/public-fees';
 import {cardFacts} from '@/lib/course-card-facts';
+import {COURSE_ROLES} from '@/lib/career-market';
 export const revalidate = 120;
 export const metadata = pageMeta({title: 'AI & full-stack courses in Madurai: full course list', description: 'All ADIVAS programmes in Madurai: AI, generative AI, data analytics, full-stack development and cloud engineering, each ending in a portfolio project.', absoluteTitle: true, path: '/school/courses'});
 /** Who each programme is written for, from its course content (school, college, professional). Used by the audience filter. */
 export default async function Page(){// School is offered only where the course content lists school learners AND the finder's school rule allows it (course audience data is broad and under review).
-const tiers=Object.fromEntries(courses.map(c=>[c.id,[...new Set((loadCourseContent(c.id)?.audiences??[]).map(a=>a.tier))].filter(t=>t!=='school'||suitsSchool(c))]));const facts=Object.fromEntries(courses.map(c=>[c.id,cardFacts(loadCourseContent(c.id))]));const fees=await publicFees();return <><JsonLd data={[courseListLd(courses.map(c=>({name:c.title,id:c.id}))),breadcrumbLd([{name:'ADIVAS',path:'/school'},{name:'Courses',path:'/school/courses'}])]}/><CourseCatalogue tiers={tiers} fees={fees} facts={facts} /></>;}
+const tiers=Object.fromEntries(courses.map(c=>[c.id,[...new Set((loadCourseContent(c.id)?.audiences??[]).map(a=>a.tier))].filter(t=>t!=='school'||suitsSchool(c))]));const facts=Object.fromEntries(courses.map(c=>[c.id,cardFacts(loadCourseContent(c.id),COURSE_ROLES[c.id])]));const fees=await publicFees();return <><JsonLd data={[courseListLd(courses.map(c=>({name:c.title,id:c.id}))),breadcrumbLd([{name:'ADIVAS',path:'/school'},{name:'Courses',path:'/school/courses'}])]}/><CourseCatalogue tiers={tiers} fees={fees} facts={facts} /></>;}
