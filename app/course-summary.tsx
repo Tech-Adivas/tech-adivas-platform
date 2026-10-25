@@ -17,7 +17,7 @@ export function CourseSummary({content, showSchool = false}: {content: CourseCon
     <ul>{content.audiences.filter(a => a.tier !== 'school' || showSchool).map(a => <li key={a.tier}><b>{tierLabel[a.tier]}:</b> {a.fit}</li>)}</ul>
     {o.prerequisites.length > 0 && <><h2>What to know first</h2><ul>{o.prerequisites.slice(0, 2).map(p => <li key={p}>{p}</li>)}</ul></>}
     {o.ship && <section className="ship" aria-labelledby="ship-h"><p className="ship-eyebrow"><FolderGit2 size={16} aria-hidden="true" /> Portfolio Project</p><h2 id="ship-h">What you will ship</h2>
-      <h3>{o.ship.title}</h3><p>{o.ship.problem}</p>
+      <h3>{o.ship.title}</h3>
       <div className="ship-grid"><div><h4>You start with</h4><p>{o.ship.start}</p></div><div><h4>You hand in</h4><p>{o.ship.deliver}</p></div></div>
       <h4>How you get there</h4><ol>{o.ship.tasks.map(x => <li key={x}>{x}</li>)}</ol></section>}
     <h2>What you learn</h2>
@@ -25,7 +25,7 @@ export function CourseSummary({content, showSchool = false}: {content: CourseCon
     {(o.careers.length > 0 || o.skills.length > 0) && <section className="ship roles" aria-labelledby="roles-h"><p className="ship-eyebrow"><Compass size={16} aria-hidden="true" /> Where it leads</p><h2 id="roles-h">Roles and skills</h2>
       {o.careers.length > 0 && <ul className="roles-list">{o.careers.map(x => <li key={x}>{x}</li>)}</ul>}
       {o.skills.length > 0 && <><h4>Skills you are assessed on</h4><ul className="skill-chips">{o.skills.map(x => <li key={x}>{x}</li>)}</ul></>}
-      <p className="roles-note">We list roles and skills, not salary or job-count promises. What you earn depends on your work and the market.</p></section>}
+      <p className="roles-note">Roles and skills, not salary promises.</p></section>}
     {o.draft && <small>Written for 2026 by Tech Adivas engineers · expert review in progress</small>}
   </section>;
 }
