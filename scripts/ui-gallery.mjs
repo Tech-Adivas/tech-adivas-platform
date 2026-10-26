@@ -6,13 +6,13 @@ const BASE = process.env.BASE || 'http://localhost:3112', OUT = '.local/gallery'
 if (!/localhost|127\.0\.0\.1/.test(BASE)) process.exit(1);
 const creds = JSON.parse(readFileSync('.local/test-credentials.json', 'utf8')).accounts, by = p => creds.find(a => a.email.startsWith(p + '@'));
 const PLAN = {
-  visitor: [null, ['/', '/services', '/contact', '/school', '/school/courses', '/school/courses/ai-productivity', '/school/help', '/school/challenge', '/school/contact', '/learn']],
-  learner: ['learner', ['/learn/home', '/learn/course/computer-basics', '/learn/assignments', '/learn/quiz', '/learn/results', '/learn/passport', '/learn/placements', '/learn/interview', '/learn/profile', '/notifications']],
+  visitor: [null, ['/', '/services', '/contact', '/school', '/school/courses', '/school/courses/ai-productivity', '/school/help', '/school/diagnostic', '/school/contact', '/learn']],
+  learner: ['learner', ['/learn/home', '/learn/course/computer-basics', '/learn/assignments', '/learn/quiz', '/learn/results', '/learn/interview', '/learn/profile', '/notifications']],
   parent: ['parent', ['/parent', '/parent/child/' + (process.env.CHILD || '')]],
   trainer: ['trainer', ['/trainer', '/trainer/assignments', '/trainer/quizzes', '/trainer/announcements', '/admin/questions', '/admin/studio']],
   counsellor: ['counsellor', ['/admin/leads']],
   finance: ['finance', ['/admin/fees']],
-  academic: ['academic', ['/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/placements', '/admin/tutor-reports']],
+  academic: ['academic', ['/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/tutor-reports']],
   admin: ['institute', ['/admin', '/admin?tab=accounts', '/admin/leads', '/admin/fees', '/admin/recommendations', '/admin/bulk-accounts', '/admin/ai-usage', '/admin/data-requests']],
 };
 const only = (process.argv[2] || Object.keys(PLAN).join(',')).split(',');

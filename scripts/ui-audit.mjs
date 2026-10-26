@@ -79,7 +79,7 @@ for (const group of PLAN) {
       if (res.clipped.length) problems.push('CLIPPED ' + res.clipped.join(' | '));
       if (res.crowded.length) problems.push('BUTTONS TOUCH ' + res.crowded.join(' | '));
       if (res.text) problems.push('raw text (undefined/NaN/[object])');
-      if (res.h1 !== 1 && !/^\/(learn|admin|trainer|parent|notifications|recruiter)/.test(path)) problems.push('h1 count ' + res.h1);
+      if (res.h1 !== 1 && !/^\/(learn|admin|trainer|parent|notifications)/.test(path)) problems.push('h1 count ' + res.h1);
       if (res.tiny > 6) problems.push('small tap targets: ' + res.tiny + ' (' + res.tinyList.join(', ') + ')');
       if (logs.length) problems.push('LOGS ' + [...new Set(logs)].slice(0, 3).join(' || '));
       report.push({role: group.role, vp: vp.name, path, file, problems}); appendFileSync(`${OUT}/progress.log`, `${group.role} ${vp.name} ${path} ${problems.length ? problems.join('; ') : 'ok'}\n`);

@@ -90,12 +90,4 @@ p = await mk(); await p.evaluateOnNewDocument(() => Object.defineProperty(naviga
 const v2 = await views(); step(v2 === v1, 'a browser that signals GPC never even sends the count', `${v1} -> ${v2}`);
 const row = await fetch(BASE + '/api/e', {method: 'GET'}); step(row.status === 405 || row.status === 404, 'the counter endpoint accepts only POST', row.status);
 
-// ---- Career Launchpad and the student dashboard -------------------------------------------------------------------------------------
-p = await mk(1366, 900); const lc = await login('learner'); for (const c of lc.split('; ')) { const [n, ...v] = c.split('='); await p.setCookie({name: n, value: v.join('='), url: BASE}); }
-await go(p, '/learn/launchpad'); await p.waitForSelector('.lp-stage', {timeout: 8000});
-const lt = await text(p); step(/Career launchpad/.test(lt) && (await p.$$('.lp-stage')).length === 8 && /your next step/i.test(lt), 'the Launchpad lists eight steps and one next step');
-step(!/job[- ]ready|guarantee|employability score/i.test(lt) && /Only skills your trainer has verified are counted/.test(lt), 'the Launchpad makes no readiness claims');
-const hrefs = await p.$$eval('.lp-stage a, .lp-next a', a => a.map(x => x.getAttribute('href'))); let ok = true; for (const h of [...new Set(hrefs)]) { const r = await fetch(BASE + h, {headers: {Cookie: lc}}); if (r.status >= 400) { ok = false; console.log('   broken link', h, r.status); } } step(ok, 'every Launchpad link opens');
-await go(p, '/learn/home'); await p.waitForSelector('.ds-list', {timeout: 8000}); step(/Career launchpad/.test(await text(p)), 'the student dashboard carries a compact Launchpad card');
-await p.close();
 await b.close(); console.log(fails ? `\n${fails} step(s) failed` : '\nall steps passed'); process.exit(fails ? 1 : 0);

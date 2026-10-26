@@ -86,28 +86,11 @@ if (g.status === 200) {
   const p = await signIn('parent@adivas.test', g.json.tempPassword); const pp = pw(); must(await p.c.post('/api/portal', {action: 'password', password: pp}), 'parent password');
   accounts.push({key: 'parent', role: 'parent (linked to Meena Learner)', name: 'Lakshmi Parent', email: 'parent@adivas.test', password: pp, secret: null, where: '/parent'});
 }
-// placements: an employer, a published opening for the learners
-const emp = await academic.c.post('/api/placement', {action: 'create-employer', name: 'Demo Employer Pvt Ltd', website: 'https://example.org'});
-if (emp.status === 200) {
-  await academic.c.post('/api/placement', {action: 'employer-status', id: emp.json.id, status: 'active'});
-  const op = await academic.c.post('/api/placement', {action: 'create-opening', employerId: emp.json.id, title: 'Junior Support Trainee (demo opening)', kind: 'internship', location: 'Madurai', description: 'A demonstration opening to try the placement workflow. It is not a real job.', sourceNote: 'Demo data created locally', applyBy: Date.now() + 20 * DAY});
-  if (op.status === 200) await academic.c.post('/api/placement', {action: 'publish-opening', id: op.json.id});
-  // a recruiter for that employer, and one application from Meena (who shares her contact details)
-  const rinv = await admin.post('/api/portal', {action: 'admin-invite', name: 'Ravi Recruiter', email: 'recruiter@adivas.test', phone: '9000000044', place: 'Chennai', role: 'recruiter', audience: 'college', employerId: emp.json.id});
-  if (rinv.status === 200) {
-    const rpw = pw(); await new Client().post('/api/auth', {action: 'password-reset-complete', token: new URL(rinv.json.inviteUrl).searchParams.get('token'), password: rpw});
-    accounts.push({key: 'recruiter', role: 'Recruiter (Demo Employer)', name: 'Ravi Recruiter', email: 'recruiter@adivas.test', password: rpw, secret: null, where: '/recruiter'});
-    if (op.status === 200) { await meena.c.post('/api/placement', {action: 'save-profile', optedIn: true, headline: 'Computer basics learner, good with Excel'}); await meena.c.post('/api/placement', {action: 'apply', opportunityId: op.json.id, note: 'I would love to learn on the job.', shareContact: true}); }
-  }
-}
-
-// 2b. Records behind pages that need an id, so the UI checks can open them (scripts/audit-plan.mjs): a certificate, a passport share link and a
+// 2b. Records behind pages that need an id, so the UI checks can open them (scripts/audit-plan.mjs): a certificate and a
 //     content draft. Each is optional; a failure only means that page is checked in its not-found state.
 const demoLinks = {};
 try { const c = await admin.post('/api/certs', {action: 'issue', studentId: meena.id, courseId: 'computer-basics', overrideReason: 'Demo certificate for the local test site'});
   if (c.status === 200 && (c.json.code || c.json.verifyCode)) demoLinks.verify = '/verify/' + (c.json.code || c.json.verifyCode); else console.log('demo certificate not issued:', c.json?.error || c.status); } catch (e) { console.log('demo certificate:', e.message); }
-try { const sh = await meena.c.post('/api/passport', {action: 'share', courseIds: ['computer-basics'], showName: true, days: 30});
-  if (sh.status === 200 && sh.json.path) demoLinks.passport = sh.json.path; else console.log('demo passport link not created:', sh.json?.error || sh.status); } catch (e) { console.log('demo passport link:', e.message); }
 try { const d = await academic.c.post('/api/studio', {action: 'start', courseId: 'computer-basics'});
   const id = d.json?.id || d.json?.version?.id; if (d.status === 200 && id) demoLinks.preview = '/admin/studio/preview?id=' + id; else console.log('demo content draft not started:', d.json?.error || d.status); } catch (e) { console.log('demo content draft:', e.message); }
 

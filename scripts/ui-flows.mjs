@@ -25,32 +25,42 @@ const waitText = (page, re, ms = 15000) => page.waitForFunction(r => new RegExp(
 { const p = await fresh(); await p.goto(BASE + '/school/courses/python-full-stack-genai', {waitUntil: 'domcontentloaded'}); await p.waitForSelector('.lf input[name=name]'); await sleep(500);
   await p.type('.lf input[name=name]', 'Course Lead Tester'); await p.type('.lf input[name=phone]', '9876543211'); await p.click('.lf input[name=consent]'); await p.click('.lf button');
   step(await waitText(p, /Thank you\. We have your request/), 'course page enquiry form submits'); }
-// 3. career guidance -> results -> counsellor opt-in
-{ const p = await fresh(); await p.goto(BASE + '/school/career', {waitUntil: 'networkidle2'}); await p.waitForSelector('.cg-aud button'); await sleep(800);   // wait for hydration: clicks before it are lost
-  await clickText(p, '.cg-aud button', 'College student'); await sleep(300);
-  for (let s = 0; s < 3; s++) { await p.evaluate(() => { for (const li of document.querySelectorAll('.cg-qs>li')) { const r = li.querySelectorAll('input[type=radio]'); (r[r.length > 4 ? 4 : 1]).closest('label').click(); } }); await sleep(400); await clickText(p, '.cg-actions .cg-btn', s < 2 ? 'Continue' : 'See my'); await sleep(700); }
-  step(await waitText(p, /Where to start/), 'career guidance (15 questions) reaches a result'); const areas = await p.$$eval('.cg-area h3', e => e.length); step(areas >= 1, `the result lists ${areas} suggested area(s) with programmes`);
-  await p.evaluate(() => document.querySelector('.cg-ask summary').click()); await sleep(300);
-  // empty submit: every missing field gets its own message, and nothing is sent
-  await p.click('.cg-ask .lf button:not([type=button])'); step(await waitText(p, /Enter your name|Your name must be at least 2 characters/) && await waitText(p, /Enter your email address/) && await waitText(p, /School, college or organisation must be at least 2 characters|Enter school, college or organisation/), 'an empty form shows a message beside each missing field');
-  await p.type('.cg-ask input[name=name]', 'Career Lead Tester'); await p.type('.cg-ask input[name=phone]', '12345'); await p.type('.cg-ask input[name=email]', 'not-an-email'); await p.type('.cg-ask input[name=organisation]', 'Madura College'); await p.type('.cg-ask input[name=place]', 'Madurai'); await p.click('.cg-ask input[name=consent]'); await p.click('.cg-ask .lf button:not([type=button])');
-  step(await p.evaluate(() => !!document.querySelector('.cg-ask input[name=phone][aria-invalid=true]') && !!document.querySelector('.cg-ask input[name=email][aria-invalid=true]')) || await waitText(p, /valid 10-digit mobile number|Something went wrong/), 'a bad mobile number and a bad email are each marked (generic message on screen, details for screen readers)');
-  const mail = `career.lead.${Date.now()}@example.test`; await setInput(p, '.cg-ask input[name=phone]', '98' + String(Date.now()).slice(-8)); await setInput(p, '.cg-ask input[name=email]', mail);
-  step(await clickText(p, '.cg-ask button', 'Send verification code'), 'a verification code is requested'); step(await waitText(p, /We emailed a 6-digit code/), 'the person is told the code was sent');
-  await p.type('.cg-ask input[autocomplete=one-time-code]', '000000'); await clickText(p, '.cg-ask button', 'Verify email'); step(await waitText(p, /not right|expired|Something went wrong/i), 'a wrong code is refused (people see the generic message; the exact reason is logged)');
-  const code = await codeFor(mail); step(!!code, 'the code was emailed (read from the demo outbox)'); await setInput(p, '.cg-ask input[autocomplete=one-time-code]', code); await clickText(p, '.cg-ask button', 'Verify email');
-  step(await waitText(p, /Email verified/), 'the right code verifies the email'); await p.click('.cg-ask .lf button:not([type=button])');
-  step(await waitText(p, /Thank you\. We have your request/), 'the opt-in sends the results summary to a counsellor');
-  const saved = (await demoDb.query("SELECT organisation,place,email_verified,phone_verified FROM leads WHERE email=$1", [mail])).rows[0]; step(saved && saved.organisation === 'Madura College' && saved.place === 'Madurai' && Number(saved.email_verified) > 0 && Number(saved.phone_verified) === 0, 'the lead keeps organisation and place, with the email verified and the phone honestly not verified'); }
-// 4. skill challenge
-{ const p = await fresh(); await p.goto(BASE + '/school/challenge', {waitUntil: 'networkidle2'}); await p.waitForSelector('.pf-opts button'); await sleep(800);
-  // the sign-up comes first (release 27): name, mobile, email, level, institution, place and consent
-  await p.evaluate(() => { const set = (n, v) => { const el = document.querySelector(`form [name=${n}]`); if (!el) return; const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); }; set('first', 'Flow'); set('last', 'Tester'); set('phone', '9876543210'); set('email', 'flow.challenge@example.test'); set('audience', 'college'); set('place', 'Madurai'); });
-  await sleep(300); await p.evaluate(() => { for (const el of document.querySelectorAll('form input[type=text], form input:not([type])')) if (!el.value && el.name !== 'website' && el.offsetParent) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, 'Madura College'); el.dispatchEvent(new Event('input', {bubbles: true})); } document.querySelector('form input[type=checkbox]')?.click(); });
-  await clickText(p, '.pf-opts button', 'Cloud Computing'); await clickText(p, 'button', 'Sign up and start'); await p.waitForSelector('.cx-eyebrow', {timeout: 20000});
-  const total = await p.$eval('.cx-eyebrow', e => +(e.textContent.match(/\/ (\d+)/) || [])[1]); step(total === 15, `the challenge serves ${total} questions`);
-  for (let i = 0; i < 19; i++) { await p.evaluate(() => { const r = document.querySelector('.cc input[type=radio],.cc input[type=checkbox]'); r?.click(); const next = [...document.querySelectorAll('.cc button')].find(b => /^Next/i.test(b.textContent.trim())); next?.click(); }); await sleep(120); }
-  await clickText(p, '.cc button', 'See my result'); step(await waitText(p, /roadmap|Your result/i, 20000), 'finishing the challenge shows an explained result and roadmap'); step(!p.errs.length, 'no page errors during the challenge ' + p.errs.join('|')); }
+// 3. find my course: one skill chosen, a learning plan with a recommended course, nothing sent
+{ const p = await fresh(); const posts = []; p.on('request', r => { if (r.method() === 'POST' && /\/api\//.test(r.url()) && !/\/api\/e(\?|$)/.test(r.url())) posts.push(r.url()); });
+  await p.goto(BASE + '/school/path', {waitUntil: 'networkidle2'}); await p.waitForSelector('.ptc-choice'); await sleep(800);   // wait for hydration: clicks before it are lost
+  step(/What you will get/.test(await text(p)) && !/Your learning plan/.test(await text(p)), 'before a choice the page shows what you will get, and no plan');
+  await clickText(p, '.ptc-choice', 'Software'); step(await waitText(p, /Your learning plan/), 'choosing one skill shows a learning plan');
+  const top = await p.$eval('.pt-top h4 a', e => e.getAttribute('href')).catch(() => ''); step(/^\/school\/courses\/[a-z0-9-]+$/.test(top), `the plan recommends one course (${top})`);
+  const matching = await p.$$eval('.pt-steps li', e => e.length); step(matching >= 1 && matching <= 3, `at most three matching programmes are listed (${matching})`);
+  step(!!await p.$('a[href^="/school/contact?interest=Course"]') && /not a career prediction/i.test(await text(p)), 'the plan says it is guidance, not a prediction, and links to a counsellor');
+  await p.evaluate(() => document.querySelector('.pt-refine summary')?.click()); await sleep(300);
+  step(/I am a/.test(await text(p)) && /My knowledge of it today/.test(await text(p)), 'the optional refinement offers stage and knowledge');
+  step(posts.length === 0, 'choosing a skill sends nothing to the server', posts.join(','));
+  await p.goto(BASE + top, {waitUntil: 'domcontentloaded'}); step(await p.evaluate(() => !!document.querySelector('h1')), 'the recommended course page opens');
+  step(!p.errs.length, 'no page errors on the course finder ' + p.errs.join('|')); }
+const fillByLabel = (p, label, v) => p.evaluate((label, v) => { const l = [...document.querySelectorAll('.nx-form label')].find(x => x.innerText.trim().startsWith(label)); const el = l?.querySelector('input'); if (!el) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', {bubbles: true})); return true; }, label, v);
+// 4. diagnostic: purpose notice, 15 questions, no score, email code unlock, roadmap
+{ const p = await fresh(); await p.goto(BASE + '/school/diagnostic', {waitUntil: 'networkidle2'}); await p.waitForSelector('[aria-label=Level] [role=radio]'); await sleep(800);
+  await clickText(p, '[aria-label=Level] [role=radio]', 'College student'); await clickText(p, '[aria-label=Area] [role=radio]', 'Cloud Computing');
+  await clickText(p, 'button', 'Start the diagnostic'); step(await waitText(p, /purpose notice/i, 4000), 'starting without ticking the purpose notice is refused');
+  await p.click('.nx-check input'); await clickText(p, 'button', 'Start the diagnostic'); await p.waitForSelector('.nx-kick', {timeout: 20000});
+  const total = await p.$eval('.nx-kick', e => +(e.textContent.match(/of (\d+)/) || [])[1]); step(total === 15, `the diagnostic serves ${total} questions`);
+  for (let i = 0; i < 15; i++) { await p.evaluate(() => { const r = document.querySelector('.nx-df input[type=radio],.nx-df input[type=checkbox]'); r?.click(); const next = [...document.querySelectorAll('.nx-df button')].find(b => /^(Next|Finish)$/.test(b.textContent.trim())); next?.click(); }); await sleep(150); }
+  step(await waitText(p, /Your roadmap is ready/), 'finishing shows "your roadmap is ready"');
+  step(!/\d+\s?%|answered \d+|\d+ of 15 /i.test(await text(p)), 'no score or percentage is shown before verification');
+  await clickText(p, 'button', 'Verify and unlock'); await p.waitForSelector('.nx-form'); await sleep(300);
+  const mail = 'diag.flow@example.test';
+  for (const [l, v] of [['First name', 'Flow'], ['Last name', 'Tester'], ['Mobile', '9876543299'], ['Email', mail], ['College', 'Madura College'], ['Place', 'Madurai']]) await fillByLabel(p, l, v);
+  await p.click('.nx-form .nx-check input');
+  step(await clickText(p, '.nx-form button', 'Email me a code'), 'a verification code is requested'); await p.waitForSelector('input[autocomplete=one-time-code]', {timeout: 15000});
+  await setInput(p, 'input[autocomplete=one-time-code]', '000000'); await clickText(p, '.nx-form button', 'Unlock my roadmap'); await sleep(1500);
+  step(!/Your starting roadmap/.test(await text(p)), 'a wrong code unlocks nothing');
+  const code = await codeFor(mail); step(!!code, 'the code was emailed (read from the demo outbox)'); await setInput(p, 'input[autocomplete=one-time-code]', code); await clickText(p, '.nx-form button', 'Unlock my roadmap');
+  step(await waitText(p, /Your starting roadmap/, 20000), 'the right code unlocks the roadmap');
+  step(!/answered \d+|\d+\s?%|\bof 15\b/i.test(await text(p)), 'the roadmap shows no marks or percentage');
+  const lead = (await demoDb.query("SELECT organisation,place,email_verified FROM leads WHERE email=$1", [mail])).rows[0];
+  step(lead && lead.organisation === 'Madura College' && lead.place === 'Madurai', 'the lead is saved only after the email is proven');
+  step(!p.errs.length, 'no page errors during the diagnostic ' + p.errs.join('|')); }
 // 5. readiness assessment -> follow-up
 { const p = await fresh(); await p.goto(BASE + '/readiness', {waitUntil: 'domcontentloaded'}); await p.waitForSelector('.rd-qs'); await sleep(800);
   for (let s = 0; s < 4; s++) { await p.evaluate(() => { for (const li of document.querySelectorAll('.rd-qs>li')) li.querySelectorAll('input')[2].closest('label').click(); }); await sleep(200); await clickText(p, '.rd-actions button', s < 3 ? 'Continue' : 'See my'); await sleep(300); }
@@ -63,7 +73,7 @@ const waitText = (page, re, ms = 15000) => page.waitForFunction(r => new RegExp(
   await p.waitForFunction(() => location.pathname === '/learn/home', {timeout: 25000}).catch(() => {}); step(new URL(p.url()).pathname === '/learn/home', 'a learner signs in through the page and lands on the dashboard');
   step(await waitText(p, /Recommended for you/), 'the dashboard shows personalised recommendations');
   await clickText(p, '.rc button', 'interests'); await sleep(300); await p.evaluate(() => { const boxes = [...document.querySelectorAll('.rc-int input')]; boxes.forEach(b => { if (b.checked) b.click(); }); boxes[2].click(); }); await clickText(p, '.rc button', 'Save interests'); await sleep(1500); await p.reload({waitUntil: 'domcontentloaded'}); await waitText(p, /Recommended for you/);
-  step(/Change my interests/.test(await text(p)), 'saved interests persist after a reload'); step(!p.errs.length, 'no page errors on the learner dashboard ' + p.errs.join('|')); }
+  step(await waitText(p, /Change my interests/), 'saved interests persist after a reload'); step(!p.errs.length, 'no page errors on the learner dashboard ' + p.errs.join('|')); }
 // 7. wrong password shows a clear message, and the eye reveals the field
 { const p = await fresh(); await p.goto(BASE + '/learn', {waitUntil: 'domcontentloaded'}); await p.waitForSelector('input[name=email]'); await sleep(600);
   await p.type('input[name=email]', 'learner@adivas.test'); await p.type('input[name=password]', 'wrong-password-1'); await p.click('.pw-eye'); step(await p.$eval('.pw-field input', e => e.type) === 'text', 'the eye icon reveals the typed password'); await p.click('button.au-btn');

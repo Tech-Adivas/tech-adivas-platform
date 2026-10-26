@@ -7,14 +7,13 @@ const BASE = process.env.BASE || 'http://localhost:3112';
 if (!/localhost|127\.0\.0\.1/.test(BASE)) process.exit(1);
 const creds = JSON.parse(readFileSync('.local/test-credentials.json', 'utf8')).accounts, by = p => creds.find(a => a.email.startsWith(p + '@'));
 const PLAN = {
-  visitor: [null, ['/contact', '/readiness', '/school/contact', '/school/challenge', '/school/help', '/verify', '/learn', '/learn/reset']],
-  learner: ['learner', ['/learn/assignments', '/learn/profile', '/learn/placements', '/learn/resume', '/learn/passport', '/learn/interview']],
+  visitor: [null, ['/contact', '/readiness', '/school/contact', '/school/diagnostic', '/school/help', '/verify', '/learn', '/learn/reset']],
+  learner: ['learner', ['/learn/assignments', '/learn/profile', '/learn/interview']],
   trainer: ['trainer', ['/trainer/assignments', '/trainer/announcements', '/trainer/quizzes', '/admin/questions']],
   counsellor: ['counsellor', ['/admin/leads']],
   finance: ['finance', ['/admin/fees']],
-  recruiter: ['recruiter', ['/recruiter']],
-  academic: ['academic', ['/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/placements', '/admin/studio', '/admin/questions', '/admin/recommendations']],
-  admin: ['institute', ['/admin?tab=accounts', '/admin?tab=assignments', '/admin/bulk-accounts', '/admin/batches', '/admin/placements', '/admin/guardians']],
+  academic: ['academic', ['/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/studio', '/admin/questions', '/admin/recommendations']],
+  admin: ['institute', ['/admin?tab=accounts', '/admin?tab=assignments', '/admin/bulk-accounts', '/admin/batches', '/admin/guardians']],
 };
 const only = (process.argv[2] || Object.keys(PLAN).join(',')).split(',');
 const browser = await puppeteer.launch({executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--no-sandbox']});
