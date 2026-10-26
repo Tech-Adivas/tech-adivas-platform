@@ -108,7 +108,7 @@ export function check<R extends Record<string, Result<any>>>(rules: R): {ok: tru
 
 /** Accounts for the institute's own people (everything except learners and parents) must use a company email address; learners and parents may use any. */
 /** Roles that are not institute staff, so any email address is accepted for them. */
-export const PUBLIC_ROLES = ['learner', 'parent', 'recruiter'] as const;
+export const PUBLIC_ROLES = ['learner', 'parent'] as const;
 export const staffDomains = (raw?: string): string[] => (raw || 'techadivas.com').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 export const workEmail = (value: string, role: string, domains: string[]): Result<string> => {
   if ((PUBLIC_ROLES as readonly string[]).includes(role)) return good(value);

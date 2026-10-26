@@ -91,7 +91,12 @@ test('profile: contact details are validated and only the signed-in person\'s ow
 });
 
 test('data export contains the person\'s own records and never password material or other people\'s data', async () => {
+  await pg.exec(`INSERT INTO employers(id,name,created_by,created,updated) VALUES ('em1','Retired Employer','a1',1,1);
+    INSERT INTO opportunities(id,employer_id,title,kind,description,source_note,apply_by,created_by,created) VALUES ('op1','em1','Retired role','job','d','s',1,'a1',1);
+    INSERT INTO job_applications(id,opportunity_id,user_id,created,updated) VALUES ('ja1','op1','l1',1,1),('ja2','op1','l2',1,1);
+    INSERT INTO placement_outcomes(id,user_id,employer_id,application_id,role_title,kind,start_date,evidence,recorded_by,created) VALUES ('po1','l1','em1','ja1','Retired role','job','2026-01-01','offer letter seen by staff','a1',1),('po2','l2','em1','ja2','Retired role','job','2026-01-01','offer letter seen by staff','a1',1)`);   // records of the retired placement feature stay exportable and erasable
   const d = await PR.exportMyData(db, as('l1')); const text = JSON.stringify(d);
+  assert.equal(d.placementOutcomes.length, 1, 'the retired placement records are exported'); assert.equal(d.placementOutcomes[0].role_title, 'Retired role'); assert.equal(d.jobApplications.length, 1);
   assert.equal(d.account.email, 'l1@x.in'); assert.ok(!/secret-hash|password_hash|"salt"/.test(text)); assert.ok(!/l2@x\.in|l3@x\.in/.test(text), 'nobody else\'s details');
   assert.equal(d.batches[0].code, 'CB-1'); assert.equal(d.attendance.length, 2); assert.equal(d.quizAttempts.length, 2); assert.equal(d.assignments[0].content, 'My private poster notes'); assert.equal(d.certificates[0].verify_code, 'ADV-TESTCODE1234');
   assert.equal(d.tutorConversations[0].content, 'a private question about my weakness'); assert.ok(d.notifications.some(x => x.title === 'Hello'));
@@ -112,6 +117,7 @@ test('erasure: requested by the person, reviewed by another administrator, then 
   const u = (await pg.query("SELECT * FROM students WHERE id='l1'")).rows[0]; assert.equal(u.name, 'Former user'); assert.equal(u.email, 'erased-l1@erased.invalid'); assert.equal(u.phone, ''); assert.equal(u.place, ''); assert.equal(Number(u.active), 0); assert.notEqual(u.password_hash, 'secret-hash');
   for (const t of ['notifications|user_id', 'tutor_messages|user_id', 'sessions|student_id']) { const [tbl, col] = t.split('|'); assert.equal(await n(`SELECT count(*)::int n FROM ${tbl} WHERE ${col}='l1'`), 0, tbl); }
   assert.equal((await pg.query("SELECT content FROM assignment_submissions WHERE id='sub1'")).rows[0].content, '[erased]');
+  assert.equal(await n("SELECT count(*)::int n FROM placement_outcomes WHERE user_id='l1'"), 0, 'placement records are erased'); assert.equal(await n("SELECT count(*)::int n FROM job_applications WHERE user_id='l1'"), 0); assert.equal(await n("SELECT count(*)::int n FROM placement_outcomes WHERE user_id='l2'"), 1, "nobody else's placement record is touched");
   assert.equal(await n("SELECT count(*)::int n FROM certificates WHERE student_id='l1'"), 1, 'the certificate is kept'); assert.equal(await n("SELECT count(*)::int n FROM invoices WHERE student_id='l1'"), 1, 'the invoice is kept');
   assert.equal(await n("SELECT count(*)::int n FROM attendance WHERE student_id='l1'"), 2); assert.equal(await n("SELECT count(*)::int n FROM quiz_attempts WHERE student_id='l1'"), 2, 'attendance and marks are kept');
   await denied(PR.resolveDataRequest(db, as('a1'), req.id, 'complete', ''), 409, /already handled/);

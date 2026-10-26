@@ -71,8 +71,8 @@ test('permissions: trainers only for their own course; academic roles any; learn
   const m = rbac.roleMatrix;
   assert.ok(m.trainer.includes('videos.write') && !m.trainer.includes('videos.publish'));
   assert.ok(m.academic_head.includes('videos.publish') && m.super_admin.includes('videos.publish'));
-  for (const r of ['admin', 'institute_admin', 'finance_admin', 'counsellor', 'learner', 'parent', 'recruiter']) assert.ok(!m[r].includes('videos.publish'), r + ' must not publish');
-  for (const r of ['learner', 'parent', 'recruiter', 'finance_admin', 'counsellor']) assert.ok(!m[r].includes('videos.write'), r);
+  for (const r of ['admin', 'institute_admin', 'finance_admin', 'counsellor', 'learner', 'parent']) assert.ok(!m[r].includes('videos.publish'), r + ' must not publish');
+  for (const r of ['learner', 'parent', 'finance_admin', 'counsellor']) assert.ok(!m[r].includes('videos.write'), r);
 });
 
 test('attaching: the link is checked, validated and never stored; unconfirmed channels need the confirmation', async () => {

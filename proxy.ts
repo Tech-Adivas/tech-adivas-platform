@@ -9,6 +9,8 @@ const RETIRED_ROUTES=new Set(['data-analytics-bi','workplace-ai','ai-digital-exp
 function retiredSchoolPage(path:string):string|null{
  const p=path.length>1?path.replace(/\/+$/,''):path;
  if(p==='/school/career')return '/school/path';
+ if(p==='/school/challenge')return '/school/diagnostic';   // the Skill Challenge and the diagnostic are one entry flow
+ if(p==='/school/placements')return '/school';   // the Careers page is retired: ADIVAS does not offer placement
  if(p==='/school/ai-pathways')return '/school/courses?group=ai';
  if(p==='/school/for')return '/school/courses';
  const f=p.match(/^\/school\/for\/([^/]+)$/);
@@ -55,8 +57,8 @@ export function proxy(request:NextRequest):NextResponse|Promise<NextResponse>{
   if(!own)return new NextResponse('This website section is unavailable.',{status:404});
  }else if((surface==='education'||surface==='engineering')&&(path==='/tcps'||path.startsWith('/tcps/')))return new NextResponse('This website section is unavailable.',{status:404});
  if(surface==='engineering'){
-  if(['/api/lms','/api/recruiter','/api/fees','/api/commercial','/api/courses','/api/leads','/api/desk','/api/audit','/api/question-coverage','/api/quiz','/api/learn','/api/ops','/api/certs','/api/files','/api/parent','/api/guardians','/api/studio','/api/notifications','/api/tutor','/api/interview','/api/passport','/api/placement','/api/outbox','/api/announcements','/api/ai','/api/profile','/api/exports','/api/verify','/api/work','/api/admissions','/api/calendar','/api/messaging','/api/video'].some(p=>path===p||path.startsWith(p+'/')))return new NextResponse('Not found',{status:404});
-  if(path.startsWith('/school')||path.startsWith('/trainer')||path.startsWith('/recruiter')||path.startsWith('/parent')||path.startsWith('/verify')||path==='/learn'||path.startsWith('/learn/')||path==='/admin'||path.startsWith('/admin/'))return redirect(process.env.EDUCATION_URL,path+request.nextUrl.search);
+  if(['/api/lms','/api/fees','/api/commercial','/api/courses','/api/leads','/api/desk','/api/audit','/api/question-coverage','/api/quiz','/api/learn','/api/ops','/api/certs','/api/files','/api/parent','/api/guardians','/api/studio','/api/notifications','/api/tutor','/api/interview','/api/outbox','/api/announcements','/api/ai','/api/profile','/api/exports','/api/verify','/api/work','/api/admissions','/api/calendar','/api/messaging','/api/video'].some(p=>path===p||path.startsWith(p+'/')))return new NextResponse('Not found',{status:404});
+  if(path.startsWith('/school')||path.startsWith('/trainer')||path.startsWith('/parent')||path.startsWith('/verify')||path==='/learn'||path.startsWith('/learn/')||path==='/admin'||path.startsWith('/admin/'))return redirect(process.env.EDUCATION_URL,path+request.nextUrl.search);
  }
  if(surface==='education'){
   // The school site teaches AI and full-stack only. Every address of a course it does not show (page, curriculum, share image, anything below it) goes to the course list permanently; unknown ids stay a plain 404.

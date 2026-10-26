@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import {loadLib} from './load-ts.mjs';
 import {newDb} from './pg-adapter.mjs';
 
-const load = await loadLib(['rbac', 'safe-input', 'ops', 'quiz', 'quiz-assign', 'leads', 'learning', 'placement', 'guardians', 'fees', 'validate', 'invalid']);
+const load = await loadLib(['rbac', 'safe-input', 'ops', 'quiz', 'quiz-assign', 'leads', 'learning', 'guardians', 'fees', 'validate', 'invalid']);
 const rbac = await load('rbac'), safe = await load('safe-input'), ops = await load('ops'), quiz = await load('quiz'), QA = await load('quiz-assign'), leads = await load('leads');
-const L = await load('learning'), P = await load('placement'), G = await load('guardians'), F = await load('fees'), {Invalid} = await load('invalid');
+const L = await load('learning'), G = await load('guardians'), F = await load('fees'), {Invalid} = await load('invalid');
 const {db, pg} = await newDb();
 const now = Date.now(), H = 3600_000, DAY = 24 * H;
 const users = {a1: 'admin', ah: 'academic_head', t1: 'trainer', c1: 'counsellor', f1: 'finance_admin', l1: 'learner'};
@@ -95,13 +95,7 @@ test('assignments and certificates: due dates, text limits, unknown courses', as
   await denied(L.issueCertificate(db, as('a1'), 'l1', 'c1', 'x'.repeat(501), now), 400);
 });
 
-test('placement and guardians: dates, links, emails and text are checked', async () => {
-  const emp = {name: 'Acme Software', website: 'https://acme.example.com', contactName: 'Hiring Lead', contactEmail: 'hr@acme.example.com'};
-  for (const patch of [{contactEmail: 'a@b.c'}, {contactEmail: '<b>x</b>@y.zz'}, {website: 'http://insecure.example.com'}, {website: 'https://user:pass@acme.example.com'}, {website: 'https://nodot'}, {website: 'https://' + 'a'.repeat(600) + '.com'}, {name: 'Bad\u0000Name'}]) await denied(P.createEmployer(db, as('a1'), {...emp, ...patch}), 400);
-  const e = await P.createEmployer(db, as('a1'), emp); await P.setEmployerStatus(db, as('a1'), e.id, 'active');
-  const op = {employerId: e.id, title: 'Junior developer', kind: 'job', location: 'Madurai', mode: 'onsite', description: 'Build and maintain internal tools with the team.', sourceNote: 'Confirmed by phone with the HR manager.', applyBy: now + 30 * DAY, courseIds: ['c1']};
-  for (const patch of [{applyBy: 1.5}, {applyBy: 1e21}, {applyBy: now - 1}, {applyBy: 'x'}, {applyBy: undefined}, {courseIds: ['no-such-course']}, {courseIds: [5]}, {courseIds: Array(31).fill('c1')}]) await denied(P.createOpportunity(db, as('a1'), {...op, ...patch}), 400);
-  const made = await P.createOpportunity(db, as('a1'), {...op, courseIds: ['c1', 'c1']}); assert.deepEqual(JSON.parse((await pg.query('SELECT course_ids FROM opportunities WHERE id=$1', [made.id])).rows[0].course_ids), ['c1'], 'duplicates are removed');
+test('guardians: links, emails and text are checked', async () => {
   const g = {studentId: 'l1', name: 'Mother Name', email: 'mother@example.com', phone: '9876543210', relationship: 'mother', learnerConsent: true};
   for (const patch of [{email: 'a@b.c'}, {name: '12345'}, {phone: '------'}, {place: '<script>'}, {consentNote: 'x'.repeat(301)}]) await denied(G.createGuardianship(db, as('a1'), {...g, ...patch}), 400);
   assert.ok((await G.createGuardianship(db, as('a1'), g)).guardianId);

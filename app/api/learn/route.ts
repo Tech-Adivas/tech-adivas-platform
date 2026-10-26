@@ -6,8 +6,6 @@ import {studentSchedule, myAttendanceDetail} from '@/lib/ops';
 import {myGuardiansView, withdrawGuardianConsent} from '@/lib/guardians';
 import {getContent, baselineContent, liveOverlay} from '@/lib/content-store';
 import {myRecommendations, setInterests} from '@/lib/recommend';
-import {getResume, saveResume} from '@/lib/resume';
-import {launchpad} from '@/lib/launchpad';
 import {videoSummary} from '@/lib/video';
 import {moduleVideosEnabled} from '@/lib/features';
 import {Denied} from '@/lib/rbac';
@@ -29,8 +27,6 @@ export async function GET(request: Request) {
         return json({...d, courses});
       }
       case 'results': { const d=await myResults(db,actor);return json({courses:d.courses.map(c=>({courseId:c.courseId,title:c.title,quizzes:c.quizzes,summary:{quizzesTaken:c.summary.quizzesTaken,quizzesPassed:c.summary.quizzesPassed,quizAverage:c.summary.quizAverage}})),overall:{quizAverage:d.overall.quizAverage,quizzesTaken:d.overall.quizzesTaken,quizzesPassed:d.overall.quizzesPassed}}); }
-      case 'launchpad': return json(await launchpad(db, actor));
-      case 'resume': return json(await getResume(db, actor, getContent));
       case 'assignments': throw new Denied(404, 'Written assignments have been retired. Use quiz assessments.');
       case 'feedback': throw new Denied(404, 'Written-assignment feedback is archived.');
       case 'schedule': return json(await studentSchedule(db, actor));
@@ -79,7 +75,6 @@ export async function POST(request: Request) {
     const b = await readJson(request, 32768), db = database(), actor = await sessionActor();
     switch (s(b.action, 30)) {
       case 'join-session': return json(await joinSession(db, actor, s(b.sessionId)));
-      case 'save-resume': return json(await saveResume(db, actor, b.resume));
       case 'submit-work': throw new Denied(404, 'Written assignments have been retired. Use quiz assessments.');
       case 'mark-week': { const cid = s(b.courseId), c = await getContent(cid); return json(await markWeekComplete(db, actor, cid, b.week, Date.now(), (c?.lessons || []).filter(l => l.id && l.week === b.week))); }
       case 'mark-lesson': { const cid = s(b.courseId), c = await getContent(cid); return json(await markLessonComplete(db, actor, cid, b.lessonId, c?.lessons || [])); }

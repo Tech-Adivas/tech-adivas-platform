@@ -5,9 +5,9 @@ import {readFileSync} from 'node:fs';
 import {loadLib} from './load-ts.mjs';
 import {newDb} from './pg-adapter.mjs';
 
-// Edit, archive, void and withdraw actions on admin screens: placements, quizzes, questions, guardian links and fee proposals.
-const load = await loadLib(['rbac', 'mailer', 'notifications', 'passwords', 'grading', 'course-content', 'quiz', 'ops', 'learning', 'placement', 'guardians', 'fees']);
-const rbac = await load('rbac'), P = await load('placement'), quiz = await load('quiz'), G = await load('guardians'), F = await load('fees');
+// Edit, archive, void and withdraw actions on admin screens: quizzes, questions, guardian links and fee proposals.
+const load = await loadLib(['rbac', 'mailer', 'notifications', 'passwords', 'grading', 'course-content', 'quiz', 'ops', 'learning', 'guardians', 'fees']);
+const rbac = await load('rbac'), quiz = await load('quiz'), G = await load('guardians'), F = await load('fees');
 const {db, pg} = await newDb();
 const now = Date.now(), DAY = 86400_000;
 const users = {ah: 'academic_head', ad: 'institute_admin', sa: 'super_admin', f1: 'finance_admin', t1: 'trainer', t2: 'trainer', l1: 'learner', kid: 'learner', c1: 'counsellor'};
@@ -19,67 +19,6 @@ const as = id => ({id, role: users[id]});
 const denied = (p, status, re) => assert.rejects(p, e => e instanceof rbac.Denied && (status === undefined || e.status === status) && (!re || re.test(e.message)), 'expected Denied ' + (status ?? ''));
 const one = async (sql, ...a) => (await pg.query(sql, a)).rows[0];
 const audited = async action => Number((await one('SELECT count(*)::int n FROM audit WHERE action=$1', action)).n);
-
-// ---- placements -------------------------------------------------------------------------------------------------------------
-let emp, emp2;
-test('employers: staff correct name, website and contact; a public listing must be removed before the name changes', async () => {
-  emp = (await P.createEmployer(db, as('ah'), {name: 'Acme', website: 'https://acme.test', contactEmail: 'hr@acme.test'})).id;
-  emp2 = (await P.createEmployer(db, as('ah'), {name: 'Beta Ltd'})).id;
-  await denied(P.updateEmployer(db, as('t1'), emp, {name: 'Acme Systems'}), 403);
-  await denied(P.updateEmployer(db, as('ah'), 'nope', {name: 'Acme Systems'}), 404);
-  await denied(P.updateEmployer(db, as('ah'), emp, {name: 'beta ltd'}), 409, /already exists/);
-  await denied(P.updateEmployer(db, as('ah'), emp, {name: 'Acme', contactEmail: 'bad'}), 400);
-  await P.updateEmployer(db, as('ah'), emp, {name: 'Acme Systems', website: 'https://acme.test', contactName: 'R Kumar', contactEmail: 'jobs@acme.test'});
-  const e = await one('SELECT name,contact_name,contact_email FROM employers WHERE id=$1', emp);
-  assert.deepEqual([e.name, e.contact_name, e.contact_email], ['Acme Systems', 'R Kumar', 'jobs@acme.test']);
-  await P.setEmployerStatus(db, as('ah'), emp, 'active');
-  await P.approveListing(db, as('ad'), emp, 'signed MoU on file, 2026-09-01');
-  await denied(P.updateEmployer(db, as('ah'), emp, {name: 'Acme Renamed', website: 'https://acme.test'}), 409, /listed publicly/);
-  await P.updateEmployer(db, as('ah'), emp, {name: 'Acme Systems', website: 'https://acme.test', contactName: 'S Devi'});   // contact changes are fine
-  assert.equal(await audited('employer-update'), 2);
-});
-
-let draft, live;
-test('openings: only a draft can be edited or deleted; published ones are closed instead', async () => {
-  const base = {employerId: emp, title: 'Support Engineer', kind: 'job', description: 'Help customers with their computers every day.', sourceNote: 'Email from HR dated 2026-10-01', applyBy: now + 10 * DAY};
-  draft = (await P.createOpportunity(db, as('ah'), base)).id;
-  live = (await P.createOpportunity(db, as('ah'), base)).id;
-  await denied(P.updateOpportunity(db, as('l1'), draft, base), 403);
-  await denied(P.updateOpportunity(db, as('ah'), draft, {...base, title: 'x'}), 400);
-  await P.updateOpportunity(db, as('ah'), draft, {...base, title: 'Senior Support Engineer', mode: 'hybrid'});
-  const o = await one('SELECT title,mode,status FROM opportunities WHERE id=$1', draft);
-  assert.deepEqual([o.title, o.mode, o.status], ['Senior Support Engineer', 'hybrid', 'draft']);
-  await P.publishOpportunity(db, as('ah'), live);
-  await denied(P.updateOpportunity(db, as('ah'), live, base), 409, /Only a draft/);
-  await denied(P.deleteDraftOpportunity(db, as('ah'), live), 409, /Only a draft/);
-  await P.deleteDraftOpportunity(db, as('ah'), draft);
-  assert.equal(await one('SELECT id FROM opportunities WHERE id=$1', draft), undefined);
-  await denied(P.deleteDraftOpportunity(db, as('ah'), draft), 404);
-});
-
-test('placement records: unverified ones can be corrected or voided (kept, never counted); verified ones are final', async () => {
-  const rec = {learnerId: 'l1', employerId: emp, roleTitle: 'Support Engineer', kind: 'job', startDate: '2026-11-01', evidence: 'offer letter seen 2026-10-20'};
-  const id = (await P.recordOutcome(db, as('ah'), rec)).id;
-  await P.confirmOutcome(db, as('l1'), id);
-  await denied(P.updateOutcome(db, as('t1'), id, rec), 403);
-  await P.updateOutcome(db, as('ah'), id, {...rec, roleTitle: 'Support Analyst', startDate: '2026-11-03'});
-  let o = await one('SELECT role_title,start_date,learner_confirmed_at FROM placement_outcomes WHERE id=$1', id);
-  assert.deepEqual([o.role_title, o.start_date, o.learner_confirmed_at], ['Support Analyst', '2026-11-03', null], 'the learner must confirm the corrected record again');
-  await denied(P.voidOutcome(db, as('ah'), id, 'no'), 400);
-  await P.voidOutcome(db, as('ah'), id, 'Entered for the wrong learner');
-  o = await one('SELECT voided_at,voided_by,void_reason FROM placement_outcomes WHERE id=$1', id);
-  assert.ok(o.voided_at && o.voided_by === 'ah' && o.void_reason === 'Entered for the wrong learner', 'the row is kept with who voided it and why');
-  await denied(P.verifyOutcome(db, as('ad'), id), 409, /voided/);
-  await denied(P.updateOutcome(db, as('ah'), id, rec), 409, /voided/);
-  await denied(P.confirmOutcome(db, as('l1'), id), 404);
-  assert.equal((await P.myOutcomes(db, as('l1'))).length, 0);
-  // The voided record does not block recording the corrected placement, which can then be verified and is final.
-  const id2 = (await P.recordOutcome(db, as('ah'), {...rec, roleTitle: 'Support Analyst', startDate: '2026-11-03'})).id;
-  await P.verifyOutcome(db, as('ad'), id2);
-  await denied(P.updateOutcome(db, as('ah'), id2, rec), 409, /verified/);
-  await denied(P.voidOutcome(db, as('ah'), id2, 'Changed my mind'), 409, /verified/);
-  await assert.rejects(pg.exec(`UPDATE placement_outcomes SET voided_at=1,voided_by='ah',void_reason='direct write' WHERE id='${id2}'`), /outcome_void_check/);
-});
 
 // ---- quizzes and questions --------------------------------------------------------------------------------------------------
 const content = JSON.parse(readFileSync('content/courses/computer-basics.json', 'utf8'));
