@@ -7,5 +7,5 @@ import {siteBase} from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
   if (process.env.APP_SURFACE === 'tcps') return {rules: [{userAgent: '*', allow: '/', disallow: ['/api/']}], sitemap: siteBase() + '/sitemap.xml'};
-  return {rules: [{userAgent: '*', allow: '/', disallow: ['/admin', '/learn', '/parent', '/trainer', '/recruiter', '/passport', '/verify/', '/notifications', '/api/']}], sitemap: siteBase() + '/sitemap.xml'};
+  return {rules: [{userAgent: '*', allow: '/', disallow: ['/admin', '/learn', '/parent', '/trainer', '/passport', '/verify/', '/notifications', '/api/']}], sitemap: siteBase() + '/sitemap.xml'};
 }

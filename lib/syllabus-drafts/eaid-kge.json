@@ -1,0 +1,558 @@
+{
+ "draft": true,
+ "intro": "You will build a small data platform for AI the way an engineer would: read scanned forms, stream them through Kafka, store embeddings in a vector database, model entities in a graph, serve features to a model, and prove it recovers from faults. All data is synthetic. Each week ends with a measured result, not only working code, and the last weekend is a live defence.",
+ "outcomes": [
+  "Extract fields from scanned documents and measure accuracy against ground truth.",
+  "Build an idempotent Kafka ingest pipeline and prove replay gives the same result.",
+  "Load test a vector database and report recall, latency and capacity.",
+  "Model a domain as a property graph in Neo4j and resolve duplicate entities.",
+  "Serve point-in-time correct features with Feast and detect a bad upstream schema change."
+ ],
+ "rhythm": [
+  [
+   "First session of the weekend",
+   "Concept, tool tour and a first guided build"
+  ],
+  [
+   "Second session",
+   "Longer lab, measurement, and the written deliverable"
+  ]
+ ],
+ "rules": [
+  "Use synthetic data only. No real person's documents go into any lab.",
+  "Every claim about quality needs a number and the method that produced it.",
+  "Keep your pipeline in Docker Compose so another person can run it.",
+  "Record failures honestly; a fault you found and explained is good work.",
+  "AI may be used where the task allows it, and every use is noted in your log."
+ ],
+ "cases": [
+  {
+   "week": 1,
+   "case": "Week 1: Document extraction",
+   "skills": "Layout-aware OCR, tables, quality metrics",
+   "sessions": "1 to 2"
+  },
+  {
+   "week": 2,
+   "case": "Week 2: Streaming ingestion",
+   "skills": "Kafka topics, partitions, idempotency, schemas, replay",
+   "sessions": "3 to 4"
+  },
+  {
+   "week": 3,
+   "case": "Week 3: Vector at scale",
+   "skills": "Index types, sharding, filtering, recall and latency",
+   "sessions": "5 to 6"
+  },
+  {
+   "week": 4,
+   "case": "Week 4: Graph modelling",
+   "skills": "Property graph design, entity resolution, Cypher",
+   "sessions": "7 to 8"
+  },
+  {
+   "week": 5,
+   "case": "Week 5: Feature stores",
+   "skills": "Feast, offline and online, point-in-time correctness",
+   "sessions": "9 to 10"
+  },
+  {
+   "week": 6,
+   "case": "Week 6: Integration and defence",
+   "skills": "Data contracts, lineage, failure handling",
+   "sessions": "11 to 12"
+  }
+ ],
+ "sessions": [
+  {
+   "n": 1,
+   "week": 1,
+   "title": "Documents to text: layout-aware extraction",
+   "objectives": [
+    "Explain why scanned forms need layout-aware parsing, not plain text",
+    "Extract fields and tables from synthetic scanned forms",
+    "Define the fields you will score"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Welcome, programme rules and the synthetic form set"
+    ],
+    [
+     "15–50",
+     "Concept: scans, OCR, layout, reading order and tables"
+    ],
+    [
+     "50–80",
+     "Tool tour: the layout-aware OCR and document parsers used in the lab"
+    ],
+    [
+     "80–150",
+     "Lab: extract fields from a first batch of forms"
+    ],
+    [
+     "150–190",
+     "Lab: handle tables and messy scans; record every failure"
+    ],
+    [
+     "190–210",
+     "Define the field list and ground truth for scoring"
+    ]
+   ],
+   "materials": "Docker, synthetic scanned forms supplied by ADIVAS, with a ground-truth sheet, a laptop for each pair",
+   "output": "Extraction output for the first batch and a field list"
+  },
+  {
+   "n": 2,
+   "week": 1,
+   "title": "Measuring extraction quality",
+   "objectives": [
+    "Compute field-level accuracy, precision and recall",
+    "Group extraction errors by cause",
+    "Write an extraction evaluation"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap of session 1 output"
+    ],
+    [
+     "10–40",
+     "Concept: exact match, fuzzy match, field accuracy and error types"
+    ],
+    [
+     "40–115",
+     "Lab: score all forms against ground truth with a script"
+    ],
+    [
+     "115–155",
+     "Error analysis: skew, blur, handwriting, table splits"
+    ],
+    [
+     "155–190",
+     "Write the extraction eval: method, numbers, chart, what to fix"
+    ],
+    [
+     "190–210",
+     "Peer review of two evals"
+    ]
+   ],
+   "materials": "Scoring starter notebook, ground truth sheet, eval template",
+   "output": "Extraction eval (week 1 deliverable), the first entry in your case portfolio"
+  },
+  {
+   "n": 3,
+   "week": 2,
+   "title": "Kafka basics: topics, partitions and schemas",
+   "objectives": [
+    "Explain topics, partitions, consumer groups and offsets",
+    "Define a message schema for extracted documents",
+    "Publish and consume messages in Docker Compose"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap: how extracted records will enter the platform"
+    ],
+    [
+     "10–50",
+     "Concept: topics, partitions, keys, consumer groups, offsets"
+    ],
+    [
+     "50–75",
+     "Concept: schemas and why messages need a defined shape"
+    ],
+    [
+     "75–145",
+     "Lab: start Kafka with Docker Compose, publish extraction output, consume it"
+    ],
+    [
+     "145–190",
+     "Lab: change partition count and observe ordering and parallelism"
+    ],
+    [
+     "190–210",
+     "Notes and questions"
+    ]
+   ],
+   "materials": "Docker Compose file for Kafka, extraction output from week 1, schema template",
+   "output": "A working producer and consumer with a documented schema"
+  },
+  {
+   "n": 4,
+   "week": 2,
+   "title": "Idempotent ingestion and replay",
+   "objectives": [
+    "Explain why the same message may arrive twice",
+    "Make the consumer idempotent",
+    "Replay a topic and prove the result is the same"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap of the producer and consumer"
+    ],
+    [
+     "10–45",
+     "Concept: at-least-once delivery, duplicates, idempotency keys and replay"
+    ],
+    [
+     "45–115",
+     "Lab: write the sink with an idempotency key and store results"
+    ],
+    [
+     "115–165",
+     "Lab: send duplicates and out-of-order messages on purpose and check"
+    ],
+    [
+     "165–195",
+     "Replay test: reset offsets, replay, and compare results"
+    ],
+    [
+     "195–210",
+     "Write down what the test proves and does not prove"
+    ]
+   ],
+   "materials": "Pipeline starter code, a duplicate and out-of-order test set",
+   "output": "Pipeline plus replay test (week 2 deliverable)"
+  },
+  {
+   "n": 5,
+   "week": 3,
+   "title": "Vector indexes and filtering",
+   "objectives": [
+    "Describe common index types and what each trades off",
+    "Load embeddings into Milvus or Qdrant",
+    "Use metadata filters with vector search"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap: what we embed and why"
+    ],
+    [
+     "10–50",
+     "Concept: nearest-neighbour search, index types, recall against latency"
+    ],
+    [
+     "50–75",
+     "Tool tour: collections, indexes and filters in Milvus or Qdrant"
+    ],
+    [
+     "75–145",
+     "Lab: embed the extracted documents and load them"
+    ],
+    [
+     "145–190",
+     "Lab: filtered queries and a recall check against exact search"
+    ],
+    [
+     "190–210",
+     "Notes"
+    ]
+   ],
+   "materials": "Milvus or Qdrant in Docker Compose, embedded document set, recall-check notebook",
+   "output": "A loaded collection and a recall measurement"
+  },
+  {
+   "n": 6,
+   "week": 3,
+   "title": "Scale, sharding and the capacity report",
+   "objectives": [
+    "Explain sharding and replicas at a basic level",
+    "Load test with growing data and query rates",
+    "Write a capacity report with a recommendation"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap of recall results"
+    ],
+    [
+     "10–45",
+     "Concept: sharding, replicas, memory against disk, p50 and p95 latency"
+    ],
+    [
+     "45–115",
+     "Lab: load test at several data sizes and concurrency levels"
+    ],
+    [
+     "115–160",
+     "Lab: change index parameters and compare recall and latency"
+    ],
+    [
+     "160–195",
+     "Write the capacity report: numbers, chart, limits, recommendation"
+    ],
+    [
+     "195–210",
+     "Peer review"
+    ]
+   ],
+   "materials": "Load-test script, results sheet, capacity report template",
+   "output": "Capacity report (week 3 deliverable)"
+  },
+  {
+   "n": 7,
+   "week": 4,
+   "title": "Property graph design",
+   "objectives": [
+    "Model entities and relationships as a property graph",
+    "Write basic Cypher queries in Neo4j",
+    "Choose what is a node, a relationship or a property"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap: what questions will the graph answer?"
+    ],
+    [
+     "10–50",
+     "Concept: nodes, relationships, properties, labels and constraints"
+    ],
+    [
+     "50–75",
+     "Tool tour: Neo4j browser and Cypher basics"
+    ],
+    [
+     "75–140",
+     "Lab: design the graph model for a business domain from the extracted documents"
+    ],
+    [
+     "140–190",
+     "Lab: write queries for three business questions"
+    ],
+    [
+     "190–210",
+     "Model review in pairs"
+    ]
+   ],
+   "materials": "Neo4j in Docker Compose, domain notes, graph model template",
+   "output": "A graph model diagram and first queries"
+  },
+  {
+   "n": 8,
+   "week": 4,
+   "title": "Entity resolution and loading the graph",
+   "objectives": [
+    "Explain why the same entity appears in different forms",
+    "Match and merge duplicate entities with clear rules",
+    "Load the graph repeatably and test queries"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap of the graph model"
+    ],
+    [
+     "10–45",
+     "Concept: entity resolution, match rules, confidence and false merges"
+    ],
+    [
+     "45–115",
+     "Lab: resolve entities in the synthetic data and measure wrong merges"
+    ],
+    [
+     "115–165",
+     "Lab: load nodes and relationships with constraints so a reload is safe"
+    ],
+    [
+     "165–195",
+     "Queries: answer the business questions and record results"
+    ],
+    [
+     "195–210",
+     "Write up"
+    ]
+   ],
+   "materials": "Synthetic entity data with known duplicates, loader starter code",
+   "output": "Graph model plus queries (week 4 deliverable)"
+  },
+  {
+   "n": 9,
+   "week": 5,
+   "title": "Feature stores with Feast",
+   "objectives": [
+    "Explain offline and online stores",
+    "Define entities, feature views and a feature repo in Feast",
+    "Serve features to a simple model"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap: where model features will come from"
+    ],
+    [
+     "10–50",
+     "Concept: feature stores, entities, offline against online, materialisation"
+    ],
+    [
+     "50–75",
+     "Tool tour: a Feast repo and its parts"
+    ],
+    [
+     "75–145",
+     "Lab: define features from the graph and document data"
+    ],
+    [
+     "145–190",
+     "Lab: materialise to the online store and fetch features for a model"
+    ],
+    [
+     "190–210",
+     "Notes"
+    ]
+   ],
+   "materials": "Feast, the feature data from earlier weeks, a small model notebook",
+   "output": "A feature repo that serves a model"
+  },
+  {
+   "n": 10,
+   "week": 5,
+   "title": "Point-in-time correctness and leakage tests",
+   "objectives": [
+    "Explain data leakage in time-based data",
+    "Retrieve point-in-time correct training data",
+    "Write a test that catches leakage"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap of session 9"
+    ],
+    [
+     "10–45",
+     "Concept: point-in-time joins and how future data leaks into training"
+    ],
+    [
+     "45–105",
+     "Lab: build a training set with and without point-in-time handling and compare"
+    ],
+    [
+     "105–165",
+     "Lab: write the leakage test so it fails when leakage exists"
+    ],
+    [
+     "165–195",
+     "Document the feature repo: owners, definitions, freshness"
+    ],
+    [
+     "195–210",
+     "Peer review"
+    ]
+   ],
+   "materials": "Feast repo from session 9, a dataset with timestamps and a planted leak",
+   "output": "Feature repo plus leakage test (week 5 deliverable)"
+  },
+  {
+   "n": 11,
+   "week": 6,
+   "title": "Data contracts, lineage and fault injection",
+   "objectives": [
+    "Write data contracts for each interface in the platform",
+    "Record lineage from document to feature",
+    "Inject faults and observe recovery"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Capstone briefing: the document-to-graph-to-feature platform"
+    ],
+    [
+     "10–45",
+     "Concept: data contracts, schema change detection, lineage and failure handling"
+    ],
+    [
+     "45–100",
+     "Lab: add contract checks and lineage records to your pipeline"
+    ],
+    [
+     "100–160",
+     "Lab: inject faults: a bad schema change, a duplicate flood, a store that is down"
+    ],
+    [
+     "160–195",
+     "Fix gaps found, and record what failed and how it recovered"
+    ],
+    [
+     "195–210",
+     "Plan for the defence"
+    ]
+   ],
+   "materials": "Your pipeline and stores from weeks 1 to 5, fault-injection script, contract template",
+   "output": "A running platform with contracts, lineage and a fault log"
+  },
+  {
+   "n": 12,
+   "week": 6,
+   "title": "Platform dossier and defence",
+   "objectives": [
+    "Assemble the platform dossier",
+    "Show detection and containment of a bad upstream schema change",
+    "Defend design choices in 20 minutes"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap of the fault log"
+    ],
+    [
+     "10–60",
+     "Finish the end-to-end run with replay and recovery"
+    ],
+    [
+     "60–100",
+     "Assemble the dossier: architecture, contracts, lineage, evals, capacity, fault log"
+    ],
+    [
+     "100–125",
+     "Defence rehearsal in pairs"
+    ],
+    [
+     "125–190",
+     "Capstone defence: 20 minutes per team, including a live schema-change demonstration"
+    ],
+    [
+     "190–210",
+     "Reflection and feedback form"
+    ]
+   ],
+   "materials": "Dossier template, defence rubric, feedback form",
+   "output": "Platform dossier and your 20-minute defence (week 6 deliverable). Certificate conditions are told at admission."
+  }
+ ],
+ "assessment": [
+  {
+   "criterion": "Extraction and ingestion quality",
+   "marks": 20,
+   "looksLike": "Accuracy is measured; replay gives the same result and duplicates are handled"
+  },
+  {
+   "criterion": "Vector and capacity work",
+   "marks": 15,
+   "looksLike": "Recall and latency are measured together and the report gives a clear recommendation"
+  },
+  {
+   "criterion": "Graph model and entity resolution",
+   "marks": 20,
+   "looksLike": "The model answers the business questions; wrong merges are measured"
+  },
+  {
+   "criterion": "Feature store and leakage test",
+   "marks": 15,
+   "looksLike": "Features are point-in-time correct and the test fails when leakage is planted"
+  },
+  {
+   "criterion": "Integration, lineage and recovery",
+   "marks": 20,
+   "looksLike": "The platform detects and contains a bad schema change and recovers from faults"
+  },
+  {
+   "criterion": "Defence",
+   "marks": 10,
+   "looksLike": "You explain design choices and trade-offs clearly; questions get clear answers"
+  }
+ ],
+ "weighting": "Final mark: weekly deliverables 60% (10% each), capstone dossier and defence 40%. Every defence uses the same 100-mark rubric. Certificate conditions are told at admission.",
+ "portfolio": "Your case portfolio holds the extraction eval, the pipeline and replay test, the capacity report, the graph model and queries, the feature repo and leakage test, the platform dossier, your AI use log and a one-page self-assessment."
+}

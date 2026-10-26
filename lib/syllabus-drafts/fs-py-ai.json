@@ -1,0 +1,814 @@
+{
+ "intro": "In this programme you build one backend that answers in real time. Each week adds one layer: async APIs, schemas, data, background jobs, streaming, a browser UI and a service split. Every week starts with a case in which something is slow, unsafe or fragile. You measure it, fix it and show your evidence. All data is synthetic, and models run locally.",
+ "outcomes": [
+  "Write async FastAPI endpoints and prove the gain with a benchmark.",
+  "Validate input with Pydantic and test that bad input is rejected.",
+  "Build a database layer with pooling and tuned queries.",
+  "Move slow work to Celery with retries that are safe to repeat.",
+  "Stream model output with SSE from a local Ollama model and show it in a Next.js UI.",
+  "Split a service in two, trace a request across both, and explain your trade-offs."
+ ],
+ "rhythm": [
+  [
+   "First session of the week",
+   "Case briefing, concept clinic and a first guided lab"
+  ],
+  [
+   "Second session",
+   "Build session: the main lab with trainer questions"
+  ],
+  [
+   "Third session",
+   "Finish, test, write the deliverable and review it with peers"
+  ]
+ ],
+ "rules": [
+  "The trainer guides with questions and does not hand out finished solutions.",
+  "Every claim needs evidence: a test, a number or a log.",
+  "AI tools may be used where the task allows it, and every use is recorded in an AI audit log.",
+  "All data is synthetic. No real person's data is used."
+ ],
+ "assessment": [
+  {
+   "criterion": "Working, tested code",
+   "marks": 25,
+   "looksLike": "Endpoints work and pytest tests catch a break"
+  },
+  {
+   "criterion": "Measurement and evidence",
+   "marks": 20,
+   "looksLike": "Benchmarks and traces back every performance claim"
+  },
+  {
+   "criterion": "Reliability of jobs and streams",
+   "marks": 20,
+   "looksLike": "Retries, repeats, cancellation and failures are handled"
+  },
+  {
+   "criterion": "Frontend and integration",
+   "marks": 15,
+   "looksLike": "The UI shows progress and errors clearly"
+  },
+  {
+   "criterion": "Design and trade-offs",
+   "marks": 10,
+   "looksLike": "You can say why you split the service where you did"
+  },
+  {
+   "criterion": "Defence and clarity",
+   "marks": 10,
+   "looksLike": "You explain your work and handle the live change calmly"
+  }
+ ],
+ "weighting": "Final mark: weekly deliverables 40%, capstone build 35%, defence and live change 25%. Every assessment uses the same 100-mark rubric. Certificate conditions are told at admission.",
+ "portfolio": "Your case portfolio holds the benchmark, schema suite, DB layer and tests, job pipeline and failure tests, streaming endpoint, working UI, two-service project with tracing, your capstone with failure-drill notes, and your AI audit log.",
+ "cases": [
+  {
+   "week": 1,
+   "case": "Async APIs: the endpoint that makes everyone wait",
+   "skills": "async/await, ASGI, FastAPI, benchmarking",
+   "sessions": "1 to 3"
+  },
+  {
+   "week": 2,
+   "case": "Schemas: bad input must be rejected, not trusted",
+   "skills": "Pydantic validation, errors, versioning, contract tests",
+   "sessions": "4 to 6"
+  },
+  {
+   "week": 3,
+   "case": "Persistence: the database that slows down under load",
+   "skills": "SQL, migrations, async drivers, pooling, query tuning",
+   "sessions": "7 to 9"
+  },
+  {
+   "week": 4,
+   "case": "Background work: slow tasks must leave the request",
+   "skills": "Redis, Celery, retries, idempotency, failure tests",
+   "sessions": "10 to 12"
+  },
+  {
+   "week": 5,
+   "case": "Streaming: showing answers as they are produced",
+   "skills": "SSE, token streaming, cancellation, local Ollama",
+   "sessions": "13 to 15"
+  },
+  {
+   "week": 6,
+   "case": "Frontend consumption: a UI that survives bad days",
+   "skills": "Next.js, fetch and streaming UI, error states",
+   "sessions": "16 to 18"
+  },
+  {
+   "week": 7,
+   "case": "Microservice split: one service becomes two",
+   "skills": "Service boundaries, queues, tracing",
+   "sessions": "19 to 21"
+  },
+  {
+   "week": 8,
+   "case": "Capstone: streaming AI assistant backend and defence",
+   "skills": "Integration, failure drills, trade-off discussion, live change",
+   "sessions": "22 to 24"
+  }
+ ],
+ "sessions": [
+  {
+   "n": 1,
+   "week": 1,
+   "title": "Blocking versus async",
+   "objectives": [
+    "Explain what blocking means for a web server",
+    "Read and write simple async/await code"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Welcome, programme rules and how the 8 weeks fit together"
+    ],
+    [
+     "20–80",
+     "Concept clinic: event loop, async/await, ASGI in plain words"
+    ],
+    [
+     "80–150",
+     "Guided lab: a first FastAPI app and one async endpoint"
+    ],
+    [
+     "150–180",
+     "Predict how many requests the blocking endpoint can serve"
+    ]
+   ],
+   "materials": "Python 3.11, FastAPI, a load tool from the course starter, a starter app with a blocking endpoint",
+   "output": "A running FastAPI app and your prediction written down"
+  },
+  {
+   "n": 2,
+   "week": 1,
+   "title": "Replacing the blocking endpoint",
+   "objectives": [
+    "Find the blocking call in the starter app",
+    "Replace it with a non-blocking version"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of predictions"
+    ],
+    [
+     "20–80",
+     "Concept clinic: awaitable calls, running blocking work off the loop"
+    ],
+    [
+     "80–150",
+     "Lab: replace the blocking endpoint and check behaviour is unchanged"
+    ],
+    [
+     "150–180",
+     "Compare with a peer: what else could block?"
+    ]
+   ],
+   "materials": "Python 3.11, FastAPI, a load tool from the course starter, a starter app with a blocking endpoint",
+   "output": "An async version of the endpoint"
+  },
+  {
+   "n": 3,
+   "week": 1,
+   "title": "Measuring and the benchmark",
+   "objectives": [
+    "Measure before and after under the same load",
+    "Report the result honestly"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what makes a fair benchmark"
+    ],
+    [
+     "20–80",
+     "Lab: run the load tool against both versions"
+    ],
+    [
+     "80–150",
+     "Tabulate requests per second and slowest responses"
+    ],
+    [
+     "150–180",
+     "Benchmark write-up and peer review"
+    ]
+   ],
+   "materials": "Python 3.11, FastAPI, a load tool from the course starter, a starter app with a blocking endpoint",
+   "output": "Benchmark"
+  },
+  {
+   "n": 4,
+   "week": 2,
+   "title": "Pydantic models and validation",
+   "objectives": [
+    "Describe data with Pydantic models",
+    "Add field rules and custom checks"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and bad-input case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: models, types, validators"
+    ],
+    [
+     "80–150",
+     "Lab: define request and response models for the API"
+    ],
+    [
+     "150–180",
+     "Try ten bad inputs and note what happens"
+    ]
+   ],
+   "materials": "Pydantic, pytest, FastAPI, a list of synthetic bad inputs",
+   "output": "Models for every endpoint"
+  },
+  {
+   "n": 5,
+   "week": 2,
+   "title": "Clear errors and versioning",
+   "objectives": [
+    "Return errors a client can act on",
+    "Change a schema without breaking old clients"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of failures from the bad-input list"
+    ],
+    [
+     "20–80",
+     "Concept clinic: error shapes, status codes, versioned schemas"
+    ],
+    [
+     "80–150",
+     "Lab: one error format and a v2 of one model"
+    ],
+    [
+     "150–180",
+     "Check an old request still works"
+    ]
+   ],
+   "materials": "Pydantic, pytest, FastAPI, a list of synthetic bad inputs",
+   "output": "Consistent errors and a versioned endpoint"
+  },
+  {
+   "n": 6,
+   "week": 2,
+   "title": "Contract tests and the schema suite",
+   "objectives": [
+    "Write pytest contract tests",
+    "Reject every bad input in the list"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what a contract test proves"
+    ],
+    [
+     "20–80",
+     "Lab: parametrised pytest tests for good and bad input"
+    ],
+    [
+     "80–150",
+     "Fix failures; add missing cases"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "Pydantic, pytest, FastAPI, a list of synthetic bad inputs",
+   "output": "Schema suite"
+  },
+  {
+   "n": 7,
+   "week": 3,
+   "title": "SQL and migrations",
+   "objectives": [
+    "Design tables and change them with migrations",
+    "Run queries from async code"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and database case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: tables, keys, migrations, async drivers"
+    ],
+    [
+     "80–150",
+     "Lab: create the schema and load synthetic data"
+    ],
+    [
+     "150–180",
+     "Wire one endpoint to the database"
+    ]
+   ],
+   "materials": "PostgreSQL, an async driver from the course starter, a migration tool, synthetic data",
+   "output": "A migrated database used by one endpoint"
+  },
+  {
+   "n": 8,
+   "week": 3,
+   "title": "Connection pooling",
+   "objectives": [
+    "Explain why a connection pool exists",
+    "Set pool size and see the effect"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the first endpoint"
+    ],
+    [
+     "20–80",
+     "Concept clinic: connection cost, pool size, timeouts"
+    ],
+    [
+     "80–150",
+     "Lab: run load with a small pool and a larger one"
+    ],
+    [
+     "150–180",
+     "Record what happens when the pool runs out"
+    ]
+   ],
+   "materials": "PostgreSQL, an async driver from the course starter, a migration tool, synthetic data",
+   "output": "Notes on pool behaviour with numbers"
+  },
+  {
+   "n": 9,
+   "week": 3,
+   "title": "Query tuning and the DB layer",
+   "objectives": [
+    "Find a slow query and improve it",
+    "Cover the DB layer with tests"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of pooling results"
+    ],
+    [
+     "20–80",
+     "Lab: use query plans and an index to speed one query"
+    ],
+    [
+     "80–150",
+     "Write pytest tests for the DB layer"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "PostgreSQL, an async driver from the course starter, a migration tool, synthetic data",
+   "output": "DB layer plus tests"
+  },
+  {
+   "n": 10,
+   "week": 4,
+   "title": "Queues, Redis and Celery",
+   "objectives": [
+    "Explain why slow work moves off the request",
+    "Run a worker and send it a task"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and slow-report case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: queues, brokers, workers, results"
+    ],
+    [
+     "80–150",
+     "Lab: start Redis and a Celery worker; run a first task"
+    ],
+    [
+     "150–180",
+     "Measure the endpoint with and without the queue"
+    ]
+   ],
+   "materials": "Redis and Celery from the course starter, Docker, the earlier API",
+   "output": "An endpoint that returns quickly and a task that runs in the background"
+  },
+  {
+   "n": 11,
+   "week": 4,
+   "title": "Retries and idempotency",
+   "objectives": [
+    "Add retries with backoff",
+    "Make a task safe to run twice"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what happens if a task fails halfway"
+    ],
+    [
+     "20–80",
+     "Concept clinic: retry rules, idempotency keys"
+    ],
+    [
+     "80–150",
+     "Lab: force a failure and a duplicate; fix both"
+    ],
+    [
+     "150–180",
+     "Compare approaches with the group"
+    ]
+   ],
+   "materials": "Redis and Celery from the course starter, Docker, the earlier API",
+   "output": "A task that gives the same result when repeated"
+  },
+  {
+   "n": 12,
+   "week": 4,
+   "title": "Job pipeline and failure tests",
+   "objectives": [
+    "Chain tasks into a pipeline",
+    "Test failures on purpose"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of single tasks"
+    ],
+    [
+     "20–80",
+     "Lab: build a two-step job pipeline and show status to the caller"
+    ],
+    [
+     "80–150",
+     "Write tests for worker crash, repeated task and permanent failure"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "Redis and Celery from the course starter, Docker, the earlier API",
+   "output": "Job pipeline plus failure tests"
+  },
+  {
+   "n": 13,
+   "week": 5,
+   "title": "Server-sent events",
+   "objectives": [
+    "Explain how SSE differs from a normal response",
+    "Stream simple events from FastAPI"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and streaming case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: SSE format, streaming responses, connection lifetime"
+    ],
+    [
+     "80–150",
+     "Lab: stream a counter to a terminal client"
+    ],
+    [
+     "150–180",
+     "Note what happens when the client disconnects"
+    ]
+   ],
+   "materials": "Ollama with a small local model, FastAPI, a terminal client, no paid services",
+   "output": "A basic SSE endpoint"
+  },
+  {
+   "n": 14,
+   "week": 5,
+   "title": "Streaming tokens from Ollama",
+   "objectives": [
+    "Call a local Ollama model from async code",
+    "Pass tokens to the client as they arrive"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of SSE"
+    ],
+    [
+     "20–80",
+     "Concept clinic: how a model produces tokens, timeouts"
+    ],
+    [
+     "80–150",
+     "Lab: connect Ollama to the SSE endpoint"
+    ],
+    [
+     "150–180",
+     "Test with short and long prompts"
+    ]
+   ],
+   "materials": "Ollama with a small local model, FastAPI, a terminal client, no paid services",
+   "output": "An endpoint that streams model output"
+  },
+  {
+   "n": 15,
+   "week": 5,
+   "title": "Cancellation and the streaming endpoint",
+   "objectives": [
+    "Stop generation when the client leaves",
+    "Handle model errors cleanly"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of disconnect behaviour"
+    ],
+    [
+     "20–80",
+     "Lab: detect disconnect and cancel the work; clean up"
+    ],
+    [
+     "80–150",
+     "Write tests for cancel and error paths"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "Ollama with a small local model, FastAPI, a terminal client, no paid services",
+   "output": "Streaming endpoint"
+  },
+  {
+   "n": 16,
+   "week": 6,
+   "title": "A Next.js page that calls your API",
+   "objectives": [
+    "Create a Next.js page that fetches data",
+    "Show loading and empty states"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and UI case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: Next.js pages, components, fetching"
+    ],
+    [
+     "80–150",
+     "Lab: build a page that calls a normal endpoint"
+    ],
+    [
+     "150–180",
+     "Review: what does the user see while waiting?"
+    ]
+   ],
+   "materials": "Next.js starter, your streaming endpoint, a browser",
+   "output": "A page that calls the API"
+  },
+  {
+   "n": 17,
+   "week": 6,
+   "title": "Consuming the stream",
+   "objectives": [
+    "Read an SSE stream in the browser",
+    "Render tokens as they arrive"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the page"
+    ],
+    [
+     "20–80",
+     "Concept clinic: EventSource and streaming fetch, state updates"
+    ],
+    [
+     "80–150",
+     "Lab: connect the page to the streaming endpoint"
+    ],
+    [
+     "150–180",
+     "Test with a slow connection"
+    ]
+   ],
+   "materials": "Next.js starter, your streaming endpoint, a browser",
+   "output": "A page that shows the answer as it streams"
+  },
+  {
+   "n": 18,
+   "week": 6,
+   "title": "Error states and the working UI",
+   "objectives": [
+    "Show clear errors, retry and cancel controls",
+    "Test failure paths by hand"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the happy path"
+    ],
+    [
+     "20–80",
+     "Lab: kill the server mid-stream; add error, retry and stop buttons"
+    ],
+    [
+     "80–150",
+     "Check the whole path in a browser"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "Next.js starter, your streaming endpoint, a browser",
+   "output": "Working UI"
+  },
+  {
+   "n": 19,
+   "week": 7,
+   "title": "Where to draw the boundary",
+   "objectives": [
+    "Explain what a service boundary is",
+    "Choose a split and defend it"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and split case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: boundaries, what to share, what to keep apart"
+    ],
+    [
+     "80–150",
+     "Group exercise: three possible splits and their costs"
+    ],
+    [
+     "150–180",
+     "Pick one and sketch the calls between services"
+    ]
+   ],
+   "materials": "Docker, your API, Redis, a tracing tool from the course starter",
+   "output": "A boundary diagram and a short reason"
+  },
+  {
+   "n": 20,
+   "week": 7,
+   "title": "Splitting the service",
+   "objectives": [
+    "Move code into a second service",
+    "Connect the services with HTTP or a queue"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the chosen split"
+    ],
+    [
+     "20–80",
+     "Lab: extract the second service and run both in Docker"
+    ],
+    [
+     "80–150",
+     "Test the calls between them"
+    ],
+    [
+     "150–180",
+     "Note what got harder"
+    ]
+   ],
+   "materials": "Docker, your API, Redis, a tracing tool from the course starter",
+   "output": "Two services running together"
+  },
+  {
+   "n": 21,
+   "week": 7,
+   "title": "Tracing and the two-service review",
+   "objectives": [
+    "Follow one request across two services",
+    "Use trace data to find a slow step"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: why logs alone are not enough"
+    ],
+    [
+     "20–80",
+     "Concept clinic: trace IDs, spans"
+    ],
+    [
+     "80–150",
+     "Lab: add tracing and find the slow step"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "Docker, your API, Redis, a tracing tool from the course starter",
+   "output": "Two services plus tracing"
+  },
+  {
+   "n": 22,
+   "week": 8,
+   "title": "Capstone build",
+   "objectives": [
+    "Combine API, job queue, streaming and UI",
+    "Plan the remaining work"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Capstone briefing and rubric walkthrough"
+    ],
+    [
+     "20–80",
+     "Integration work with trainer check-ins"
+    ],
+    [
+     "80–150",
+     "Write missing tests and fix integration faults"
+    ],
+    [
+     "150–180",
+     "Plan for the next two sessions"
+    ]
+   ],
+   "materials": "Your full project, Docker, defence rubric",
+   "output": "An integrated backend and UI"
+  },
+  {
+   "n": 23,
+   "week": 8,
+   "title": "Failure drills and documentation",
+   "objectives": [
+    "Run documented failure drills",
+    "Write the README and drill notes"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of failure types"
+    ],
+    [
+     "20–80",
+     "Lab: stop Redis, kill a worker, drop a client; record behaviour"
+    ],
+    [
+     "80–150",
+     "Fix gaps and repeat one drill; finish README"
+    ],
+    [
+     "150–180",
+     "Defence rehearsal in pairs"
+    ]
+   ],
+   "materials": "Your full project, Docker, defence rubric",
+   "output": "Failure-drill notes and documentation"
+  },
+  {
+   "n": 24,
+   "week": 8,
+   "title": "Defence and live change",
+   "objectives": [
+    "Explain trade-offs under questioning",
+    "Make an unplanned change to your code"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Final preparation"
+    ],
+    [
+     "20–80",
+     "25-minute defence: demo, questions, trade-offs"
+    ],
+    [
+     "80–150",
+     "Live change on your own code"
+    ],
+    [
+     "150–180",
+     "Reflection and how certificate conditions work (told at admission)"
+    ]
+   ],
+   "materials": "Your full project, Docker, defence rubric",
+   "output": "Capstone plus 25-minute defence"
+  }
+ ],
+ "draft": false
+}

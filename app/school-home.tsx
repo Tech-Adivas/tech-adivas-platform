@@ -3,7 +3,7 @@ import {EducationHeader, EducationFooter} from './education';
 import {PathFinder} from './path-finder-client';
 import {WhatsAppCta, StickyWhatsApp} from './whatsapp-cta';
 import {TrackView} from './track';
-import {HeroOrbit} from './hero-orbit';
+import {CodeAutopsy, PathwaySelector} from './next-hero';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
 
@@ -53,26 +53,22 @@ export async function SchoolHome() {
     <EducationHeader />
     <TrackView name="home_view" />
     <main id="main" className="sh">
-      <section className="rh" aria-labelledby="sh-h1"><div className="container rh-in solo"><div className="row g-4 g-lg-5 align-items-center"><div className="col-12 col-lg-7 rh-copy">
+      <section className="rh" aria-labelledby="sh-h1"><div className="container rh-in solo"><div className="row g-4 g-lg-5 align-items-center"><div className="col-12 col-lg-6 rh-copy nx">
         <p className="rh-kicker">ADIVAS School of Future Technologies</p>
-        <h1 id="sh-h1">Don&rsquo;t Just Learn Technology.<br /><em><mark className="hl-mark">Build</mark> What the Industry Uses.</em></h1>
-        <p className="rh-lede">Learn AI, Software Development, Data Analytics and Cloud through guided practice, real-world projects and practical skill assessments.</p>
-        <div className="rh-cta">
-          <WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" />
-          <a className="sh-btn" href="/school/challenge">Take the Skill Challenge</a>
-        </div>
-        <p className="rh-trust"><strong>Engineering-Backed Learning in Madurai.</strong> An educational initiative backed by Tech Adivas Software Solutions Pvt Ltd.</p>
+        <h1 id="sh-h1">Build AI systems that work. Then defend them.</h1>
+        <p className="rh-lede">Hands-on programmes in applied AI and software engineering. You work on real problems, build systems that run, and explain your decisions.</p>
+        <div className="nx-cta"><a className="nx-btn" href="/school/diagnostic">Take the diagnostic</a><a className="nx-ghost" href="#pathways">Explore the four pathways</a></div>
+        <p className="rh-modes">Small cohorts · Admission by diagnostic · Anna Nagar, Madurai</p>
+        <div className="nx-cta"><WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" /></div>
         <p className="rh-modes">Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
+        <p className="rh-trust">An educational initiative backed by Tech Adivas Software Solutions Pvt Ltd.</p>
       </div>
-      <div className="col-12 col-lg-5"><div className="cv-wreath"><HeroOrbit /><aside className="rh-steps pr" aria-labelledby="sh-learn" data-ev="home-project-card">
-        <p className="pr-bar"><span>PROJECT</span><span>Learner support app</span></p>
-        <h2 id="sh-learn">Learn. Practise. Build. Prove.</h2>
-        <p className="pr-status">Status: <b>Prove</b> pending</p>
-        <ol className="sh-stages">{stages.map((s, i) => <li key={s.t} className={'sh-stage' + (i === 3 ? ' pending' : ' done')}><span className="pr-tick" aria-hidden="true">{i === 3 ? '' : '\u2713'}</span><div><h3>{s.t}</h3><p>{s.d}</p></div><span className="sr-only">{i === 3 ? 'Pending' : 'Done'}</span></li>)}</ol>
-      </aside></div></div>
+      <div className="col-12 col-lg-6 nx"><CodeAutopsy /></div>
       </div></div></section>
 
       <section className="ce-trust" aria-label="At a glance"><div className="container"><ul className="ce-trust-row">{trust.map(x => <li key={x.t}><span className="ce-ic" aria-hidden="true"><x.i size={20} /></span><div><strong>{x.t}</strong><span>{x.d}</span></div></li>)}</ul></div></section>
+
+      <section id="pathways" className="sh-sec ce-sec ce-white nx" aria-label="Choose a pathway"><div className="container sh-wrap"><PathwaySelector /></div></section>
 
       <section id="find" className="sh-sec ce-sec ce-white cv-find" aria-labelledby="sh-find"><div className="container sh-wrap">
         <p className="sh-eyebrow">Find my course</p>
@@ -107,7 +103,7 @@ export async function SchoolHome() {
         <p className="sh-eyebrow">Portfolio wall</p>
         <h2 id="sh-proj">What you could build.</h2>
         <ul className="ce-wall">{cards.filter(c => c.project).slice(0, 4).map((c, i) => <li key={c.id}><a href={'/school/courses/' + c.id} data-k={i}><span className="ce-win" aria-hidden="true"><i /><i /><i /><em>{c.id}/</em></span><b>{c.project}</b><small>Portfolio Project <ArrowRight size={14} aria-hidden="true" /></small></a></li>)}</ul>
-        <p className="ce-more"><a href="/school/placements">See career support <ArrowRight size={15} aria-hidden="true" /></a></p>
+        
       </div></section>
 
       <section className="ce-cta" aria-labelledby="sh-cta"><div className="container ce-cta-in">

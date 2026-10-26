@@ -4,7 +4,7 @@ import {Footer, Header} from '../corp-chrome';
 import {ReadinessClient} from '../readiness-client';
 import {pageMeta} from '@/lib/seo';
 
-export const metadata = pageMeta({title: 'AI & cloud readiness assessment', description: 'Twelve questions on strategy, data, architecture and governance give you an indicative AI and cloud readiness view with practical next steps. Complimentary and private.', path: '/readiness'});
+export const metadata = pageMeta({title: 'AI & cloud readiness assessment', description: 'Twelve questions on strategy, data, architecture and governance give an indicative AI and cloud readiness view with practical next steps. Free and private.', path: '/readiness'});
 
 export default function Page() {
   return <>

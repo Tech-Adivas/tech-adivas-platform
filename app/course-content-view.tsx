@@ -76,7 +76,6 @@ export function CourseContentView({c, meta, weeklyPlan = false}: {c: CourseConte
         </ol>
         <details className="cc-ladder"><summary>The ADIVAS mastery ladder: how each skill is recognised</summary>
           <ol>{ladder.map(l => <li key={l.name}><strong>{l.name}</strong> {l.how}</li>)}</ol>
-          <p className="cc-note">Once you are enrolled, your Skill Passport records your level for each outcome from the weeks you complete, the work you submit and the work your trainer accepts. It is not an external qualification.</p>
         </details>
         <h3 className="cc-h3">What you will be able to do</h3>
         <ul className="cc-outcomes">{c.outcomes.map(o => <li key={o.id}>{o.text}</li>)}</ul>

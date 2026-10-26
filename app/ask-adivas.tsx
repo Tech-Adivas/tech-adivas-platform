@@ -11,7 +11,7 @@ type Answer = {mode: 'ai' | 'facts' | 'handoff' | 'refused'; answer: string; sou
 type Match = {skill: string; taught: {courseId: string; courseTitle: string; unit: string; week?: number}[]};
 type Xray = {recognised: number; covered: number; matches: Match[]; notTaught: string[]; route: {courseId: string; courseTitle: string; duration: string; fee: string | null; covers: string[]}[]; batches: {courseTitle: string; courseId: string; startsOn: number; seatsLeft: number; mode: string}[]; summary: string; share: string};
 
-const SAMPLES = ['Who can join ADIVAS?', 'What does the fee include?', 'When does the next batch start?', 'Do you give placement?', 'Is there Tamil support?', 'Where is the institute?'];
+const SAMPLES = ['Who can join ADIVAS?', 'What does the fee include?', 'When does the next batch start?', 'Do you give a certificate?', 'Is there Tamil support?', 'Where is the institute?'];
 const PHONE = '+917904490016', WA = '917904490016';
 const day = (ms: number) => new Date(ms).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'});
 

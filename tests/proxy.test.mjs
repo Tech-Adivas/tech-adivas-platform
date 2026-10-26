@@ -75,11 +75,13 @@ test('school: every address of a hidden course redirects permanently to the cour
 test('school: retired pages redirect permanently to the closest live page, and live pages are untouched', () => {
   const to = (path) => { const r = run('education', path); assert.equal(status(r), 308, path); const u = new URL(location(r)); return u.pathname + u.search; };
   assert.equal(to('/school/career'), '/school/path');
+  assert.equal(to('/school/challenge'), '/school/diagnostic');
+  assert.equal(to('/school/placements'), '/school');
   assert.equal(to('/school/ai-pathways'), '/school/courses?group=ai');
   for (const [slug, tier] of [['college', 'college'], ['career', 'college'], ['work', 'professional'], ['restart', 'professional'], ['business', 'professional'], ['my-child', 'school']]) assert.equal(to('/school/for/' + slug), '/school/courses?audience=' + tier, slug);
   assert.equal(to('/school/for/unknown-page'), '/school/courses');
   for (const id of ['data-analytics-bi', 'workplace-ai', 'ai-digital-explorer-kids', 'school-ai-coding']) assert.equal(to('/school/routes/' + id), '/school/routes', id);
-  for (const p of ['/school', '/school/path', '/school/courses', '/school/certificates', '/school/placements', '/school/how-you-learn', '/school/challenge', '/school/help', '/school/contact', '/school/routes', '/school/routes/software-development', '/school/routes/applied-generative-ai']) assert.ok(passes(run('education', p)), p);
+  for (const p of ['/school', '/school/path', '/school/courses', '/school/certificates', '/school/how-you-learn', '/school/diagnostic', '/school/help', '/school/contact', '/school/routes', '/school/routes/software-development', '/school/routes/applied-generative-ai']) assert.ok(passes(run('education', p)), p);
   assert.ok(passes(run(undefined, '/school/career')), 'a server with no fixed surface is unchanged');
   assert.equal(location(run('education', '/school/career', {env: {CANONICAL_URL: 'https://school.example.test'}})), 'https://school.example.test/school/path');
 });

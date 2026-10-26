@@ -9,29 +9,29 @@ const source = [...walk('app'), ...walk('lib')].filter(f => /\.(tsx?|css)$/.test
 const edu = readFileSync('app/education.tsx', 'utf8');
 
 test('the retired pages have no page file and no link to them anywhere in the app', () => {
-  for (const d of ['career', 'ai-pathways', 'for']) assert.ok(!existsSync('app/school/' + d), d);
+  for (const d of ['career', 'ai-pathways', 'for', 'placements']) assert.ok(!existsSync('app/school/' + d), d);
   for (const id of ['data-analytics-bi', 'workplace-ai', 'ai-digital-explorer-kids', 'school-ai-coding']) assert.ok(!readFileSync('lib/flagship-routes.ts', 'utf8').includes(`id: '${id}'`), id);
   for (const f of source) {
     const text = readFileSync(f, 'utf8');
-    for (const re of [/["'`]\/school\/career\b/, /["'`]\/school\/ai-pathways\b/, /["'`]\/school\/for\b/, /\/school\/routes\/(data-analytics-bi|workplace-ai|ai-digital-explorer-kids|school-ai-coding)/])
+    for (const re of [/["'`]\/school\/career\b/, /["'`]\/school\/ai-pathways\b/, /["'`]\/school\/for\b/, /["'`]\/school\/placements\b/, /\/school\/routes\/(data-analytics-bi|workplace-ai|ai-digital-explorer-kids|school-ai-coding)/])
       assert.doesNotMatch(text, re, f + ' links to a retired page');
   }
 });
 test('the sitemap lists at most eight top-level school pages, all live', () => {
   const m = readFileSync('app/sitemap.ts', 'utf8').match(/const pages = \[(.*?)\];/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1));
   assert.ok(m.every(p => p === '/school' || existsSync('app' + p + '/page.tsx')), m.join());
-  const main = ['/school', '/school/courses', '/school/path', '/school/how-you-learn', '/school/placements', '/school/challenge', '/school/help', '/school/contact'];
+  const main = ['/school', '/school/courses', '/school/path', '/school/how-you-learn', '/school/diagnostic', '/school/help', '/school/contact'];
   assert.deepEqual(main.filter(p => !m.includes(p)), []);
   assert.ok(m.includes('/school/certificates'), 'Certificates is a sub-page of the site map');
   for (const gone of ['/school/career', '/school/ai-pathways']) assert.ok(!m.includes(gone), gone);
 });
-test('the header has five links and one button; the footer has nine links in three columns and privacy', () => {
+test('the header has four links and one button; the footer has ten links in three columns and privacy', () => {
   const header = edu.match(/<nav id="education-nav"[\s\S]*?<\/nav>/)[0];
   const links = [...header.matchAll(/<a href="(\/school\/[^"]+)">/g)].map(x => x[1]);
-  assert.deepEqual(links, ['/school/courses', '/school/path', '/school/how-you-learn', '/school/placements', '/school/help']);
+  assert.deepEqual(links, ['/school/learning-paths', '/school/path', '/school/how-you-learn', '/school/help']);
   assert.equal((header.match(/nav-cta/g) || []).length, 1);
   const footer = edu.match(/<footer[\s\S]*<\/footer>/)[0], hrefs = [...footer.matchAll(/<a href="([^"]+)">/g), ...edu.matchAll(/\['(\/[^']+)', '[^']+'\]/g)].map(x => x[1]).filter(h => h !== '/school');
-  assert.deepEqual(hrefs.sort(), ['/learn', '/school/certificates', '/school/challenge', '/school/contact', '/school/courses', '/school/help', '/school/how-you-learn', '/school/placements', '/school/path', '/school/privacy'].sort());
+  assert.deepEqual(hrefs.sort(), ['/learn', '/school/certificates', '/school/diagnostic', '/school/contact', '/school/learning-paths', '/school/help', '/school/how-you-learn', '/school/path', '/school/privacy', '/school/proof', '/school/admissions'].sort());
   assert.ok(!/tcps/i.test(edu));
 });
 test('one fee wording: the published fee note, and "Ask a counsellor for the fee." when no fee is set', () => {
@@ -44,7 +44,7 @@ test('one fee wording: the published fee note, and "Ask a counsellor for the fee
 test('the home page: hero with a WhatsApp primary action, no team block, no Ask box, no quiz, no TCPS or accounting wording', () => {
   const home = readFileSync('app/school-home.tsx', 'utf8');
   assert.match(home, /<WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details"/);
-  assert.match(home, />Take the Skill Challenge</);
+  assert.match(home, />Take the diagnostic</);
   assert.match(home, /<PathFinder /);                       // Find my course is the discovery section right below the hero
   assert.ok(home.indexOf('id="find"') > home.indexOf('sh-h1') && home.indexOf('id="find"') < home.indexOf('id="sh-why"'));
   assert.ok(!/className="sh-btn red"/.test(home), 'the red primary button is the WhatsApp component');

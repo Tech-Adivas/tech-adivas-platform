@@ -1,0 +1,1203 @@
+{
+ "intro": "This programme takes you from first principles to a deployed model. You derive and check gradients yourself, write your own training loop, fine-tune a vision model, build attention from scratch, fine-tune Hugging Face and Whisper models on English and local-language data, and finish by exporting and benchmarking with ONNX. Every week ends with a deliverable you can show, and every claim you make has to be backed by logged runs. All text and audio data is consented, anonymous or synthetic.",
+ "outcomes": [
+  "Derive gradients by hand and verify them with autograd and numerical checks.",
+  "Write a training loop and diagnose overfitting and diverging runs from logs.",
+  "Fine-tune a pretrained image model on a local dataset and write a model card.",
+  "Implement a transformer block from scratch and test it against a reference.",
+  "Fine-tune and evaluate language and speech models, reporting metrics such as WER with honest baselines.",
+  "Export a model to ONNX, measure latency, and defend your results with evidence."
+ ],
+ "rhythm": [
+  [
+   "Four sessions a week (3 hours each)",
+   "Concept, guided derivation or demo, lab, then a write-up"
+  ],
+  [
+   "End of the week",
+   "A named deliverable that is reviewed by a peer before the next week"
+  ]
+ ],
+ "rules": [
+  "Every result comes from a logged, reproducible run. A number without a run id does not count.",
+  "Use only consented, anonymous or synthetic text, images and audio. Record data origin in a data sheet.",
+  "Compare against a simple baseline before claiming that a model is good.",
+  "AI help may be used where the task allows it; record it and be ready to explain every line.",
+  "Report failures as carefully as successes."
+ ],
+ "cases": [
+  {
+   "week": 1,
+   "case": "Autograd: gradients you can trust",
+   "skills": "Tensors, computation graph, gradient checking",
+   "sessions": "1 to 4"
+  },
+  {
+   "week": 2,
+   "case": "Training loops: the run that diverges",
+   "skills": "Optimisers, schedules, overfitting, logging",
+   "sessions": "5 to 8"
+  },
+  {
+   "week": 3,
+   "case": "Transfer learning on a local image set",
+   "skills": "ResNet fine-tuning, augmentation, error analysis, model card",
+   "sessions": "9 to 12"
+  },
+  {
+   "week": 4,
+   "case": "Sequence models on English and local-language text",
+   "skills": "Tokenisation, embeddings, RNN limits, failure cases",
+   "sessions": "13 to 16"
+  },
+  {
+   "week": 5,
+   "case": "Attention from scratch",
+   "skills": "Self-attention, positional encoding, testing against a reference",
+   "sessions": "17 to 20"
+  },
+  {
+   "week": 6,
+   "case": "Hugging Face in practice",
+   "skills": "Pipelines, fine-tuning, metrics, reproducibility",
+   "sessions": "21 to 24"
+  },
+  {
+   "week": 7,
+   "case": "Speech: local-accent audio",
+   "skills": "Whisper, fine-tuning, WER",
+   "sessions": "25 to 28"
+  },
+  {
+   "week": 8,
+   "case": "Deploy and defend",
+   "skills": "ONNX export, quantisation, latency, defence",
+   "sessions": "29 to 32"
+  }
+ ],
+ "sessions": [
+  {
+   "n": 1,
+   "week": 1,
+   "title": "Tensors and the computation graph",
+   "objectives": [
+    "Create and reshape tensors",
+    "Explain a computation graph in words",
+    "Call backward and read .grad"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of NumPy and calculus needed"
+    ],
+    [
+     "20–60",
+     "Tensors: shapes, dtypes, broadcasting, devices"
+    ],
+    [
+     "60–100",
+     "Computation graph: how PyTorch records operations"
+    ],
+    [
+     "100–160",
+     "Lab: build a small expression and read its gradients"
+    ],
+    [
+     "160–180",
+     "Notes on shapes that went wrong"
+    ]
+   ],
+   "materials": "PyTorch, starter notebook",
+   "output": "Tensor exercise notebook"
+  },
+  {
+   "n": 2,
+   "week": 1,
+   "title": "Deriving gradients by hand",
+   "objectives": [
+    "Differentiate small functions by hand",
+    "Use the chain rule on a two-layer expression",
+    "Compare your result with autograd"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Chain rule recap"
+    ],
+    [
+     "20–70",
+     "Hand derivation of a linear layer, ReLU and a loss"
+    ],
+    [
+     "70–130",
+     "Lab: write the derivation and compare with .grad"
+    ],
+    [
+     "130–160",
+     "Where do they differ, and why?"
+    ],
+    [
+     "160–180",
+     "Plan the gradient check"
+    ]
+   ],
+   "materials": "Worksheets, notebook",
+   "output": "Hand-derived gradients with a comparison table"
+  },
+  {
+   "n": 3,
+   "week": 1,
+   "title": "Numerical gradient checking",
+   "objectives": [
+    "Estimate a gradient with finite differences",
+    "Choose a step size and tolerance",
+    "Debug a deliberately wrong backward pass"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Finite differences and their limits"
+    ],
+    [
+     "20–70",
+     "Write a gradient checker function"
+    ],
+    [
+     "70–130",
+     "Lab: check three layers, including one with a planted bug"
+    ],
+    [
+     "130–160",
+     "Find and fix the planted bug"
+    ],
+    [
+     "160–180",
+     "Write up tolerance choices"
+    ]
+   ],
+   "materials": "Gradient checker template",
+   "output": "Working gradient checker and bug report"
+  },
+  {
+   "n": 4,
+   "week": 1,
+   "title": "Writing a layer from scratch",
+   "objectives": [
+    "Write a custom autograd Function",
+    "Write a tiny linear model without nn.Module",
+    "Verify against torch.nn"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the week"
+    ],
+    [
+     "20–70",
+     "Custom Function: forward and backward"
+    ],
+    [
+     "70–130",
+     "Lab: your own linear layer, checked against nn.Linear"
+    ],
+    [
+     "130–160",
+     "Finish the notebook with explanations"
+    ],
+    [
+     "160–180",
+     "Peer review of notebooks"
+    ]
+   ],
+   "materials": "Notebook template",
+   "output": "Gradient-check notebook (week 1 deliverable)"
+  },
+  {
+   "n": 5,
+   "week": 2,
+   "title": "The anatomy of a training loop",
+   "objectives": [
+    "Write a loop with forward, loss, backward and step",
+    "Use DataLoader and batches",
+    "Log loss per step"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Why we write the loop ourselves"
+    ],
+    [
+     "20–70",
+     "Dataset, DataLoader, batch size and shuffling"
+    ],
+    [
+     "70–130",
+     "Lab: custom loop on a small tabular set"
+    ],
+    [
+     "130–160",
+     "Add logging to W&B or MLflow"
+    ],
+    [
+     "160–180",
+     "Check that runs are reproducible with seeds"
+    ]
+   ],
+   "materials": "PyTorch notebooks on a lab or cloud GPU/CPU, W&B or MLflow for run logs",
+   "output": "A custom training loop with logged runs"
+  },
+  {
+   "n": 6,
+   "week": 2,
+   "title": "Optimisers and learning-rate schedules",
+   "objectives": [
+    "Compare SGD, momentum and Adam",
+    "Use warm-up and decay schedules",
+    "Read learning curves"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Update rules written out"
+    ],
+    [
+     "20–65",
+     "Optimisers side by side"
+    ],
+    [
+     "65–120",
+     "Lab: sweep the learning rate and plot the curves"
+    ],
+    [
+     "120–160",
+     "Schedules and when they help"
+    ],
+    [
+     "160–180",
+     "Notes: which setting would you choose and why?"
+    ]
+   ],
+   "materials": "PyTorch notebooks on a lab or cloud GPU/CPU, W&B or MLflow for run logs",
+   "output": "Optimiser comparison plots"
+  },
+  {
+   "n": 7,
+   "week": 2,
+   "title": "Overfitting and regularisation",
+   "objectives": [
+    "Recognise overfitting from curves",
+    "Apply weight decay, dropout and early stopping",
+    "Use a validation set correctly"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Train, validation and test: who sees what"
+    ],
+    [
+     "20–60",
+     "Regularisation tools"
+    ],
+    [
+     "60–130",
+     "Lab: overfit on purpose, then fix it"
+    ],
+    [
+     "130–160",
+     "Early stopping and checkpoints"
+    ],
+    [
+     "160–180",
+     "Notes"
+    ]
+   ],
+   "materials": "PyTorch notebooks on a lab or cloud GPU/CPU, W&B or MLflow for run logs",
+   "output": "Overfit-and-fix experiment log"
+  },
+  {
+   "n": 8,
+   "week": 2,
+   "title": "Diagnosing a diverging run",
+   "objectives": [
+    "Find why a loss goes to NaN or does not fall",
+    "Use gradient norms and activation statistics",
+    "Write a training report"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "A planted-fault run is given to you"
+    ],
+    [
+     "20–70",
+     "Checklist: data, loss, learning rate, initialisation, gradients"
+    ],
+    [
+     "70–130",
+     "Lab: diagnose and fix the diverging run"
+    ],
+    [
+     "130–160",
+     "Write the training report with evidence"
+    ],
+    [
+     "160–180",
+     "Share findings"
+    ]
+   ],
+   "materials": "PyTorch notebooks on a lab or cloud GPU/CPU, W&B or MLflow for run logs",
+   "output": "Training report (week 2 deliverable)"
+  },
+  {
+   "n": 9,
+   "week": 3,
+   "title": "Convolutions and ResNet in outline",
+   "objectives": [
+    "Explain a convolution and a pooling layer",
+    "Describe a residual connection",
+    "Load a pretrained ResNet"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of tensors and loops"
+    ],
+    [
+     "20–70",
+     "Convolution, stride, padding, channels"
+    ],
+    [
+     "70–110",
+     "Why residual connections help"
+    ],
+    [
+     "110–160",
+     "Lab: run a pretrained ResNet on local images"
+    ],
+    [
+     "160–180",
+     "Inspect layers and parameter counts"
+    ]
+   ],
+   "materials": "torchvision, pretrained weights",
+   "output": "Notebook inspecting a pretrained network"
+  },
+  {
+   "n": 10,
+   "week": 3,
+   "title": "Preparing a local image set",
+   "objectives": [
+    "Build a Dataset class for local images",
+    "Split without leaking near-duplicates",
+    "Write down how the images were collected"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Choosing a local image task and consent for photos"
+    ],
+    [
+     "20–70",
+     "Labelling, folder structure, Dataset class"
+    ],
+    [
+     "70–130",
+     "Lab: split by source or session to avoid leakage"
+    ],
+    [
+     "130–160",
+     "Data sheet: who, where, when, consent"
+    ],
+    [
+     "160–180",
+     "Look at class balance"
+    ]
+   ],
+   "materials": "A locally collected image set taken with permission",
+   "output": "Prepared dataset and data sheet"
+  },
+  {
+   "n": 11,
+   "week": 3,
+   "title": "Fine-tuning and augmentation",
+   "objectives": [
+    "Replace the final layer and fine-tune",
+    "Freeze and unfreeze layers",
+    "Use augmentation sensibly"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Feature extraction versus full fine-tuning"
+    ],
+    [
+     "20–70",
+     "Freeze, unfreeze, discriminative learning rates"
+    ],
+    [
+     "70–130",
+     "Lab: fine-tune on the local set"
+    ],
+    [
+     "130–160",
+     "Augmentation: what helps and what hurts"
+    ],
+    [
+     "160–180",
+     "Log all runs"
+    ]
+   ],
+   "materials": "torchvision transforms, W&B or MLflow",
+   "output": "Fine-tuned model with logged runs"
+  },
+  {
+   "n": 12,
+   "week": 3,
+   "title": "Evaluation, error analysis and the model card",
+   "objectives": [
+    "Read a confusion matrix and per-class metrics",
+    "Group the errors by cause",
+    "Write a model card"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Metrics beyond accuracy"
+    ],
+    [
+     "20–70",
+     "Confusion matrix and the worst errors"
+    ],
+    [
+     "70–120",
+     "Lab: sort 30 errors into causes"
+    ],
+    [
+     "120–160",
+     "Model card: intended use, data, results, limits"
+    ],
+    [
+     "160–180",
+     "Peer review"
+    ]
+   ],
+   "materials": "Model card template",
+   "output": "Model card (week 3 deliverable)"
+  },
+  {
+   "n": 13,
+   "week": 4,
+   "title": "Text as numbers: tokenisation",
+   "objectives": [
+    "Tokenise text at word, character and subword level",
+    "See why local languages need care (script, word forms)",
+    "Build a vocabulary"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Why text is hard for machines"
+    ],
+    [
+     "20–70",
+     "Word, character and subword tokenisers"
+    ],
+    [
+     "70–130",
+     "Lab: compare tokenisers on English and local-language sentences"
+    ],
+    [
+     "130–160",
+     "Count tokens per sentence and discuss cost"
+    ],
+    [
+     "160–180",
+     "Notes"
+    ]
+   ],
+   "materials": "Hugging Face tokenizers, a small consented English and local-language text set",
+   "output": "Tokeniser comparison table"
+  },
+  {
+   "n": 14,
+   "week": 4,
+   "title": "Embeddings",
+   "objectives": [
+    "Explain what an embedding is",
+    "Train an embedding layer inside a model",
+    "Inspect nearest neighbours"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "From ids to vectors"
+    ],
+    [
+     "20–60",
+     "nn.Embedding and pooling"
+    ],
+    [
+     "60–120",
+     "Lab: bag-of-embeddings classifier"
+    ],
+    [
+     "120–160",
+     "Look at nearest neighbours in English and local-language"
+    ],
+    [
+     "160–180",
+     "Notes"
+    ]
+   ],
+   "materials": "PyTorch, text set",
+   "output": "Baseline embedding classifier"
+  },
+  {
+   "n": 15,
+   "week": 4,
+   "title": "Recurrent models and their limits",
+   "objectives": [
+    "Describe an RNN and an LSTM",
+    "Train a small recurrent classifier",
+    "Explain why long sequences are hard"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap"
+    ],
+    [
+     "20–70",
+     "RNN, LSTM, vanishing gradients"
+    ],
+    [
+     "70–130",
+     "Lab: LSTM classifier on the same data"
+    ],
+    [
+     "130–160",
+     "Compare with the embedding baseline"
+    ],
+    [
+     "160–180",
+     "Notes on long-range dependence"
+    ]
+   ],
+   "materials": "PyTorch",
+   "output": "Recurrent model results"
+  },
+  {
+   "n": 16,
+   "week": 4,
+   "title": "Evaluating the text classifier and its failures",
+   "objectives": [
+    "Choose metrics for the task",
+    "Collect failure cases",
+    "Write an evaluation with failure cases"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Metrics: F1, per-class scores"
+    ],
+    [
+     "20–70",
+     "Failure collection: code-mixing, spelling variants, negation"
+    ],
+    [
+     "70–120",
+     "Lab: categorise the failures"
+    ],
+    [
+     "120–160",
+     "Write the evaluation"
+    ],
+    [
+     "160–180",
+     "Share"
+    ]
+   ],
+   "materials": "Evaluation template",
+   "output": "Eval + failure cases (week 4 deliverable)"
+  },
+  {
+   "n": 17,
+   "week": 5,
+   "title": "Self-attention step by step",
+   "objectives": [
+    "Compute queries, keys and values",
+    "Calculate attention weights by hand",
+    "Explain scaling and softmax"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Why attention?"
+    ],
+    [
+     "20–70",
+     "Q, K, V and the attention formula"
+    ],
+    [
+     "70–130",
+     "Lab: a tiny example calculated by hand, then in code"
+    ],
+    [
+     "130–160",
+     "Visualise the weights"
+    ],
+    [
+     "160–180",
+     "Notes"
+    ]
+   ],
+   "materials": "Notebook, small examples",
+   "output": "Attention-by-hand notebook"
+  },
+  {
+   "n": 18,
+   "week": 5,
+   "title": "Multi-head attention and masking",
+   "objectives": [
+    "Split attention into heads",
+    "Apply a causal mask",
+    "Check shapes at every step"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap"
+    ],
+    [
+     "20–70",
+     "Heads, concatenation, output projection"
+    ],
+    [
+     "70–130",
+     "Lab: implement multi-head attention"
+    ],
+    [
+     "130–160",
+     "Masking and padding masks"
+    ],
+    [
+     "160–180",
+     "Shape tests"
+    ]
+   ],
+   "materials": "PyTorch",
+   "output": "Multi-head attention module with shape tests"
+  },
+  {
+   "n": 19,
+   "week": 5,
+   "title": "Positional encoding, layer norm and the block",
+   "objectives": [
+    "Add positional information",
+    "Use residual connections and layer normalisation",
+    "Assemble a transformer block"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Why order must be added"
+    ],
+    [
+     "20–65",
+     "Sinusoidal and learned positions"
+    ],
+    [
+     "65–125",
+     "Lab: assemble the block"
+    ],
+    [
+     "125–160",
+     "Feed-forward layer and dropout"
+    ],
+    [
+     "160–180",
+     "Run the block on a toy input"
+    ]
+   ],
+   "materials": "PyTorch",
+   "output": "Mini-transformer block"
+  },
+  {
+   "n": 20,
+   "week": 5,
+   "title": "Testing against a reference",
+   "objectives": [
+    "Compare your block with torch.nn.TransformerEncoderLayer",
+    "Write unit tests with tolerances",
+    "Explain any differences"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "How to test numerical code"
+    ],
+    [
+     "20–70",
+     "Copy weights and compare outputs"
+    ],
+    [
+     "70–130",
+     "Lab: pass the tests or explain the gap"
+    ],
+    [
+     "130–160",
+     "Train the block on a toy task"
+    ],
+    [
+     "160–180",
+     "Write up"
+    ]
+   ],
+   "materials": "pytest, PyTorch",
+   "output": "Tests vs reference (week 5 deliverable)"
+  },
+  {
+   "n": 21,
+   "week": 6,
+   "title": "Pipelines and the Hub",
+   "objectives": [
+    "Use Hugging Face pipelines",
+    "Read a model card and its limits",
+    "Choose a pretrained model for a domain task"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of attention"
+    ],
+    [
+     "20–60",
+     "Pipelines, tokenisers, models, the Hub"
+    ],
+    [
+     "60–100",
+     "Reading model cards: data, languages, limits"
+    ],
+    [
+     "100–160",
+     "Lab: try three models on a domain text task"
+    ],
+    [
+     "160–180",
+     "Record the comparison"
+    ]
+   ],
+   "materials": "Transformers, Datasets",
+   "output": "Model comparison notes"
+  },
+  {
+   "n": 22,
+   "week": 6,
+   "title": "Preparing a domain dataset",
+   "objectives": [
+    "Load and clean a dataset with Datasets",
+    "Tokenise and batch",
+    "Split with care"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Choose a domain task (for example, classifying local service requests, using consented or synthetic text)"
+    ],
+    [
+     "20–70",
+     "Datasets: map, filter, train/test split"
+    ],
+    [
+     "70–130",
+     "Lab: build the dataset"
+    ],
+    [
+     "130–160",
+     "Data sheet"
+    ],
+    [
+     "160–180",
+     "Check class balance"
+    ]
+   ],
+   "materials": "Datasets, consented or synthetic text",
+   "output": "Prepared dataset with a data sheet"
+  },
+  {
+   "n": 23,
+   "week": 6,
+   "title": "Fine-tuning with Trainer",
+   "objectives": [
+    "Fine-tune a pretrained model",
+    "Set hyperparameters and metrics",
+    "Log and reproduce a run"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Trainer and its arguments"
+    ],
+    [
+     "20–70",
+     "Compute metrics, evaluation strategy"
+    ],
+    [
+     "70–140",
+     "Lab: fine-tune on the domain data"
+    ],
+    [
+     "140–160",
+     "Seeds and config files"
+    ],
+    [
+     "160–180",
+     "Log to W&B or MLflow"
+    ]
+   ],
+   "materials": "PyTorch notebooks on a lab or cloud GPU/CPU, W&B or MLflow for run logs",
+   "output": "A logged fine-tuning run"
+  },
+  {
+   "n": 24,
+   "week": 6,
+   "title": "Metrics, comparison and reproducibility",
+   "objectives": [
+    "Compare with a simple baseline",
+    "Report variance across seeds",
+    "Package the run so someone else can repeat it"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "A fair baseline (for example TF-IDF with logistic regression)"
+    ],
+    [
+     "20–70",
+     "Repeat runs with different seeds"
+    ],
+    [
+     "70–120",
+     "Lab: results table with spread"
+    ],
+    [
+     "120–160",
+     "Write a README and config"
+    ],
+    [
+     "160–180",
+     "Another learner reruns your run"
+    ]
+   ],
+   "materials": "PyTorch notebooks on a lab or cloud GPU/CPU, W&B or MLflow for run logs",
+   "output": "Reproducible run + metrics (week 6 deliverable)"
+  },
+  {
+   "n": 25,
+   "week": 7,
+   "title": "Speech and Whisper",
+   "objectives": [
+    "Describe how Whisper turns audio to text",
+    "Run Whisper on local audio",
+    "Compute word error rate"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Audio basics: sampling, spectrogram"
+    ],
+    [
+     "20–60",
+     "Whisper model sizes and languages"
+    ],
+    [
+     "60–120",
+     "Lab: transcribe consented audio clips"
+    ],
+    [
+     "120–160",
+     "Compute WER with a library, and by hand on one clip"
+    ],
+    [
+     "160–180",
+     "Notes"
+    ]
+   ],
+   "materials": "Whisper, consented audio recordings",
+   "output": "First transcription and WER"
+  },
+  {
+   "n": 26,
+   "week": 7,
+   "title": "Building a local-accent audio set",
+   "objectives": [
+    "Record and label audio with consent",
+    "Write reference transcripts carefully",
+    "Document speakers without identifying them"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Consent for voice: written permission, anonymous speaker ids"
+    ],
+    [
+     "20–60",
+     "Transcription conventions for local-language and code-mixed speech"
+    ],
+    [
+     "60–130",
+     "Lab: prepare train and test clips"
+    ],
+    [
+     "130–160",
+     "Data sheet"
+    ],
+    [
+     "160–180",
+     "Check transcript quality with a second reader"
+    ]
+   ],
+   "materials": "Recording consent form, a recorder, transcription guide",
+   "output": "Audio dataset with data sheet"
+  },
+  {
+   "n": 27,
+   "week": 7,
+   "title": "Fine-tuning Whisper",
+   "objectives": [
+    "Prepare features and labels for fine-tuning",
+    "Fine-tune a small Whisper model",
+    "Watch for overfitting on a small set"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Plan within the compute you have"
+    ],
+    [
+     "20–60",
+     "Data collator and metrics"
+    ],
+    [
+     "60–140",
+     "Lab: fine-tune a small model"
+    ],
+    [
+     "140–160",
+     "Log the run"
+    ],
+    [
+     "160–180",
+     "Notes on cost and time"
+    ]
+   ],
+   "materials": "PyTorch notebooks on a lab or cloud GPU/CPU, W&B or MLflow for run logs",
+   "output": "Fine-tuned model and run log"
+  },
+  {
+   "n": 28,
+   "week": 7,
+   "title": "WER before and after, and the error types",
+   "objectives": [
+    "Compare WER before and after fine-tuning",
+    "Sort errors into substitutions, deletions and insertions",
+    "Explain what changed and what did not"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "WER recap"
+    ],
+    [
+     "20–70",
+     "Evaluate base and fine-tuned models on the held-out set"
+    ],
+    [
+     "70–120",
+     "Lab: error-type breakdown"
+    ],
+    [
+     "120–160",
+     "Write the comparison"
+    ],
+    [
+     "160–180",
+     "Review"
+    ]
+   ],
+   "materials": "Evaluation notebook",
+   "output": "WER before/after (week 7 deliverable)"
+  },
+  {
+   "n": 29,
+   "week": 8,
+   "title": "Capstone planning and the pipeline",
+   "objectives": [
+    "Define the speech-to-text plus text-understanding pipeline",
+    "Choose a downstream task and its metric",
+    "Plan test data"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Capstone brief and local domain (for example, market-price calls, with consented or synthetic audio)"
+    ],
+    [
+     "20–60",
+     "Pipeline design: audio, transcript, understanding"
+    ],
+    [
+     "60–120",
+     "Lab: first end-to-end run"
+    ],
+    [
+     "120–160",
+     "Downstream task accuracy on gold transcripts versus Whisper transcripts"
+    ],
+    [
+     "160–180",
+     "Plan for the rest of the week"
+    ]
+   ],
+   "materials": "PyTorch notebooks on a lab or cloud GPU/CPU, W&B or MLflow for run logs",
+   "output": "End-to-end pipeline v1"
+  },
+  {
+   "n": 30,
+   "week": 8,
+   "title": "ONNX export",
+   "objectives": [
+    "Export a model to ONNX",
+    "Check outputs match PyTorch",
+    "Run it with ONNX Runtime"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "What ONNX is and why we use it"
+    ],
+    [
+     "20–70",
+     "torch.onnx.export and dynamic axes"
+    ],
+    [
+     "70–130",
+     "Lab: export the text-understanding model"
+    ],
+    [
+     "130–160",
+     "Numerical comparison with PyTorch"
+    ],
+    [
+     "160–180",
+     "Notes on export problems"
+    ]
+   ],
+   "materials": "ONNX Runtime",
+   "output": "Exported model with a match check"
+  },
+  {
+   "n": 31,
+   "week": 8,
+   "title": "Quantisation and latency",
+   "objectives": [
+    "Apply post-training quantisation",
+    "Measure latency properly (warm-up, repeats)",
+    "Weigh accuracy against speed"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "What quantisation changes"
+    ],
+    [
+     "20–70",
+     "Dynamic quantisation with ONNX Runtime"
+    ],
+    [
+     "70–130",
+     "Lab: benchmark before and after"
+    ],
+    [
+     "130–160",
+     "Accuracy change on your test set"
+    ],
+    [
+     "160–180",
+     "Write the table"
+    ]
+   ],
+   "materials": "ONNX Runtime, benchmark script",
+   "output": "Latency and accuracy table"
+  },
+  {
+   "n": 32,
+   "week": 8,
+   "title": "Service and defence",
+   "objectives": [
+    "Wrap the model in a small service",
+    "Explain a failure class with evidence",
+    "Defend the capstone in 30 minutes"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Final service test"
+    ],
+    [
+     "20–60",
+     "Prepare the failure-class explanation"
+    ],
+    [
+     "60–80",
+     "Rehearsal"
+    ],
+    [
+     "80–160",
+     "Defence: 30 minutes each, with questions"
+    ],
+    [
+     "160–180",
+     "Reflection, feedback and how certificate conditions work"
+    ]
+   ],
+   "materials": "Defence rubric, feedback form",
+   "output": "ONNX service + 30-minute defence (week 8 deliverable)"
+  }
+ ],
+ "assessment": [
+  {
+   "criterion": "Correct fundamentals",
+   "marks": 15,
+   "looksLike": "Gradients derived and checked; your attention block matches the reference"
+  },
+  {
+   "criterion": "Training and diagnosis",
+   "marks": 15,
+   "looksLike": "Clean loops, logged runs, faults found with evidence"
+  },
+  {
+   "criterion": "Evaluation quality",
+   "marks": 20,
+   "looksLike": "Fair baselines, right metrics, variance reported, no leakage"
+  },
+  {
+   "criterion": "Data care and ethics",
+   "marks": 10,
+   "looksLike": "Consent recorded, data sheets complete, synthetic or anonymous data only"
+  },
+  {
+   "criterion": "Capstone pipeline",
+   "marks": 20,
+   "looksLike": "Speech-to-text and understanding run end to end; WER, task accuracy and ONNX latency all reported"
+  },
+  {
+   "criterion": "Defence",
+   "marks": 20,
+   "looksLike": "One failure class explained with evidence; limits stated plainly"
+  }
+ ],
+ "weighting": "Final mark: weekly deliverables 40%, capstone pipeline 30%, 30-minute defence 30%. Certificate conditions are told at admission.",
+ "portfolio": "Your case portfolio holds the gradient-check notebook, training report, model card, text evaluation with failure cases, attention tests, reproducible Hugging Face run, WER before and after, and your ONNX service with benchmark and defence notes.",
+ "draft": false
+}

@@ -11,7 +11,7 @@ const NO_ACCESS = 'You do not have permission to do this.';   // pages that show
  * with each named field still marked (so it gets a red outline) but carrying no specific text. The original response is logged.
  */
 /** Signed-in areas: when the session has ended here, the person is sent to the login page (and back to this page afterwards). */
-const PROTECTED = /^\/(admin|trainer|parent|recruiter|notifications)(\/|$)|^\/learn\/(?!reset|privacy)/;
+const PROTECTED = /^\/(admin|trainer|parent|notifications)(\/|$)|^\/learn\/(?!reset|privacy)/;
 let checking = false;
 async function sessionGone(original: typeof fetch) {
   if (checking || !PROTECTED.test(location.pathname)) return;
