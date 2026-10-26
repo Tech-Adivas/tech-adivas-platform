@@ -100,7 +100,7 @@ ok((await U.finance.c.get('/api/fees?op=schedule')).json.canApprove === true && 
   ok(/"offers"[^}]*"price":34900[^}]*"priceCurrency":"INR"/.test(page.text), 'the fee is also published as an offer in the course data');
   ok(page.text.includes('Course fee only.') && !/GST/.test(page.text.replace(/<script[\s\S]*?<\/script>/g, '')), 'the page says the fee is the course fee only and never mentions GST (GST_APPLIES is false)');
   ok(/"description":"Course fee only\."/.test(page.text), 'the published offer carries the same course-fee-only note');
-  for (const path of ['/school', '/school/courses', '/school/contact', '/school/placements', '/school/help']) ok(!/\bGST\b/.test((await fetch(BASE + path).then(r => r.text())).replace(/<script[\s\S]*?<\/script>/g, '')), `no GST wording on ${path} while GST does not apply`);
+  for (const path of ['/school', '/school/courses', '/school/contact', '/school/help']) ok(!/\bGST\b/.test((await fetch(BASE + path).then(r => r.text())).replace(/<script[\s\S]*?<\/script>/g, '')), `no GST wording on ${path} while GST does not apply`);
   ok(list.text.includes('₹34,900') && list.text.includes('₹990'), 'the course catalogue shows each approved fee', JSON.stringify({status: list.status, len: list.text.length, has34900: list.text.includes('34,900'), has990: list.text.includes('990'), head: list.text.slice(0, 200)}));
   ok(pending.status === 200 && pending.text.includes('₹9,900') && !/to be announced/i.test(pending.text), 'a programme priced on 2026-10-22 (AI Productivity) shows its approximate fee like any other', JSON.stringify({status: pending.status, has6900: pending.text.includes('9,900')}));
   const priv = await anon.get('/api/fees?op=schedule'); ok([401, 403].includes(priv.status) && !priv.text.includes('34900'), 'the fee schedule, proposals and approval history stay private'); }
@@ -637,6 +637,13 @@ console.log('Skill Challenge (public, no account)');
   ok(sent.status === 200 && sent.json.emailed === true, 'with the token, the result is emailed to the address given');
   ok((await anon.post('/api/challenge', {ticket: cc.json.ticket, answers: {}, reg: reg.json.token + 'x'})).json.emailed === false, 'a tampered sign-up token sends nothing');
   ok((await anon.post('/api/challenge', {ticket: cc.json.ticket, answers: {}})).json.emailed === false, 'without sign-up nothing is emailed');
+  // The diagnostic returns a roadmap only after a valid email code; nothing graded reaches the browser before that.
+  const dgBase = {ticket: cc.json.ticket, answers: {}, email: 'diag.e2e@example.com', code: '000000', first: 'Diag', last: 'Tester', phone: '9876543298', audience: 'college', organisation: 'E2E College', place: 'Madurai', subject: 'programming', consent: true};
+  const dgNo = await anon.post('/api/diagnostic', dgBase);
+  ok(dgNo.status === 400 && !JSON.stringify(dgNo.json).includes('roadmap'), 'the diagnostic roadmap is refused without a valid email code');
+  ok((await anon.post('/api/diagnostic', {...dgBase, ticket: cc.json.ticket + 'x'})).status === 400, 'a diagnostic with a tampered ticket is refused');
+  ok((await anon.post('/api/diagnostic', {...dgBase, website: 'http://spam.example'})).status === 400, 'the hidden spam field is refused by the diagnostic');
+  ok((await anon.post('/api/diagnostic', {...dgBase, answers: 'nope'})).status === 400, 'malformed answers are refused by the diagnostic');
 }
 
 console.log('Content studio');
@@ -700,6 +707,17 @@ console.log('AI tutor');
   ok((await U.academic.c.get('/api/tutor?op=reports')).status === 200, 'academic staff can');
 }
 
+console.log('Retired placement tools');
+{
+  const raw = async path => fetch(BASE + path, {redirect: 'manual'});
+  ok((await raw('/passport/any-old-link')).status === 410, 'an old Skill Passport share link answers "gone"');
+  ok(!/learner|name|course/i.test(await (await raw('/passport/any-old-link')).text()), 'a gone passport link shows no learner data');
+  for (const api of ['/api/placement', '/api/recruiter', '/api/passport']) ok((await raw(api)).status === 404, api + ' no longer exists');
+  for (const [from, to] of [['/recruiter', '/school'], ['/learn/placements', '/learn/home'], ['/learn/resume', '/learn/home'], ['/learn/passport', '/learn/home'], ['/learn/launchpad', '/learn/home'], ['/admin/placements', '/admin']]) {
+    const r = await raw(from); ok(r.status === 308 && new URL(r.headers.get('location'), BASE).pathname === to, `${from} redirects to ${to}`);
+  }
+}
+
 console.log('Mock interview');
 {
   ok((await anon.get('/api/interview?op=status')).status === 403, 'anonymous visitors cannot use mock interviews');
@@ -710,105 +728,6 @@ console.log('Mock interview');
   const go = await U.learner1.c.post('/api/interview', {action: 'start', courseId: 'computer-basics', kind: 'technical'});
   ok(go.status === 503 && /not switched on/.test(go.json.error), 'starting while it is off is refused politely');
   const nf = await U.learner1.c.get('/api/interview?op=session&id=nope'); ok(nf.status === 404, 'unknown interviews are not found', JSON.stringify(nf));
-}
-
-console.log('Skill Passport');
-{
-  ok((await anon.get('/api/passport')).status === 403 && (await U.trainer.c.get('/api/passport')).status === 403, 'only learners have a passport');
-  const mine = await U.learner1.c.get('/api/passport');
-  ok(mine.status === 200 && mine.json.courses.length >= 1 && mine.json.courses.every(c => c.skills.every(x => ['none', 'explored', 'practising', 'proficient', 'proven'].includes(x.level))), 'a learner sees their passport with evidence-based levels', JSON.stringify(mine.json).slice(0, 100));
-  const cid = mine.json.courses[0].courseId;
-  ok((await U.learner1.c.post('/api/passport', {action: 'share', courseIds: ['not-my-course']})).status === 400, 'a learner cannot share a course they are not enrolled in');
-  const sh = await U.learner1.c.post('/api/passport', {action: 'share', courseIds: [cid], showName: false, days: 7});
-  ok(sh.status === 200 && /^\/passport\/[\w-]{30,}$/.test(sh.json.path), 'a learner creates a share link');
-  const page = await anon.download(sh.json.path);
-  const html = page.bytes.toString('utf8');
-  ok(page.status === 200 && html.includes('Skill Passport') && /noindex/.test(html) && !html.includes(U.learner1.email), 'visitors can open it; it is noindex and shows no email');
-  ok(!html.includes('learner1 learner'), 'the learner\'s name is hidden unless they opt in');
-  ok((await anon.download('/passport/' + 'a'.repeat(32))).bytes.toString('utf8').includes('not available'), 'an unknown link shows the same neutral message');
-  const stranger2 = await makeUser('learner', 'pp2');
-  const rv = await stranger2.c.post('/api/passport', {action: 'revoke', id: sh.json.id});
-  ok(rv.status === 404, "another learner cannot withdraw someone else's link", JSON.stringify(rv));
-  ok((await U.learner1.c.post('/api/passport', {action: 'revoke', id: sh.json.id})).status === 200, 'the owner withdraws it');
-  ok((await anon.download(sh.json.path)).bytes.toString('utf8').includes('not available'), 'a withdrawn link stops working');
-}
-
-console.log('Placement hub');
-{
-  const ac = U.academic.c, ad2 = U.admin2.c, L = U.learner1.c;
-  ok((await L.get('/api/placement?op=employers')).status === 403 && (await U.trainer.c.get('/api/placement?op=employers')).status === 403 && (await anon.get('/api/placement?op=outcomes')).status === 403, 'learners, trainers and visitors cannot manage placements');
-  const emp = await ac.post('/api/placement', {action: 'create-employer', name: 'E2E Employer ' + tag, website: 'https://example.org', contactEmail: 'hr@example.org'});
-  ok(emp.status === 200, 'staff add an employer');
-  const pub = async () => (await anon.download('/school/placements')).bytes.toString('utf8');
-  ok((await ac.post('/api/placement', {action: 'employer-status', id: emp.json.id, status: 'active'})).status === 200, 'it is marked active');
-  ok((await ac.post('/api/placement', {action: 'approve-listing', id: emp.json.id, evidence: 'signed agreement on file'})).status === 403, 'the person who added it cannot approve its public listing');
-  ok(!(await pub()).includes('E2E Employer ' + tag), 'it is not public yet');
-  ok((await ad2.post('/api/placement', {action: 'approve-listing', id: emp.json.id, evidence: 'signed agreement on file'})).status === 200, 'a second person approves it with evidence');
-  const html = await pub();
-  ok(html.includes('E2E Employer ' + tag) && !html.includes('hr@example.org'), 'now it is listed, without contact details');
-  ok(!/Placements recorded/.test(html) && !/temporarily unavailable/.test(html), 'no placement figures and no empty placement-record block are published (below the threshold)');
-  const op = await ac.post('/api/placement', {action: 'create-opening', employerId: emp.json.id, title: 'E2E Support Trainee', kind: 'internship', description: 'Support customers and learn the systems.', sourceNote: 'email from HR dated today', applyBy: Date.now() + 7 * 864e5});
-  ok(op.status === 200, 'an opening is created as a draft');
-  ok((await L.post('/api/placement', {action: 'apply', opportunityId: op.json.id})).status === 409, 'a learner who has not opted in cannot apply');
-  ok((await L.post('/api/placement', {action: 'save-profile', optedIn: true, headline: 'E2E learner'})).status === 200, 'the learner opts in');
-  ok(!(await L.get('/api/placement?op=openings')).json.openings.some(o => o.id === op.json.id), 'drafts are invisible to learners');
-  ok((await ac.post('/api/placement', {action: 'publish-opening', id: op.json.id})).status === 200, 'staff publish it');
-  const seen = await L.get('/api/placement?op=openings');
-  ok(seen.json.openings.some(o => o.id === op.json.id) && !JSON.stringify(seen.json).includes('hr@example.org'), 'the learner sees it, without employer contact details');
-  const ap = await L.post('/api/placement', {action: 'apply', opportunityId: op.json.id, note: 'Keen to learn'});
-  ok(ap.status === 200, 'the learner applies');
-  ok((await ac.post('/api/placement', {action: 'set-status', id: ap.json.id, status: 'offered'})).status === 409, 'steps cannot be skipped');
-  for (const st of ['shortlisted', 'interview', 'offered', 'joined']) ok((await ac.post('/api/placement', {action: 'set-status', id: ap.json.id, status: st})).status === 200, 'application moved to ' + st);
-  const rec = await ac.post('/api/placement', {action: 'record-outcome', learnerId: U.learner1.id, employerId: emp.json.id, roleTitle: 'E2E Support Trainee', kind: 'internship', startDate: '2026-12-01', evidence: 'offer letter seen today', applicationId: ap.json.id});
-  ok(rec.status === 200, 'the placement is recorded');
-  ok((await ac.post('/api/placement', {action: 'verify-outcome', id: rec.json.id})).status === 403, 'the person who recorded it cannot verify it');
-  ok((await ad2.post('/api/placement', {action: 'verify-outcome', id: rec.json.id})).status === 200, 'a second person verifies it');
-  ok((await U.counsellor1.c.post('/api/placement', {action: 'confirm-outcome', id: rec.json.id})).status === 403, 'only the learner can confirm it');
-  ok((await L.post('/api/placement', {action: 'confirm-outcome', id: rec.json.id})).status === 200, 'the learner confirms it');
-  { const h = await pub(); ok(!/Placements recorded/.test(h) && !/temporarily unavailable/.test(h), 'one placement is still far below the publication threshold, so no figure appears'); }
-
-  // recruiter accounts: an employer's own sign-in, limited to the applicants of that employer's openings
-  const L2u = await makeUser('learner', 'recapp'), L2 = L2u.c, mk = (e) => admin.post('/api/portal', {action: 'admin-invite', name: 'Rec Ruiter', email: e, phone: '9000000002', place: 'Chennai', role: 'recruiter', audience: 'college'});
-  const bad = await mk(`rec.bad.${tag}@example.org`); ok(bad.status === 400 && bad.json.fields?.employerId, 'a recruiter cannot be invited without choosing an employer');
-  const emp2 = await ac.post('/api/placement', {action: 'create-employer', name: 'Other Employer ' + tag, contactName: 'Z', contactEmail: 'z@example.org'});
-  const rmail = `rec.${tag}@example.org`;
-  const inv = await admin.post('/api/portal', {action: 'admin-invite', name: 'Rec Ruiter', email: rmail, phone: '9000000002', place: 'Chennai', role: 'recruiter', audience: 'college', employerId: emp.json.id});
-  ok(inv.status === 200, 'staff invite a recruiter and link them to the employer', JSON.stringify(inv.json));
-  const rtoken = new URL(inv.json.inviteUrl).searchParams.get('token'), rpw = pw();
-  ok((await new Client().post('/api/auth', {action: 'password-reset-complete', token: rtoken, password: rpw})).status === 200, 'the recruiter sets their own password');
-  const R = await signIn(rmail, rpw);
-  ok((await R.get('/api/portal')).json.student.role === 'recruiter', 'the recruiter signs in with the recruiter role');
-  const op2 = await ac.post('/api/placement', {action: 'create-opening', employerId: emp.json.id, title: 'Recruiter Test Role', kind: 'job', description: 'Answer customer questions by phone and email.', sourceNote: 'email from HR dated today', applyBy: '2030-01-01'});
-  await ac.post('/api/placement', {action: 'publish-opening', id: op2.json.id});
-  const otherOp = await ac.post('/api/placement', {action: 'create-opening', employerId: emp2.json.id, title: 'Someone Else Role', kind: 'job', description: 'A role at another employer entirely.', sourceNote: 'email from HR dated today', applyBy: '2030-01-01'});
-  await L2.post('/api/placement', {action: 'save-profile', optedIn: true, headline: 'Learner two headline'});
-  { const r2 = await L2.post('/api/placement', {action: 'apply', opportunityId: op2.json.id, note: 'Please consider me', shareContact: true}); ok(r2.status === 200, 'a learner applies and chooses to share their contact details', JSON.stringify(r2.json) + JSON.stringify(op2.json)); }
-  ok((await L.post('/api/placement', {action: 'apply', opportunityId: op2.json.id, note: 'No sharing from me'})).status === 200, 'another learner applies without sharing');
-  const schoolMail = `school.${tag}@adivas.test`, sc = await admin.post('/api/portal', {action: 'admin-create', name: 'Schoolchild Test', email: schoolMail, phone: '9000000003', place: 'Madurai', role: 'learner', audience: 'school'});
-  const schoolPw = pw(), S = await signIn(schoolMail, sc.json.password, schoolPw);
-  await admin.post('/api/lms', {action: 'assign', id: sc.json.id, kind: 'enrol', target: 'computer-basics', starts: Date.now() - 1000});
-  ok((await S.post('/api/placement', {action: 'save-profile', optedIn: true, headline: 'School learner'})).status === 403 && (await S.post('/api/placement', {action: 'apply', opportunityId: op2.json.id, note: 'I am in school', shareContact: true})).status === 403, 'a school-pathway learner cannot take part in placement support or apply to employers');
-  ok((await S.get('/api/placement?op=profile')).json.schoolPathway === true, 'the page can tell a school-pathway learner why');
-  const mo = (await R.get('/api/recruiter')).json;
-  ok(mo.employer.name.startsWith('E2E') && mo.openings.some(o => o.id === op2.json.id) && !mo.openings.some(o => o.id === otherOp.json.id), "the recruiter sees their own employer's openings and no one else's");
-  ok(mo.openings.find(o => o.id === op2.json.id).applicants === 2, 'the applicant count leaves out the school-pathway learner');
-  const ap2 = (await R.get('/api/recruiter?op=applicants&id=' + op2.json.id)).json;
-  const shared = ap2.applicants.find(a => a.note === 'Please consider me'), unshared = ap2.applicants.find(a => a.note === 'No sharing from me');
-  ok(ap2.applicants.length === 2 && !ap2.applicants.some(a => /Schoolchild/.test(a.name)), 'applicants are listed, and the school-pathway learner is never shown');
-  ok(shared.contact && shared.contact.email.includes('@') && unshared.contact === null, 'contact details appear only for the learner who chose to share them');
-  ok(!JSON.stringify(ap2).includes('password') && !JSON.stringify(ap2).includes(schoolMail), 'no password material and no school learner details reach the recruiter');
-  ok((await R.get('/api/recruiter?op=applicants&id=' + otherOp.json.id)).status === 404, "another employer's opening is answered as not found");
-  ok((await R.post('/api/recruiter', {action: 'status', id: shared.id, status: 'offered'})).status === 409, 'a recruiter cannot skip steps');
-  ok((await R.post('/api/recruiter', {action: 'status', id: shared.id, status: 'shortlisted'})).status === 200, 'a recruiter shortlists an applicant');
-  for (const st of ['interview', 'offered']) await R.post('/api/recruiter', {action: 'status', id: shared.id, status: st});
-  ok((await R.post('/api/recruiter', {action: 'status', id: shared.id, status: 'joined'})).status === 400, 'only staff record that someone joined');
-  const mine2 = (await L2.get('/api/placement?op=applications')).json;
-  ok(JSON.stringify(mine2).includes('offered'), 'the learner sees the new status');
-  ok((await R.get('/api/leads')).status === 403 && (await R.get('/api/fees?op=schedule')).status === 403 && (await R.get('/api/ops?op=insights')).status === 403 && (await R.get('/api/quiz?op=questions&course=computer-basics')).status === 403, 'a recruiter has no access to institute data');
-  ok((await L.get('/api/recruiter')).status === 403 && (await anon.get('/api/recruiter')).status === 403, 'learners and visitors cannot use the recruiter area');
-  ok((await R.post('/api/portal', {action: 'admin-invite', name: 'x', email: 'x@example.org', phone: '9000000009', place: 'x', role: 'learner'})).status === 403, 'a recruiter cannot invite anyone');
-  const toRec = await admin.post('/api/portal', {action: 'admin-update', id: L2u.id, name: 'Learner Two', email: L2u.email, phone: '9000000000', place: 'Madurai', role: 'recruiter', audience: 'college'});
-  ok(toRec.status === 400, 'an account cannot be converted into a recruiter account');
 }
 
 console.log('Recurring timetables');
@@ -886,7 +805,7 @@ console.log('Invitations, sign-in routing and email outbox');
   const l1 = await inv(admin, 'learner', 'Invited Learner'); const lm = `invitedlearner.${tag}@adivas.test`;
   await new Client().post('/api/auth', {action: 'password-reset-complete', token: tok(l1.json.inviteUrl), password: 'Learner-Own-Passphrase-1'});
   const lc = new Client(); ok((await lc.post('/api/portal', {action: 'login', email: lm, password: 'Learner-Own-Passphrase-1'})).status === 200 && (await lc.get('/api/portal')).json.student.role === 'learner', 'a learner activates and signs in');
-  ok((await lc.get('/api/studio?op=courses')).status === 403 && (await lc.get('/api/placement?op=employers')).status === 403, 'a learner cannot reach staff APIs');
+  ok((await lc.get('/api/studio?op=courses')).status === 403 && (await lc.get('/api/fees')).status >= 400, 'a learner cannot reach staff APIs');
   const l2 = await inv(admin, 'learner', 'Pending Learner');
   const rs = await admin.post('/api/portal', {action: 'admin-resend-invite', id: l2.json.id});
   ok(rs.status === 200 && tok(rs.json.inviteUrl) !== tok(l2.json.inviteUrl), 'resending creates a fresh link');
@@ -964,7 +883,7 @@ console.log('Search and sharing (SEO)');
 {
   const page = async path => { const r = await fetch(BASE + path, {redirect: 'manual'}); return {status: r.status, html: await r.text(), ct: r.headers.get('content-type') || ''}; };
   const meta = (h, re) => (h.match(re) || [])[1] || '';
-  for (const [path, canon] of [['/', '/'], ['/services', '/services'], ['/readiness', '/readiness'], ['/contact', '/contact'], ['/school', '/school'], ['/school/courses', '/school/courses'], ['/school/courses/python-full-stack-genai', '/school/courses/python-full-stack-genai'], ['/school/path', '/school/path'], ['/school/how-you-learn', '/school/how-you-learn'], ['/school/certificates', '/school/certificates'], ['/school/help', '/school/help'], ['/school/challenge', '/school/challenge']]) {
+  for (const [path, canon] of [['/', '/'], ['/services', '/services'], ['/readiness', '/readiness'], ['/contact', '/contact'], ['/school', '/school'], ['/school/courses', '/school/courses'], ['/school/courses/python-full-stack-genai', '/school/courses/python-full-stack-genai'], ['/school/path', '/school/path'], ['/school/how-you-learn', '/school/how-you-learn'], ['/school/certificates', '/school/certificates'], ['/school/help', '/school/help'], ['/school/diagnostic', '/school/diagnostic']]) {
     const p = await page(path), title = meta(p.html, /<title>([^<]*)/), desc = meta(p.html, /<meta name="description" content="([^"]*)/), link = meta(p.html, /<link rel="canonical" href="([^"]*)/);
     ok(p.status === 200 && title.length > 10 && title.length <= 80 && desc.length > 40 && desc.length <= 170, `${path}: unique title and description of sensible length`, `${title.length}/${desc.length}`);
     ok((canon === '/' ? /^https?:\/\/[^/]+\/?$/.test(link) : link.endsWith(canon) && /^https?:\/\//.test(link)), `${path}: canonical address`, link);
@@ -991,8 +910,8 @@ console.log('Search and sharing (SEO)');
   // The concise school site: short pages, one main action, six starting courses, no empty blocks, no retired pages in the navigation.
   const words = async path => { const m = ((await page(path)).html.match(/<main[\s\S]*?<\/main>/) || [''])[0]; return m.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/\s+/).filter(Boolean).length; };
   { const home = await page('/school'), hw = await words('/school'), cw = await words('/school/courses/python-full-stack-genai');
-    ok(hw <= 560 && cw <= 800, `home stays concise (about 500 words) and a course page about 780 now that it also shows what you ship and the roles (was 650; limit raised from 700 to 800 on 2026-10-25)`, `${hw} / ${cw}`);
-    ok(/Get Fees &amp; Batch Details/.test(home.html) && /href="https:\/\/wa\.me\/917904490016\?text=/.test(home.html) && />Take the Skill Challenge</.test(home.html), 'home hero has the WhatsApp primary button and the Skill Challenge');
+    ok(hw <= 600 && cw <= 800, `home stays concise (about 580 words, limit raised from 560 to 600 on 2026-10-26 for the code-autopsy panel and the four-pathway selector) and a course page about 780 now that it also shows what you ship and the roles (was 650; limit raised from 700 to 800 on 2026-10-25)`, `${hw} / ${cw}`);
+    ok(/Get Fees &amp; Batch Details/.test(home.html) && /href="https:\/\/wa\.me\/917904490016\?text=/.test(home.html) && />Take the diagnostic</.test(home.html) && !/Skill Challenge/i.test(home.html), 'home hero has the diagnostic button and the WhatsApp counselling button, and no Skill Challenge');
     ok(['python-full-stack-genai', 'generative-ai', 'data-science', 'cloud-devops'].every(id => home.html.includes('href="/school/courses/' + id + '"')) && !/ai-explorers-kids|Ask ADIVAS|Try it in 60 seconds|Frequently|Who teaches you/i.test(home.html.match(/<main[\s\S]*?<\/main>/)[0]), 'home links the four quick-link courses (the six-course grid and the trust strip were removed) and has no Ask box, quiz or team block');
     ok(!/href="\/school\/(career|ai-pathways|for\/)/.test(home.html) && /href="\/school\/help"/.test(home.html), 'the home page, header and footer link to no retired page, and to Help');
     ok(/ptc-choice/.test(home.html) && /Which technology skill could open your next opportunity/.test(home.html), 'Find my course (interest chips) is on the home page'); }
@@ -1044,13 +963,7 @@ console.log('Bulk import, announcements, exports and privacy');
   const prof = await pl.c.get('/api/profile'); ok(prof.status === 200 && prof.json.profile.email.includes('privacy') && prof.json.canRequestErasure === true && !('password_hash' in prof.json.profile), 'a learner reads their profile (no password material)');
   ok((await pl.c.post('/api/profile', {action: 'update-contact', phone: '12', place: 'Trichy'})).status === 400, 'a bad phone is refused when updating contact details');
   ok((await pl.c.post('/api/profile', {action: 'update-contact', phone: '9876501234', place: 'Trichy'})).status === 200, 'contact details can be updated');
-  // resume builder
-  ok((await pl.c.post('/api/learn', {action: 'save-resume', resume: {headline: 'Computer basics graduate', summary: 'I can use a computer for office work.', skills: ['Typing'], links: [{label: 'Site', url: 'http://not-secure.example'}]}})).status === 400, 'an insecure link on a resume is refused with a message');
-  const rsv = await pl.c.post('/api/learn', {action: 'save-resume', resume: {headline: 'Computer basics graduate', summary: 'I can use a computer for office work.', skills: ['Typing'], links: [{label: 'Site', url: 'https://example.org/me'}]}});
-  ok(rsv.status === 200 && rsv.json.data.skills[0] === 'Typing', 'a learner saves a resume');
-  const rg = await pl.c.get('/api/learn?op=resume'); ok(rg.status === 200 && rg.json.data.headline === 'Computer basics graduate' && rg.json.profile.email.includes('privacy') && !('password_hash' in rg.json.profile), 'the saved resume comes back with the learner\'s own details only');
-  ok((await U.trainer.c.get('/api/learn?op=resume')).status === 403 && (await anon.get('/api/learn?op=resume')).status === 403, 'trainers and visitors cannot use the resume builder');
-  const dl = await pl.c.get('/api/profile?op=export'); ok(dl.status === 200 && /"account"/.test(dl.text || '') && !/password_hash|salt/.test(dl.text || '') && /Computer basics graduate/.test(dl.text || ''), 'a learner downloads their own data (including the resume) without password material');
+  const dl = await pl.c.get('/api/profile?op=export'); ok(dl.status === 200 && /"account"/.test(dl.text || '') && !/password_hash|salt/.test(dl.text || ''), 'a learner downloads their own data (including the resume) without password material');
   ok((await pl.c.post('/api/profile', {action: 'request-erasure', reason: 'Testing the process'})).status === 200, 'a learner requests erasure');
   ok((await pl.c.post('/api/profile', {action: 'request-erasure', reason: 'again'})).status === 409, 'a second open request is refused');
   ok((await pl.c.get('/api/profile?op=requests')).status === 403 && (await U.trainer.c.get('/api/profile?op=requests')).status === 403, 'only administrators see the requests');

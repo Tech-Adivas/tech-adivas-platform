@@ -4,7 +4,7 @@ import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {loadLib} from './load-ts.mjs';
 
 const nav = await (await loadLib(['nav']))('nav');
-const roles = ['learner', 'trainer', 'parent', 'recruiter', 'counsellor', 'finance_admin', 'academic_head', 'admin', 'institute_admin', 'super_admin'];
+const roles = ['learner', 'trainer', 'parent', 'counsellor', 'finance_admin', 'academic_head', 'admin', 'institute_admin', 'super_admin'];
 
 test('every role has a home page and a workspace name, and every link is a local path', () => {
   for (const r of roles) {
@@ -85,7 +85,7 @@ test('exactly one sidebar item is current for a page', () => {
 });
 
 test('every signed-in role has a sidebar with only its own destinations', () => {
-  const l = nav.workspaceGroups('learner').flatMap(g => g.items.map(i => i.href)); for (const h of ['/learn/home', '/learn/quiz', '/learn/gradebook', '/learn/passport', '/learn/placements', '/learn/interview', '/learn/resume', '/learn/profile', '/notifications']) assert.ok(l.includes(h), h);
+  const l = nav.workspaceGroups('learner').flatMap(g => g.items.map(i => i.href)); for (const h of ['/learn/home', '/learn/quiz', '/learn/gradebook', '/learn/interview', '/learn/profile', '/notifications']) assert.ok(l.includes(h), h);
   assert.ok(l.every(h => h.startsWith('/learn') || h === '/notifications'), 'a learner is offered no staff page');
   assert.deepEqual(nav.workspaceGroups('parent').flatMap(g => g.items.map(i => i.href)), ['/parent', '/notifications']);
   for (const role of ['admin', 'trainer', 'counsellor']) assert.deepEqual(nav.workspaceGroups(role), nav.staffGroups(role));
@@ -118,13 +118,6 @@ test('breadcrumbs: none on a home page, section and page elsewhere, and a parent
   assert.deepEqual(nav.breadcrumbsFor('learner', '/learn/course/computer-basics', null).map(c => c.label), ['Learner workspace', 'Dashboard', 'Course']);
   assert.deepEqual(nav.breadcrumbsFor('parent', '/parent/child/x', null).map(c => c.label), ['Parent workspace', 'My children', 'Progress']);
   assert.deepEqual(nav.breadcrumbsFor(null, '/admin', null), []);
-});
-
-test('a recruiter has their own small workspace and cannot be sent to any other area', () => {
-  assert.equal(nav.homeFor('recruiter'), '/recruiter'); assert.equal(nav.workspaceName('recruiter'), 'Recruiter workspace');
-  assert.deepEqual(nav.workspaceGroups('recruiter').flatMap(g => g.items.map(i => i.href)), ['/recruiter', '/notifications']);
-  assert.equal(nav.safeNext('/recruiter', 'recruiter'), '/recruiter'); assert.equal(nav.safeNext('/admin', 'recruiter'), null); assert.equal(nav.safeNext('/learn/home', 'recruiter'), null);
-  assert.deepEqual(nav.staffGroups('recruiter'), []);
 });
 
 test('assessments are one menu item per workspace, and gradebook entry points reach the appropriate roles',()=>{const A=['/admin/assessments','/trainer/quizzes','/admin/questions'];for(const role of ['admin','super_admin','institute_admin','academic_head','trainer']){const links=nav.linksFor(role);assert.equal(links.filter(l=>A.includes(l.href)).length,1,role+': one Assessments item');assert.ok(links.some(l=>A.includes(l.href)&&l.label==='Assessments'),role);assert.ok(links.some(l=>l.href==='/trainer/gradebook'),role+':gradebook');}assert.ok(nav.linksFor('trainer').some(l=>l.href==='/trainer/quizzes'),'trainers land on assigning');assert.ok(nav.linksFor('learner').some(l=>l.href==='/learn/gradebook'));for(const role of ['finance_admin','counsellor','parent','recruiter'])assert.ok(!nav.linksFor(role).some(l=>l.href.includes('gradebook')||A.includes(l.href)));for(const p of A)assert.ok(nav.staffItemActive(nav.linksFor('admin').find(l=>A.includes(l.href)).href,p,null),'Assessments is current on '+p);});

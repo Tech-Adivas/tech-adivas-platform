@@ -30,7 +30,7 @@ export function pageKey(pathname: string): Page {
   if (p === '/school' || p === '/') return 'home';
   if (p === '/school/courses') return 'courses';
   if (/^\/school\/courses\/[^/]+$/.test(p)) return 'course';
-  if (p === '/school/challenge') return 'challenge';
+  if (p === '/school/challenge' || p === '/school/diagnostic') return 'challenge';
   if (p === '/school/path') return 'path';
   if (p === '/school/contact') return 'contact';
   if (p === '/school/routes' || /^\/school\/routes\//.test(p)) return 'routes';

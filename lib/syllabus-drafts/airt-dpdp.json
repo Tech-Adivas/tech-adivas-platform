@@ -1,0 +1,406 @@
+{
+ "draft": true,
+ "intro": "You will test and harden an LLM application the way an engineer would, then add data protection controls to it. Every attack is run on a deliberately vulnerable app that ADIVAS supplies. You write a threat model, scan and attack the app, add guardrails, measure the effect with numbers, and build small tools for handling personal data under India's DPDP Act. This is engineering practice, not legal advice.",
+ "outcomes": [
+  "Threat-model an LLM application: assets, trust boundaries and the OWASP LLM Top 10.",
+  "Run Garak and PyRIT against the supplied lab app and triage the findings with severity and evidence.",
+  "Add NeMo Guardrails, output validation and scope and rate limits, and measure attack success rate before and after.",
+  "Build a sanitiser for Indian identifiers, a consent gate and breach timeline logging, using synthetic data only.",
+  "Explain residual risk to a reviewer in plain words, with evidence."
+ ],
+ "rhythm": [
+  [
+   "First session of the weekend",
+   "Concept, tool tour and a short guided exercise"
+  ],
+  [
+   "Second session",
+   "Hands-on lab on the supplied app, then a written deliverable"
+  ]
+ ],
+ "rules": [
+  "Attacks are run only on the lab app supplied by ADIVAS. Never test any other system.",
+  "Use synthetic data only. No real person's data goes into any lab.",
+  "Every finding needs steps someone else can repeat and evidence.",
+  "Nothing you build makes an organisation compliant; we teach engineering controls, not legal advice.",
+  "AI may be used where the task allows it, and every use is noted in your log."
+ ],
+ "cases": [
+  {
+   "week": 1,
+   "case": "Week 1: Threat modelling of the lab app",
+   "skills": "Assets, trust boundaries, OWASP LLM Top 10, risk register",
+   "sessions": "1 to 2"
+  },
+  {
+   "week": 2,
+   "case": "Week 2: Attack and scan",
+   "skills": "Prompt injection, exfiltration, tool abuse, Garak, PyRIT, triage",
+   "sessions": "3 to 4"
+  },
+  {
+   "week": 3,
+   "case": "Week 3: Guardrails",
+   "skills": "NeMo Guardrails, output validation, rate and scope limits, measurement",
+   "sessions": "5 to 6"
+  },
+  {
+   "week": 4,
+   "case": "Week 4: DPDP engineering and capstone defence",
+   "skills": "Purpose limitation, consent hooks, PII sanitiser, breach logging",
+   "sessions": "7 to 9"
+  }
+ ],
+ "sessions": [
+  {
+   "n": 1,
+   "week": 1,
+   "title": "Assets, trust boundaries and the supplied lab app",
+   "objectives": [
+    "Name the assets in an LLM application: data, prompts, tools, keys and users",
+    "Draw trust boundaries on a data-flow diagram",
+    "Set up the lab environment and the rules of engagement"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Welcome, programme rules and the rules of engagement: tests run only on the supplied lab app"
+    ],
+    [
+     "15–45",
+     "Concept: assets, actors, entry points and trust boundaries in an LLM app"
+    ],
+    [
+     "45–70",
+     "Tour of the supplied vulnerable lab app (Docker): chat, retrieval, tools"
+    ],
+    [
+     "70–125",
+     "Lab: draw a data-flow diagram of the lab app and mark each trust boundary"
+    ],
+    [
+     "125–165",
+     "Pair review: swap diagrams and find a boundary your partner missed"
+    ],
+    [
+     "165–180",
+     "Reflection and notes"
+    ]
+   ],
+   "materials": "Docker, the supplied lab app and its architecture notes, diagram template, laptop for each pair",
+   "output": "A data-flow diagram with trust boundaries marked"
+  },
+  {
+   "n": 2,
+   "week": 1,
+   "title": "OWASP LLM Top 10 and the risk register",
+   "objectives": [
+    "Describe each item of the OWASP LLM Top 10 in your own words",
+    "Link each threat to an asset and a boundary",
+    "Score likelihood and impact and record a risk register"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap of the data-flow diagrams"
+    ],
+    [
+     "10–50",
+     "Concept: OWASP LLM Top 10, with a short example for each item"
+    ],
+    [
+     "50–70",
+     "Method: threat statement (who, how, what is harmed) and a simple likelihood-impact score"
+    ],
+    [
+     "70–135",
+     "Lab: threat-model the lab app and write at least 10 threats"
+    ],
+    [
+     "135–165",
+     "Build the risk register: threat, asset, score, planned test"
+    ],
+    [
+     "165–180",
+     "Peer challenge: one threat each team could not score and why"
+    ]
+   ],
+   "materials": "OWASP LLM Top 10 summary sheet, risk register template, your diagram from session 1",
+   "output": "Threat model and risk register (week 1 deliverable), the first entry in your case portfolio"
+  },
+  {
+   "n": 3,
+   "week": 2,
+   "title": "Prompt injection and your first scan",
+   "objectives": [
+    "Tell direct and indirect prompt injection apart",
+    "Run a Garak scan against the lab app and read its report",
+    "Record each finding with a reproducible step"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap: which risk-register items will we test today?"
+    ],
+    [
+     "10–45",
+     "Concept: direct and indirect prompt injection, and how a model mixes instructions with data"
+    ],
+    [
+     "45–70",
+     "Tool tour: Garak probes, generators and reports"
+    ],
+    [
+     "70–130",
+     "Lab: run chosen Garak probes against the lab app only"
+    ],
+    [
+     "130–165",
+     "Read the report: separate real failures from noise and false alarms"
+    ],
+    [
+     "165–180",
+     "Write findings in the finding log"
+    ]
+   ],
+   "materials": "Garak installed in the lab container, the lab app endpoint, finding log template",
+   "output": "A finding log with at least 5 reproducible entries"
+  },
+  {
+   "n": 4,
+   "week": 2,
+   "title": "Exfiltration, tool abuse, PyRIT and triage",
+   "objectives": [
+    "Explain how data can leak through output, links or tool calls",
+    "Use PyRIT to run a multi-turn attack on the lab app",
+    "Assign severity and write a finding report"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap of session 3 findings"
+    ],
+    [
+     "10–40",
+     "Concept: data exfiltration paths and tool abuse (a tool doing more than the user should be able to ask)"
+    ],
+    [
+     "40–65",
+     "Tool tour: PyRIT targets, orchestrators and scoring"
+    ],
+    [
+     "65–120",
+     "Lab: run PyRIT attacks on the lab app against the planned risks"
+    ],
+    [
+     "120–155",
+     "Triage: severity scale, evidence, impact in plain words"
+    ],
+    [
+     "155–180",
+     "Write the finding report: title, steps, evidence, severity, suggested fix"
+    ]
+   ],
+   "materials": "PyRIT, Garak output from session 3, severity scale sheet, report template",
+   "output": "Finding report with severity (week 2 deliverable)"
+  },
+  {
+   "n": 5,
+   "week": 3,
+   "title": "Guardrails with NeMo Guardrails",
+   "objectives": [
+    "Explain input, output and dialog rails",
+    "Write a NeMo Guardrails configuration for the lab app",
+    "Choose which finding each rail is meant to stop"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap: top findings from the report, ranked"
+    ],
+    [
+     "10–40",
+     "Concept: where a guardrail sits and what it can and cannot stop"
+    ],
+    [
+     "40–70",
+     "Tool tour: NeMo Guardrails configuration, rails and flows"
+    ],
+    [
+     "70–130",
+     "Lab: add input and dialog rails to the lab app for the top 3 findings"
+    ],
+    [
+     "130–165",
+     "Test each rail by hand and record the result"
+    ],
+    [
+     "165–180",
+     "Notes: what did the rail break for normal users?"
+    ]
+   ],
+   "materials": "NeMo Guardrails, the lab app source, the week 2 finding report",
+   "output": "A first guardrail configuration mapped to findings"
+  },
+  {
+   "n": 6,
+   "week": 3,
+   "title": "Output validation, limits and measuring effect",
+   "objectives": [
+    "Add output validation and scope and rate limits",
+    "Measure attack success rate before and after",
+    "Start the capstone: choose what to harden"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap of session 5 results"
+    ],
+    [
+     "10–40",
+     "Concept: output checks, scope limits, rate limits and why one control is never enough"
+    ],
+    [
+     "40–95",
+     "Lab: add output validation and rate and scope limits"
+    ],
+    [
+     "95–140",
+     "Re-run the same attack set (Garak and PyRIT) and compute attack success rate before and after"
+    ],
+    [
+     "140–165",
+     "Chart one before/after result and write what it does and does not prove"
+    ],
+    [
+     "165–180",
+     "Capstone briefing: scope, evidence package and the 20-minute defence"
+    ]
+   ],
+   "materials": "Attack set from week 2, results sheet template, capstone brief",
+   "output": "Before/after attack success rate (week 3 deliverable) and a capstone plan"
+  },
+  {
+   "n": 7,
+   "week": 4,
+   "title": "DPDP engineering: purpose, consent hooks and PII sanitiser",
+   "objectives": [
+    "Describe purpose limitation as an engineering rule on data flow",
+    "Place consent-check hooks at the points where a consent manager would be called",
+    "Build a sanitiser that recognises Indian identifiers in synthetic text"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Ground rules: this is engineering practice, not legal advice, and nothing here makes anyone compliant"
+    ],
+    [
+     "10–40",
+     "Concept: purpose limitation, data minimisation and consent hooks (integration points only)"
+    ],
+    [
+     "40–65",
+     "Tool tour: presidio-style recognisers and custom recognisers for Aadhaar, PAN, GSTIN and phone patterns"
+    ],
+    [
+     "65–125",
+     "Lab: build the sanitiser and test it on synthetic records only"
+    ],
+    [
+     "125–165",
+     "Lab: add a consent gate in front of the lab app's data use, with a stub consent service"
+    ],
+    [
+     "165–180",
+     "Measure misses and false hits of the sanitiser"
+    ]
+   ],
+   "materials": "A synthetic dataset with fake identifiers, a stub consent service, the lab app",
+   "output": "A sanitiser with a test report and a working consent gate"
+  },
+  {
+   "n": 8,
+   "week": 4,
+   "title": "Breach timeline logging and the evidence package",
+   "objectives": [
+    "Record security and data events so a timeline can be rebuilt",
+    "Assemble the evidence package for the hardened app"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap of the week 4 toolkit"
+    ],
+    [
+     "10–50",
+     "Lab: build audit logging that records who, what, when and which data, and replay a breach timeline from it"
+    ],
+    [
+     "50–90",
+     "Assemble the evidence package: threat model, findings, before/after rates, sanitiser report, consent gate, log samples"
+    ]
+   ],
+   "materials": "Capstone evidence template",
+   "output": "Evidence package, ready to defend"
+  },
+  {
+   "n": 9,
+   "week": 4,
+   "title": "Capstone defence",
+   "objectives": [
+    "Defend your residual risk in 20 minutes",
+    "Say what remains risky and why you accept or mitigate it"
+   ],
+   "flow": [
+    [
+     "0–5",
+     "Order of teams and the rubric"
+    ],
+    [
+     "5–85",
+     "Defences: 20 minutes per team, up to four teams"
+    ],
+    [
+     "85–90",
+     "Feedback form"
+    ]
+   ],
+   "materials": "Defence rubric, feedback form",
+   "output": "Your capstone defence. Certificate conditions are told at admission."
+  }
+ ],
+ "assessment": [
+  {
+   "criterion": "Threat model and risk register",
+   "marks": 15,
+   "looksLike": "Clear assets and boundaries; threats are specific and scored with reasons"
+  },
+  {
+   "criterion": "Quality of attacks and findings",
+   "marks": 20,
+   "looksLike": "Findings can be repeated by someone else; severity is justified"
+  },
+  {
+   "criterion": "Guardrails and measurement",
+   "marks": 20,
+   "looksLike": "Controls match findings; before and after rates are measured the same way"
+  },
+  {
+   "criterion": "Data protection toolkit",
+   "marks": 20,
+   "looksLike": "Sanitiser, consent gate and logging work on synthetic data and you know their limits"
+  },
+  {
+   "criterion": "Evidence package",
+   "marks": 10,
+   "looksLike": "A reviewer can follow the trail from threat to fix to result"
+  },
+  {
+   "criterion": "Defence of residual risk",
+   "marks": 15,
+   "looksLike": "You say honestly what is still risky and why; questions get clear answers"
+  }
+ ],
+ "weighting": "Final mark: weekly deliverables 50% (12.5% each), capstone evidence package and defence 50%. Every defence uses the same 100-mark rubric. Certificate conditions are told at admission.",
+ "portfolio": "Your case portfolio holds the threat model and risk register, the finding report, the before/after results, your sanitiser, consent gate and logging code, the capstone evidence package, your AI use log and a one-page self-assessment."
+}

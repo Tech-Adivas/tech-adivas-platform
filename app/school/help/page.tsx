@@ -3,7 +3,7 @@ import {AskAdivas} from '@/app/ask-adivas';
 import {breadcrumbLd, pageMeta} from '@/lib/seo';
 import {JsonLd} from '@/app/json-ld';
 
-export const metadata = pageMeta({title: 'Help: ask a question or check a job advert', description: 'Ask ADIVAS answers questions about joining from this website, and can check which skills in a job advert our courses teach. A counsellor confirms anything important.', path: '/school/help'});
+export const metadata = pageMeta({title: 'Help: ask a question or check a job advert', description: 'Ask ADIVAS answers questions about joining from this site and checks which skills in a job advert our courses teach. A counsellor confirms anything important.', path: '/school/help'});
 
 export default function Page() {
   return <><EducationHeader /><main id="main" className="cx-page" data-accent="blue"><div className="container cx-wrap">

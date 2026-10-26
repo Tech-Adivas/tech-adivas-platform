@@ -5,7 +5,7 @@ import {JsonLd} from '@/app/json-ld';
 
 export const metadata = pageMeta({title: 'How it works: labs, checkpoints, portfolio project', description: 'How an ADIVAS course runs: Learn, Practise, Checkpoint and Portfolio Project, week by week, with trainer feedback and an institute certificate.', path: '/school/how-you-learn'});
 
-// Everything here describes how the platform behaves today (lib/learning.ts, lib/passport.ts). Update it when that changes.
+// Everything here describes how the platform behaves today (lib/learning.ts). Update it when that changes.
 const stages = [
   {b: 'Learn', p: 'Read the week’s lessons. Each topic opens when its week begins.'},
   {b: 'Practise', p: 'Work through a guided lab, then finish the homework and the week’s deliverable.'},
@@ -40,8 +40,8 @@ export default function Page() {
         <h2>From first call to certificate.</h2>
         <ol className="hl-steps">{journey.map(s => <li key={s.t}><h3>{s.t}</h3><p>{s.p}</p></li>)}</ol>
         </div></div>
-        <p>Your Skill Passport records each skill from explored to proven, based on your own work. With your consent a parent or guardian can follow your progress.</p>
-        <p><a href="/school/certificates">How certificates and the Skill Passport work</a> · <a href="/school/placements">Career support</a> · <a href="/school/sample">See a sample lesson</a> · <a className="gd-btn" href="/school/path">Find my course</a></p>
+        <p>With your consent a parent or guardian can follow your progress.</p>
+        <p><a href="/school/certificates">How certificates work</a> · <a href="/school/sample">See a sample lesson</a> · <a className="gd-btn" href="/school/path">Find my course</a></p>
       </div></section>
     </main>
     <EducationFooter />

@@ -1,8 +1,8 @@
 'use client';
 import {useState} from 'react';
 
-type Tab = 'certificate' | 'record' | 'passport';
-const TABS: {id: Tab; label: string}[] = [{id: 'certificate', label: 'Course certificate'}, {id: 'record', label: 'Project completion record'}, {id: 'passport', label: 'Skill Passport'}];
+type Tab = 'certificate' | 'record';
+const TABS: {id: Tab; label: string}[] = [{id: 'certificate', label: 'Course certificate'}, {id: 'record', label: 'Project completion record'}];
 
 /** An interactive, clearly labelled SAMPLE of the three connected credentials. Nothing here is a real learner, project or employer. Switching a card is counted by the page-wide ClickTracker (data-ev). */
 export function CredentialPreview({qrSvg, sampleCode}: {qrSvg: string; sampleCode: string}) {
@@ -37,16 +37,6 @@ export function CredentialPreview({qrSvg, sampleCode}: {qrSvg: string; sampleCod
           <li><b>Completion date</b><span>Month and year</span></li>
         </ul>
         <p className="cp-detail">This record is a proposal. ADIVAS does not issue Tech Adivas Project Completion Records today. Nothing on this card exists for any learner.</p>
-      </>}
-      {tab === 'passport' && <>
-        <span className="cp-stamp">Sample record</span>
-        <ul className="cp-rows">
-          <li><b>Sample skill A</b><span className="cp-lvl">Explored</span></li>
-          <li><b>Sample skill B</b><span className="cp-lvl">Practising</span></li>
-          <li><b>Sample skill C</b><span className="cp-lvl">Proficient</span></li>
-          <li><b>Sample skill D</b><span className="cp-lvl">Proven</span></li>
-        </ul>
-        <p className="cp-detail">Levels come from the learner&rsquo;s own records: weeks completed, work submitted and work accepted by a trainer. &ldquo;Proven&rdquo; also needs an issued, unrevoked course certificate. The learner chooses whether to share the passport and can stop sharing at any time.</p>
       </>}
     </div>
   </div>;
