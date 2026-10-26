@@ -10,7 +10,7 @@ type Ctx = {data: any; busy: boolean; run: (fn: () => Promise<void>) => Promise<
   temporary: any; setTemporary: (t: any) => void; editing: any; setEditing: (a: any) => void};
 
 const ROLES: [string, string][] = [['learner', 'Learner'], ['trainer', 'Trainer'], ['counsellor', 'Counsellor'], ['finance_admin', 'Finance administrator'], ['academic_head', 'Academic head']];
-const roleOptions = (superLevel: boolean, editing: boolean, role = ''): [string, string][] => [...ROLES, ...(!editing || role === 'recruiter' ? [['recruiter', 'Recruiter (an employer\'s login)'] as [string, string]] : []), ...(superLevel || editing ? [['institute_admin', 'Institute administrator'], ['super_admin', 'Super administrator']] as [string, string][] : []), ...(editing ? [['admin', 'Administrator (original owner account)'] as [string, string]] : [])];
+const roleOptions = (superLevel: boolean, editing: boolean, role = ''): [string, string][] => [...ROLES, ...(superLevel || editing ? [['institute_admin', 'Institute administrator'], ['super_admin', 'Super administrator']] as [string, string][] : []), ...(editing ? [['admin', 'Administrator (original owner account)'] as [string, string]] : [])];
 
 function useAccountForm(domains: string[]) {
   const [errs, setErrs] = useState<Record<string, string>>({});
@@ -18,7 +18,7 @@ function useAccountForm(domains: string[]) {
   /** Checks every field with the same rules as the server; returns the clean values, or shows each problem beside its field. */
   function check(f: FormData) {
     const role = String(f.get('role') || 'learner');
-    const c = V.check({name: V.name(f.get('name'), 'Full name'), email: V.email(f.get('email')), phone: V.phone(f.get('phone')), place: V.placeName(f.get('place'), 'Place'), role: V.oneOf(role, [...ROLES.map(r => r[0]), 'recruiter', 'institute_admin', 'super_admin', 'admin'] as const, 'Account role'),
+    const c = V.check({name: V.name(f.get('name'), 'Full name'), email: V.email(f.get('email')), phone: V.phone(f.get('phone')), place: V.placeName(f.get('place'), 'Place'), role: V.oneOf(role, [...ROLES.map(r => r[0]), 'institute_admin', 'super_admin', 'admin'] as const, 'Account role'),
       audience: V.oneOf(f.get('audience') || 'college', ['school', 'college', 'professional'] as const, 'Learner pathway')});
     const found: Record<string, string> = c.ok ? {} : {...c.errors};
     if (c.ok) { const w = V.workEmail(c.values.email, c.values.role, domains); if (!w.ok) found.email = w.error; }
@@ -27,7 +27,7 @@ function useAccountForm(domains: string[]) {
   return {errs, setErrs, clear, check};
 }
 
-function Fields({id, errs, defaults, superLevel, editing, domains, role, setRole, employers}: {id: string; errs: Record<string, string>; defaults?: any; superLevel: boolean; editing: boolean; domains: string[]; role: string; setRole: (r: string) => void; employers?: {id: string; name: string}[]}) {
+function Fields({id, errs, defaults, superLevel, editing, domains, role, setRole}: {id: string; errs: Record<string, string>; defaults?: any; superLevel: boolean; editing: boolean; domains: string[]; role: string; setRole: (r: string) => void}) {
   const staff = !(V.PUBLIC_ROLES as readonly string[]).includes(role);
   return <>
     <label>Full name<input name="name" required maxLength={100} autoComplete="off" defaultValue={defaults?.name} {...aria(id + '-name', errs.name)} /><FieldError id={id + '-name'} error={errs.name} /></label>
@@ -36,7 +36,6 @@ function Fields({id, errs, defaults, superLevel, editing, domains, role, setRole
     <label>Phone<input name="phone" required type="tel" maxLength={25} autoComplete="off" defaultValue={defaults?.phone} placeholder="10-digit mobile" {...aria(id + '-phone', errs.phone)} /><FieldError id={id + '-phone'} error={errs.phone} /></label>
     <label>Place<input name="place" required maxLength={100} autoComplete="off" defaultValue={defaults?.place} {...aria(id + '-place', errs.place)} /><FieldError id={id + '-place'} error={errs.place} /></label>
     <label>Account role<select name="role" value={role} onChange={e => setRole(e.target.value)}>{roleOptions(superLevel, editing, role).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-    {role === 'recruiter' && !editing && <label>Employer<select name="employerId" defaultValue="" {...aria(id + '-employer', errs.employerId)}><option value="">Choose the employer…</option>{(employers || []).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select><FieldError id={id + '-employer'} error={errs.employerId} /><small>The recruiter sees only the people who apply to this employer's openings. {employers && !employers.length ? 'Add the employer under Placements first.' : ''}</small></label>}
     <label>Learner pathway<select name="audience" defaultValue={defaults?.audience || 'college'} disabled={role !== 'learner' && !editing}><option value="school">School student</option><option value="college">College student</option><option value="professional">Working professional</option></select><small>Used for learners only.</small></label>
   </>;
 }
@@ -47,14 +46,11 @@ export function AccountsTab({data, busy, run, call, refresh, setNotice, temporar
   const [q, setQ] = useState(''), [roleF, setRoleF] = useState(''), [stateF, setStateF] = useState('');
   const shown = data.accounts.filter((a: any) => (!roleF || a.role === roleF) && (!stateF || (stateF === 'disabled' ? !a.active : stateF === 'pending' ? a.active && a.invited_at && !a.activated_at : a.active && !(a.invited_at && !a.activated_at))) && (!q.trim() || (a.name + ' ' + a.email).toLowerCase().includes(q.trim().toLowerCase())));
   const choices = ['institute_admin', 'academic_head', 'finance_admin', 'trainer', 'counsellor'];
-  const [employers, setEmployers] = useState<{id: string; name: string}[] | undefined>(undefined);
   const invite = useAccountForm(domains), edit = useAccountForm(domains), [role, setRole] = useState('learner'), [editRole, setEditRole] = useState(editing?.role || 'learner');
 
-  useEffect(() => { if (role === 'recruiter' && !employers) fetch('/api/placement?op=employers', {cache: 'no-store'}).then(r => r.ok ? r.json() : {employers: []}).then(j => setEmployers((j.employers || []).map((x: any) => ({id: x.id, name: x.name})))).catch(() => setEmployers([])); }, [role, employers]);
   async function create(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const form = e.currentTarget, fd = new FormData(form), v = invite.check(fd); if (!v) return;
-    if (v.role === 'recruiter' && !fd.get('employerId')) { invite.setErrs(e2 => ({...e2, employerId: 'Choose the employer this recruiter works for.'})); return; }
-    await run(async () => { try { setTemporary(await call('/api/portal', {...v, action: 'admin-invite', employerId: String(fd.get('employerId') || '')})); form.reset(); setRole('learner'); await refresh(); } catch (x) { invite.setErrs(e2 => ({...e2, ...((x as any).fields || {})})); throw x; } });
+    await run(async () => { try { setTemporary(await call('/api/portal', {...v, action: 'admin-invite'})); form.reset(); setRole('learner'); await refresh(); } catch (x) { invite.setErrs(e2 => ({...e2, ...((x as any).fields || {})})); throw x; } });
   }
   async function update(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const v = edit.check(new FormData(e.currentTarget)); if (!v) return;
@@ -66,7 +62,7 @@ export function AccountsTab({data, busy, run, call, refresh, setNotice, temporar
     <section className="panel-card">
       <h2>Invite a person</h2>
       <form className="field-grid" onSubmit={create} onInput={e => invite.clear((e.target as HTMLInputElement).name)} noValidate>
-        <Fields id="inv" errs={invite.errs} superLevel={superLevel} editing={false} domains={domains} role={role} setRole={setRole} employers={employers} />
+        <Fields id="inv" errs={invite.errs} superLevel={superLevel} editing={false} domains={domains} role={role} setRole={setRole} />
         <p className="form-note field-span">Trainers and counsellors also need explicit assignments after they join. An administrator has institute-wide access. Many people at once: use <Link prefetch={false} href="/admin/bulk-accounts">Bulk accounts</Link>.</p>
         <div className="field-span"><button className="button primary" disabled={busy}>Send invitation <Plus size={17} /></button></div>
       </form>

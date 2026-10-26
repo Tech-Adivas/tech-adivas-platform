@@ -28,7 +28,6 @@ export async function bulkInvite(db: Db, actor: Actor | null, text: unknown, bas
     const role = cells.role.toLowerCase() || 'learner', audience = (cells.audience || 'college').toLowerCase();
     const c = V.check({name: V.name(cells.name), email: V.email(cells.email), phone: V.phone(cells.phone), place: V.placeName(cells.place, 'Place'), role: V.oneOf(role, allRoles as readonly string[], 'Account role'), audience: V.oneOf(audience, ['school', 'college', 'professional'] as const, 'Audience')});
     const row: Row & {cells: Record<string, string>} = {line: i + 2, name: cells.name, email: cells.email.toLowerCase(), role, status: 'ok', errors: c.ok ? [] : Object.values(c.errors), cells: {...cells, role, audience}};
-    if (c.ok && c.values.role === 'recruiter') row.errors.push('Recruiter accounts are invited one at a time, because each is linked to an employer.');
     if (c.ok && !mayCreateRole(actor.role, c.values.role)) row.errors.push('Only a super administrator can create administrator accounts.');
     if (c.ok) { const w = workEmail(c.values.email, c.values.role, staffDomains(process.env.STAFF_EMAIL_DOMAINS)); if (!w.ok) row.errors.push(w.error); }
     if (c.ok && seen.has(c.values.email)) row.errors.push('This email appears more than once in the file.');

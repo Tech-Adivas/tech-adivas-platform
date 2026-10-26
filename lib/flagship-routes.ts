@@ -1,5 +1,4 @@
 import {publicCourses as courses, levelLabel, type Course} from './taxonomy';
-import {CAREER_SUPPORT} from './career-support';
 
 /**
  * Flagship learning routes: groupings of EXISTING catalogue programmes into a sensible order for one kind of learner.
@@ -16,11 +15,8 @@ export type FlagshipRoute = {
   notThis: string;                  // what the route does NOT make you, said plainly
   steps: RouteStep[];
   language: string;                 // teaching language and Tamil support, as actually available
-  careerScope: string;              // which career support applies
 };
 
-/** Career support for college and working learners, with the limits from lib/career-support.ts. */
-const CAREER_SCOPE = `Placement assistance for college and working learners, for ${CAREER_SUPPORT.period.toLowerCase().replace(/\.$/, '')}: a resume builder and up to ${CAREER_SUPPORT.resumeReviews} counsellor resume reviews, AI mock-interview practice and ${CAREER_SUPPORT.humanMockInterviews} practice interview with a person, a Portfolio Project review, the Skill Passport and openings shared with ADIVAS.`;
 const ENGLISH_ONLY = 'Taught in English. Practice questions and explanations are in English.';
 
 export const flagshipRoutes: FlagshipRoute[] = [
@@ -35,7 +31,6 @@ export const flagshipRoutes: FlagshipRoute[] = [
       {course: 'python-full-stack-genai', role: 'core', why: 'One coherent back-end stack, databases, APIs and a GenAI feature in a portfolio application.'},
     ],
     language: ENGLISH_ONLY,
-    careerScope: CAREER_SCOPE,
   },
   {
     id: 'applied-generative-ai', title: 'Applied Generative AI and AI Development', short: 'Build and evaluate practical AI applications.',
@@ -50,7 +45,6 @@ export const flagshipRoutes: FlagshipRoute[] = [
       {course: 'ai-security-reliability', role: 'option', why: 'Prompt injection, unsafe output handling and reliability checks for AI applications.'},
     ],
     language: ENGLISH_ONLY,
-    careerScope: CAREER_SCOPE,
   },
 ];
 

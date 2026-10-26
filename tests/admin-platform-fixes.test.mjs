@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {loadLib} from './load-ts.mjs';
 import {newDb} from './pg-adapter.mjs';
 
-const load = await loadLib(['rbac', 'mailer', 'site', 'outbox', 'enquiry', 'notifications', 'verify', 'validate', 'invalid', 'leads', 'fees', 'desk', 'audit-chain', 'placement', 'recruiter', 'role-descriptions']);
-const rbac = await load('rbac'), L = await load('leads'), F = await load('fees'), D = await load('desk'), A = await load('audit-chain'), P = await load('placement'), R = await load('recruiter'), RD = await load('role-descriptions');
+const load = await loadLib(['rbac', 'mailer', 'site', 'outbox', 'enquiry', 'notifications', 'verify', 'validate', 'invalid', 'leads', 'fees', 'desk', 'audit-chain', 'role-descriptions']);
+const rbac = await load('rbac'), L = await load('leads'), F = await load('fees'), D = await load('desk'), A = await load('audit-chain'), RD = await load('role-descriptions');
 const {db, pg} = await newDb();
-const users = {c1: 'counsellor', c2: 'counsellor', ia: 'institute_admin', sa: 'super_admin', f1: 'finance_admin', l1: 'learner', l2: 'learner', ah: 'academic_head', rec: 'recruiter'};
+const users = {c1: 'counsellor', c2: 'counsellor', ia: 'institute_admin', sa: 'super_admin', f1: 'finance_admin', l1: 'learner', l2: 'learner', ah: 'academic_head'};
 for (const [id, role] of Object.entries(users)) await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role,audience) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id, 'Name ' + id, id + '@x.in', '9000000000', 'Madurai', 'h', 's', 1, role, 'college').run();
 await pg.exec("INSERT INTO courses(id,title,category,summary,duration,fee,weeks) VALUES ('cb','Computer Basics','x','s','6w',0,6)");
 const as = id => ({id, role: users[id]});
@@ -107,18 +107,4 @@ test('audit viewer: filters, keyset paging, names, export and batched verify', a
   assert.equal((await pg.query("SELECT count(*)::int n FROM audit WHERE action='audit-read'")).rows[0].n, 1);
   const v = await A.verifyAuditChain(db, as('ia'));
   assert.equal(v.ok, true); assert.ok(v.checked >= 60);
-});
-
-test('recruiter applicants use grouped queries and new applications notify the employer recruiters once', async () => {
-  const emp = (await P.createEmployer(db, as('ah'), {name: 'Beta Corp'})).id;
-  await P.setEmployerStatus(db, as('ah'), emp, 'active');
-  await pg.query("INSERT INTO employer_users(user_id,employer_id,created_by,created) VALUES('rec',$1,'ah',1)", [emp]);
-  const op = (await P.createOpportunity(db, as('ah'), {employerId: emp, title: 'Support Intern', kind: 'internship', description: 'Learn on the job with our team.', sourceNote: 'Phone call logged 2026-10-02', applyBy: Date.now() + 86400_000 * 5})).id;
-  await P.publishOpportunity(db, as('ah'), op);
-  await pg.query("INSERT INTO enrolments(student_id,course_id,starts,active) VALUES ('l1','cb',1,1)");
-  await P.saveProfile(db, as('l1'), {optedIn: true});
-  await P.apply(db, as('l1'), op, 'hello');
-  assert.equal((await pg.query("SELECT count(*)::int n FROM notifications WHERE user_id='rec' AND kind='placement.application'")).rows[0].n, 1);
-  const res = await R.applicantsFor(db, as('rec'), op);
-  assert.equal(res.applicants.length, 1); assert.ok(Array.isArray(res.applicants[0].certificates)); assert.ok(Array.isArray(res.applicants[0].competencies));
 });

@@ -1,5 +1,5 @@
 import {CONTACT_PHONE, CONTACT_PHONE_LABEL} from '@/lib/site';
-const UPDATED = '13 October 2026';
+const UPDATED = '26 October 2026';
 
 /** The learner and parent privacy notice, shared by the public page and the in-portal page so both always say the same thing. It describes what the platform actually does. */
 export function PrivacyBody() {
@@ -11,32 +11,28 @@ export function PrivacyBody() {
 
       <section><h2>What the portal records</h2>
         <p>Your account holds your name, email, phone, place, learner category (school, college or professional) and your enrolments. As you learn, it records lesson progress, your quiz attempts and marks, assignments and files you submit, trainer feedback, attendance, certificates and notifications.</p>
-        <p>Some features are optional and keep more: conversations with the AI tutor and mock interviews, your placement profile and applications, your skill passport share links, your saved resume, and the subjects you say you are interested in.</p></section>
+        <p>Some features are optional and keep more: conversations with the AI tutor and mock interviews, and the subjects you say you are interested in.</p>
+        <p>ADIVAS no longer offers placement, resume-building or skill-passport features, and the employer portal is closed. If you used them before, those records are no longer used or shown on the website, and you can ask us to delete them at any time from your profile page.</p></section>
 
-      <section><h2>The Skill Challenge sign-up</h2>
-        <p>Before the free Skill Challenge we ask for your first and last name, mobile number, email, whether you are a school student, college student or working professional, your school, college or (optionally) company, your place and an optional comment. We use these to email your result and suggested courses to the address you give, and a counsellor may contact you about courses. Your answers to the challenge questions are not stored. This is saved as an enquiry that counsellors can see, and you can ask us to correct or delete it. We do not verify the email address before sending; if you received a result you did not ask for, ignore it and nothing more will be sent. Students under 18 should ask a parent or guardian to fill in the form.</p></section>
+      <section><h2>The diagnostic sign-up</h2>
+        <p>To unlock your starting roadmap after the free diagnostic we ask you to verify your email with a 6-digit code, and for your first and last name, mobile number, whether you are a school student, college student or working professional, your school, college or (optionally) company, and your place. We use these to prepare your roadmap, and a counsellor may contact you about courses. Your answers to the diagnostic questions are used only to prepare the roadmap and are not stored. Your details are saved as an enquiry that counsellors can see, and you can ask us to correct or delete it. Your mobile number is checked for format only; it is not verified. Students under 18 should ask a parent or guardian to fill in the form.</p></section>
 
       <section><h2>Who can see what</h2>
         <ul>
           <li><strong>You</strong> see your own records, including your marks once they are released.</li>
           <li><strong>Trainers</strong> see the learners and work of the courses they teach. <strong>Counsellors</strong> see the learners assigned to them. <strong>Academic and administrative staff</strong> see what their role needs to run the institute. Every request for records is checked on the server, and changes and sensitive reads are written to an audit log.</li>
           <li><strong>Parents or guardians</strong> see attendance, progress, released results and trainer feedback for a child only after the institute has checked their identity and linked them. They cannot see submitted work.</li>
-          <li><strong>Employers</strong> see an application only when you send it. They see your name, courses, the line you wrote about yourself, your note, and certificates and skills a trainer verified. They see your email and phone only if you tick the box to share them on that application. Learners on the School pathway are never shown to employers.</li>
-          <li><strong>Anyone with a link you create.</strong> A skill passport link shows only the courses you choose, and expires. A certificate can be checked by its code; for school-age learners it shows only a first name and last initial.</li>
+          <li><strong>Anyone with a certificate&apos;s code.</strong> A certificate can be checked by its code; for school-age learners it shows only a first name and last initial.</li>
         </ul></section>
 
       <section><h2>AI tutor and mock interview</h2>
         <p>If these features are switched on for your course, what you type, and the course context needed to answer it, is sent to an AI service provider that the institute has chosen, to produce a reply. Do not enter passwords, customer records or other sensitive personal information. Tutor conversations and mock interviews are deleted automatically after 90 days, and you can delete a tutor conversation yourself at any time.</p></section>
-
-      <section><h2>Your resume</h2>
-        <p>The parts you write yourself are saved in your account and are visible only to you. Certificates and verified skills shown on it are read live from institute records and cannot be edited. You decide when to print or share it.</p></section>
 
       <section><h2>Your choices and rights</h2>
         <ul>
           <li><strong>Download</strong> everything we hold about you, from your profile page.</li>
           <li><strong>Ask us to remove your personal details</strong>, from your profile page. Certificates, fee records, attendance and marks are kept without your name, because the institute must keep them. Staff accounts are closed by an administrator.</li>
           <li><strong>Correct</strong> details, or <strong>withdraw a consent</strong> (for example a parent&apos;s consent reference), by contacting the institute.</li>
-          <li>You can stop taking part in placement support at any time; your open applications are withdrawn.</li>
         </ul></section>
 
       <section><h2>Cookies and your browser</h2>

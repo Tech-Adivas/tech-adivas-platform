@@ -18,7 +18,7 @@ const protectedRoles: string[] = [...adminLevel, 'finance_admin'];
 const staffRoles: string[] = ['academic_head', 'finance_admin', 'counsellor', 'trainer', ...adminLevel];
 /** The one-time link is shown on screen only to a super administrator, or when the person it is for holds no staff authority (the e-mail is the normal route). */
 export const showLink = (actorRole: string, targetRole: string, url: string) => (actorRole === 'super_admin' || actorRole === 'admin' || !staffRoles.includes(targetRole)) ? url : '';
-export type InviteInput = {name: unknown; email: unknown; phone: unknown; place: unknown; role: unknown; audience?: unknown; employerId?: unknown};
+export type InviteInput = {name: unknown; email: unknown; phone: unknown; place: unknown; role: unknown; audience?: unknown};
 
 const text = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -49,18 +49,11 @@ export async function inviteUser(db: Db, actor: {id: string; role: string} | nul
   }));
   if (!mayCreateRole(actor.role, role)) throw new Denied(403, 'Only a super administrator can create administrator accounts.');
   const work = workEmail(email, role, staffDomains(process.env.STAFF_EMAIL_DOMAINS)); if (!work.ok) throw new Invalid({email: work.error});
-  // A recruiter works for exactly one employer, and sees only the applicants to that employer's openings.
-  let employerId = '';
-  if (role === 'recruiter') {
-    employerId = text(i.employerId, 80);
-    if (!employerId || !await db.prepare('SELECT 1 AS ok FROM employers WHERE id=?').bind(employerId).first()) throw new Invalid({employerId: 'Choose the employer this recruiter works for.'});
-  }
   if (await db.prepare('SELECT 1 AS ok FROM students WHERE email=?').bind(email).first()) throw new Denied(409, 'An account with this email already exists.');
   const id = crypto.randomUUID(), salt = randomToken(16);
   const unusable = await passwordHash(randomToken(32), salt);                       // nobody knows this value
   await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,role,audience,hash_iterations,must_change,invited_at,created) VALUES(?,?,?,?,?,?,?,?,?,?,1,?,?)')
     .bind(id, name, email, phone, place, unusable, salt, role, audience, PASSWORD_ITERATIONS, now, now).run();
-  if (role === 'recruiter') await db.prepare('INSERT INTO employer_users(user_id,employer_id,created_by,created) VALUES(?,?,?,?)').bind(id, employerId, actor.id, now).run();
   const token = await issue(db, id, now), url = link(baseUrl, token);
   await audit(db, actor, 'account-invite', `${id}:${role}`);
   const queued = await queueEmail(db, {kind: 'invite', to: email, subject: 'Your ADIVAS account invitation', body: body(name, url), dedupeKey: `invite:${id}:${now}`}, now);

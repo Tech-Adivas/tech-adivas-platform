@@ -17,7 +17,7 @@ function nextStep(d: any, now = Date.now()) {
 
 export default function Dashboard() {
   const {data: d, state, error} = useLoad<any>('/api/learn?op=dashboard');
-  const g = useLoad<any>('/api/learn?op=guardians'), res = useLoad<any>('/api/learn?op=results'), notes = useLoad<any>('/api/announcements'), me = useLoad<any>('/api/portal'), lp = useLoad<any>('/api/learn?op=launchpad');
+  const g = useLoad<any>('/api/learn?op=guardians'), res = useLoad<any>('/api/learn?op=results'), notes = useLoad<any>('/api/announcements'), me = useLoad<any>('/api/portal');
   const first = (me.data?.student?.name || '').split(' ')[0];
   return (
     <main id="main" className="st ds-page">
@@ -51,7 +51,6 @@ export default function Dashboard() {
               <Card title="To do" action={<a className="ds-link" href="/learn/quiz">All</a>}>{d.quizzes.length ? <ul className="ds-list">
 
                 {d.quizzes.map((q: any) => <li key={q.id}><div><a href="/learn/quiz">{q.title}</a><small>{q.courseTitle}{q.closes ? ` · closes ${fmtDate(q.closes)}` : ''}</small></div><Chip tone="info">Quiz</Chip></li>)}</ul> : <Empty icon={CheckCircle2} title="Nothing to do" text="New quizzes show up here." />}</Card>
-              {lp.data && <Card title="Career launchpad" action={<a className="ds-link" href="/learn/launchpad">Open</a>}><ul className="ds-list">{lp.data.stages.filter((x: any) => x.id === 'skills' || x.id === 'portfolio' || x.id === 'resume').map((x: any) => <li key={x.id}><div><a href={x.href}>{x.title}</a><small>{x.facts[0]}</small></div><Chip tone={x.status === 'done' ? 'ok' : x.status === 'started' ? 'info' : 'neutral'}>{x.status === 'done' ? 'Done' : x.status === 'started' ? 'In progress' : 'To do'}</Chip></li>)}</ul>{lp.data.next && <p className="lp-fine">Next: <a href={lp.data.next.href}>{lp.data.next.title}</a></p>}</Card>}
               {notes.data?.announcements?.length > 0 && <Card title="Announcements" action={<a className="ds-link" href="/learn/announcements">See all</a>}><ul className="ds-list">{notes.data.announcements.slice(0, 3).map((a: any) => <li key={a.id}><div><strong><Megaphone size={14} aria-hidden="true" /> {a.title}</strong><small>{a.batch ? `${a.batch} · ` : ''}{fmtDate(a.created)} · {a.author}</small><span className="ds-note">{a.body}</span></div></li>)}</ul></Card>}
               {d.certificates.length > 0 && <Card title="Certificates"><ul className="ds-list">{d.certificates.map((c: any) => <li key={c.id}><div><strong><Award size={14} aria-hidden="true" /> {c.course_title}</strong><small>Issued {fmtDate(c.issued_at)}</small></div>{c.revoked_at ? <Chip tone="danger">Revoked</Chip> : <span><a className="ds-link" href={`/learn/certificates?id=${encodeURIComponent(c.id)}`}>View / PDF</a> · <a className="ds-link" href={`/verify/${c.verify_code}`}>Verify</a></span>}</li>)}</ul></Card>}
               {res.data?.courses?.some((c: any) => c.quizzes.length) && <Card title="Quiz results" action={<a className="ds-link" href="/learn/gradebook">All results</a>}><Bars items={res.data.courses.flatMap((c: any) => c.quizzes).filter((q: any) => q.best).slice(0, 5).map((q: any) => ({label: q.title, value: q.best.percent, hint: '%', tone: q.best.passed ? 'ok' : 'warn'}))} max={100} /></Card>}

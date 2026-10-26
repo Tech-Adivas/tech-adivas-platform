@@ -47,6 +47,7 @@ export async function POST(request:Request){try{
   if(await limited('login-ip:'+ip,['anonymous','gateway'].includes(ip)?3000:30)||await limited('login:'+email,10))return json({error:'Too many attempts. Try again in 15 minutes.'},429);
   const row=await db.prepare('SELECT * FROM students WHERE email=?').bind(email).first<any>();const hash=await passwordHash(password,row?.salt||'adivas-unknown-user-salt',row?.hash_iterations||passwordIterations);
   if(!row||!row.active||!equalHash(hash,row.password_hash))return json({error:'Email or password is incorrect. Contact the institute if you need access.'},401);
+  if(row.role==='recruiter')return json({error:'This type of account is no longer used. Please contact the institute if you need access.'},403);   // the recruiter portal was retired
   const token=randomToken(),age=row.role==='learner'?604800:28800;
   const enrolled=mfaApplies(row.role)&&await mfaEnabled(db,row.id),mfa=enrolled?'required':needsMfa(row.role)?'setup':null,ttl=mfa?900:age;
   // Super admin and Finance need a 12+ character password: a shorter or common one must be replaced straight after this sign-in.
@@ -84,7 +85,6 @@ export async function POST(request:Request){try{
   if(!mayCreateRole(staff.role,target.role))return json({error:'Only a super administrator can manage administrator accounts.'},403);
   if(action==='admin-update'){
    try{checkVersion(b.base,target,ACCOUNT_FIELDS,'This account')}catch(e:any){return json({error:e.message,conflict:true},409)}
-   if((target.role==='recruiter')!==(text(b.role)==='recruiter'))return json({error:'Recruiter accounts cannot be converted to or from another role. Create a new account instead.',fields:{role:'Recruiter accounts cannot be converted.'}},400);
    if(!mayCreateRole(staff.role,text(b.role)))return json({error:'Only a super administrator can assign administrator roles.'},403);
    const v=profileRules(b,'');if(!v.ok)return json({error:Object.values(v.errors)[0],fields:v.errors},400);
    const {name,email,phone,place,role,audience}=v.values;

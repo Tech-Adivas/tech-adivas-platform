@@ -4,9 +4,9 @@ import type {Db} from './db-types';
  * Deny-by-default permission model. Every protected action calls require(); UI hiding is never relied on.
  * "admin" is the legacy institute-administrator role kept so existing accounts keep working.
  */
-export type Role = 'super_admin' | 'institute_admin' | 'admin' | 'finance_admin' | 'academic_head' | 'trainer' | 'counsellor' | 'learner' | 'parent' | 'recruiter';
+export type Role = 'super_admin' | 'institute_admin' | 'admin' | 'finance_admin' | 'academic_head' | 'trainer' | 'counsellor' | 'learner' | 'parent';
 export const staffRoles: Role[] = ['super_admin', 'institute_admin', 'admin', 'finance_admin', 'academic_head', 'trainer', 'counsellor'];
-export const allRoles: Role[] = [...staffRoles, 'learner', 'parent', 'recruiter'];
+export const allRoles: Role[] = [...staffRoles, 'learner', 'parent'];
 
 export type Permission =
   | 'fees.read' | 'fees.propose' | 'fees.approve' | 'fees.quote'
@@ -14,7 +14,7 @@ export type Permission =
   | 'invoices.read_all' | 'invoices.write'
   | 'leads.read_all' | 'leads.read_assigned' | 'leads.write' | 'leads.assign'
   | 'questions.write' | 'content.approve' | 'quizzes.manage' | 'quizzes.assign' | 'announcements.post' | 'grades.override' | 'analytics.read'
-  | 'batches.manage' | 'attendance.mark' | 'assignments.manage' | 'assignments.review' | 'progress.read' | 'certificates.issue' | 'guardians.manage' | 'content.edit' | 'content.publish' | 'placement.manage' | 'recommendations.manage'
+  | 'batches.manage' | 'attendance.mark' | 'assignments.manage' | 'assignments.review' | 'progress.read' | 'certificates.issue' | 'guardians.manage' | 'content.edit' | 'content.publish' | 'recommendations.manage'
   | 'courses.read' | 'courses.write'
   | 'videos.read' | 'videos.write' | 'videos.publish'
   | 'permissions.grant' | 'audit.read';
@@ -22,7 +22,7 @@ export type Permission =
 /** Permissions that can be granted to an individual user on top of their role (explicit, audited). */
 export const grantable: Permission[] = ['fees.quote'];
 
-const academic: Permission[] = ['questions.write', 'content.approve', 'quizzes.manage', 'quizzes.assign', 'announcements.post', 'grades.override', 'analytics.read', 'batches.manage', 'attendance.mark', 'assignments.manage', 'assignments.review', 'progress.read', 'certificates.issue', 'guardians.manage', 'content.edit', 'content.publish', 'placement.manage', 'recommendations.manage', 'videos.read', 'videos.write'];
+const academic: Permission[] = ['questions.write', 'content.approve', 'quizzes.manage', 'quizzes.assign', 'announcements.post', 'grades.override', 'analytics.read', 'batches.manage', 'attendance.mark', 'assignments.manage', 'assignments.review', 'progress.read', 'certificates.issue', 'guardians.manage', 'content.edit', 'content.publish', 'recommendations.manage', 'videos.read', 'videos.write'];
 /** Course content (studio versions) and question approval belong to the academic head, with the super administrator as fallback (decided 2026-10-20). Checked in lib/studio.ts and lib/quiz.ts. */
 export const ACADEMIC_APPROVERS = ['academic_head', 'super_admin'];
 export function requireAcademicApprover(actor: Actor | null) { if (!actor || !ACADEMIC_APPROVERS.includes(actor.role)) throw new Denied(403, 'Course content and questions are approved by the academic head.'); }
@@ -44,7 +44,6 @@ export const roleMatrix: Record<Role, Permission[]> = {
   counsellor: ['leads.read_assigned', 'leads.write'],
   learner: [],
   parent: [],
-  recruiter: [],   // an employer's sign-in: no institute permissions at all; lib/recruiter.ts checks the employer link on every call
 };
 
 export type Actor = {id: string; role: Role};

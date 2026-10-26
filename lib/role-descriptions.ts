@@ -10,19 +10,18 @@ export const permissionPhrase: Record<Permission, string> = {
   'leads.read_all': 'see every lead', 'leads.read_assigned': 'see leads assigned to them', 'leads.write': 'follow up leads and record counselling notes', 'leads.assign': 'assign leads to counsellors',
   'questions.write': 'draft questions', 'content.approve': 'approve content and questions', 'quizzes.manage': 'author and publish quizzes', 'quizzes.assign': 'assign approved quizzes to batches', 'announcements.post': 'post announcements', 'grades.override': 'override grades', 'analytics.read': 'view analytics',
   'batches.manage': 'manage batches', 'attendance.mark': 'mark attendance', 'assignments.manage': 'set assignments', 'assignments.review': 'review assignments and give feedback', 'progress.read': 'see learner progress', 'certificates.issue': 'issue certificates', 'guardians.manage': 'manage guardian links',
-  'content.edit': 'edit course content', 'content.publish': 'publish course content', 'placement.manage': 'manage placements', 'recommendations.manage': 'manage recommendations',
+  'content.edit': 'edit course content', 'content.publish': 'publish course content', 'recommendations.manage': 'manage recommendations',
   'permissions.grant': 'grant individual permissions', 'audit.read': 'read the audit log',
 };
 const NAMES: Record<Role, [string, string]> = {
   super_admin: ['Super administrator', 'Whole institute'], institute_admin: ['Institute administrator', 'Whole institute'],
   admin: ['Legacy administrator (same powers as institute administrator, may manage administrator accounts)', 'Whole institute'],
   finance_admin: ['Finance administrator', 'Fees and invoices'], academic_head: ['Academic head', 'Programmes and assessments'], trainer: ['Trainer', 'Assigned courses only'], counsellor: ['Counsellor', 'Assigned leads only'],
-  learner: ['Learner', 'Own learning'], parent: ['Parent', 'A linked child'], recruiter: ['Recruiter', 'Own employer’s openings and applicants'],
+  learner: ['Learner', 'Own learning'], parent: ['Parent', 'A linked child'],
 };
 const STATIC: Partial<Record<Role, string>> = {
   learner: 'Courses, assignments, quizzes and results once released',
   parent: 'Attendance, progress, released results and trainer feedback; cannot see submitted work',
-  recruiter: 'See applicants to their own openings and move them to shortlisted, interview, offered or rejected',
 };
 /** Roles in the order shown: staff roles as listed in roleMatrix, then people who are not staff. */
 export function roleDescriptions() {
