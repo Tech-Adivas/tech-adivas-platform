@@ -63,39 +63,43 @@ for (const [name, path] of [['Tech Adivas contact', '/contact'], ['school contac
   step(!p.errs.length, `${name}: no page errors`, p.errs.join('|')); await p.close();
 }
 
-// ---- 3. Skill Challenge: sign-up first, then the questions, then the emailed result ----
+// ---- 3. Diagnostic: purpose notice first, then the questions, then an email code unlocks the roadmap ----
 {
-  const p = await mk(); await p.goto(BASE + '/school/challenge', {waitUntil: 'domcontentloaded'}); await sleep(2500);
+  const p = await mk(); await p.goto(BASE + '/school/diagnostic', {waitUntil: 'domcontentloaded'}); await sleep(2500);
   const hasTamilSwitch = () => p.evaluate(() => [...document.querySelectorAll('button')].some(x => x.textContent.trim() === 'தமிழ்'));
-  step(await p.evaluate(() => ['first', 'last', 'phone', 'email', 'audience', 'place', 'comments'].every(n => document.querySelector(`[name=${n}]`))), 'the sign-up asks first name, last name, phone, email, who you are, place and comments');
-  step(!(await p.$('[name=organisation]')), 'no school, college or company box until you say who you are');
-  step(!(await hasTamilSwitch()), 'no Tamil switch is offered before you say you are a school student');
-  await clickText(p, 'button', 'Sign up and start'); await sleep(400);
-  const errs = await p.$$eval('.fld-err', e => e.map(x => x.textContent));
-  step(errs.length >= 6 && errs.some(x => /First name/i.test(x)) && errs.some(x => /agree/i.test(x)) && errs.some(x => /area|curious/i.test(x)), `an empty sign-up shows a message beside each missing field (${errs.length})`);
-  step(await p.evaluate(() => document.activeElement?.getAttribute('name') === 'first' && document.activeElement.getBoundingClientRect().top >= 0), 'a failed submit takes you to the first field with a problem');
-  await p.select('select[name=audience]', 'school'); await sleep(200);
-  step(/School name/.test(await p.$eval('[name=organisation]', e => e.closest('label').textContent)) && await hasTamilSwitch(), 'school: asks for the school name and offers Tamil');
-  await p.select('select[name=audience]', 'working'); await sleep(200);
-  step(/optional/i.test(await p.$eval('[name=organisation]', e => e.closest('label').textContent)) && !(await hasTamilSwitch()), 'working professional: the company box is optional and there is no Tamil');
-  await p.select('select[name=audience]', 'college'); await sleep(200);
-  step(/College name/.test(await p.$eval('[name=organisation]', e => e.closest('label').textContent)), 'college: asks for the college name');
-  await p.type('[name=first]', 'Priya'); await p.type('[name=last]', 'Raman'); await p.type('[name=phone]', '98765 43210'); await p.type('[name=email]', 'priya.raman@example.com'); await p.type('[name=organisation]', 'Madurai Arts College'); await p.type('[name=place]', 'Madurai'); await p.type('[name=comments]', 'Interested in coding.');
-  await clickText(p, 'button[role=radio]', 'Programming'); await p.click('.cs-consent input'); await sleep(200);
-  await clickText(p, 'button', 'Sign up and start');
-  step(await waitText(p, /Question 1 \/ 15|1 \/ 15/i, 15000), 'after the sign-up the challenge starts with its first question');
+  const radio = (group, t) => clickText(p, `[aria-label=${group}] [role=radio]`, t);
+  step(await p.evaluate(() => !!document.querySelector('[aria-label=Level]') && !!document.querySelector('[aria-label=Area]') && !!document.querySelector('h1')), 'the start screen asks for level and area under one heading');
+  step(!(await p.$('[name=phone]')), 'no contact details are asked before the questions');
+  step(!(await hasTamilSwitch()), 'no Tamil switch before the questions start');
+  await clickText(p, 'button', 'Start the diagnostic'); await sleep(400);
+  step(/level and one area|Choose your level/i.test(await text(p)), 'starting with nothing chosen shows a message');
+  await radio('Level', 'School student'); await sleep(300);
+  step(await p.evaluate(() => [...document.querySelectorAll('[aria-label=Area] [role=radio]')].some(b => b.disabled)) && /grey/i.test(await text(p)), 'school: areas with no school-level questions are greyed out, with a note');
+  await radio('Level', 'College student'); await sleep(300);
+  step(await p.evaluate(() => [...document.querySelectorAll('[aria-label=Area] [role=radio]')].every(b => !b.disabled)), 'college: every area is available');
+  await radio('Area', 'Programming'); await clickText(p, 'button', 'Start the diagnostic'); await sleep(400);
+  step(/purpose notice/i.test(await text(p)), 'the purpose notice must be ticked before the questions start');
+  await p.click('.nx-check input'); await sleep(200); await clickText(p, 'button', 'Start the diagnostic');
+  step(await waitText(p, /Question 1 of 15/i, 15000), 'after the notice the diagnostic starts with its first question');
   for (let i = 0; i < 15; i++) {
     await p.evaluate(() => { const inp = document.querySelector('main input[type=radio],main input[type=checkbox]'); if (inp) inp.click(); });
     await sleep(120);
-    if (i === 2) step(!(await hasTamilSwitch()) && !/[஀-௿]{4,}/.test(await p.evaluate(() => document.querySelector('main')?.innerText || '')), 'a college challenge shows no Tamil at all');
-    if (i < 14) await clickText(p, 'button', 'Next'); await sleep(150);
+    if (i === 2) step(!(await hasTamilSwitch()) && !/[஀-௿]{4,}/.test(await p.evaluate(() => document.querySelector('main')?.innerText || '')), 'a college diagnostic shows no Tamil at all');
+    await clickText(p, 'button', i < 14 ? 'Next' : 'Finish'); await sleep(150);
   }
-  await clickText(p, 'button', 'See my result'); await sleep(2500);
-  const res = await text(p);
-  step(/%|score|roadmap|programme/i.test(res) && !/undefined|NaN/.test(res), 'finishing shows a result and a learning roadmap with no broken values', res.slice(0, 300).replace(/\n/g, ' | '));
-  step(/priya\.raman@example\.com/.test(res) && /emailed your result/i.test(res), 'the result page says the result was emailed to the address given');
-  step(!p.errs.length, 'no page errors (skill challenge)', p.errs.join('|')); await p.close();
+  const ready = await text(p);
+  step(/Your roadmap is ready/.test(ready) && !/%|\d+ of 15|answered/i.test(ready) && !/undefined|NaN/.test(ready), 'finishing shows "ready" with no score and no broken values', ready.slice(0, 200).replace(/\n/g, ' | '));
+  await clickText(p, 'button', 'Verify and unlock'); await sleep(400);
+  await clickText(p, '.nx-form button', 'Email me a code'); await sleep(600);
+  step(/First name|name|mobile|email|agree/i.test(await p.evaluate(() => document.querySelector('.nx-err')?.innerText || '')), 'an empty unlock form shows a message and sends no code');
+  step(!p.errs.length, 'no page errors (diagnostic)', p.errs.join('|')); await p.close();
+  const q = await mk(); await q.goto(BASE + '/school/diagnostic', {waitUntil: 'domcontentloaded'}); await sleep(2000);
+  await clickText(q, '[aria-label=Level] [role=radio]', 'School student'); await sleep(200); await clickText(q, '[aria-label=Area] [role=radio]', 'Artificial Intelligence'); await q.click('.nx-check input'); await clickText(q, 'button', 'Start the diagnostic');
+  step(await waitText(q, /Question 1 of 15/i, 15000), 'school: the diagnostic starts');
+  step(await hasTamilSwitchOn(q), 'school: offers a Tamil switch and the questions change language');
+  await q.close();
 }
+async function hasTamilSwitchOn(p) { const before = await p.evaluate(() => document.querySelector('.nx-df')?.innerText || ''); const had = await p.evaluate(() => { const b = [...document.querySelectorAll('.nx-lang button')].find(x => x.lang === 'ta'); b?.click(); return !!b; }); await sleep(500); const after = await p.evaluate(() => document.querySelector('.nx-df')?.innerText || ''); return had && before !== after && /[஀-௿]{4,}/.test(after); }
 
 // ---- 4. Career guidance ----
 {

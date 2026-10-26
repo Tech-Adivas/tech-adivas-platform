@@ -1,28 +1,27 @@
 // The screens the UI checks visit (ui-audit.mjs, css-diff.mjs, css-important.mjs), one list for all three.
 // A path written as 'from >> prefix' is a page with an id in its address: open `from`, then follow the first link whose address starts with `prefix`
-// (so the check uses real records from the demo data). The certificate check, shared passport and studio preview use the records the demo
+// (so the check uses real records from the demo data). The certificate check and studio preview use the records the demo
 // seed creates (`links` in .local/test-credentials.json); without them they are visited in their not-found state. Every page in app/ appears here at least once; tests/audit-plan.test.mjs checks that.
-export const PUBLIC = ['/', '/services', '/readiness', '/contact', '/privacy', '/engineering', '/school', '/school/courses', '/school/courses/python-full-stack-genai', '/school/courses/python-full-stack-genai/curriculum',
-  '/school/courses/ai-productivity', '/school/how-you-learn', '/school/challenge', '/school/routes', '/school/routes/software-development', '/school/certificates', '/school/placements', '/school/contact', '/school/privacy', '/school/sample',
+export const PUBLIC = ['/', '/services', '/readiness', '/contact', '/privacy', '/engineering', '/school', '/school/learning-paths', '/school/courses', '/school/courses/python-full-stack-genai', '/school/courses/python-full-stack-genai/curriculum',
+  '/school/courses/ai-productivity', '/school/how-you-learn', '/school/routes', '/school/routes/software-development', '/school/certificates', '/school/contact', '/school/privacy', '/school/sample', '/school/challenge', '/school/diagnostic', '/school/proof', '/school/clinic', '/school/admissions', '/school/programmes', '/school/programmes/paise',
   '/school/path', '/school/offers/not-an-offer', '/school/help', '/verify', '/learn', '/learn/reset', '/learn/privacy', '/tcps', '/tcps/courses', '/tcps/courses/dca', '/tcps/contact', '/tcps/privacy'];
 
 export function plan(creds, links = {}) {
   const by = prefix => creds.find(a => a.email.startsWith(prefix));
   return [
     {role: 'visitor', acct: null, paths: PUBLIC},
-    {role: 'learner', acct: by('learner@'), paths: ['/learn/home', '/learn/assignments', '/learn/quiz', '/learn/work', '/learn/results', '/learn/profile', '/learn/passport', '/learn/placements', '/learn/interview',
-      '/learn/resume', '/learn/course/computer-basics', '/learn/attendance', '/learn/certificates', '/learn/announcements', '/learn/gradebook', '/learn/launchpad', '/notifications', '/learn?legacy=1',
-      links.verify || '/verify/NOT-A-CODE', links.passport || '/passport/not-a-link']},
+    {role: 'learner', acct: by('learner@'), paths: ['/learn/home', '/learn/assignments', '/learn/quiz', '/learn/work', '/learn/results', '/learn/profile', '/learn/interview',
+      '/learn/course/computer-basics', '/learn/attendance', '/learn/certificates', '/learn/announcements', '/learn/gradebook', '/notifications', '/learn?legacy=1',
+      links.verify || '/verify/NOT-A-CODE']},
     {role: 'trainer', acct: by('trainer@'), paths: ['/trainer', '/trainer/assignments', '/trainer/quizzes', '/trainer/work', '/trainer/announcements', '/trainer/attendance', '/trainer/gradebook',
       '/trainer >> /trainer/batch/', '/trainer/attendance >> /trainer/learner/', '/admin/questions', '/admin/studio', '/admin/videos']},
     {role: 'parent', acct: by('parent@'), paths: ['/parent', '/parent >> /parent/child/']},
-    {role: 'recruiter', acct: by('recruiter@'), paths: ['/recruiter']},
     {role: 'counsellor', acct: by('counsellor@'), paths: ['/admin/my-day', '/admin/leads', '/admin/admissions']},
     {role: 'finance', acct: by('finance@'), paths: ['/admin/collections', '/admin/invoices', '/admin/fees', '/admin/commercial']},
-    {role: 'academic', acct: by('academic@'), paths: ['/admin/courses', '/admin/commercial', '/admin/question-coverage', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/placements', '/admin/tutor-reports', '/admin/studio', '/admin/questions',
+    {role: 'academic', acct: by('academic@'), paths: ['/admin/courses', '/admin/commercial', '/admin/question-coverage', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/tutor-reports', '/admin/studio', '/admin/questions',
       '/admin/assessments', '/admin/attendance', '/admin/videos', links.preview || '/admin/studio/preview']},
     {role: 'admin', acct: by('institute@'), paths: ['/admin', '/admin/leads', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/questions', '/admin/studio', '/admin/fees',
-      '/admin/placements', '/admin/tutor-reports', '/admin/recommendations', '/admin/data-requests', '/admin/bulk-accounts', '/admin/ai-usage', '/admin/ask-insights', '/admin/audit', '/admin/corporate-queries', '/admin/assessments', '/admin/attendance', '/admin/videos']},
+      '/admin/tutor-reports', '/admin/recommendations', '/admin/data-requests', '/admin/bulk-accounts', '/admin/ai-usage', '/admin/ask-insights', '/admin/audit', '/admin/corporate-queries', '/admin/assessments', '/admin/attendance', '/admin/videos']},
   ];
 }
 

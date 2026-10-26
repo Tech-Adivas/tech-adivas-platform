@@ -1,10 +1,11 @@
 // Night-mode audit: finds visible text whose colour is too close to the colour behind it (looks "transparent" or black on dark).
 //   node scripts/dark-audit.mjs [path ...]    (local demo only; signs in as the demo roles where a path needs it)
 import puppeteer from 'puppeteer-core';
+import {readFileSync} from 'node:fs';
 const BASE = process.env.BASE || 'http://localhost:3112';
 if (!/localhost|127\.0\.0\.1/.test(BASE)) process.exit(1);
-const PUBLIC = ['/school', '/school/courses', '/school/courses/ai-productivity', '/school/courses/mern-full-stack', '/school/challenge', '/school/help', '/school/path', '/school/how-you-learn', '/school/contact', '/school/certificates', '/school/privacy', '/learn', '/verify', '/', '/services', '/contact'];
-const ROLES = {learner: ['/learn/home', '/learn/assignments', '/learn/quiz', '/learn/results', '/learn/certificates', '/learn/passport', '/learn/profile'], academic: ['/admin/studio', '/admin/questions', '/admin/batches'], institute: ['/admin', '/admin/leads']};
+const PUBLIC = ['/school', '/school/courses', '/school/courses/ai-productivity', '/school/courses/mern-full-stack', '/school/diagnostic', '/school/proof', '/school/clinic', '/school/admissions', '/school/programmes', '/school/programmes/paise', '/school/help', '/school/path', '/school/how-you-learn', '/school/contact', '/school/certificates', '/school/privacy', '/learn', '/verify'];   // the corporate pages (/, /services, /contact) have no dark theme, so forcing it there only reports false positives
+const ROLES = {learner: ['/learn/home', '/learn/assignments', '/learn/quiz', '/learn/results', '/learn/certificates', '/learn/profile'], academic: ['/admin/studio', '/admin/questions', '/admin/batches'], institute: ['/admin', '/admin/leads']};
 const b = await puppeteer.launch({executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true});
 const scan = () => {
   const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return {r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1}; };
@@ -14,7 +15,8 @@ const scan = () => {
   const out = [], seen = new Set();
   for (const el of document.querySelectorAll('body *')) {
     if (!el.childNodes.length || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
-    const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue; if (el.closest('button:disabled,[aria-disabled=true],input:disabled')) continue;   // disabled controls are exempt from the contrast rule
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
     let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; if (op < .05) continue;
     const bg = bgOf(el); if (!bg) continue; const fg = parse(cs.color); if (!fg) continue; const f = mix({...fg, a: fg.a * op}, bg);
     const l1 = lum(f), l2 = lum(bg), ratio = (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05), size = parseFloat(cs.fontSize);
@@ -23,9 +25,12 @@ const scan = () => {
   return out.sort((a, c) => a.ratio - c.ratio);
 };
 const only = process.argv.slice(2);
+const CREDS = (() => { try { return JSON.parse(readFileSync('.local/test-credentials.json', 'utf8')).accounts; } catch { return []; } })();   // written by `npm run demo`
 async function run(label, paths, email) {
   const p = await b.newPage(); await p.setViewport({width: 1280, height: 900}); await p.evaluateOnNewDocument(() => { try { localStorage.setItem('theme', 'dark'); } catch {} });
-  if (email) { await p.goto(BASE + '/learn', {waitUntil: 'networkidle2'}); await new Promise(r => setTimeout(r, 600)); await p.evaluate(async e => fetch('/api/portal', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'login', email: e, password: 'adivas@123'})}), email); }
+  if (email) { await p.goto(BASE + '/learn', {waitUntil: 'networkidle2'}); await new Promise(r => setTimeout(r, 600)); const acct = CREDS.find(a => a.email === email); if (!acct) { console.log(label, 'no demo account for', email); await p.close(); return; }
+    await p.evaluate(async (e, pw) => { try { await fetch('/api/portal', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'login', email: e, password: pw})}); } catch {} }, email, acct.password).catch(() => {});   // the page may navigate once signed in
+    await new Promise(r => setTimeout(r, 1500)); }
   for (const path of paths) {
     try { await p.goto(BASE + path, {waitUntil: 'networkidle2', timeout: 45000}); } catch { console.log(label, path, 'load failed'); continue; }
     await p.evaluate(() => { document.documentElement.setAttribute('data-theme', 'dark'); }); await new Promise(r => setTimeout(r, 600));

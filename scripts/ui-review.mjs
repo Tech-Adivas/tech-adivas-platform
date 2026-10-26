@@ -5,18 +5,17 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 const BASE = process.env.BASE || 'http://localhost:3112';
 if (!/localhost|127\.0\.0\.1/.test(BASE)) process.exit(1);
 const creds = JSON.parse(readFileSync('.local/test-credentials.json', 'utf8')).accounts, by = p => creds.find(a => a.email.startsWith(p + '@'));
-const pub = ['/', '/services', '/readiness', '/contact', '/privacy', '/school', '/school/courses', '/school/courses/ai-productivity', '/school/courses/generative-ai', '/school/help', '/school/how-you-learn', '/school/challenge', '/school/certificates', '/school/contact', '/school/privacy', '/school/sample', '/verify', '/learn', '/learn/reset', '/nope'];
+const pub = ['/', '/services', '/readiness', '/contact', '/privacy', '/school', '/school/courses', '/school/courses/ai-productivity', '/school/courses/generative-ai', '/school/help', '/school/how-you-learn', '/school/diagnostic', '/school/certificates', '/school/contact', '/school/privacy', '/school/sample', '/verify', '/learn', '/learn/reset', '/nope'];
 const PLAN = {
   visitor: [null, pub],
-  learner: ['learner', ['/learn/home', '/learn/course/computer-basics', '/learn/assignments', '/learn/quiz', '/learn/results', '/learn/passport', '/learn/placements', '/learn/interview', '/learn/resume', '/learn/profile', '/notifications', '/learn/privacy']],
-  school: ['school', ['/learn/home', '/learn/placements', '/learn/profile']],
+  learner: ['learner', ['/learn/home', '/learn/course/computer-basics', '/learn/assignments', '/learn/quiz', '/learn/results', '/learn/interview', '/learn/profile', '/notifications', '/learn/privacy']],
+  school: ['school', ['/learn/home', '/learn/profile']],
   trainer: ['trainer', ['/trainer', '/trainer/assignments', '/trainer/quizzes', '/trainer/announcements', '/admin/questions', '/admin/studio', '/admin?tab=content', '/admin?tab=reports', '/notifications']],
   parent: ['parent', ['/parent', '/notifications']],
   counsellor: ['counsellor', ['/admin/leads', '/notifications']],
   finance: ['finance', ['/admin/fees', '/notifications']],
-  recruiter: ['recruiter', ['/recruiter', '/notifications']],
-  academic: ['academic', ['/admin', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/placements', '/admin/tutor-reports', '/admin/studio', '/admin/questions', '/admin/recommendations', '/admin/leads']],
-  admin: ['institute', ['/admin', '/admin?tab=accounts', '/admin?tab=assignments', '/admin?tab=content', '/admin?tab=reports', '/admin?tab=audit', '/admin/leads', '/admin/batches', '/admin/fees', '/admin/recommendations', '/admin/bulk-accounts', '/admin/ai-usage', '/admin/data-requests', '/admin/certificates', '/admin/guardians', '/admin/placements']],
+  academic: ['academic', ['/admin', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/tutor-reports', '/admin/studio', '/admin/questions', '/admin/recommendations', '/admin/leads']],
+  admin: ['institute', ['/admin', '/admin?tab=accounts', '/admin?tab=assignments', '/admin?tab=content', '/admin?tab=reports', '/admin?tab=audit', '/admin/leads', '/admin/batches', '/admin/fees', '/admin/recommendations', '/admin/bulk-accounts', '/admin/ai-usage', '/admin/data-requests', '/admin/certificates', '/admin/guardians']],
   super: ['super', ['/admin', '/admin?tab=accounts']],
 };
 const only = (process.argv[2] || Object.keys(PLAN).join(',')).split(','), mode = process.argv[3] || 'both';

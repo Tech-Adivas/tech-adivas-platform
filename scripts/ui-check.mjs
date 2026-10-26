@@ -48,7 +48,7 @@ async function pageList() {
       if (/^\/school\/routes\/.+/.test(p) && ++routes > 2) continue;
       list.add(p);
     }
-  } catch { for (const p of ['/school/courses', '/school/path', '/school/how-you-learn', '/school/placements', '/school/certificates', '/school/challenge', '/school/help', '/school/contact', '/school/sample', '/school/privacy', '/school/routes']) list.add(p); }
+  } catch { for (const p of ['/school/courses', '/school/path', '/school/how-you-learn', '/school/certificates', '/school/diagnostic', '/school/help', '/school/contact', '/school/sample', '/school/privacy', '/school/routes']) list.add(p); }
   return [...list, ...SCHOOL_EXTRA];
 }
 
