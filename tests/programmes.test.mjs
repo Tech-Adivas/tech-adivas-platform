@@ -52,10 +52,10 @@ test('planned programmes keep their own words, apart from the current courses\' 
   assert.match(t, /capstone/); assert.match(t, /Portfolio Project/); assert.match(t, /Checkpoint/);
 });
 
-test('Modern Software Engineering with AI: 24 weeks, 480 hours, twelve modules, a readiness check, its confirmed fee and no claim or placement wording', () => {
+test('Agentic Software Engineering: 24 weeks, 480 hours, twelve modules, a readiness check, its confirmed fee and no claim or placement wording', () => {
   const p = data.find(x => x.code === 'FS-MSE-AI');
   assert.ok(p, 'the programme exists');
-  assert.equal(p.title, 'Modern Software Engineering with AI');
+  assert.equal(p.title, 'Agentic Software Engineering: Architecting Production-Grade AI Systems');
   assert.equal(p.slug, 'fs-mse-ai'); assert.equal(p.tier, 4); assert.equal(p.duration, '24 weeks');
   const h = p.hours.match(/(\d+) h \((\d+) C \/ (\d+) P\)/);
   assert.ok(h && +h[1] === 480 && +h[2] === 288 && +h[3] === 192 && +h[2] + +h[3] === +h[1], 'hours: 288 guided + 192 independent = 480');

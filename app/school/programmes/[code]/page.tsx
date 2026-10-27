@@ -1,7 +1,7 @@
 import {notFound} from 'next/navigation';
 import {EducationHeader, EducationFooter} from '@/app/education';
 import {pageMeta} from '@/lib/seo';
-import {programmes, programmeBySlug, hoursLabel, capLabel, overlaps} from '@/lib/programmes';
+import {listedProgrammes, programmeBySlug, hoursLabel, capLabel, overlaps} from '@/lib/programmes';
 import {publicCourseById} from '@/lib/taxonomy';
 import {syllabi} from '@/lib/programme-syllabus';
 import {SectionNav} from '@/app/section-nav';
@@ -9,7 +9,7 @@ import {rupees, GST_APPLIES} from '@/lib/fee-format';
 import '@/app/styles/ui.css';
 
 export const dynamicParams = false;
-export const generateStaticParams = () => programmes.map(p => ({code: p.slug}));
+export const generateStaticParams = () => listedProgrammes.map(p => ({code: p.slug}));
 export async function generateMetadata({params}: {params: Promise<{code: string}>}) {
   const p = programmeBySlug((await params).code);
   return pageMeta({title: (p?.title ?? 'Programme') + '', description: p ? `${p.title}: a planned ${p.duration} ADIVAS programme with a week-by-week plan, the tools you use and a capstone you present and defend.`.slice(0, 160) : 'A planned ADIVAS programme.', path: '/school/programmes/' + (p?.slug ?? ''), noindex: true});

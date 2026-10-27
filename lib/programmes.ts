@@ -3,8 +3,9 @@ import data from './programmes.data.json';
 /** Planned programmes for the next school catalogue. Staged for review: no fees, no alignment claims, status is always "Planned". */
 export type Programme = {code: string; slug: string; title: string; tier: number; tierName: string; audience: string; roles: string; duration: string; hours: string; stack: string; compute: string; cap: string; capstone: string; weeks: {week: number; module: string; concepts: string; lab: string; deliverable: string}[]; hardware?: string; intro?: string; outcomes?: string[]; fee?: number};
 export const programmes = data as Programme[];
-/** Programmes kept off the public lists while their syllabus is a draft under review. The page itself is not indexed. */
-export const unlisted = new Set(['AIRT-DPDP']);
+/** First cohort: only this programme is public. The others stay in the data file, off every list, and their pages answer not-found. */
+export const featured = new Set(['FS-MSE-AI']);
+export const unlisted = new Set(programmes.filter(p => !featured.has(p.code)).map(p => p.code));
 export const listedProgrammes = programmes.filter(p => !unlisted.has(p.code));
 export const programmeBySlug = (slug: string) => programmes.find(p => p.slug === slug);
 export const tierNames = [...new Map(listedProgrammes.map(p => [p.tier, p.tierName])).entries()].sort((a, b) => a[0] - b[0]);

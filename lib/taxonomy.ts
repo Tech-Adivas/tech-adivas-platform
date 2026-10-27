@@ -1,5 +1,5 @@
 import {catalogue} from './catalogue';
-import {searchCourses} from './course-search';
+import {searchCourses, keywords} from './course-search';
 
 /**
  * Course taxonomy for ADIVAS.
@@ -211,7 +211,12 @@ export function filterCourses(list: readonly Course[], f: Filters): Course[] {
     if (band && !band.test(c.weeks)) return false;
     return true;
   });
-  return f.query && f.query.trim() ? searchCourses(pool, f.query, {loose: false}).items : pool;
+  if (!f.query || !f.query.trim()) return pool;
+  const strict = searchCourses(pool, f.query, {loose: false}).items;
+  if (strict.length) return strict;
+  // Nothing matched every word: drop filler words ("for", "the") and search again for the rest.
+  const rest = keywords(f.query).join(' ');
+  return rest ? searchCourses(pool, rest, {loose: false}).items : strict;
 }
 
 /** Related programmes: same subject, nearest level rank first. Used for "where next" suggestions. */
