@@ -52,20 +52,20 @@ test('planned programmes keep their own words, apart from the current courses\' 
   assert.match(t, /capstone/); assert.match(t, /Portfolio Project/); assert.match(t, /Checkpoint/);
 });
 
-test('Agentic Software Engineering: 24 weeks, 480 hours, twelve modules, a readiness check, its confirmed fee and no claim or placement wording', () => {
+test('Agentic Software Engineering: 16 weeks, 192 hours, sixteen weekly modules, a readiness check, its confirmed fee and no claim or placement wording', () => {
   const p = data.find(x => x.code === 'FS-MSE-AI');
   assert.ok(p, 'the programme exists');
   assert.equal(p.title, 'Agentic Software Engineering: Architecting Production-Grade AI Systems');
-  assert.equal(p.slug, 'fs-mse-ai'); assert.equal(p.tier, 4); assert.equal(p.duration, '24 weeks');
+  assert.equal(p.slug, 'fs-mse-ai'); assert.equal(p.tier, 4); assert.equal(p.duration, '16 weeks');
   const h = p.hours.match(/(\d+) h \((\d+) C \/ (\d+) P\)/);
-  assert.ok(h && +h[1] === 480 && +h[2] === 288 && +h[3] === 192 && +h[2] + +h[3] === +h[1], 'hours: 288 guided + 192 independent = 480');
-  assert.equal(p.weeks.length, 24);
+  assert.ok(h && +h[1] === 192 && +h[2] === 96 && +h[3] === 96 && +h[2] + +h[3] === +h[1], 'hours: 96 live + 96 independent (64 build + 32 review) = 192');
+  assert.equal(p.weeks.length, 16);
   const modules = [...new Set(p.weeks.map(w => w.module))];
-  assert.equal(modules.length, 12, 'twelve modules');
+  assert.equal(modules.length, 16, 'sixteen weekly modules');
   assert.ok(p.weeks.every(w => w.concepts && w.lab && w.deliverable), 'every week has concepts, a lab and a deliverable');
-  assert.match(p.weeks[23].deliverable, /portfolio/i); assert.match(p.weeks[22].lab, /unseen change/i);
-  assert.equal(p.cap, '16 in teams of 3–4'); assert.match(p.audience, /readiness check/i);
-  assert.ok(p.outcomes.length >= 6 && p.intro && p.hardware, 'intro, outcomes and the hardware line are given');
+  assert.match(p.weeks[15].deliverable, /capstone/i); assert.match(p.weeks[15].deliverable, /unseen change/i); assert.match(p.weeks[15].lab, /individual defences/i);
+  assert.equal(p.cap, '12 in teams of 3'); assert.match(p.audience, /readiness check/i);
+  assert.ok(p.outcomes.length >= 7 && p.intro && p.hardware, 'intro, outcomes and the hardware line are given');
   const all = JSON.stringify(p);
   assert.equal(p.fee, 55000, 'the owner-confirmed fee');
   assert.doesNotMatch(all.replace('"fee":55000', ''), /₹|\bfee\b|price|salary|placement|job-ready|professional certificate|first pilot|india's first/i, 'no pay, placement, certificate or pilot claim, and the fee is only the number');
