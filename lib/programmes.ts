@@ -1,7 +1,7 @@
 import data from './programmes.data.json';
 
 /** Planned programmes for the next school catalogue. Staged for review: no fees, no alignment claims, status is always "Planned". */
-export type Programme = {code: string; slug: string; title: string; tier: number; tierName: string; audience: string; roles: string; duration: string; hours: string; stack: string; compute: string; cap: string; capstone: string; weeks: {week: number; module: string; concepts: string; lab: string; deliverable: string}[]; hardware?: string; intro?: string; outcomes?: string[]};
+export type Programme = {code: string; slug: string; title: string; tier: number; tierName: string; audience: string; roles: string; duration: string; hours: string; stack: string; compute: string; cap: string; capstone: string; weeks: {week: number; module: string; concepts: string; lab: string; deliverable: string}[]; hardware?: string; intro?: string; outcomes?: string[]; fee?: number};
 export const programmes = data as Programme[];
 /** Programmes kept off the public lists while their syllabus is a draft under review. The page itself is not indexed. */
 export const unlisted = new Set(['AIRT-DPDP']);

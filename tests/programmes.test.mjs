@@ -7,13 +7,14 @@ const src = f => readFileSync(f, 'utf8');
 // Public pages and copy written for the planned programmes and the new school home.
 const PUBLIC = ['app/school-home.tsx', 'app/programme-pathways.tsx', 'app/school/admissions/page.tsx', 'app/school/clinic/page.tsx', 'app/school/proof/page.tsx', 'app/school/programmes/page.tsx', 'app/school/programmes/[code]/page.tsx', 'app/school/diagnostic/page.tsx', 'app/diagnostic-funnel.tsx', 'app/next-hero.tsx', 'app/school/page.tsx'];
 
-test('the twelve planned programmes are complete and carry no fee', () => {
+test('the twelve planned programmes are complete, and only a programme with a confirmed fee carries one', () => {
   assert.equal(data.length, 12);
   assert.deepEqual([...new Set(data.map(p => p.tier))].sort(), [1, 2, 3, 4]);
   for (const p of data) {
     assert.ok(p.code && p.slug === p.code.toLowerCase() && p.title && p.audience && p.stack && p.capstone, p.code);
     assert.ok(p.weeks.length >= 4 && p.weeks.every((w, i) => w.week === i + 1 && w.module && w.deliverable), p.code + ' weeks');
-    assert.ok(!Object.keys(p).some(k => /fee|price|₹/i.test(k)), p.code + ' must carry no fee field');
+    assert.ok(!Object.keys(p).some(k => /price|₹/i.test(k)), p.code + ' must carry no price field');
+    if ('fee' in p) assert.ok(p.code === 'FS-MSE-AI' && p.fee === 55000, p.code + ': only the confirmed fee of FS-MSE-AI (55,000) may be set');
   }
 });
 
@@ -51,7 +52,7 @@ test('planned programmes keep their own words, apart from the current courses\' 
   assert.match(t, /capstone/); assert.match(t, /Portfolio Project/); assert.match(t, /Checkpoint/);
 });
 
-test('Modern Software Engineering with AI: 24 weeks, 480 hours, twelve modules, a readiness check and no fee, claim or placement wording', () => {
+test('Modern Software Engineering with AI: 24 weeks, 480 hours, twelve modules, a readiness check, its confirmed fee and no claim or placement wording', () => {
   const p = data.find(x => x.code === 'FS-MSE-AI');
   assert.ok(p, 'the programme exists');
   assert.equal(p.title, 'Modern Software Engineering with AI');
@@ -66,6 +67,7 @@ test('Modern Software Engineering with AI: 24 weeks, 480 hours, twelve modules, 
   assert.equal(p.cap, '16 in teams of 3–4'); assert.match(p.audience, /readiness check/i);
   assert.ok(p.outcomes.length >= 6 && p.intro && p.hardware, 'intro, outcomes and the hardware line are given');
   const all = JSON.stringify(p);
-  assert.doesNotMatch(all, /₹|\bfee\b|price|salary|placement|job-ready|professional certificate|first pilot|india's first/i, 'no fee, pay, placement, certificate or pilot claim');
+  assert.equal(p.fee, 55000, 'the owner-confirmed fee');
+  assert.doesNotMatch(all.replace('"fee":55000', ''), /₹|\bfee\b|price|salary|placement|job-ready|professional certificate|first pilot|india's first/i, 'no pay, placement, certificate or pilot claim, and the fee is only the number');
   assert.match(src('app/school/programmes/[code]/page.tsx'), /p\.hardware \?\?/, 'the page shows the programme\'s own hardware line');
 });
