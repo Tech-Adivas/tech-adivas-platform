@@ -2,6 +2,7 @@ import {FEE_NOTE} from '@/lib/fee-format';
 import {notFound} from 'next/navigation';
 import {durationLabel} from '@/lib/taxonomy';
 import {EducationHeader, EducationFooter} from '@/app/education';
+import '@/app/styles/ui.css';
 import {JsonLd} from '@/app/json-ld';
 import {LeadForm} from '@/app/lead-form';
 import {breadcrumbLd, faqLd, pageMeta} from '@/lib/seo';
@@ -35,54 +36,56 @@ export default async function RoutePage({params}: {params: Promise<{id: string}>
   ];
   return <>
     <EducationHeader /><TrackView name="route_view" refId={r.id} />
-    <main id="main" className="cx-page" data-accent="mint"><div className="container cx-wrap pg fr">
-      <JsonLd data={[breadcrumbLd([{name: 'School', path: '/school'}, {name: 'Learning routes', path: '/school/routes'}, {name: r.title, path: '/school/routes/' + r.id}]), faqLd(faqs)]} />
-      <p className="fr-crumb"><a href="/school/routes">Learning routes</a> / {r.title}</p>
-      <span className="pg-eyebrow">Learning route</span>
+    <main id="main" className="ui"><header className="ui-phero"><div className="ui-phero__in">
+      <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school">ADIVAS</a></li><li><a href="/school/routes">Learning routes</a></li><li aria-current="page">{r.title}</li></ol>
+      <p className="ui-eyebrow">Learning route</p>
       <h1>{r.title}</h1>
-      <p className="pg-lead">{r.short} {r.learner}</p>
-      <div className="pg-actions"><a className="button primary" href="#enquire">Get fees, batch timings and a learning plan</a><a className="button outline" href="/school/path">Not sure? Find my course</a></div>
+      <p className="ui-lede">{r.short} {r.learner}</p>
+      <div className="ui-actions"><a className="ui-btn" href="#enquire">Get fees, batch timings and a learning plan</a><a className="ui-btn ui-btn--ghost" href="/school/path">Not sure? Find my course</a></div>
+    </div></header><div className="ui-wrap">
+      <JsonLd data={[breadcrumbLd([{name: 'School', path: '/school'}, {name: 'Learning routes', path: '/school/routes'}, {name: r.title, path: '/school/routes/' + r.id}]), faqLd(faqs)]} />
+      
 
-      <dl className="fr-facts">
+      <dl className="ui-facts">
         <div><dt>Length</dt><dd>{durationLabel(m.weeks)}</dd></div>
         <div><dt>Start with</dt><dd>{r.startingKnowledge}</dd></div>
         <div><dt>Language</dt><dd>{r.language}</dd></div>
       </dl>
 
-      <section aria-labelledby="fr-cap" className="pg-card fr-cap"><h2 id="fr-cap">What you will be able to do</h2><p>{r.capability}</p><p className="pg-small"><b>Be clear:</b> {r.notThis}</p></section>
+      <section aria-labelledby="fr-cap" className="ui-panel"><h2 id="fr-cap">What you will be able to do</h2><p>{r.capability}</p><p className="ui-hint"><b>Be clear:</b> {r.notThis}</p></section>
 
       <h2 id="fr-steps">The route, step by step</h2>
-      <ol className="fr-steps" aria-labelledby="fr-steps">
+      <ol className="ui-steps" aria-labelledby="fr-steps">
         {steps.map(s => { const p = s.content?.projects?.[0]; return (
-          <li key={s.course} className={'fr-step ' + s.role}>
-            <span className="fr-role">{roleLabel[s.role]}</span>
+          <li key={s.course} className={'ui-step ' + s.role}>
+            <span className="ui-chip">{roleLabel[s.role]}</span>
             <h3><a href={'/school/courses/' + s.course}>{s.c.title}</a></h3>
-            <p className="fr-meta">{levelOf(s.course)} · {durationLabel(s.c.weeks)}</p>
+            <p className="ui-hint ui-flush">{levelOf(s.course)} · {durationLabel(s.c.weeks)}</p>
             <p>{s.why}</p>
-            {p && <p className="fr-proj"><b>Portfolio Project:</b> {p.title}</p>}
-            {s.content?.assessmentBlueprint?.practical && <p className="fr-assess"><b>How it is checked:</b> {s.content.assessmentBlueprint.practical}</p>}
+            {p && <p className="ui-flush"><b>Portfolio Project:</b> {p.title}</p>}
+            {s.content?.assessmentBlueprint?.practical && <p className="ui-flush"><b>How it is checked:</b> {s.content.assessmentBlueprint.practical}</p>}
           </li>); })}
       </ol>
 
-      <div className="pg-two fr-two">
-        <section className="pg-card" aria-labelledby="fr-cert"><h2 id="fr-cert">Certificate</h2>
+      <div className="ui-two">
+        <section className="ui-panel" aria-labelledby="fr-cert"><h2 id="fr-cert">Certificate</h2>
           <p>ADIVAS issues an institute certificate for each programme when its requirements are met: the course weeks, the graded quizzes and, where recorded, attendance. It is an ADIVAS certificate, not an external or vendor qualification, and anyone can check it with its code.</p>
-          <p className="pg-small"><a href="/school/certificates">How certificates work →</a></p></section>
+          <p className="ui-hint"><a href="/school/certificates">How certificates work →</a></p></section>
       </div>
 
       <section aria-labelledby="fr-batch"><h2 id="fr-batch">Batches</h2>
-        {batches.length ? <ul className="fr-batches">{batches.map(b => <li key={b.code}><b>{b.course_title}</b><span>{modeLabel(b.mode)} · starts {day(b.starts_on)} · {b.seats_left === 0 ? 'full' : b.seats_left + (b.seats_left === 1 ? ' seat' : ' seats') + ' left'}</span></li>)}</ul>
+        {batches.length ? <ul className="ui-cards">{batches.map(b => <li key={b.code}><b>{b.course_title}</b><span>{modeLabel(b.mode)} · starts {day(b.starts_on)} · {b.seats_left === 0 ? 'full' : b.seats_left + (b.seats_left === 1 ? ' seat' : ' seats') + ' left'}</span></li>)}</ul>
           : <p>No batch for this route is scheduled on the website yet. A counsellor can tell you when the next one starts.</p>}
       </section>
 
       <section aria-labelledby="fr-faq"><h2 id="fr-faq">Questions</h2>
-        <dl className="fr-faq">{faqs.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+        <dl className="ui-faq">{faqs.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
       </section>
 
-      <section id="enquire" aria-label="Ask about this route" className="fr-enquire">
+      <section id="enquire" aria-label="Ask about this route" className="ui-panel">
         <LeadForm privacyHref="/school/privacy" org="ADIVAS" site="school" entry={'route:' + r.id} context={'Learning route: ' + r.title} courseId={steps.find(s => s.role === 'start')?.course} courseTitle={undefined} heading={`Ask about ${r.title}`} requestType="fee_request" />
       </section>
-      <p className="pg-small">Course outlines are written for 2026 by Tech Adivas engineers and expert review is in progress; a counsellor confirms what the current batch covers. Other routes: {flagshipRoutes.filter(x => x.id !== r.id).slice(0, 4).map((x, i) => <span key={x.id}>{i ? ', ' : ''}<a href={'/school/routes/' + x.id}>{x.title}</a></span>)}.</p>
+      <p className="ui-hint">Course outlines are written for 2026 by Tech Adivas engineers and expert review is in progress; a counsellor confirms what the current batch covers. Other routes: {flagshipRoutes.filter(x => x.id !== r.id).slice(0, 4).map((x, i) => <span key={x.id}>{i ? ', ' : ''}<a href={'/school/routes/' + x.id}>{x.title}</a></span>)}.</p>
     </div></main>
     <EducationFooter />
   </>;

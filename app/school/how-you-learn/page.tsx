@@ -1,5 +1,5 @@
 import {EducationFooter, EducationHeader} from '@/app/education';
-import '@/app/guidance.css';
+import '@/app/styles/ui.css';
 import {pageMeta, breadcrumbLd} from '@/lib/seo';
 import {JsonLd} from '@/app/json-ld';
 
@@ -23,27 +23,22 @@ export default function Page() {
   return <>
     <JsonLd data={breadcrumbLd([{name: 'School', path: '/school'}, {name: 'How it works', path: '/school/how-you-learn'}])} />
     <EducationHeader />
-    <main id="main" className="gd" data-accent="yellow">
-      <section className="gd-hero"><div className="container gd-wrap">
-        <p className="gd-eyebrow">How it works</p>
-        <h1>Four stages, every week.</h1>
-        <p className="gd-lede">Every course follows the same four stages, so you always know where you stand.</p>
-      </div></section>
+    <main id="main" className="ui"><header className="ui-phero"><div className="ui-phero__in">
+      <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school">ADIVAS</a></li><li aria-current="page">How it works</li></ol>
+      <h1>Four stages, every week.</h1>
+      <p className="ui-lede">Every course follows the same four stages, so you always know where you stand.</p>
+    </div></header><div className="ui-wrap">
+      
 
-      <section className="gd-sec"><div className="container gd-wrap">
-        <h2>The stages.</h2>
-        <div className="hl-week">{stages.map(s => <div key={s.b}><b>{s.b}</b><p>{s.p}</p></div>)}</div>
-      </div></section>
+      <section className="ui-sec" aria-labelledby="h-stages"><h2 id="h-stages">The stages</h2>
+        <ol className="ui-cards ui-cards--4">{stages.map((s, i) => <li key={s.b}><small className="ui-num">Stage {i + 1}</small><b>{s.b}</b><span>{s.p}</span></li>)}</ol></section>
 
-      <section className="gd-sec alt"><div className="container gd-wrap">
-        <div className="row g-4 align-items-start"><div className="col-12 col-lg-8">
-        <h2>From first call to certificate.</h2>
-        <ol className="hl-steps">{journey.map(s => <li key={s.t}><h3>{s.t}</h3><p>{s.p}</p></li>)}</ol>
-        </div></div>
+      <section className="ui-sec" aria-labelledby="h-journey"><h2 id="h-journey">From first call to certificate</h2>
+        <ol className="ui-steps">{journey.map((s, i) => <li key={s.t}><p><b>Step {i + 1}</b> <strong>{s.t}</strong></p><p>{s.p}</p></li>)}</ol>
         <p>With your consent a parent or guardian can follow your progress.</p>
-        <p><a href="/school/certificates">How certificates work</a> · <a href="/school/sample">See a sample lesson</a> · <a className="gd-btn" href="/school/path">Find my course</a></p>
-      </div></section>
-    </main>
+        <p className="ui-actions"><a className="ui-btn" href="/school/path">Find my course</a><a className="ui-btn ui-btn--ghost" href="/school/certificates">How certificates work</a><a className="ui-btn ui-btn--ghost" href="/school/sample">See a sample lesson</a></p>
+      </section>
+    </div></main>
     <EducationFooter />
   </>;
 }

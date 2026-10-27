@@ -1,11 +1,13 @@
-import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, MapPin, Users, Brain, CodeXml, ChartColumn, Cloud, MessageCircle} from 'lucide-react';
+import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, Users, Brain, CodeXml, ChartColumn, Cloud} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
-import {PathFinder} from './path-finder-client';
+import {PathFinderUi} from './path-finder-ui';
 import {WhatsAppCta, StickyWhatsApp} from './whatsapp-cta';
 import {TrackView} from './track';
 import {CodeAutopsy, PathwaySelector} from './next-hero';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
+import {listedProgrammes} from '@/lib/programmes';
+import './styles/ui.css';
 
 /** An outcome line ended at a complete phrase: drops a trailing ellipsis and any dangling joining word, then closes with a full stop. */
 const tidy = (s: string) => { let t = s.replace(/…$/, '').trim(); if (t.length > 84) { const head = t.slice(0, 96), comma = head.lastIndexOf(','); t = comma >= 40 ? head.slice(0, comma) : t.slice(0, 84).replace(/\s+\S*$/, ''); } for (let i = 0; i < 4; i++) t = t.replace(/[\s,;:]+(and|or|with|to|for|of|a|an|the|in|on|using|by|from)$/i, '').replace(/[,;:\s]+$/, ''); return /[.!?]$/.test(t) ? t : t + '.'; };
@@ -19,16 +21,14 @@ const stages = [
 ];
 /** Three true differences, each one visible on the course pages. */
 const different = [
-  {t: 'Practice first', d: 'Guided labs, a Checkpoint and a Portfolio Project in every course.', href: '/school/how-you-learn', cta: 'See how a week works'},
-  {t: 'Written by engineers', d: 'Courses are written by Tech Adivas engineers; expert review is in progress.', href: '/school/sample', cta: 'Read a sample lesson'},
-  {t: 'A person to ask', d: 'A counsellor in Anna Nagar confirms fee, batch and entry level with you.', href: '/school/contact', cta: 'Book a counsellor visit'},
+  {t: 'Practice first', d: 'Labs, a Checkpoint and a Portfolio Project, every course.', href: '/school/how-you-learn', cta: 'How a week works'},
+  {t: 'Written by engineers', d: 'Written by Tech Adivas engineers; expert review in progress.', href: '/school/sample', cta: 'Sample lesson'},
+  {t: 'A person to ask', d: 'A counsellor confirms fee, batch and entry level.', href: '/school/contact', cta: 'Book a visit'},
 ];
 /** Facts a visitor can verify on this site, shown as a strip under the hero. No figures, no claims about outcomes. */
 const trust = [
-  {i: MapPin, t: 'Classroom training', d: 'Anna Nagar, Madurai'},
-  {i: FlaskConical, t: 'Practice in every course', d: 'Guided labs, a Checkpoint and a Portfolio Project'},
-  {i: Users, t: 'A person to ask', d: 'A counsellor confirms fee, batch and entry level'},
-  {i: MessageCircle, t: 'Online batches', d: 'Ask the counsellor what is available'},
+  {i: FlaskConical, t: 'Practice first', d: 'Labs, Checkpoint, Portfolio Project'},
+  {i: Users, t: 'A person to ask', d: 'Fee, batch and entry level'},
 ];
 /** Four learning tracks, each with the real course pages that belong to it. */
 const tracks = [
@@ -45,71 +45,70 @@ export async function SchoolHome() {
   const short = (t: string) => t.split(' - ')[0].replace(/ with GenAI$/i, ' + GenAI');
   const pick = (id: string) => byId(id)?.title.split(' - ')[0] ?? 'View course';
   const picks = [
-    {id: 'sheet', icon: 'sheet' as const, label: 'Total sales for each month', skill: 'Spreadsheets', why: 'Formulas and tables add up sales by month. Checking them carefully is the habit of data work.', course: pick('ai-business-data-analysis'), href: '/school/courses/ai-business-data-analysis'},
-    {id: 'chart', icon: 'chart' as const, label: 'Which product sells best', skill: 'Data visualisation', why: 'A chart or dashboard shows the best seller at a glance. This is what Power BI is for.', course: pick('data-analytics-power-bi'), href: '/school/courses/data-analytics-power-bi'},
-    {id: 'ai', icon: 'ai' as const, label: 'What next month could look like', skill: 'AI tools', why: 'An AI tool can suggest a forecast from past months. You still check it before you trust it.', course: pick('generative-ai'), href: '/school/courses/generative-ai'},
+    {id: 'sheet', icon: 'sheet' as const, label: 'Total sales for each month', skill: 'Spreadsheets', why: 'Formulas add up sales by month. Checking them is the habit of data work.', course: pick('ai-business-data-analysis'), href: '/school/courses/ai-business-data-analysis'},
+    {id: 'chart', icon: 'chart' as const, label: 'Which product sells best', skill: 'Data visualisation', why: 'A chart shows the best seller at a glance. This is Power BI.', course: pick('data-analytics-power-bi'), href: '/school/courses/data-analytics-power-bi'},
+    {id: 'ai', icon: 'ai' as const, label: 'What next month could look like', skill: 'AI tools', why: 'An AI tool can suggest a forecast. You still check it before you trust it.', course: pick('generative-ai'), href: '/school/courses/generative-ai'},
   ];
+  const tickerItems = [...courses.slice(0, 12).map(c => ({label: short(c.title.split(' - ')[0]), href: '/school/courses/' + c.id})), ...listedProgrammes.slice(0, 6).map(p => ({label: p.title.split(':')[0], href: '/school/programmes/' + p.slug}))];
   return <>
     <EducationHeader />
     <TrackView name="home_view" />
-    <main id="main" className="sh">
-      <section className="rh" aria-labelledby="sh-h1"><div className="container rh-in solo"><div className="row g-4 g-lg-5 align-items-center"><div className="col-12 col-lg-6 rh-copy nx">
-        <p className="rh-kicker">ADIVAS School of Future Technologies</p>
-        <h1 id="sh-h1">Build AI systems that work. Then defend them.</h1>
-        <p className="rh-lede">Hands-on programmes in applied AI and software engineering. You work on real problems, build systems that run, and explain your decisions.</p>
-        <div className="nx-cta"><a className="nx-btn" href="/school/diagnostic">Take the diagnostic</a><a className="nx-ghost" href="#pathways">Explore the four pathways</a></div>
-        <p className="rh-modes">Small cohorts · Admission by diagnostic · Anna Nagar, Madurai</p>
-        <div className="nx-cta"><WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" /></div>
-        <p className="rh-modes">Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
-        <p className="rh-trust">An educational initiative backed by Tech Adivas Software Solutions Pvt Ltd.</p>
+    <main id="main" className="ui ui-home">
+      <header className="ui-phero ui-phero--split"><div className="ui-phero__in">
+        <div className="ui-hero__copy">
+          <p className="ui-eyebrow">ADIVAS School of Future Technologies</p>
+          <h1 id="sh-h1">Build AI systems that work. <span className="ui-grad">Then defend them.</span></h1>
+          <p className="ui-lede">Hands-on programmes in applied AI and engineering. Solve real problems, build systems that run, explain your decisions.</p>
+          <div className="ui-actions"><a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a><a className="ui-btn ui-btn--ghost" href="#pathways">Explore the four pathways</a></div>
+          <ul className="ui-hero__chips" aria-label="How we work"><li>Small cohorts</li><li>Admission by diagnostic</li></ul>
+          <div className="ui-actions ui-actions--tight"><WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" className="ui-btn ui-btn--wa" /></div>
+          <p className="ui-hero__meta">Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
+        </div>
+        <CodeAutopsy />
+        <ul className="ui-tiles ui-tiles--wide" aria-label="At a glance">{trust.map(x => <li key={x.t}><span aria-hidden="true"><x.i size={20} /></span><b>{x.t}</b><small>{x.d}</small></li>)}</ul>
+      </div></header>
+
+      <div className="ui-ticker" aria-label="Courses and programmes"><div className="ui-ticker__track">{[...tickerItems, ...tickerItems].map((t, i) => <a key={i} href={t.href} tabIndex={i >= tickerItems.length ? -1 : undefined} aria-hidden={i >= tickerItems.length ? true : undefined}>{t.label}</a>)}</div></div>
+
+      <div className="ui-wrap">
+        <section id="pathways" className="ui-sec" aria-label="Choose a pathway"><PathwaySelector /></section>
+
+        <section id="find" className="ui-sec" aria-labelledby="sh-find">
+          <p className="ui-eyebrow">Find my course</p>
+          <h2 id="sh-find">What do you want to build?</h2>
+          <PathFinderUi courses={courses} name="home" />
+        </section>
+
+        <section className="ui-sec" aria-labelledby="sh-tracks">
+          <p className="ui-eyebrow">Learning routes</p>
+          <h2 id="sh-tracks">Pick a route.</h2>
+          <ol className="ui-cards ui-cards--4">{tracks.map((t, i) => <li key={t.t}>
+            <span className="ui-ico" aria-hidden="true"><t.i size={22} /></span><small className="ui-num">Route {i + 1}</small><b>{t.t}</b>
+            <ul className="ui-links">{t.ids.filter(id => byId(id)).map(id => <li key={id}><a href={'/school/courses/' + id}>{short(byId(id)!.title.split(' - ')[0])}<ArrowRight size={15} aria-hidden="true" /></a></li>)}</ul>
+          </li>)}</ol>
+        </section>
+
+        <section className="ui-sec" aria-labelledby="sh-try">
+          <p className="ui-eyebrow">Try it</p>
+          <h2 id="sh-try">Try a little.</h2>
+          <SampleActivity picks={picks} />
+        </section>
+
+        <section className="ui-sec" aria-labelledby="sh-why">
+          <p className="ui-eyebrow">The ADIVAS way</p>
+          <h2 id="sh-why">Three promises you can check.</h2>
+          <ol className="ui-cards ui-cards--3">{different.map((x, i) => <li key={x.t}><span className="ui-bignum ui-grad" aria-hidden="true">{'0' + (i + 1)}</span><b>{x.t}</b><span>{x.d}</span><a className="ui-more" href={x.href}>{x.cta} <ArrowRight size={15} aria-hidden="true" /></a></li>)}</ol>
+        </section>
+
+        <section className="ui-sec" aria-labelledby="sh-proj">
+          <p className="ui-eyebrow">Portfolio wall</p>
+          <h2 id="sh-proj">What you could build.</h2>
+          <ul className="ui-cards ui-cards--3">{cards.filter(c => c.project).slice(0, 3).map(c => <li key={c.id}><a className="ui-card-link" href={'/school/courses/' + c.id}><span className="ui-win" aria-hidden="true"><i /><i /><i /><em>{c.id}/</em></span><b>{c.project}</b><small>Portfolio Project <ArrowRight size={14} aria-hidden="true" /></small></a></li>)}</ul>
+        </section>
+
+        <section className="ui-cta" aria-labelledby="sh-cta"><p><span id="sh-cta" className="ui-cta__h">Not sure which course fits you?</span><span>A counsellor confirms the fee, next batch and entry level.</span></p>
+          <div className="ui-actions"><WhatsAppCta kind="counselling" label="Talk to a counsellor" className="ui-btn ui-btn--wa" /><a className="ui-btn ui-btn--light" href="/school/contact">Visit the campus</a></div></section>
       </div>
-      <div className="col-12 col-lg-6 nx"><CodeAutopsy /></div>
-      </div></div></section>
-
-      <section className="ce-trust" aria-label="At a glance"><div className="container"><ul className="ce-trust-row">{trust.map(x => <li key={x.t}><span className="ce-ic" aria-hidden="true"><x.i size={20} /></span><div><strong>{x.t}</strong><span>{x.d}</span></div></li>)}</ul></div></section>
-
-      <section id="pathways" className="sh-sec ce-sec ce-white nx" aria-label="Choose a pathway"><div className="container sh-wrap"><PathwaySelector /></div></section>
-
-      <section id="find" className="sh-sec ce-sec ce-white cv-find" aria-labelledby="sh-find"><div className="container sh-wrap">
-        <p className="sh-eyebrow">Find my course</p>
-        <h2 id="sh-find">Start with what you want to build.</h2>
-        <PathFinder courses={courses} name="home" variant="chat" />
-      </div></section>
-
-      <section className="sh-sec ce-sec ce-page ce-tracks" aria-labelledby="sh-tracks"><div className="container sh-wrap">
-        <p className="sh-eyebrow">Learning routes</p>
-        <h2 id="sh-tracks">Pick a route. Every stop is a skill you can show.</h2>
-        <ol className="ce-route">{tracks.map((t, i) => <li key={t.t} className="ce-stop" data-k={i}>
-          <span className="ce-node" aria-hidden="true">{i + 1}</span>
-          <div className="ce-stop-card"><span className="ce-ic" aria-hidden="true"><t.i size={22} /></span>
-            <h3>{t.t}</h3><p>{t.d}</p>
-            <ul className="ce-track-links">{t.ids.filter(id => byId(id)).map(id => <li key={id}><a href={'/school/courses/' + id}>{short(byId(id)!.title.split(' - ')[0])}<ArrowRight size={15} aria-hidden="true" /></a></li>)}</ul>
-          </div>
-        </li>)}</ol>
-      </div></section>
-
-      <section className="sh-sec ce-sec ce-tint cv-try" aria-labelledby="sh-try"><div className="container sh-wrap">
-        <h2 id="sh-try">Try a little. Discover a lot.</h2>
-        <SampleActivity picks={picks} />
-      </div></section>
-
-      <section className="sh-sec ce-sec ce-dark" aria-labelledby="sh-why"><div className="container sh-wrap">
-        <p className="sh-eyebrow">The ADIVAS way</p>
-        <h2 id="sh-why">Three promises you can check for yourself.</h2>
-        <ol className="ce-ledger">{different.map((x, i) => <li key={x.t}><span className="ce-num" aria-hidden="true">{'0' + (i + 1)}</span><div><h3>{x.t}</h3><p>{x.d}</p><a href={x.href}>{x.cta}<ArrowRight size={15} aria-hidden="true" /></a></div></li>)}</ol>
-      </div></section>
-
-      <section className="sh-sec ce-sec ce-white" aria-labelledby="sh-proj"><div className="container sh-wrap">
-        <p className="sh-eyebrow">Portfolio wall</p>
-        <h2 id="sh-proj">What you could build.</h2>
-        <ul className="ce-wall">{cards.filter(c => c.project).slice(0, 4).map((c, i) => <li key={c.id}><a href={'/school/courses/' + c.id} data-k={i}><span className="ce-win" aria-hidden="true"><i /><i /><i /><em>{c.id}/</em></span><b>{c.project}</b><small>Portfolio Project <ArrowRight size={14} aria-hidden="true" /></small></a></li>)}</ul>
-        
-      </div></section>
-
-      <section className="ce-cta" aria-labelledby="sh-cta"><div className="container ce-cta-in">
-        <div><h2 id="sh-cta">Not sure which course fits you?</h2><p>A counsellor in Anna Nagar confirms the fee, the next batch and the entry level with you. No phone number is needed to explore.</p></div>
-        <div className="ce-cta-btns"><WhatsAppCta kind="counselling" label="Talk to a counsellor" /><a className="sh-btn" href="/school/contact">Visit the Anna Nagar campus</a></div>
-      </div></section>
     </main>
     <StickyWhatsApp />
     <EducationFooter />
