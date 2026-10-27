@@ -29,7 +29,7 @@ const different = [
 const proof = [
   {i: MapPin, t: 'Classroom training', d: 'Anna Nagar, Madurai'},
   {i: Users, t: 'Small cohorts', d: 'Admission by diagnostic'},
-  {i: FlaskConical, t: 'Practice in every course', d: 'Labs, a Checkpoint and a Portfolio Project'},
+  {i: FlaskConical, t: 'Practice in every course', d: 'Labs, Checkpoint, Portfolio Project'},
   {i: MessageCircle, t: 'A person to ask', d: 'A counsellor confirms fee, batch and entry level'},
 ];
 /** Four learning tracks, each with the real course pages that belong to it. */
@@ -62,7 +62,7 @@ export async function SchoolHome() {
           <h1 id="sh-h1">Build AI systems that work. <span className="ui-grad">Then defend them.</span></h1>
           <p className="ui-lede">Hands-on programmes in applied AI and engineering. Solve real problems, build systems that run, explain your decisions.</p>
           <div className="ui-actions"><a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a><WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" className="ui-btn ui-btn--wa" /></div>
-          <p className="ui-hero__meta"><a href="#pathways">Explore the four pathways</a> &middot; Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
+          <p className="ui-hero__meta"><a href="#pathways">Explore the four pathways</a> &middot; Ask about online batches.</p>
         </div>
         <CodeAutopsy />
         <ul className="ui-proof" aria-label="At a glance">{proof.map(x => <li key={x.t}><x.i size={22} aria-hidden="true" /><div><b>{x.t}</b><span>{x.d}</span></div></li>)}</ul>
