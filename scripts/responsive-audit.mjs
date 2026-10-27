@@ -10,7 +10,7 @@ const BASE = process.env.BASE || 'http://localhost:3112', OUT = process.argv[2] 
 if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) { console.error('Local demo only.'); process.exit(1); }
 const WIDTHS = [360, 390, 768, 1024, 1440], THEMES = ['light', 'dark'];
 const COURSES = ['java-full-stack-ai', 'data-analytics-power-bi', 'generative-ai', 'ai-for-hr', 'ai-mock-interview', 'ai-explorers-kids', 'ai-everyday-basics', 'digital-marketing'];
-const PAGES = ['/school', '/school/learning-paths', '/school/courses', ...COURSES.map(c => '/school/courses/' + c), '/school/programmes', '/school/programmes/found-psda', '/school/programmes/paise', '/school/programmes/aml-di',
+const PAGES = ['/school', '/school/learning-paths', '/school/courses', ...COURSES.map(c => '/school/courses/' + c), '/school/programmes', '/school/programmes/found-psda', '/school/programmes/fs-mse-ai', '/school/programmes/paise', '/school/programmes/aml-di',
   '/school/diagnostic', '/school/proof', '/school/clinic', '/school/admissions', '/school/how-you-learn', '/school/certificates', '/school/contact', '/school/privacy', '/school/help', '/school/path', '/school/routes', '/school/sample'];
 if (process.env.ONLY) { const re = new RegExp(process.env.ONLY); for (let i = PAGES.length - 1; i >= 0; i--) if (!re.test(PAGES[i])) PAGES.splice(i, 1); }   // ONLY='admissions|proof' limits the run to matching pages
 mkdirSync(OUT, {recursive: true});

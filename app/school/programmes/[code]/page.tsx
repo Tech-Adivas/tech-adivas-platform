@@ -29,13 +29,14 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
       {sy && <p className="ui-lede">{sy.intro}</p>}
     </div></header><div className="ui-wrap">
       <div className="ui-grid"><div>
+        {!sy && <p className="ui-note" role="note"><b>Outline.</b> This week plan comes from a planning draft that the lead trainer has not yet reviewed. Topics, tools and timings may change before the programme opens, and how you are assessed will be published once it is confirmed.</p>}
         {sy?.draft && <p className="ui-note" role="note"><b>Draft syllabus.</b> This plan is a first draft and has not yet been reviewed by the lead trainer. Sessions, tools and timings may change before the programme opens, and how you are assessed will be published once it is confirmed.</p>}
         <SectionNav items={tabs} />
 
         <section id="overview" className="ui-sec" aria-labelledby="h-overview"><h2 id="h-overview">Overview</h2>
           {sy ? <div className="ui-two"><div><h3>What you can do at the end</h3><ul>{sy.outcomes.map(o => <li key={o}>{o}</li>)}</ul></div>
             <div><h3>How a week works</h3><ul>{sy.rhythm.map(([a, b]) => <li key={a}><b>{a}:</b> {b}</li>)}</ul><h3>Ground rules</h3><ul>{sy.rules.map(r => <li key={r}>{r}</li>)}</ul></div></div>
-            : <p>{p.audience}</p>}
+            : <>{p.intro && <p>{p.intro}</p>}{p.outcomes && <><h3>What you can do at the end</h3><ul>{p.outcomes.map(o => <li key={o}>{o}</li>)}</ul></>}{!p.intro && <p>{p.audience}</p>}</>}
           {overlap && live && <p className="ui-note"><b>How this differs from our current course.</b> {overlap.difference} Our current course in this area: <a href={'/school/courses/' + live.id}>{live.title.split(' - ')[0]}</a>. A counsellor will help you choose between them.</p>}
         </section>
 
@@ -56,7 +57,7 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
           <p>{sy.weighting}</p><p>{sy.portfolio}</p></section>}
 
         <section id="tools" className="ui-sec" aria-labelledby="h-tools"><h2 id="h-tools">Tools</h2><p>{p.stack}</p>{p.compute && <p>Compute: {p.compute}</p>}
-          <p>Software and compute only. No physical hardware to buy.</p></section>
+          <p>{p.hardware ?? 'Software and compute only. No physical hardware to buy.'}</p></section>
         {p.capstone && <section id="capstone" className="ui-sec" aria-labelledby="h-capstone"><h2 id="h-capstone">Capstone and defence</h2><p>{p.capstone.charAt(0).toUpperCase() + p.capstone.slice(1)}</p></section>}
         <p className="ui-note">Planned programme. Dates, fee and intake are confirmed by a counsellor. Unless a programme page says otherwise, first cohorts are for learners aged 18 and over.</p>
       </div>
