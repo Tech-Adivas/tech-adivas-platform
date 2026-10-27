@@ -34,7 +34,7 @@ test('every word must match; a miss falls back to the closest programmes, and no
   assert.equal(strict.partial, false);
   assert.ok(loose.items.length >= strict.items.length);
   assert.equal(S.searchCourses(T.publicCourses, '').items.length, T.publicCourses.length, 'an empty search lists everything');
-  assert.deepEqual(ids('python genai').slice(0, 1), ['python-full-stack-genai'], 'the best match is first');
+  assert.deepEqual(ids('python full stack').slice(0, 1), ['python-full-stack-genai'], 'the best match is first');
 });
 
 test('the catalogue filter uses the same search and still honours the other filters', () => {

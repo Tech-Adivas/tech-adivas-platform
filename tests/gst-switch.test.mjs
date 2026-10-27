@@ -10,7 +10,7 @@ const FF = await load('fee-format'), F = await load('fee-explorer'), S = await l
 test('with GST_APPLIES false no public fee string mentions GST', () => {
   assert.equal(FF.GST_APPLIES, false);
   assert.equal(FF.FEE_NOTE, 'Course fee only.');
-  const strings = [FF.FEE_NOTE, FF.FEE_NOTE_SHORT, FF.PRICE_EXCLUSION, JSON.stringify(F.feeView(25000)), JSON.stringify(S.courseSeo({id: 'java-full-stack-ai', title: 'Java Full Stack + AI', weeks: 24, hours: 300, summary: 'Java.'}, 34900)), JSON.stringify(S.courseLd({id: 'x', title: 'X', description: 'D', fee: 8900}))];
+  const strings = [FF.FEE_NOTE, FF.FEE_NOTE_SHORT, FF.PRICE_EXCLUSION, JSON.stringify(F.feeView(25000)), JSON.stringify(S.courseSeo({id: 'java-full-stack-ai', title: 'Java Full Stack Development with AI', weeks: 24, hours: 300, summary: 'Java.'}, 34900)), JSON.stringify(S.courseLd({id: 'x', title: 'X', description: 'D', fee: 8900}))];
   for (const t of strings) assert.doesNotMatch(t.replace(/"gstLine"/g, '"line"'), /gst|goods and services/i, t);
 });
 test('the switch is one constant, and the old wording is kept for when it is turned on', () => {

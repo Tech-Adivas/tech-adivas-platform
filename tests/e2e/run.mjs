@@ -677,7 +677,7 @@ console.log('Content studio');
   ok((await U.trainer.c.get('/api/notifications')).json.items.some(n => n.kind === 'content.reviewed'), 'the author is told it was approved');
   ok((await U.trainer.c.post('/api/studio', {action: 'publish', id: st.json.id})).status === 403, 'a trainer cannot publish');
   ok((await U.academic.c.post('/api/studio', {action: 'publish', id: st.json.id})).status === 200, 'an academic head publishes it');
-  ok((await page()).includes(marker), 'visitors now see the published content');
+  ok(!(await page()).includes(marker), 'published module detail is for enrolled learners: visitors do not see it on the course page');
   const learnerCourse = await U.learner1.c.get('/api/learn?op=course&id=' + CB);
   ok(learnerCourse.status !== 200 || JSON.stringify(learnerCourse.json).includes(marker), 'enrolled learners get the published content too');
   const wd = await U.academic.c.post('/api/studio', {action: 'archive', id: st.json.id});
@@ -916,10 +916,9 @@ console.log('Search and sharing (SEO)');
     ok(!/href="\/school\/(career|ai-pathways|for\/)/.test(home.html) && /href="\/school\/help"/.test(home.html), 'the home page, header and footer link to no retired page, and to Help');
     ok(/ui-choice/.test(home.html) && /Which technology skill could open your next opportunity/.test(home.html), 'Find my course (interest chips) is on the home page'); }
   { const c = (await page('/school/courses/python-full-stack-genai')).html, mods = [...c.matchAll(/class="ui-tl__item"/g)];
-    ok(mods.length >= 4 && !/Suggested weighting|rubric|Questions about|Career support/i.test(c), 'the course page drops weighting, rubric, FAQ and the career paragraph');
+    ok(mods.length === 0 && /enrolled learners/.test(c) && !/Suggested weighting|rubric|Questions about|Career support/i.test(c), 'the course page drops weighting, rubric, FAQ and the career paragraph');
     ok(/Call me back/.test(c) && /Ask about fee and next batch/.test(c) && !/Fee to be announced/i.test(c), 'the course page has the two enquiry buttons and never says "Fee to be announced"');
-    const a = c.indexOf('<b>Python and backend development</b>'), nx = c.indexOf('Web frontend foundations', a), row = c.slice(a, nx);
-    ok(a > 0 && nx > a && /You finish with/.test(row) && !/index\.html enquiry page/.test(row), 'each module shows its own "You finish with" line'); }
+    ok(!/You finish with/.test(c) && /enrolled learners/.test(c), 'the module-by-module syllabus is replaced by a note for enrolled learners'); }
   for (const path of ['/learn', '/admin', '/parent', '/trainer']) ok(/<meta name="robots" content="noindex/.test((await page(path)).html), `${path} is marked noindex`);
 }
 
@@ -1015,10 +1014,7 @@ console.log('Website upgrade: roadmap capture and syllabus overview');
   ok((await anon.post('/api/leads', {action: 'create', name: 'Roadmap Visitor', phone: '9' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'), requestType: 'counselling', consent: false, source: 'roadmap:path-finder'})).status === 400, 'a roadmap request without consent is refused');
   const found = (await admin.get('/api/leads')).json.leads.find(l => l.phone.endsWith(rp.slice(-10)) || l.phone === rp);
   ok(found && /roadmap/.test(found.source || found.source_detail || JSON.stringify(found)), 'staff see the roadmap request with its source', JSON.stringify(found).slice(0, 200));
-  const pdf = await anon.download('/api/syllabus?course=python-full-stack-genai');
-  ok(pdf.status === 200 && /application\/pdf/.test(pdf.headers.get('content-type')) && pdf.bytes.subarray(0, 5).toString('latin1') === '%PDF-' && pdf.bytes.length > 2000, 'the syllabus overview of a public course downloads as a PDF', pdf.status + ' ' + pdf.bytes.length);
-  ok(/adivas-python-full-stack-genai-syllabus-overview\.pdf/.test((await fetch(BASE + '/api/syllabus?course=python-full-stack-genai')).headers.get('content-disposition') || ''), 'the PDF downloads with a clear file name');
-  ok((await anon.download('/api/syllabus?course=dca')).status === 404 && (await anon.download('/api/syllabus?course=nope')).status === 404 && (await anon.download('/api/syllabus')).status === 404, 'a switched-off or unknown course has no syllabus PDF');
+  ok((await anon.download('/api/syllabus?course=python-full-stack-genai')).status === 404, 'courses have no syllabus download; only programmes have a brochure');
 }
 console.log('Fee explorer and finder (owner brief 39)');
 { for (const path of ['/school/courses', '/school/contact']) {

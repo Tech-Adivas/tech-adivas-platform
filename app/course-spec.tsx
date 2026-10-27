@@ -40,8 +40,7 @@ export function CourseSpec({content, showSchool = false}: {content: CourseConten
         <h4>How you get there</h4><ol className="ui-order">{o.ship.tasks.map(x => <li key={x}>{x}</li>)}</ol></div></section>}
 
     {o.modules.length > 0 && <section id="syllabus" className="ui-sec" aria-labelledby="h-syllabus"><h2 id="h-syllabus">Syllabus</h2>
-      <ol className="ui-mods">{o.modules.map((m, i) => <li key={m.title} className="ui-tl__item"><details className="ui-mod" open={i === 0}><summary><span className="ui-mod__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span className="ui-mod__t"><small>{weeksLabel(content.modules[i]?.weeks ?? [])}</small><b>{m.title}</b></span></summary>
-        <div className="ui-mod__body"><p>{m.concept}</p>{m.finish && <p className="ui-mod__finish"><span>You finish with</span>{m.finish}</p>}</div></details></li>)}</ol>
+      <div className="ui-note" role="note"><p><b>The module-by-module syllabus and session plan are for enrolled learners.</b> A counsellor can walk you through what the course covers, the batch and the entry level.</p><a className="ui-btn ui-btn--ghost" href="#request">Ask a counsellor</a></div>
     </section>}
 
     {o.tools.length > 0 && <section id="tools" className="ui-sec" aria-labelledby="h-tools"><h2 id="h-tools">Tools</h2><ul className="ui-toollist">{o.tools.map(t => <li key={t}><Check size={16} aria-hidden="true" /><span>{t}</span></li>)}</ul></section>}

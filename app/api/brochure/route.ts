@@ -17,12 +17,14 @@ export async function POST(request: Request) {
     if (closed()) return json({error: 'Not found.'}, 404);
     const b = await readJson(request), s = (v: unknown, n = 100) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
     if (s(b.website)) return json({ok: true});   // honeypot
+    const ip = networkKey(request), limit = async () => { if (await limited('brochure:' + ip, ip === 'gateway' ? 200 : 6, 3600000)) throw new Denied(403, 'Too many requests. Please try again later or call us.'); };
+    const person = {name: b.name, phone: b.phone, email: b.email, consent: b.consent, requestType: 'enquiry'};
+    const grant = (p: string, url: string) => json({ok: true, url: url + '&t=' + encodeURIComponent(signPayload({p, exp: Date.now() + 30 * 60_000}))});
     const p = offered(s(b.programme, 60));
     if (!p) return json({error: 'This brochure is not available. A counsellor can send it to you.'}, 404);
-    const ip = networkKey(request);
-    if (await limited('brochure:' + ip, ip === 'gateway' ? 200 : 6, 3600000)) throw new Denied(403, 'Too many requests. Please try again later or call us.');
-    await createLead(database(), {name: b.name, phone: b.phone, email: b.email, consent: b.consent, requestType: 'enquiry', message: 'Brochure request: ' + p.title, source: 'brochure', landing: '/school/programmes/' + p.slug} as any);
-    return json({ok: true, url: '/api/brochure?p=' + p.slug + '&t=' + encodeURIComponent(signPayload({p: p.slug, exp: Date.now() + 30 * 60_000}))});
+    await limit();
+    await createLead(database(), {...person, message: 'Brochure request: ' + p.title, source: 'brochure', landing: '/school/programmes/' + p.slug} as any);
+    return grant(p.slug, '/api/brochure?p=' + p.slug);
   } catch (e) { return fail(e); }
 }
 

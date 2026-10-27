@@ -98,14 +98,14 @@ test('learner receipts release weekly review score and feedback only after revie
 
 test('the Python course title migration renames only that course and its stored title copies', async () => {
   const id = 'python-foundation-programming-foundation-with-python';
-  await db.query("INSERT INTO courses(id,title,category,summary,duration,fee,weeks) VALUES ($1,'Python foundation - Programming Foundation with Python','x','s','8 weeks',0,8),('python-full-stack-genai','Python Full Stack + GenAI','x','s','8 weeks',0,8) ON CONFLICT(id) DO UPDATE SET title=EXCLUDED.title", [id]);
-  await db.query("INSERT INTO assessments(id,course_id,kind,week,title,definition,created) VALUES ('pf-w1',$1,'weekly',1,'Python foundation - Programming Foundation with Python · Week 1','{}',1),('pg-w1','python-full-stack-genai','weekly',1,'Python Full Stack + GenAI · Week 1','{}',1)", [id]);
+  await db.query("INSERT INTO courses(id,title,category,summary,duration,fee,weeks) VALUES ($1,'Python foundation - Programming Foundation with Python','x','s','8 weeks',0,8),('python-full-stack-genai','Python Full Stack Development with AI','x','s','8 weeks',0,8) ON CONFLICT(id) DO UPDATE SET title=EXCLUDED.title", [id]);
+  await db.query("INSERT INTO assessments(id,course_id,kind,week,title,definition,created) VALUES ('pf-w1',$1,'weekly',1,'Python foundation - Programming Foundation with Python · Week 1','{}',1),('pg-w1','python-full-stack-genai','weekly',1,'Python Full Stack Development with AI · Week 1','{}',1)", [id]);
   const {readFileSync} = await import('node:fs');
   await db.exec(readFileSync('gcp/migrations/030_python_foundation_title.sql', 'utf8'));
   assert.equal((await db.query('SELECT title FROM courses WHERE id=$1', [id])).rows[0].title, 'Python Foundation');
   assert.equal((await db.query("SELECT title FROM assessments WHERE id='pf-w1'")).rows[0].title, 'Python Foundation · Week 1');
-  assert.equal((await db.query("SELECT title FROM courses WHERE id='python-full-stack-genai'")).rows[0].title, 'Python Full Stack + GenAI', 'unrelated Python courses keep their names');
-  assert.equal((await db.query("SELECT title FROM assessments WHERE id='pg-w1'")).rows[0].title, 'Python Full Stack + GenAI · Week 1');
+  assert.equal((await db.query("SELECT title FROM courses WHERE id='python-full-stack-genai'")).rows[0].title, 'Python Full Stack Development with AI', 'unrelated Python courses keep their names');
+  assert.equal((await db.query("SELECT title FROM assessments WHERE id='pg-w1'")).rows[0].title, 'Python Full Stack Development with AI · Week 1');
 });
 
 test('the months migration rewrites only the exact old duration text and keeps the numeric weeks', async () => {

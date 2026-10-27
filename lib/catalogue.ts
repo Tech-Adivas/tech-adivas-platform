@@ -630,7 +630,7 @@ const existingCatalogue = [
   },
   {
     "id": "java-full-stack-ai",
-    "title": "Java Full Stack + AI",
+    "title": "Java Full Stack Development with AI",
     "category": "Programming",
     "duration": "6 months · 312 training hrs",
     "hours": 312,
@@ -668,7 +668,7 @@ const existingCatalogue = [
   },
   {
     "id": "python-full-stack-genai",
-    "title": "Python Full Stack + GenAI",
+    "title": "Python Full Stack Development with AI",
     "category": "Programming",
     "duration": "6 months · 312 training hrs",
     "hours": 312,
