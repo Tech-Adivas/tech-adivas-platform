@@ -1,19 +1,21 @@
 import {EducationHeader, EducationFooter} from '@/app/education';
 import {pageMeta} from '@/lib/seo';
 import '@/app/styles/ui.css';
+import {ClipboardList, MailCheck, Wrench, PhoneCall, BadgeCheck, CalendarClock, CalendarRange, Briefcase} from 'lucide-react';
+import {Timeline, Features} from '@/app/page-blocks';
 export const metadata = pageMeta({title: 'Admissions', description: 'Admission is by diagnostic, not by payment. Small cohorts, instalment plans and a counsellor to confirm fee and intake.', path: '/school/admissions'});
 
 const steps = [
-  ['Take the diagnostic', 'Fifteen practical questions at your level. No payment, and no score is shown.'],
-  ['Verify your email', 'This unlocks your personal starting roadmap.'],
-  ['Visit a Saturday clinic', 'Meet the engineers and try a real debugging session as our guest.'],
-  ['Talk to a counsellor', 'Confirm the right programme, the fee and the next intake.'],
-  ['Confirm your place', 'Pay the first instalment once your place is offered.'],
+  {icon: ClipboardList, t: 'Take the diagnostic', d: 'Fifteen practical questions at your level. No payment, and no score is shown.'},
+  {icon: MailCheck, t: 'Verify your email', d: 'This unlocks your personal starting roadmap.'},
+  {icon: Wrench, t: 'Visit a Saturday clinic', d: 'Meet the engineers and try a real debugging session as our guest.'},
+  {icon: PhoneCall, t: 'Talk to a counsellor', d: 'Confirm the right programme, the fee and the next intake.'},
+  {icon: BadgeCheck, t: 'Confirm your place', d: 'Pay the first instalment once your place is offered.'},
 ];
 const plans = [
-  ['Short learner programmes', 'Two instalments: half on admission, half at the midpoint.'],
-  ['Programmes of 8–10 weeks', 'Three instalments: 30% on admission, 40% at about one third of the programme, 30% before the final defence.'],
-  ['Executive weekend programmes', 'Three instalments: 40% on admission, 30% at the midpoint, 30% before the final defence.'],
+  {icon: CalendarClock, t: 'Short learner programmes', d: 'Two instalments: half on admission, half at the midpoint.'},
+  {icon: CalendarRange, t: 'Programmes of 8–10 weeks', d: 'Three instalments: 30% on admission, 40% at about one third of the programme, 30% before the final defence.'},
+  {icon: Briefcase, t: 'Executive weekend programmes', d: 'Three instalments: 40% on admission, 30% at the midpoint, 30% before the final defence.'},
 ];
 
 export default function Page() {
@@ -27,11 +29,11 @@ export default function Page() {
       <p className="ui-actions"><a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a><a className="ui-btn ui-btn--ghost" href="/school/contact?interest=Admissions">Talk to a counsellor</a></p>
 
       <section className="ui-sec" aria-labelledby="ad-steps"><h2 id="ad-steps">How admission works</h2>
-        <ol className="ui-steps">{steps.map(([h, d], i) => <li key={h}><p><b>Step {i + 1}</b> <strong>{h}</strong></p><p>{d}</p></li>)}</ol></section>
+        <Timeline items={steps} /></section>
 
       <section className="ui-sec" aria-labelledby="ad-fees"><h2 id="ad-fees">Fees and instalments</h2>
         <p>The full fee and the instalment schedule are shown together, with no hidden charges. A counsellor confirms the fee and the next intake for your programme.</p>
-        <ul className="ui-cards">{plans.map(([h, d]) => <li key={h}><strong>{h}</strong><span>{d}</span></li>)}</ul>
+        <Features items={plans} cols={3} />
         <p className="ui-hint">Refund terms are given to you in writing before you pay anything.</p></section>
     </div></main><EducationFooter /></>;
 }

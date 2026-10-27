@@ -1,6 +1,8 @@
 import {EducationHeader, EducationFooter} from '@/app/education';
 import {pageMeta} from '@/lib/seo';
 import '@/app/styles/ui.css';
+import {GitCommitHorizontal, Video, FileText, BarChart3} from 'lucide-react';
+import {Features} from '@/app/page-blocks';
 export const metadata = pageMeta({title: 'Proof of competence', description: 'See how ADIVAS learners show their work: a sample AI audit log, and verifiable artefacts added after each cohort defence.', path: '/school/proof'});
 
 /** Written by the school as a teaching sample. It is not a learner's record. */
@@ -9,10 +11,10 @@ const sample = [
   {t: '2026-11-03 15:40', task: 'Explain why the report total is lower than the till total', ai: 'Said the difference was rounding.', d: 'Rejected', ev: 'The gap is ₹4,180, far too large for rounding. Found 12 refunds stored as negative rows that the report filter dropped.'},
 ];
 const later = [
-  ['Commit trail', 'A learner’s commit history from a capstone repository, with a link to the public repository.'],
-  ['Defence clip', 'A 60-second excerpt of an oral defence: the panel’s question, the answer and the follow-up.'],
-  ['Field handover memo', 'An anonymised memo from a One Street, One Solution pilot: baseline, change, results and rollback plan.'],
-  ['Cohort facts', 'Dated numbers on cohorts run and defences passed, with how each was measured.'],
+  {icon: GitCommitHorizontal, t: 'Commit trail', d: 'A learner’s commit history from a capstone repository, with a link to the public repository.'},
+  {icon: Video, t: 'Defence clip', d: 'A 60-second excerpt of an oral defence: the panel’s question, the answer and the follow-up.'},
+  {icon: FileText, t: 'Field handover memo', d: 'An anonymised memo from a One Street, One Solution pilot: baseline, change, results and rollback plan.'},
+  {icon: BarChart3, t: 'Cohort facts', d: 'Dated numbers on cohorts run and defences passed, with how each was measured.'},
 ];
 
 export default function Page() {
@@ -27,11 +29,10 @@ export default function Page() {
       <section aria-labelledby="pf-log" className="ui-sec">
         <h2 id="pf-log">A sample AI audit log</h2>
         <p className="ui-hint">Written by ADIVAS as a teaching sample. It is not a learner&rsquo;s record.</p>
-        <ol className="ui-steps">{sample.map(e => <li key={e.t}>
-          <time>{e.t}</time>
-          <p><b>Task</b> {e.task}</p><p><b>AI said</b> {e.ai}</p>
-          <p><b>Decision</b> <span className={'ui-tag ' + e.d.toLowerCase()}>{e.d}</span></p>
-          <p><b>Evidence</b> {e.ev}</p>
+        <ol className="ui-log">{sample.map(e => <li key={e.t}>
+          <header><time>{e.t}</time><span className={'ui-tag ' + e.d.toLowerCase()}>{e.d}</span></header>
+          <h3>{e.task}</h3>
+          <dl><dt>AI said</dt><dd>{e.ai}</dd><dt>Evidence</dt><dd>{e.ev}</dd></dl>
         </li>)}</ol>
         <a className="ui-btn ui-btn--ghost" href="/ai-audit-log-template.md" download>Download the template</a>
       </section>
@@ -39,7 +40,7 @@ export default function Page() {
       <section aria-labelledby="pf-next" className="ui-sec">
         <h2 id="pf-next">Added after each cohort defence</h2>
         <p>These appear here only when a learner or merchant has agreed in writing and the evidence can be checked. Nothing is shown until it exists.</p>
-        <ul className="ui-cards">{later.map(([h, d]) => <li key={h}><strong>{h}</strong><span>{d}</span></li>)}</ul>
+        <Features items={later} cols={2} />
       </section>
     </div></main><EducationFooter /></>;
 }

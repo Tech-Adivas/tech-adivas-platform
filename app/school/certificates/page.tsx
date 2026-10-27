@@ -4,6 +4,8 @@ import {JsonLd} from '@/app/json-ld';
 import {breadcrumbLd, pageMeta, siteBase} from '@/lib/seo';
 import {TrackView} from '@/app/track';
 import {CredentialPreview} from './credential-preview';
+import {QrCode, SearchCheck, ShieldAlert, UserRound} from 'lucide-react';
+import {Timeline} from '@/app/page-blocks';
 import '@/app/careers.css';
 import '@/app/styles/ui.css';
 
@@ -42,12 +44,12 @@ export default async function CertificatesPage() {
       </section>
 
       <section className="ui-sec" aria-labelledby="cp-qr"><h2 id="cp-qr">How QR verification works</h2>
-        <ol className="ui-steps">
-          <li><p><b>Step 1</b> The QR code on a certificate opens the public page <code>/verify/&lt;certificate ID&gt;</code> on the ADIVAS website. You can also type the ID on the <a href="/verify">verification page</a>.</p></li>
-          <li><p><b>Step 2</b> The page looks the ID up in ADIVAS records. If the certificate exists and has not been withdrawn, it shows the learner&rsquo;s name, the course, the issue date and the issuer.</p></li>
-          <li><p><b>Step 3</b> If the institute has withdrawn the certificate, the page says so. If the ID is unknown, it says no certificate was found.</p></li>
-          <li><p><b>Step 4</b> Learners under school age are shown by first name and last initial only.</p></li>
-        </ol>
+        <Timeline items={[
+          {icon: QrCode, t: 'Scan or type the ID', d: <>The QR code on a certificate opens the public page <code>/verify/&lt;certificate ID&gt;</code> on the ADIVAS website. You can also type the ID on the <a href="/verify">verification page</a>.</>},
+          {icon: SearchCheck, t: 'We look it up in ADIVAS records', d: 'If the certificate exists and has not been withdrawn, the page shows the learner’s name, the course, the issue date and the issuer.'},
+          {icon: ShieldAlert, t: 'Withdrawn or unknown IDs are said plainly', d: 'If the institute has withdrawn the certificate, the page says so. If the ID is unknown, it says no certificate was found.'},
+          {icon: UserRound, t: 'Young learners are protected', d: 'Learners under school age are shown by first name and last initial only.'},
+        ]} />
       </section>
 
       <section className="ui-cta"><p>See what a certificate and a portfolio can show.<span>Certificates are available to enrolled learners. Choose a course that builds work you can show.</span></p>
