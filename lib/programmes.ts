@@ -10,6 +10,8 @@ export const programmeBySlug = (slug: string) => programmes.find(p => p.slug ===
 export const tierNames = [...new Map(listedProgrammes.map(p => [p.tier, p.tierName])).entries()].sort((a, b) => a[0] - b[0]);
 /** "6 weeks · 48 h (20 I / 28 L): …" becomes "48 hours: 20 instruction, 28 guided lab". */
 export function hoursLabel(s: string) {
+  const c = s.match(/(\d+) h \((\d+) C \/ (\d+) ([SP])\)/);
+  if (c) return `${c[1]} hours: ${c[2]} in class, ${c[3]} ${c[4] === 'P' ? 'independent practice' : 'self-investigation'}`;
   const m = s.match(/(\d+) h \((\d+) I \/ (\d+) L\)/);
   return m ? `${m[1]} hours: ${m[2]} instruction, ${m[3]} guided lab` : s;
 }

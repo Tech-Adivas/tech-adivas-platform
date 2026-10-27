@@ -4,7 +4,8 @@ import {pageMeta} from '@/lib/seo';
 import {programmes, programmeBySlug, hoursLabel, capLabel, overlaps} from '@/lib/programmes';
 import {publicCourseById} from '@/lib/taxonomy';
 import {syllabi} from '@/lib/programme-syllabus';
-import '@/app/next-hero.css';
+import {SectionNav} from '@/app/section-nav';
+import '@/app/styles/ui.css';
 
 export const dynamicParams = false;
 export const generateStaticParams = () => programmes.map(p => ({code: p.slug}));
@@ -13,48 +14,57 @@ export async function generateMetadata({params}: {params: Promise<{code: string}
   return pageMeta({title: (p?.title ?? 'Programme') + '', description: p ? `${p.title}: a planned ${p.duration} ADIVAS programme with a week-by-week plan, the tools you use and a capstone you present and defend.`.slice(0, 160) : 'A planned ADIVAS programme.', path: '/school/programmes/' + (p?.slug ?? ''), noindex: true});
 }
 
+const status = (draft?: boolean, has?: boolean) => has ? (draft ? 'Draft syllabus' : 'Syllabus reviewed') : 'Outline';
+
 export default async function Page({params}: {params: Promise<{code: string}>}) {
   const p = programmeBySlug((await params).code);
   if (!p) notFound();
   const sy = syllabi[p.code], overlap = overlaps[p.code], live = overlap ? publicCourseById(overlap.courseId) : undefined;
-  const facts: [string, string][] = [['Duration', p.duration], ['Hours', hoursLabel(p.hours)], ['Cohort', p.cap ? capLabel(p.cap) : 'Small cohort'], ['Who it is for', p.audience], ['Prepares you for', p.roles]];
+  const tabs: [string, string][] = [['overview', 'Overview'], ['weeks', 'Week by week'], ...(sy ? [['sessions', 'Sessions'] as [string, string]] : []), ...(sy && !sy.draft ? [['assessment', 'Assessment'] as [string, string]] : []), ['tools', 'Tools'], ...(p.capstone ? [['capstone', 'Capstone'] as [string, string]] : [])];
   return <><EducationHeader />
-    <main id="main" className="nx"><div className="nx-wrap nx-sec">
-      <p className="nx-kick"><span className="nx-status">Planned</span> {p.code} · {p.tierName}</p>
+    <main id="main" className="ui"><header className="ui-phero"><div className="ui-phero__in">
+      <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school/learning-paths">Learning Paths</a></li><li><a href="/school/programmes">Programmes</a></li><li aria-current="page">{p.code}</li></ol>
+      <p className="ui-eyebrow">{p.tierName} <span className={'ui-chip' + (sy?.draft ? ' is-draft' : '')}>{status(sy?.draft, !!sy)}</span> <span className="ui-chip">Planned</span></p>
       <h1>{p.title}</h1>
-      {sy?.draft && <p className="nx-note" role="note" style={{display: "block", margin: "0 0 1.25rem"}}><b>Draft syllabus.</b> This plan is a first draft and has not yet been reviewed by the lead trainer. Sessions, tools and timings may change before the programme opens, and how you are assessed will be published once it is confirmed.</p>}
-      <ul className="nx-later">{facts.filter(f => f[1]).map(([h, d]) => <li key={h}><strong>{h}</strong><span>{d}</span></li>)}</ul>
-      <p className="nx-cta"><a className="nx-btn" href="/school/diagnostic">Take the diagnostic</a><a className="nx-ghost" href={'/school/contact?interest=' + encodeURIComponent(p.title)}>Ask about the next intake</a></p>
+      {sy && <p className="ui-lede">{sy.intro}</p>}
+    </div></header><div className="ui-wrap">
+      <div className="ui-grid"><div>
+        {sy?.draft && <p className="ui-note" role="note"><b>Draft syllabus.</b> This plan is a first draft and has not yet been reviewed by the lead trainer. Sessions, tools and timings may change before the programme opens, and how you are assessed will be published once it is confirmed.</p>}
+        <SectionNav items={tabs} />
 
-      {overlap && live && <section className="nx-proof" aria-labelledby="df"><h2 id="df">How this differs from our current course</h2>
-        <p>{overlap.difference}</p><p>Our current course in this area: <a href={'/school/courses/' + live.id}>{live.title.split(' - ')[0]}</a>. A counsellor will help you choose between them.</p></section>}
+        <section id="overview" className="ui-sec" aria-labelledby="h-overview"><h2 id="h-overview">Overview</h2>
+          {sy ? <div className="ui-two"><div><h3>What you can do at the end</h3><ul>{sy.outcomes.map(o => <li key={o}>{o}</li>)}</ul></div>
+            <div><h3>How a week works</h3><ul>{sy.rhythm.map(([a, b]) => <li key={a}><b>{a}:</b> {b}</li>)}</ul><h3>Ground rules</h3><ul>{sy.rules.map(r => <li key={r}>{r}</li>)}</ul></div></div>
+            : <p>{p.audience}</p>}
+          {overlap && live && <p className="ui-note"><b>How this differs from our current course.</b> {overlap.difference} Our current course in this area: <a href={'/school/courses/' + live.id}>{live.title.split(' - ')[0]}</a>. A counsellor will help you choose between them.</p>}
+        </section>
 
-      {sy ? <>
-        <section className="nx-proof" aria-labelledby="sy"><h2 id="sy">How the programme works</h2>
-          <p>{sy.intro}</p>
-          <h3>What you can do at the end</h3><ul>{sy.outcomes.map(o => <li key={o}>{o}</li>)}</ul>
-          <h3>The weekly rhythm</h3><ul>{sy.rhythm.map(([a, b]) => <li key={a}><b>{a}</b> {b}</li>)}</ul>
-          <h3>Classroom rules</h3><ul>{sy.rules.map(r => <li key={r}>{r}</li>)}</ul></section>
-        <section className="nx-proof" aria-labelledby="wk"><h2 id="wk">Week by week</h2>
-          <ol className="nx-log">{sy.cases.map(c => <li key={c.week}><p><b>Week {c.week}</b> <strong>{c.case}</strong></p><p><b>Skills</b> {c.skills}</p><p><b>Sessions</b> {c.sessions}</p></li>)}</ol></section>
-        <section className="nx-proof" aria-labelledby="ss"><h2 id="ss">Session by session</h2>
-          <p>Eighteen sessions of 120 minutes. Open a session to see its objectives, its minute-by-minute flow and what you hand in.</p>
-          {sy.sessions.map(x => <details key={x.n} className="nx-log"><summary><b>Session {x.n}</b> · Week {x.week} · {x.title}</summary>
-            <p><b>You will</b></p><ul>{x.objectives.map(o => <li key={o}>{o}</li>)}</ul>
-            <p><b>Flow (minutes)</b></p><ul>{x.flow.map(([t, a]) => <li key={t}>{t}: {a}</li>)}</ul>
-            <p><b>Materials</b> {x.materials}</p><p><b>You deliver</b> {x.output}</p></details>)}</section>
-        {!sy.draft && <section className="nx-proof" aria-labelledby="as"><h2 id="as">How you are assessed</h2>
-          <ul>{sy.assessment.map(a => <li key={a.criterion}><b>{a.criterion}</b> ({a.marks} marks): {a.looksLike}</li>)}</ul>
+        <section id="weeks" className="ui-sec" aria-labelledby="h-weeks"><h2 id="h-weeks">Week by week</h2>
+          {sy ? <table className="ui-table"><thead><tr><th>Week</th><th>Focus</th><th>Skills</th><th>Sessions</th></tr></thead><tbody>{sy.cases.map(c => <tr key={c.week}><td>Week {c.week}</td><td>{c.case}</td><td>{c.skills}</td><td>{c.sessions}</td></tr>)}</tbody></table>
+            : <table className="ui-table"><thead><tr><th>Week</th><th>You learn</th><th>You do</th><th>You deliver</th></tr></thead><tbody>{p.weeks.map(w => <tr key={w.week}><td>Week {w.week}<br /><small>{w.module}</small></td><td>{w.concepts}</td><td>{w.lab}</td><td>{w.deliverable}</td></tr>)}</tbody></table>}
+        </section>
+
+        {sy && <section id="sessions" className="ui-sec" aria-labelledby="h-sessions"><h2 id="h-sessions">Session by session</h2>
+          <p>{sy.sessions.length} sessions. Open a session to see its objectives, its minute-by-minute flow and what you hand in.{p.code === 'FOUND-PSDA' ? ' The 18 class sessions make 36 hours; the other 12 of the 48 hours are 2 hours of self-investigation each week.' : ''}</p>
+          {sy.sessions.map(x => <details key={x.n} className="ui-acc"><summary><span>Session {x.n}</span> <small>Week {x.week}</small> <span>{x.title}</span></summary><div className="in">
+            <h3>You will</h3><ul>{x.objectives.map(o => <li key={o}>{o}</li>)}</ul>
+            <h3>Flow (minutes)</h3><table className="ui-table"><tbody>{x.flow.map(([t, a]) => <tr key={t}><td>{t}</td><td>{a}</td></tr>)}</tbody></table>
+            <p><b>Materials:</b> {x.materials}</p><p><b>You deliver:</b> {x.output}</p></div></details>)}</section>}
+
+        {sy && !sy.draft && <section id="assessment" className="ui-sec" aria-labelledby="h-assessment"><h2 id="h-assessment">How you are assessed</h2>
+          <table className="ui-table"><thead><tr><th>Marks</th><th>Criterion</th><th>What strong work looks like</th></tr></thead><tbody>{sy.assessment.map(a => <tr key={a.criterion}><td>{a.marks}</td><td><b>{a.criterion}</b></td><td>{a.looksLike}</td></tr>)}</tbody></table>
           <p>{sy.weighting}</p><p>{sy.portfolio}</p></section>}
-      </> : <section className="nx-proof" aria-labelledby="wk"><h2 id="wk">Week by week</h2>
-        <ol className="nx-log">{p.weeks.map(w => <li key={w.week}>
-          <p><b>Week {w.week}</b> <strong>{w.module}</strong></p>
-          <p><b>You learn</b> {w.concepts}</p><p><b>You do</b> {w.lab}</p><p><b>You deliver</b> {w.deliverable}</p>
-        </li>)}</ol></section>}
 
-      <section className="nx-proof" aria-labelledby="st"><h2 id="st">Tools</h2><p>{p.stack}</p>{p.compute && <p className="nx-note">Compute: {p.compute}</p>}
-        <p className="nx-note">Software and compute only. No physical hardware to buy.</p></section>
-      {p.capstone && <section className="nx-proof" aria-labelledby="cp"><h2 id="cp">Capstone and defence</h2><p>{p.capstone.charAt(0).toUpperCase() + p.capstone.slice(1)}</p></section>}
-      <p className="nx-note">Planned programme. Dates, fee and intake are confirmed by a counsellor.</p>
+        <section id="tools" className="ui-sec" aria-labelledby="h-tools"><h2 id="h-tools">Tools</h2><p>{p.stack}</p>{p.compute && <p>Compute: {p.compute}</p>}
+          <p>Software and compute only. No physical hardware to buy.</p></section>
+        {p.capstone && <section id="capstone" className="ui-sec" aria-labelledby="h-capstone"><h2 id="h-capstone">Capstone and defence</h2><p>{p.capstone.charAt(0).toUpperCase() + p.capstone.slice(1)}</p></section>}
+        <p className="ui-note">Planned programme. Dates, fee and intake are confirmed by a counsellor. Unless a programme page says otherwise, first cohorts are for learners aged 18 and over.</p>
+      </div>
+      <aside className="ui-aside" aria-label="Programme facts"><dl>
+        <div><dt>Duration</dt><dd>{p.duration}</dd></div><div><dt>Hours</dt><dd>{hoursLabel(p.hours)}</dd></div><div><dt>Cohort</dt><dd>{p.cap ? capLabel(p.cap) : 'Small cohort'}</dd></div>
+        <div><dt>Who it is for</dt><dd>{p.audience}</dd></div>{p.roles && <div><dt>Builds a foundation for</dt><dd>{p.roles}</dd></div>}</dl>
+        <a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a>
+        <a className="ui-btn ui-btn--ghost" href={'/school/contact?interest=' + encodeURIComponent(p.title)}>Ask about the next intake</a></aside>
+      </div>
     </div></main><EducationFooter /></>;
 }

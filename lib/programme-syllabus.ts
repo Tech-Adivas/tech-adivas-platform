@@ -21,7 +21,7 @@ export type Syllabus = {
 const s = (n: number, week: number, title: string, objectives: string[], flow: [string, string][], materials: string, output: string): SyllabusSession => ({n, week, title, objectives, flow, materials, output});
 
 export const psdaSyllabus: Syllabus = {
-  intro: 'We do not hand out answers. Each week you get a realistic case file: synthetic data, logs, screenshots, stakeholder statements and a few misleading clues. You write hypotheses, look for evidence with spreadsheets, SQL and Python, and explain your finding to an evidence review panel.',
+  intro: 'We do not hand out answers. Each week you get a realistic case file: synthetic data, logs, screenshots, stakeholder statements and a few misleading clues. You write hypotheses, look for evidence with spreadsheets, SQL and Python, and explain your finding to an evidence review panel. No prior programming experience is needed: SQL and Python are taught step by step with guided practice.',
   outcomes: [
     'Write several hypotheses for one problem and decide what evidence each one needs.',
     'Examine data and logs with spreadsheets, basic SQL and basic Python.',
@@ -35,7 +35,7 @@ export const psdaSyllabus: Syllabus = {
     ['Third session', 'Final investigation, evidence review panel, trainer debrief'],
   ],
   rules: [
-    'The trainer never gives the answer. The trainer guides with questions.',
+    'Trainers teach each method on separate examples. During an investigation they guide you with questions and hints and do not reveal the case answer. After you submit, they explain the evidence and the reasoning.',
     'Every conclusion needs evidence. "I feel" is not enough.',
     'AI may be used where the task allows it, and every use is recorded in an AI audit log.',
     'Cases use synthetic data only. No real person\'s data is used.',
@@ -53,7 +53,7 @@ export const psdaSyllabus: Syllabus = {
       'Tell observation, hypothesis, evidence and conclusion apart',
       'Feel confirmation bias through an exercise',
       'Build a hypothesis board as a team',
-    ], [['0–15', 'Welcome and programme rules: "answers are not handed out"'], ['15–40', 'A mini-mystery without technology: teams solve it from six clue cards'], ['40–70', 'Concept: observation, hypothesis, evidence, conclusion; examples of bias'], ['70–105', 'Practice case briefing: stock register, billing data, staff statements; hypothesis board'], ['105–120', 'Reflection: which clue sent you the wrong way?']],
+    ], [['0–15', 'Welcome, programme rules and how you are assessed (including the certificate conditions)'], ['15–40', 'A mini-mystery without technology: teams solve it from six clue cards'], ['40–70', 'Concept: observation, hypothesis, evidence, conclusion; examples of bias'], ['70–105', 'Practice case briefing: stock register, billing data, staff statements; hypothesis board'], ['105–120', 'Reflection: which clue sent you the wrong way?']],
       'Clue cards, the practice case file (printed and digital), hypothesis board template, chart paper',
       'At least 3 hypotheses per team, each with the evidence it would need'),
     s(2, 1, 'Spreadsheet investigation clinic', [
@@ -120,12 +120,12 @@ export const psdaSyllabus: Syllabus = {
       'Case 3 file, two reports, raw tables',
       'A lineage diagram and hypotheses'),
     s(11, 4, 'SQL clinic 2: reconciliation', [
-      'Find duplicates with DISTINCT',
+      'Define what makes a record a duplicate and find repeated business keys',
       'Use a CTE (WITH)',
       'Handle dates and time zones, and reconcile two numbers',
-    ], [['0–10', 'Recap of SQL clinic 1'], ['10–50', 'Duplicates, DISTINCT and NULL values'], ['50–75', 'CTEs and date functions'], ['75–115', 'Reconciliation: explain the difference step by step'], ['115–120', 'Notes']],
+    ], [['0–10', 'Recap of SQL clinic 1'], ['10–50', 'Duplicates (grouped counts of repeated keys), missing values and NULLs'], ['50–75', 'CTEs and date functions'], ['75–115', 'Reconciliation: explain the difference step by step'], ['115–120', 'Notes']],
       'SQLite, the Case 3 database',
-      'A reconciliation table: total difference = cause 1 + cause 2 + …, with nothing left unexplained'),
+      'A reconciliation table: the explained difference by cause and any remaining residual (zero, within a stated tolerance, or still under investigation)'),
     s(12, 4, 'Case 3 conclusion: a shared definition', [
       'Propose a definition that both teams can accept',
       'Explain it to a non-technical stakeholder',
@@ -160,13 +160,13 @@ export const psdaSyllabus: Syllabus = {
     s(17, 6, 'Investigation and portfolio preparation', [
       'Finish the investigation',
       'Organise your case portfolio',
-    ], [['0–70', 'Investigation; trainer office hours (10 minutes per team)'], ['70–100', 'Portfolio assembly: five cases, notes, code and abandoned hypotheses'], ['100–120', 'Panel rehearsal']],
+    ], [['0–70', 'Investigation; trainer office hours (10 minutes per team)'], ['70–100', 'Portfolio assembly: six cases, notes, code and abandoned hypotheses'], ['100–120', 'Panel rehearsal']],
       'Portfolio template',
       'A draft of your case portfolio'),
     s(18, 6, 'The final evidence review panel', [
       'Justify the final conclusion with evidence',
       'Show your own understanding, not only the team\'s',
-    ], [['0–90', 'Panel: 10 minutes of explanation per team, then 5 minutes of individual questions'], ['90–110', 'Programme reflection and feedback form'], ['110–120', 'How the certificate criteria work; introduction to the field-pilot programme']],
+    ], [['0–90', 'Panel: 10 minutes per team, then about 3 minutes of individual questions for each learner'], ['90–110', 'Programme reflection and feedback form'], ['110–120', 'How the certificate criteria work; introduction to the field-pilot programme']],
       'Final rubric, feedback form',
       'Your final case portfolio and your panel score'),
   ],
@@ -174,12 +174,12 @@ export const psdaSyllabus: Syllabus = {
     {criterion: 'Quality of hypotheses', marks: 15, looksLike: 'Several testable hypotheses; you do not cling to one'},
     {criterion: 'Choosing the right evidence', marks: 20, looksLike: 'Clear on which data proves what; you spot the misleading clue'},
     {criterion: 'Technical execution', marks: 25, looksLike: 'Queries, code and analysis are correct and you can explain each one'},
-    {criterion: 'The right root cause', marks: 15, looksLike: 'The real cause, not the symptom; every cause if there are several'},
+    {criterion: 'How well your conclusion is supported', marks: 15, looksLike: 'The best-supported cause, not the symptom; alternatives you ruled out, the limits of the evidence and the next test. "Not enough evidence yet" counts when it is true'},
     {criterion: 'Honest record of abandoned hypotheses', marks: 10, looksLike: 'Evidence for why each was dropped'},
     {criterion: 'Explaining clearly', marks: 15, looksLike: 'A non-technical listener understands; questions get clear answers'},
   ],
   weighting: 'Final mark: the four weekly cases 50% (12.5% each), the final case 35%, case portfolio quality 15%. The practice case is for learning only and carries no marks. Every panel uses the same 100-mark rubric.',
-  portfolio: 'Your case portfolio holds five investigation notes (practice case and Cases 1 to 4), the final case report, your queries and code, the record of abandoned hypotheses, your Human–AI workbook and AI audit log, and a one-page self-assessment.',
+  portfolio: 'Your case portfolio holds six investigation records (the practice case, Cases 1 to 4 and the final case), your queries and code, the record of abandoned hypotheses, your Human–AI workbook and AI audit log, and a one-page self-assessment.',
 };
 
 import foundOss from './syllabus-drafts/found-oss.json';

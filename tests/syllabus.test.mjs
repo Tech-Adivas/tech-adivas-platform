@@ -39,3 +39,23 @@ test('the programmes still marked draft are the ones awaiting trainer review, an
   assert.match(page, /sy\?\.draft &&/);
   assert.match(page, /!sy\.draft && <section/, 'draft pages hide the assessment');
 });
+
+test('the hours a programme advertises add up to its session plan (the rest must be named, such as self-study or field work)', () => {
+  const mins = r => { const m = r.match(/(\d+)[–-](\d+)/); return m ? +m[2] - +m[1] : 0; };
+  for (const f of files) {
+    const d = JSON.parse(readFileSync(dir + f, 'utf8')), p = progs.find(x => x.slug === f.replace('.json', ''));
+    const sum = d.sessions.reduce((a, s) => a + s.flow.reduce((b, [r]) => b + mins(r), 0), 0) / 60, declared = +p.hours.match(/(\d+) h/)[1];
+    const named = p.hours.match(/\((\d+) C \/ \d+ [SP]\)/);
+    if (p.code === 'FOUND-OSS') assert.ok(sum < declared && /field work/.test(p.hours), 'OSS: the rest is field work');
+    else if (named) assert.equal(sum, +named[1], p.code + ': the in-class hours match the session plan');
+    else assert.equal(sum, declared, p.code + ': advertised hours match the session plan');
+  }
+});
+
+test('public pages do not invite school-age learners into the adults-only first cohorts', () => {
+  const hero = readFileSync('app/next-hero.tsx', 'utf8'), data = JSON.stringify(progs.find(p => p.code === 'FOUND-PSDA'));
+  assert.ok(!/Classes 9/.test(hero) && !/Class 11/.test(data), 'no school-age wording on the PSDA page or the hero');
+  assert.match(data, /aged 18 and over/);
+  assert.match(readFileSync('app/school/admissions/page.tsx', 'utf8'), /aged 18 and over/);
+  assert.match(JSON.stringify(progs.find(p => p.code === 'AML-DI')), /parent or guardian consent process/);
+});
