@@ -21,16 +21,17 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
   const p = programmeBySlug((await params).code);
   if (!p) notFound();
   const sy = syllabi[p.code], overlap = overlaps[p.code], live = overlap ? publicCourseById(overlap.courseId) : undefined;
-  const tabs: [string, string][] = [['overview', 'Overview'], ['weeks', 'Week by week'], ...(sy ? [['sessions', 'Sessions'] as [string, string]] : []), ...(sy && !sy.draft ? [['assessment', 'Assessment'] as [string, string]] : []), ['tools', 'Tools'], ...(p.capstone ? [['capstone', 'Capstone'] as [string, string]] : [])];
+  const tabs: [string, string][] = [['overview', 'Overview'], ['weeks', 'Week by week'], ...(sy ? [['sessions', 'Sessions'] as [string, string]] : []), ...(sy && !sy.draft ? [['assessment', 'Assessment'] as [string, string]] : []), ...(p.assessment ? [['assess', 'Assessment'] as [string, string]] : []), ['tools', 'Tools'], ...(p.included ? [['included', 'What is included'] as [string, string]] : []), ...(p.capstone ? [['capstone', 'Capstone'] as [string, string]] : [])];
   return <><EducationHeader />
     <main id="main" className="ui"><header className="ui-phero"><div className="ui-phero__in">
       <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school/learning-paths">Learning Paths</a></li><li><a href="/school/programmes">Programmes</a></li><li aria-current="page">{p.code}</li></ol>
-      <p className="ui-eyebrow">{p.tierName} <span className={'ui-chip' + (sy?.draft ? ' is-draft' : '')}>{status(sy?.draft, !!sy)}</span> <span className="ui-chip">Planned</span></p>
+      <p className="ui-eyebrow">{p.tierName} <span className={'ui-chip' + (sy?.draft ? ' is-draft' : '')}>{p.assessment ? 'Curriculum 2.2' : status(sy?.draft, !!sy)}</span> <span className="ui-chip">Planned</span></p>
       <h1>{p.title}</h1>
       {sy && <p className="ui-lede">{sy.intro}</p>}
     </div></header><div className="ui-wrap">
       <div className="ui-grid"><div>
-        {!sy && <p className="ui-note" role="note"><b>Outline.</b> This week plan comes from a planning draft that the lead trainer has not yet reviewed. Topics, tools and timings may change before the programme opens, and how you are assessed will be published once it is confirmed.</p>}
+        {!sy && p.assessment && <p className="ui-note" role="note"><b>Curriculum edition 2.2.</b> Tools, allowances and the timetable are confirmed before each cohort. Items marked proposed are not yet confirmed.</p>}
+        {!sy && !p.assessment && <p className="ui-note" role="note"><b>Outline.</b> This week plan comes from a planning draft that the lead trainer has not yet reviewed. Topics, tools and timings may change before the programme opens, and how you are assessed will be published once it is confirmed.</p>}
         {sy?.draft && <p className="ui-note" role="note"><b>Draft syllabus.</b> This plan is a first draft and has not yet been reviewed by the lead trainer. Sessions, tools and timings may change before the programme opens, and how you are assessed will be published once it is confirmed.</p>}
         <SectionNav items={tabs} />
 
@@ -57,8 +58,18 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
           <table className="ui-table"><thead><tr><th>Marks</th><th>Criterion</th><th>What strong work looks like</th></tr></thead><tbody>{sy.assessment.map(a => <tr key={a.criterion}><td>{a.marks}</td><td><b>{a.criterion}</b></td><td>{a.looksLike}</td></tr>)}</tbody></table>
           <p>{sy.weighting}</p><p>{sy.portfolio}</p></section>}
 
+        {p.assessment && <section id="assess" className="ui-sec" aria-labelledby="h-assess"><h2 id="h-assess">How you are assessed</h2>
+          <table className="ui-table"><thead><tr><th>Dimension</th><th>Weight</th><th>Evidence</th></tr></thead><tbody>{p.assessment.rows.map(([a, w, e]) => <tr key={a}><td><b>{a}</b></td><td>{w}</td><td>{e}</td></tr>)}</tbody></table>
+          <p>{p.assessment.scoring}</p><p><b>{p.assessment.passRule}</b></p>
+          <h3>Mandatory gates</h3><ul>{p.assessment.gates.map(g => <li key={g}>{g}</li>)}</ul><p>{p.assessment.gatesNote}</p>
+          <p>{p.assessment.individual}</p><p>{p.assessment.reassessment}</p></section>}
+
         <section id="tools" className="ui-sec" aria-labelledby="h-tools"><h2 id="h-tools">Tools</h2><p>{p.stack}</p>{p.compute && <p>Compute: {p.compute}</p>}
           <p>{p.hardware ?? 'Software and compute only. No physical hardware to buy.'}</p></section>
+        {p.included && <section id="included" className="ui-sec" aria-labelledby="h-included"><h2 id="h-included">What is included (proposed)</h2><p>{p.included.intro}</p>
+          <table className="ui-table"><thead><tr><th>Resource</th><th>Proposed</th><th>How it works</th></tr></thead><tbody>{p.included.rows.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table>
+          <ul>{p.included.notes.map(n => <li key={n}>{n}</li>)}</ul></section>}
+
         {p.capstone && <section id="capstone" className="ui-sec" aria-labelledby="h-capstone"><h2 id="h-capstone">Capstone and defence</h2><p>{p.capstone.charAt(0).toUpperCase() + p.capstone.slice(1)}</p></section>}
         <p className="ui-note">{p.fee ? 'Planned programme. Dates and intake are confirmed by a counsellor, who also explains the instalments and what the fee includes.' : 'Planned programme. Dates, fee and intake are confirmed by a counsellor.'} Unless a programme page says otherwise, first cohorts are for learners aged 18 and over.</p>
       </div>
