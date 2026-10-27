@@ -4,7 +4,7 @@ import {JsonLd} from '@/app/json-ld';
 import {breadcrumbLd, pageMeta, siteBase} from '@/lib/seo';
 import {TrackView} from '@/app/track';
 import {CredentialPreview} from './credential-preview';
-import {QrCode, SearchCheck, ShieldAlert, UserRound} from 'lucide-react';
+import {ArrowRight, QrCode, SearchCheck, ShieldAlert, UserRound} from 'lucide-react';
 import {Timeline} from '@/app/page-blocks';
 import '@/app/careers.css';
 import '@/app/styles/ui.css';
@@ -54,7 +54,7 @@ export default async function CertificatesPage() {
 
       <section className="ui-cta"><p>See what a certificate and a portfolio can show.<span>Certificates are available to enrolled learners. Choose a course that builds work you can show.</span></p>
         <a className="ui-btn" href="/school/path" data-ev="goal" data-ref="cred-find-course">Find a course that builds your portfolio</a></section>
-      <p><a href="/school/how-you-learn">How a course runs</a></p>
+      <p className="ui-endlink"><a href="/school/how-you-learn">How a course runs</a> <ArrowRight size={16} aria-hidden="true" /></p>
     </div></main>
     <EducationFooter />
   </>;
