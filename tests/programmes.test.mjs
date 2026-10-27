@@ -66,6 +66,8 @@ test('Agentic Software Engineering: 16 weeks, 192 hours, sixteen weekly modules,
   assert.match(p.weeks[15].deliverable, /capstone/i); assert.match(p.weeks[15].deliverable, /unseen change/i); assert.match(p.weeks[15].lab, /individual defences/i);
   assert.equal(p.cap, '12 in teams of 3'); assert.match(p.audience, /readiness check/i);
   assert.ok(p.outcomes.length >= 7 && p.intro && p.hardware, 'intro, outcomes and the hardware line are given');
+  assert.equal(p.assessment.rows.length, 7); assert.match(p.assessment.passRule, /Proposed/); assert.match(p.included.intro, /not yet a confirmed entitlement/);
+  assert.doesNotMatch(JSON.stringify(p.included), /INR|₹|\d,\d{3}/, 'no allowance amounts are published before they are confirmed');
   const all = JSON.stringify(p);
   assert.equal(p.fee, 55000, 'the owner-confirmed fee');
   assert.doesNotMatch(all.replace('"fee":55000', ''), /₹|\bfee\b|price|salary|placement|job-ready|professional certificate|first pilot|india's first/i, 'no pay, placement, certificate or pilot claim, and the fee is only the number');
