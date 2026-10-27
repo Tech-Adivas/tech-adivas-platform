@@ -1,12 +1,15 @@
 import {CONTACT_PHONE, CONTACT_PHONE_LABEL} from '@/lib/site';
+import './styles/ui.css';
 const UPDATED = '26 October 2026';
 
 /** The learner and parent privacy notice, shared by the public page and the in-portal page so both always say the same thing. It describes what the platform actually does. */
 export function PrivacyBody() {
   return (
-    <main id="main" className="container wrap policy-page" data-accent="neutral">
-      <span className="eyebrow">ADIVAS / LEARNER PRIVACY</span>
+    <main id="main" className="ui"><header className="ui-phero"><div className="ui-phero__in">
+      <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school">ADIVAS</a></li><li aria-current="page">Privacy</li></ol>
+      <p className="ui-eyebrow">ADIVAS / LEARNER PRIVACY</p>
       <h1>Your learning.<br /><span>Handled with care.</span></h1>
+    </div></header><div className="ui-wrap ui-read ui-policy">
       <p>This notice is for learners and parents of ADIVAS School of Future Technologies. Last updated {UPDATED}.</p>
 
       <section><h2>What the portal records</h2>
@@ -45,6 +48,6 @@ export function PrivacyBody() {
       <section><h2>Questions</h2>
         <p>Use fictional examples in practical work. To ask a question about your information, write to the institute or call us.</p>
         <a href={`tel:${CONTACT_PHONE}`}>Contact ADIVAS: {CONTACT_PHONE_LABEL}</a></section>
-    </main>
+    </div></main>
   );
 }

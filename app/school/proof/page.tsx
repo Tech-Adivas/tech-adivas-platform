@@ -1,6 +1,6 @@
 import {EducationHeader, EducationFooter} from '@/app/education';
 import {pageMeta} from '@/lib/seo';
-import '@/app/next-hero.css';
+import '@/app/styles/ui.css';
 export const metadata = pageMeta({title: 'Proof of competence', description: 'See how ADIVAS learners show their work: a sample AI audit log, and verifiable artefacts added after each cohort defence.', path: '/school/proof'});
 
 /** Written by the school as a teaching sample. It is not a learner's record. */
@@ -17,27 +17,29 @@ const later = [
 
 export default function Page() {
   return <><EducationHeader />
-    <main id="main" className="nx"><div className="nx-wrap nx-sec">
-      <p className="nx-kick">Proof of competence</p>
+    <main id="main" className="ui"><header className="ui-phero"><div className="ui-phero__in">
+      <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school">ADIVAS</a></li><li aria-current="page">Proof</li></ol>
+      <p className="ui-eyebrow">Proof of competence</p>
       <h1>We show the work, not star ratings.</h1>
-      <p className="nx-lede">Every learner keeps an AI audit log in their repository: what the AI suggested, what they accepted or rejected, and the evidence behind each decision. Here is how one looks.</p>
+      <p className="ui-lede">Every learner keeps an AI audit log in their repository: what the AI suggested, what they accepted or rejected, and the evidence behind each decision. Here is how one looks.</p>
+    </div></header><div className="ui-wrap">
 
-      <section aria-labelledby="pf-log" className="nx-proof">
+      <section aria-labelledby="pf-log" className="ui-sec">
         <h2 id="pf-log">A sample AI audit log</h2>
-        <p className="nx-note">Written by ADIVAS as a teaching sample. It is not a learner&rsquo;s record.</p>
-        <ol className="nx-log">{sample.map(e => <li key={e.t}>
+        <p className="ui-hint">Written by ADIVAS as a teaching sample. It is not a learner&rsquo;s record.</p>
+        <ol className="ui-steps">{sample.map(e => <li key={e.t}>
           <time>{e.t}</time>
           <p><b>Task</b> {e.task}</p><p><b>AI said</b> {e.ai}</p>
-          <p><b>Decision</b> <span className={'nx-tag ' + e.d.toLowerCase()}>{e.d}</span></p>
+          <p><b>Decision</b> <span className={'ui-tag ' + e.d.toLowerCase()}>{e.d}</span></p>
           <p><b>Evidence</b> {e.ev}</p>
         </li>)}</ol>
-        <a className="nx-ghost" href="/ai-audit-log-template.md" download>Download the template</a>
+        <a className="ui-btn ui-btn--ghost" href="/ai-audit-log-template.md" download>Download the template</a>
       </section>
 
-      <section aria-labelledby="pf-next" className="nx-proof">
+      <section aria-labelledby="pf-next" className="ui-sec">
         <h2 id="pf-next">Added after each cohort defence</h2>
         <p>These appear here only when a learner or merchant has agreed in writing and the evidence can be checked. Nothing is shown until it exists.</p>
-        <ul className="nx-later">{later.map(([h, d]) => <li key={h}><strong>{h}</strong><span>{d}</span></li>)}</ul>
+        <ul className="ui-cards">{later.map(([h, d]) => <li key={h}><strong>{h}</strong><span>{d}</span></li>)}</ul>
       </section>
     </div></main><EducationFooter /></>;
 }

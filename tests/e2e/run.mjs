@@ -910,16 +910,16 @@ console.log('Search and sharing (SEO)');
   // The concise school site: short pages, one main action, six starting courses, no empty blocks, no retired pages in the navigation.
   const words = async path => { const m = ((await page(path)).html.match(/<main[\s\S]*?<\/main>/) || [''])[0]; return m.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/\s+/).filter(Boolean).length; };
   { const home = await page('/school'), hw = await words('/school'), cw = await words('/school/courses/python-full-stack-genai');
-    ok(hw <= 600 && cw <= 800, `home stays concise (about 580 words, limit raised from 560 to 600 on 2026-10-26 for the code-autopsy panel and the four-pathway selector) and a course page about 780 now that it also shows what you ship and the roles (was 650; limit raised from 700 to 800 on 2026-10-25)`, `${hw} / ${cw}`);
+    ok(hw <= 600 && cw <= 1100, `home stays concise (about 580 words, limit raised from 560 to 600 on 2026-10-26 for the code-autopsy panel and the four-pathway selector) and a course page about 1,020 now that it follows the standard course template with outcomes, tools and what is assessed (was 780; limit raised from 800 to 1100 on 2026-10-27 at the owner's request for one template across all courses)`, `${hw} / ${cw}`);
     ok(/Get Fees &amp; Batch Details/.test(home.html) && /href="https:\/\/wa\.me\/917904490016\?text=/.test(home.html) && />Take the diagnostic</.test(home.html) && !/Skill Challenge/i.test(home.html), 'home hero has the diagnostic button and the WhatsApp counselling button, and no Skill Challenge');
     ok(['python-full-stack-genai', 'generative-ai', 'data-science', 'cloud-devops'].every(id => home.html.includes('href="/school/courses/' + id + '"')) && !/ai-explorers-kids|Ask ADIVAS|Try it in 60 seconds|Frequently|Who teaches you/i.test(home.html.match(/<main[\s\S]*?<\/main>/)[0]), 'home links the four quick-link courses (the six-course grid and the trust strip were removed) and has no Ask box, quiz or team block');
     ok(!/href="\/school\/(career|ai-pathways|for\/)/.test(home.html) && /href="\/school\/help"/.test(home.html), 'the home page, header and footer link to no retired page, and to Help');
-    ok(/ptc-choice/.test(home.html) && /Which technology skill could open your next opportunity/.test(home.html), 'Find my course (interest chips) is on the home page'); }
-  { const c = (await page('/school/courses/python-full-stack-genai')).html, mods = [...c.matchAll(/<article[^>]*><span class="co-number">(\d+)<\/span><h3>([^<]*)<\/h3>/g)];
+    ok(/ui-choice/.test(home.html) && /Which technology skill could open your next opportunity/.test(home.html), 'Find my course (interest chips) is on the home page'); }
+  { const c = (await page('/school/courses/python-full-stack-genai')).html, mods = [...c.matchAll(/class="ui-tl__item"/g)];
     ok(mods.length >= 4 && !/Suggested weighting|rubric|Questions about|Career support/i.test(c), 'the course page drops weighting, rubric, FAQ and the career paragraph');
     ok(/Call me back/.test(c) && /Ask about fee and next batch/.test(c) && !/Fee to be announced/i.test(c), 'the course page has the two enquiry buttons and never says "Fee to be announced"');
-    const a = c.indexOf('Python and backend development'), b = c.indexOf('You finish with', a), nx = c.indexOf('Web frontend foundations');
-    ok(a > 0 && b > a && b < nx && !/index\.html enquiry page/.test(c.slice(a, nx)), 'each module shows its own "You finish with" line'); }
+    const a = c.indexOf('<b>Python and backend development</b>'), nx = c.indexOf('Web frontend foundations', a), row = c.slice(a, nx);
+    ok(a > 0 && nx > a && /You finish with/.test(row) && !/index\.html enquiry page/.test(row), 'each module shows its own "You finish with" line'); }
   for (const path of ['/learn', '/admin', '/parent', '/trainer']) ok(/<meta name="robots" content="noindex/.test((await page(path)).html), `${path} is marked noindex`);
 }
 

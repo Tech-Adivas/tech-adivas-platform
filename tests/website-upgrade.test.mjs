@@ -9,7 +9,8 @@ const S = await load('seo'), T = await load('taxonomy'), P = await load('pdf-tex
 
 test('the public overview that feeds the syllabus PDF holds no private plan', () => {
   const content = C.loadCourseContent('tally-prime-gst'), overview = O.publicCourseOverview(content);
-  assert.deepEqual(Object.keys(overview).sort(), ['concepts', 'draft', 'modules', 'outcome', 'outcomes', 'prerequisites', 'project', 'reviewed', 'samples', 'ship', 'trial']);
+  assert.deepEqual(Object.keys(overview).sort(), ['assessedBy', 'concepts', 'draft', 'hours', 'hoursSplit', 'modules', 'outcome', 'outcomes', 'prerequisites', 'project', 'reviewed', 'samples', 'ship', 'tools', 'trial', 'version']);
+  assert.ok(overview.assessedBy.every(x => !/[\d%]/.test(x)), 'what is assessed is published by name only, never with marks or weights');
   const text = JSON.stringify(overview);
   assert.ok(!('rubric' in (overview.ship || {})) && !('extension' in (overview.ship || {})), 'the project rubric and extension stay private');
   assert.ok(!text.includes(content.weeks[0].lab.slice(0, 40)) && !text.includes(content.weeks[0].checkpoint.slice(0, 40)), 'no weekly lab or checkpoint');
@@ -32,9 +33,9 @@ test('flagship search titles and descriptions only claim what the course teaches
   assert.ok(!/Python/.test(S.courseSeo(T.publicCourseById('data-analytics-power-bi')).description + S.flagshipH1('data-analytics-power-bi')), 'the data course teaches no Python');
 });
 
-test('every course on a catalogue tab exists and is public', () => {
-  const src = readFileSync('app/catalogue.tsx', 'utf8'), ids = [...src.matchAll(/start: \[([^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]));
-  assert.ok(ids.length >= 10);
+test('every course in a catalogue category exists and is public', () => {
+  const src = readFileSync('lib/course-categories.ts', 'utf8'), ids = [...src.matchAll(/'([a-z0-9-]+)'/g)].map(x => x[1]).filter(id => /-/.test(id));
+  assert.ok(ids.length >= 20);
   for (const id of ids) assert.ok(T.publicCourseById(id), id + ' is a public course');
 });
 
