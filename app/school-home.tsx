@@ -4,6 +4,8 @@ import {PathFinderUi} from './path-finder-ui';
 import {WhatsAppCta} from './whatsapp-cta';
 import {TrackView} from './track';
 import {CodeAutopsy, PathwaySelector} from './next-hero';
+import {HeroArt} from './hero-art';
+import {levelLabel, durationLabel} from '@/lib/taxonomy';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
 import {listedProgrammes} from '@/lib/programmes';
@@ -34,10 +36,10 @@ const proof = [
 ];
 /** Four learning tracks, each with the real course pages that belong to it. */
 const tracks = [
-  {i: Brain, t: 'AI & Generative AI', d: 'Prompting, retrieval, agents and AI applications that you test and secure.', ids: ['generative-ai', 'ai-machine-learning']},
-  {i: CodeXml, t: 'Software & Full-Stack', d: 'Build, secure and deploy web applications from a Python or Java back end.', ids: ['python-full-stack-genai', 'java-full-stack-ai']},
-  {i: ChartColumn, t: 'Data & Analytics', d: 'Analyse data with SQL, Excel, Power BI and Python, and defend your numbers.', ids: ['data-science', 'data-analytics-power-bi']},
-  {i: Cloud, t: 'Cloud & DevOps', d: 'Containers, pipelines and deployments that you can show in a portfolio.', ids: ['cloud-devops']},
+  {i: Brain, t: 'AI & Generative AI', d: 'Build, test and secure AI.', ids: ['generative-ai', 'ai-machine-learning']},
+  {i: CodeXml, t: 'Software & Full-Stack', d: 'Ship full web applications.', ids: ['python-full-stack-genai', 'java-full-stack-ai']},
+  {i: ChartColumn, t: 'Data & Analytics', d: 'Turn data into decisions.', ids: ['data-science', 'data-analytics-power-bi']},
+  {i: Cloud, t: 'Cloud & DevOps', d: 'Deploy and run reliably.', ids: ['cloud-devops']},
 ];
 
 /** The home page: hero, the course guide, quick links, a sample activity, then short sections in the order a visitor decides. */
@@ -56,7 +58,7 @@ export async function SchoolHome() {
     <EducationHeader />
     <TrackView name="home_view" />
     <main id="main" className="ui ui-home">
-      <header className="ui-phero ui-phero--split"><div className="ui-phero__in">
+      <header className="ui-phero ui-phero--split"><HeroArt /><div className="ui-phero__in">
         <div className="ui-hero__copy">
           <p className="ui-eyebrow">ADIVAS School of Future Technologies</p>
           <h1 id="sh-h1">Build AI systems that work. <span className="ui-grad">Then defend them.</span></h1>
@@ -82,10 +84,12 @@ export async function SchoolHome() {
         <section className="ui-sec" aria-labelledby="sh-tracks">
           <p className="ui-eyebrow">Learning routes</p>
           <h2 id="sh-tracks">Pick a route.</h2>
-          <ol className="ui-cards ui-cards--4">{tracks.map((t, i) => <li key={t.t}>
-            <span className="ui-ico" aria-hidden="true"><t.i size={22} /></span><small className="ui-num">Route {i + 1}</small><b>{t.t}</b>
-            <ul className="ui-links">{t.ids.filter(id => byId(id)).map(id => <li key={id}><a href={'/school/courses/' + id}>{short(byId(id)!.title.split(' - ')[0])}<ArrowRight size={15} aria-hidden="true" /></a></li>)}</ul>
-          </li>)}</ol>
+          <ul className="ui-routes">{tracks.map(t => <li key={t.t}>
+            <header><span className="ui-ico" aria-hidden="true"><t.i size={22} /></span><div><h3>{t.t}</h3><p>{t.d}</p></div></header>
+            <ul>{t.ids.filter(id => byId(id)).map(id => { const c = byId(id)!; const lv = ['beginner', 'intermediate', 'advanced'].indexOf(String(c.level)) + 1 || 1; return <li key={id}><a href={'/school/courses/' + id}>
+              <span><b>{short(c.title.split(' - ')[0])}</b><small><i className="ui-dots" role="img" aria-label={levelLabel(c.level)}>{[1, 2, 3].map(n => <em key={n} className={n <= lv ? 'on' : ''} />)}</i>{durationLabel(c.weeks)}</small></span>
+              <ArrowRight size={18} aria-hidden="true" /></a></li>; })}</ul>
+          </li>)}</ul>
         </section>
 
         <section className="ui-sec" aria-labelledby="sh-try">
@@ -106,8 +110,6 @@ export async function SchoolHome() {
           <ul className="ui-cards ui-cards--3">{cards.filter(c => c.project).slice(0, 3).map(c => <li key={c.id}><a className="ui-card-link" href={'/school/courses/' + c.id}><span className="ui-win" aria-hidden="true"><i /><i /><i /><em>{c.id}/</em></span><b>{c.project}</b><span className="ui-go" aria-hidden="true"><ArrowRight size={18} /></span></a></li>)}</ul>
         </section>
 
-        <section className="ui-cta" aria-labelledby="sh-cta"><p><span id="sh-cta" className="ui-cta__h">Not sure which course fits you?</span><span>A counsellor confirms the fee, next batch and entry level.</span></p>
-          <div className="ui-actions"><WhatsAppCta kind="counselling" label="Talk to a counsellor" className="ui-btn ui-btn--wa" /><a className="ui-btn ui-btn--light" href="/school/contact">Visit the campus</a></div></section>
       </div>
     </main>
     <EducationFooter />
