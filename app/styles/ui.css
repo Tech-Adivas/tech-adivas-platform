@@ -615,3 +615,78 @@ body:has(.ui-phero) .ui-hd{display:flow-root}
 .ui-cc__arrow{margin-left:auto;color:var(--cat);transition:transform .18s ease-out}.ui-cc:hover .ui-cc__arrow{transform:translateX(4px)}
 .ui-cc{cursor:pointer}.ui-cc:focus-within{outline:3px solid var(--color-focus);outline-offset:2px}
 .ui-tiles--wide{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+/* =====================================================================================================================
+   Premium corporate layer (release 88): navy and white with one red accent. Replaces the violet and pink glows and the
+   candy category colours with a blue, crimson, teal and gold family, and gives every card the same depth.
+   Only the school site (data-surface=education). Nothing is forced: the selectors are specific instead.
+   ===================================================================================================================== */
+html[data-surface=education]{
+  --color-page:#F1F4FA;--color-line:#D8E0EE;--color-line-strong:#BCC8DD;--color-ink:#0B1B3A;--color-text:#2B3A55;--color-muted:#52617C;--color-brand-soft:#FDEDED;
+  --ui-night:#0B1B3A;--ui-night-2:#12294F;
+  --ui-glow-a:rgba(29,78,216,.46);--ui-glow-b:rgba(218,2,2,.26);--ui-glow-c:rgba(15,143,138,.16);
+  --ui-grad:linear-gradient(95deg,#FF8A80 0%,#FFB4AE 55%,#FFD9D4 100%);
+  --ui-card-r:20px;
+  --ui-shadow:0 1px 2px rgba(11,27,58,.05),0 12px 30px rgba(11,27,58,.08);
+  --ui-shadow-up:0 2px 4px rgba(11,27,58,.06),0 22px 48px rgba(11,27,58,.17);
+}
+html[data-surface=education][data-theme=dark]{
+  --color-page:#0A1226;--color-surface:#111B34;--color-line:#22304F;--color-line-strong:#33446B;--color-ink:#ECF1FF;--color-text:#C3CEE6;--color-muted:#93A1C2;--color-brand-soft:#2A1719;
+  --ui-night:#070E20;--ui-night-2:#0F1D3D;
+  --ui-shadow:0 1px 2px rgba(0,0,0,.45),0 12px 30px rgba(0,0,0,.4);--ui-shadow-up:0 2px 4px rgba(0,0,0,.5),0 22px 48px rgba(0,0,0,.55);
+}
+html[data-surface=education] .ui-ft{background:var(--ui-night)}
+/* course categories: one family, deep enough for white text */
+html[data-surface=education] [data-cat=software]{--cat:#1D4ED8}
+html[data-surface=education] [data-cat=genai]{--cat:#C81D25}
+html[data-surface=education] [data-cat=data]{--cat:#0F8F8A}
+html[data-surface=education] [data-cat=work]{--cat:#B7791F}
+html[data-surface=education] [data-cat=young]{--cat:#2F8F5B}
+html[data-surface=education] [data-cat=all]{--cat:#0B1B3A}
+html[data-surface=education][data-theme=dark] [data-cat=software]{--cat:#4C7BFF}
+html[data-surface=education][data-theme=dark] [data-cat=genai]{--cat:#FF6B64}
+html[data-surface=education][data-theme=dark] [data-cat=data]{--cat:#2DD4BF}
+html[data-surface=education][data-theme=dark] [data-cat=work]{--cat:#F5B544}
+html[data-surface=education][data-theme=dark] [data-cat=young]{--cat:#4ADE80}
+html[data-surface=education][data-theme=dark] [data-cat=all]{--cat:#8FA6D9}
+/* course card: a deep header with a fine dot texture, an accent edge on "You ship", a clear fee line */
+html[data-surface=education] .ui-cc{border-color:var(--color-line);border-radius:var(--ui-card-r)}
+html[data-surface=education] .ui-cc .ui-cc__art{background:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.5px) 0 0/14px 14px,radial-gradient(70% 120% at 100% 0%,color-mix(in srgb,var(--cat) 55%,#ffffff),transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--cat) 62%,#0B1B3A),var(--cat))}
+html[data-surface=education] .ui-cc .ui-cc__ship{border-left:3px solid var(--cat);border-radius:4px 12px 12px 4px;background:color-mix(in srgb,var(--cat) 7%,var(--color-surface))}
+html[data-surface=education] .ui-cc .ui-cc__fee b{font-size:1.25rem;letter-spacing:-.01em}
+html[data-surface=education] .ui-cc:hover{border-color:color-mix(in srgb,var(--cat) 55%,var(--color-line))}
+html[data-surface=education] .ui-cc:hover .ui-cc__go{background:var(--color-brand);color:#fff}
+/* category tiles */
+html[data-surface=education] .ui-cats button{border-radius:var(--ui-card-r);box-shadow:var(--ui-shadow)}
+html[data-surface=education] .ui-cats__ic,html[data-surface=education] .ui-cc__ic{background:linear-gradient(135deg,color-mix(in srgb,var(--cat,#0B1B3A) 70%,#0B1B3A),var(--cat,#0B1B3A))}
+/* the four "where are you starting from" tiles and other panels: navy-family tints, not pastel colours */
+html[data-surface=education] .ui-ps .ui-opts button:nth-child(1){background:linear-gradient(160deg,rgba(29,78,216,.12),transparent 70%),var(--color-surface)}
+html[data-surface=education] .ui-ps .ui-opts button:nth-child(2){background:linear-gradient(160deg,rgba(200,29,37,.11),transparent 70%),var(--color-surface)}
+html[data-surface=education] .ui-ps .ui-opts button:nth-child(3){background:linear-gradient(160deg,rgba(15,143,138,.12),transparent 70%),var(--color-surface)}
+html[data-surface=education] .ui-ps .ui-opts button:nth-child(4){background:linear-gradient(160deg,rgba(183,121,31,.13),transparent 70%),var(--color-surface)}
+/* white cards share one depth, a thin top edge and a clear hover */
+html[data-surface=education] .ui-panel,html[data-surface=education] .ui-cards>li,html[data-surface=education] .ui-steps li,html[data-surface=education] .ui-aside,html[data-surface=education] .ui-faq>div{border:1px solid var(--color-line);background:var(--color-surface);box-shadow:var(--ui-shadow)}
+html[data-surface=education] .ui-cards>li{border-top:3px solid var(--color-ink)}
+html[data-surface=education] .ui-cards>li:hover{border-color:var(--color-line-strong);border-top-color:var(--color-brand)}
+html[data-surface=education][data-theme=dark] .ui-cards>li{border-top-color:#8FA6D9}
+/* programme groups: a navy header band */
+html[data-surface=education] .ui-path{border-color:var(--color-line);box-shadow:var(--ui-shadow)}
+html[data-surface=education] .ui-path>header{background:linear-gradient(135deg,var(--ui-night),var(--ui-night-2));border-bottom:0;border-top:3px solid var(--color-brand);color:#fff}
+html[data-surface=education] .ui-path>header h2,html[data-surface=education] .ui-path>header h3{color:#fff}
+html[data-surface=education] .ui-path header span{color:#B8C6E6}
+html[data-surface=education] .ui-row:hover{background:color-mix(in srgb,var(--color-brand) 5%,var(--color-surface))}
+/* buttons and call-outs */
+html[data-surface=education] .ui-btn--ghost{border-color:var(--color-line-strong)}
+html[data-surface=education] .ui-note{border-left-color:var(--color-brand);background:var(--color-surface);box-shadow:var(--ui-shadow)}
+html[data-surface=education] .ui-cta{box-shadow:0 18px 44px rgba(11,27,58,.32)}
+/* a full-width navy band to break up the page; its cards are solid navy panels */
+html[data-surface=education] .ui-sec--navy{position:relative;background:var(--ui-night);box-shadow:0 0 0 100vmax var(--ui-night);clip-path:inset(0 -100vmax);padding:52px 0;margin:28px 0;color:#C3CEE6}
+html[data-surface=education] .ui-sec--navy h2{color:#fff}
+html[data-surface=education] .ui-sec--navy .ui-eyebrow{color:#FFA39B}
+html[data-surface=education] .ui-sec--navy .ui-cards>li{background:#12294F;border:1px solid #243A66;border-top:3px solid #FF6B64;box-shadow:0 14px 30px rgba(0,0,0,.28);color:#C3CEE6}
+html[data-surface=education] .ui-sec--navy .ui-cards>li:hover{border-color:#3A5390;border-top-color:#FF8A80}
+html[data-surface=education] .ui-sec--navy .ui-cards b{color:#fff}
+html[data-surface=education] .ui-sec--navy .ui-cards span{color:#C3CEE6}
+html[data-surface=education] .ui-sec--navy .ui-bignum{color:transparent}
+html[data-surface=education] .ui-sec--navy a.ui-more{color:#fff}
+html[data-surface=education] .ui-sec--navy p{color:#C3CEE6}

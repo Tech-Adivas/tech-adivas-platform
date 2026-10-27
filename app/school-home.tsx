@@ -1,7 +1,7 @@
 import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, Users, Brain, CodeXml, ChartColumn, Cloud} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
 import {PathFinderUi} from './path-finder-ui';
-import {WhatsAppCta, StickyWhatsApp} from './whatsapp-cta';
+import {WhatsAppCta} from './whatsapp-cta';
 import {TrackView} from './track';
 import {CodeAutopsy, PathwaySelector} from './next-hero';
 import {SampleActivity} from './sample-activity';
@@ -94,7 +94,7 @@ export async function SchoolHome() {
           <SampleActivity picks={picks} />
         </section>
 
-        <section className="ui-sec" aria-labelledby="sh-why">
+        <section className="ui-sec ui-sec--navy" aria-labelledby="sh-why">
           <p className="ui-eyebrow">The ADIVAS way</p>
           <h2 id="sh-why">Three promises you can check.</h2>
           <ol className="ui-cards ui-cards--3">{different.map((x, i) => <li key={x.t}><span className="ui-bignum ui-grad" aria-hidden="true">{'0' + (i + 1)}</span><b>{x.t}</b><span>{x.d}</span><a className="ui-more" href={x.href}>{x.cta} <ArrowRight size={15} aria-hidden="true" /></a></li>)}</ol>
@@ -110,7 +110,6 @@ export async function SchoolHome() {
           <div className="ui-actions"><WhatsAppCta kind="counselling" label="Talk to a counsellor" className="ui-btn ui-btn--wa" /><a className="ui-btn ui-btn--light" href="/school/contact">Visit the campus</a></div></section>
       </div>
     </main>
-    <StickyWhatsApp />
     <EducationFooter />
   </>;
 }

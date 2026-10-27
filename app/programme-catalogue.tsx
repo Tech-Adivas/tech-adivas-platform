@@ -1,10 +1,11 @@
 'use client';
+import {rupees} from '@/lib/fee-format';
 import {useState} from 'react';
 import {Search, Layers, Sprout, Network, Rocket, Crown, ArrowRight} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
 import './styles/ui.css';
 
-export type ProgRow = {code: string; slug: string; title: string; tier: number; tierName: string; audience: string; duration: string; hours: string; status: string};
+export type ProgRow = {code: string; slug: string; title: string; tier: number; tierName: string; audience: string; duration: string; hours: string; fee?: number; status: string};
 const ICON = [Sprout, Network, Rocket, Crown];
 const CAT = ['software', 'genai', 'data', 'work'];
 
@@ -34,7 +35,7 @@ export function ProgrammeCatalogue({rows, tiers}: {rows: ProgRow[]; tiers: [numb
             <div className="ui-cc__art" aria-hidden="true"><span className="ui-cc__cat">{p.code}</span><span className="ui-cc__badge">Planned</span></div>
             <h2><a href={'/school/programmes/' + p.slug}>{p.title}</a></h2>
             <p className="ui-cc__out">{p.audience}</p>
-            <ul className="ui-cc__meta" aria-label="Programme facts"><li>{p.duration}</li><li>{p.hours}</li><li>{p.status}</li></ul>
+            <ul className="ui-cc__meta" aria-label="Programme facts"><li>{p.duration}</li><li>{p.hours}</li><li>{p.status}</li>{p.fee && <li><b>{rupees(p.fee)}</b></li>}</ul>
             <div className="ui-cc__ship ui-cc__ship--none" aria-hidden="true" />
             <div className="ui-cc__foot"><span /><ArrowRight className="ui-cc__arrow" size={18} aria-hidden="true" /></div>
           </article></li>; })}
