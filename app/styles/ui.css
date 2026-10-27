@@ -416,13 +416,11 @@ html[data-theme=dark] .ui{--ui-shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(
 .ui-phero--course .ui-phero__in{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}
 .ui-phero--course h1{font-size:clamp(2rem,4vw,3.1rem);max-width:22ch}
 .ui-phero--course .ui-eyebrow a{color:inherit;text-decoration:none}.ui-phero--course .ui-eyebrow a:hover{text-decoration:underline}
-.ui-hero-art{position:relative;display:grid;place-items:center;min-height:260px;border-radius:28px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow:hidden;animation:ui-float 6s ease-in-out infinite}
 .ui-hero-art__glow{position:absolute;inset:auto -20% -40% auto;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cat,#6366f1) 55%,transparent),transparent)}
 .ui-hero-art__svg{position:relative;width:min(220px,70%);height:auto;color:#fff;--ca-b:#ffffff;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
 .ui-hero-art .ca .w{fill:#0e1630}
 @keyframes ui-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media (max-width:960px){.ui-phero--course .ui-phero__in{grid-template-columns:minmax(0,1fr)}.ui-hero-art{display:none}}
-@media (prefers-reduced-motion:reduce){.ui-hero-art{animation:none}}
 /* scroll-aware section bar, timeline rail */
 .ui-tabs a[aria-current=true]{background:var(--color-ink);color:var(--color-surface)}
 .ui-tl{--rail:calc(24px)}.ui-tl::before{content:"";position:absolute;left:23px;top:30px;bottom:30px;width:2px;background:linear-gradient(var(--color-line-strong),transparent)}
@@ -465,7 +463,6 @@ body:has(.ui-phero) .ui-nav a.nav-cta{border-radius:999px}
 @media (max-width:860px){.ui-statband ul{grid-template-columns:repeat(2,minmax(0,1fr))}.ui-statband{margin-top:-36px}}
 .ui-orbit{position:absolute;inset:0;pointer-events:none}.ui-orbit span{position:absolute;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(11,18,38,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#e8ecfa;font-size:.8125rem;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.35);animation:ui-float 5s ease-in-out infinite}
 .ui-orbit span:nth-child(1){top:12%;left:-4%}.ui-orbit span:nth-child(2){top:44%;right:-6%;animation-delay:-1.6s}.ui-orbit span:nth-child(3){bottom:10%;left:6%;animation-delay:-3.2s}
-.ui-hero-art{overflow:visible;min-height:300px;animation:none;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .ui-hero-art__card{position:relative;display:grid;place-items:center;width:min(300px,86%);aspect-ratio:1;border-radius:34px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:ui-float 7s ease-in-out infinite;box-shadow:0 30px 70px rgba(0,0,0,.4)}
 @media (max-width:960px){.ui-orbit{display:none}}
 .ui-mods{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -866,13 +863,8 @@ html[data-surface=education] .ui .lf.lf-done{text-align:left}
 html[data-surface=education] .ui .lf-done h3{color:var(--color-ok)}
 
 /* 13. release 89: hero graphic, routes, aligned card arrows, tighter page end */
-html[data-surface=education] .ui-phero::before{background-image:radial-gradient(60% 80% at 80% 30%,rgba(127,166,255,.16),transparent 70%),radial-gradient(40% 60% at 95% 90%,rgba(255,138,128,.12),transparent 70%);background-size:auto;-webkit-mask-image:none;mask-image:none}
-.ui-hero-art{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9}
-.ui-hero-art svg{width:100%;height:100%;display:block}
-.ui-hero-art .ha-pulse{transform-box:fill-box;transform-origin:center;animation:ha-pulse 4.5s ease-in-out infinite}
-@keyframes ha-pulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
-@media (prefers-reduced-motion:reduce){.ui-hero-art .ha-pulse{animation:none}}
-@media (max-width:980px){.ui-hero-art{opacity:.35}}
+html[data-surface=education] .ui-phero::before{background:url(/hero-network.svg) right center/auto 118% no-repeat,radial-gradient(60% 90% at 85% 40%,rgba(127,166,255,.16),transparent 70%);-webkit-mask-image:none;mask-image:none}
+@media (max-width:980px){html[data-surface=education] .ui-phero::before{opacity:.4;background-position:right -120px center}}
 .ui-cards .ui-card-link{display:flex;flex-direction:column;height:100%;gap:6px}
 .ui-cards .ui-card-link .ui-go{margin-top:auto;margin-bottom:0;flex:none}
 .ui-cards .ui-card-link b{flex:none}
@@ -892,3 +884,12 @@ html[data-surface=education] .ui-phero::before{background-image:radial-gradient(
 .ui-dots em.on{background:var(--color-brand)}
 @media (max-width:760px){.ui-routes{grid-template-columns:minmax(0,1fr)}}
 .ui .ui-wrap{padding-bottom:24px}.ui .ui-wrap>:last-child,.ui-home .ui-wrap>.ui-sec:last-child{margin-bottom:0}
+
+/* release 89b: code card without scrollbar, menu above the header hairline, compact cards, one-pathway catalogue */
+.ui-term pre{overflow:hidden}.ui-term code{white-space:pre-wrap;word-break:break-word;padding-left:1.9em;text-indent:-1.9em}
+body:has(.ui-phero) .ui-hd::after{z-index:0}.ui-hd__in{position:relative;z-index:1}.ui-dd__menu{z-index:70}
+html[data-surface=education] .ui-cc .ui-cc__art{height:64px}
+.ui .ui-cc__art .ca{width:70px;height:70px;bottom:-10px}
+.ui-cc__out{-webkit-line-clamp:2}.ui-cc{gap:6px;padding:0 16px 14px}.ui-courses--3{gap:14px}
+.ui-cc__ship{padding:7px 10px}.ui-cc__foot{padding-top:2px}
+@media (min-width:1101px){.ui-dd__menu{top:calc(100% + 12px)}.ui-dd__menu::before{content:"";position:absolute;inset:-14px 0 auto 0;height:14px}}
