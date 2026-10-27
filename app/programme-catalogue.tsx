@@ -21,15 +21,15 @@ export function ProgrammeCatalogue({rows, tiers}: {rows: ProgRow[]; tiers: [numb
         <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school">ADIVAS</a></li><li><a href="/school/learning-paths">Learning Paths</a></li><li aria-current="page">Programmes</li></ol>
         <p className="ui-eyebrow">Programmes</p>
         <h1>Programmes that end in a capstone <span className="ui-grad">you defend.</span></h1>
-        <p className="ui-lede">{rows.length} planned programmes in {tiers.length} pathways. A counsellor confirms intake dates; <a href="/school/diagnostic">take the diagnostic</a> to find your starting point.</p>
+        <p className="ui-lede">{rows.length} planned {rows.length === 1 ? 'programme' : 'programmes'}{tiers.length > 1 ? ` in ${tiers.length} pathways` : ''}. A counsellor confirms intake dates; <a href="/school/diagnostic">take the diagnostic</a> to find your starting point.</p>
         <label className="ui-herosearch sf"><Search size={20} aria-hidden="true" /><span className="sr-only">Search programmes</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search programmes…" maxLength={80} /></label>
       </div></header>
       <div className="ui-wrap">
-        <nav className="ui-cats ui-cats--4" aria-label="Pathways">
+        {tiers.length > 1 && <nav className="ui-cats ui-cats--4" aria-label="Pathways">
           <button type="button" aria-pressed={tier === null} onClick={() => setTier(null)}><span className="ui-cats__ic" data-cat="all"><Layers size={20} aria-hidden="true" /></span><b>All pathways</b><small>{inTier(null).length} programmes</small></button>
           {tiers.map(([t, name], i) => { const Icon = ICON[i % 4]; return <button key={t} type="button" data-cat={CAT[i % 4]} aria-pressed={tier === t} onClick={() => setTier(tier === t ? null : t)}><span className="ui-cats__ic" data-cat={CAT[i % 4]}><Icon size={20} aria-hidden="true" /></span><b>{name}</b><small>{inTier(t).length} programmes</small></button>; })}
-        </nav>
-        <div className="ui-bar"><p role="status" aria-live="polite">{list.length} of {rows.length} programmes</p></div>
+        </nav>}
+        <div className="ui-bar"><p role="status" aria-live="polite">{list.length} of {rows.length} {rows.length === 1 ? 'programme' : 'programmes'}</p></div>
         <ul className="ui-courses ui-courses--3" key={tier + '|' + term}>
           {list.map((p, i) => { const ti = tiers.findIndex(x => x[0] === p.tier), cat = CAT[ti % 4]; return <li key={p.code} style={{['--i' as string]: Math.min(i, 12)}}><article className="ui-cc" data-cat={cat}>
             <div className="ui-cc__art" aria-hidden="true"><span className="ui-cc__cat">{p.code}</span><span className="ui-cc__badge">Planned</span></div>

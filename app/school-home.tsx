@@ -4,7 +4,6 @@ import {PathFinderUi} from './path-finder-ui';
 import {WhatsAppCta} from './whatsapp-cta';
 import {TrackView} from './track';
 import {CodeAutopsy, PathwaySelector} from './next-hero';
-import {HeroArt} from './hero-art';
 import {levelLabel, durationLabel} from '@/lib/taxonomy';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
@@ -58,7 +57,7 @@ export async function SchoolHome() {
     <EducationHeader />
     <TrackView name="home_view" />
     <main id="main" className="ui ui-home">
-      <header className="ui-phero ui-phero--split"><HeroArt /><div className="ui-phero__in">
+      <header className="ui-phero ui-phero--split"><div className="ui-phero__in">
         <div className="ui-hero__copy">
           <p className="ui-eyebrow">ADIVAS School of Future Technologies</p>
           <h1 id="sh-h1">Build AI systems that work. <span className="ui-grad">Then defend them.</span></h1>
