@@ -11,4 +11,3 @@ export function WhatsAppCta({kind, course, courseId, interest, mode, plan, offer
   </a>;
 }
 
-export {StickyWhatsApp} from './sticky-whatsapp';
