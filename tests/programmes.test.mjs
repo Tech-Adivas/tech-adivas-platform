@@ -7,8 +7,8 @@ const src = f => readFileSync(f, 'utf8');
 // Public pages and copy written for the planned programmes and the new school home.
 const PUBLIC = ['app/school-home.tsx', 'app/programme-pathways.tsx', 'app/school/admissions/page.tsx', 'app/school/clinic/page.tsx', 'app/school/proof/page.tsx', 'app/school/programmes/page.tsx', 'app/school/programmes/[code]/page.tsx', 'app/school/diagnostic/page.tsx', 'app/diagnostic-funnel.tsx', 'app/next-hero.tsx', 'app/school/page.tsx'];
 
-test('the eleven planned programmes are complete and carry no fee', () => {
-  assert.equal(data.length, 11);
+test('the twelve planned programmes are complete and carry no fee', () => {
+  assert.equal(data.length, 12);
   assert.deepEqual([...new Set(data.map(p => p.tier))].sort(), [1, 2, 3, 4]);
   for (const p of data) {
     assert.ok(p.code && p.slug === p.code.toLowerCase() && p.title && p.audience && p.stack && p.capstone, p.code);
@@ -37,7 +37,7 @@ test('the cohort cap shown on a programme page is the programme\'s own cap', () 
 });
 
 test('each planned programme that overlaps a live course says how it differs, and names a real course', () => {
-  const codes = ['FS-JAVA-AI', 'FS-PY-AI', 'AML-DI', 'PAISE'], t = src('lib/programmes.ts');
+  const codes = ['FS-JAVA-AI', 'FS-PY-AI', 'AML-DI', 'PAISE', 'FS-MSE-AI'], t = src('lib/programmes.ts');
   for (const c of codes) {
     const m = t.match(new RegExp("'" + c + "': \\{courseId: '([a-z0-9-]+)', difference: '([^']+)'"));
     assert.ok(m, c + ' has an overlap note');
@@ -49,4 +49,23 @@ test('each planned programme that overlaps a live course says how it differs, an
 test('planned programmes keep their own words, apart from the current courses\' Portfolio Project and Checkpoint', () => {
   const t = src('app/programme-pathways.tsx');
   assert.match(t, /capstone/); assert.match(t, /Portfolio Project/); assert.match(t, /Checkpoint/);
+});
+
+test('Modern Software Engineering with AI: 24 weeks, 480 hours, twelve modules, a readiness check and no fee, claim or placement wording', () => {
+  const p = data.find(x => x.code === 'FS-MSE-AI');
+  assert.ok(p, 'the programme exists');
+  assert.equal(p.title, 'Modern Software Engineering with AI');
+  assert.equal(p.slug, 'fs-mse-ai'); assert.equal(p.tier, 4); assert.equal(p.duration, '24 weeks');
+  const h = p.hours.match(/(\d+) h \((\d+) C \/ (\d+) P\)/);
+  assert.ok(h && +h[1] === 480 && +h[2] === 288 && +h[3] === 192 && +h[2] + +h[3] === +h[1], 'hours: 288 guided + 192 independent = 480');
+  assert.equal(p.weeks.length, 24);
+  const modules = [...new Set(p.weeks.map(w => w.module))];
+  assert.equal(modules.length, 12, 'twelve modules');
+  assert.ok(p.weeks.every(w => w.concepts && w.lab && w.deliverable), 'every week has concepts, a lab and a deliverable');
+  assert.match(p.weeks[23].deliverable, /portfolio/i); assert.match(p.weeks[22].lab, /unseen change/i);
+  assert.equal(p.cap, '16 in teams of 3–4'); assert.match(p.audience, /readiness check/i);
+  assert.ok(p.outcomes.length >= 6 && p.intro && p.hardware, 'intro, outcomes and the hardware line are given');
+  const all = JSON.stringify(p);
+  assert.doesNotMatch(all, /₹|\bfee\b|price|salary|placement|job-ready|professional certificate|first pilot|india's first/i, 'no fee, pay, placement, certificate or pilot claim');
+  assert.match(src('app/school/programmes/[code]/page.tsx'), /p\.hardware \?\?/, 'the page shows the programme\'s own hardware line');
 });

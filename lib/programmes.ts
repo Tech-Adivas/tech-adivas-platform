@@ -1,7 +1,7 @@
 import data from './programmes.data.json';
 
 /** Planned programmes for the next school catalogue. Staged for review: no fees, no alignment claims, status is always "Planned". */
-export type Programme = {code: string; slug: string; title: string; tier: number; tierName: string; audience: string; roles: string; duration: string; hours: string; stack: string; compute: string; cap: string; capstone: string; weeks: {week: number; module: string; concepts: string; lab: string; deliverable: string}[]};
+export type Programme = {code: string; slug: string; title: string; tier: number; tierName: string; audience: string; roles: string; duration: string; hours: string; stack: string; compute: string; cap: string; capstone: string; weeks: {week: number; module: string; concepts: string; lab: string; deliverable: string}[]; hardware?: string; intro?: string; outcomes?: string[]};
 export const programmes = data as Programme[];
 /** Programmes kept off the public lists while their syllabus is a draft under review. The page itself is not indexed. */
 export const unlisted = new Set(['AIRT-DPDP']);
@@ -28,5 +28,6 @@ export const overlaps: Record<string, {courseId: string; difference: string}> = 
   'FS-JAVA-AI': {courseId: 'java-full-stack-ai', difference: 'This planned programme goes deeper into enterprise Java: Spring Boot 3, Spring AI, Kafka events, pgvector search and fault-injection drills, and ends in a capstone you present and defend.'},
   'FS-PY-AI': {courseId: 'python-full-stack-genai', difference: 'This planned programme focuses on asynchronous Python back ends: FastAPI, Redis and Celery queues, token streaming and microservices, and ends in a capstone you present and defend.'},
   'AML-DI': {courseId: 'data-science', difference: 'This planned programme is written for Classes 9 to 12 and beginners: NumPy, Pandas, scikit-learn and a Streamlit app, built on data you collect yourself.'},
+  'FS-MSE-AI': {courseId: 'python-full-stack-genai', difference: 'This planned programme is about the whole software lifecycle rather than one stack: investigating a business problem, requirements, a backlog, tests, a release and a recovery, using an AI coding assistant, and it ends in an individual defence.'},
   'PAISE': {courseId: 'generative-ai', difference: 'This planned programme is about production AI systems: asynchronous Python, tool servers, local model serving, graph retrieval, agents and privacy guardrails, and ends in a capstone you present and defend.'},
 };
