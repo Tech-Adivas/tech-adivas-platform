@@ -137,3 +137,9 @@ What changed: 1,227 selectors that name a class used nowhere in `app/`, `lib/` o
 - `shared.css` and `sites/*.css` still hold about 250 KB of page-specific rules in the old order. Move each page's rules next to its page (as `app/<page>.css` imported by the page) when the page is next changed.
 - The catalogue styles sit in `base.css` because the old build loaded them early; move them to a `catalogue` component file with a `css-diff` check.
 - Split CSS by surface (school, corporate, workspace) for page speed, as noted in `18-DESIGN-SYSTEM.md`.
+
+## One stylesheet for the school site: `app/styles/ui.css` (release 87, phase 1)
+- `ui.css` is the single design-system stylesheet for new and migrated school pages and for the shared shell (header, footer). Layout uses the Bootstrap 5 grid and utilities already loaded; every colour, size and radius comes from the semantic tokens in `tokens.css`, so light and dark both work.
+- All class names start with `ui-`. No new `!important` and no `:root:root` tricks; `tests/ui-stylesheet.test.mjs` keeps today's counts as a ceiling (they only go down).
+- Phase 1 moved the header and footer (`app/education.tsx`) and the programmes, course and Learning Paths pages onto it. Phase 2 migrates the remaining school pages (home, diagnostic, admissions, proof, clinic, how it works, certificates, contact, help, privacy), then Phase 3 deletes the stacked `school-*.css` layers.
+- Checks after any style change: `node scripts/responsive-audit.mjs` (overflow, clipping, tap targets at five widths, light and dark) and `SHOTS=all node scripts/responsive-audit.mjs <dir>` for before and after screenshots.
