@@ -30,14 +30,15 @@ export function ProgrammeCatalogue({rows, tiers}: {rows: ProgRow[]; tiers: [numb
           {tiers.map(([t, name], i) => { const Icon = ICON[i % 4]; return <button key={t} type="button" data-cat={CAT[i % 4]} aria-pressed={tier === t} onClick={() => setTier(tier === t ? null : t)}><span className="ui-cats__ic" data-cat={CAT[i % 4]}><Icon size={20} aria-hidden="true" /></span><b>{name}</b><small>{inTier(t).length} programmes</small></button>; })}
         </nav>}
         <div className="ui-bar"><p role="status" aria-live="polite">{list.length} of {rows.length} {rows.length === 1 ? 'programme' : 'programmes'}</p></div>
-        <ul className="ui-courses ui-courses--3" key={tier + '|' + term}>
-          {list.map((p, i) => { const ti = tiers.findIndex(x => x[0] === p.tier), cat = CAT[ti % 4]; return <li key={p.code} style={{['--i' as string]: Math.min(i, 12)}}><article className="ui-cc" data-cat={cat}>
-            <div className="ui-cc__art" aria-hidden="true"><span className="ui-cc__cat">{p.code}</span><span className="ui-cc__badge">Planned</span></div>
+        <ul className="ui-courses ui-courses--3 ui-cxgrid" key={tier + '|' + term}>
+          {list.map((p, i) => { const ti = tiers.findIndex(x => x[0] === p.tier), cat = CAT[ti % 4]; return <li key={p.code} style={{['--i' as string]: Math.min(i, 12)}}><article className="ui-cx" data-cat={cat}>
+            <div className="ui-cx__top"><span className="ui-cx__ic" aria-hidden="true"><Layers size={18} /></span><span className="ui-cx__cat">Planned</span><span className="ui-cx__code">{p.code}</span></div>
             <h2><a href={'/school/programmes/' + p.slug}>{p.title}</a></h2>
-            <p className="ui-cc__out">{p.audience}</p>
-            <ul className="ui-cc__meta" aria-label="Programme facts"><li>{p.duration}</li><li>{p.hours}</li><li>{p.status}</li>{p.fee && <li><b>{rupees(p.fee)}</b></li>}</ul>
-            <div className="ui-cc__ship ui-cc__ship--none" aria-hidden="true" />
-            <div className="ui-cc__foot"><span /><ArrowRight className="ui-cc__arrow" size={18} aria-hidden="true" /></div>
+            <p className="ui-cx__out">{p.audience}</p>
+            <div className="ui-cx__foot">
+              <ul className="ui-cx__meta" aria-label="Programme facts"><li>{p.duration}</li><li>{p.hours}</li></ul>
+              <span className="ui-cx__fee">{p.fee && <b>{rupees(p.fee)}</b>}<span className="ui-cx__go" aria-hidden="true"><ArrowRight size={16} /></span></span>
+            </div>
           </article></li>; })}
         </ul>
         {!list.length && <div className="ui-panel" role="status"><h2>No programmes match.</h2><p>Clear the search or <a href="/school/contact?interest=Programme%20guidance">ask a counsellor</a>.</p></div>}
