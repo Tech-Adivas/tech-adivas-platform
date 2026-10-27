@@ -699,16 +699,6 @@ async function flows(browser) {
     for (let i = 0; i < 40 && !hit; i++) { await page.keyboard.press('Tab'); hit = await page.evaluate(() => { const a = document.activeElement; return !!a && /(Get Fees|Explore Courses|Find my course)/i.test(a.textContent || ''); }); }
     must(hit, 'Tab does not reach the primary call to action within 40 presses');
   });
-  await step('sticky WhatsApp bar shows only after scrolling (phone)', async page => {
-    await go(page, '/school'); const on = () => page.evaluate(() => { const e = document.querySelector('.wa-sticky'); if (!e) return null; const r = e.getBoundingClientRect(); return e.classList.contains('wa-sticky-on') && getComputedStyle(e).display !== 'none' && r.height > 0 && r.top < innerHeight; });
-    must((await on()) === false, 'the sticky bar shows before scrolling');
-    await page.evaluate(() => scrollTo(0, 1200)); await wait(500); must(await on(), 'the sticky bar does not appear after scrolling');
-  }, 375);
-  await step('sticky WhatsApp bar is hidden on desktop', async page => {
-    await go(page, '/school'); await page.evaluate(() => scrollTo(0, 1500)); await wait(300);
-    const vis = await page.evaluate(() => { const e = document.querySelector('.wa-sticky'); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; });
-    must(!vis, 'the phone-only sticky bar shows on desktop');
-  });
 }
 
 const started = Date.now();

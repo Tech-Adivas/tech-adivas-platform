@@ -10,7 +10,8 @@ import {EducationHeader, EducationFooter} from '@/app/education';
 import {LeadForm} from '@/app/lead-form';
 import {JsonLd} from '@/app/json-ld';
 import {TrackView} from '@/app/track';
-import {WhatsAppCta, StickyWhatsApp} from '@/app/whatsapp-cta';
+import {WhatsAppCta} from '@/app/whatsapp-cta';
+import {ArrowRight} from 'lucide-react';
 import {breadcrumbLd, courseLd, pageMeta, courseSeo, flagshipH1} from '@/lib/seo';
 import {CourseSpec} from '@/app/course-spec';
 import {courseArt} from '@/app/course-art';
@@ -63,7 +64,7 @@ export default async function CoursePage({params}: Props) {
         <div className="ui-actions"><a className="ui-btn" href="#request">Get fees and batch dates</a><WhatsAppCta kind="course" course={course.title} courseId={course.id} label="Ask on WhatsApp" className="ui-btn ui-btn--ghost" /></div>
         </div>
         <div className="ui-hero-art" aria-hidden="true"><div className="ui-hero-art__card"><span className="ui-hero-art__glow" />{courseArt(course.id, 'ui-hero-art__svg')}</div>
-          <div className="ui-orbit"><span>{levelLabel(course.level)}</span><span>Portfolio project</span><span>Institute certificate</span></div></div>
+          </div>
       </div></header>
       <section className="ui-statband" aria-label="Course facts"><ul>
         <li><small>Duration</small><b>{durationLabel(course.weeks)}</b></li>
@@ -88,12 +89,15 @@ export default async function CoursePage({params}: Props) {
 
         {!!related.length && <section className="ui-sec" aria-labelledby="related-h">
           <h2 id="related-h">Keep exploring</h2>
-          <ul className="ui-courses ui-courses--3">{related.map((r, i) => { const rc = categoryOf(r.id) ?? 'work'; return <li key={r.id} style={{['--i' as string]: i}}><article className="ui-cc" data-cat={rc}><p className="ui-cc__cat">{categories.find(x => x.id === rc)!.label}</p><h3><a href={'/school/courses/' + r.id}>{r.title}</a></h3><p className="ui-cc__out">{levelLabel(r.level)} · {durationLabel(r.weeks)}</p><div className="ui-cc__foot"><span /><a className="ui-cc__go" href={'/school/courses/' + r.id}>View course</a></div></article></li>; })}</ul>
+          <ul className="ui-courses ui-courses--3 ui-cxgrid">{related.map((r, i) => { const rc = categoryOf(r.id) ?? 'work'; return <li key={r.id}><article className="ui-cx" data-cat={rc}>
+            <div className="ui-cx__top"><span className="ui-cx__cat">{categories.find(x => x.id === rc)!.label}</span></div>
+            <h3><a href={'/school/courses/' + r.id}>{r.title}</a></h3>
+            <div className="ui-cx__foot"><ul className="ui-cx__meta"><li>{levelLabel(r.level)}</li><li>{durationLabel(r.weeks)}</li></ul><span className="ui-cx__go" aria-hidden="true"><ArrowRight size={16} /></span></div>
+          </article></li>; })}</ul>
         </section>}
       </div>
     </main>
     <ContentGuard />
-    <StickyWhatsApp course={course.title} courseId={course.id} />
     <EducationFooter />
   </>;
 }
