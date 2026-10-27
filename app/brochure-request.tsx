@@ -1,0 +1,28 @@
+'use client';
+import {useState} from 'react';
+import {Download} from 'lucide-react';
+
+/** Asks for contact details before a programme brochure is shared; the request reaches the counsellors as an enquiry. */
+export function BrochureRequest({programme, title, privacyHref = '/school/privacy'}: {programme: string; title: string; privacyHref?: string}) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle'), [error, setError] = useState(''), [url, setUrl] = useState('');
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setError(''); setState('busy');
+    const f = new FormData(e.currentTarget);
+    try {
+      const r = await fetch('/api/brochure', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({programme, name: f.get('name'), phone: f.get('phone'), email: f.get('email'), consent: f.get('consent') === 'on', website: f.get('website')})});
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.fields ? Object.values(j.fields as Record<string, string>)[0] : j.error || 'Please try again.');
+      if (j.url) { setUrl(j.url); setState('done'); } else setState('idle');
+    } catch (x) { setError(x instanceof Error ? x.message : 'Please try again.'); setState('idle'); }
+  }
+  if (state === 'done') return <div className="ui-bf ui-bf--done" role="status"><p><b>Thank you.</b> A counsellor will also contact you about {title}.</p><a className="ui-btn" href={url}><Download size={18} aria-hidden="true" /> Download the brochure</a><p className="ui-bf__small">This link works for 30 minutes. Ask again if it expires.</p></div>;
+  return <form className="ui-bf" onSubmit={submit} noValidate>
+    <label>Your name<input name="name" autoComplete="name" required maxLength={80} /></label>
+    <label>Mobile number<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={20} /></label>
+    <label>Email <small>(optional)</small><input name="email" type="email" autoComplete="email" maxLength={120} /></label>
+    <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="ui-bf__hp" />
+    <label className="ui-bf__consent"><input name="consent" type="checkbox" required /> I agree to be contacted about this programme. See the <a href={privacyHref}>privacy notice</a>.</label>
+    {error && <p className="ui-bf__err" role="alert">{error}</p>}
+    <button className="ui-btn" type="submit" disabled={state === 'busy'}><Download size={18} aria-hidden="true" /> {state === 'busy' ? 'Please wait…' : 'Get the brochure'}</button>
+  </form>;
+}

@@ -1,0 +1,36 @@
+import {database, limited} from '@/lib/security';
+import {networkKey} from '@/lib/platform';
+import {Denied} from '@/lib/rbac';
+import {createLead} from '@/lib/leads';
+import {signPayload, readPayload} from '@/lib/challenge';
+import {programmeBySlug, unlisted} from '@/lib/programmes';
+import {hasBrochure, readBrochure} from '@/lib/brochure';
+import {fail, json, readJson} from '../_http';
+export const dynamic = 'force-dynamic';
+
+const offered = (slug: string) => { const p = programmeBySlug(slug); return p && !unlisted.has(p.code) && hasBrochure(slug) ? p : null; };
+const closed = () => process.env.APP_SURFACE === 'engineering' || process.env.APP_SURFACE === 'tcps';
+
+/** A visitor asks for a programme brochure: their contact request is saved as an enquiry, and they get a 30-minute download link. */
+export async function POST(request: Request) {
+  try {
+    if (closed()) return json({error: 'Not found.'}, 404);
+    const b = await readJson(request), s = (v: unknown, n = 100) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+    if (s(b.website)) return json({ok: true});   // honeypot
+    const p = offered(s(b.programme, 60));
+    if (!p) return json({error: 'This brochure is not available. A counsellor can send it to you.'}, 404);
+    const ip = networkKey(request);
+    if (await limited('brochure:' + ip, ip === 'gateway' ? 200 : 6, 3600000)) throw new Denied(403, 'Too many requests. Please try again later or call us.');
+    await createLead(database(), {name: b.name, phone: b.phone, email: b.email, consent: b.consent, requestType: 'enquiry', message: 'Brochure request: ' + p.title, source: 'brochure', landing: '/school/programmes/' + p.slug} as any);
+    return json({ok: true, url: '/api/brochure?p=' + p.slug + '&t=' + encodeURIComponent(signPayload({p: p.slug, exp: Date.now() + 30 * 60_000}))});
+  } catch (e) { return fail(e); }
+}
+
+/** The brochure itself, only with a link issued by the request above. */
+export async function GET(request: Request) {
+  if (closed()) return Response.json({error: 'Not found.'}, {status: 404});
+  const q = new URL(request.url).searchParams, slug = (q.get('p') || '').slice(0, 60), grant = readPayload<{p: string}>(q.get('t'));
+  if (!grant || grant.p !== slug || !offered(slug)) return Response.json({error: 'This download link has expired. Please request the brochure again.'}, {status: 403, headers: {'Cache-Control': 'no-store'}});
+  const bytes = readBrochure(slug)!;
+  return new Response(new Uint8Array(bytes), {headers: {'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="adivas-${slug}-brochure.pdf"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'}});
+}

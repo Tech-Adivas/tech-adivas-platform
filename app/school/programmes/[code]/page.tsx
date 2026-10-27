@@ -6,6 +6,8 @@ import {publicCourseById} from '@/lib/taxonomy';
 import {syllabi} from '@/lib/programme-syllabus';
 import {SectionNav} from '@/app/section-nav';
 import {rupees, GST_APPLIES} from '@/lib/fee-format';
+import {BrochureRequest} from '@/app/brochure-request';
+import {hasBrochure} from '@/lib/brochure';
 import '@/app/styles/ui.css';
 
 export const dynamicParams = false;
@@ -20,8 +22,10 @@ const status = (draft?: boolean, has?: boolean) => has ? (draft ? 'Draft syllabu
 export default async function Page({params}: {params: Promise<{code: string}>}) {
   const p = programmeBySlug((await params).code);
   if (!p) notFound();
+  /** The week-by-week plan and the session pages are for enrolled learners; visitors ask for the brochure instead. */
+  const locked = true, brochure = hasBrochure(p.slug);
   const sy = syllabi[p.code], overlap = overlaps[p.code], live = overlap ? publicCourseById(overlap.courseId) : undefined;
-  const tabs: [string, string][] = [['overview', 'Overview'], ['weeks', 'Week by week'], ...(sy ? [['sessions', 'Sessions'] as [string, string]] : []), ...(sy && !sy.draft ? [['assessment', 'Assessment'] as [string, string]] : []), ...(p.assessment ? [['assess', 'Assessment'] as [string, string]] : []), ['tools', 'Tools'], ...(p.included ? [['included', 'What is included'] as [string, string]] : []), ...(p.capstone ? [['capstone', 'Capstone'] as [string, string]] : [])];
+  const tabs: [string, string][] = [['overview', 'Overview'], (locked ? ['brochure', 'Brochure'] : ['weeks', 'Week by week']) as [string, string], ...(sy && !locked ? [['sessions', 'Sessions'] as [string, string]] : []), ...(sy && !sy.draft ? [['assessment', 'Assessment'] as [string, string]] : []), ...(p.assessment ? [['assess', 'Assessment'] as [string, string]] : []), ['tools', 'Tools'], ...(p.included ? [['included', 'What is included'] as [string, string]] : []), ...(p.capstone ? [['capstone', 'Capstone'] as [string, string]] : [])];
   return <><EducationHeader />
     <main id="main" className="ui"><header className="ui-phero"><div className="ui-phero__in">
       <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school/learning-paths">Learning Paths</a></li><li><a href="/school/programmes">Programmes</a></li><li aria-current="page">{p.code}</li></ol>
@@ -42,12 +46,14 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
           {overlap && live && <p className="ui-note"><b>How this differs from our current course.</b> {overlap.difference} Our current course in this area: <a href={'/school/courses/' + live.id}>{live.title.split(' - ')[0]}</a>. A counsellor will help you choose between them.</p>}
         </section>
 
-        <section id="weeks" className="ui-sec" aria-labelledby="h-weeks"><h2 id="h-weeks">Week by week</h2>
+        {locked ? <section id="brochure" className="ui-sec" aria-labelledby="h-brochure"><h2 id="h-brochure">Brochure and week-by-week plan</h2>
+          <div className="ui-lock"><div><h3>Get the programme brochure</h3><p>The detailed week-by-week plan and session syllabus are shared with enrolled learners. The brochure gives the overview: what you build, how it runs and who it is for.</p><p>Share your contact details to download it. A counsellor will follow up on batches, fees and entry level.</p></div>
+            {brochure ? <BrochureRequest programme={p.slug} title={p.title} /> : <div><p>The brochure for this programme is being prepared.</p><a className="ui-btn" href={'/school/contact?interest=' + encodeURIComponent(p.title)}>Ask a counsellor</a></div>}</div></section> : <section id="weeks" className="ui-sec" aria-labelledby="h-weeks"><h2 id="h-weeks">Week by week</h2>
           {sy ? <table className="ui-table"><thead><tr><th>Week</th><th>Focus</th><th>Skills</th><th>Sessions</th></tr></thead><tbody>{sy.cases.map(c => <tr key={c.week}><td>Week {c.week}</td><td>{c.case}</td><td>{c.skills}</td><td>{c.sessions}</td></tr>)}</tbody></table>
             : <table className="ui-table"><thead><tr><th>Week</th><th>You learn</th><th>You do</th><th>You deliver</th></tr></thead><tbody>{p.weeks.map(w => <tr key={w.week}><td>Week {w.week}<br /><small>{w.module}</small></td><td>{w.concepts}</td><td>{w.lab}</td><td>{w.deliverable}</td></tr>)}</tbody></table>}
-        </section>
+        </section>}
 
-        {sy && <section id="sessions" className="ui-sec" aria-labelledby="h-sessions"><h2 id="h-sessions">Session by session</h2>
+        {sy && !locked && <section id="sessions" className="ui-sec" aria-labelledby="h-sessions"><h2 id="h-sessions">Session by session</h2>
           <p>{sy.sessions.length} sessions. Open a session to see its objectives, its minute-by-minute flow and what you hand in.{p.code === 'FOUND-PSDA' ? ' The 18 class sessions make 36 hours; the other 12 of the 48 hours are 2 hours of self-investigation each week.' : ''}</p>
           {sy.sessions.map(x => <details key={x.n} className="ui-acc"><summary><span>Session {x.n}</span> <small>Week {x.week}</small> <span>{x.title}</span></summary><div className="in">
             <h3>You will</h3><ul>{x.objectives.map(o => <li key={o}>{o}</li>)}</ul>
@@ -77,7 +83,8 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
         <div><dt>Duration</dt><dd>{p.duration}</dd></div><div><dt>Hours</dt><dd>{hoursLabel(p.hours)}</dd></div><div><dt>Cohort</dt><dd>{p.cap ? capLabel(p.cap) : 'Small cohort'}</dd></div>
         {p.fee && <div><dt>Fee</dt><dd><b>{rupees(p.fee)}</b><small> programme fee{GST_APPLIES ? ', GST as applicable extra' : ''}</small></dd></div>}
         <div><dt>Who it is for</dt><dd>{p.audience}</dd></div>{p.roles && <div><dt>Builds a foundation for</dt><dd>{p.roles}</dd></div>}</dl>
-        <a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a>
+        {brochure && <a className="ui-btn" href="#brochure">Download brochure</a>}
+        <a className="ui-btn ui-btn--ghost" href="/school/diagnostic">Take the diagnostic</a>
         <a className="ui-btn ui-btn--ghost" href={'/school/contact?interest=' + encodeURIComponent(p.title)}>Ask about the next intake</a></aside>
       </div>
     </div></main><EducationFooter /></>;
