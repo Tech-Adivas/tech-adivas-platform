@@ -73,3 +73,10 @@ test('Agentic Software Engineering: 16 weeks, 192 hours, sixteen weekly modules,
   assert.doesNotMatch(all.replace('"fee":55000', ''), /₹|\bfee\b|price|salary|placement|job-ready|professional certificate|first pilot|india's first/i, 'no pay, placement, certificate or pilot claim, and the fee is only the number');
   assert.match(src('app/school/programmes/[code]/page.tsx'), /p\.hardware \?\?/, 'the page shows the programme\'s own hardware line');
 });
+
+test('the week-by-week plan is for enrolled learners: visitors get a brochure behind a contact request', () => {
+  const page = src('app/school/programmes/[code]/page.tsx'), api = src('app/api/brochure/route.ts');
+  assert.match(page, /const locked = true/); assert.match(page, /BrochureRequest/);
+  assert.match(api, /readPayload/); assert.match(api, /createLead/); assert.match(api, /unlisted/);
+  assert.ok(existsSync(new URL('../content/brochures/fs-mse-ai.pdf', import.meta.url)), 'the brochure file exists outside public/');
+});
