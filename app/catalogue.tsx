@@ -102,15 +102,17 @@ export function CourseCatalogue({tiers = {}, fees = {}, facts = {}, extra}: {tie
               <label className="ui-field ui-field--inline"><span>Sort by</span><select value={f.sort || ''} onChange={e => update({sort: e.target.value})}>{SORTS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
             </div>
             {chips.length > 0 && <ul className="ui-chips" aria-label="Active filters">{chips.map(({k, label}) => <li key={k}><button type="button" onClick={() => update({[k]: ''})} aria-label={'Remove filter ' + label}>{label}<X size={14} aria-hidden="true" /></button></li>)}</ul>}
-            <ul className="ui-courses ui-courses--3" key={sig}>
+            <ul className="ui-courses ui-courses--3 ui-cxgrid" key={sig}>
               {results.map((c, i) => { const cid = categoryOf(c.id) ?? 'work', cc = categories.find(x => x.id === cid)!, Icon = ICON[cid], dots = LEVEL_DOTS[c.level] ?? 1;
-                return <li key={c.id} style={{['--i' as string]: Math.min(i, 12)}}><article className="ui-cc" data-cat={cid}>
-                  <div className="ui-cc__art" aria-hidden="true"><span className="ui-cc__cat"><Icon size={16} />{cc.short}</span>{courseArt(c.id, 'ui-cc__svg')}</div>
+                return <li key={c.id} style={{['--i' as string]: Math.min(i, 12)}}><article className="ui-cx" data-cat={cid}>
+                  <div className="ui-cx__top"><span className="ui-cx__ic" aria-hidden="true"><Icon size={18} /></span><span className="ui-cx__cat">{cc.short}</span><span className="ui-cx__code">{courseCode(c.id)}</span></div>
                   <h2><a href={'/school/courses/' + c.id}>{c.title}</a></h2>
-                  <p className="ui-cc__out">{c.summary}</p>
-                  <ul className="ui-cc__meta" aria-label="Course facts"><li><span className="ui-dots" aria-hidden="true">{[1, 2, 3].map(n => <i key={n} className={n <= dots ? 'on' : ''} />)}</span>{levelLabel(c.level)}</li><li>{durationLabel(c.weeks)}</li><li>{courseCode(c.id)}</li></ul>
-                  {facts[c.id]?.ship ? <p className="ui-cc__ship"><span>You ship</span>{facts[c.id]!.ship}</p> : <div className="ui-cc__ship ui-cc__ship--none" aria-hidden="true" />}
-                  <div className="ui-cc__foot"><span className="ui-cc__fee"><small>Fee</small><b><CourseFee amount={fees[c.id]} /></b></span><ArrowRight className="ui-cc__arrow" size={18} aria-hidden="true" /></div>
+                  <p className="ui-cx__out">{c.summary}</p>
+                  {facts[c.id]?.ship && <p className="ui-cx__ship"><b>You ship</b>{facts[c.id]!.ship}</p>}
+                  <div className="ui-cx__foot">
+                    <ul className="ui-cx__meta" aria-label="Course facts"><li><span className="ui-dots" aria-hidden="true">{[1, 2, 3].map(n => <i key={n} className={n <= dots ? 'on' : ''} />)}</span>{levelLabel(c.level)}</li><li>{durationLabel(c.weeks)}</li></ul>
+                    <span className="ui-cx__fee"><b><CourseFee amount={fees[c.id]} /></b><span className="ui-cx__go" aria-hidden="true"><ArrowRight size={16} /></span></span>
+                  </div>
                 </article></li>; })}
             </ul>
             {!results.length && <div className="ui-panel" role="status"><h2>No courses match these filters.</h2><p>Try removing a filter, or <a href="/school/contact?interest=Course%20guidance">ask a counsellor</a> to help you choose.</p></div>}
