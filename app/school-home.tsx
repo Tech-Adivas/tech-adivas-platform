@@ -1,4 +1,4 @@
-import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, Users, Brain, CodeXml, ChartColumn, Cloud} from 'lucide-react';
+import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, Users, Brain, CodeXml, ChartColumn, Cloud, MapPin, MessageCircle} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
 import {PathFinderUi} from './path-finder-ui';
 import {WhatsAppCta} from './whatsapp-cta';
@@ -25,10 +25,12 @@ const different = [
   {t: 'Written by engineers', d: 'Written by Tech Adivas engineers; expert review in progress.', href: '/school/sample', cta: 'Sample lesson'},
   {t: 'A person to ask', d: 'A counsellor confirms fee, batch and entry level.', href: '/school/contact', cta: 'Book a visit'},
 ];
-/** Facts a visitor can verify on this site, shown as a strip under the hero. No figures, no claims about outcomes. */
-const trust = [
-  {i: FlaskConical, t: 'Practice first', d: 'Labs, Checkpoint, Portfolio Project'},
-  {i: Users, t: 'A person to ask', d: 'Fee, batch and entry level'},
+/** Facts a visitor can verify on this site, in the strip under the hero. No figures, no claims about outcomes. */
+const proof = [
+  {i: MapPin, t: 'Classroom training', d: 'Anna Nagar, Madurai'},
+  {i: Users, t: 'Small cohorts', d: 'Admission by diagnostic'},
+  {i: FlaskConical, t: 'Practice in every course', d: 'Labs, a Checkpoint and a Portfolio Project'},
+  {i: MessageCircle, t: 'A person to ask', d: 'A counsellor confirms fee, batch and entry level'},
 ];
 /** Four learning tracks, each with the real course pages that belong to it. */
 const tracks = [
@@ -59,13 +61,11 @@ export async function SchoolHome() {
           <p className="ui-eyebrow">ADIVAS School of Future Technologies</p>
           <h1 id="sh-h1">Build AI systems that work. <span className="ui-grad">Then defend them.</span></h1>
           <p className="ui-lede">Hands-on programmes in applied AI and engineering. Solve real problems, build systems that run, explain your decisions.</p>
-          <div className="ui-actions"><a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a><a className="ui-btn ui-btn--ghost" href="#pathways">Explore the four pathways</a></div>
-          <ul className="ui-hero__chips" aria-label="How we work"><li>Small cohorts</li><li>Admission by diagnostic</li></ul>
-          <div className="ui-actions ui-actions--tight"><WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" className="ui-btn ui-btn--wa" /></div>
-          <p className="ui-hero__meta">Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
+          <div className="ui-actions"><a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a><WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" className="ui-btn ui-btn--wa" /></div>
+          <p className="ui-hero__meta"><a href="#pathways">Explore the four pathways</a> &middot; Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
         </div>
         <CodeAutopsy />
-        <ul className="ui-tiles ui-tiles--wide" aria-label="At a glance">{trust.map(x => <li key={x.t}><span aria-hidden="true"><x.i size={20} /></span><b>{x.t}</b><small>{x.d}</small></li>)}</ul>
+        <ul className="ui-proof" aria-label="At a glance">{proof.map(x => <li key={x.t}><x.i size={22} aria-hidden="true" /><div><b>{x.t}</b><span>{x.d}</span></div></li>)}</ul>
       </div></header>
 
       <div className="ui-ticker" aria-label="Courses and programmes"><div className="ui-ticker__track">{[...tickerItems, ...tickerItems].map((t, i) => <a key={i} href={t.href} tabIndex={i >= tickerItems.length ? -1 : undefined} aria-hidden={i >= tickerItems.length ? true : undefined}>{t.label}</a>)}</div></div>
@@ -103,7 +103,7 @@ export async function SchoolHome() {
         <section className="ui-sec" aria-labelledby="sh-proj">
           <p className="ui-eyebrow">Portfolio wall</p>
           <h2 id="sh-proj">What you could build.</h2>
-          <ul className="ui-cards ui-cards--3">{cards.filter(c => c.project).slice(0, 3).map(c => <li key={c.id}><a className="ui-card-link" href={'/school/courses/' + c.id}><span className="ui-win" aria-hidden="true"><i /><i /><i /><em>{c.id}/</em></span><b>{c.project}</b><small>Portfolio Project <ArrowRight size={14} aria-hidden="true" /></small></a></li>)}</ul>
+          <ul className="ui-cards ui-cards--3">{cards.filter(c => c.project).slice(0, 3).map(c => <li key={c.id}><a className="ui-card-link" href={'/school/courses/' + c.id}><span className="ui-win" aria-hidden="true"><i /><i /><i /><em>{c.id}/</em></span><b>{c.project}</b><span className="ui-go" aria-hidden="true"><ArrowRight size={18} /></span></a></li>)}</ul>
         </section>
 
         <section className="ui-cta" aria-labelledby="sh-cta"><p><span id="sh-cta" className="ui-cta__h">Not sure which course fits you?</span><span>A counsellor confirms the fee, next batch and entry level.</span></p>
