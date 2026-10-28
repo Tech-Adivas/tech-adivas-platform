@@ -4,11 +4,15 @@ import {courseById,levelLabel,programTypeLabel,subjectLabel} from '@/lib/taxonom
 import {PageHeader} from '@/app/ds';
 import {CourseContentView} from '@/app/course-content-view';
 import {CurriculumTools} from './curriculum-tools';
+import {categories, categoryOf} from '@/lib/course-categories';
+import {Search} from 'lucide-react';
 import './studio.css';
 
 async function api(url: string, body?: unknown) {
-  const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
-  const j = await r.json();
+  let r: Response;
+  try { r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'}); }
+  catch { throw new Error('Could not reach the server, so nothing was sent. Your changes are still on this screen: check your connection, then try again.'); }
+  const j = await r.json().catch(() => ({error: 'The server sent an unexpected reply. Please try again.'}));
   if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), {problems: Array.isArray(j.problems) ? j.problems as string[] : []});
   return j;
 }
@@ -23,6 +27,7 @@ export default function Studio() {
   const [open, setOpen] = useState<any>(null);                       // the version being edited
   const [json, setJson] = useState(''), [summary, setSummary] = useState(''), [sources, setSources] = useState(''), [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState(''), [cat, setCat] = useState(''), [stat, setStat] = useState(''), [sort, setSort] = useState('attention');
   const [problems, setProblems] = useState<string[]>([]), [checked, setChecked] = useState(false), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null);
 
   const loadCourses = () => api('/api/studio?op=courses').then(d => setCourses(d.courses)).catch(e => { if (/permission|Sign in/i.test(e.message)) setDenied(true); else setMsg({t: 'err', m: e.message}); });
@@ -55,9 +60,35 @@ export default function Studio() {
       {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
 
       {!course && (() => { const due = courses.filter(c => c.live_version && c.review_due && c.review_due <= Date.now()); return due.length ? <p className="st-msg err" role="status"><b>{due.length} course{due.length === 1 ? ' is' : 's are'} due for their content review:</b> {due.map(c => c.title).join(', ')}. Open a course, start a draft, and have a different academic reviewer approve it. Use "Flag for review" to mark one as under review.</p> : null; })()}
-      {!course && <div className="st-wrap"><table><thead><tr><th scope="col">Course</th><th scope="col">Live version</th><th scope="col">In progress</th><th scope="col">Review due</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead><tbody>
-        {courses.map(c => <tr key={c.id}><td>{c.title}</td><td>{c.live_version ? `v${c.live_version}.0` : 'Baseline draft'}</td><td>{c.open_status ? label[c.open_status] : '—'}</td><td>{date(c.review_due)}{c.live_version && c.review_due && c.review_due <= Date.now() ? <small> · overdue</small> : null}</td><td><button onClick={() => pick(c)}>Open</button>{c.live_version ? <> <button type="button" className="sec" disabled={busy} onClick={() => void run(async () => { const r = await api('/api/studio', {action: 'flag', courseId: c.id}); return r; }, 'Marked as due for review. It stays live while the review happens.')}>Flag for review</button></> : null}</td></tr>)}
-      </tbody></table></div>}
+      {!course && (() => {
+        const now = Date.now(), flags = (c: any) => ({review: c.open_status === 'under_review', approved: c.open_status === 'approved', draft: c.open_status === 'draft', live: !!c.live_version, due: !!c.live_version && !!c.review_due && c.review_due <= now, baseline: !c.live_version});
+        const catOf = (c: any) => categoryOf(c.id) ?? 'other', catLabel = (id: string) => categories.find(x => x.id === id)?.short ?? 'Other';
+        const count = (k: string) => courses.filter(c => (flags(c) as any)[k]).length;
+        const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+        const rank = (c: any) => { const f = flags(c); return f.review ? 0 : f.due ? 1 : f.approved ? 2 : f.draft ? 3 : f.live ? 4 : 5; };
+        const shown = courses.filter(c => (!cat || catOf(c) === cat) && (!stat || (flags(c) as any)[stat]) && words.every(w => (c.title + ' ' + c.id + ' ' + catLabel(catOf(c))).toLowerCase().includes(w)))
+          .sort((a, b) => sort === 'az' ? a.title.localeCompare(b.title) : rank(a) - rank(b) || a.title.localeCompare(b.title));
+        const tiles: [string, string][] = [['review', 'Waiting for review'], ['approved', 'Ready to publish'], ['draft', 'Drafts in progress'], ['due', 'Review overdue'], ['live', 'Published']];
+        return <>
+          <ul className="stl-tiles" aria-label="Quick filters">{tiles.map(([k, l]) => <li key={k}><button type="button" aria-pressed={stat === k} className={count(k) ? '' : 'zero'} onClick={() => setStat(stat === k ? '' : k)}><b>{count(k)}</b><span>{l}</span></button></li>)}</ul>
+          <div className="stl-bar" role="search">
+            <label className="stl-search sf"><Search size={18} aria-hidden="true" /><span className="sr-only">Search courses</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search courses by name…" /></label>
+            <label>Category<select value={cat} onChange={e => setCat(e.target.value)}><option value="">All categories</option>{[...categories.map(x => [x.id, x.short] as [string, string]), ['other', 'Other']].map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></label>
+            <label>Status<select value={stat} onChange={e => setStat(e.target.value)}><option value="">All statuses</option><option value="review">Waiting for review</option><option value="approved">Ready to publish</option><option value="draft">Draft in progress</option><option value="live">Published</option><option value="due">Review overdue</option><option value="baseline">Baseline only (not yet edited)</option></select></label>
+            <label>Sort<select value={sort} onChange={e => setSort(e.target.value)}><option value="attention">Needs attention first</option><option value="az">Name A to Z</option></select></label>
+            {(q || cat || stat) && <button type="button" className="sec" onClick={() => { setQ(''); setCat(''); setStat(''); }}>Clear filters</button>}
+          </div>
+          <p className="stl-count" role="status" aria-live="polite">{shown.length} of {courses.length} courses</p>
+          {!shown.length ? <p className="st-msg" role="status">No course matches these filters.</p> : <ul className="stl-grid">{shown.map(c => { const f = flags(c); return <li key={c.id}><article className="stl-card" data-state={f.review ? 'review' : f.due ? 'due' : f.approved ? 'approved' : f.draft ? 'draft' : f.live ? 'live' : 'baseline'}>
+            <p className="stl-cat">{catLabel(catOf(c))}</p>
+            <h3>{c.title}</h3>
+            <p className="stl-meta">{c.weeks} weeks · {c.live_version ? `Live v${c.live_version}.0` : 'Baseline content'}</p>
+            <p className="stl-badges">{c.open_status && <span className={'stl-badge ' + c.open_status}>{label[c.open_status]}</span>}{f.due && <span className="stl-badge due">Review overdue</span>}{!c.open_status && !f.due && f.live && <span className="stl-badge live">Published</span>}{!c.open_status && !f.live && <span className="stl-badge">Not yet edited</span>}</p>
+            <p className="stl-meta">Review due: {date(c.review_due)}</p>
+            <button onClick={() => pick(c)}>{c.open_status ? 'Open version' : 'Open course'}<span className="sr-only"> {c.title}</span></button>
+          </article></li>; })}</ul>}
+        </>;
+      })()}
 
       {course && !open && <section aria-label={course.title}>
         <p><button className="sec" onClick={() => { setCourse(null); setVersions([]); }}>← All courses</button></p>
