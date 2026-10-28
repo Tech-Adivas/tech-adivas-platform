@@ -29,12 +29,12 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
   return <><EducationHeader />
     <main id="main" className="ui"><header className="ui-phero"><div className="ui-phero__in">
       <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school/learning-paths">Learning Paths</a></li><li><a href="/school/programmes">Programmes</a></li><li aria-current="page">{p.code}</li></ol>
-      <p className="ui-eyebrow">{p.tierName} <span className={'ui-chip' + (sy?.draft ? ' is-draft' : '')}>{p.assessment ? 'Curriculum 2.2' : status(sy?.draft, !!sy)}</span> <span className="ui-chip">Planned</span></p>
+      <p className="ui-eyebrow">{p.tierName}</p>
       <h1>{p.title}</h1>
       {sy && <p className="ui-lede">{sy.intro}</p>}
     </div></header><div className="ui-wrap">
       <div className="ui-grid"><div>
-        {!sy && p.assessment && <p className="ui-note" role="note"><b>Curriculum edition 2.2.</b> Tools, allowances and the timetable are confirmed before each cohort. Items marked proposed are not yet confirmed.</p>}
+        
         {!sy && !p.assessment && <p className="ui-note" role="note"><b>Outline.</b> This week plan comes from a planning draft that the lead trainer has not yet reviewed. Topics, tools and timings may change before the programme opens, and how you are assessed will be published once it is confirmed.</p>}
         {sy?.draft && <p className="ui-note" role="note"><b>Draft syllabus.</b> This plan is a first draft and has not yet been reviewed by the lead trainer. Sessions, tools and timings may change before the programme opens, and how you are assessed will be published once it is confirmed.</p>}
         <SectionNav items={tabs} />
