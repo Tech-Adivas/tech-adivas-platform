@@ -26,7 +26,7 @@ export function SchoolContact() {
             <li><MessageCircle size={20} aria-hidden="true" /><div><small>WhatsApp</small><a href={whatsappHref()} target="_blank" rel="noopener noreferrer">Message a counsellor</a></div></li>
             <li><Mail size={20} aria-hidden="true" /><div><small>Email</small><a href="mailto:contact@techadivas.com">contact@techadivas.com</a></div></li>
             <li><MapPin size={20} aria-hidden="true" /><div><small>Office</small><address>{OFFICE_ADDRESS.line1},<br />{OFFICE_ADDRESS.line2},<br />{OFFICE_ADDRESS.line3}</address><a href={MAPS_HREF} target="_blank" rel="noopener noreferrer">Directions</a></div></li>
-            <li><Clock size={20} aria-hidden="true" /><div><small>Hours</small><span>{OPENING_HOURS_TEXT}</span></div></li>
+            <li><Clock size={20} aria-hidden="true" /><div><small>Hours</small><span>{OPENING_HOURS_TEXT.split(' · ').map((l, i) => <span key={l}>{i > 0 && <br/>}{l}</span>)}</span></div></li>
           </ul>
         </div>
         <aside className="ui-aside ui-aside--form" aria-label="Enquiry form">
