@@ -7,7 +7,8 @@ export const programmes = data as Programme[];
 export const featured = new Set(['FS-MSE-AI']);
 export const unlisted = new Set(programmes.filter(p => !featured.has(p.code)).map(p => p.code));
 export const listedProgrammes = programmes.filter(p => !unlisted.has(p.code));
-export const programmeBySlug = (slug: string) => programmes.find(p => p.slug === slug);
+/** Only listed programmes can be opened by their address; a hidden programme answers not-found. */
+export const programmeBySlug = (slug: string) => listedProgrammes.find(p => p.slug === slug);
 export const tierNames = [...new Map(listedProgrammes.map(p => [p.tier, p.tierName])).entries()].sort((a, b) => a[0] - b[0]);
 /** "6 weeks · 48 h (20 I / 28 L): …" becomes "48 hours: 20 instruction, 28 guided lab". */
 export function hoursLabel(s: string) {
