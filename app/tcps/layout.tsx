@@ -20,8 +20,8 @@ export default function Layout({children}: {children: React.ReactNode}) {
       <a className="tc-skip" href="#main">Skip to main content</a>
       <header className="tc-bar"><div className="tc-wrap">
         <a className="tc-brand" href="/" aria-label={TCPS_SITE.name + ', home'}>
-          <span className="tc-mark" aria-hidden="true">TC</span>
-          <span className="tc-brand-text"><strong>{centre.trim()}</strong>{rest.length > 0 && <small>{rest.join(',').trim()}</small>}</span>
+          <img className="tc-logo" src="/brand/tcps-logo.png" width="94" height="56" alt="" decoding="async" />
+          <span className="tc-brand-place">Anna Nagar, Madurai</span>
         </a>
         <TcpsNav phone={TCPS_SITE.phone} phoneLabel={CONTACT_PHONE_LABEL} />
       </div></header>

@@ -13,10 +13,10 @@ export function TcpsCourseSearch({courses}: {courses: TcpsCard[]}) {
   const shown = courses.filter(c => (!type || c.type === type) && words.every(w => (c.title + ' ' + c.typeLabel).toLowerCase().includes(w)));
   function change(v: string) { setQ(v); history.replaceState(null, '', v ? '?q=' + encodeURIComponent(v) : location.pathname); }
   return <>
-    <form className="tc-search" role="search" onSubmit={e => e.preventDefault()}>
+    <form className="tc-search" role="search" noValidate onSubmit={e => e.preventDefault()}>
       <label htmlFor="tc-q">Search courses, e.g. Tally, Python, Photoshop</label>
       <div className="tc-search-box sf"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-        <input id="tc-q" type="search" value={q} maxLength={80} onChange={e => change(e.target.value)} /></div>
+        <input id="tc-q" type="search" value={q} maxLength={80} required onChange={e => change(e.target.value)} /><span className="tc-search-hint" aria-hidden="true">Tally, Python, Photoshop…</span>{q && <button type="button" className="tc-search-clear" aria-label="Clear search" onClick={() => { change(''); document.getElementById('tc-q')?.focus(); }}>×</button>}</div>
       <div className="tc-types" role="group" aria-label="Course type">
         <button type="button" aria-pressed={!type} onClick={() => setType('')}>All</button>
         {types.map(([id, label]) => <button key={id} type="button" aria-pressed={type === id} onClick={() => setType(id)}>{label}</button>)}
