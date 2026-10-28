@@ -9,6 +9,6 @@ const status = (code: string) => { const s = syllabi[code]; return s ? (s.draft 
 const cohort = (cap: string) => { const m = cap.match(/^\d+/); return m ? 'Up to ' + m[0] : 'Small cohort'; };
 
 export default function Page() {
-  const rows = programmes.map(p => ({code: p.code, slug: p.slug, title: p.title, tier: p.tier, tierName: p.tierName, audience: p.audience, duration: p.duration, hours: hoursLabel(p.hours).split(':')[0], fee: p.fee, status: status(p.code)}));
+  const rows = programmes.map(p => ({code: p.code, slug: p.slug, title: p.title, tier: p.tier, tierName: p.tierName, audience: p.audience, duration: p.duration, hours: hoursLabel(p.hours).split(':')[0], status: status(p.code)}));
   return <ProgrammeCatalogue rows={rows} tiers={tierNames} />;
 }

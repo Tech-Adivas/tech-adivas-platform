@@ -14,7 +14,7 @@ test('the twelve planned programmes are complete, and only a programme with a co
     assert.ok(p.code && p.slug === p.code.toLowerCase() && p.title && p.audience && p.stack && p.capstone, p.code);
     assert.ok(p.weeks.length >= 4 && p.weeks.every((w, i) => w.week === i + 1 && w.module && w.deliverable), p.code + ' weeks');
     assert.ok(!Object.keys(p).some(k => /price|₹/i.test(k)), p.code + ' must carry no price field');
-    if ('fee' in p) assert.ok(p.code === 'FS-MSE-AI' && p.fee === 55000, p.code + ': only the confirmed fee of FS-MSE-AI (55,000) may be set');
+    if ('fee' in p) assert.ok(p.code === 'FS-MSE-AI' && p.fee === 45000, p.code + ': only the confirmed fee of FS-MSE-AI (45,000, kept off the public site) may be set');
   }
 });
 
@@ -69,8 +69,8 @@ test('Agentic Software Engineering: 16 weeks, 192 hours, sixteen weekly modules,
   assert.equal(p.assessment.rows.length, 7); assert.match(p.assessment.passRule, /Proposed/); assert.match(p.included.intro, /not yet a confirmed entitlement/);
   assert.doesNotMatch(JSON.stringify(p.included), /INR|₹|\d,\d{3}/, 'no allowance amounts are published before they are confirmed');
   const all = JSON.stringify(p);
-  assert.equal(p.fee, 55000, 'the owner-confirmed fee');
-  assert.doesNotMatch(all.replace('"fee":55000', ''), /₹|\bfee\b|price|salary|placement|job-ready|professional certificate|first pilot|india's first/i, 'no pay, placement, certificate or pilot claim, and the fee is only the number');
+  assert.equal(p.fee, 45000, 'the owner-confirmed fee, shown only by a counsellor');
+  assert.doesNotMatch(all.replace('"fee":45000', ''), /₹|\bfee\b|price|salary|placement|job-ready|professional certificate|first pilot|india's first/i, 'no pay, placement, certificate or pilot claim, and the fee is only the number');
   assert.match(src('app/school/programmes/[code]/page.tsx'), /p\.hardware \?\?/, 'the page shows the programme\'s own hardware line');
 });
 
@@ -83,4 +83,10 @@ test('the week-by-week plan is for enrolled learners: visitors get a brochure be
 
 test('a hidden programme cannot be opened by its address', () => {
   assert.match(src('lib/programmes.ts'), /programmeBySlug = \(slug: string\) => listedProgrammes\.find/);
+});
+
+test('the programme fee is not shown on the public site', () => {
+  assert.doesNotMatch(src('app/school/programmes/[code]/page.tsx'), /rupees\(|p\.fee/);
+  assert.doesNotMatch(src('app/programme-catalogue.tsx'), /rupees\(|p\.fee/);
+  assert.doesNotMatch(src('app/school/programmes/page.tsx'), /fee/);
 });

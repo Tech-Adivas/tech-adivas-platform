@@ -5,7 +5,6 @@ import {listedProgrammes, programmeBySlug, hoursLabel, capLabel, overlaps} from 
 import {publicCourseById} from '@/lib/taxonomy';
 import {syllabi} from '@/lib/programme-syllabus';
 import {SectionNav} from '@/app/section-nav';
-import {rupees, GST_APPLIES} from '@/lib/fee-format';
 import {BrochureButton} from '@/app/brochure-request';
 import {hasBrochure} from '@/lib/brochure';
 import '@/app/styles/ui.css';
@@ -75,11 +74,10 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
           <ul>{p.included.notes.map(n => <li key={n}>{n}</li>)}</ul></section>}
 
         {p.capstone && <section id="capstone" className="ui-sec" aria-labelledby="h-capstone"><h2 id="h-capstone">Capstone and defence</h2><p>{p.capstone.charAt(0).toUpperCase() + p.capstone.slice(1)}</p></section>}
-        <p className="ui-note">{p.fee ? 'Planned programme. Dates and intake are confirmed by a counsellor, who also explains the instalments and what the fee includes.' : 'Planned programme. Dates, fee and intake are confirmed by a counsellor.'} Unless a programme page says otherwise, first cohorts are for learners aged 18 and over.</p>
+        <p className="ui-note">Planned programme. Dates, fee and intake are confirmed by a counsellor. Unless a programme page says otherwise, first cohorts are for learners aged 18 and over.</p>
       </div>
       <aside className="ui-aside" aria-label="Programme facts"><dl>
         <div><dt>Duration</dt><dd>{p.duration}</dd></div><div><dt>Hours</dt><dd>{hoursLabel(p.hours)}</dd></div><div><dt>Cohort</dt><dd>{p.cap ? capLabel(p.cap) : 'Small cohort'}</dd></div>
-        {p.fee && <div><dt>Fee</dt><dd><b>{rupees(p.fee)}</b><small> programme fee{GST_APPLIES ? ', GST as applicable extra' : ''}</small></dd></div>}
         <div><dt>Who it is for</dt><dd>{p.audience}</dd></div>{p.roles && <div><dt>Builds a foundation for</dt><dd>{p.roles}</dd></div>}</dl>
         {brochure && <BrochureButton programme={p.slug} title={p.title} />}
         <a className="ui-btn ui-btn--ghost" href="/school/diagnostic">Take the diagnostic</a>
