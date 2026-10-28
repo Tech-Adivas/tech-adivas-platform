@@ -17,11 +17,11 @@ export function BrochureRequest({programme, title, privacyHref = '/school/privac
   }
   if (state === 'done') return <div className="ui-bf ui-bf--done" role="status"><p><b>Thank you.</b> A counsellor will also contact you about {title}.</p><a className="ui-btn" href={url}><Download size={18} aria-hidden="true" /> Download the brochure</a><p className="ui-bf__small">This link works for 30 minutes. Ask again if it expires.</p></div>;
   return <form className="ui-bf" onSubmit={submit} noValidate>
-    <label>Your name<input name="name" autoComplete="name" required maxLength={80} /></label>
-    <label>Mobile number<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={20} /></label>
-    <label>Email <small>(optional)</small><input name="email" type="email" autoComplete="email" maxLength={120} /></label>
+    <label><span>Your name</span><input name="name" autoComplete="name" required maxLength={80} /></label>
+    <label><span>Mobile number</span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={20} /></label>
+    <label><span>Email <small>(optional)</small></span><input name="email" type="email" autoComplete="email" maxLength={120} /></label>
     <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="ui-bf__hp" />
-    <label className="ui-bf__consent"><input name="consent" type="checkbox" required /> I agree to be contacted about this programme. See the <a href={privacyHref}>privacy notice</a>.</label>
+    <label className="ui-bf__consent"><input name="consent" type="checkbox" required /><span>I agree to be contacted about this programme. See the <a href={privacyHref}>privacy notice</a>.</span></label>
     {error && <p className="ui-bf__err" role="alert">{error}</p>}
     <button className="ui-btn" type="submit" disabled={state === 'busy'}><Download size={18} aria-hidden="true" /> {state === 'busy' ? 'Please wait…' : 'Get the brochure'}</button>
   </form>;
