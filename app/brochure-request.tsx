@@ -1,5 +1,5 @@
 'use client';
-import {useState} from 'react';
+import {useRef, useState} from 'react';
 import {Download} from 'lucide-react';
 
 /** Asks for contact details before a programme brochure is shared; the request reaches the counsellors as an enquiry. */
@@ -25,4 +25,19 @@ export function BrochureRequest({programme, title, privacyHref = '/school/privac
     {error && <p className="ui-bf__err" role="alert">{error}</p>}
     <button className="ui-btn" type="submit" disabled={state === 'busy'}><Download size={18} aria-hidden="true" /> {state === 'busy' ? 'Please wait…' : 'Get the brochure'}</button>
   </form>;
+}
+
+/** The side-panel action: opens the contact form in a dialog, so there is one brochure option on the page. */
+export function BrochureButton({programme, title}: {programme: string; title: string}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  return <>
+    <button type="button" className="ui-btn" onClick={() => ref.current?.showModal()}><Download size={18} aria-hidden="true" /> Download brochure</button>
+    <dialog ref={ref} className="ui-dlg" aria-labelledby="bf-h" onClick={e => { if (e.target === ref.current) ref.current?.close(); }}>
+      <div className="ui-dlg__in">
+        <div className="ui-dlg__head"><h2 id="bf-h">Get the brochure</h2><button type="button" className="ui-dlg__x" aria-label="Close" onClick={() => ref.current?.close()}>×</button></div>
+        <p>Share your contact details to download the overview of {title}. A counsellor will follow up on batches, fees and entry level. The week-by-week plan is shared with enrolled learners.</p>
+        <BrochureRequest programme={programme} title={title} />
+      </div>
+    </dialog>
+  </>;
 }
