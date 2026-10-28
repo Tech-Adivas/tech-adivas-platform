@@ -80,3 +80,7 @@ test('the week-by-week plan is for enrolled learners: visitors get a brochure be
   assert.match(api, /readPayload/); assert.match(api, /createLead/); assert.match(api, /unlisted/);
   assert.ok(existsSync(new URL('../content/brochures/fs-mse-ai.pdf', import.meta.url)), 'the brochure file exists outside public/');
 });
+
+test('a hidden programme cannot be opened by its address', () => {
+  assert.match(src('lib/programmes.ts'), /programmeBySlug = \(slug: string\) => listedProgrammes\.find/);
+});
