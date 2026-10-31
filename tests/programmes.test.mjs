@@ -14,7 +14,7 @@ test('the twelve planned programmes are complete, and only a programme with a co
     assert.ok(p.code && p.slug === p.code.toLowerCase() && p.title && p.audience && p.stack && p.capstone, p.code);
     assert.ok(p.weeks.length >= 4 && p.weeks.every((w, i) => w.week === i + 1 && w.module && w.deliverable), p.code + ' weeks');
     assert.ok(!Object.keys(p).some(k => /price|₹/i.test(k)), p.code + ' must carry no price field');
-    if ('fee' in p) assert.ok(p.code === 'FS-MSE-AI' && p.fee === 45000, p.code + ': only the confirmed fee of FS-MSE-AI (45,000, kept off the public site) may be set');
+    if ('fee' in p) assert.ok(p.code === 'FS-MSE-AI' && p.fee === 49900, p.code + ': only the confirmed fee of FS-MSE-AI (49,900, kept off the public site) may be set');
   }
 });
 
@@ -52,25 +52,24 @@ test('planned programmes keep their own words, apart from the current courses\' 
   assert.match(t, /capstone/); assert.match(t, /Portfolio Project/); assert.match(t, /Checkpoint/);
 });
 
-test('Agentic Software Engineering: 16 weeks, 192 hours, sixteen weekly modules, a readiness check, its confirmed fee and no claim or placement wording', () => {
+test('Agentic Software Engineering: 16 weeks, 208 hours, sixteen weekly modules, an entry diagnostic, its confirmed fee and no claim or placement wording', () => {
   const p = data.find(x => x.code === 'FS-MSE-AI');
   assert.ok(p, 'the programme exists');
   assert.equal(p.title, 'Agentic Software Engineering: Architecting Production-Grade AI Systems');
   assert.equal(p.slug, 'fs-mse-ai'); assert.equal(p.tier, 4); assert.equal(p.duration, '16 weeks');
   const h = p.hours.match(/(\d+) h \((\d+) C \/ (\d+) P\)/);
-  assert.ok(h && +h[1] === 192 && +h[2] === 96 && +h[3] === 96 && +h[2] + +h[3] === +h[1], 'hours: 96 live + 96 independent (64 build + 32 review) = 192');
+  assert.ok(h && +h[1] === 208 && +h[2] === 96 && +h[3] === 112 && +h[2] + +h[3] === +h[1], 'hours: 96 live + 112 independent (7 h a week) = 208');
   assert.equal(p.weeks.length, 16);
   const modules = [...new Set(p.weeks.map(w => w.module))];
   assert.equal(modules.length, 16, 'sixteen weekly modules');
   assert.ok(p.weeks.every(w => w.concepts && w.lab && w.deliverable), 'every week has concepts, a lab and a deliverable');
-  assert.match(p.weeks[15].deliverable, /capstone/i); assert.match(p.weeks[15].deliverable, /unseen change/i); assert.match(p.weeks[15].lab, /individual defences/i);
-  assert.equal(p.cap, '12 in teams of 3'); assert.match(p.audience, /readiness check/i);
+  assert.match(p.weeks[15].deliverable, /individual defences/i); assert.match(p.weeks[15].concepts, /Independent technical defence/i); assert.match(p.weeks[15].lab, /defends a design choice/i);
+  assert.equal(p.cap, '12 in teams of 3'); assert.match(p.audience, /entry diagnostic/i);
   assert.ok(p.outcomes.length >= 7 && p.intro && p.hardware, 'intro, outcomes and the hardware line are given');
-  assert.equal(p.assessment.rows.length, 7); assert.match(p.assessment.passRule, /Proposed/); assert.match(p.included.intro, /not yet a confirmed entitlement/);
-  assert.doesNotMatch(JSON.stringify(p.included), /INR|₹|\d,\d{3}/, 'no allowance amounts are published before they are confirmed');
+  assert.equal(p.assessment.rows.length, 4); assert.match(p.assessment.passRule, /Proposed/); assert.equal(p.included, undefined, 'no inclusions are published until a counsellor confirms them');
   const all = JSON.stringify(p);
-  assert.equal(p.fee, 45000, 'the owner-confirmed fee, shown only by a counsellor');
-  assert.doesNotMatch(all.replace('"fee":45000', ''), /₹|\bfee\b|price|salary|placement|job-ready|professional certificate|first pilot|india's first/i, 'no pay, placement, certificate or pilot claim, and the fee is only the number');
+  assert.equal(p.fee, 49900, 'the owner-confirmed fee, shown only by a counsellor');
+  assert.doesNotMatch(all.replace('"fee":49900', ''), /₹|\bfee\b|price|salary|placement|job-ready|professional certificate|first pilot|india's first/i, 'no pay, placement, certificate or pilot claim, and the fee is only the number');
   assert.match(src('app/school/programmes/[code]/page.tsx'), /p\.hardware \?\?/, 'the page shows the programme\'s own hardware line');
 });
 
