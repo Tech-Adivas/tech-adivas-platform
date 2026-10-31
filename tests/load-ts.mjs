@@ -14,6 +14,8 @@ export async function loadLib(names) {
     const src = readFileSync(`lib/${n}.ts`, 'utf8');
     for (const m of src.matchAll(/(?:from|import)\s+'\.\/([\w-]+)'/g)) if (!seen.has(m[1]) && existsSync(`lib/${m[1]}.ts`)) queue.push(m[1]);
     let out = ts.transpileModule(src, {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText;
+    for (const j of src.matchAll(/from\s+'\.\/([\w.-]+\.json)'/g)) writeFileSync(join(dir, j[1]), readFileSync(`lib/${j[1]}`));   // JSON data files sit next to the compiled libraries
+    out = out.replace(/from '\.\/([\w.-]+\.json)'/g, "from './$1' with {type: 'json'}");
     out = out.replace(/from '\.\/([\w-]+)'/g, "from './$1.mjs'");
     writeFileSync(join(dir, n + '.mjs'), out);
   }

@@ -1,7 +1,8 @@
 import {notFound} from 'next/navigation';
 import {EducationHeader, EducationFooter} from '@/app/education';
 import {pageMeta} from '@/lib/seo';
-import {listedProgrammes, programmeBySlug, hoursLabel, capLabel, overlaps} from '@/lib/programmes';
+import {listedProgrammes, hoursLabel, capLabel, overlaps} from '@/lib/programmes';
+import {liveProgrammeBySlug} from '@/lib/programmes-live';
 import {publicCourseById} from '@/lib/taxonomy';
 import {syllabi} from '@/lib/programme-syllabus';
 import {SectionNav} from '@/app/section-nav';
@@ -13,14 +14,14 @@ import '@/app/styles/course-premium.css';
 export const dynamicParams = false;
 export const generateStaticParams = () => listedProgrammes.map(p => ({code: p.slug}));
 export async function generateMetadata({params}: {params: Promise<{code: string}>}) {
-  const p = programmeBySlug((await params).code);
+  const p = await liveProgrammeBySlug((await params).code);
   return pageMeta({title: (p?.title ?? 'Programme') + '', description: p ? `${p.title}: a planned ${p.duration} ADIVAS programme with a week-by-week plan, the tools you use and a capstone you present and defend.`.slice(0, 160) : 'A planned ADIVAS programme.', path: '/school/programmes/' + (p?.slug ?? ''), noindex: true});
 }
 
 const status = (draft?: boolean, has?: boolean) => has ? (draft ? 'Draft syllabus' : 'Syllabus reviewed') : 'Outline';
 
 export default async function Page({params}: {params: Promise<{code: string}>}) {
-  const p = programmeBySlug((await params).code);
+  const p = await liveProgrammeBySlug((await params).code);
   if (!p) notFound();
   /** The week-by-week plan and the session pages are for enrolled learners; visitors ask for the brochure instead. */
   const locked = true, brochure = hasBrochure(p.slug);

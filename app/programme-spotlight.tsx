@@ -1,10 +1,11 @@
 import {ArrowRight, Check} from 'lucide-react';
 import {BrochureButton} from './brochure-request';
-import {listedProgrammes, hoursLabel, capLabel} from '@/lib/programmes';
+import {hoursLabel, capLabel} from '@/lib/programmes';
+import {liveProgrammes} from '@/lib/programmes-live';
 
 /** The hero's right-hand card: the one public programme at a glance, with real facts from its data. No figures about outcomes, no fee. */
-export function ProgrammeSpotlight() {
-  const p = listedProgrammes[0];
+export async function ProgrammeSpotlight() {
+  const p = (await liveProgrammes())[0];
   if (!p) return null;
   const sessions = p.weeks.length * 3;
   return <aside className="ui-spot" aria-labelledby="ui-spot-h">

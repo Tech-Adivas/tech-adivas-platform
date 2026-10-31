@@ -6,7 +6,7 @@ import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
 
 /** Makes a publish or withdrawal visible straight away on this instance (other instances catch up within the cache window). */
-function refresh(courseId: string) { clearContentCache(); revalidatePath('/school/courses/' + courseId); revalidatePath('/school'); }
+function refresh(courseId: string) { clearContentCache(); revalidatePath('/school/courses/' + courseId); revalidatePath('/school/programmes', 'layout'); revalidatePath('/school'); }
 
 // Content studio. Internal; every operation re-checks permission (and trainer course scope) in the service layer.
 export async function GET(request: Request) {

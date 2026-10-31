@@ -9,6 +9,7 @@ import {levelLabel, durationLabel} from '@/lib/taxonomy';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
 import {listedProgrammes} from '@/lib/programmes';
+import {liveProgrammes} from '@/lib/programmes-live';
 import './styles/ui.css';
 import './styles/home-premium.css';
 
@@ -28,14 +29,6 @@ const different = [
   {t: 'Written by engineers', d: 'Written by Tech Adivas engineers; expert review in progress.', href: '/school/sample', cta: 'Sample lesson'},
   {t: 'A person to ask', d: 'A counsellor confirms fee, batch and entry level.', href: '/school/contact', cta: 'Book a visit'},
 ];
-/** Facts from the flagship programme's own data, in the strip under the hero. No outcome figures, no ratings. */
-const flagship = listedProgrammes[0];
-const stats = flagship ? [
-  {n: flagship.duration.replace(' weeks', ''), l: 'Weeks', d: 'Eight modules, one product'},
-  {n: String(flagship.weeks.length * 3), l: 'Live sessions', d: 'Two hours each, three a week'},
-  {n: (flagship.hours.match(/(\d+) h/) ?? [])[1] ?? '', l: 'Learning hours', d: 'Live plus independent practice'},
-  {n: (flagship.cap.match(/^\d+/) ?? [])[0] ?? '', l: 'Per cohort', d: 'Teams of three, Anna Nagar'},
-] : [];
 /** Four learning tracks, each with the real course pages that belong to it. */
 const tracks = [
   {i: Brain, t: 'AI & Generative AI', d: 'Build, test and secure AI.', ids: ['generative-ai', 'ai-machine-learning']},
@@ -46,6 +39,13 @@ const tracks = [
 
 /** The home page: hero, the course guide, quick links, a sample activity, then short sections in the order a visitor decides. */
 export async function SchoolHome() {
+  const flagship = (await liveProgrammes())[0];
+  const stats = flagship ? [
+    {n: flagship.duration.replace(' weeks', ''), l: 'Weeks', d: 'Eight modules, one product'},
+    {n: String(flagship.weeks.length * 3), l: 'Live sessions', d: 'Two hours each, three a week'},
+    {n: (flagship.hours.match(/(\d+) h/) ?? [])[1] ?? '', l: 'Learning hours', d: 'Live plus independent practice'},
+    {n: (flagship.cap.match(/^\d+/) ?? [])[0] ?? '', l: 'Per cohort', d: 'Teams of three, Anna Nagar'},
+  ] : [];
   const [cards, courses] = await Promise.all([startCards(), finderCourses()]);
   const byId = (id: string) => courses.find(c => c.id === id);
   const short = (t: string) => t.split(' - ')[0].replace(/ with GenAI$/i, ' + GenAI');
