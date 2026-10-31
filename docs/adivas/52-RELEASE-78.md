@@ -45,3 +45,7 @@ Image release-20261028-90, digest sha256:38f828510f85f421b42ae7e78ccd4d63f56c516
 
 ## Release 91 (2026-10-28)
 Image release-20261028-91, digest sha256:dc657d517accea38e25d765bc0fbd3040eba8fb69650bb31643eeb7655878494; backup "before release-20261028-91"; no new migration; 7 jobs pinned. Gate: typecheck, 822 unit tests, 641 e2e, build all green; both smoke jobs passed. Live at 100%: education 00231-suf, engineering 00152-tol, tcps 00035-tix. Rollback: education 00229-tih, engineering 00150-xov, tcps 00033-pil. Contains: Agentic Software Engineering curriculum edition 2.3 (customer practice sessions, CSV import lab; new fee-free brochure in content/brochures/), TCPS site with the transparent logo (public/brand/tcps-logo.png), yellow-and-navy theme and redesigned search field. Open: the curriculum document still states a 55,000 core fee while the site data holds 45,000 (not shown publicly); owner to confirm.
+
+## Release 92 (2026-11-01)
+Image `release-20261101-92`. Revisions: education 00233-hav, engineering 00154-tic, tcps 00037-bec (rollback 00231-suf / 00152-tol / 00035-tix). No migration.
+Brochure download fix (trap field), error handling (offline banner, busy, rate-limit and timeout messages, static `public/outage.html`), Agentic programme on Academic Design V2.0 (208 h, 4 weighted assessments), fee 49,900 kept off the public site, new brochure.
