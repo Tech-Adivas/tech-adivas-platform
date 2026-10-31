@@ -4,11 +4,13 @@ import {Denied} from '@/lib/rbac';
 import {createLead} from '@/lib/leads';
 import {signPayload, readPayload} from '@/lib/challenge';
 import {programmeBySlug, unlisted} from '@/lib/programmes';
-import {hasBrochure, readBrochure} from '@/lib/brochure';
+import {readBrochure} from '@/lib/brochure';
+import {brochureAvailable, brochureBytes} from '@/lib/brochure-store';
+import {storageFromEnv} from '@/lib/storage';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
 
-const offered = (slug: string) => { const p = programmeBySlug(slug); return p && !unlisted.has(p.code) && hasBrochure(slug) ? p : null; };
+const offered = async (slug: string) => { const p = programmeBySlug(slug); return p && !unlisted.has(p.code) && await brochureAvailable(database(), p.code, slug) ? p : null; };
 const closed = () => process.env.APP_SURFACE === 'engineering' || process.env.APP_SURFACE === 'tcps';
 
 /** A visitor asks for a programme brochure: their contact request is saved as an enquiry, and they get a 30-minute download link. */
@@ -20,7 +22,7 @@ export async function POST(request: Request) {
     const ip = networkKey(request), limit = async () => { if (await limited('brochure:' + ip, ip === 'gateway' ? 200 : 6, 3600000)) throw new Denied(403, 'Too many requests. Please try again later or call us.'); };
     const person = {name: b.name, phone: b.phone, email: b.email, consent: b.consent, requestType: 'enquiry'};
     const grant = (p: string, url: string) => json({ok: true, url: url + '&t=' + encodeURIComponent(signPayload({p, exp: Date.now() + 30 * 60_000}))});
-    const p = offered(s(b.programme, 60));
+    const p = await offered(s(b.programme, 60));
     if (!p) return json({error: 'This brochure is not available. A counsellor can send it to you.'}, 404);
     await limit();
     await createLead(database(), {...person, message: 'Brochure request: ' + p.title, source: 'brochure', landing: '/school/programmes/' + p.slug} as any);
@@ -30,9 +32,13 @@ export async function POST(request: Request) {
 
 /** The brochure itself, only with a link issued by the request above. */
 export async function GET(request: Request) {
+  try {
   if (closed()) return Response.json({error: 'Not found.'}, {status: 404});
   const q = new URL(request.url).searchParams, slug = (q.get('p') || '').slice(0, 60), grant = readPayload<{p: string}>(q.get('t'));
-  if (!grant || grant.p !== slug || !offered(slug)) return Response.json({error: 'This download link has expired. Please request the brochure again.'}, {status: 403, headers: {'Cache-Control': 'no-store'}});
-  const bytes = readBrochure(slug)!;
-  return new Response(new Uint8Array(bytes), {headers: {'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="adivas-${slug}-brochure.pdf"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'}});
+  const prog = grant && grant.p === slug ? await offered(slug) : null;
+  if (!prog) return Response.json({error: 'This download link has expired. Please request the brochure again.'}, {status: 403, headers: {'Cache-Control': 'no-store'}});
+  const bytes = await brochureBytes(database(), storageFromEnv(), prog.code, () => readBrochure(slug));
+  if (!bytes) return Response.json({error: 'This brochure is not available right now. A counsellor can send it to you.'}, {status: 404, headers: {'Cache-Control': 'no-store'}});
+  return new Response(bytes as any, {headers: {'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="adivas-${slug}-brochure.pdf"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'}});
+  } catch (e) { return fail(e); }
 }

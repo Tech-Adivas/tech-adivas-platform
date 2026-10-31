@@ -6,6 +6,7 @@ import {CourseContentView} from '@/app/course-content-view';
 import {CurriculumTools} from './curriculum-tools';
 import {TeachingFiles} from './teaching-files';
 import {ProgrammeFields, ProgrammeView} from './programme-tools';
+import {BrochureManager} from './brochure-manager';
 import {categories, categoryOf} from '@/lib/course-categories';
 import {Search, LayoutGrid, List as ListIcon, ArrowLeft, ExternalLink, Check, CircleAlert} from 'lucide-react';
 import './studio.css';
@@ -119,6 +120,7 @@ export default function Studio() {
         <header className="stl-course"><div><p className="stl-cat">{course.kind === 'programme' ? 'Programme' : categories.find(x => x.id === categoryOf(course.id))?.short ?? 'Other'}</p><h2>{course.title}</h2>
           <p className="stl-meta">{course.weeks} weeks · {course.live_version ? `Live version ${course.live_version}.0` : 'Using its original baseline content'} · Review due {date(course.review_due)}</p></div>
           {!vLoad && !versions.some(v => ['draft', 'under_review', 'approved'].includes(v.status)) && <button className="stl-primary" disabled={busy} onClick={async () => { const r = await run(() => api('/api/studio', {action: 'start', courseId: course.id}), 'A new draft was started from the current content.'); if (r) await load(r.id); }}>Start a new draft</button>}</header>
+        {course.kind === 'programme' && <BrochureManager code={course.id} />}
         {vLoad ? <p role="status" className="stl-count">Loading versions…</p> : !versions.length ? <div className="stl-empty"><h3>No versions yet</h3><p>This course uses its original baseline content. Start a draft to change it; every change is reviewed by a different academic before it goes live.</p></div> : <ol className="stl-timeline" aria-label="Versions">
           {versions.map(v => { const live = ['draft', 'under_review', 'approved'].includes(v.status); return <li key={v.id} data-status={v.status}>
             <div className="stl-tl-head"><b>Version {v.version}</b><span className={'stl-badge ' + v.status}>{label[v.status]}</span><span className="stl-tl-meta">{v.author} · {date(v.updated)}</span></div>

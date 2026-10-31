@@ -7,7 +7,8 @@ import {publicCourseById} from '@/lib/taxonomy';
 import {syllabi} from '@/lib/programme-syllabus';
 import {SectionNav} from '@/app/section-nav';
 import {BrochureButton} from '@/app/brochure-request';
-import {hasBrochure} from '@/lib/brochure';
+import {brochureAvailable} from '@/lib/brochure-store';
+import {database} from '@/lib/platform';
 import '@/app/styles/ui.css';
 import '@/app/styles/course-premium.css';
 
@@ -24,7 +25,7 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
   const p = await liveProgrammeBySlug((await params).code);
   if (!p) notFound();
   /** The week-by-week plan and the session pages are for enrolled learners; visitors ask for the brochure instead. */
-  const locked = true, brochure = hasBrochure(p.slug);
+  const locked = true, brochure = await (async () => { try { return await brochureAvailable(database() as any, p.code, p.slug); } catch { return false; } })();
   const sy = syllabi[p.code], overlap = overlaps[p.code], live = overlap ? publicCourseById(overlap.courseId) : undefined;
   const tabs: [string, string][] = [['overview', 'Overview'], ...(locked ? [] : [['weeks', 'Week by week'] as [string, string]]), ...(sy && !locked ? [['sessions', 'Sessions'] as [string, string]] : []), ...(sy && !sy.draft ? [['assessment', 'Assessment'] as [string, string]] : []), ...(p.assessment ? [['assess', 'Assessment'] as [string, string]] : []), ['tools', 'Tools'], ...(p.included ? [['included', 'What is included'] as [string, string]] : []), ...(p.capstone ? [['capstone', 'Capstone'] as [string, string]] : [])];
   return <><EducationHeader />
