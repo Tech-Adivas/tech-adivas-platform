@@ -49,3 +49,7 @@ Image release-20261028-91, digest sha256:dc657d517accea38e25d765bc0fbd3040eba8fb
 ## Release 92 (2026-11-01)
 Image `release-20261101-92`. Revisions: education 00233-hav, engineering 00154-tic, tcps 00037-bec (rollback 00231-suf / 00152-tol / 00035-tix). No migration.
 Brochure download fix (trap field), error handling (offline banner, busy, rate-limit and timeout messages, static `public/outage.html`), Agentic programme on Academic Design V2.0 (208 h, 4 weighted assessments), fee 49,900 kept off the public site, new brochure.
+
+## Release 93 (2026-11-01)
+Image `release-20261101-93`. Revisions: education 00235-mec, engineering 00156-sul, tcps 00039-qem (rollback 00233-hav / 00154-tic / 00037-bec). No migration.
+Teaching files can be replaced and deleted; enquiry-only data can be erased from Admin, Data requests; school home redesigned (programme card, facts strip, live and classroom band, quiet brochure link); programme titled "Agentic Software Engineering"; brochure success state; content studio redesign (list and cards, versions timeline, stepper, guided editor).
