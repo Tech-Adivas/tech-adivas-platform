@@ -8,6 +8,7 @@ import {SectionNav} from '@/app/section-nav';
 import {BrochureButton} from '@/app/brochure-request';
 import {hasBrochure} from '@/lib/brochure';
 import '@/app/styles/ui.css';
+import '@/app/styles/course-premium.css';
 
 export const dynamicParams = false;
 export const generateStaticParams = () => listedProgrammes.map(p => ({code: p.slug}));
@@ -26,14 +27,22 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
   const sy = syllabi[p.code], overlap = overlaps[p.code], live = overlap ? publicCourseById(overlap.courseId) : undefined;
   const tabs: [string, string][] = [['overview', 'Overview'], ...(locked ? [] : [['weeks', 'Week by week'] as [string, string]]), ...(sy && !locked ? [['sessions', 'Sessions'] as [string, string]] : []), ...(sy && !sy.draft ? [['assessment', 'Assessment'] as [string, string]] : []), ...(p.assessment ? [['assess', 'Assessment'] as [string, string]] : []), ['tools', 'Tools'], ...(p.included ? [['included', 'What is included'] as [string, string]] : []), ...(p.capstone ? [['capstone', 'Capstone'] as [string, string]] : [])];
   return <><EducationHeader />
-    <main id="main" className="ui"><header className="ui-phero"><div className="ui-phero__in">
-      <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school/learning-paths">Learning Paths</a></li><li><a href="/school/programmes">Programmes</a></li><li aria-current="page">{p.code}</li></ol>
+    <main id="main" className="ui"><header className="ui-phero ui-phero--split ui-phero--course"><div className="ui-phero__in"><div>
+      <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school/learning-paths">Learning Paths</a></li><li><a href="/school/programmes">Programmes</a></li><li aria-current="page">{p.title}</li></ol>
       <p className="ui-eyebrow">{p.tierName}</p>
       <h1>{p.title}</h1>
       {p.tagline && <p className="ui-ptag">{p.tagline}</p>}
       {p.lede && <p className="ui-lede">{p.lede}</p>}
       {sy && <p className="ui-lede">{sy.intro}</p>}
-    </div></header><div className="ui-wrap">
+    </div>
+      {p.modules && <aside className="ui-hero-mods" aria-label="The eight modules"><p className="ui-hero-mods__h">Eight modules, one product</p><ol>{p.modules.map((m, i) => <li key={m}><b>{String(i + 1).padStart(2, '0')}</b>{m}</li>)}</ol></aside>}
+    </div></header>
+    <section className="ui-statband" aria-label="Programme facts"><ul>
+      <li><small>Duration</small><b>{p.duration}</b></li>
+      <li><small>Learning hours</small><b>{(p.hours.match(/(\d+) h/) ?? [])[1] ?? ''} hours</b><em>Live plus independent practice</em></li>
+      <li><small>Cohort</small><b>{p.cap ? capLabel(p.cap).replace('Up to ', '') : 'Small cohort'}</b></li>
+      <li><small>Format</small><b>Live online or classroom</b><em>Anna Nagar, Madurai</em></li>
+    </ul></section><div className="ui-wrap">
       <div className="ui-grid"><div>
         
         {!sy && !p.assessment && <p className="ui-note" role="note"><b>Outline.</b> This week plan comes from a planning draft that the lead trainer has not yet reviewed. Topics, tools and timings may change before the programme opens, and how you are assessed will be published once it is confirmed.</p>}
@@ -79,8 +88,7 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
         <p className="ui-note">Planned programme. Dates, fee and intake are confirmed by a counsellor. Unless a programme page says otherwise, first cohorts are for learners aged 18 and over.</p>
       </div>
       <aside className="ui-aside" aria-label="Programme facts"><dl>
-        <div><dt>Duration</dt><dd>{p.duration}</dd></div><div><dt>Hours</dt><dd>{hoursLabel(p.hours)}</dd></div><div><dt>Cohort</dt><dd>{p.cap ? capLabel(p.cap) : 'Small cohort'}</dd></div>
-        <div><dt>Who it is for</dt><dd>{p.audience}</dd></div>{p.roles && <div><dt>Builds a foundation for</dt><dd>{p.roles}</dd></div>}</dl>
+                <div><dt>Who it is for</dt><dd>{p.audience}</dd></div>{p.roles && <div><dt>Builds a foundation for</dt><dd>{p.roles}</dd></div>}</dl>
         {brochure && <BrochureButton programme={p.slug} title={p.title} />}
         <p className="ui-aside__more"><a href="/school/diagnostic">Take the diagnostic</a><a href={'/school/contact?interest=' + encodeURIComponent(p.title)}>Ask about the next intake</a></p></aside>
       </div>
