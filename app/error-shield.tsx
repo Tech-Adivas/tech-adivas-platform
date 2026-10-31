@@ -1,8 +1,12 @@
 'use client';
-import {useEffect} from 'react';
+import {useEffect, useState} from 'react';
 
 /** The one message people see when anything fails. The exact reason goes to the logs only (browser console here, Cloud Run logs on the server). */
 export const GENERIC_ERROR = 'Something went wrong. Please check your details and try again.';
+export const OFFLINE_ERROR = 'You appear to be offline. Please check your internet connection and try again.';
+export const BUSY_ERROR = 'The service is busy or temporarily unavailable. Please wait a minute and try again.';
+export const SLOW_DOWN_ERROR = 'Too many requests. Please wait a minute and try again.';
+export const TIMEOUT_ERROR = 'The request took too long. Please try again.';
 const SIGN_IN = 'Please sign in to continue.';   // kept recognisable so pages can offer the sign-in link (see Gate in portal-kit)
 const NO_ACCESS = 'You do not have permission to do this.';   // pages that show an access notice look for "permission"
 
@@ -32,12 +36,25 @@ function install() {
     const original: typeof fetch = window.fetch.bind(window);
     w.__adivasShield = true;
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-      const res = await original(input, init);
+      let res: Response;
+      try { res = await original(input, init); }
+      catch (e) {
+        // A network failure (no connection, dropped request, timeout). Only our own /api calls are reworded; an aborted request is the caller's choice and passes through.
+        const u = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        if ((e as Error)?.name === 'AbortError' || !(u.startsWith('/api/') || u.startsWith(location.origin + '/api/'))) throw e;
+        console.warn('[ADIVAS] network failure', {url: u});
+        throw new TypeError(navigator.onLine === false ? OFFLINE_ERROR : 'Failed to fetch');
+      }
       const method = (init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       const ours = url.startsWith('/api/') || url.startsWith(location.origin + '/api/');
       // remember that this tab is signed in, so an ended session can be told apart from a visitor who never signed in
       if (res.ok && ours && method === 'GET' && /\/api\/portal(\?|$)/.test(url)) res.clone().json().then(j => { try { if (j?.student) sessionStorage.setItem('adivas-signed-in', '1'); else sessionStorage.removeItem('adivas-signed-in'); } catch { /* optional */ } }).catch(() => {});
+      // A server that is down or overloaded may answer with an HTML page or nothing; people still get a plain, specific message.
+      if (!res.ok && ours && !(res.headers.get('content-type') || '').includes('application/json') && [429, 502, 503, 504].includes(res.status)) {
+        console.warn('[ADIVAS] request failed', {url, status: res.status});
+        return new Response(JSON.stringify({error: res.status === 429 ? SLOW_DOWN_ERROR : BUSY_ERROR}), {status: res.status, statusText: res.statusText, headers: {'content-type': 'application/json'}});
+      }
       if (res.ok || !ours || !(res.headers.get('content-type') || '').includes('application/json')) return res;
       let body: any;
       try { body = await res.clone().json(); } catch { return res; }
@@ -46,7 +63,7 @@ function install() {
       if (res.status === 401 || res.status === 403) void sessionGone(original);
       const signIn = (res.status === 401 || res.status === 403) && /sign in/i.test(body.error);
       const fields = body.fields && typeof body.fields === 'object' ? Object.fromEntries(Object.keys(body.fields).map(k => [k, GENERIC_ERROR])) : undefined;
-      const safe = {...body, error: signIn ? SIGN_IN : res.status === 403 ? NO_ACCESS : GENERIC_ERROR, ...(fields ? {fields} : {})};
+      const safe = {...body, error: signIn ? SIGN_IN : res.status === 403 ? NO_ACCESS : res.status === 429 ? SLOW_DOWN_ERROR : res.status === 408 || res.status === 504 ? TIMEOUT_ERROR : res.status >= 502 && res.status <= 503 ? BUSY_ERROR : GENERIC_ERROR, ...(fields ? {fields} : {})};
       return new Response(JSON.stringify(safe), {status: res.status, statusText: res.statusText, headers: res.headers});
     };
 }
@@ -59,4 +76,14 @@ if (typeof window !== 'undefined') {
   setInterval(() => { if (document.visibilityState === 'visible') void sessionGone(original); }, 120_000);
 }
 
-export function ErrorShield() { useEffect(install, []); return null; }
+/** Installs the fetch wrapper and shows a slim notice while the browser has no connection (it hides itself when the connection returns). */
+export function ErrorShield() {
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    install();
+    const set = () => setOffline(navigator.onLine === false);
+    set(); window.addEventListener('online', set); window.addEventListener('offline', set);
+    return () => { window.removeEventListener('online', set); window.removeEventListener('offline', set); };
+  }, []);
+  return offline ? <div className="net-banner" role="status" aria-live="polite">{OFFLINE_ERROR}</div> : null;
+}
