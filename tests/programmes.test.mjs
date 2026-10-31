@@ -90,3 +90,9 @@ test('the programme fee is not shown on the public site', () => {
   assert.doesNotMatch(src('app/programme-catalogue.tsx'), /rupees\(|p\.fee/);
   assert.doesNotMatch(src('app/school/programmes/page.tsx'), /fee/);
 });
+
+test('the brochure form keeps its trap field inert and shows an error rather than failing silently', () => {
+  const c = src('app/brochure-request.tsx');
+  assert.match(c, /inert><input name="contact_extra"/); assert.doesNotMatch(c, /name="website"/);
+  assert.match(c, /throw new Error\('We could not prepare the download/);
+});
