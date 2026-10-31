@@ -62,6 +62,6 @@ test('the components send nothing before a tap: plain links, no script redirect,
   assert.match(cta, /target="_blank" rel="noopener noreferrer"/); assert.ok(!/window\.open|location\.(href|assign)|setTimeout|useEffect/.test(cta));
   assert.ok(!/917904490016|wa\.me/.test(cta + home), 'the number lives in lib/site.ts only');
   assert.match(readFileSync('app/school/courses/[id]/page.tsx', 'utf8'), /<WhatsAppCta kind="course"/);
-  assert.match(home, /Classroom training in Anna Nagar, Madurai\. Ask about online batches\./);
+  assert.match(home, /Live online training/); assert.match(home, /Classroom training/); assert.match(home, /Anna Nagar, Madurai/);   // the band under the hero names both ways to learn
   assert.ok(!/\b(verified|practising|placement|EMI|discount)\b/i.test(home));
 });
