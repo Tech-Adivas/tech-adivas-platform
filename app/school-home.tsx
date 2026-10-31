@@ -1,14 +1,16 @@
-import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, Users, Brain, CodeXml, ChartColumn, Cloud, MapPin, MessageCircle} from 'lucide-react';
+import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, Brain, CodeXml, ChartColumn, Cloud} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
 import {PathFinderUi} from './path-finder-ui';
 import {WhatsAppCta} from './whatsapp-cta';
 import {TrackView} from './track';
-import {CodeAutopsy, PathwaySelector} from './next-hero';
+import {PathwaySelector} from './next-hero';
+import {ProgrammeSpotlight} from './programme-spotlight';
 import {levelLabel, durationLabel} from '@/lib/taxonomy';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
 import {listedProgrammes} from '@/lib/programmes';
 import './styles/ui.css';
+import './styles/home-premium.css';
 
 /** An outcome line ended at a complete phrase: drops a trailing ellipsis and any dangling joining word, then closes with a full stop. */
 const tidy = (s: string) => { let t = s.replace(/…$/, '').trim(); if (t.length > 84) { const head = t.slice(0, 96), comma = head.lastIndexOf(','); t = comma >= 40 ? head.slice(0, comma) : t.slice(0, 84).replace(/\s+\S*$/, ''); } for (let i = 0; i < 4; i++) t = t.replace(/[\s,;:]+(and|or|with|to|for|of|a|an|the|in|on|using|by|from)$/i, '').replace(/[,;:\s]+$/, ''); return /[.!?]$/.test(t) ? t : t + '.'; };
@@ -26,13 +28,14 @@ const different = [
   {t: 'Written by engineers', d: 'Written by Tech Adivas engineers; expert review in progress.', href: '/school/sample', cta: 'Sample lesson'},
   {t: 'A person to ask', d: 'A counsellor confirms fee, batch and entry level.', href: '/school/contact', cta: 'Book a visit'},
 ];
-/** Facts a visitor can verify on this site, in the strip under the hero. No figures, no claims about outcomes. */
-const proof = [
-  {i: MapPin, t: 'Classroom training', d: 'Anna Nagar'},
-  {i: Users, t: 'Small cohorts', d: 'Admission by diagnostic'},
-  {i: FlaskConical, t: 'Practice first', d: 'Labs, Checkpoint, Portfolio Project'},
-  {i: MessageCircle, t: 'A person to ask', d: 'Fee, batch and entry level'},
-];
+/** Facts from the flagship programme's own data, in the strip under the hero. No outcome figures, no ratings. */
+const flagship = listedProgrammes[0];
+const stats = flagship ? [
+  {n: flagship.duration.replace(' weeks', ''), l: 'Weeks', d: 'Eight modules, one product'},
+  {n: String(flagship.weeks.length * 3), l: 'Live sessions', d: 'Two hours each, three a week'},
+  {n: (flagship.hours.match(/(\d+) h/) ?? [])[1] ?? '', l: 'Learning hours', d: 'Live plus independent practice'},
+  {n: (flagship.cap.match(/^\d+/) ?? [])[0] ?? '', l: 'Per cohort', d: 'Teams of three, Anna Nagar'},
+] : [];
 /** Four learning tracks, each with the real course pages that belong to it. */
 const tracks = [
   {i: Brain, t: 'AI & Generative AI', d: 'Build, test and secure AI.', ids: ['generative-ai', 'ai-machine-learning']},
@@ -65,8 +68,8 @@ export async function SchoolHome() {
           <div className="ui-actions"><a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a><WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" className="ui-btn ui-btn--wa" /></div>
           <p className="ui-hero__meta"><a href="#pathways">Explore the four pathways</a> &middot; Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
         </div>
-        <CodeAutopsy />
-        <ul className="ui-proof" aria-label="At a glance">{proof.map(x => <li key={x.t}><x.i size={22} aria-hidden="true" /><div><b>{x.t}</b><span>{x.d}</span></div></li>)}</ul>
+        <ProgrammeSpotlight />
+        <dl className="ui-fact" aria-label="The flagship programme at a glance">{stats.map(x => <div key={x.l}><dt>{x.l}</dt><dd>{x.n}</dd><dd className="ui-fact__d">{x.d}</dd></div>)}</dl>
       </div></header>
 
       <div className="ui-ticker" aria-label="Courses and programmes"><div className="ui-ticker__track">{[...tickerItems, ...tickerItems].map((t, i) => <a key={i} href={t.href} tabIndex={i >= tickerItems.length ? -1 : undefined} aria-hidden={i >= tickerItems.length ? true : undefined}>{t.label}</a>)}</div></div>

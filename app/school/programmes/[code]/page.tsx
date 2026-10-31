@@ -30,6 +30,8 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
       <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school/learning-paths">Learning Paths</a></li><li><a href="/school/programmes">Programmes</a></li><li aria-current="page">{p.code}</li></ol>
       <p className="ui-eyebrow">{p.tierName}</p>
       <h1>{p.title}</h1>
+      {p.tagline && <p className="ui-ptag">{p.tagline}</p>}
+      {p.lede && <p className="ui-lede">{p.lede}</p>}
       {sy && <p className="ui-lede">{sy.intro}</p>}
     </div></header><div className="ui-wrap">
       <div className="ui-grid"><div>

@@ -152,6 +152,48 @@ export async function uploadCourseAsset(db: Db, storage: Storage | null, actor: 
   return {id: f.id, name: f.name, size: f.size};
 }
 
+/** Staff who may manage a course's teaching files: content editors, and trainers only for courses they teach. */
+async function assetEditor(db: Db, actor: Actor | null, courseId: string) {
+  await requirePermission(db, actor, 'content.edit');
+  if (actor!.role === 'trainer' && !await db.prepare('SELECT 1 AS ok FROM teaching WHERE staff_id=? AND course_id=?').bind(actor!.id, courseId).first()) throw new Denied(403, 'This course is outside your assignment.');
+}
+async function assetRow(db: Db, actor: Actor | null, fileId: string) {
+  const f = await db.prepare("SELECT id,context_id,storage_key,name FROM files WHERE id=? AND context='course_asset' AND deleted_at IS NULL").bind(fileId).first<any>();
+  if (!f) throw new Denied(404, 'File not found.');
+  await assetEditor(db, actor, f.context_id);
+  return f;
+}
+
+export async function listCourseAssets(db: Db, actor: Actor | null, courseId: string) {
+  await assetEditor(db, actor, courseId);
+  return (await db.prepare("SELECT f.id,f.name,f.size,f.created,s.name AS by FROM files f JOIN students s ON s.id=f.owner_id WHERE f.context='course_asset' AND f.context_id=? AND f.deleted_at IS NULL ORDER BY f.created DESC LIMIT 200").bind(courseId).all<any>()).results;
+}
+
+/** Replaces the content of a teaching file. The file id stays the same, so every lesson that links to it keeps working and learners get the new version. */
+export async function replaceCourseAsset(db: Db, storage: Storage | null, actor: Actor | null, fileId: string, raw: RawFile) {
+  const old = await assetRow(db, actor, fileId);
+  if (!storage) throw new Denied(503, 'File uploads are not available right now.');
+  const [f] = await prepareFiles([raw]);
+  if (!f) throw new Denied(400, 'Choose a file.');
+  const key = `course-assets/${old.context_id}/${f.id}`;   // a fresh key: the old object is removed only after the row points at the new one
+  try { await storage.put(key, f.bytes, f.mime); } catch { throw new Denied(503, 'We could not store the file. Please try again.'); }
+  try { await db.prepare('UPDATE files SET name=?,mime=?,size=?,sha256=?,storage_key=?,scan=? WHERE id=?').bind(f.name, f.mime, f.size, f.sha256, key, f.scan, fileId).run(); }
+  catch (e) { await storage.delete(key).catch(() => {}); throw e; }
+  await storage.delete(old.storage_key).catch(() => {});
+  await audit(db, actor!, 'course-asset-replace', `${old.context_id}:${fileId}`);
+  return {id: fileId, name: f.name, size: f.size};
+}
+
+/** Removes a teaching file: the stored object is deleted and the file stops being offered. Lessons that still link to it show nothing to download. */
+export async function deleteCourseAsset(db: Db, storage: Storage | null, actor: Actor | null, fileId: string, now = Date.now()) {
+  const f = await assetRow(db, actor, fileId);
+  if (!storage) throw new Denied(503, 'File storage is not available right now.');
+  await db.prepare('UPDATE files SET deleted_at=? WHERE id=?').bind(now, fileId).run();
+  let removed = true; try { await storage.delete(f.storage_key); } catch { removed = false; }
+  await audit(db, actor!, 'course-asset-delete', `${f.context_id}:${fileId}`);
+  return {ok: true, objectRemoved: removed};
+}
+
 /** Authorises and returns a file. Owners can open their own files; reviewers only files for courses they review. Everyone else gets not-found. */
 export async function openFile(db: Db, storage: Storage | null, actor: Actor | null, fileId: string) {
   if (!actor) throw new Denied(403, 'Sign in to continue.');
