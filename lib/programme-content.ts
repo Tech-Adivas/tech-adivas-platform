@@ -17,6 +17,9 @@ export function baselineProgramme(id: string): ProgrammeBody | null {
   return {...(JSON.parse(JSON.stringify(rest)) as Omit<Programme, 'fee'>), id};
 }
 
+/** The only fields a studio version may carry. Anything else is refused by the gate and ignored by the public overlay, so a stray key can never reach a page. */
+export const PROGRAMME_EDITABLE = ['title', 'tagline', 'lede', 'intro', 'audience', 'roles', 'duration', 'hours', 'stack', 'compute', 'hardware', 'cap', 'outcomes', 'modules', 'graduates', 'weeks', 'capstone', 'assessment'] as const;
+const STUDIO_META = ['id', 'status', 'version', 'reviewed'];
 const BANNED = /₹|\bfee\b|price|salary|placement|job-ready|professional certificate|first pilot|india's first|guarantee|accredit/i;
 const text = (v: unknown, min: number, max: number) => typeof v === 'string' && v.trim().length >= min && v.length <= max;
 
@@ -52,6 +55,14 @@ export function validateProgramme(body: any, id: string): string[] {
     }
     if (!text(a.passRule, 10, 400)) out.push('State the pass rule.');
   }
+  for (const k of Object.keys(body)) if (!(PROGRAMME_EDITABLE as readonly string[]).includes(k) && !(PROGRAMME_IMMUTABLE as readonly string[]).includes(k) && !STUDIO_META.includes(k)) out.push(`"${k}" is not a field programmes have. Remove it.`);
+  for (const k of ['stack', 'compute', 'hardware', 'capstone', 'roles'] as const) if (body[k] !== undefined && typeof body[k] !== 'string') out.push(`"${k}" must be text.`);
+  if (typeof body.stack !== 'string' || body.stack.trim().length < 5) out.push('List the tools in "stack".');
+  if (a) {
+    if (Array.isArray(a.rows) && a.rows.some((r: unknown) => !Array.isArray(r) || r.length !== 3 || r.some(c => typeof c !== 'string'))) out.push('Each assessment row needs three text parts: the part, its weight and the evidence.');
+    if (!Array.isArray(a.gates) || a.gates.some((g: unknown) => typeof g !== 'string')) out.push('Assessment "gates" must be a list of text items.');
+    for (const k of ['scoring', 'gatesNote', 'individual', 'reassessment'] as const) if (a[k] !== undefined && typeof a[k] !== 'string') out.push(`Assessment "${k}" must be text.`);
+  }
   const {fee: _f, ...visible} = body;
   const hit = JSON.stringify(visible).match(BANNED);
   if (hit) out.push(`The wording "${hit[0]}" is not allowed in programme content (no fees, prices, placement or guarantee claims).`);
@@ -61,6 +72,7 @@ export function validateProgramme(body: any, id: string): string[] {
 /** Applies a published body on top of the baseline programme. Identity fields and the fee always come from the baseline. */
 export function applyProgramme(base: Programme, body: any): Programme {
   if (!body || typeof body !== 'object') return base;
-  const {id: _id, status: _s, version: _v, reviewed: _r, fee: _f, code: _c, slug: _sl, tier: _t, tierName: _tn, ...editable} = body;
-  return {...base, ...editable} as Programme;
+  const picked: Record<string, unknown> = {};
+  for (const k of PROGRAMME_EDITABLE) if (k in body) picked[k] = body[k];
+  return {...base, ...picked} as Programme;
 }

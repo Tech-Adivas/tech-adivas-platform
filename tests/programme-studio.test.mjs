@@ -69,3 +69,25 @@ test('the catalogue names courses and programmes together, and the menu has one 
   assert.match(nav, /href: '\/admin\/courses', label: 'Catalogue'/); assert.doesNotMatch(nav, /Course registry/); assert.doesNotMatch(nav, /label: 'Programmes'/, 'no separate programmes menu');
   assert.match(page, /title="Catalogue"/); assert.match(page, /Edit in Content studio/);
 });
+
+test('a body with stray or mistyped fields is refused by the gate and ignored by the public overlay', async () => {
+  const base = PC.baselineProgramme(P);
+  const probs = b => PC.validateProgramme(b, P);
+  assert.deepEqual(probs(base), []);
+  assert.ok(probs({...base, included: {}}).some(x => /"included" is not a field/.test(x)), 'an unknown field is refused');
+  assert.ok(probs({...base, capstone: 42}).some(x => /"capstone" must be text/.test(x)));
+  assert.ok(probs({...base, stack: ''}).some(x => /tools/.test(x)));
+  assert.ok(probs({...base, assessment: {...base.assessment, gates: 'none'}}).some(x => /gates/.test(x)));
+  assert.ok(probs({...base, assessment: {...base.assessment, rows: [['a', '100%']]}}).some(x => /three text parts/.test(x)));
+  const merged = PC.applyProgramme((await import('node:fs')).existsSync ? (await load('programmes')).programmes.find(p => p.code === P) : null, {...base, included: {}, capstone: 'A real capstone for the programme.', fee: 1, slug: 'x'});
+  assert.equal(merged.capstone, 'A real capstone for the programme.'); assert.equal(merged.included, undefined, 'a stray key never reaches a page'); assert.equal(merged.slug, 'fs-mse-ai'); assert.equal(merged.fee, 49900);
+});
+
+test('review-due reminders cover published programmes', async () => {
+  const N = await load('notifications');
+  await pg.exec(`INSERT INTO course_content_versions(id,course_id,version,status,body,created_by,created,updated,published_by,published_at,reviewed_by,reviewed_at,review_due) VALUES ('pv9','${P}',9,'published','{"title":"Agentic Software Engineering"}','ah',1,1,'ah2',1,'ah2',1,1)`);
+  const r = await N.notifyReviewsDue(db, Date.now());
+  assert.ok(r.courses >= 1);
+  assert.ok((await pg.query("SELECT count(*)::int n FROM notifications WHERE kind='content.review_due' AND title LIKE 'Agentic Software Engineering%'")).rows[0].n >= 1);
+  await pg.exec("DELETE FROM course_content_versions WHERE id='pv9'");
+});
