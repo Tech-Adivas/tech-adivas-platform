@@ -5,6 +5,7 @@ import {PageHeader} from '@/app/ds';
 import {CourseContentView} from '@/app/course-content-view';
 import {CurriculumTools} from './curriculum-tools';
 import {TeachingFiles} from './teaching-files';
+import {ProgrammeFields, ProgrammeView} from './programme-tools';
 import {categories, categoryOf} from '@/lib/course-categories';
 import {Search, LayoutGrid, List as ListIcon, ArrowLeft, ExternalLink, Check, CircleAlert} from 'lucide-react';
 import './studio.css';
@@ -38,7 +39,7 @@ export default function Studio() {
   const [open, setOpen] = useState<any>(null);                       // the version being edited
   const [json, setJson] = useState(''), [summary, setSummary] = useState(''), [sources, setSources] = useState(''), [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const [q, setQ] = useState(''), [cat, setCat] = useState(''), [stat, setStat] = useState(''), [sort, setSort] = useState('attention');
+  const [type, setType] = useState(''), [q, setQ] = useState(''), [cat, setCat] = useState(''), [stat, setStat] = useState(''), [sort, setSort] = useState('attention');
   const [vLoad, setVLoad] = useState(false), [view, setViewState] = useState<'list' | 'cards'>('list'), [snap, setSnap] = useState('');
   const [problems, setProblems] = useState<string[]>([]), [checked, setChecked] = useState(false), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null);
 
@@ -71,39 +72,40 @@ export default function Studio() {
   return (
     <main id="main" className="st studio-page">
       <PageHeader eyebrow="Teaching" title="Content studio" />
-      <p>Edit course content safely. Changes are drafts until a different academic reviewer approves them and an authorised person publishes. Every version is kept, so you can always roll back.</p>
+      <p>Edit course and programme content safely. Changes are drafts until a different academic reviewer approves them and an authorised person publishes. Every version is kept, so you can always roll back.</p>
       {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
 
       {!course && (() => { const due = courses.filter(c => c.live_version && c.review_due && c.review_due <= Date.now()); return due.length ? <p className="st-msg err" role="status"><b>{due.length} course{due.length === 1 ? ' is' : 's are'} due for their content review:</b> {due.map(c => c.title).join(', ')}. Open a course, start a draft, and have a different academic reviewer approve it. Use "Flag for review" to mark one as under review.</p> : null; })()}
       {!course && (() => {
         const now = Date.now(), flags = (c: any) => ({review: c.open_status === 'under_review', approved: c.open_status === 'approved', draft: c.open_status === 'draft', live: !!c.live_version, due: !!c.live_version && !!c.review_due && c.review_due <= now, baseline: !c.live_version});
-        const catOf = (c: any) => categoryOf(c.id) ?? 'other', catLabel = (id: string) => categories.find(x => x.id === id)?.short ?? 'Other';
+        const catOf = (c: any) => c.kind === 'programme' ? 'programme' : categoryOf(c.id) ?? 'other', catLabel = (id: string) => id === 'programme' ? 'Programme' : categories.find(x => x.id === id)?.short ?? 'Other';
         const count = (k: string) => courses.filter(c => (flags(c) as any)[k]).length;
         const words = q.toLowerCase().split(/\s+/).filter(Boolean);
         const rank = (c: any) => { const f = flags(c); return f.review ? 0 : f.due ? 1 : f.approved ? 2 : f.draft ? 3 : f.live ? 4 : 5; };
-        const shown = courses.filter(c => (!cat || catOf(c) === cat) && (!stat || (flags(c) as any)[stat]) && words.every(w => (c.title + ' ' + c.id + ' ' + catLabel(catOf(c))).toLowerCase().includes(w)))
+        const shown = courses.filter(c => (!type || c.kind === type) && (!cat || catOf(c) === cat) && (!stat || (flags(c) as any)[stat]) && words.every(w => (c.title + ' ' + c.id + ' ' + catLabel(catOf(c))).toLowerCase().includes(w)))
           .sort((a, b) => sort === 'az' ? a.title.localeCompare(b.title) : rank(a) - rank(b) || a.title.localeCompare(b.title));
         const tiles: [string, string][] = [['review', 'Waiting for review'], ['approved', 'Ready to publish'], ['draft', 'Drafts in progress'], ['due', 'Review overdue'], ['live', 'Published']];
         return <>
           <ul className="stl-tiles" aria-label="Quick filters">{tiles.map(([k, l]) => <li key={k}><button type="button" aria-pressed={stat === k} className={count(k) ? '' : 'zero'} onClick={() => setStat(stat === k ? '' : k)}><b>{count(k)}</b><span>{l}</span></button></li>)}</ul>
           <div className="stl-bar" role="search">
-            <label className="stl-search sf"><Search size={18} aria-hidden="true" /><span className="sr-only">Search courses</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search courses by name…" /></label>
+            <label className="stl-search sf"><Search size={18} aria-hidden="true" /><span className="sr-only">Search courses and programmes</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search courses and programmes…" /></label>
+            <label>Type<select value={type} onChange={e => setType(e.target.value)}><option value="">Courses and programmes</option><option value="course">Courses</option><option value="programme">Programmes</option></select></label>
             <label>Category<select value={cat} onChange={e => setCat(e.target.value)}><option value="">All categories</option>{[...categories.map(x => [x.id, x.short] as [string, string]), ['other', 'Other']].map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></label>
             <label>Status<select value={stat} onChange={e => setStat(e.target.value)}><option value="">All statuses</option><option value="review">Waiting for review</option><option value="approved">Ready to publish</option><option value="draft">Draft in progress</option><option value="live">Published</option><option value="due">Review overdue</option><option value="baseline">Baseline only (not yet edited)</option></select></label>
             <label>Sort<select value={sort} onChange={e => setSort(e.target.value)}><option value="attention">Needs attention first</option><option value="az">Name A to Z</option></select></label>
             <div className="stl-view" role="group" aria-label="Layout"><button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}><ListIcon size={16} aria-hidden="true" /> List</button><button type="button" aria-pressed={view === 'cards'} onClick={() => setView('cards')}><LayoutGrid size={16} aria-hidden="true" /> Cards</button></div>
           </div>
-          <p className="stl-count" role="status" aria-live="polite">{shown.length} of {courses.length} courses{(q || cat || stat) && <> · <button type="button" className="stl-clear" onClick={() => { setQ(''); setCat(''); setStat(''); }}>Clear filters</button></>}</p>
+          <p className="stl-count" role="status" aria-live="polite">{shown.length} of {courses.length} items{(q || cat || stat || type) && <> · <button type="button" className="stl-clear" onClick={() => { setQ(''); setCat(''); setStat(''); setType(''); }}>Clear filters</button></>}</p>
           {!shown.length ? <p className="st-msg" role="status">No course matches these filters.</p> : view === 'list' ? <div className="stl-listwrap"><table className="stl-list"><thead><tr><th scope="col">Course</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Live</th><th scope="col">Review due</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead><tbody>
             {shown.map(c => { const f = flags(c); return <tr key={c.id} data-state={f.review ? 'review' : f.due ? 'due' : f.approved ? 'approved' : f.draft ? 'draft' : f.live ? 'live' : 'baseline'}>
-              <th scope="row"><button type="button" className="stl-name" onClick={() => pick(c)}>{c.title}</button><small>{c.weeks} weeks</small></th>
+              <th scope="row"><button type="button" className="stl-name" onClick={() => pick(c)}>{c.title}</button>{c.kind === 'programme' && <span className="stl-kind">Programme</span>}<small>{c.weeks} weeks</small></th>
               <td>{catLabel(catOf(c))}</td>
               <td>{c.open_status ? <span className={'stl-badge ' + c.open_status}>{label[c.open_status]}</span> : f.due ? <span className="stl-badge due">Review overdue</span> : f.live ? <span className="stl-badge live">Published</span> : <span className="stl-badge">Not yet edited</span>}{c.open_status && f.due && <span className="stl-badge due">Overdue</span>}</td>
               <td>{c.live_version ? `v${c.live_version}.0` : 'Baseline'}</td><td>{date(c.review_due)}</td>
               <td><button type="button" className="stl-open" onClick={() => pick(c)}>Open<span className="sr-only"> {c.title}{c.open_status ? ' version' : ''}</span></button></td></tr>; })}
           </tbody></table></div> : <ul className="stl-grid">{shown.map(c => { const f = flags(c); return <li key={c.id}><article className="stl-card" data-state={f.review ? 'review' : f.due ? 'due' : f.approved ? 'approved' : f.draft ? 'draft' : f.live ? 'live' : 'baseline'}>
             <p className="stl-cat">{catLabel(catOf(c))}</p>
-            <h3>{c.title}</h3>
+            <h3>{c.title}{c.kind === 'programme' && <span className="stl-kind">Programme</span>}</h3>
             <p className="stl-meta">{c.weeks} weeks · {c.live_version ? `Live v${c.live_version}.0` : 'Baseline content'}</p>
             <p className="stl-badges">{c.open_status && <span className={'stl-badge ' + c.open_status}>{label[c.open_status]}</span>}{f.due && <span className="stl-badge due">Review overdue</span>}{!c.open_status && !f.due && f.live && <span className="stl-badge live">Published</span>}{!c.open_status && !f.live && <span className="stl-badge">Not yet edited</span>}</p>
             <p className="stl-meta">Review due: {date(c.review_due)}</p>
@@ -114,7 +116,7 @@ export default function Studio() {
 
       {course && !open && <section aria-label={course.title} className="stl-versions">
         <p><button className="stl-back" onClick={() => { setCourse(null); setVersions([]); }}><ArrowLeft size={16} aria-hidden="true" /> All courses</button></p>
-        <header className="stl-course"><div><p className="stl-cat">{categories.find(x => x.id === categoryOf(course.id))?.short ?? 'Other'}</p><h2>{course.title}</h2>
+        <header className="stl-course"><div><p className="stl-cat">{course.kind === 'programme' ? 'Programme' : categories.find(x => x.id === categoryOf(course.id))?.short ?? 'Other'}</p><h2>{course.title}</h2>
           <p className="stl-meta">{course.weeks} weeks · {course.live_version ? `Live version ${course.live_version}.0` : 'Using its original baseline content'} · Review due {date(course.review_due)}</p></div>
           {!vLoad && !versions.some(v => ['draft', 'under_review', 'approved'].includes(v.status)) && <button className="stl-primary" disabled={busy} onClick={async () => { const r = await run(() => api('/api/studio', {action: 'start', courseId: course.id}), 'A new draft was started from the current content.'); if (r) await load(r.id); }}>Start a new draft</button>}</header>
         {vLoad ? <p role="status" className="stl-count">Loading versions…</p> : !versions.length ? <div className="stl-empty"><h3>No versions yet</h3><p>This course uses its original baseline content. Start a draft to change it; every change is reviewed by a different academic before it goes live.</p></div> : <ol className="stl-timeline" aria-label="Versions">
@@ -140,13 +142,13 @@ export default function Studio() {
             <label>Sources checked <span>(optional. One per line: title | https link | date checked as YYYY-MM-DD)</span>
               <textarea rows={3} value={sources} onChange={e => setSources(e.target.value)} placeholder="W3C WCAG 2.2 Quick Reference | https://www.w3.org/WAI/WCAG22/quickref/ | 2026-10-14" style={{width: '100%'}} spellCheck={false} /></label>
             {sourceBad && <p role="alert" className="st-msg err">Each source needs three parts separated by | : the title, an https link and the date you checked it (YYYY-MM-DD).</p>}</section>
-          <section className="stl-step" aria-labelledby="stp2"><h3 id="stp2"><span>2</span>Edit the curriculum</h3>
-            <CurriculumTools json={json} setJson={setJson} courseId={course.id} />
+          <section className="stl-step" aria-labelledby="stp2"><h3 id="stp2"><span>2</span>{course.kind === 'programme' ? 'Edit the programme' : 'Edit the curriculum'}</h3>
+            {course.kind === 'programme' ? <ProgrammeFields json={json} setJson={setJson} /> : <CurriculumTools json={json} setJson={setJson} courseId={course.id} />}
             <details><summary>Advanced: edit the whole course as JSON</summary>
             <label>Course content <span>(structured JSON; the checks tell you what is missing)</span>
               <textarea rows={28} value={json} onChange={e => setJson(e.target.value)} style={{width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: 13}} spellCheck={false} /></label></details></section>
-          <section className="stl-step" aria-labelledby="stp3"><h3 id="stp3"><span>3</span>Teaching files</h3><TeachingFiles courseId={course.id} /></section>
-          <section className="stl-step" aria-labelledby="stp4"><h3 id="stp4"><span>4</span>Quality checks</h3>
+          {course.kind !== 'programme' && <section className="stl-step" aria-labelledby="stp3"><h3 id="stp3"><span>3</span>Teaching files</h3><TeachingFiles courseId={course.id} /></section>}
+          <section className="stl-step" aria-labelledby="stp4"><h3 id="stp4"><span>{course.kind === 'programme' ? 3 : 4}</span>Quality checks</h3>
             {problems.length > 0 ? <div role="alert" className="st-problems"><h4>{problems.length} thing{problems.length > 1 ? 's' : ''} to fix before this draft can go for review</h4><ol>{problems.slice(0, 40).map((p, i) => <li key={i}>{p}</li>)}</ol><p>Fix these in the form above (or in the advanced JSON editor), then press <strong>Save draft</strong> to check again.</p></div>
               : <p>{checked ? 'All quality checks pass. You can submit this draft for review.' : 'Press Save draft to run the quality checks.'}</p>}</section>
           </div>
@@ -169,11 +171,11 @@ export default function Studio() {
             {open.review_due && <div><dt>Next review</dt><dd>{date(open.review_due)}</dd></div>}
             <div><dt>What changed</dt><dd>{open.change_summary?.trim() ? open.change_summary : 'No summary was recorded for this version.'}</dd></div>
             <div><dt>Sources</dt><dd>{(open.sources || []).length ? <ul>{open.sources.map((s: any, i: number) => <li key={i}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a> <span>(checked {s.checked})</span></li>)}</ul> : 'None recorded.'}</dd></div>
-            <div><dt>Contents</dt><dd>{open.body ? `${open.body.modules?.length ?? 0} modules · ${open.body.weeks?.length ?? 0} weekly plans · ${open.body.lessons?.length ?? 0} lessons · ${open.body.questions?.length ?? 0} practice questions · ${open.body.projects?.length ?? 0} portfolio project${(open.body.projects?.length ?? 0) === 1 ? '' : 's'}` : '—'}</dd></div>
+            <div><dt>Contents</dt><dd>{open.body && course.kind === 'programme' ? `${open.body.modules?.length ?? 0} modules · ${open.body.weeks?.length ?? 0} weekly plans · ${open.body.outcomes?.length ?? 0} outcomes` : open.body ? `${open.body.modules?.length ?? 0} modules · ${open.body.weeks?.length ?? 0} weekly plans · ${open.body.lessons?.length ?? 0} lessons · ${open.body.questions?.length ?? 0} practice questions · ${open.body.projects?.length ?? 0} portfolio project${(open.body.projects?.length ?? 0) === 1 ? '' : 's'}` : '—'}</dd></div>
           </dl>
           {open.body ? <section className="studio-content-review" aria-labelledby="studio-content-heading">
             <div className="studio-content-intro"><h3 id="studio-content-heading">Curriculum and syllabus · Version {open.version}</h3><p>This is the saved content of this exact version. Review the modules, detailed syllabus, weekly teaching plans, lessons and assessments before approving.</p><nav className="studio-review-jumps" aria-label="Review sections"><a href="#glance">Curriculum overview</a><a href="#syllabus">Detailed syllabus</a><a href="#weeks">Weekly plans</a><a href="#lessons">Lessons</a><a href="#assessment">Assessment</a>{open.status === 'under_review' && <a href="#review-heading">Review decision ↓</a>}</nav></div>
-            <CourseContentView key={open.id} c={open.body} weeklyPlan meta={selectedCourse ? {title:course.title,level:levelLabel(selectedCourse.level),programType:programTypeLabel(selectedCourse.programType),subject:subjectLabel(selectedCourse.subject),weeks:open.body.weeks.length,hours:reviewHours,hoursPerWeek:Math.round(reviewHours/Math.max(1,open.body.weeks.length)*10)/10} : undefined} />
+            {course.kind === 'programme' ? <ProgrammeView c={open.body} /> : <CourseContentView key={open.id} c={open.body} weeklyPlan meta={selectedCourse ? {title:course.title,level:levelLabel(selectedCourse.level),programType:programTypeLabel(selectedCourse.programType),subject:subjectLabel(selectedCourse.subject),weeks:open.body.weeks.length,hours:reviewHours,hoursPerWeek:Math.round(reviewHours/Math.max(1,open.body.weeks.length)*10)/10} : undefined} />}
           </section> : <p role="alert">The content for this version could not be loaded. Reopen the version before reviewing.</p>}
           {open.status === 'under_review' && <div className="studio-review" aria-labelledby="review-heading" aria-busy={busy}>
             <h3 id="review-heading">Academic review</h3>

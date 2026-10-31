@@ -1,5 +1,7 @@
 import type {Db} from './db-types';
-import {Denied, audit, requirePermission, type Actor} from './rbac';
+import {Denied, audit, can, requirePermission, type Actor} from './rbac';
+import {programmes as allProgrammes, unlisted} from './programmes';
+import {applyProgramme} from './programme-content';
 import {Invalid} from './invalid';
 import {check, integer, line, paragraph, type Result} from './validate';
 import {courseById, courseGroups, durationLabel, groupOf, levelLabel, PUBLIC_HIDDEN} from './taxonomy';
@@ -50,7 +52,16 @@ export async function listCourses(db: Db, actor: Actor | null) {
       active: Number(r.active) === 1, fee: r.fee == null ? null : Number(r.fee), site: siteOf(r.id), group: groupLabel(r.id), level: c ? levelLabel(c.level) : '', catalogue: !!c,
       learners: Number(r.learners), batches: Number(r.batches), leads: Number(r.leads), published: Number(r.published)};
   });
-  return {courses, canWrite: await requirePermission(db, actor, 'courses.write').then(() => true, () => false)};   // the screen shows its buttons only to people who may use them
+  // Programmes sit on the same screen. They are read-only here: their content is edited in the Content studio; the fee is shown only to people who may read fees.
+  const codes = allProgrammes.map(p => p.code), mayFees = await can(db, actor, 'fees.read');
+  const vers = (await db.prepare("SELECT course_id,status,version,body FROM course_content_versions WHERE course_id = ANY(?) AND status IN ('published','scheduled_review','draft','under_review','approved')").bind(codes).all<any>()).results;
+  const programmes = allProgrammes.map(base => {
+    const live = vers.find(v => v.course_id === base.code && ['published', 'scheduled_review'].includes(v.status)), open = vers.find(v => v.course_id === base.code && !['published', 'scheduled_review'].includes(v.status));
+    const p = live ? applyProgramme(base, JSON.parse(live.body)) : base;
+    return {code: p.code, slug: p.slug, title: p.title, tierName: p.tierName, duration: p.duration, hours: (String(p.hours).match(/(\d+) h/) ?? [])[1] ? (String(p.hours).match(/(\d+) h/) as RegExpMatchArray)[1] + ' h' : '', cohort: (String(p.cap).match(/^\d+/) ?? [])[0] ?? '',
+      listed: !unlisted.has(p.code), liveVersion: live ? Number(live.version) : null, openStatus: open ? String(open.status) : null, fee: mayFees ? (base as any).fee ?? null : undefined};
+  });
+  return {courses, programmes, canWrite: await requirePermission(db, actor, 'courses.write').then(() => true, () => false)};   // the screen shows its buttons only to people who may use them
 }
 
 const summary = (r: any) => ({title: r.title, category: r.category, summary: r.summary, weeks: Number(r.weeks), duration: r.duration, active: Number(r.active) === 1});

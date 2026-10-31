@@ -62,3 +62,10 @@ test('submit, review by someone else, publish: the public pages then show the ne
   CS.clearContentCache();
   assert.equal((await LIVE.liveProgrammes(db))[0].tagline, 'Integrating Agentic SDLC with Forward Deployed Engineering');
 });
+
+test('the catalogue names courses and programmes together, and the menu has one entry for both', async () => {
+  const {readFileSync} = await import('node:fs');
+  const nav = readFileSync(new URL('../lib/nav.ts', import.meta.url), 'utf8'), page = readFileSync(new URL('../app/admin/courses/page.tsx', import.meta.url), 'utf8');
+  assert.match(nav, /href: '\/admin\/courses', label: 'Catalogue'/); assert.doesNotMatch(nav, /Course registry/); assert.doesNotMatch(nav, /label: 'Programmes'/, 'no separate programmes menu');
+  assert.match(page, /title="Catalogue"/); assert.match(page, /Edit in Content studio/);
+});
