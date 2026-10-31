@@ -82,8 +82,7 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
         <div><dt>Duration</dt><dd>{p.duration}</dd></div><div><dt>Hours</dt><dd>{hoursLabel(p.hours)}</dd></div><div><dt>Cohort</dt><dd>{p.cap ? capLabel(p.cap) : 'Small cohort'}</dd></div>
         <div><dt>Who it is for</dt><dd>{p.audience}</dd></div>{p.roles && <div><dt>Builds a foundation for</dt><dd>{p.roles}</dd></div>}</dl>
         {brochure && <BrochureButton programme={p.slug} title={p.title} />}
-        <a className="ui-btn ui-btn--ghost" href="/school/diagnostic">Take the diagnostic</a>
-        <a className="ui-btn ui-btn--ghost" href={'/school/contact?interest=' + encodeURIComponent(p.title)}>Ask about the next intake</a></aside>
+        <p className="ui-aside__more"><a href="/school/diagnostic">Take the diagnostic</a><a href={'/school/contact?interest=' + encodeURIComponent(p.title)}>Ask about the next intake</a></p></aside>
       </div>
     </div></main><EducationFooter /></>;
 }

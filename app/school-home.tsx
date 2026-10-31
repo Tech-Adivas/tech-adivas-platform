@@ -1,4 +1,4 @@
-import {BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, Brain, CodeXml, ChartColumn, Cloud} from 'lucide-react';
+import {Monitor, Building2, BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, Brain, CodeXml, ChartColumn, Cloud} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
 import {PathFinderUi} from './path-finder-ui';
 import {WhatsAppCta} from './whatsapp-cta';
@@ -66,11 +66,17 @@ export async function SchoolHome() {
           <h1 id="sh-h1">Build AI systems that work. <span className="ui-grad">Then defend them.</span></h1>
           <p className="ui-lede">Hands-on programmes in applied AI and engineering. Solve real problems, build systems that run, explain your decisions.</p>
           <div className="ui-actions"><a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a><WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" className="ui-btn ui-btn--wa" /></div>
-          <p className="ui-hero__meta"><a href="#pathways">Explore the four pathways</a> &middot; Classroom training in Anna Nagar, Madurai. Ask about online batches.</p>
+          <p className="ui-hero__meta"><a href="#pathways">Explore the four pathways</a></p>
         </div>
         <ProgrammeSpotlight />
         <dl className="ui-fact" aria-label="The flagship programme at a glance">{stats.map(x => <div key={x.l}><dt>{x.l}</dt><dd>{x.n}</dd><dd className="ui-fact__d">{x.d}</dd></div>)}</dl>
       </div></header>
+
+      <section className="ui-modes" aria-label="How you can learn"><ul>
+        <li><span className="ui-modes__ico" aria-hidden="true"><Monitor size={22} /></span><div><b>Live online training</b><span>Trainer-led live sessions you join from anywhere.</span></div></li>
+        <li><span className="ui-modes__ico" aria-hidden="true"><Building2 size={22} /></span><div><b>Classroom training</b><span>Learn in person at our centre in Anna Nagar, Madurai.</span></div></li>
+        <li className="ui-modes__ask"><a href="/school/contact">Ask which batch suits you <ArrowRight size={16} aria-hidden="true" /></a></li>
+      </ul></section>
 
       <div className="ui-ticker" aria-label="Courses and programmes"><div className="ui-ticker__track">{[...tickerItems, ...tickerItems].map((t, i) => <a key={i} href={t.href} tabIndex={i >= tickerItems.length ? -1 : undefined} aria-hidden={i >= tickerItems.length ? true : undefined}>{t.label}</a>)}</div></div>
 

@@ -15,7 +15,7 @@ export function ProgrammeSpotlight() {
     <ul className="ui-spot__pills" aria-label="Programme facts"><li>{p.duration}</li><li>{sessions} live sessions</li><li>{capLabel(p.cap).replace('Up to ', 'Cohort of ').replace(' learners, ', ' · ')}</li></ul>
     {p.modules && <ol className="ui-spot__mods" aria-label="Eight modules">{p.modules.map((m, i) => <li key={m}><b>{String(i + 1).padStart(2, '0')}</b>{m}</li>)}</ol>}
     {p.graduates && <ul className="ui-spot__grad" aria-label="You graduate with">{p.graduates.map(g => <li key={g}><Check size={15} aria-hidden="true" />{g}</li>)}</ul>}
-    <div className="ui-spot__cta"><a className="ui-btn" href={'/school/programmes/' + p.slug}>View programme <ArrowRight size={17} aria-hidden="true" /></a><BrochureButton programme={p.slug} title={p.title} className="ui-btn ui-btn--ghost" /></div>
+    <div className="ui-spot__cta"><a className="ui-btn ui-spot__main" href={'/school/programmes/' + p.slug}>View programme <ArrowRight size={17} aria-hidden="true" /></a><BrochureButton programme={p.slug} title={p.title} className="ui-spot__link" /></div>
     <p className="ui-spot__foot">{hoursLabel(p.hours)}. Fee, dates and entry level are confirmed by a counsellor.</p>
   </aside>;
 }
