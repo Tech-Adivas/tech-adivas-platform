@@ -20,6 +20,7 @@ async function api(url: string, body?: unknown) {
   return j;
 }
 const label: Record<string, string> = {draft: 'Draft', under_review: 'Waiting for review', approved: 'Approved, ready to publish', published: 'Published', scheduled_review: 'Published, review due', archived: 'Archived'};
+const hue = (t: string) => [...t].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7);
 const date = (ms?: number) => (ms ? new Date(ms).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}) : '—');
 const srcToText = (s: any[]) => s.map(x => `${x.title} | ${x.url} | ${x.checked}`).join('\n');
 const textToSrc = (t: string) => t.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [title, url, checked] = l.split('|').map(p => p.trim()); return {title, url, checked}; });
@@ -72,8 +73,9 @@ export default function Studio() {
 
   return (
     <main id="main" className="st studio-page">
-      <PageHeader eyebrow="Teaching" title="Content studio" />
-      <p>Edit course and programme content safely. Changes are drafts until a different academic reviewer approves them and an authorised person publishes. Every version is kept, so you can always roll back.</p>
+      <header className="stl-hero"><p className="stl-hero__eyebrow">Teaching</p><h1>Content studio</h1>
+        <p>Edit course and programme content safely. Changes are drafts until a different academic reviewer approves them and an authorised person publishes. Every version is kept, so you can always roll back.</p>
+        <ol className="stl-hero__flow" aria-label="How a change goes live"><li>Draft</li><li>Review</li><li>Approve</li><li>Publish</li></ol></header>
       {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
 
       {!course && (() => { const due = courses.filter(c => c.live_version && c.review_due && c.review_due <= Date.now()); return due.length ? <p className="st-msg err" role="status"><b>{due.length} course{due.length === 1 ? ' is' : 's are'} due for their content review:</b> {due.map(c => c.title).join(', ')}. Open a course, start a draft, and have a different academic reviewer approve it. Use "Flag for review" to mark one as under review.</p> : null; })()}
@@ -100,7 +102,7 @@ export default function Studio() {
           {!shown.length ? <p className="st-msg" role="status">No course matches these filters.</p> : view === 'list' ? <div className="stl-listwrap"><table className="stl-list"><thead><tr><th scope="col">Course</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Live</th><th scope="col">Review due</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead><tbody>
             {shown.map(c => { const f = flags(c); return <tr key={c.id} data-state={f.review ? 'review' : f.due ? 'due' : f.approved ? 'approved' : f.draft ? 'draft' : f.live ? 'live' : 'baseline'}>
               <th scope="row"><button type="button" className="stl-name" onClick={() => pick(c)}>{c.title}</button>{c.kind === 'programme' && <span className="stl-kind">Programme</span>}<small>{c.weeks} weeks</small></th>
-              <td>{catLabel(catOf(c))}</td>
+              <td><span className="stl-chip" data-kind={c.kind} style={{'--h': hue(catOf(c))} as any}>{catLabel(catOf(c))}</span></td>
               <td>{c.open_status ? <span className={'stl-badge ' + c.open_status}>{label[c.open_status]}</span> : f.due ? <span className="stl-badge due">Review overdue</span> : f.live ? <span className="stl-badge live">Published</span> : <span className="stl-badge">Not yet edited</span>}{c.open_status && f.due && <span className="stl-badge due">Overdue</span>}</td>
               <td>{c.live_version ? `v${c.live_version}.0` : 'Baseline'}</td><td>{date(c.review_due)}</td>
               <td><button type="button" className="stl-open" onClick={() => pick(c)}>Open<span className="sr-only"> {c.title}{c.open_status ? ' version' : ''}</span></button></td></tr>; })}
