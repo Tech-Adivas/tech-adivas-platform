@@ -44,7 +44,7 @@ Scope: school, TCPS and corporate sites, learner and staff portals, APIs. Method
 - **M4. Phone tap targets.** 52 footer links are 36 px high, header buttons are 40 px, and inline text links are 22 to 26 px. Raise footer and header targets to 44 px.
 - **M5. Page titles too long for search results.** TCPS course pages run up to 106 characters and the programme page is 79. Aim for 60 or fewer.
 - **M6. TCPS dark mode and phone width have not been checked by eye.** The dark-mode script switches the site's own theme setting, and the TCPS site follows the browser setting instead, so TCPS was never covered.
-- **M7. Fee figure for the Agentic programme.** The curriculum document says 55,000; the site data holds 45,000 (hidden). Owner to confirm.
+- **M7. Fee figure for the Agentic programme.** The curriculum document says 55,000; the site data holds 45,000 (hidden). Resolved 2026-10-31: the owner confirmed 45,000 is final (kept hidden from the public).
 - **M8. Search after the rename.** "genai" no longer matches the Python course by title; add a keyword alias if visitors search that way (not re-tested after the rename).
 - **M9. Held enterprise items remain open:** payment gateway (fees and invoices are recorded by staff, not paid online), database high availability, penetration test and accessibility audit budget, Cloud Armor, pilot corporate customer.
 
