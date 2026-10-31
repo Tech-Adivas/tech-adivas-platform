@@ -3,6 +3,8 @@ import type {Db} from './db-types';
 import {notify, recipientsWith} from './notifications';
 import {Denied, audit, can, requireAcademicApprover, requirePermission, type Actor, type Permission} from './rbac';
 import {validateCourse, type CourseContent} from './course-content';
+import {baselineProgramme, isProgrammeId, validateProgramme} from './programme-content';
+import {programmes as programmesAll} from './programmes';
 
 /**
  * Content studio: versioned course content with an academic review workflow.
@@ -25,23 +27,31 @@ async function scoped(db: Db, actor: Actor | null, permission: Permission, cours
   return actor!;
 }
 async function row(db: Db, id: string) {
-  const v = await db.prepare('SELECT v.*,c.weeks,c.title AS course_title,a.name AS author,r.name AS reviewer FROM course_content_versions v JOIN courses c ON c.id=v.course_id JOIN students a ON a.id=v.created_by LEFT JOIN students r ON r.id=v.reviewed_by WHERE v.id=?').bind(id).first<any>();
+  const v = await db.prepare("SELECT v.*,COALESCE(c.weeks,0) AS weeks,COALESCE(c.title,v.body::jsonb->>'title') AS course_title,(c.id IS NULL) AS is_programme,a.name AS author,r.name AS reviewer FROM course_content_versions v LEFT JOIN courses c ON c.id=v.course_id JOIN students a ON a.id=v.created_by LEFT JOIN students r ON r.id=v.reviewed_by WHERE v.id=?").bind(id).first<any>();
   if (!v) throw new Denied(404, 'Version not found.');
   return v;
 }
 const clean = (v: any) => ({...v, body: undefined});
 // A body with a missing or malformed part (a null where a section belongs) is reported as a problem, never as a crash.
-const gate = (body: any, courseId: string, weeks: number): string[] => { try { return validateCourse(body, {id: courseId, weeks}); } catch { return ['The content structure is not valid: a module, week, outcome or rubric entry is missing or malformed.']; } };
+const gate = (body: any, courseId: string, weeks: number): string[] => { if (isProgrammeId(courseId)) { try { return validateProgramme(body, courseId); } catch { return ['The programme content is not valid.']; } } try { return validateCourse(body, {id: courseId, weeks}); } catch { return ['The content structure is not valid: a module, week, outcome or rubric entry is missing or malformed.']; } };
 
 export async function listStudioCourses(db: Db, actor: Actor | null) {
   await requirePermission(db, actor, 'content.edit');
   const trainer = actor!.role === 'trainer';
-  return (await db.prepare(`SELECT c.id,c.title,c.weeks,
+  const courses = (await db.prepare(`SELECT c.id,c.title,c.weeks,
       (SELECT version FROM course_content_versions v WHERE v.course_id=c.id AND v.status IN ('published','scheduled_review')) AS live_version,
       (SELECT status FROM course_content_versions v WHERE v.course_id=c.id AND v.status IN ('draft','under_review','approved')) AS open_status,
       (SELECT id FROM course_content_versions v WHERE v.course_id=c.id AND v.status IN ('draft','under_review','approved')) AS open_id,
       (SELECT review_due FROM course_content_versions v WHERE v.course_id=c.id AND v.status IN ('published','scheduled_review')) AS review_due
-    FROM courses c ${trainer ? 'JOIN teaching t ON t.course_id=c.id AND t.staff_id=?' : ''} WHERE c.active=1 ORDER BY c.title`).bind(...(trainer ? [actor!.id] : [])).all()).results;
+    FROM courses c ${trainer ? 'JOIN teaching t ON t.course_id=c.id AND t.staff_id=?' : ''} WHERE c.active=1 ORDER BY c.title`).bind(...(trainer ? [actor!.id] : [])).all<any>()).results.map(c => ({...c, kind: 'course'}));
+  if (trainer) return courses;   // programmes are academic work: trainers see courses they teach only
+  const ids = programmesAll.map(p => p.code);
+  const rows = (await db.prepare(`SELECT id,course_id,version,status,review_due FROM course_content_versions WHERE course_id = ANY(?) AND status IN ('published','scheduled_review','draft','under_review','approved')`).bind(ids).all<any>()).results;
+  const programmes = programmesAll.map(p => {
+    const live = rows.find(r => r.course_id === p.code && ['published', 'scheduled_review'].includes(r.status)), open = rows.find(r => r.course_id === p.code && OPEN_STATES.includes(r.status));
+    return {id: p.code, title: p.title, weeks: parseInt(p.duration, 10) || 0, live_version: live?.version ?? null, open_status: open?.status ?? null, open_id: open?.id ?? null, review_due: live?.review_due ?? null, kind: 'programme'};
+  });
+  return [...courses, ...programmes];
 }
 
 export async function listVersions(db: Db, actor: Actor | null, courseId: string) {
@@ -69,20 +79,20 @@ export async function liveVersion(db: Db, courseId: string) {
 
 export async function startDraft(db: Db, actor: Actor | null, courseId: string, baseline: Baseline, fromVersionId?: string) {
   await scoped(db, actor, 'content.edit', courseId);
-  const course = await db.prepare('SELECT id FROM courses WHERE id=? AND active=1').bind(courseId).first();
-  if (!course) throw new Denied(404, 'Course not found.');
+  const programme = isProgrammeId(courseId);
+  if (!programme && !await db.prepare('SELECT id FROM courses WHERE id=? AND active=1').bind(courseId).first()) throw new Denied(404, 'Course not found.');
   const open = await db.prepare("SELECT version,status FROM course_content_versions WHERE course_id=? AND status IN ('draft','under_review','approved')").bind(courseId).first<any>();
   if (open) throw new Denied(409, `Version ${open.version} is already in progress (${open.status.replace('_', ' ')}). Finish or discard it first.`);
-  let body: CourseContent | null = null, basedOn: string | null = null;
+  let body: any = null, basedOn: string | null = null;
   if (fromVersionId) {
     const src = await row(db, fromVersionId);
     if (src.course_id !== courseId) throw new Denied(400, 'That version belongs to a different course.');
     body = JSON.parse(src.body); basedOn = src.id;
   } else {
     const live = await liveVersion(db, courseId);
-    if (live) { body = live.body; basedOn = live.id; } else body = baseline(courseId);
+    if (live) { body = live.body; basedOn = live.id; } else body = programme ? baselineProgramme(courseId) : baseline(courseId);
   }
-  if (!body) throw new Denied(404, 'There is no existing content to start from for this course.');
+  if (!body) throw new Denied(404, 'There is no existing content to start from.');
   const next = ((await db.prepare('SELECT max(version) AS m FROM course_content_versions WHERE course_id=?').bind(courseId).first<{m: number | null}>())?.m || 0) + 1, id = crypto.randomUUID(), now = Date.now();
   body = {...body, status: 'draft', version: `${next}.0-draft`};
   try {
@@ -197,7 +207,7 @@ export async function flagForReview(db: Db, actor: Actor | null, courseId: strin
 
 export async function dueForReview(db: Db, actor: Actor | null, now = Date.now()) {
   await requirePermission(db, actor, 'content.publish');
-  return (await db.prepare("SELECT v.course_id,c.title,v.version,v.status,v.review_due FROM course_content_versions v JOIN courses c ON c.id=v.course_id WHERE v.status IN ('published','scheduled_review') AND v.review_due<=? ORDER BY v.review_due").bind(now).all()).results;
+  return (await db.prepare("SELECT v.course_id,COALESCE(c.title,v.body::jsonb->>'title') AS title,v.version,v.status,v.review_due FROM course_content_versions v LEFT JOIN courses c ON c.id=v.course_id WHERE v.status IN ('published','scheduled_review') AND v.review_due<=? ORDER BY v.review_due").bind(now).all()).results;
 }
 
 /** Discards unfinished work, or withdraws the live version (the course then shows its baseline content again, which must be confirmed). */
