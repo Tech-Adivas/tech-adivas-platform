@@ -4,6 +4,7 @@ import {courseById,levelLabel,programTypeLabel,subjectLabel} from '@/lib/taxonom
 import {PageHeader} from '@/app/ds';
 import {CourseContentView} from '@/app/course-content-view';
 import {CurriculumTools} from './curriculum-tools';
+import {TeachingFiles} from './teaching-files';
 import {categories, categoryOf} from '@/lib/course-categories';
 import {Search} from 'lucide-react';
 import './studio.css';
@@ -119,9 +120,7 @@ export default function Studio() {
             <textarea rows={28} value={json} onChange={e => setJson(e.target.value)} style={{width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: 13}} spellCheck={false} /></label></details>
           {problems.length > 0 && <div role="alert" className="st-problems"><h3>{problems.length} thing{problems.length > 1 ? 's' : ''} to fix before this draft can go for review</h3><ol>{problems.slice(0, 40).map((p, i) => <li key={i}>{p}</li>)}</ol><p>Fix these in the form above (or in the advanced JSON editor), then press <strong>Save draft</strong> to check again.</p></div>}
           {!problems.length && <p>{checked ? 'All quality checks pass. You can submit this draft for review.' : 'Save to run the quality checks.'}</p>}
-          <div><label>Attach a teaching file <span>(PDF, slides, worksheet or dataset; then add it to a lesson as a "file" resource using the id shown)</span>
-            <input type="file" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; const fd = new FormData(); fd.append('courseId', course.id); fd.append('files', f);
-              try { const r = await fetch('/api/files', {method: 'POST', body: fd}); const j = await r.json(); if (!r.ok) throw new Error(j.error); setMsg({t: 'ok', m: `Uploaded "${j.name}". Use this file id in a lesson resource: ${j.id}`}); } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } e.target.value = ''; }} /></label></div>
+          <TeachingFiles courseId={course.id} />
           <p><button disabled={busy} onClick={save}>Save draft</button>{' '}
             <button disabled={busy} onClick={async () => { const saved = await save(); if (!saved || saved.problems?.length) return; const result = await run(() => api('/api/studio', {action: 'submit', id: open.id}), 'Submitted for review.'); if (result) await load(open.id); }}>Submit for review</button>{' '}
             <button className="sec" onClick={() => { if (confirm('Discard this draft?')) void run(() => api('/api/studio', {action: 'archive', id: open.id}), 'Draft discarded.').then(() => setOpen(null)); }}>Discard draft</button></p>

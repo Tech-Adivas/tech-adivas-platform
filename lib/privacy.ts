@@ -5,6 +5,7 @@ import type {Storage} from './storage';
 import * as V from './validate';
 import {assertValid} from './invalid';
 import {randomToken} from './passwords';
+import {normPhone} from './leads';
 
 /**
  * A person's control over their own data: change their contact details, download everything held about them, and ask for erasure.
@@ -123,4 +124,55 @@ export async function resolveDataRequest(db: Db, actor: Actor | null, requestId:
   await db.prepare("UPDATE data_requests SET status=?,handled_by=?,handled_at=?,note=? WHERE id=?").bind(d.value === 'complete' ? 'completed' : 'declined', actor!.id, now, n.value, r.id).run();
   await audit(db, actor!, d.value === 'complete' ? 'erasure-complete' : 'erasure-decline', r.id);
   return {ok: true, ...(result ?? {})};
+}
+
+/**
+ * Erasure for people who only ever sent an enquiry, brochure request or callback request and have no account.
+ * An administrator looks the person up by e-mail address or mobile number, sees only HOW MANY records match, and confirms.
+ * Enquiry rows and queued or sent e-mails are deleted; leads and their follow-up notes are anonymised (the lead row stays so counts,
+ * the audit trail and an enrolment history remain, without the person's details). A person who has an account is refused:
+ * their request goes through the normal data request, which covers everything.
+ */
+function enquiryKey(i: {email?: unknown; phone?: unknown}) {
+  const email = typeof i.email === 'string' ? i.email.trim().toLowerCase() : '';
+  const phoneRaw = typeof i.phone === 'string' ? i.phone.trim() : '';
+  const phone = phoneRaw ? normPhone(phoneRaw) : '';
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Denied(400, 'Enter a valid e-mail address.');
+  if (phoneRaw && !phone) throw new Denied(400, 'Enter a valid 10-digit mobile number.');
+  if (!email && !phone) throw new Denied(400, 'Enter an e-mail address or a mobile number.');
+  return {email, phone};
+}
+
+async function enquiryMatches(db: Db, k: {email: string; phone: string}) {
+  if (k.email && await db.prepare('SELECT 1 AS ok FROM students WHERE lower(email)=?').bind(k.email).first())
+    throw new Denied(409, 'This e-mail address belongs to an account. Use the person\'s data request instead.');
+  const leads = (await db.prepare("SELECT id,enquiry_id FROM leads WHERE (?<>'' AND lower(email)=?) OR (?<>'' AND phone_norm=?)").bind(k.email, k.email, k.phone, k.phone).all<any>()).results;
+  const enquiries = (await db.prepare("SELECT id FROM enquiries WHERE (?<>'' AND lower(email)=?) OR (?<>'' AND right(regexp_replace(phone,'\\D','','g'),10)=?)").bind(k.email, k.email, k.phone, k.phone).all<any>()).results;
+  const mails = k.email ? (await db.prepare('SELECT id FROM email_outbox WHERE lower(to_email)=?').bind(k.email).all<any>()).results : [];
+  return {leads, enquiries, mails};
+}
+
+/** Counts only: no name, number or message is returned. */
+export async function previewEnquiryErasure(db: Db, actor: Actor | null, input: {email?: unknown; phone?: unknown}) {
+  await requirePermission(db, actor, 'permissions.grant');
+  const m = await enquiryMatches(db, enquiryKey(input));
+  return {leads: m.leads.length, enquiries: m.enquiries.length, emails: m.mails.length};
+}
+
+export async function eraseEnquiryData(db: Db, actor: Actor | null, input: {email?: unknown; phone?: unknown}, now = Date.now()) {
+  await requirePermission(db, actor, 'permissions.grant');
+  const k = enquiryKey(input), m = await enquiryMatches(db, k);
+  if (!m.leads.length && !m.enquiries.length && !m.mails.length) throw new Denied(404, 'No enquiry records match.');
+  const leadIds = m.leads.map((l: any) => l.id), enquiryIds = [...new Set([...m.enquiries.map((e: any) => e.id), ...m.leads.map((l: any) => l.enquiry_id).filter(Boolean)])];
+  const sub = (sql: string, ...args: unknown[]) => db.prepare(sql).bind(...args);
+  const stmts = [];
+  if (leadIds.length) stmts.push(
+    sub("UPDATE lead_followups SET note='[erased]' WHERE lead_id = ANY(?)", leadIds),
+    sub("UPDATE leads SET name='Former contact',email='',phone='',phone_norm='erased-'||id,place='',organisation='',message='',source_detail='',enquiry_id=NULL,status=CASE WHEN status='enrolled' THEN status ELSE 'lost' END,updated=? WHERE id = ANY(?)", now, leadIds));
+  if (enquiryIds.length) stmts.push(sub('UPDATE leads SET enquiry_id=NULL WHERE enquiry_id = ANY(?)', enquiryIds), sub('DELETE FROM enquiries WHERE id = ANY(?)', enquiryIds));
+  if (m.mails.length) stmts.push(sub('DELETE FROM email_outbox WHERE id = ANY(?)', m.mails.map((x: any) => x.id)));
+  await db.batch(stmts);
+  const ref = (await import('node:crypto')).createHash('sha256').update(k.email || k.phone).digest('hex').slice(0, 12);   // lets an audit reader match a repeat request without storing the contact detail
+  await audit(db, actor!, 'enquiry-erasure', ref);
+  return {leads: m.leads.length, enquiries: enquiryIds.length, emails: m.mails.length};
 }

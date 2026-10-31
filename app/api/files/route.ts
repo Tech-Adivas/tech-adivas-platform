@@ -1,7 +1,7 @@
 import {database, sessionActor, limited} from '@/lib/security';
 import {sameOrigin} from '@/lib/origin';
 import {storageFromEnv} from '@/lib/storage';
-import {submitWorkWithFiles, uploadCourseAsset, openFile, allowedExtensions, MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES} from '@/lib/uploads';
+import {submitWorkWithFiles, uploadCourseAsset, listCourseAssets, replaceCourseAsset, deleteCourseAsset, openFile, allowedExtensions, MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES} from '@/lib/uploads';
 import {Denied} from '@/lib/rbac';
 import {submitWork} from '@/lib/work';
 import {fail, json} from '../_http';
@@ -23,6 +23,10 @@ export async function POST(request: Request) {
     const form = await request.formData();
     const files = [];
     for (const v of form.getAll('files')) if (typeof v !== 'string' && v.size > 0) files.push({name: v.name, bytes: new Uint8Array(await v.arrayBuffer())});
+    if (form.get('replaceId')) {                      // staff replace the content of a teaching file, keeping its id
+      if (files.length !== 1) throw new Denied(400, 'Choose one file.');
+      return json(await replaceCourseAsset(database(), storageFromEnv(), actor, String(form.get('replaceId')).slice(0, 100), files[0]));
+    }
     if (form.get('courseId')) {                       // staff teaching file for a course (one at a time)
       if (files.length !== 1) throw new Denied(400, 'Choose one file.');
       return json(await uploadCourseAsset(database(), storageFromEnv(), actor, String(form.get('courseId')).slice(0, 100), files[0]));
@@ -40,6 +44,7 @@ export async function GET(request: Request) {
     if (process.env.APP_SURFACE === 'engineering') return json({error: 'Not found.'}, 404);
     const p = new URL(request.url).searchParams;
     if (p.get('op') === 'limits') return json({extensions: allowedExtensions, maxFiles: MAX_FILES, maxFileBytes: MAX_FILE_BYTES, maxTotalBytes: MAX_TOTAL_BYTES, enabled: !!storageFromEnv()});
+    if (p.get('op') === 'assets') return json({files: await listCourseAssets(database(), await sessionActor(), String(p.get('courseId') || '').slice(0, 100))});
     const f = await openFile(database(), storageFromEnv(), await sessionActor(), String(p.get('id') || '').slice(0, 100));
     const ascii = f.name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
     return new Response(f.bytes as any, {headers: {
@@ -47,5 +52,16 @@ export async function GET(request: Request) {
       'Content-Disposition': `${f.inline ? 'inline' : 'attachment'}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(f.name)}`,
       'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, no-store', 'Content-Security-Policy': "default-src 'none'; sandbox",
     }});
+  } catch (e) { return fail(e); }
+}
+
+/** Staff delete a teaching file (same origin, signed in, and allowed to edit that course). */
+export async function DELETE(request: Request) {
+  try {
+    if (process.env.APP_SURFACE === 'engineering') return json({error: 'Not found.'}, 404);
+    if (!sameOrigin(request)) throw new Denied(403, 'Request origin is not allowed.');
+    const actor = await sessionActor();
+    if (!actor) throw new Denied(403, 'Sign in to continue.');
+    return json(await deleteCourseAsset(database(), storageFromEnv(), actor, String(new URL(request.url).searchParams.get('id') || '').slice(0, 100)));
   } catch (e) { return fail(e); }
 }

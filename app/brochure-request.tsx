@@ -1,10 +1,11 @@
 'use client';
 import {useRef, useState} from 'react';
-import {Download} from 'lucide-react';
+import {Download, CircleCheck} from 'lucide-react';
+import './styles/home-premium.css';
 
 /** Asks for contact details before a programme brochure is shared; the request reaches the counsellors as an enquiry. */
-export function BrochureRequest({programme, title, privacyHref = '/school/privacy'}: {programme: string; title: string; privacyHref?: string}) {
-  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle'), [error, setError] = useState(''), [url, setUrl] = useState('');
+export function BrochureRequest({programme, title, privacyHref = '/school/privacy', onDone, onClose}: {programme: string; title: string; privacyHref?: string; onDone?: () => void; onClose?: () => void}) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle'), [error, setError] = useState(''), [url, setUrl] = useState(''), [first, setFirst] = useState('');
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setError(''); setState('busy');
     const f = new FormData(e.currentTarget);
@@ -12,10 +13,17 @@ export function BrochureRequest({programme, title, privacyHref = '/school/privac
       const r = await fetch('/api/brochure', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({programme, name: f.get('name'), phone: f.get('phone'), email: f.get('email'), consent: f.get('consent') === 'on', contact_extra: f.get('contact_extra')})});
       const j = await r.json();
       if (!r.ok) throw new Error(j.fields ? Object.values(j.fields as Record<string, string>)[0] : j.error || 'Please try again.');
-      if (j.url) { setUrl(j.url); setState('done'); } else throw new Error('We could not prepare the download. Please try again, or call us on 79044 90016 and a counsellor will send the brochure.');
+      if (j.url) { setUrl(j.url); setFirst(String(f.get('name') || '').trim().split(/\s+/)[0].slice(0, 30)); setState('done'); onDone?.(); } else throw new Error('We could not prepare the download. Please try again, or call us on 79044 90016 and a counsellor will send the brochure.');
     } catch (x) { setError(x instanceof Error ? x.message : 'Please try again.'); setState('idle'); }
   }
-  if (state === 'done') return <div className="ui-bf ui-bf--done" role="status"><p><b>Thank you.</b> A counsellor will also contact you about {title}.</p><a className="ui-btn" href={url}><Download size={18} aria-hidden="true" /> Download the brochure</a><p className="ui-bf__small">This link works for 30 minutes. Ask again if it expires.</p></div>;
+  if (state === 'done') return <div className="ui-bf ui-bf--done" role="status">
+    <span className="ui-bf__ok" aria-hidden="true"><CircleCheck size={30} /></span>
+    <h3>Thank you{first ? ', ' + first : ''}.</h3>
+    <p>Your brochure for <b>{title}</b> is ready. A counsellor will call you about batches, fees and entry level.</p>
+    <a className="ui-btn" href={url}><Download size={18} aria-hidden="true" /> Download the brochure</a>
+    {onClose && <button type="button" className="ui-bf__later" onClick={onClose}>Close</button>}
+    <p className="ui-bf__small">The download link works for 30 minutes. Ask again if it expires.</p>
+  </div>;
   return <form className="ui-bf" onSubmit={submit} noValidate>
     <label><span>Your name</span><input name="name" autoComplete="name" required maxLength={80} /></label>
     <label><span>Mobile number</span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={20} /></label>
@@ -28,15 +36,17 @@ export function BrochureRequest({programme, title, privacyHref = '/school/privac
 }
 
 /** The side-panel action: opens the contact form in a dialog, so there is one brochure option on the page. */
-export function BrochureButton({programme, title}: {programme: string; title: string}) {
+export function BrochureButton({programme, title, className = 'ui-btn'}: {programme: string; title: string; className?: string}) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [done, setDone] = useState(false), [round, setRound] = useState(0);
+  const close = () => { ref.current?.close(); if (done) { setDone(false); setRound(n => n + 1); } };
   return <>
-    <button type="button" className="ui-btn" onClick={() => ref.current?.showModal()}><Download size={18} aria-hidden="true" /> Download brochure</button>
-    <dialog ref={ref} className="ui-dlg" aria-labelledby="bf-h" onClick={e => { if (e.target === ref.current) ref.current?.close(); }}>
+    <button type="button" className={className} onClick={() => ref.current?.showModal()}><Download size={18} aria-hidden="true" /> Download brochure</button>
+    <dialog ref={ref} className="ui-dlg" aria-labelledby="bf-h" onClick={e => { if (e.target === ref.current) close(); }}>
       <div className="ui-dlg__in">
-        <div className="ui-dlg__head"><h2 id="bf-h">Get the brochure</h2><button type="button" className="ui-dlg__x" aria-label="Close" onClick={() => ref.current?.close()}>×</button></div>
-        <p>Share your contact details to download the overview of {title}. A counsellor will follow up on batches, fees and entry level. The week-by-week plan is shared with enrolled learners.</p>
-        <BrochureRequest programme={programme} title={title} />
+        <div className="ui-dlg__head"><h2 id="bf-h">{done ? 'Your brochure is ready' : 'Get the brochure'}</h2><button type="button" className="ui-dlg__x" aria-label="Close" onClick={close}>×</button></div>
+        {!done && <p>Share your contact details to download the overview of {title}. A counsellor will follow up on batches, fees and entry level. The week-by-week plan is shared with enrolled learners.</p>}
+        <BrochureRequest key={round} programme={programme} title={title} onDone={() => setDone(true)} onClose={close} />
       </div>
     </dialog>
   </>;

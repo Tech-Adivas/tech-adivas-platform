@@ -3,6 +3,7 @@ import {roleLabel} from '@/lib/nav';
 import {useState} from 'react';
 import {Gate, Msg, fmtDate, useLoad} from '@/app/portal-kit';
 import {PageHeader} from '@/app/ds';
+import {EnquiryErasure} from './enquiry-erasure';
 
 export default function DataRequests() {
   const data = useLoad<any>('/api/profile?op=requests');
@@ -21,6 +22,7 @@ export default function DataRequests() {
       <Gate state={data.state} error={data.error} who="staff">{data.data && (data.data.requests.length ? <div className="st-wrap"><table><thead><tr><th scope="col">Received</th><th scope="col">Person</th><th scope="col">Reason</th><th scope="col">Status</th><th scope="col" /></tr></thead><tbody>
         {data.data.requests.map((r: any) => <tr key={r.id}><td>{fmtDate(r.created)}</td><td>{r.name}<br /><small>{r.email} · {roleLabel[r.role] || r.role}</small></td><td>{r.reason || '—'}</td><td>{({open: 'Open', pending: 'Pending', done: 'Done', completed: 'Completed', rejected: 'Declined', declined: 'Declined'} as Record<string, string>)[r.status] || r.status}{r.handled_by_name ? <small> · {r.handled_by_name}</small> : ''}{r.note ? <><br /><small>{r.note}</small></> : ''}</td>
           <td>{r.status === 'open' && <><button onClick={() => void resolve(r.id, 'complete', r.name)}>Erase personal details</button> <button className="sec" onClick={() => void resolve(r.id, 'decline', r.name)}>Decline</button></>}</td></tr>)}</tbody></table></div> : <p>No requests.</p>)}</Gate>
+      <EnquiryErasure />
     </main>
   );
 }

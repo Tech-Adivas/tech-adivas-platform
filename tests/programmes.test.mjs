@@ -55,7 +55,7 @@ test('planned programmes keep their own words, apart from the current courses\' 
 test('Agentic Software Engineering: 16 weeks, 208 hours, sixteen weekly modules, an entry diagnostic, its confirmed fee and no claim or placement wording', () => {
   const p = data.find(x => x.code === 'FS-MSE-AI');
   assert.ok(p, 'the programme exists');
-  assert.equal(p.title, 'Agentic Software Engineering: Architecting Production-Grade AI Systems');
+  assert.equal(p.title, 'Agentic Software Engineering'); assert.equal(p.tagline, 'Integrating Agentic SDLC with Forward Deployed Engineering'); assert.equal(p.lede, 'From real business problems to complete software products.');
   assert.equal(p.slug, 'fs-mse-ai'); assert.equal(p.tier, 4); assert.equal(p.duration, '16 weeks');
   const h = p.hours.match(/(\d+) h \((\d+) C \/ (\d+) P\)/);
   assert.ok(h && +h[1] === 208 && +h[2] === 96 && +h[3] === 112 && +h[2] + +h[3] === +h[1], 'hours: 96 live + 112 independent (7 h a week) = 208');

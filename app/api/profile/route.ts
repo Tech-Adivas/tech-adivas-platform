@@ -1,5 +1,5 @@
 import {database, sessionActor} from '@/lib/security';
-import {exportMyData, listDataRequests, myProfile, requestErasure, resolveDataRequest, updateMyContact, withdrawErasureRequest} from '@/lib/privacy';
+import {eraseEnquiryData, previewEnquiryErasure, exportMyData, listDataRequests, myProfile, requestErasure, resolveDataRequest, updateMyContact, withdrawErasureRequest} from '@/lib/privacy';
 import {storageFromEnv} from '@/lib/storage';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
@@ -26,6 +26,8 @@ export async function POST(request: Request) {
       case 'request-erasure': return json(await requestErasure(db, actor, b.reason));
       case 'withdraw-erasure': return json(await withdrawErasureRequest(db, actor));
       case 'resolve-request': return json(await resolveDataRequest(db, actor, b.id, b.decision, b.note, storageFromEnv()));
+      case 'enquiry-erasure-preview': return json(await previewEnquiryErasure(db, actor, {email: b.email, phone: b.phone}));
+      case 'enquiry-erasure': if (b.confirm !== true) return json({error: 'Please confirm the erasure.'}, 400); return json(await eraseEnquiryData(db, actor, {email: b.email, phone: b.phone}));
       default: return json({error: 'Unknown operation.'}, 400);
     }
   } catch (e) { return fail(e); }
