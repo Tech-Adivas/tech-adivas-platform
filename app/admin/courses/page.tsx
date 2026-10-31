@@ -16,7 +16,8 @@ const money = (n: number | null) => n ? '₹' + n.toLocaleString('en-IN') : 'No 
 const expected = (r: Row) => ({title: r.title, category: r.category, summary: r.summary, weeks: r.weeks, active: r.active});
 
 export default function CoursesPage() {
-  const [data, setData] = useState<{courses: Row[]; canWrite: boolean} | null>(null);
+  type Prog = {code: string; slug: string; title: string; tierName: string; duration: string; hours: string; cohort: string; listed: boolean; liveVersion: number | null; openStatus: string | null; fee?: number | null};
+  const [data, setData] = useState<{courses: Row[]; programmes?: Prog[]; canWrite: boolean} | null>(null);
   const [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null);
   const [denied, setDenied] = useState(false), [loadErr, setLoadErr] = useState('');
   const [q, setQ] = useState(''), [site, setSite] = useState(''), [state, setState] = useState('');
@@ -27,18 +28,19 @@ export default function CoursesPage() {
 
   const term = q.trim().toLowerCase();
   const shown = useMemo(() => (data?.courses ?? []).filter(r => (!site || r.site === site) && (!state || (state === 'on') === r.active) && (!term || (r.title + ' ' + r.id + ' ' + r.category).toLowerCase().includes(term))), [data, site, state, term]);
-  if (denied) return <main id="main" className="ds-page"><PageHeader title="Courses" /><p role="alert">You do not have access to the course registry. It is for the Academic head and the Super administrator.</p></main>;
-  if (loadErr && !data) return <main id="main" className="ds-page"><PageHeader title="Courses" /><p role="alert">{loadErr}</p><button className="ds-btn" onClick={() => void load()}>Try again</button></main>;
-  if (!data) return <main id="main" className="ds-page"><PageHeader title="Courses" /><p role="status">Loading…</p></main>;
+  if (denied) return <main id="main" className="ds-page"><PageHeader title="Catalogue" /><p role="alert">You do not have access to the catalogue. It is for the Academic head and the Super administrator.</p></main>;
+  if (loadErr && !data) return <main id="main" className="ds-page"><PageHeader title="Catalogue" /><p role="alert">{loadErr}</p><button className="ds-btn" onClick={() => void load()}>Try again</button></main>;
+  if (!data) return <main id="main" className="ds-page"><PageHeader title="Catalogue" /><p role="status">Loading…</p></main>;
   const w = data.canWrite, all = data.courses, filtered = !!(q || site || state);
   const clear = () => { setQ(''); setSite(''); setState(''); };
 
   return (
     <main id="main" className="ds-page">
-      <PageHeader eyebrow="Teaching" title="Course registry" subtitle="The courses that batches, fees, leads and enrolments refer to. The public pages read the catalogue, not this list. Fees are changed in Fees."
+      <PageHeader eyebrow="Teaching" title="Catalogue" subtitle="Courses and programmes in one place. Batches, fees, leads and enrolments refer to the courses here. Programme content is edited in the Content studio. Fees are changed in Fees."
         actions={w ? <button type="button" className="ds-btn primary" onClick={() => { setForm({mode: 'create'}); setDel(null); }}><Plus size={16} aria-hidden="true" /> New course</button> : undefined} />
-      <div className="ds-grid cols-3 ds-mb">
+      <div className="ds-grid cols-4 ds-mb">
         <Stat icon={BookOpen} label="Courses" value={all.length} />
+        <Stat icon={Layers} tone="info" label="Programmes" value={(data.programmes ?? []).length} />
         <Stat icon={CheckCircle2} tone="ok" label="Switched on" value={all.filter(c => c.active).length} />
         <Stat icon={Layers} tone="info" label="Registry only" value={all.filter(c => !c.catalogue).length} />
       </div>
@@ -75,6 +77,17 @@ export default function CoursesPage() {
             </tr>)}</tbody></table></div>}
         {w && del && <DeletePanel row={del} onCancel={() => setDel(null)} onDelete={async confirm => { if (await run(() => call('/api/courses', {op: 'delete', id: del.id, confirm}), 'Course deleted permanently.')) setDel(null); }} />}
       </Card>
+      {!!data.programmes?.length && <Card title="Programmes" action={<a className="ds-btn" href="/admin/studio">Edit in Content studio</a>}>
+        <div className="cr-wrap"><table className="cr-table">
+          <thead><tr><th scope="col">Programme</th><th scope="col">Length</th><th scope="col">Hours</th><th scope="col">Cohort</th>{data.programmes.some(p => p.fee !== undefined) && <th scope="col">Fee</th>}<th scope="col">Public site</th><th scope="col">Content</th></tr></thead>
+          <tbody>{data.programmes.map(p => <tr key={p.code}>
+            <th scope="row"><span className="cr-title">{p.title}</span><br /><span className="cr-id">{p.code}</span><br /><small>{p.tierName}</small></th>
+            <td>{p.duration}</td><td>{p.hours || '—'}</td><td>{p.cohort ? 'Up to ' + p.cohort : '—'}</td>
+            {data.programmes!.some(x => x.fee !== undefined) && <td>{money(p.fee ?? null)}<br /><small>Not shown publicly</small></td>}
+            <td><Chip tone={p.listed ? 'ok' : 'neutral'}>{p.listed ? 'Public' : 'Hidden'}</Chip></td>
+            <td><small>{p.liveVersion ? 'Studio version ' + p.liveVersion + ' is live' : 'Original content'}{p.openStatus ? <><br />{p.openStatus.replace('_', ' ')} in progress</> : null}</small></td>
+          </tr>)}</tbody></table></div>
+      </Card>}
     </main>
   );
 }

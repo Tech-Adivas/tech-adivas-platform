@@ -8,7 +8,7 @@ const trainer: NavLink[] = [
   {href: '/trainer', label: 'My batches'}, {href: '/trainer/attendance', label: 'Attendance'}, {href: '/trainer/quizzes', label: 'Assessments'}, {href: '/trainer/work', label: 'Student work'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/videos', label: 'Module videos'}, {href: '/admin/tutor-reports', label: 'Tutor reports'},
 ];
 const academic: NavLink[] = [
-  {href: '/admin/courses', label: 'Courses'}, {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href:'/admin/assessments',label:'Assessments'}, {href: '/trainer/work', label: 'Student work'}, {href:'/admin/question-coverage',label:'Question coverage'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/videos', label: 'Module videos'},
+  {href: '/admin/courses', label: 'Catalogue'}, {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href:'/admin/assessments',label:'Assessments'}, {href: '/trainer/work', label: 'Student work'}, {href:'/admin/question-coverage',label:'Question coverage'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/trainer/announcements', label: 'Announcements'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/videos', label: 'Module videos'},
   {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/ask-insights', label: 'Ask ADIVAS insights'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/commercial', label: 'Commercial terms'},
 ];
 const admin: NavLink[] = [
@@ -35,7 +35,7 @@ function roleLinks(role: string | null): NavLink[] {
     case 'academic_head': return academic;
     case 'admin': case 'institute_admin': return admin;
     // Fees are a finance matter: only Finance and the Super administrator see them
-    case 'super_admin': { const i = admin.findIndex(l => l.href === '/admin/studio'); return [...admin.slice(0, i + 1), {href: '/admin/courses', label: 'Courses'}, ...finance, ...admin.slice(i + 1)]; }
+    case 'super_admin': { const i = admin.findIndex(l => l.href === '/admin/studio'); return [...admin.slice(0, i + 1), {href: '/admin/courses', label: 'Catalogue'}, ...finance, ...admin.slice(i + 1)]; }
     case 'finance_admin': return finance;
     case 'counsellor': return counsellor;
     case 'parent': return [{href: '/parent', label: 'My children'}];
@@ -73,7 +73,7 @@ const where: Record<string, {group: string; icon: string; label?: string}> = {
   '/trainer/announcements': {group: 'Teaching', icon: 'megaphone'}, '/admin/questions': {group: 'Teaching', icon: 'help'}, '/admin/studio': {group: 'Teaching', icon: 'book'}, '/admin/videos': {group: 'Teaching', icon: 'video'},
   '/admin/certificates': {group: 'Records', icon: 'award'}, '/admin/guardians': {group: 'Records', icon: 'shield'},
   '/admin/tutor-reports': {group: 'Records', icon: 'message'}, '/admin/recommendations': {group: 'Records', icon: 'sparkles'},
-  '/admin/collections': {group: 'Finance', icon: 'chart'}, '/admin/invoices': {group: 'Finance', icon: 'file'}, '/admin/fees': {group: 'Finance', icon: 'wallet'}, '/admin/commercial': {group: 'Finance', icon: 'wallet'}, '/admin/courses': {group: 'Teaching', icon: 'book', label: 'Course registry'},
+  '/admin/collections': {group: 'Finance', icon: 'chart'}, '/admin/invoices': {group: 'Finance', icon: 'file'}, '/admin/fees': {group: 'Finance', icon: 'wallet'}, '/admin/commercial': {group: 'Finance', icon: 'wallet'}, '/admin/courses': {group: 'Teaching', icon: 'book', label: 'Catalogue'},
   '/admin/bulk-accounts': {group: 'Administration', icon: 'users'}, '/admin/data-requests': {group: 'Administration', icon: 'lock'}, '/admin/audit': {group: 'Administration', icon: 'lock'}, '/admin/ai-usage': {group: 'Administration', icon: 'cpu'}, '/admin/ask-insights': {group: 'Administration', icon: 'sparkles'},
   '/admin/corporate-queries': {group: 'Administration', icon: 'mail'},
 };

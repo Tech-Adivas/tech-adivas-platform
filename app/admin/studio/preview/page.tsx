@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {Suspense, useEffect, useState} from 'react';
 import {useSearchParams} from 'next/navigation';
 import {CourseContentView} from '../../../course-content-view';
+import {ProgrammeView} from '../programme-tools';
 import '../studio.css';
 import {courseById, levelLabel, programTypeLabel, subjectLabel} from '@/lib/taxonomy';
 
@@ -21,7 +22,7 @@ function Preview() {
     <p><Link prefetch={false} className="ds-back" href="/admin/studio">← Back to the content studio</Link></p>
     <header className="studio-preview-head"><p className="eyebrow">Content studio · full preview</p><h1>{v.course_title} <span>· Version {v.version}</span></h1></header>
     <p role="note"><strong>Preview only.</strong> Version {v.version} is <strong>{String(v.status).replace('_', ' ')}</strong>. Learners and visitors see it only after it is published.</p>
-    <CourseContentView c={v.body} weeklyPlan meta={meta} />
+    {v.is_programme ? <ProgrammeView c={v.body} /> : <CourseContentView c={v.body} weeklyPlan meta={meta} />}
   </main>;
 }
 export default function Page() { return <Suspense fallback={<p role="status">Loading…</p>}><Preview /></Suspense>; }
