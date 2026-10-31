@@ -64,7 +64,7 @@ export async function deliverPending(db: Db, limit = 50, now = Date.now(), send:
 
 /** Reminds the people who can publish about live content whose periodic review date has passed (once per version). */
 export async function notifyReviewsDue(db: Db, now = Date.now()) {
-  const due = (await db.prepare("SELECT v.course_id,c.title,v.version FROM course_content_versions v JOIN courses c ON c.id=v.course_id WHERE v.status IN ('published','scheduled_review') AND v.review_due<=?").bind(now).all<any>()).results;
+  const due = (await db.prepare("SELECT v.course_id,COALESCE(c.title,v.body::jsonb->>'title') AS title,v.version FROM course_content_versions v LEFT JOIN courses c ON c.id=v.course_id WHERE v.status IN ('published','scheduled_review') AND v.review_due<=?").bind(now).all<any>()).results;
   const who = await recipientsWith(db, 'content.publish');
   for (const d of due) await notify(db, who, {kind: 'content.review_due', title: `${d.title} is due for its content review`, link: '/admin/studio', dedupeKey: `review-due:${d.course_id}:${d.version}`}, now);
   return {courses: due.length};

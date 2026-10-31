@@ -58,6 +58,8 @@ test('enquiry-only erasure: counts first, then removes enquiry rows and e-mails 
   await denied(PR.eraseEnquiryData(db, as('t1'), {email: 'asha@example.com'}), 403);
   await denied(PR.previewEnquiryErasure(db, as('a1'), {}), 400); await denied(PR.previewEnquiryErasure(db, as('a1'), {email: 'not-an-email'}), 400); await denied(PR.previewEnquiryErasure(db, as('a1'), {phone: '123'}), 400);
   await denied(PR.eraseEnquiryData(db, as('a1'), {email: 'l1@x.in'}), 409);                             // belongs to an account
+  await denied(PR.eraseEnquiryData(db, as('a1'), {phone: '9000000000'}), 409);                            // the number belongs to an account holder
+  await denied(PR.previewEnquiryErasure(db, as('a1'), {email: 'asha@example.com', phone: '9000000000'}), 409);
   await denied(PR.eraseEnquiryData(db, as('a1'), {email: 'nobody@example.com'}), 404);
   assert.deepEqual(await PR.previewEnquiryErasure(db, as('a1'), {email: 'asha@example.com', phone: '98765 43210'}), {leads: 2, enquiries: 1, emails: 1});
   assert.equal((await pg.query('SELECT count(*)::int n FROM enquiries')).rows[0].n, 2, 'a preview changes nothing');

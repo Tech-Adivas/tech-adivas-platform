@@ -146,6 +146,8 @@ function enquiryKey(i: {email?: unknown; phone?: unknown}) {
 async function enquiryMatches(db: Db, k: {email: string; phone: string}) {
   if (k.email && await db.prepare('SELECT 1 AS ok FROM students WHERE lower(email)=?').bind(k.email).first())
     throw new Denied(409, 'This e-mail address belongs to an account. Use the person\'s data request instead.');
+  if (k.phone && await db.prepare("SELECT 1 AS ok FROM students WHERE right(regexp_replace(phone,'\\D','','g'),10)=?").bind(k.phone).first())
+    throw new Denied(409, 'This mobile number belongs to an account. Use the person\'s data request instead.');
   const leads = (await db.prepare("SELECT id,enquiry_id FROM leads WHERE (?<>'' AND lower(email)=?) OR (?<>'' AND phone_norm=?)").bind(k.email, k.email, k.phone, k.phone).all<any>()).results;
   const enquiries = (await db.prepare("SELECT id FROM enquiries WHERE (?<>'' AND lower(email)=?) OR (?<>'' AND right(regexp_replace(phone,'\\D','','g'),10)=?)").bind(k.email, k.email, k.phone, k.phone).all<any>()).results;
   const mails = k.email ? (await db.prepare('SELECT id FROM email_outbox WHERE lower(to_email)=?').bind(k.email).all<any>()).results : [];
