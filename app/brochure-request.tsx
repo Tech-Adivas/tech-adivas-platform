@@ -41,7 +41,7 @@ export function BrochureButton({programme, title, className = 'ui-btn'}: {progra
   const [done, setDone] = useState(false), [round, setRound] = useState(0);
   const close = () => { ref.current?.close(); if (done) { setDone(false); setRound(n => n + 1); } };
   return <>
-    <button type="button" className={className} onClick={() => ref.current?.showModal()}><Download size={18} aria-hidden="true" /> Download brochure</button>
+    <button type="button" className={className} onClick={() => ref.current?.showModal()}><Download size={className === 'ui-btn' ? 18 : 16} aria-hidden="true" /> Download brochure</button>
     <dialog ref={ref} className="ui-dlg" aria-labelledby="bf-h" onClick={e => { if (e.target === ref.current) close(); }}>
       <div className="ui-dlg__in">
         <div className="ui-dlg__head"><h2 id="bf-h">{done ? 'Your brochure is ready' : 'Get the brochure'}</h2><button type="button" className="ui-dlg__x" aria-label="Close" onClick={close}>×</button></div>
