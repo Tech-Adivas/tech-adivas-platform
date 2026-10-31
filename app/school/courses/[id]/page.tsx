@@ -16,8 +16,8 @@ import {breadcrumbLd, courseLd, pageMeta, courseSeo, flagshipH1} from '@/lib/seo
 import {CourseSpec} from '@/app/course-spec';
 import {courseArt} from '@/app/course-art';
 import {categories, categoryOf} from '@/lib/course-categories';
-import {publicCourseOverview} from '@/lib/public-course-overview';
 import '@/app/styles/ui.css';
+import '@/app/styles/course-premium.css';
 import {ContentGuard} from '@/app/content-guard';
 import {getContent} from '@/lib/content-store';
 import {publicCourseById as courseById, publicCourses as courses, levelLabel, relatedCourses, subjectLabel, durationLabel} from '@/lib/taxonomy';
@@ -50,7 +50,7 @@ export default async function CoursePage({params}: Props) {
   const next = batches[0], weekly = course.weeks > 1 ? Math.max(1, Math.round(course.hoursPerWeek)) : 0;
   const cat = categoryOf(course.id) ?? 'work', catLabel = categories.find(c => c.id === cat)!.label;
   const status = content ? (content.status === 'approved' ? 'Syllabus reviewed' : 'Syllabus in review') : null;
-  const total = content ? publicCourseOverview(content).hours : null;
+  const instalments = typeof fee === 'number' && fee > 10_000;   // monthly instalments are offered on courses above 10,000; the plan itself is confirmed by a counsellor and no amount is shown
   return <>
     <EducationHeader /><TrackView name="course_view" refId={course.id} />
     <main id="main" className="ui">
@@ -69,8 +69,8 @@ export default async function CoursePage({params}: Props) {
       <section className="ui-statband" aria-label="Course facts"><ul>
         <li><small>Duration</small><b>{durationLabel(course.weeks)}</b></li>
         {weekly > 0 && <li><small>Weekly time</small><b>About {weekly} {weekly === 1 ? 'hour' : 'hours'}</b></li>}
-        {total && <li><small>Total hours</small><b>{total} hours</b></li>}
         <li><small>Course fee</small><b><CourseFee amount={fee} /></b>{fee ? <em>{FEE_NOTE}</em> : null}</li>
+        {instalments && <li className="ui-statband__pay"><small>Payment</small><b>Monthly instalments</b><em>Plan confirmed by a counsellor</em></li>}
         {next && <li><small>Next batch</small><b>{modeLabel(next.mode)}, {new Date(next.startsOn).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short'})}</b></li>}
       </ul></section>
       <div className="ui-wrap">
