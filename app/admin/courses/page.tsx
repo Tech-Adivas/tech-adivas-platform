@@ -2,6 +2,7 @@
 import {useEffect, useMemo, useState} from 'react';
 import {BookOpen, CheckCircle2, Layers, Plus, Search} from 'lucide-react';
 import './courses.css';
+import '../studio/studio.css';
 import {Card, Chip, Empty, PageHeader, Stat} from '@/app/ds';
 import {durationLabel} from '@/lib/taxonomy';
 
@@ -35,9 +36,10 @@ export default function CoursesPage() {
   const clear = () => { setQ(''); setSite(''); setState(''); };
 
   return (
-    <main id="main" className="ds-page">
-      <PageHeader eyebrow="Teaching" title="Catalogue" subtitle="Courses and programmes in one place. Batches, fees, leads and enrolments refer to the courses here. Programme content is edited in the Content studio. Fees are changed in Fees."
-        actions={w ? <button type="button" className="ds-btn primary" onClick={() => { setForm({mode: 'create'}); setDel(null); }}><Plus size={16} aria-hidden="true" /> New course</button> : undefined} />
+    <main id="main" className="ds-page studio-page">
+      <header className="stl-hero"><p className="stl-hero__eyebrow">Teaching</p><h1>Catalogue</h1>
+        <p>Courses and programmes in one place. Batches, fees, leads and enrolments refer to the courses here. Programme content is edited in the Content studio. Fees are changed in Fees.</p>
+        <div className="stl-hero__act">{w && <button type="button" className="ds-btn primary" onClick={() => { setForm({mode: 'create'}); setDel(null); }}><Plus size={16} aria-hidden="true" /> New course</button>}<a className="ds-btn" href="/admin/studio">Open Content studio</a></div></header>
       <div className="ds-grid cols-4 ds-mb">
         <Stat icon={BookOpen} label="Courses" value={all.length} />
         <Stat icon={Layers} tone="info" label="Programmes" value={(data.programmes ?? []).length} />
