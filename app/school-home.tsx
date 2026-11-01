@@ -5,7 +5,6 @@ import {WhatsAppCta} from './whatsapp-cta';
 import {TrackView} from './track';
 import {PathwaySelector} from './next-hero';
 import {ProgrammeSpotlight} from './programme-spotlight';
-import {HeroIntakes} from './hero-intakes';
 import {levelLabel, durationLabel} from '@/lib/taxonomy';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
@@ -67,7 +66,6 @@ export async function SchoolHome() {
           <h1 id="sh-h1">Build AI systems that work. <span className="ui-grad">Then defend them.</span></h1>
           <p className="ui-lede">Hands-on programmes in applied AI and engineering. Solve real problems, build systems that run, explain your decisions.</p>
           <div className="ui-actions"><a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a><WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" className="ui-btn ui-btn--wa" /></div>
-          <HeroIntakes />
           <p className="ui-hero__meta"><a href="#pathways">Explore the four pathways</a></p>
         </div>
         <ProgrammeSpotlight />
