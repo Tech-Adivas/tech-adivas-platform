@@ -19,8 +19,8 @@ const tidy = (s: string) => { let t = s.replace(/…$/, '').trim(); if (t.length
 
 /** The four stages every course follows, one line each, matched to Learn, Practise, Build, Prove. */
 const stages = [
-  {i: BookOpen, t: 'Learn', s: 'Learn', d: 'Understand the idea.'},
-  {i: FlaskConical, t: 'Practise', s: 'Practise', d: 'Apply it in guided labs.'},
+  {i: BookOpen, t: 'Learn', s: 'Lessons', d: 'Understand the idea.'},
+  {i: FlaskConical, t: 'Practise', s: 'Guided labs', d: 'Apply it in guided labs.'},
   {i: MonitorCheck, t: 'Build', s: 'Portfolio Project', d: 'Build work you can show.'},
   {i: BadgeCheck, t: 'Prove', s: 'Checkpoint', d: 'Check what you know.'},
 ];
@@ -85,7 +85,7 @@ export async function SchoolHome() {
       <section className="ui-loopzone" aria-labelledby="sh-loop"><div className="ui-loopzone__in">
         <p className="ui-eyebrow">How you learn</p>
         <h2 id="sh-loop">Learn it. Build it. <span className="ui-grad">Defend it.</span></h2>
-        <ol className="ui-cards ui-loop">{stages.map((x, i) => <li key={x.t}><span className="ui-loop__n" aria-hidden="true">{'0' + (i + 1)}</span><span className="ui-loop__ico" aria-hidden="true"><x.i size={22} /></span><b>{x.t}</b><span>{x.d}</span></li>)}</ol>
+        <ol className="ui-cards ui-loop">{stages.map((x, i) => <li key={x.t}><span className="ui-loop__n" aria-hidden="true">{'0' + (i + 1)}</span><span className="ui-loop__ico" aria-hidden="true"><x.i size={22} /></span><b>{x.t}</b><span>{x.d}</span><em className="ui-loop__tag">{x.s}</em></li>)}</ol>
       </div></section>
 
       <div className="ui-wrap">
