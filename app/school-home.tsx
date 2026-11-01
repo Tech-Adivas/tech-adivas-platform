@@ -5,6 +5,7 @@ import {WhatsAppCta} from './whatsapp-cta';
 import {TrackView} from './track';
 import {PathwaySelector} from './next-hero';
 import {ProgrammeSpotlight} from './programme-spotlight';
+import {HeroIntakes} from './hero-intakes';
 import {levelLabel, durationLabel} from '@/lib/taxonomy';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
@@ -66,6 +67,7 @@ export async function SchoolHome() {
           <h1 id="sh-h1">Build AI systems that work. <span className="ui-grad">Then defend them.</span></h1>
           <p className="ui-lede">Hands-on programmes in applied AI and engineering. Solve real problems, build systems that run, explain your decisions.</p>
           <div className="ui-actions"><a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a><WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" className="ui-btn ui-btn--wa" /></div>
+          <HeroIntakes />
           <p className="ui-hero__meta"><a href="#pathways">Explore the four pathways</a></p>
         </div>
         <ProgrammeSpotlight />
@@ -79,6 +81,12 @@ export async function SchoolHome() {
       </ul></section>
 
       <div className="ui-ticker" aria-label="Courses and programmes"><div className="ui-ticker__track">{[...tickerItems, ...tickerItems].map((t, i) => <a key={i} href={t.href} tabIndex={i >= tickerItems.length ? -1 : undefined} aria-hidden={i >= tickerItems.length ? true : undefined}>{t.label}</a>)}</div></div>
+
+      <section className="ui-loopzone" aria-labelledby="sh-loop"><div className="ui-loopzone__in">
+        <p className="ui-eyebrow">How you learn</p>
+        <h2 id="sh-loop">Learn it. Build it. <span className="ui-grad">Defend it.</span></h2>
+        <ol className="ui-cards ui-loop">{stages.map((x, i) => <li key={x.t}><span className="ui-loop__n" aria-hidden="true">{'0' + (i + 1)}</span><span className="ui-loop__ico" aria-hidden="true"><x.i size={22} /></span><b>{x.t}</b><span>{x.d}</span></li>)}</ol>
+      </div></section>
 
       <div className="ui-wrap">
         <section id="pathways" className="ui-sec" aria-label="Choose a pathway"><PathwaySelector /></section>
@@ -119,6 +127,13 @@ export async function SchoolHome() {
         </section>
 
       </div>
+
+      <section className="ui-final" aria-labelledby="sh-final"><div className="ui-final__in">
+        <p className="ui-final__tag">Your future, made by you</p>
+        <h2 id="sh-final">Ready to build something real?</h2>
+        <p>Start with the diagnostic. It takes a few minutes and shows where you stand.</p>
+        <div className="ui-actions"><a className="ui-btn ui-btn--light" href="/school/diagnostic">Take the diagnostic</a><a className="ui-btn ui-btn--glass" href="/school/contact">Talk to a counsellor</a></div>
+      </div></section>
     </main>
     <EducationFooter />
   </>;
