@@ -57,3 +57,7 @@ Teaching files can be replaced and deleted; enquiry-only data can be erased from
 ## Release 94 (2026-11-01)
 Image `release-20261101-94`. Revisions: education 00237-lom, engineering 00158-jil, tcps 00041-sil (rollback 00235-mec / 00156-sul / 00039-qem). Migrations 069 and 070.
 Catalogue (courses and programmes together); programmes in the Content studio with draft, review and publish; programme brochure upload; studio and Catalogue theme; course and programme page redesign (monthly instalments over 10,000, no total hours); contact page; scrollbars and tap targets; TCPS phone search fix; review fixes.
+
+## Release 95 (2026-11-02)
+Image `release-20261102-95`. Revisions: education 00239-dor, engineering 00160-vuf, tcps 00043-hit (rollback 00237-lom / 00158-jil / 00041-sil). No migration.
+Flare colour theme for the school, learner and staff screens; home page redesign; wide, short hero with a compact programme panel.
