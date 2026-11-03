@@ -49,9 +49,8 @@ export async function POST(request:Request){try{
   const row=await db.prepare('SELECT * FROM students WHERE email=?').bind(email).first<any>();const hash=await passwordHash(password,row?.salt||'adivas-unknown-user-salt',row?.hash_iterations||passwordIterations);
   if(!row||!row.active||!equalHash(hash,row.password_hash))return json({error:'Email or password is incorrect. Contact the institute if you need access.'},401);
   if(row.role==='recruiter')return json({error:'This type of account is no longer used. Please contact the institute if you need access.'},403);   // the recruiter portal was retired
-  const companyFinance=await hasCompanyFinance(db,row.id);
-  const token=randomToken(),age=companyFinance?28800:row.role==='learner'?604800:28800;
-  const enrolled=(companyFinance||mfaApplies(row.role))&&await mfaEnabled(db,row.id),mfa=enrolled?'required':(companyFinance||needsMfa(row.role))?'setup':null,ttl=mfa?900:age;
+  const token=randomToken(),age=row.role==='learner'?604800:28800;
+  const enrolled=mfaApplies(row.role)&&await mfaEnabled(db,row.id),mfa=enrolled?'required':needsMfa(row.role)?'setup':null,ttl=mfa?900:age;
   // Super admin and Finance need a 12+ character password: a shorter or common one must be replaced straight after this sign-in.
   if(strongSignIn(row.role)&&passwordProblem(password,row.role)&&!row.must_change)await db.prepare('UPDATE students SET must_change=1 WHERE id=?').bind(row.id).run();   // a pending session lasts 15 minutes
   await db.batch([db.prepare('DELETE FROM sessions WHERE expires<?').bind(Date.now()),db.prepare('INSERT INTO sessions(hash,student_id,expires,mfa_ok,last_seen) VALUES(?,?,?,?,?)').bind(await digest(token),row.id,Date.now()+ttl*1000,mfa?0:1,Date.now()),

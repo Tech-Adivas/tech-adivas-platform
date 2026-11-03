@@ -18,9 +18,11 @@ const admin: NavLink[] = [
 // Finance and admissions each get a home page built from the records they work with (lib/desk.ts).
 // Company cash flow is a separate company-finance grant (finance_access), not a school role: the school Finance login sees school features only.
 const finance: NavLink[] = [{href: '/admin/collections', label: 'Collections'}, {href: '/admin/invoices', label: 'Invoices'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/commercial', label: 'Commercial terms'}];
+// Managing director, directors and managers: read-only oversight pages.
+const oversight: NavLink[] = [{href: '/admin', label: 'Overview'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/courses', label: 'Catalogue'}];
 const counsellor: NavLink[] = [{href: '/admin/my-day', label: 'My day'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/admissions', label: 'Applications'}];
 export const roleLabel: Record<string, string> = {
-  learner: 'Learner', trainer: 'Trainer', parent: 'Parent', counsellor: 'Counsellor', finance_admin: 'Finance', academic_head: 'Academic head',
+  learner: 'Learner', trainer: 'Trainer', parent: 'Parent', counsellor: 'Counsellor', finance_admin: 'Finance', academic_head: 'Academic head', md: 'Managing director', director: 'Director', manager: 'Manager',
   admin: 'Administrator', institute_admin: 'Administrator', super_admin: 'Super administrator',
 };
 /** Module videos are a release switch (lib/features.ts): their staff link is offered only when the server says the feature is on. The server refuses the address either way. */
@@ -39,6 +41,7 @@ function roleLinks(role: string | null): NavLink[] {
     case 'super_admin': { const i = admin.findIndex(l => l.href === '/admin/studio'); return [...admin.slice(0, i + 1), {href: '/admin/courses', label: 'Catalogue'}, ...finance, ...admin.slice(i + 1)]; }
     case 'finance_admin': return finance;
     case 'counsellor': return counsellor;
+    case 'md': case 'director': case 'manager': return oversight;
     case 'parent': return [{href: '/parent', label: 'My children'}];
       default: return [];
   }

@@ -16,7 +16,7 @@ export const permissionPhrase: Record<Permission, string> = {
 const NAMES: Record<Role, [string, string]> = {
   super_admin: ['Super administrator', 'Whole institute'], institute_admin: ['Institute administrator', 'Whole institute'],
   admin: ['Legacy administrator (same powers as institute administrator, may manage administrator accounts)', 'Whole institute'],
-  finance_admin: ['Finance administrator', 'Fees and invoices'], academic_head: ['Academic head', 'Programmes and assessments'], trainer: ['Trainer', 'Assigned courses only'], counsellor: ['Counsellor', 'Assigned leads only'],
+  finance_admin: ['Finance administrator', 'Fees and invoices'], academic_head: ['Academic head', 'Programmes and assessments'], md: ['Managing director', 'Read-only oversight'], director: ['Director', 'Read-only oversight'], manager: ['Manager', 'Read-only oversight'], trainer: ['Trainer', 'Assigned courses only'], counsellor: ['Counsellor', 'Assigned leads only'],
   learner: ['Learner', 'Own learning'], parent: ['Parent', 'A linked child'],
 };
 const STATIC: Partial<Record<Role, string>> = {

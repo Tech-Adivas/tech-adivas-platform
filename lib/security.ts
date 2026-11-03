@@ -15,8 +15,8 @@ export async function currentStudent(){
  const row=await database().prepare('SELECT s.id,s.name,s.email,s.phone,s.place,s.must_change,s.role,s.audience,s.consent,EXISTS(SELECT 1 FROM finance_access f WHERE f.user_id=s.id) AS finance_granted,x.mfa_verified_at,x.last_seen,x.active_role FROM students s JOIN sessions x ON x.student_id=s.id WHERE x.hash=? AND x.expires>? AND x.mfa_ok=1 AND s.active=1').bind(hash,now).first<any>();
  if(!row)return null;
  const{last_seen,active_role,finance_granted,mfa_verified_at,...user}=row;
- if(finance_granted&&!mfa_verified_at){await database().prepare('DELETE FROM sessions WHERE hash=?').bind(hash).run();return null;}
- if(((staffRoles as string[]).includes(user.role)||finance_granted)&&last_seen&&now-last_seen>STAFF_IDLE_MS){await database().prepare('DELETE FROM sessions WHERE hash=?').bind(hash).run();return null;}
+ if(process.env.APP_SURFACE==='finance'&&finance_granted&&!mfa_verified_at){await database().prepare('DELETE FROM sessions WHERE hash=?').bind(hash).run();return null;}
+ if(((staffRoles as string[]).includes(user.role)||(process.env.APP_SURFACE==='finance'&&finance_granted))&&last_seen&&now-last_seen>STAFF_IDLE_MS){await database().prepare('DELETE FROM sessions WHERE hash=?').bind(hash).run();return null;}
  if(now-(last_seen||0)>60000)await database().prepare('UPDATE sessions SET last_seen=? WHERE hash=?').bind(now,hash).run();
  // Extra roles are granted by a super administrator; the person picks which one to act as. Permissions never combine.
  if((staffRoles as string[]).includes(user.role)){

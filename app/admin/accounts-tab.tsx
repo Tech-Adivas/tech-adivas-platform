@@ -9,7 +9,7 @@ import {FieldError, aria} from '@/app/fields';
 type Ctx = {data: any; busy: boolean; run: (fn: () => Promise<void>) => Promise<void>; call: (path: string, body?: unknown) => Promise<any>; refresh: () => Promise<void>; setNotice: (m: string) => void;
   temporary: any; setTemporary: (t: any) => void; editing: any; setEditing: (a: any) => void};
 
-const ROLES: [string, string][] = [['learner', 'Learner'], ['trainer', 'Trainer'], ['counsellor', 'Counsellor'], ['finance_admin', 'Finance administrator'], ['academic_head', 'Academic head']];
+const ROLES: [string, string][] = [['learner', 'Learner'], ['trainer', 'Trainer'], ['counsellor', 'Counsellor'], ['finance_admin', 'Finance administrator'], ['academic_head', 'Academic head'], ['md', 'Managing director'], ['director', 'Director'], ['manager', 'Manager']];
 const roleOptions = (superLevel: boolean, editing: boolean, role = ''): [string, string][] => [...ROLES, ...(superLevel || editing ? [['institute_admin', 'Institute administrator'], ['super_admin', 'Super administrator']] as [string, string][] : []), ...(editing ? [['admin', 'Administrator (original owner account)'] as [string, string]] : [])];
 
 function useAccountForm(domains: string[]) {
@@ -45,7 +45,7 @@ export function AccountsTab({data, busy, run, call, refresh, setNotice, temporar
   const isSuper = data.staff.role === 'super_admin', [rolesFor, setRolesFor] = useState<any>(null), [picked, setPicked] = useState<string[]>([]), [rolesErr, setRolesErr] = useState('');
   const [q, setQ] = useState(''), [roleF, setRoleF] = useState(''), [stateF, setStateF] = useState('');
   const shown = data.accounts.filter((a: any) => (!roleF || a.role === roleF) && (!stateF || (stateF === 'disabled' ? !a.active : stateF === 'pending' ? a.active && a.invited_at && !a.activated_at : a.active && !(a.invited_at && !a.activated_at))) && (!q.trim() || (a.name + ' ' + a.email).toLowerCase().includes(q.trim().toLowerCase())));
-  const choices = ['institute_admin', 'academic_head', 'finance_admin', 'trainer', 'counsellor'];
+  const choices = ['institute_admin', 'academic_head', 'finance_admin', 'md', 'director', 'manager', 'trainer', 'counsellor'];
   const invite = useAccountForm(domains), edit = useAccountForm(domains), [role, setRole] = useState('learner'), [editRole, setEditRole] = useState(editing?.role || 'learner');
 
   async function create(e: React.FormEvent<HTMLFormElement>) {

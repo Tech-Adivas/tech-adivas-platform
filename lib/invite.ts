@@ -13,9 +13,9 @@ import {assertValid, Invalid} from './invalid';
 export const INVITE_TTL_MS = 72 * 3600_000;
 const adminLevel: string[] = ['super_admin', 'institute_admin', 'admin'];
 /** Accounts an institute administrator may not manage: administrators, and Finance (the only role besides super administrator that sees fees and invoices). */
-const protectedRoles: string[] = [...adminLevel, 'finance_admin'];
+const protectedRoles: string[] = [...adminLevel, 'finance_admin', 'md', 'director', 'manager'];
 /** Roles that sign in with real authority over records; a one-time link for one of these must never be shown to a non-super administrator, or they could simply become that person. */
-const staffRoles: string[] = ['academic_head', 'finance_admin', 'counsellor', 'trainer', ...adminLevel];
+const staffRoles: string[] = ['md', 'director', 'manager', 'academic_head', 'finance_admin', 'counsellor', 'trainer', ...adminLevel];
 /** The one-time link is shown on screen only to a super administrator, or when the person it is for holds no staff authority (the e-mail is the normal route). */
 export const showLink = (actorRole: string, targetRole: string, url: string) => (actorRole === 'super_admin' || actorRole === 'admin' || !staffRoles.includes(targetRole)) ? url : '';
 export type InviteInput = {name: unknown; email: unknown; phone: unknown; place: unknown; role: unknown; audience?: unknown};

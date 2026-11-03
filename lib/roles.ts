@@ -3,7 +3,7 @@ import {Denied, audit, staffRoles, type Actor, type Role} from './rbac';
 import {Invalid} from './invalid';
 
 /** Roles a super administrator may add to a staff account. Super administrator itself is never an extra role. */
-export const extraRoleChoices: Role[] = ['institute_admin', 'finance_admin', 'academic_head', 'trainer', 'counsellor'];
+export const extraRoleChoices: Role[] = ['institute_admin', 'finance_admin', 'academic_head', 'md', 'director', 'manager', 'trainer', 'counsellor'];
 
 export async function rolesOf(db: Db, userId: string): Promise<{home: Role; extra: Role[]}> {
   const u = await db.prepare('SELECT role FROM students WHERE id=?').bind(userId).first<{role: Role}>();

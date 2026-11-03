@@ -4,8 +4,8 @@ import type {Db} from './db-types';
  * Deny-by-default permission model. Every protected action calls require(); UI hiding is never relied on.
  * "admin" is the legacy institute-administrator role kept so existing accounts keep working.
  */
-export type Role = 'super_admin' | 'institute_admin' | 'admin' | 'finance_admin' | 'academic_head' | 'trainer' | 'counsellor' | 'learner' | 'parent';
-export const staffRoles: Role[] = ['super_admin', 'institute_admin', 'admin', 'finance_admin', 'academic_head', 'trainer', 'counsellor'];
+export type Role = 'super_admin' | 'institute_admin' | 'admin' | 'finance_admin' | 'academic_head' | 'md' | 'director' | 'manager' | 'trainer' | 'counsellor' | 'learner' | 'parent';
+export const staffRoles: Role[] = ['super_admin', 'institute_admin', 'admin', 'finance_admin', 'academic_head', 'md', 'director', 'manager', 'trainer', 'counsellor'];
 export const allRoles: Role[] = [...staffRoles, 'learner', 'parent'];
 
 export type Permission =
@@ -33,12 +33,15 @@ export function requireAcademicApprover(actor: Actor | null) { if (!actor || !AC
 // Payment methods, instalment plans, course terms and offers (lib/commercial.ts): the same maker-checker rule. Nothing is public until a second person approves it.
 const COMMERCIAL: Permission[] = ['commercial.read', 'commercial.propose', 'commercial.approve'];
 const admin: Permission[] = [...academic, 'fees.quote', 'leads.read_all', 'leads.write', 'leads.assign', 'permissions.grant', 'audit.read'];
+const OVERSIGHT: Permission[] = ['analytics.read', 'progress.read', 'courses.read', 'leads.read_all'];
 export const roleMatrix: Record<Role, Permission[]> = {
   super_admin: [...admin, 'videos.publish', 'courses.read', 'courses.write', 'fees.read', 'fees.propose', 'fees.approve', 'invoices.read_all', 'invoices.write', ...COMMERCIAL],
   institute_admin: admin,
   admin,
   finance_admin: ['fees.read', 'fees.propose', 'fees.approve', 'fees.quote', 'invoices.read_all', 'invoices.write', ...COMMERCIAL],
   academic_head: [...academic, 'videos.publish', 'courses.read', 'courses.write', 'fees.read', 'fees.propose', 'fees.approve', ...COMMERCIAL],
+  // Managing director, directors and managers (added 2026-11-03) have read-only oversight: reports, progress, the catalogue and leads. They cannot edit, approve or see fees.
+  md: OVERSIGHT, director: OVERSIGHT, manager: OVERSIGHT,
   // Trainers get these only for courses they are assigned to (checked in lib/quiz.ts).
   trainer: ['questions.write', 'quizzes.assign', 'announcements.post', 'grades.override', 'analytics.read', 'attendance.mark', 'assignments.manage', 'assignments.review', 'progress.read', 'content.edit', 'videos.read', 'videos.write'],   // trainers draft questions and edit content, assign approved quizzes to their own batches, and mark; they never author, approve or publish quizzes
   counsellor: ['leads.read_assigned', 'leads.write'],
