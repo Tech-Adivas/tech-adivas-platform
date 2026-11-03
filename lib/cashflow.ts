@@ -16,41 +16,59 @@ export async function postMoney(db:Db,actor:Actor|null,b:Record<string,unknown>)
  await financeRole(db,actor,true);
  const kind=text(b.kind,20),method=text(b.method,30),allocation=text(b.allocation,20);
  if(!kinds.includes(kind)||!paymentMethods.includes(method)||!allocations.includes(allocation))throw new Denied(400,'Choose a valid transaction type, method and allocation.');
- const p:Record<string,unknown>={id:crypto.randomUUID(),requestKey:text(b.requestKey,120),kind,method,allocation,accountId:text(b.accountId),date:financeDate(b.date),amountPaise:paise(b.amountPaise),feePaise:b.feePaise===undefined?0:b.feePaise,category:text(b.category),counterparty:text(b.counterparty),reference:typeof b.reference==='string'?b.reference.trim().slice(0,160):'',note:typeof b.note==='string'?b.note.trim().slice(0,2000):'',historical:b.historical===true};
+ const p:Record<string,unknown>={id:crypto.randomUUID(),requestKey:text(b.requestKey,120),kind,method,allocation,accountId:text(b.accountId),date:financeDate(b.date),amountPaise:paise(b.amountPaise),feePaise:b.feePaise===undefined?0:b.feePaise,category:text(b.category),counterparty:text(b.counterparty),reference:typeof b.reference==='string'?b.reference.trim().slice(0,160):'',note:typeof b.note==='string'?b.note.trim().slice(0,2000):'',historical:b.historical===true,duplicateReason:typeof b.duplicateReason==='string'?b.duplicateReason.trim().slice(0,500):''};
+ if(typeof p.duplicateReason==='string'&&p.duplicateReason.length>0&&p.duplicateReason.length<3)throw new Denied(400,'Explain why this is a separate transaction.');
  if(!Number.isSafeInteger(p.feePaise)||Number(p.feePaise)<0||Number(p.feePaise)>=Number(p.amountPaise)||(kind!=='receipt'&&p.feePaise!==0))throw new Denied(400,'Check the actual gateway fee.');
  for(const key of ['targetAccountId','obligationId','reversalOf'])if(b[key]!==undefined)p[key]=text(b[key]);
  if((kind==='transfer')!==!!p.targetAccountId||(kind==='reversal')!==!!p.reversalOf)throw new Denied(400,'Check the transfer or reversal link.');
  try{return {id:(await db.prepare('SELECT finance_post(?,?::jsonb) AS id').bind(actor!.id,JSON.stringify(p)).first<{id:string}>())!.id};}
- catch(e){if(e instanceof Error&&e.message.includes('finance_'))throw new Denied(409,'The entry conflicts with the account date, balance due, request key or access. Reload and check before retrying.');throw e;}
+ catch(e){if(e instanceof Error&&e.message.includes('finance_link_fields'))throw new Denied(400,"Keep the linked item's category and allocation.");if(e instanceof Error&&e.message.includes('finance_'))throw new Denied(409,'The entry conflicts with the account date, balance due, request key or access. Reload and check before retrying.');throw e;}
 }
 export async function dashboard(db:Db,actor:Actor|null,today=indiaToday()){
  const role=await financeRole(db,actor);financeDate(today);
- const accounts=(await db.prepare('SELECT * FROM finance_accounts ORDER BY name').all()).results;
+ const settings=await db.prepare("SELECT *,verified_on::text AS verified_on,checked_through::text AS checked_through FROM finance_preferences WHERE id='company'").first();
+ const accounts=(await db.prepare('SELECT *,opening_on::text AS opening_on FROM finance_accounts ORDER BY name').all()).results;
  // Accounts are materialized atomically; no scan of historical money is needed for current cash.
- const obligations=await db.prepare(`SELECT
- coalesce(sum(amount_paise-settled_paise) FILTER(WHERE direction='payment' AND expected_on<=?::date+7),0)::bigint AS due_week,
- coalesce(sum(amount_paise-settled_paise) FILTER(WHERE direction='receipt' AND expected_on<?::date),0)::bigint AS overdue,
- coalesce(sum(amount_paise-settled_paise) FILTER(WHERE direction='receipt' AND expected_on<=?::date+30 AND certainty='confirmed'),0)::bigint AS confirmed,
- coalesce(sum(amount_paise-settled_paise) FILTER(WHERE direction='payment' AND expected_on<=?::date+30),0)::bigint AS payments,
- count(*) FILTER(WHERE amount_paise IS NULL OR expected_on IS NULL)::int AS unknown
- FROM finance_obligations WHERE amount_paise IS NULL OR settled_paise<amount_paise`).bind(today,today,today,today).first<any>();
+ const obligations=await db.prepare(`WITH active AS (
+ SELECT *,cash_due AS cash_on
+ FROM finance_obligations WHERE status='open' AND (amount_paise IS NULL OR settled_paise<amount_paise)
+ ) SELECT
+ coalesce(sum(amount_paise-settled_paise) FILTER(WHERE direction='payment' AND cash_on<=?::date+6),0)::bigint AS due_week,
+ coalesce(sum(amount_paise-settled_paise) FILTER(WHERE direction='receipt' AND coalesce(original_due,expected_on)<?::date),0)::bigint AS overdue,
+ coalesce(sum(amount_paise-settled_paise) FILTER(WHERE direction='receipt' AND expected_on BETWEEN ?::date AND ?::date+29 AND certainty='confirmed'),0)::bigint AS confirmed,
+ coalesce(sum(amount_paise-settled_paise) FILTER(WHERE direction='payment' AND cash_on<=?::date+29),0)::bigint AS payments,
+ count(*) FILTER(WHERE amount_paise IS NULL OR expected_on IS NULL)::int AS unknown,
+ count(*) FILTER(WHERE owner_id IS NULL)::int AS unassigned_owners
+ FROM active`).bind(today,today,today,today,today).first<any>();
  const month=await db.prepare(`SELECT
  coalesce(sum(CASE WHEN t.kind='receipt' THEN t.amount_paise WHEN t.kind='reversal' AND o.kind='receipt' THEN -o.amount_paise ELSE 0 END),0)::bigint AS receipts,
  coalesce(sum(CASE WHEN t.kind='payment' THEN t.amount_paise WHEN t.kind='receipt' THEN t.fee_paise WHEN t.kind='reversal' AND o.kind='payment' THEN -o.amount_paise WHEN t.kind='reversal' AND o.kind='receipt' THEN -o.fee_paise ELSE 0 END),0)::bigint AS payments
  FROM finance_transactions t LEFT JOIN finance_transactions o ON o.id=t.reversal_of
- WHERE t.occurred_on>=date_trunc('month',?::date) AND t.occurred_on<=?::date AND NOT t.historical`).bind(today,today).first();
- const cash=accounts.reduce((s:number,a:any)=>s+Number(a.balance_paise),0);
- return {role,schoolUrl:process.env.EDUCATION_URL||'',financeUrl:process.env.FINANCE_URL||'',accounts,cash,month,obligations,forecast:cash+Number(obligations.confirmed)-Number(obligations.payments),updatedAt:new Date().toISOString()};
+ WHERE t.occurred_on>=date_trunc('month',?::date) AND t.occurred_on<=?::date AND NOT t.historical AND NOT t.voided`).bind(today,today).first();
+ const exact=(n:bigint)=>{if(n>BigInt(Number.MAX_SAFE_INTEGER)||n<BigInt(Number.MIN_SAFE_INTEGER))throw new Denied(400,'Company totals exceed the supported exact integer range.');return Number(n);};
+ const cash=accounts.length&&accounts.every((a:any)=>a.balance_paise!==null&&String(a.opening_on).slice(0,10)<=today)?exact(accounts.reduce((sum:bigint,a:any)=>sum+BigInt(a.balance_paise),BigInt(0))):null;
+ const projected=cash===null?null:exact(BigInt(cash)+BigInt(obligations.confirmed)-BigInt(obligations.payments));
+ return {role,actorId:actor!.id,synthetic:process.env.FINANCE_SYNTHETIC==='1',schoolUrl:process.env.EDUCATION_URL||'',financeUrl:process.env.FINANCE_URL||'',accounts,settings,cash,month,obligations,forecast:projected,updatedAt:new Date().toISOString()};
 }
 export async function history(db:Db,actor:Actor|null,q:URLSearchParams){
  await financeRole(db,actor);const size=50,values:unknown[]=[],where:string[]=[];
+ for(const field of ['method','category','kind']){const v=q.get(field);if(v){where.push('t.'+field+'=?');values.push(text(v));}}
+ for(const [key,op] of [['from','>='],['to','<=']]){const d=q.get(key);if(d){where.push('t.occurred_on'+op+'?::date');values.push(financeDate(d));}}
  const account=q.get('account');if(account){where.push('t.account_id=?');values.push(text(account));}
  const search=q.get('search');if(search){where.push("(strpos(lower(t.counterparty),lower(?))>0 OR strpos(lower(t.reference),lower(?))>0)");values.push(text(search,100),text(search,100));}
- const before=q.get('before');if(before){const [d,id]=before.split(':');where.push('(t.occurred_on,t.id)<(?::date,?)');values.push(financeDate(d),text(id));}
- const rows=(await db.prepare(`SELECT t.id,t.kind,t.account_id,t.occurred_on::text,t.amount_paise,t.fee_paise,t.category,t.counterparty,t.method,t.reference,t.note,t.historical,t.reversal_of,t.actor_id FROM finance_transactions t ${where.length?'WHERE '+where.join(' AND '):''} ORDER BY t.occurred_on DESC,t.id DESC LIMIT ?`).bind(...values,size+1).all()).results;
- const more=rows.length>size;rows.splice(size);const last=rows.at(-1);return {rows,next:more?`${last.occurred_on}:${last.id}`:null};
+ const before=q.get('before');if(before){const parts=decodeCursor(before);if(parts.length!==3||!Number.isFinite(Date.parse(parts[1])))throw new Denied(400);where.push('(t.occurred_on,t.created_at,t.id)<(?::date,?::timestamptz,?)');values.push(financeDate(parts[0]),parts[1],text(parts[2],240));}
+ const rows=(await db.prepare(`SELECT t.id,t.kind,t.account_id,t.occurred_on::text,t.created_at::text AS recorded_at,t.amount_paise,t.fee_paise,t.category,t.counterparty,t.method,t.reference,t.note,t.historical,t.reversal_of,t.actor_id,t.source_actor_name,t.voided,t.fee_for_id,t.allocation FROM finance_transactions t ${where.length?'WHERE '+where.join(' AND '):''} ORDER BY t.occurred_on DESC,t.created_at DESC,t.id DESC LIMIT ?`).bind(...values,size+1).all()).results;
+ const more=rows.length>size;rows.splice(size);const last=rows.at(-1);return {rows,next:more?cursor([last.occurred_on,last.recorded_at,last.id]):null};
 }
-export async function upcoming(db:Db,actor:Actor|null){await financeRole(db,actor);return (await db.prepare('SELECT *,original_due::text AS original_due,expected_on::text AS expected_on FROM finance_obligations WHERE amount_paise IS NULL OR settled_paise<amount_paise ORDER BY expected_on NULLS LAST,id LIMIT 100').all()).results;}
+export async function upcoming(db:Db,actor:Actor|null,q=new URLSearchParams()){
+ await financeRole(db,actor);const values:unknown[]=[],where=["status='open'","(amount_paise IS NULL OR settled_paise<amount_paise)"];
+ const before=q.get('before');if(before){const [d,...parts]=before.split(':');where.push("(coalesce(cash_due,'9999-12-31'::date),id)>(?::date,?)");values.push(financeDate(d),text(parts.join(':'),240));}
+ const rows=(await db.prepare(`SELECT *,original_due::text AS original_due,expected_on::text AS expected_on,
+ coalesce(cash_due,'9999-12-31'::date)::text AS sort_date
+ FROM finance_obligations WHERE ${where.join(' AND ')} ORDER BY sort_date,id LIMIT 51`).bind(...values).all()).results;
+ const more=rows.length>50;rows.splice(50);const last=rows.at(-1);return {rows,next:more?`${last.sort_date}:${last.id}`:null};
+}
+
 export async function createObligation(db:Db,actor:Actor|null,b:Record<string,unknown>){
  await financeRole(db,actor,true);const id=crypto.randomUUID(),direction=text(b.direction,20),allocation=text(b.allocation,20),certainty=text(b.certainty,20);
  if(!['receipt','payment'].includes(direction)||!allocations.includes(allocation)||!['confirmed','likely','uncertain'].includes(certainty))throw new Denied(400,'Choose the direction, allocation and certainty.');
@@ -81,16 +99,17 @@ export async function chartData(db:Db,actor:Actor|null,today=indiaToday()){
  await financeRole(db,actor);financeDate(today);
  const movement=(await db.prepare(`SELECT t.occurred_on::text AS date,
  sum(CASE WHEN t.kind IN ('receipt','funding','loan') THEN t.amount_paise-t.fee_paise WHEN t.kind='payment' THEN -t.amount_paise WHEN t.kind='reversal' THEN CASE WHEN o.kind='payment' THEN o.amount_paise ELSE -(o.amount_paise-o.fee_paise) END ELSE 0 END)::bigint AS net
- FROM finance_transactions t LEFT JOIN finance_transactions o ON o.id=t.reversal_of WHERE t.occurred_on BETWEEN ?::date-29 AND ?::date AND NOT t.historical GROUP BY t.occurred_on ORDER BY t.occurred_on`).bind(today,today).all()).results;
- const categories=(await db.prepare(`SELECT category,sum(amount_paise)::bigint AS amount FROM finance_transactions t
- WHERE kind='payment' AND NOT historical AND occurred_on BETWEEN date_trunc('month',?::date) AND ?::date
- AND NOT EXISTS(SELECT 1 FROM finance_transactions r WHERE r.reversal_of=t.id) GROUP BY category ORDER BY sum(amount_paise) DESC LIMIT 12`).bind(today,today).all()).results;
- const weeks=(await db.prepare(`SELECT n AS week,
- coalesce(sum(CASE WHEN direction='receipt' AND certainty='confirmed' THEN amount_paise-settled_paise ELSE 0 END),0)::bigint AS collections,
- coalesce(sum(CASE WHEN direction='payment' THEN amount_paise-settled_paise ELSE 0 END),0)::bigint AS payments
- FROM generate_series(1,4) n LEFT JOIN finance_obligations o ON o.expected_on<=?::date+7*n AND (n=1 OR o.expected_on>?::date+7*(n-1)) AND (o.amount_paise IS NULL OR o.settled_paise<o.amount_paise)
- GROUP BY n ORDER BY n`).bind(today,today).all()).results;
- return {movement,categories,weeks};
+ FROM finance_transactions t LEFT JOIN finance_transactions o ON o.id=t.reversal_of WHERE t.occurred_on BETWEEN ?::date-29 AND ?::date AND NOT t.historical AND NOT t.voided GROUP BY t.occurred_on ORDER BY t.occurred_on`).bind(today,today).all()).results;
+ const categories=(await db.prepare(`WITH expenses AS (
+ SELECT t.category,t.amount_paise AS amount FROM finance_transactions t WHERE t.kind='payment' AND NOT t.voided AND NOT t.historical AND t.occurred_on BETWEEN date_trunc('month',?::date) AND ?::date
+ UNION ALL SELECT 'Bank & payment fees',t.fee_paise FROM finance_transactions t WHERE t.kind='receipt' AND t.fee_paise>0 AND NOT t.voided AND NOT t.historical AND t.occurred_on BETWEEN date_trunc('month',?::date) AND ?::date
+ UNION ALL SELECT CASE WHEN o.kind='payment' THEN o.category ELSE 'Bank & payment fees' END,-CASE WHEN o.kind='payment' THEN o.amount_paise ELSE o.fee_paise END
+ FROM finance_transactions t JOIN finance_transactions o ON o.id=t.reversal_of WHERE t.kind='reversal' AND NOT t.voided AND NOT t.historical AND t.occurred_on BETWEEN date_trunc('month',?::date) AND ?::date
+ ) SELECT category,sum(amount)::bigint AS amount FROM expenses GROUP BY category HAVING sum(amount)<>0 ORDER BY sum(amount) DESC LIMIT 12`).bind(today,today,today,today,today,today).all()).results;
+ const forecasts=(await db.prepare('SELECT period,starts_on::text AS date,ends_on::text AS end,receipts,payments,balance FROM finance_forecast_rows(?::date)').bind(today).all()).results;
+ const weeks=forecasts.filter(r=>r.period==='weekly').map((r,i)=>({...r,week:i+1,collections:r.receipts}));
+ const months=forecasts.filter(r=>r.period==='monthly');
+ return {movement,categories,weeks,months};
 }
 export async function requestExport(db:Db,actor:Actor|null){await financeRole(db,actor);const id=crypto.randomUUID();await db.batch([db.prepare('INSERT INTO finance_export_jobs(id,requested_by) VALUES(?,?)').bind(id,actor!.id),db.prepare("INSERT INTO finance_audit(actor_id,action,resource) VALUES(?,'export-request',?)").bind(actor!.id,id)]);return {id};}
 export async function exportStatus(db:Db,actor:Actor|null,id:string){const role=await financeRole(db,actor);const job=await db.prepare('SELECT id,requested_by,status,processed,parts,expires_at FROM finance_export_jobs WHERE id=? AND expires_at>now()').bind(text(id)).first();if(!job||(job.requested_by!==actor!.id&&role!=='md'))throw new Denied(404);return job;}
@@ -100,7 +119,36 @@ export async function downloadExport(db:Db,actor:Actor|null,id:string){const job
 export async function reconciliation(db:Db,actor:Actor|null){
  await financeRole(db,actor);
  const rows=(await db.prepare(`SELECT a.id,a.name,a.balance_paise,
- (a.opening_paise+coalesce(sum(CASE WHEN t.historical THEN 0 WHEN t.kind IN ('receipt','funding','loan') THEN t.amount_paise-t.fee_paise WHEN t.kind IN ('payment','transfer') THEN -t.amount_paise WHEN t.kind='reversal' THEN CASE WHEN o.kind='payment' THEN o.amount_paise ELSE -(o.amount_paise-o.fee_paise) END ELSE 0 END),0)+coalesce((SELECT sum(x.amount_paise) FROM finance_transactions x WHERE x.kind='transfer' AND x.target_account_id=a.id AND NOT x.historical),0))::bigint AS calculated_paise
+ (a.opening_paise+coalesce(sum(CASE WHEN t.historical OR t.voided THEN 0 WHEN t.kind IN ('receipt','funding','loan') THEN t.amount_paise-t.fee_paise WHEN t.kind IN ('payment','transfer') THEN -t.amount_paise WHEN t.kind='reversal' THEN CASE WHEN o.kind='payment' THEN o.amount_paise ELSE -(o.amount_paise-o.fee_paise) END ELSE 0 END),0)+coalesce((SELECT sum(x.amount_paise) FROM finance_transactions x WHERE x.kind='transfer' AND x.target_account_id=a.id AND NOT x.historical AND NOT x.voided),0))::bigint AS calculated_paise
  FROM finance_accounts a LEFT JOIN finance_transactions t ON t.account_id=a.id LEFT JOIN finance_transactions o ON o.id=t.reversal_of GROUP BY a.id ORDER BY a.name`).all()).results;
- return {accounts:rows,balanced:rows.every(r=>Number(r.balance_paise)===Number(r.calculated_paise))};
+ return {accounts:rows,complete:rows.length>0&&rows.every(r=>r.balance_paise!==null),balanced:rows.every(r=>r.balance_paise===null?r.calculated_paise===null:Number(r.balance_paise)===Number(r.calculated_paise))};
+}
+function decodeCursor(value:string){try{if(value.length>1024)throw new Error();const v=JSON.parse(Buffer.from(value,'base64url').toString('utf8'));if(!Array.isArray(v)||v.some(x=>typeof x!=='string'||x.length>240))throw new Error();return v as string[];}catch{throw new Denied(400,'Invalid page cursor.');}}
+const cursor=(parts:string[])=>Buffer.from(JSON.stringify(parts)).toString('base64url');
+/** Imported commitments remain linked by original ID; names never create competing employee/student identities. */
+export async function registerPage(db:Db,actor:Actor|null,q:URLSearchParams){
+ await financeRole(db,actor);const type=q.get('type')||'students',values:unknown[]=[],where:string[]=[];
+ if(type==='students')where.push("o.category='Student fees'");
+ else if(type==='payroll')where.push("o.category IN ('Salaries (net pay)','Salary')");
+ else if(type==='subscriptions')where.push("o.payroll_month IS NULL AND (o.recurrence_source_id IS NOT NULL OR o.category IN ('Subscriptions','SaaS','Software licence','AI usage','Cloud hosting','Software licences & developer tools','AI tool subscriptions','AI API usage','Cloud hosting & databases','GPU cloud rental','Domains & SSL','Business email & workspace','Security, backup & storage'))");
+ else throw new Denied(400,'Choose a register.');
+ const search=q.get('search');if(search){where.push('strpos(lower(o.counterparty),lower(?))>0');values.push(text(search));}
+ if(q.get('before')){const parts=decodeCursor(q.get('before')!);if(parts.length!==2)throw new Denied(400);where.push('(o.counterparty,o.id)>(?,?)');values.push(...parts);}
+ const rows=(await db.prepare(`SELECT o.*,o.original_due::text AS original_due,o.expected_on::text AS expected_on,o.enrolment_on::text AS enrolment_on,o.cancellation_on::text AS cancellation_on,p.amount_paise AS prior_paise,p.paid_on::text AS prior_paid_on,p.period AS prior_period,p.note AS prior_note
+ FROM finance_obligations o LEFT JOIN finance_prior_settlements p ON p.obligation_id=o.id WHERE ${where.join(' AND ')} ORDER BY o.counterparty,o.id LIMIT 51`).bind(...values).all()).results;
+ const more=rows.length>50;rows.splice(50);const last=rows.at(-1);return {rows,next:more?cursor([last.counterparty,last.id]):null};
+}
+export async function financeAudit(db:Db,actor:Actor|null,q:URLSearchParams){
+ await financeRole(db,actor);
+ if(q.get('id')){
+  if(q.get('source')){const row=await db.prepare('SELECT raw FROM finance_legacy_audit WHERE source_id=? AND legacy_id=?').bind(text(q.get('source'),240),text(q.get('id'),240)).first();if(!row)throw new Denied(404);return {detail:row.raw};}
+  const ident=q.get('id')!;if(!/^\d+$/.test(ident))throw new Denied(400);const row=await db.prepare('SELECT * FROM finance_audit WHERE id=?::bigint').bind(ident).first();if(!row)throw new Denied(404);return {detail:row};
+ }
+ const values:unknown[]=[],where:string[]=[];
+ if(q.get('before')){const parts=decodeCursor(q.get('before')!);if(parts.length!==3||!Number.isFinite(Date.parse(parts[0])))throw new Denied(400);where.push('(created_at,kind,id)<(?::timestamptz,?,?)');values.push(...parts);}
+ const rows=(await db.prepare(`WITH records AS (
+ SELECT 'legacy'::text AS kind,legacy_id AS id,source_id,revision,actor_name,raw->>'action' AS action,source_created_at AS created_at FROM finance_legacy_audit
+ UNION ALL SELECT 'native',a.id::text,NULL,NULL,s.name,a.action,a.created_at FROM finance_audit a JOIN students s ON s.id=a.actor_id
+ ) SELECT *,created_at::text AS created_at FROM records ${where.length?'WHERE '+where.join(' AND '):''} ORDER BY created_at DESC,kind DESC,id DESC LIMIT 51`).bind(...values).all()).results;
+ const more=rows.length>50;rows.splice(50);const last=rows.at(-1);return {rows,next:more?cursor([last.created_at,last.kind,last.id]):null};
 }

@@ -12,7 +12,7 @@ await pg.exec(`INSERT INTO students(id,name,email,phone,place,password_hash,salt
  SELECT 'scale-'||n,'Synthetic '||n,'synthetic-'||n||'@example.invalid','0','SYNTHETIC','h','s',0,
  CASE WHEN n<=1000 THEN 'trainer' ELSE 'learner' END,'college' FROM generate_series(1,101000) n;
  INSERT INTO finance_access VALUES('scale-1','md');
- INSERT INTO finance_accounts VALUES('synthetic-bank','SYNTHETIC bank','2026-11-03',30000000,50000000,1);
+ INSERT INTO finance_accounts(id,name,opening_on,opening_paise,balance_paise,version) VALUES('synthetic-bank','SYNTHETIC bank','2026-11-03',30000000,50000000,1);
  INSERT INTO finance_obligations(id,direction,amount_paise,original_due,expected_on,owner_id,counterparty,category,allocation,certainty,source_type,source_id)
  SELECT 'ob-'||n,'receipt',100000,'2026-11-03','2026-11-03','scale-1','Synthetic '||n,'Fees','education','confirmed','school-invoice','synthetic-'||n FROM generate_series(1,100000) n;
  INSERT INTO finance_transactions(id,request_key,payload,kind,account_id,occurred_on,amount_paise,category,counterparty,allocation,method,actor_id)

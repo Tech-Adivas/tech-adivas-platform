@@ -1,3 +1,4 @@
+import {hasCompanyFinance} from '@/lib/finance-auth-policy';
 import {database, switchActiveRole, sessionRecord, limited, sessionActor, digest, sessionTtlMs} from '@/lib/security';
 import {networkKey} from '@/lib/platform';
 import {mfaEnabled, mfaApplies, startSetup, confirmSetup, verifyLogin, resetMfa} from '@/lib/mfa';
@@ -52,8 +53,9 @@ export async function POST(request: Request) {
 
     const rec = await sessionRecord();
     if (!rec) throw new Denied(403, 'Sign in to continue.');
+    const companyFinance=await hasCompanyFinance(db,rec.id);
     // MFA_REQUIRED=1 turns two-step sign-in on for everyone it covers; Super admin and Finance always use it.
-    if (action.startsWith('mfa') && action !== 'admin-reset-mfa' && !mfaApplies(rec.role)) return json({error: 'Two-step sign-in is not switched on.'}, 404);
+    if (action.startsWith('mfa') && action !== 'admin-reset-mfa' && !mfaApplies(rec.role)&&!companyFinance) return json({error: 'Two-step sign-in is not switched on.'}, 404);
 
     if (action === 'mfa-setup-start') return json(await startSetup(db, rec.id, rec.email));
     if (action === 'mfa-setup-confirm' || action === 'mfa-verify') {
@@ -67,8 +69,8 @@ export async function POST(request: Request) {
         recoveryUsed = r.recovery;
       }
       if (rec.mfa_ok === 0) {   // second factor satisfied: promote this session to a full one with the normal lifetime
-        const token = (await cookies()).get('adivas_session')!.value, ttl = sessionTtlMs(rec.role);
-        await db.prepare('UPDATE sessions SET mfa_ok=1,expires=?,last_seen=? WHERE hash=?').bind(Date.now() + ttl, Date.now(), await digest(token)).run();
+        const token = (await cookies()).get('adivas_session')!.value, ttl = companyFinance?8*3600000:sessionTtlMs(rec.role);
+        await db.prepare('UPDATE sessions SET mfa_ok=1,mfa_verified_at=?,expires=?,last_seen=? WHERE hash=?').bind(Date.now(),Date.now() + ttl, Date.now(), await digest(token)).run();
         return Response.json({ok: true, recoveryCodes, recoveryUsed}, {headers: {'Cache-Control': 'private, no-store', 'Set-Cookie': sessionCookie(token, ttl / 1000)}});
       }
       return json({ok: true, recoveryCodes});
