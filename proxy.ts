@@ -32,6 +32,10 @@ export async function verifyPageGate(request:Request,limitedFn?:(key:string,max:
 // Optional separate Cloud Run services share an image, with distinct route surfaces.
 export function proxy(request:NextRequest):NextResponse|Promise<NextResponse>{
  const path=request.nextUrl.pathname,surface=process.env.APP_SURFACE;
+ if(surface==='finance'){
+  if(path==='/')return NextResponse.rewrite(new URL('/finance',request.url));
+  if(!['/finance','/api/cashflow','/api/finance-login','/api/health','/robots.txt'].includes(path))return new NextResponse('Not found',{status:404});
+ }
  // Automated page fetching: scraping libraries and empty user-agents get a plain 403, and a visitor who loads pages faster than a person can read gets a 429.
  // Search engines, link previews and AI answer engines are always allowed. Turn off with BOT_FILTER=off.
  if(process.env.BOT_FILTER!=='off'&&filtersPath(path,request.method)){
@@ -57,7 +61,8 @@ export function proxy(request:NextRequest):NextResponse|Promise<NextResponse>{
   if(!own)return new NextResponse('This website section is unavailable.',{status:404});
  }else if((surface==='education'||surface==='engineering')&&(path==='/tcps'||path.startsWith('/tcps/')))return new NextResponse('This website section is unavailable.',{status:404});
  if(surface==='engineering'){
-  if(['/api/lms','/api/fees','/api/commercial','/api/courses','/api/leads','/api/desk','/api/audit','/api/question-coverage','/api/quiz','/api/learn','/api/ops','/api/certs','/api/files','/api/parent','/api/guardians','/api/studio','/api/notifications','/api/tutor','/api/interview','/api/outbox','/api/announcements','/api/ai','/api/profile','/api/exports','/api/verify','/api/work','/api/admissions','/api/calendar','/api/messaging','/api/video'].some(p=>path===p||path.startsWith(p+'/')))return new NextResponse('Not found',{status:404});
+  if(['/api/cashflow','/api/lms','/api/fees','/api/commercial','/api/courses','/api/leads','/api/desk','/api/audit','/api/question-coverage','/api/quiz','/api/learn','/api/ops','/api/certs','/api/files','/api/parent','/api/guardians','/api/studio','/api/notifications','/api/tutor','/api/interview','/api/outbox','/api/announcements','/api/ai','/api/profile','/api/exports','/api/verify','/api/work','/api/admissions','/api/calendar','/api/messaging','/api/video'].some(p=>path===p||path.startsWith(p+'/')))return new NextResponse('Not found',{status:404});
+  if(path==='/finance'||path.startsWith('/finance/'))return new NextResponse('Not found',{status:404});
   if(path.startsWith('/school')||path.startsWith('/trainer')||path.startsWith('/parent')||path.startsWith('/verify')||path==='/learn'||path.startsWith('/learn/')||path==='/admin'||path.startsWith('/admin/'))return redirect(process.env.EDUCATION_URL,path+request.nextUrl.search);
  }
  if(surface==='education'){

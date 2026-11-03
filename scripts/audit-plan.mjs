@@ -17,7 +17,7 @@ export function plan(creds, links = {}) {
       '/trainer >> /trainer/batch/', '/trainer/attendance >> /trainer/learner/', '/admin/questions', '/admin/studio', '/admin/videos']},
     {role: 'parent', acct: by('parent@'), paths: ['/parent', '/parent >> /parent/child/']},
     {role: 'counsellor', acct: by('counsellor@'), paths: ['/admin/my-day', '/admin/leads', '/admin/admissions']},
-    {role: 'finance', acct: by('finance@'), paths: ['/admin/collections', '/admin/invoices', '/admin/fees', '/admin/commercial']},
+    {role: 'finance', acct: by('finance@'), paths: ['/finance', '/admin/collections', '/admin/invoices', '/admin/fees', '/admin/commercial']},
     {role: 'academic', acct: by('academic@'), paths: ['/admin/courses', '/admin/commercial', '/admin/question-coverage', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/tutor-reports', '/admin/studio', '/admin/questions',
       '/admin/assessments', '/admin/attendance', '/admin/videos', links.preview || '/admin/studio/preview']},
     {role: 'admin', acct: by('institute@'), paths: ['/admin', '/admin/leads', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/questions', '/admin/studio', '/admin/fees',

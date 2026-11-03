@@ -16,7 +16,7 @@ const admin: NavLink[] = [
   {href:'/admin/assessments',label:'Assessments'}, {href:'/admin/question-coverage',label:'Question coverage'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/videos', label: 'Module videos'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/bulk-accounts', label: 'Bulk accounts'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/ask-insights', label: 'Ask ADIVAS insights'}, {href: '/admin/data-requests', label: 'Data requests'}, {href: '/admin/audit', label: 'Audit log'},
 ];
 // Finance and admissions each get a home page built from the records they work with (lib/desk.ts).
-const finance: NavLink[] = [{href: '/admin/collections', label: 'Collections'}, {href: '/admin/invoices', label: 'Invoices'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/commercial', label: 'Commercial terms'}];
+const finance: NavLink[] = [{href: '/finance', label: 'Company cash flow'}, {href: '/admin/collections', label: 'Collections'}, {href: '/admin/invoices', label: 'Invoices'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/commercial', label: 'Commercial terms'}];
 const counsellor: NavLink[] = [{href: '/admin/my-day', label: 'My day'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/admissions', label: 'Applications'}];
 export const roleLabel: Record<string, string> = {
   learner: 'Learner', trainer: 'Trainer', parent: 'Parent', counsellor: 'Counsellor', finance_admin: 'Finance', academic_head: 'Academic head',
@@ -73,7 +73,7 @@ const where: Record<string, {group: string; icon: string; label?: string}> = {
   '/trainer/announcements': {group: 'Teaching', icon: 'megaphone'}, '/admin/questions': {group: 'Teaching', icon: 'help'}, '/admin/studio': {group: 'Teaching', icon: 'book'}, '/admin/videos': {group: 'Teaching', icon: 'video'},
   '/admin/certificates': {group: 'Records', icon: 'award'}, '/admin/guardians': {group: 'Records', icon: 'shield'},
   '/admin/tutor-reports': {group: 'Records', icon: 'message'}, '/admin/recommendations': {group: 'Records', icon: 'sparkles'},
-  '/admin/collections': {group: 'Finance', icon: 'chart'}, '/admin/invoices': {group: 'Finance', icon: 'file'}, '/admin/fees': {group: 'Finance', icon: 'wallet'}, '/admin/commercial': {group: 'Finance', icon: 'wallet'}, '/admin/courses': {group: 'Teaching', icon: 'book', label: 'Catalogue'},
+  '/finance': {group:'Finance',icon:'wallet'}, '/admin/collections': {group: 'Finance', icon: 'chart'}, '/admin/invoices': {group: 'Finance', icon: 'file'}, '/admin/fees': {group: 'Finance', icon: 'wallet'}, '/admin/commercial': {group: 'Finance', icon: 'wallet'}, '/admin/courses': {group: 'Teaching', icon: 'book', label: 'Catalogue'},
   '/admin/bulk-accounts': {group: 'Administration', icon: 'users'}, '/admin/data-requests': {group: 'Administration', icon: 'lock'}, '/admin/audit': {group: 'Administration', icon: 'lock'}, '/admin/ai-usage': {group: 'Administration', icon: 'cpu'}, '/admin/ask-insights': {group: 'Administration', icon: 'sparkles'},
   '/admin/corporate-queries': {group: 'Administration', icon: 'mail'},
 };
