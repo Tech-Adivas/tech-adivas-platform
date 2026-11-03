@@ -74,3 +74,7 @@ Cloud Run `adivas-finance` (rev 00001-fnc, image of release 96, `APP_SURFACE=fin
 Image `release-20261103-97` (sha256:e172570cc50501e2414a57b92df1662c09c3a049856fbeb3451d283cba9d3eba). Revisions: education 00245-giw, engineering 00164-tar, tcps 00047-zof, finance 00002-6dj (rollback 00241-biw / 00162-yir / 00045-kax / 00001-fnc). No migration; backup "before release 97".
 All 48 Agentic Software Engineering sessions stored per week (the week-by-week plan stays off the public programme page by design); PDF wording aligned.
 Finance access: one `finance_access` MD row was granted to the school Finance login and revoked the same day at the owner's request (history keeps both rows). No grants exist. The next change (committed, not deployed) removes "Company cash flow" from the school Finance login's menu; the MD/Director account still has to be named.
+
+## Release 98 (2026-11-03)
+Image `release-20261103-98` (sha256:09b0ae4efa23b806f6eb1270cf7a9661d700ff6b6a148d9db625f7d8943633a6). Revisions: education 00247-puj, engineering 00166-nuh, tcps 00049-hek, finance 00003-959 (rollback 00245-giw / 00164-tar / 00047-zof / 00002-6dj). No migration; backup "before release 98".
+School Finance login no longer lists Company cash flow; Content studio shows the Programme label once. Company-finance grants (MD): m.achappan@techadivas.com and divyavanisri@techadivas.com (the latter must enrol MFA at first sign-in).
