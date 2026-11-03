@@ -18,7 +18,7 @@ test('every role has a home page and a workspace name, and every link is a local
 
 test('links never point learners or parents at staff areas, and staff roles get only what they use', () => {
   for (const r of ['learner', 'parent']) assert.ok(nav.linksFor(r).every(l => !l.href.startsWith('/admin') && !l.href.startsWith('/trainer')), r);
-  assert.deepEqual(nav.linksFor('finance_admin').map(l => l.href), ['/admin/collections', '/admin/invoices', '/admin/fees', '/admin/commercial']);
+  assert.deepEqual(nav.linksFor('finance_admin').map(l => l.href), ['/finance', '/admin/collections', '/admin/invoices', '/admin/fees', '/admin/commercial']);
   assert.deepEqual(nav.linksFor('counsellor').map(l => l.href), ['/admin/my-day', '/admin/leads', '/admin/admissions']);
   assert.ok(!nav.linksFor('trainer').some(l => l.href === '/admin/fees'), 'trainers get no fee link');
   assert.ok(nav.linksFor('academic_head').some(l => l.href === '/admin/fees') && !nav.linksFor('academic_head').some(l => l.href === '/admin/leads'), 'academic heads get the fee link (they check fee changes) but no lead link');
@@ -68,7 +68,7 @@ test('the staff sidebar covers every destination of a role, in sensible groups, 
     const groups = nav.staffGroups(role), hrefs = groups.flatMap(g => g.items.map(i => i.href));
     for (const l of nav.linksFor(role)) assert.ok(l.href !== '/admin/videos' && hrefs.includes(l.href), role + ' sidebar lacks ' + l.href);
     assert.ok(groups.length && groups.every(g => g.items.length), role + ' has no empty groups'); assert.equal(new Set(hrefs).size, hrefs.length, role + ' has no duplicates');
-    assert.ok(hrefs.every(h => h.startsWith('/admin') || h.startsWith('/trainer')), role);
+    assert.ok(hrefs.every(h => h.startsWith('/admin') || h.startsWith('/trainer') || (h==='/finance'&&['super_admin','finance_admin'].includes(role))), role);
   }
   for (const role of ['learner', 'parent', null]) assert.deepEqual(nav.staffGroups(role), []);
   const tabs = r => nav.staffGroups(r).flatMap(g => g.items).filter(i => i.href.includes('?tab=')).map(i => i.href);
