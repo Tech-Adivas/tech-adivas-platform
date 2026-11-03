@@ -101,14 +101,14 @@ export default function Studio() {
           <p className="stl-count" role="status" aria-live="polite">{shown.length} of {courses.length} items{(q || cat || stat || type) && <> · <button type="button" className="stl-clear" onClick={() => { setQ(''); setCat(''); setStat(''); setType(''); }}>Clear filters</button></>}</p>
           {!shown.length ? <p className="st-msg" role="status">No course matches these filters.</p> : view === 'list' ? <div className="stl-listwrap"><table className="stl-list"><thead><tr><th scope="col">Course</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Live</th><th scope="col">Review due</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead><tbody>
             {shown.map(c => { const f = flags(c); return <tr key={c.id} data-state={f.review ? 'review' : f.due ? 'due' : f.approved ? 'approved' : f.draft ? 'draft' : f.live ? 'live' : 'baseline'}>
-              <th scope="row"><button type="button" className="stl-name" onClick={() => pick(c)}>{c.title}</button>{c.kind === 'programme' && <span className="stl-kind">Programme</span>}<small>{c.weeks} weeks</small></th>
+              <th scope="row"><button type="button" className="stl-name" onClick={() => pick(c)}>{c.title}</button><small>{c.weeks} weeks</small></th>
               <td><span className="stl-chip" data-kind={c.kind} style={{'--h': hue(catOf(c))} as any}>{catLabel(catOf(c))}</span></td>
               <td>{c.open_status ? <span className={'stl-badge ' + c.open_status}>{label[c.open_status]}</span> : f.due ? <span className="stl-badge due">Review overdue</span> : f.live ? <span className="stl-badge live">Published</span> : <span className="stl-badge">Not yet edited</span>}{c.open_status && f.due && <span className="stl-badge due">Overdue</span>}</td>
               <td>{c.live_version ? `v${c.live_version}.0` : 'Baseline'}</td><td>{date(c.review_due)}</td>
               <td><button type="button" className="stl-open" onClick={() => pick(c)}>Open<span className="sr-only"> {c.title}{c.open_status ? ' version' : ''}</span></button></td></tr>; })}
           </tbody></table></div> : <ul className="stl-grid">{shown.map(c => { const f = flags(c); return <li key={c.id}><article className="stl-card" data-state={f.review ? 'review' : f.due ? 'due' : f.approved ? 'approved' : f.draft ? 'draft' : f.live ? 'live' : 'baseline'}>
             <p className="stl-cat">{catLabel(catOf(c))}</p>
-            <h3>{c.title}{c.kind === 'programme' && <span className="stl-kind">Programme</span>}</h3>
+            <h3>{c.title}</h3>
             <p className="stl-meta">{c.weeks} weeks · {c.live_version ? `Live v${c.live_version}.0` : 'Baseline content'}</p>
             <p className="stl-badges">{c.open_status && <span className={'stl-badge ' + c.open_status}>{label[c.open_status]}</span>}{f.due && <span className="stl-badge due">Review overdue</span>}{!c.open_status && !f.due && f.live && <span className="stl-badge live">Published</span>}{!c.open_status && !f.live && <span className="stl-badge">Not yet edited</span>}</p>
             <p className="stl-meta">Review due: {date(c.review_due)}</p>
