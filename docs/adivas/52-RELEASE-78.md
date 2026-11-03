@@ -69,3 +69,8 @@ Next (not deployed): all 48 Agentic Software Engineering sessions stored per wee
 
 ## Finance service (2026-11-03)
 Cloud Run `adivas-finance` (rev 00001-fnc, image of release 96, `APP_SURFACE=finance`, ingress internal-and-cloud-load-balancing, max 3 instances, same Cloud SQL/app role and MFA secret). Load balancer: NEG `adivas-finance-neg`, backend `adivas-finance-backend` (policy `adivas-edge`), managed cert `adivas-cert-finance` on `adivas-https-proxy`, URL-map host rule `finance.techadivas.com` → path matcher `finance`. `adivas-education` rev 00129-qn6 added `EDUCATION_URL` and `FINANCE_URL`. No `finance_access` grants exist yet: nobody can open the data until the MD's real school user ID is granted through a reviewed change. Rollback: remove the host rule, then the service.
+
+## Release 97 (2026-11-03)
+Image `release-20261103-97` (sha256:e172570cc50501e2414a57b92df1662c09c3a049856fbeb3451d283cba9d3eba). Revisions: education 00245-giw, engineering 00164-tar, tcps 00047-zof, finance 00002-6dj (rollback 00241-biw / 00162-yir / 00045-kax / 00001-fnc). No migration; backup "before release 97".
+All 48 Agentic Software Engineering sessions stored per week (the week-by-week plan stays off the public programme page by design); PDF wording aligned.
+Finance access: one `finance_access` MD row was granted to the school Finance login and revoked the same day at the owner's request (history keeps both rows). No grants exist. The next change (committed, not deployed) removes "Company cash flow" from the school Finance login's menu; the MD/Director account still has to be named.
