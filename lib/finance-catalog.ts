@@ -1,5 +1,15 @@
-// Catalogue reused from verified source commit 45b2836; no financial records.
+// Original catalogue from verified source commit 45b2836, extended for institute and software operations; no financial records.
 export const sourceCategories = [
+  {name:'Hardware services',direction:'out',kind:'operating'},
+  {name:'Network setup & support',direction:'out',kind:'operating'},
+  {name:'Printer service & supplies',direction:'out',kind:'operating'},
+  {name:'Lab maintenance',direction:'out',kind:'operating'},
+  {name:'Exam & certification fees',direction:'out',kind:'operating'},
+  {name:'Student placement support',direction:'out',kind:'operating'},
+  {name:'Accessibility & safety',direction:'out',kind:'operating'},
+  {name:'Classroom & lab equipment',direction:'out',kind:'investing'},
+  {name:'Power backup equipment',direction:'out',kind:'investing'},
+
   {
     "name": "Student fees",
     "direction": "in",

@@ -54,3 +54,13 @@ The shared `ui.css` owns the table, metadata and compact action styles. Below 76
 Browser checks at 1440, 1024 and 768 px found 40 px action buttons; at 390 and 320 px they measured 44 px. At all five widths, buttons fit their action cell, labels were not clipped, details contained no buttons, and the page had no horizontal overflow. Narrow desktop/tablet tables retain an internal horizontal scroll region.
 
 Record money out opened the selected synthetic employee's payment form with ₹10,000.00 still due. Change date opened that employee's current date (1 November 2026) and a blank reason field. Neither form was submitted. Three rendering regressions cover partial payments, unknown amounts, review-only access and preserved history flags. Full suite: **978 passed, 0 failed**; production build and TypeScript checks passed. These checks used local synthetic data and do not claim a new production load test or complete dark-theme audit.
+
+## Workflow review — 3 November 2026
+
+Entry, account, date-edit and repeat-plan forms now use a native modal dialog over the current view. Focus is contained by the dialog and Close returns focus without scrolling. Forced scrollIntoView calls were removed. Hover/press transforms are disabled on finance actions. Working/saved feedback is a fixed live-region toast, so it does not insert a row above the page. The background list stays rendered while a dialog is open; list actions are disabled during requests.
+
+At 1440, 768, 390 and 320 px, opening Money paid produced zero change in page scroll position or the underlying Overview heading position. All four had no page or dialog horizontal overflow. Phone headers omit the repeated legal company name. The daily-habit promotion, repeated sidebar explanation and duplicate category/payment-method aliases were removed from new-entry choices. Old stored values and old history remain valid.
+
+Money due has search, Edit details (including cancellation of an unpaid remainder), and Record money in/out. Editing includes the expected date, so the main row no longer needs a separate Change date button. Past entries offer linked cancellation to MD users for eligible native payments. Imported historical records, transfers, fees with special links and already reversed records cannot be cancelled through that shortcut.
+
+This review does not prove every CTA has zero movement in every state. Opening/closing forms, the principal bill lifecycle and synthetic email approval/cancellation were checked in the browser. Long-page navigation, all themes and arbitrary content lengths still need staging acceptance testing. Results and rollout limits are in PRODUCTION-REVIEW.md.

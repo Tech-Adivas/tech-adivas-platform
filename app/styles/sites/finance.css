@@ -112,3 +112,24 @@ body:has(.fin-shell){background:var(--color-finance-page)}
 
 .fin-shell .ui-panel{min-width:0;margin-bottom:0}
 .fin-year-picker>label{margin-bottom:var(--sp-2)}
+
+/* Keep controls and feedback stable while changing views or waiting for data. */
+html:has(.fin-shell){scrollbar-gutter:stable}
+.fin-content{overflow-anchor:none;min-height:calc(100svh - 160px)}
+.fin-feedback{min-height:24px;font-size:var(--text-sm);color:var(--color-muted);margin-bottom:var(--sp-2)}
+.fin-action-bar{justify-content:flex-end}
+.fin-workspace{min-height:420px}
+.fin-email-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4);grid-column:1/-1}
+.fin-email-fields[hidden]{display:none}
+html[data-surface] .fin-shell .ui-btn{transform:none;transition:background-color .15s,color .15s,border-color .15s}
+html[data-surface] .fin-shell .ui-btn:hover,html[data-surface] .fin-shell .ui-btn:active{transform:none}
+@media(max-width:760px){.fin-email-fields{grid-template-columns:1fr}.fin-feedback{min-height:44px}}
+.fin-dialog{width:min(720px,calc(100% - 32px));max-height:calc(100svh - 48px);overflow:auto;padding:var(--sp-5);border:1px solid var(--color-line);border-radius:var(--radius-5);background:var(--color-surface);color:var(--color-text);box-shadow:var(--shadow-1)}
+.fin-dialog::backdrop{background:rgb(15 23 42 / .45)}
+.fin-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-4);font-size:var(--text-sm)}
+.fin-dialog .ui-panel{padding:0;border:0;box-shadow:none}
+.fin-dialog .ui-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.fin-dialog .ui-form{grid-template-columns:1fr}.fin-dialog{padding:var(--sp-4)}}
+.fin-feedback{position:fixed;right:var(--sp-4);bottom:var(--sp-4);z-index:20;max-width:calc(100vw - 32px);min-height:0;margin:0;padding:var(--sp-2) var(--sp-3);border:1px solid var(--color-line);border-radius:var(--radius-3);background:var(--color-surface);box-shadow:var(--shadow-1)}
+.fin-feedback:empty{display:none}
+@media(max-width:760px){.fin-brand>div>p{display:none}}
