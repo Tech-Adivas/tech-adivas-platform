@@ -32,3 +32,13 @@ test('company cash flow asks for a code only when it is opened, and the shared s
   assert.match(src('app/finance/finance-client.tsx'), />Sign in<\/Link>/);
   assert.doesNotMatch(src('app/finance/finance-client.tsx'), /Sign in with your school account/);
 });
+
+test('the finance hand-off survives the school sign-in and the signed-out finance page offers Sign in', () => {
+  const st = 'a'.repeat(64), next = '/api/finance-login?op=authorize&state=' + st;
+  assert.equal(nav.safeNext(next, 'institute_admin'), next);
+  assert.equal(nav.safeNext(next, 'learner'), null);
+  assert.equal(nav.safeNext('/api/finance-login?op=authorize&state=short', 'institute_admin'), null);
+  assert.equal(nav.safeNext('/api/finance-login?op=callback&state=' + st, 'institute_admin'), null);
+  assert.match(src('app/api/finance-login/route.ts'), /\/learn\?next='\+encodeURIComponent\('\/api\/finance-login\?op=authorize&state='\+state\)/);
+  assert.match(src('app/finance/finance-client.tsx'), /Sign in to Company finance/);
+});
