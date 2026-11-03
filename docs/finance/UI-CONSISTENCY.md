@@ -64,3 +64,23 @@ At 1440, 768, 390 and 320 px, opening Money paid produced zero change in page sc
 Money due has search, Edit details (including cancellation of an unpaid remainder), and Record money in/out. Editing includes the expected date, so the main row no longer needs a separate Change date button. Past entries offer linked cancellation to MD users for eligible native payments. Imported historical records, transfers, fees with special links and already reversed records cannot be cancelled through that shortcut.
 
 This review does not prove every CTA has zero movement in every state. Opening/closing forms, the principal bill lifecycle and synthetic email approval/cancellation were checked in the browser. Long-page navigation, all themes and arbitrary content lengths still need staging acceptance testing. Results and rollout limits are in PRODUCTION-REVIEW.md.
+
+## Form design repair — 3 November 2026
+
+The supplied Money paid screenshot exposed a nested card with no inner spacing, a type picker outside the field grid, large inherited disclosure margins and a save action far below the useful content. The earlier modal checks measured page position and overflow but did not catch these visual problems.
+
+All finance entry/edit/report/email forms now use the shared `ui-entry-form`, `ui-form-fields`, `ui-form-group` and `ui-form-actions` components in `ui.css`. The native dialog uses the shared `ui-dialog` surface, a single labelled heading, a 44 px close target, padded content and a sticky action bar. Its body has no nested panel. The type picker belongs to the same grid as the other fields. Notes/fees are a compact optional section; helper text is shorter. Inline forms have the same field rhythm and a common maximum width. Mobile forms stack at 600 px. These rules are scoped to the application control surface; no extra stylesheet entry or inline presentation rules were added.
+
+Repeat plans and the email review queue now use wrapping item lists rather than small four-column tables. This fixed a real repeat-dialog overflow found during the phone review. Settings dialogs can contain several forms, so their individual action bars remain in flow rather than overlapping. Back actions precede Save in both DOM and visual order.
+
+Actual browser review:
+
+- All seven navigation screens were visited at 1440 and 390 px, with no page overflow or API errors observed.
+- All five money entry kinds (receipt, payment, transfer, founder funding and loan) were checked on desktop and phone, preserving required fields and transfer destination controls.
+- Money paid was measured at 1440, 1024, 768, 390 and 320 px: all visible input/select fields measured 48 px; each dialog had one heading, no horizontal overflow and a fully visible Save action. The desktop grid has two columns; phone grids have one.
+- Expanding Reference, notes & fees on a phone kept the Save action visible and caused no horizontal overflow.
+- Create money due, edit/cancel due, linked reversal, starting balance, repeat-plan creation/edit, email approval/dismissal and GST settings were inspected. Disabled cancellation/dismissal groups stayed hidden, and their reason fields remained available. No ledger record was submitted during this design review.
+- An empty Save correctly focused the required amount field and kept the dialog open. Escape closed it, returned focus to Money paid and produced 0 px page-scroll or underlying-heading movement.
+- The 14 focused finance, workflow and shared stylesheet checks passed. Final production build and TypeScript compilation passed. The previous complete-suite result remains 985 passed; a new full-suite run was not needed for this presentation-only change.
+
+One unposted, clearly synthetic email suggestion was added to the disposable database to inspect that form. No real Gmail data, financial backups, production records or access grants changed. This pass reviewed the active light theme; it is not a claim that every dark-theme or translated-content state has been visually audited.
