@@ -4,7 +4,7 @@ const labels:Record<string,string>={
  confirmed:'Confirmed',likely:'Likely',uncertain:'Not sure',open:'Still due',closed:'Closed',cancelled:'Cancelled',active:'Current',relieved:'Left the company',
  queued:'Waiting',working:'Preparing',complete:'Ready',failed:'Could not prepare',legacy:'Earlier app',native:'This app',
  manual:'Manual',automatic:'Automatic',auto:'Automatic',
- 'obligation-create':'Money due added','recurrence-create':'Repeat plan added','account-open':'Starting balance added','expected-date':'Expected date changed','generate-recurrence':'Repeat items added','export-request':'Spreadsheet requested',
+ 'report-settings':'Report details changed',post:'Money entry added','obligation-create':'Money due added','recurrence-create':'Repeat plan added','account-open':'Starting balance added','expected-date':'Expected date changed','generate-recurrence':'Repeat items added','export-request':'Spreadsheet requested',
  unknown:'Not recorded',other:'Other',net_banking:'Online banking',debit_card:'Debit card',card_settlement:'Card payment received',cheque:'Cleared cheque',autodebit:'Automatic debit',
  upi:'UPI',cash:'Cash',neft:'NEFT',rtgs:'RTGS',imps:'IMPS',bank_transfer:'Bank transfer',card:'Card',gateway:'Online payment service',wallet:'Wallet',cleared_cheque:'Cleared cheque',auto_debit:'Automatic debit',
 };
