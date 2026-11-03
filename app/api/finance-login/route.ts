@@ -16,6 +16,9 @@ export async function GET(request:Request){try{
   await financeRole(db,user);if(await limited('finance-handoff:'+user.id,20,60000))throw new Denied(429,'Please wait a minute.');
   const state=q.get('state');if(!state||!(/^[a-f0-9]{64}$/).test(state))throw new Denied(400,'Restart finance sign-in.');
   const token=(await cookies()).get('adivas_session')?.value;if(!token)throw new Denied(403);
+  // Step-up: the school sign-in has no authenticator code for this person, so ask for one now (only company cash flow needs it). The session goes back to pending for 15 minutes; verifying promotes it and records the proof.
+  const proof=await db.prepare('SELECT mfa_verified_at FROM sessions WHERE hash=?').bind(await digest(token)).first<any>();
+  if(!proof?.mfa_verified_at){await db.prepare('UPDATE sessions SET mfa_ok=0,expires=? WHERE hash=?').bind(Date.now()+900000,await digest(token)).run();return redirect(school+'/learn/finance-verify?state='+state);}
   const code=randomToken();await db.prepare('INSERT INTO finance_login_codes(code_hash,state_hash,source_session,expires) VALUES(?,?,?,?)').bind(await digest(code),await digest(state),await digest(token),Date.now()+60000).run();
   return redirect(finance+'/api/finance-login?op=callback&code='+code+'&state='+state);
  }
