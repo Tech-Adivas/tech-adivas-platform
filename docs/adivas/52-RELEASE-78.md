@@ -61,3 +61,8 @@ Catalogue (courses and programmes together); programmes in the Content studio wi
 ## Release 95 (2026-11-02)
 Image `release-20261102-95`. Revisions: education 00239-dor, engineering 00160-vuf, tcps 00043-hit (rollback 00237-lom / 00158-jil / 00041-sil). No migration.
 Flare colour theme for the school, learner and staff screens; home page redesign; wide, short hero with a compact programme panel.
+
+## Release 96 (2026-11-03)
+Image `release-20261103-96` (sha256:8d8fbed9830d73c015a06ab60c25b3739304d213c418b422757569d8144af915). Revisions: education 00241-biw, engineering 00162-yir, tcps 00045-kax (rollback 00239-dor / 00160-vuf / 00043-hit). Migrations 071–075 (finance tables, no grants) applied by both migrate jobs; backup "before release 96 (finance migrations 071-075)".
+Home picker fix (hidden programmes no longer 404) and the merged company finance code (inert: no finance service, no grants). Note: `/finance` on the school host serves the page shell only ("Loading your balances…"); data needs finance access.
+Next (not deployed): all 48 Agentic Software Engineering sessions stored per week and shown under "Session by session"; PDF wording aligned.
