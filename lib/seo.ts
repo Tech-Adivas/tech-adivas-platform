@@ -10,7 +10,7 @@ import {TCPS_SITE, isTcps} from './sites';
  */
 export const isCorporate = () => process.env.APP_SURFACE === 'engineering';
 /** The one address search engines should treat as the site's home. CANONICAL_URL lets the corporate site choose www or the bare domain. */
-export const siteBase = () => (process.env.CANONICAL_URL || process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+export const siteBase = () => (process.env.CANONICAL_URL || process.env.SITE_URL || (process.env.APP_SURFACE==='engineering'?'https://www.techadivas.com':process.env.APP_SURFACE==='finance'?'https://finance.techadivas.com':'http://localhost:3000')).replace(/\/$/, '');
 
 export const COMPANY = {name: 'Tech Adivas Software Solutions Pvt Ltd', short: 'Tech Adivas', email: 'contact@techadivas.com', logo: '/brand/ta-tile-96.png'};
 // Phone comes from lib/site.ts, the single source of the public contact details, so the structured data can never drift from the page.
@@ -36,6 +36,7 @@ export function pageMeta({title, description, path, absoluteTitle = false, noind
 /** Site-wide defaults, set in the root layout. */
 export function rootMeta(): Metadata {
   const corp = isCorporate();
+  if(process.env.APP_SURFACE==='finance')return {metadataBase:new URL(siteBase()),title:{default:'Company finance | Tech Adivas',template:'%s | Tech Adivas'},description:'Private company finance workspace.',robots:{index:false,follow:false}};
   if (isTcps()) {   // the TCPS site never carries ADIVAS names, cards or icons (its own icon is served by app/tcps/icon/route.tsx)
     return {metadataBase: new URL(siteBase()), title: {default: TCPS_SITE.name, template: '%s | TCPS'}, description: TCPS_SITE.tagline, applicationName: TCPS_SITE.short,
       openGraph: {siteName: TCPS_SITE.name, locale: 'en_IN', type: 'website'}, twitter: {card: 'summary_large_image'}};
@@ -56,12 +57,12 @@ export function rootMeta(): Metadata {
 
 // ---- structured data (schema.org). Each builder returns a plain object; <JsonLd> serialises it safely. ----------------------
 const abs = (path: string) => siteBase() + path;
-export const organizationLd = () => ({'@context': 'https://schema.org', '@type': 'Organization', name: COMPANY.name, alternateName: COMPANY.short, url: abs('/'), logo: abs(COMPANY.logo), email: COMPANY.email, address: {'@type': 'PostalAddress', ...ADDRESS}});
-export const websiteLd = (name: string, path = '/') => ({'@context': 'https://schema.org', '@type': 'WebSite', name, url: abs(path), inLanguage: 'en-IN'});
+export const organizationLd = () => ({'@context': 'https://schema.org', '@type': 'Organization', '@id':abs('/#organization'), name: COMPANY.name, alternateName: COMPANY.short, url: abs('/'), logo: abs(COMPANY.logo), email: COMPANY.email, address: {'@type': 'PostalAddress', ...ADDRESS}});
+export const websiteLd = (name: string, path = '/') => ({'@context': 'https://schema.org', '@type': 'WebSite', '@id':abs(path+'#website'), name, url: abs(path), inLanguage: 'en-IN', publisher:{'@id':abs('/#organization')}});
 export const schoolLd = () => ({'@context': 'https://schema.org', '@type': 'EducationalOrganization', name: SCHOOL.name, url: abs('/school'), telephone: SCHOOL.phone, email: COMPANY.email, address: {'@type': 'PostalAddress', ...ADDRESS}, areaServed: 'Madurai, Tamil Nadu, India', knowsLanguage: ['en', 'ta'], openingHoursSpecification: OPENING_HOURS.map(h => ({'@type': 'OpeningHoursSpecification', dayOfWeek: [...h.schemaDays], opens: h.opens, closes: h.closes}))});
 export const breadcrumbLd = (items: {name: string; path: string}[]) => ({'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({'@type': 'ListItem', position: i + 1, name: x.name, item: abs(x.path)}))});
 export const faqLd = (qa: [string, string][]) => ({'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))});
-export const servicesLd = (items: {name: string; description: string; path: string}[]) => ({'@context': 'https://schema.org', '@type': 'ItemList', itemListElement: items.map((s, i) => ({'@type': 'ListItem', position: i + 1, item: {'@type': 'Service', name: s.name, description: s.description, url: abs(s.path), provider: {'@type': 'Organization', name: COMPANY.name, url: abs('/')}, areaServed: 'IN'}}))});
+export const servicesLd = (items: {name: string; description: string; path: string}[]) => ({'@context': 'https://schema.org', '@type': 'ItemList', itemListElement: items.map((s, i) => ({'@type': 'ListItem', position: i + 1, item: {'@type': 'Service', name: s.name, description: s.description, url: abs(s.path), provider: {'@type': 'Organization', '@id':abs('/#organization'), name: COMPANY.name, url: abs('/')}, areaServed: 'IN'}}))});
 export const contactLd = () => ({'@context': 'https://schema.org', '@type': 'ContactPage', name: `Contact ${COMPANY.short}`, url: abs('/contact'), mainEntity: organizationLd()});
 
 /**
@@ -112,3 +113,5 @@ export const courseLd = (c: CourseLdInput) => ({
   ...(c.fee && c.fee > 0 ? {offers: {'@type': 'Offer', category: 'Paid', price: c.fee, priceCurrency: 'INR', description: FEE_NOTE, url: abs('/school/courses/' + c.id)}} : {}),
   ...(c.batches?.length ? {hasCourseInstance: c.batches.map(b => ({'@type': 'CourseInstance', courseMode: b.mode === 'online' ? 'Online' : 'Onsite', startDate: new Date(b.startsOn + 19_800_000).toISOString().slice(0, 10), location: b.mode === 'online' ? undefined : {'@type': 'Place', address: {'@type': 'PostalAddress', ...ADDRESS}}}))} : {}),
 });
+
+export const webPageLd=(name:string,path:string)=>({'@context':'https://schema.org','@type':'WebPage','@id':abs(path+'#webpage'),name,url:abs(path),isPartOf:{'@id':abs('/#website')},publisher:{'@id':abs('/#organization')},inLanguage:'en-IN'});

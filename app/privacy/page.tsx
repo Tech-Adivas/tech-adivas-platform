@@ -1,6 +1,7 @@
 import '../styles/for-corporate.css';
 import {Footer, Header} from '../corp-chrome';
-import {pageMeta} from '@/lib/seo';
+import {pageMeta,webPageLd} from '@/lib/seo';
+import {JsonLd} from '../json-ld';
 import {CONTACT_EMAIL, OFFICE_ADDRESS} from '@/lib/site';
 
 export const metadata = pageMeta({title: 'Privacy notice', description: 'What Tech Adivas collects when you contact us or use the readiness assessment, why, who can see it, how long it is kept and how to ask for changes.', path: '/privacy'});
@@ -10,6 +11,7 @@ const UPDATED = '13 October 2026';
 /** Privacy notice for the Tech Adivas website. It describes only what this site actually does: two forms, no accounts, no analytics or advertising cookies. */
 export default function Page() {
   return <>
+    <JsonLd data={webPageLd('Tech Adivas privacy notice','/privacy')}/>
     <Header />
     <main id="main" className="cp">
       <section className="cp-page-hero"><div className="cp-wrap">
