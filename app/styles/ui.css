@@ -971,3 +971,35 @@ html[data-theme=dark] .ui-bf__err{color:#ff8a80}
 .ui-phero--course .ui-eyebrow>a{display:inline-flex;align-items:center;padding:11px 0;margin:-11px 0}   /* 44px tap area, no change to the layout */
 .ui-cx h3 a{display:block;padding:11px 0;margin:-11px 0}   /* 44px tap area for course card titles, same layout */
 .ui-cc h2 a,.ui-courses h2 a{display:block;padding:11px 0;margin:-11px 0}
+
+/* Shared application controls: one sizing rule for school-style financial and staff forms.
+   Use ui-controls on a surface, ui-input-group for adjacent actions and fields. */
+.ui-controls label{display:grid;gap:var(--sp-2);margin:0;font:600 var(--text-sm)/1.5 var(--font-sans);color:var(--color-text);min-width:0}
+.ui-controls input:not([type=checkbox]):not([type=radio]):not([type=hidden]),.ui-controls select{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:var(--control-height);height:var(--control-height);margin:0;padding:0 var(--sp-3);border:1px solid var(--color-line-strong);border-radius:var(--radius-4);background:var(--color-surface);color:var(--color-ink);font:400 var(--text-base)/1.5 var(--font-sans)}
+.ui-controls textarea{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:96px;margin:0;padding:var(--sp-3);border:1px solid var(--color-line-strong);border-radius:var(--radius-4);background:var(--color-surface);color:var(--color-ink);font:400 var(--text-base)/1.5 var(--font-sans)}
+.ui-controls fieldset{border:0;padding:0;min-width:0}
+.ui-controls legend{display:block;width:auto;float:none;padding:0;margin:0 0 var(--sp-2);font:600 var(--text-sm)/1.5 var(--font-sans);color:var(--color-text)}
+.ui-controls :is(input,select,textarea):focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.ui-controls input[type=hidden]{display:none}
+.ui-input-group{display:grid;grid-template-columns:var(--control-height) minmax(0,1fr) var(--control-height);align-items:stretch;min-width:0}
+.ui-controls .ui-input-group>input{border-radius:0;text-align:center;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+html[data-surface] .ui-input-group>.ui-btn{width:var(--control-height);min-width:var(--control-height);height:var(--control-height);min-height:var(--control-height);padding:0;border-radius:0;box-shadow:none}
+html[data-surface] .ui-input-group>.ui-btn:first-child{border-radius:var(--radius-4) 0 0 var(--radius-4);border-right:0}
+html[data-surface] .ui-input-group>.ui-btn:last-child{border-radius:0 var(--radius-4) var(--radius-4) 0;border-left:0}
+.ui-controls .ui-btn.ui-btn--compact{padding-inline:var(--sp-3);min-width:0;min-height:var(--control-height);white-space:normal}
+/* Navigation rows are not call-to-action pills: reserve the selection edge so text never shifts. */
+html[data-surface] .ui-controls .ui-nav-link{display:flex;align-items:center;justify-content:flex-start;gap:var(--sp-3);box-sizing:border-box;width:100%;height:calc(var(--control-height) + var(--sp-2));min-height:calc(var(--control-height) + var(--sp-2));padding:0 var(--sp-3);border-radius:var(--radius-4);border-color:transparent;border-left-width:3px;text-align:left;white-space:normal;font-size:var(--text-md);line-height:1.3;box-shadow:none;background:transparent;color:var(--color-text);transform:none}
+.ui-nav-link>svg{flex-shrink:0}
+.ui-nav-link>span{min-width:0}
+html[data-surface] .ui-controls .ui-nav-link:hover{background:var(--color-line);color:var(--color-ink);border-color:transparent;box-shadow:none;transform:none}
+html[data-surface] .ui-controls .ui-nav-link[aria-current=page]{background:var(--color-brand-soft);color:var(--color-brand);border-color:transparent;border-left-color:var(--color-brand);box-shadow:none}
+html[data-surface] .ui-controls .ui-btn[aria-pressed=true]{background:var(--color-brand-soft);color:var(--color-brand);border-color:var(--color-brand);box-shadow:none}
+.ui-controls .ui-btn:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
+@media(max-width:760px){html[data-surface] .ui-controls .ui-nav-link{width:auto;height:var(--control-height);min-height:var(--control-height);white-space:nowrap}}
+.ui-controls .ui-actions{margin:0}
+
+.ui-search-form{display:flex;align-items:flex-end;gap:var(--sp-3);flex-wrap:wrap;margin:var(--sp-4) 0}
+.ui-search-form>label{flex:1 1 240px;min-width:0}
+.ui-search-form>.ui-btn{flex:none}
+.ui-record-detail{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:480px){.ui-search-form>label,.ui-search-form>.ui-btn{flex-basis:100%;width:100%}}

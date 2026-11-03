@@ -79,3 +79,7 @@ Employee/student totals and financial balances come from the database, not test 
 ## Cash-flow guide review and redesigned workspace
 
 See `CASHFLOW-GUIDE-REVIEW.md` for the source-linked control review. Added a twelve-month April–March cash-flow statement with recorded/estimated modes, opening/net/closing totals, explicit starting-balance additions, founders/loans/fees breakdown, uncertainty notes, rupee/lakh/crore display and a bounded statement CSV. A single database snapshot returns monthly aggregates; it does not send the ledger to the browser. Migration 074 adds an audited MD-only GST-basis declaration. The warm paper/red workspace uses Indian financial conventions and clearer daily actions. All prior production limitations above remain.
+
+## Shared school UI and screenshot corrections
+
+Finance now loads one ordered stylesheet entry from its layout and reuses the school UI components and Bootstrap layout utilities. Input/button sizing, joined year controls, navigation states and search rows have shared owners. The finance-only layout was removed from academic workspace CSS. See `UI-CONSISTENCY.md` for six-width geometry checks and desktop/phone screen results. Financial behavior is unchanged.
