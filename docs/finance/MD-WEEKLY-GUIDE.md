@@ -9,3 +9,7 @@
 - Review access with the operator and accountant. MD/admin/accountant scope is explicit. Approval thresholds, bank reconciliation locks, permission management and approval UI require further configuration/implementation.
 
 Before production launch: review the source-ledger mapping and account split, school-payment links, migration report and actual restore evidence. The user-reported ₹3,00,000 baseline and named historical records are verification inputs, not instructions to post duplicate money.
+
+The supplied revision-5 ledger has been dry-run reconciled, including all 12 prior settlements and five original audit records. Review the private reconciliation report; obtain a fresh revision at cutover because the legacy app may continue changing. The stored ₹3,00,000 balance matches the file; bank/account split confirmation remains a business check.
+
+Use the 13-week/12-month details and the registers to review original due dates, month-only bills and fully paid fees. Overdue collections are excluded until a revised expected date is confirmed. MD scope was selected for `finance@techadivas.com`; no production grant has yet been applied.

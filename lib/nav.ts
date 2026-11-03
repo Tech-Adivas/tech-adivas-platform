@@ -55,6 +55,7 @@ export function safeNext(next: unknown, role: string | null): string | null {
   if (typeof next !== 'string' || !role) return null;
   if (next.length > 200 || !next.startsWith('/') || next.startsWith('//') || /[\\\u0000-\u001F\u007F]/.test(next)) return null;
   const path = next.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  if(path==='/finance'&&['finance_admin','super_admin'].includes(role))return next;
   const area = role === 'learner' ? ['/learn/home', '/learn/quiz', '/learn/work', '/learn/results', '/learn/gradebook', '/learn/announcements', '/learn/attendance', '/learn/certificates', '/learn/interview', '/learn/profile', '/learn/course/', '/notifications']
     : role === 'parent' ? ['/parent', '/notifications'] : ['/trainer', '/admin', '/notifications'];
   return area.some(p => (p.endsWith('/') ? path.startsWith(p) : path === p || path.startsWith(p + '/'))) ? next : null;

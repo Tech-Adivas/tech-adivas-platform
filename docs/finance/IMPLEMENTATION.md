@@ -1,68 +1,71 @@
-# Company cash-flow implementation — 3 November 2026
+# Company finance — implementation status, 3 November 2026
 
-This is a working, local feature increment, **not a production-ready completion of the full brief**. No production data, hosting, permissions or DNS were changed.
+Feature branch `codex/company-cashflow` starts at `release-89` (`8ba56c6390f441c6efd5191f312d27ef050ecd2d`, whose commit message says “Record release 95”). Worktree: `/private/tmp/tech-adivas-finance`. The original checkout and unrelated uncommitted changes are preserved. No production data, permissions, hosting or DNS were changed.
 
-## Repository findings
+## Verified inputs
 
-- Base: remote `release-89`, SHA `8ba56c6390f441c6efd5191f312d27ef050ecd2d` (its commit message is “Record release 95”). Feature branch: `codex/company-cashflow`. Worktree: `/private/tmp/tech-adivas-finance`. Original checkout and its unrelated uncommitted files were preserved.
-- No applicable AGENTS.md found. Read `docs/adivas/CSS.md`, existing migration runner, RBAC, MFA/session code, school collection/invoice/payment code, proxy, deployment instructions and tests.
-- Next.js 16.4.2 / React 19.2.6; PostgreSQL adapter (`lib/platform.ts`); Cloud Run/GCP deployment. The older original checkout differed substantially and was not used as the implementation base.
-- Existing Finance manages school invoices/payments. Strong sign-in, hashed session tokens, database account activation, MFA state, idle expiry, password-change enforcement and explicit school permissions already exist.
-- Gmail integration is outbound-only (`gmail.send`, `lib/mailer.ts`). It is not expense synchronization. No inbound expense OAuth/review importer was found or added.
-- `/workspace/sites/tech-adivas-cashflow` is absent. A bounded local search found an old spreadsheet template, not source. Connected Sites lists four other applications and does not expose the specified cash-flow app. Its current source, ledger, access configuration and reported 84 tests remain unverified. Source/export requested.
-- Public check: `finance.techadivas.com A` returned `35.241.9.139`; queries at that name returned no CNAME/TXT. HTTPS certificate does not match that hostname. Provider-specific verification TXT might use another label; its required exact name/value remains unavailable. No DNS changed.
+The supplied ZIP was inspected before extraction; HANDOFF_README.md was read and treated as reference context. All 144 manifest-listed source files match their SHA-256 hashes, with no extra source files, duplicate paths, traversal or symlink entries. Reference extraction is outside this repository at `/private/tmp/tech-adivas-cashflow-reference`. Reproduce with `scripts/verify-cashflow-export.py`. The manifest declares source commit `45b283672eb06ca35802794bf2932dab095427fa`; verification covers the supplied manifest, without remote Git attestation.
 
-## Implemented
+The separate JSON backup has format `tech-adivas-cashflow`, version 1, revision **5**, exported 3 November 2026 at 12:33:38 IST. Revision 5 supersedes the handoff's observed revision 4 as the supplied migration input. It contains 1 opening account, 0 cash entries, 91 commitments, 12 pre-opening settlements and 5 ordered audit events. The stored opening balance totals ₹3,00,000 from 03/11/2026. Its account type/split and bank reconciliation remain unconfirmed. No ambiguous earlier ₹1K figure was turned into an adjustment.
 
-- Additive versioned migration `071_company_cashflow.sql`: individual indexed accounts, obligations, immutable transactions/audit, explicit access grants, recurrence schedules, short-lived login codes, migration provenance/raw legacy-audit storage and chunked export jobs.
-- `/finance`: official existing logo, daily receipt/payment/transfer/funding/loan forms, account and method separated, allocation, collapsed notes/reference/actual gateway fee, pending-versus-settled explanation, dashboard, overdue/unknown warnings, conservative forecast, movement/category charts, weekly forecast detail, upcoming items/partial settlements, audited expected-date revisions, bounded search/cursor history, opening-account form restricted to MD, explicit schedules and export progress/download.
-- Server checks session and company-finance grant on every operation. Request-size/origin checks use the existing JSON helper; authenticated API requests are rate limited. No browser-supplied role grants permissions.
-- `finance_post` performs locks, idempotency, outstanding-balance checks, cash changes, obligation settlement and actor audit in one database transaction. Concurrent account transfers lock accounts in a stable order. Amounts are exact integer paise with per-record caps. Funding/loans/transfers stay out of customer collections. Gateway gross receipts, actual fees and net cash are distinct.
-- Historical pre-opening entries can be posted only by MD, are visible, and do not affect current cash. No company records from the brief were inserted. The real opening split/date must be verified first.
-- Immutable original transactions; MD-only linked reversals through the API, requiring a reason, restore net cash and reopen linked obligations. Transfer/historical reversals are deliberately refused. Opening edits, deleting/replacing records and reconciled-record edits have no enabled workflow.
-- Explicit monthly/annual/monthly-usage schedules generate individual obligations idempotently through a bounded horizon. Existing historical expenses do not create recurrence. Unknown usage amounts remain unknown. Schedule creation and generation have UI actions; cancellation edits/reminder delivery are unfinished.
-- Optional dedicated finance surface and single-use code exchange reuse the school identity/session database with host-only cookies; no shared parent-domain session cookie. Exchange rechecks activation, MFA, idle expiry, source-session existence and company grant. Browser state and short expiry prevent replay/login CSRF. No deployment performed.
-- Accountant-readable ledger reconciliation compares stored account balances against opening amounts plus movements; this is **not bank-statement reconciliation**.
-- Background Excel-compatible CSV export: immutable transaction snapshot captured using PostgreSQL `xid8`/`pg_snapshot`, 1,000-row resumable chunks, progress, spreadsheet-formula neutralization, authorized streaming download, requester/MD restriction, 24-hour expiry. Worker is a CLI/job in the same application; it must be scheduled before exports complete. CSV amounts are explicitly paise; no native XLSX authoring.
-- Normalized staging importer with checksums, stable IDs, preserved raw legacy audit, exact record counts, account/obligation/totals reconciliation, default rollback, and repeat-import detection. It refuses nonempty targets and production database names. **The adapter from the unavailable original ledger is not implemented.**
+Checksums:
 
-## Role matrix
+- ZIP: `6d0921761a041de2fa5db44fb8193fcd31a10119afe6c0328a2e09c88675dc54`
+- Original backup: `500b7c14df7aa2637383ab927bb4d9849541d5644c71d9f462318fc5fdb76a27`
 
-| Action | MD | Administration | Accountant | Other school roles without finance grant |
+The original files remain unchanged in Downloads. Financial reports are outside Git under `/private/tmp/tech-adivas-finance-private/`, mode 0600 in a private directory. No financial backup, normalized real ledger, actual audit payload or real-ledger fixture was added to Git.
+
+## Architecture and reuse
+
+The school platform uses Next.js 16.4.2 / React 19.2.6, PostgreSQL, Cloud Run/GCP, hashed session tokens, existing password/MFA flows and server-side school permissions. Existing Finance manages school fees/invoices, including immutable payments and refunds. Corporate and education surfaces already have separate routing/configuration. No applicable AGENTS.md was found.
+
+Reused seven verified pure cash-flow domain modules and all **84** original synthetic calculation/validation tests. Their source checksums are recorded in `SOURCE-PROVENANCE.json`; test import paths alone were adapted. The original category/method catalogue and company logo are used by the new interface. Legacy `applyAction` remains a regression oracle; operational writes use normalized database functions. Sites trusted-header authentication, whole-document persistence, hosted secrets, the disabled requested-update route and the original Site hosting identity were not transferred into the school runtime.
+
+## Working features
+
+- Indexed account, transaction and obligation records; integer paise; server filtering and cursor pagination; materialized account balances updated atomically.
+- Receipt/payment/transfer/funding/loan forms, distinct account/method/allocation fields, optional notes/reference, explicit pending/settled guidance, actual gateway fees and Indian display conventions.
+- Cash dashboard, current-month receipts/payments, seven-day payments, overdue collections, forecast-completeness warnings, movement/category charts, **13 weekly and 12 monthly** forecast periods. Month-only bills reserve money from month start while their exact dates remain unknown. Stale collections remain excluded until their expected dates are revised.
+- Atomic idempotent settlement, outstanding-balance checks, stable account-lock order, partial payments, linked reversals and actor audit. Full original transactions/audit are immutable. Transfer/historical reversals and imported linked-fee corrections remain blocked pending a complete correction workflow.
+- Historical opening settlements have their own records, dates/months/notes and payment totals; they never become new cash movements. Existing prior-paid student fees and payroll remain visible in paginated registers, including fully paid, closed/cancelled and relieved records.
+- Payroll/course/enrolment/joining-month/status/recurrence/billing/renewal/cancellation metadata retained. Original owner labels remain visible with nullable verified school-ID links. No employee or student identities are guessed from names or created by the importer.
+- Explicit recurring schedules and idempotent bounded generation. Importing old schedules retains their existing finite obligations and recurrence IDs; it does not create indefinite repeats.
+- Protected native/imported audit-history views with detail loaded on demand. Every original source audit ID/revision/actor/time/detail is retained unchanged, including original detail strings.
+- Private resumable background CSV exports: PostgreSQL snapshot visibility, 1,000-row chunks, progress, spreadsheet-formula protection, streaming authorized downloads and 24-hour expiry. Amounts are labelled paise. Worker scheduling remains deployment configuration.
+- School Finance navigation opens the application using the existing session; finance/super-admin sign-in can return to `/finance`. Optional dedicated finance surface and host-only, state-bound, single-use HTTPS sign-in handoff are implemented. No shared parent-domain cookie or duplicated password handler.
+- Company-finance grants enforce MFA independently of the academic role. A distinct `mfa_verified_at` proves factor completion. Grant changes revoke existing sessions/handoff codes and retain immutable database-operator history. The web role cannot change grants. Finance sessions have an eight-hour maximum and staff-style idle expiry.
+- Ledger arithmetic reconciliation and additive migrations 071/072. This does not match bank statements automatically.
+
+## Access matrix
+
+| Capability | MD | Administration | Accountant | No company-finance grant |
 | --- | --- | --- | --- | --- |
-| Dashboard/history/reconciliation/export | Yes | Yes | Yes | Denied |
-| Daily receipts/payments/transfers/funding | Yes | Yes | Denied | Denied |
-| Obligations/date revisions/explicit schedules | Yes | Yes | Denied | Denied |
+| Review/dashboard/history/audit/export | Yes | Yes | Yes | Denied |
+| Daily money/obligations/date revisions/schedules | Yes | Yes | Denied | Denied |
 | Create opening account | Yes | Denied | Denied | Denied |
 | Historical entry/linked reversal API | Yes | Denied | Denied | Denied |
-| Modify opening balance/accounts/salary amount after creation | No enabled workflow | No | No | No |
-| Assign company-finance roles | Reviewed database operator only; web role cannot mutate grants | No | No | No |
+| Edit opening balances, reconciled records or existing salary amounts | No enabled workflow | No | No | No |
+| Grant/change company roles | Reviewed database operator, with revocation/audit | No web workflow | No | No |
 
-MD is a company-finance grant, not an inferred school super-admin identity. Initial grants require a reviewed operator action with the correct stable school user IDs. Production grant administration UI and actor-linked permission-change workflow are unfinished. No spending thresholds were assumed; approval rules are not enabled.
+The user selected all three scopes for `finance@techadivas.com`; the intended role is MD, which includes daily entry/review/export. This was exercised only in disposable synthetic fixtures. No real account grant was changed. Administration limits/spending approvals remain unconfigured; no approval thresholds or statutory rates were invented.
 
-## Validation and limits
+## Migration and reconciliation
 
-Run from the feature worktree with its locked dependencies:
+`scripts/cashflow-legacy-migrate.mjs` validates the actual v1 backup and converts it to indexed records. It uses the verified source functions to compare cash, account balances, settled/outstanding commitments and all weekly/monthly forecast rows. Individual archival source records retain fields that are not operational columns. Original actors are retained as source identities rather than silently mapped to school users.
 
-```sh
-node --test tests/cashflow*.test.mjs
-node --test tests/invoice-payments.test.mjs tests/audit-plan.test.mjs
-node node_modules/typescript/bin/tsc --noEmit
-node node_modules/next/dist/bin/next build --webpack
-node scripts/cashflow-scale.mjs
-```
+Default execution applies an import inside an isolated transaction, reconciles, then rolls back. Matching committed source/checksum retries are no-ops; changed/older source content, duplicate IDs, missing audits, broken links, invalid dates, over-settlement and reconciliation differences fail closed. Commit mode is restricted to explicitly named `*_finance_staging` databases. Production importing is intentionally disabled.
 
-Actual captured outputs and environment limitations are recorded in `VALIDATION.md`. The scale script uses only a disposable embedded database, includes no actual company/student/employee data, and never connects to production. It writes `scale-results.json`. The embedded engine serializes queued work: a passing test does not establish independent PostgreSQL connection concurrency or production capacity. Cloud SQL/Cloud Run staging HTTP load tests and a real Cloud SQL restore remain required.
+Actual revision-5 dry-run reconciliation passed. A separate in-memory restore check of the supplied data also compares all original record/audit contents, settlements, cash and forecasts after restoration. Real PostgreSQL pg_dump/pg_restore and volume exports use synthetic data only. See `VALIDATION.md` and the private financial reports.
 
-## Unfinished / not safe to claim complete
+## Configuration-dependent and unfinished work
 
-1. Obtain the original cash-flow source and ledger; implement its actual adapter, verify the reported baseline/account split, user-supplied salaries/paid items/student dates, historical inclusion, payment links, identifiers, audit history and all reconciliation totals. No production migration or user facts were guessed.
-2. Connect school invoice/payment events atomically to the company ledger using stable existing payment IDs and accounts. School fees remain authoritative. **Currently the new ledger does not automatically mirror school invoice payments. Do not begin parallel production entry: that risks duplicate financial records.**
-3. Production/staging deployment and private access verification, finance TLS/domain verification/cutover, worker scheduling and real two-domain browser handoff. Obtain provider-returned DNS records before any change. Do not replace the existing cash-flow deployment blindly.
-4. Confirm grant holders, accountant scope, approval limits/workflow, salary/permission/account-edit controls and bank reconciliation policy. UI for reversals, approvals, reconciliation locks, duplicate-review queue and permissions is unfinished; API reversal is tested.
-5. Protected financial attachment uploads, inbound Gmail OAuth/token storage/disconnect/review queue, and clearly labelled manual bill import remain unimplemented. Outbound Gmail scope must not be broadened without a separate reviewed setup.
-6. Background large legacy imports/reports, import progress UI, bounded paging beyond the first 100 upcoming items/schedules, history sorting/date/category filters, schedule end/cancellation edits and reminder delivery, multi-year forecasts and native Excel output remain unfinished.
-7. Bank-statement matching, full pending gateway lifecycle/multiple settlements, cash refund UX and historical/transfer correction procedures need further work. No statutory liability calculations or tax rates are inferred.
-8. Full authenticated desktop/mobile browser recording awaits approval for the disposable fixture grant; cross-domain HTTPS flow additionally needs configured staging origins. Non-privileged browser access denial was observed. Do not treat server/unit checks as browser verification.
+1. Deploy a private staging finance service, configure exact HTTPS origins/shared identity database and worker scheduling, and verify the actual two-domain browser handoff. Local school login/MFA and desktop/mobile recording passed; real HTTPS cross-domain browser acceptance remains outstanding.
+2. Map source owner/person/invoice identifiers to real authoritative school/payroll IDs through reviewed mappings. **School invoice payments are not yet automatically mirrored into the company ledger. Do not start parallel production entry.** Implement an atomic stable-payment-ID link/outbox after account/method mapping and pre-opening overlap reconciliation are reviewed.
+3. Obtain a fresh backup/revision at cutover, freeze/reconcile intervening legacy writes and review the production migration report. Revision 5 is the supplied snapshot, not a live synchronization claim. A production migration/Cloud SQL restore/cutover must be reviewed separately.
+4. Confirm account split/type, bank reconciliation policy, actual rent/electricity/invoice statuses, employee dates/final settlements, approval limits, accountant scope and permission/salary/account-edit procedures. Known facts remain source records without guessed adjustments.
+5. Complete native correction UI, atomic correction of imported fee pairs, transfer/historical corrections, bank-statement matching/reconciliation locks, duplicate-review UX, commitment amount/status edits, reassignment through a friendly owner picker and recurring-template cancellation edits/reminder delivery.
+6. The original manual billing-email parser and tests are preserved. Its review-queue UI/persistence and protected financial attachments are not integrated into the new application. Inbound Gmail OAuth/token storage/disconnect/review posting remain unimplemented. Existing school Gmail integration is outbound `gmail.send`; it is not expense synchronization.
+7. Large legacy import progress/restart background jobs, native XLSX, advanced reports and production HTTP capacity testing remain. The current backup importer is bounded to 100 MB; full legacy forecasts are oracle-compared for bounded source datasets. Large normalized records are tested independently at the volume below.
+8. No production deployment, DNS change, access invitation, bank connection, automatic tax/payroll liability calculation or money transfer was performed.
 
-The browser prototype, storage and API are connected, but these remaining integration and operational items prevent a safe production launch.
+Latest DNS/HTTPS check still returned A `35.241.9.139`, no CNAME/TXT at the exact finance hostname, and a hostname-certificate mismatch. Provider-specific TXT names remain unknown; the original Site is unavailable to the connected Sites account (`project not found`). Preserve its hosting identity/private audience and school/email DNS until a reviewed cutover.
