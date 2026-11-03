@@ -1,0 +1,40 @@
+import test,{after} from 'node:test';
+import assert from 'node:assert/strict';
+import {newDb} from './pg-adapter.mjs';
+import {loadLib} from './load-ts.mjs';
+const S=await(await loadLib(['cashflow-statement']))('cashflow-statement');
+const {db,pg}=await newDb();after(()=>pg.close());
+for(const id of ['md','ops','accountant','outsider'])await pg.query("INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role,audience) VALUES($1,$1,$1||'@example.invalid','0','Test','h','s',0,'learner','college')",[id]);
+await pg.exec(`INSERT INTO finance_access VALUES('md','md'),('ops','administration'),('accountant','accountant');
+ INSERT INTO finance_accounts(id,name,opening_on,opening_paise,balance_paise) VALUES('bank','Synthetic bank','2026-04-01',100000,100000),('cash','Synthetic cash','2026-04-01',10000,10000),('new','Synthetic new account','2026-06-03',50000,50000);`);
+let sequence=0;
+async function tx(kind,amount,date,extra={}){const id='statement-'+(++sequence);await pg.query(`INSERT INTO finance_transactions(id,request_key,payload,kind,account_id,target_account_id,occurred_on,amount_paise,fee_paise,category,counterparty,allocation,method,actor_id,historical,voided,reversal_of)
+ VALUES($1,$1,'{}',$2,'bank',$3,$4,$5,$6,'Synthetic','Synthetic person','shared','upi','md',$7,$8,$9)`,[id,kind,extra.target??null,date,amount,extra.fee??0,extra.historical??false,extra.voided??false,extra.reversal??null]);return id;}
+const receipt=await tx('receipt',10000,'2026-04-04',{fee:200});await tx('payment',3000,'2026-04-10');await tx('funding',5000,'2026-04-12');await tx('loan',7000,'2026-04-13');await tx('transfer',2000,'2026-04-14',{target:'cash'});
+await tx('receipt',9000,'2026-03-20',{historical:true});await tx('receipt',9000,'2026-04-20',{voided:true});await tx('reversal',10000,'2026-05-02',{reversal:receipt});
+await pg.exec(`INSERT INTO finance_obligations(id,direction,amount_paise,settled_paise,expected_on,original_due,owner_id,counterparty,category,allocation,certainty,bill_month) VALUES
+ ('partial','receipt',10000,4000,'2026-06-20','2026-06-20','md','Synthetic','Fees','education','confirmed',NULL),
+ ('uncertain','receipt',50000,0,'2026-06-20','2026-06-20','md','Synthetic','Fees','education','uncertain',NULL),
+ ('late','receipt',50000,0,'2026-06-01','2026-06-01','md','Synthetic','Fees','education','confirmed',NULL),
+ ('late-bill','payment',2000,0,'2026-05-01','2026-05-01','md','Synthetic','Bill','shared','confirmed',NULL),
+ ('month-bill','payment',4000,0,NULL,NULL,'md','Synthetic','Bill','shared','confirmed','2026-06'),
+ ('next-month','receipt',3000,0,'2026-07-01','2026-07-01','md','Synthetic','Fees','education','confirmed',NULL),
+ ('unknown-amount','payment',NULL,0,'2026-07-01','2026-07-01','md','Synthetic','Bill','shared','confirmed',NULL),
+ ('unknown-date','payment',1000,0,NULL,NULL,'md','Synthetic','Bill','shared','confirmed',NULL);`);
+const statement=(role='md',year='2026')=>S.cashflowStatement(db,{id:role,role:'learner'},new URLSearchParams({year}),'2026-06-15');
+test('India FY defaults to April–March, validates user years and always returns twelve months',async()=>{assert.equal(S.indianFinancialYear('2026-03-31'),2025);assert.equal(S.indianFinancialYear('2026-04-01'),2026);for(const v of ['2026.5','26','NaN','10000','2026;DROP'])assert.throws(()=>S.statementYear(v),{status:400});const r=await statement();assert.equal(r.start,'2026-04-01');assert.equal(r.end,'2027-04-01');assert.equal(r.months.length,12);assert.equal(r.months.at(-1).month,'2027-03');});
+test('actual monthly formula carries balances, separates funding/loans, counts fees and excludes transfers/history/voids',async()=>{const r=await statement(),[apr,may,jun]=r.months;assert.equal(apr.actualOpening,110000);assert.equal(apr.actualIn,22000);assert.equal(apr.actualOut,3200);assert.equal(apr.actualNet,18800);assert.equal(apr.addedOpening,0);assert.equal(apr.actualClosing,128800);assert.equal(may.actualOpening,apr.actualClosing);assert.equal(may.customers,-10000);assert.equal(may.fees,-200);assert.equal(may.actualClosing,119000);assert.equal(jun.actualOpening,119000);assert.equal(jun.addedOpening,50000);assert.equal(jun.actualClosing,169000);assert.equal(jun.coverage,'recorded');assert.equal(r.months[3].actualClosing,null);});
+test('estimates use remaining amounts once, exclude uncertain/late receipts and reserve late/month-only bills now',async()=>{const r=await statement(),jun=r.months[2],jul=r.months[3];assert.equal(jun.type,'actual_and_estimate');assert.equal(jun.expectedIn,6000);assert.equal(jun.expectedOut,6000);assert.equal(jun.projectedClosing,169000);assert.equal(jul.projectedOpening,jun.projectedClosing);assert.equal(jul.projectedClosing,172000);assert.equal(jul.type,'estimate');assert.equal(r.warnings.missing,2);assert.equal(r.warnings.uncertain,1);assert.equal(r.warnings.late,1);assert.equal(r.warnings.month_only,1);});
+test('months before records and distant future openings are not invented',async()=>{const past=await statement('md','2025');assert.ok(past.months.every(m=>m.coverage==='before_records'&&m.actualClosing===null));const future=await statement('md','2027');assert.equal(future.futureOpeningUnconfirmed,true);assert.ok(future.months.every(m=>m.projectedOpening===null&&m.projectedClosing===null));});
+test('read grants and MD-only audited GST declarations remain server enforced',async()=>{await assert.rejects(statement('outsider'),{status:403});for(const id of ['ops','accountant']){assert.equal((await statement(id)).tax.tax_basis,'unconfirmed');await assert.rejects(S.updateStatementSettings(db,{id,role:'learner'},{taxBasis:'included',note:'Checked by synthetic accountant'}),{status:403});}
+ await S.updateStatementSettings(db,{id:'md',role:'learner'},{taxBasis:'mixed',note:'Synthetic report note; no tax amount changed'});const r=await statement();assert.equal(r.tax.tax_basis,'mixed');assert.equal(r.months[0].actualClosing,128800);const audit=(await pg.query("SELECT action,after_data FROM finance_audit WHERE action='report-settings'")).rows;assert.equal(audit.length,1);assert.equal(audit[0].after_data.taxBasis,'mixed');
+ await assert.rejects(S.updateStatementSettings(db,{id:'md',role:'learner'},{taxBasis:'invented',note:'Synthetic note'}),{status:400});});
+test('unknown openings keep balances unknown instead of silently treating them as zero',async()=>{await pg.exec("INSERT INTO finance_accounts(id,name,opening_on) VALUES('unknown','Synthetic unknown','2026-05-01')");const r=await statement();assert.equal(r.months[0].actualClosing,128800);assert.equal(r.months[1].actualClosing,null);assert.equal(r.months[2].actualClosing,null);assert.equal(r.months[3].projectedClosing,null);});
+test('a first account opened mid-month starts the partial statement with its saved balance',async()=>{
+ const isolated=await newDb();try{await isolated.pg.exec("INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role,audience) VALUES('owner','Synthetic','partial@example.invalid','0','Test','h','s',0,'learner','college');INSERT INTO finance_access VALUES('owner','md');INSERT INTO finance_accounts(id,name,opening_on,opening_paise,balance_paise) VALUES('opening','Synthetic','2026-11-03',30000000,30000000)");
+ const r=await S.cashflowStatement(isolated.db,{id:'owner',role:'learner'},new URLSearchParams({year:'2026'}),'2026-11-03'),nov=r.months[7];assert.equal(nov.coverage,'partial');assert.equal(nov.actualOpening,30000000);assert.equal(nov.addedOpening,0);assert.equal(nov.actualIn,0);assert.equal(nov.actualClosing,30000000);assert.ok(r.months.slice(0,7).every(m=>m.coverage==='before_records'));
+ }finally{await isolated.pg.close();}
+});
+test('Indian rupee display and CSV decimals retain every paise even at the exact integer limit',async()=>{
+ const F=await(await loadLib(['cashflow-format']))('cashflow-format');assert.equal(F.inr(123456789),'₹12,34,567.89');assert.equal(F.inr(-42),'-₹0.42');assert.equal(F.rupeeDecimal(Number.MAX_SAFE_INTEGER),'90071992547409.91');assert.equal(F.inr(Number.MAX_SAFE_INTEGER),'₹9,00,71,99,25,47,409.91');assert.equal(F.rupeeDecimal(-Number.MAX_SAFE_INTEGER),'-90071992547409.91');
+});

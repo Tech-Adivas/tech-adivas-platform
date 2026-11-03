@@ -81,3 +81,7 @@ The first new PostgreSQL run used 1,100 employees, 110,000 students, ten identit
 The second run passed with **1,237 employees, 123,457 students, 260,523 transactions, seven identities, 43 requests and 29 rows per page** (p95 about 127 ms, no errors). Full settings are recorded in `postgres-variable-scale-results.json`; neither test dataset is an application limit. Both runs are local Docker/Next development measurements, not a production throughput guarantee.
 
 Browser checks used synthetic data only: saved a ₹12.34 receipt through the renamed fields, loaded Change history from the database, inspected the phone layout at 390×844, and reset the viewport. No real ledger was placed in the web preview.
+
+## Cash-flow guide review and new statement
+
+See `CASHFLOW-GUIDE-REVIEW.md` for the source-linked functionality matrix and Indian design decisions. The current statement change passed **973 full tests**, including eight dedicated statement/format regressions. A 390×844 browser review verified phone navigation and table scrolling; recorded/estimated modes, lakh display, year navigation and actual statement CSV download were checked. `cashflow-review-scale-results.json` records 80 reads across dashboard/history/register/statement at concurrency 10, with 1,237 employees, 123,457 students and 260,523 transactions: no errors, local p95 about 297 ms, statement balance matching ledger. Earlier scale/export/recovery files retain their own timestamps and datasets.
