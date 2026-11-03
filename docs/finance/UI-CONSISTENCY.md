@@ -84,3 +84,7 @@ Actual browser review:
 - The 14 focused finance, workflow and shared stylesheet checks passed. Final production build and TypeScript compilation passed. The previous complete-suite result remains 985 passed; a new full-suite run was not needed for this presentation-only change.
 
 One unposted, clearly synthetic email suggestion was added to the disposable database to inspect that form. No real Gmail data, financial backups, production records or access grants changed. This pass reviewed the active light theme; it is not a claim that every dark-theme or translated-content state has been visually audited.
+
+## Overview management actions — follow-up
+
+The screenshot showed two oversized pill buttons touching the charts card. The Overview now places those actions in a separate labelled Manage finance row, using the shared compact utility-button variant. At 1440, 1024, 768, 390 and 320 px the row starts 24 px below the charts card. Buttons measured 40 px on desktop/tablet and 44 px on phones, with 8 px corners and no clipped labels or page overflow. Both actions opened the expected dialog. Opening Add account from the bottom of the page produced 0 px scroll change and 0 px movement of the underlying management section. No form was submitted. Four shared/finance stylesheet checks and the production build passed.
