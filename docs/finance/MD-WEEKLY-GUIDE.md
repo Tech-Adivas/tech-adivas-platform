@@ -1,15 +1,15 @@
 # Managing Director: weekly review
 
-- Check actual cash by account against bank/cash records. Use **Check ledger balance reconciliation** for arithmetic consistency; investigate bank differences separately.
-- Review receipts/payments for the month. Founder funding, loans and company transfers are separate from customer receipts/expenses. Historical money included in the opening baseline does not add cash again.
-- Open forecast details, seven-day payments and overdue collections. Assign collection owners and inspect every unknown amount/date. The 30-day forecast includes confirmed collections and scheduled payments, with uncertain collections excluded; it is not a promise of collection.
-- Review salary/rent/ElevateU/subscription obligations against actual invoices and payroll. Confirm whether November items are already paid before recording anything. No GST/TDS/EPF/ESI rate is assumed.
-- Search History for unusual amounts, references and counterparties. Corrections require a linked, reasoned reversal, not deletion. Previously reconciled edits and opening-balance edits have no enabled workflow.
-- Request the Excel-compatible CSV from History and check progress. It requires the configured background worker; the download expires in 24 hours and explicitly uses integer paise. Share only with approved reviewers.
-- Review access with the operator and accountant. MD/admin/accountant scope is explicit. Approval thresholds, bank reconciliation locks, permission management and approval UI require further configuration/implementation.
+- Compare **Money available now** and each account with bank and cash records. **Check balances** checks the saved entries; it does not check a bank statement.
+- Review this month's money in and out. Loans, money from founders and moves between company accounts stay separate from customer payments. Old payments included in starting balances must not be counted again.
+- Open **Charts and money expected ahead**. Check bills due soon, late money coming in, and items with missing dates or amounts. The estimate counts confirmed money only. It is an estimate, not a promise that customers will pay.
+- Check fees, salaries and bills against invoices and payroll. Confirm whether an item is already paid before recording it. Ask the accountant for tax and other required-payment amounts.
+- Search **Past entries** for unusual amounts, repeated bank references or wrong names. Give a reason when cancelling an earlier entry. Opening-balance edits, bank-statement checks and the full correction screen are still unfinished.
+- Choose **Prepare spreadsheet** in **Past entries**, then **Check progress**. Download the CSV when it is ready. Amounts are in paise. The file shows when its link expires. Share it only with approved people.
+- Review who has access. MD can review and record; Administration can do daily recording; Accountant can review and download. Spending limits, approval screens and role-management screens still need company decisions and more work.
 
-Before production launch: review the source-ledger mapping and account split, school-payment links, migration report and actual restore evidence. The user-reported ₹3,00,000 baseline and named historical records are verification inputs, not instructions to post duplicate money.
+Before real use, check account and school-record links, the school-payment link, a fresh copy of the old ledger, the import report and a working cloud restore. Test private HTTPS sign-in on both domains. See the deployment guide for these steps.
 
-The supplied revision-5 ledger has been dry-run reconciled, including all 12 prior settlements and five original audit records. Review the private reconciliation report; obtain a fresh revision at cutover because the legacy app may continue changing. The stored ₹3,00,000 balance matches the file; bank/account split confirmation remains a business check.
+The supplied revision-5 file passed import and restore checks, including its 12 earlier payments and five change records. Its saved starting cash is ₹3,00,000. Bank amounts and the split between accounts still need company checks. A fresh file is needed at switch-over if the old app has changed.
 
-Use the 13-week/12-month details and the registers to review original due dates, month-only bills and fully paid fees. Overdue collections are excluded until a revised expected date is confirmed. MD scope was selected for `finance@techadivas.com`; no production grant has yet been applied.
+MD access is intended for `finance@techadivas.com`. It has only been tested in a disposable local database; production access has not been changed.

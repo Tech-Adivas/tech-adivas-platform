@@ -16,6 +16,7 @@ Final application checks use **Node 24.22.1**, the locked dependencies, Next.js 
 Machine-readable results:
 
 - `postgres-scale-results.json`: database/runtime/dataset/concurrency/latencies and security results.
+- `postgres-variable-scale-results.json`: second run with different dataset, page size, request count and concurrency.
 - `postgres-export-results.json`: full dataset export generation/chunks/bytes/stream timing.
 - `postgres-recovery-results.json`: custom-format backup/restoration and before/after totals.
 - `scale-results.json`: earlier local embedded-engine volume regression; do not confuse it with real server concurrency.
@@ -47,7 +48,7 @@ Using the disposable synthetic PostgreSQL fixture:
 
 ## Checks and recovery
 
-The current full regression summary and build/type-check status are recorded in `DELIVERY-CHECKS.json` after final checks. The final Node 24 run passed all **960 tests**, including finance-MFA, revocation and linked-settlement/reversal validation. Focused source/migration/financial tests passed. No unresolved financial test failure was suppressed.
+The current full regression summary and build/type-check status are recorded in `DELIVERY-CHECKS.json` after final checks. The final Node 24 run passed all **965 tests**, including finance-MFA, revocation and linked-settlement/reversal validation. Focused source/migration/financial tests passed. No unresolved financial test failure was suppressed.
 
 The supplied real ledger is also imported into a disposable in-memory database for `--restore-check`, restored from an in-memory data-directory dump, and reconciled against all source records/audits/settlements/forecasts. It is never loaded into the synthetic web preview.
 
@@ -68,3 +69,15 @@ node scripts/cashflow-postgres-recovery.mjs /private/tmp/codex-finance-synthetic
 ```
 
 Use Node >=24 for platform validation. The real financial input is never a committed test fixture. Source-supplied 84 tests and new migration fixtures are synthetic. Native Docker/loopback permission is required for the real PostgreSQL and local mock-server tests.
+
+## Simple words and growth follow-up
+
+The finance screens now use Money due, Past entries, Change history, Person or business, Business area and Check balances. The daily and weekly guides use the same words. Stored category values and original change details remain unchanged; display labels are separate. Technical record IDs and original saved change details remain available behind details controls.
+
+All **24 focused financial/growth tests passed**, then the full **965-test suite**, production build and TypeScript checks passed. Tests page through every record using changing page sizes, cover more than 100 repeat plans, resume an export with different chunk sizes, and generate month-end dates beyond the former fixed 1,200-step ceiling. Repeat generation still refuses a date more than one year ahead. That is a safety rule, not a record-count limit.
+
+The first new PostgreSQL run used 1,100 employees, 110,000 students, ten identities and 60 requests with **37 rows per page** (p95 about 128 ms, no errors). All 232,102 transactions exported with **733 rows per chunk**, producing 317 chunks with exact row totals. Recovery retained totals and access controls. Recovery includes one later browser-test receipt; the benchmark/export report counts describe their earlier snapshot.
+
+The second run passed with **1,237 employees, 123,457 students, 260,523 transactions, seven identities, 43 requests and 29 rows per page** (p95 about 127 ms, no errors). Full settings are recorded in `postgres-variable-scale-results.json`; neither test dataset is an application limit. Both runs are local Docker/Next development measurements, not a production throughput guarantee.
+
+Browser checks used synthetic data only: saved a ₹12.34 receipt through the renamed fields, loaded Change history from the database, inspected the phone layout at 390×844, and reset the viewport. No real ledger was placed in the web preview.
