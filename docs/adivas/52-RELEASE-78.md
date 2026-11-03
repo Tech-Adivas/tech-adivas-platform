@@ -78,3 +78,7 @@ Finance access: one `finance_access` MD row was granted to the school Finance lo
 ## Release 98 (2026-11-03)
 Image `release-20261103-98` (sha256:09b0ae4efa23b806f6eb1270cf7a9661d700ff6b6a148d9db625f7d8943633a6). Revisions: education 00247-puj, engineering 00166-nuh, tcps 00049-hek, finance 00003-959 (rollback 00245-giw / 00164-tar / 00047-zof / 00002-6dj). No migration; backup "before release 98".
 School Finance login no longer lists Company cash flow; Content studio shows the Programme label once. Company-finance grants (MD): m.achappan@techadivas.com and divyavanisri@techadivas.com (the latter must enrol MFA at first sign-in).
+
+## Release 99 (2026-11-03)
+Image `release-20261103-99` (sha256:cdb765043b8f54e81841839f8e501f6b4df48e26cb048702967d9b503a1b6919). Revisions: education 00249-wew, engineering 00168-wut, tcps 00051-fen, finance 00004-w2x (rollback 00247-puj / 00166-nuh / 00049-hek / 00003-959). Migration 076 (roles md, director, manager); backup "before release 99 (roles migration 076)". Gate: 654 e2e passed.
+School sign-in asks for an authenticator code only for super admin and Finance; company cash flow asks for a code when opened (/learn/finance-verify step-up). New read-only roles: Managing director, Director, Manager (super admin assigns). Finance site: "Sign in" label, larger logo, new header and footer.
