@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./premium.css";
 import "./lms.css";
+import "./catalogue.css";
+import "./home.css";
 
 export const metadata: Metadata = {
   title: {default:"Tech Adivas · Engineering What's Next", template:"%s · Tech Adivas"},

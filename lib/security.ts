@@ -1,7 +1,8 @@
 import { cookies } from 'next/headers';
 import { database, platformOwner, passwordIterations } from './platform';
 export { database, passwordIterations } from './platform';
-export type Role = 'admin' | 'trainer' | 'counsellor' | 'learner';
+import {staffRoles, type Role as RbacRole} from './rbac';
+export type Role = RbacRole;
 export type Account = {id:string;name:string;email:string;phone:string;place:string;must_change:number;role:Role;audience:string;consent:number};
 const enc=new TextEncoder();
 export function randomToken(size=32){return Array.from(crypto.getRandomValues(new Uint8Array(size)),n=>n.toString(16).padStart(2,'0')).join('');}
@@ -12,7 +13,12 @@ export async function currentStudent(){const token=(await cookies()).get('adivas
 export async function staffIdentity():Promise<{id:string;name:string;role:Role}|null>{
  if(await platformOwner())return {id:'sites-owner',name:'Institute owner',role:'admin'};
  const user=await currentStudent();
- return user&&!user.must_change&&['admin','trainer','counsellor'].includes(user.role)?user:null;
+ return user&&!user.must_change&&(staffRoles as string[]).includes(user.role)?user:null;
+}
+/** Signed-in, password-set user of ANY role (learner, parent, staff). Used by services that do their own permission checks. */
+export async function sessionActor():Promise<{id:string;role:Role}|null>{
+ const user=await currentStudent();
+ return user&&!user.must_change?{id:user.id,role:user.role}:null;
 }
 export async function isAdmin(){return (await staffIdentity())?.role==='admin';}
 export async function limited(key:string,max:number,window=900000){const now=Date.now();await database().prepare('INSERT INTO limits(key,count,until) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN limits.until<? THEN 1 ELSE limits.count+1 END,until=CASE WHEN limits.until<? THEN ? ELSE limits.until END').bind(await digest(key),now+window,now,now,now+window).run();const row=await database().prepare('SELECT count FROM limits WHERE key=?').bind(await digest(key)).first<{count:number}>();return !!row&&row.count>max;}

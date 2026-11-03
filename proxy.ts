@@ -4,7 +4,7 @@ export function proxy(request:NextRequest){
  const path=request.nextUrl.pathname,surface=process.env.APP_SURFACE;
  const redirect=(origin:string|undefined,target:string)=>origin?NextResponse.redirect(new URL(target,origin)):new NextResponse('This website section is unavailable.',{status:404});
  if(surface==='engineering'){
-  if(path==='/api/lms'||path.startsWith('/api/lms/'))return new NextResponse('Not found',{status:404});
+  if(['/api/lms','/api/fees','/api/leads','/api/quiz'].some(p=>path===p||path.startsWith(p+'/')))return new NextResponse('Not found',{status:404});
   if(path.startsWith('/school')||path==='/learn'||path.startsWith('/learn/')||path==='/admin'||path.startsWith('/admin/'))return redirect(process.env.EDUCATION_URL,path+request.nextUrl.search);
  }
  if(surface==='education'){

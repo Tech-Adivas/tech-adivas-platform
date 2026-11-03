@@ -1,6 +1,7 @@
 import {currentStudent,database,digest,equalHash,isAdmin,staffIdentity,limited,passwordHash,randomToken,passwordIterations} from '@/lib/security';
 import {networkKey} from '@/lib/platform';
 import {auditEvent} from '@/lib/lms';
+import {allRoles} from '@/lib/rbac';
 export const dynamic='force-dynamic';
 const cookie=(token:string,age=604800)=>`adivas_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
 function json(data:unknown,status=200,headers:Record<string,string>={}){return Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',...headers}});}
@@ -16,11 +17,11 @@ export async function GET(request:Request){try{
  const completed=(await database().prepare('SELECT lesson_id FROM progress WHERE student_id=?').bind(student.id).all<{lesson_id:string}>()).results.map(x=>x.lesson_id);
  const attempts=(await database().prepare('SELECT id,week,created FROM attempts WHERE student_id=? ORDER BY created DESC').bind(student.id).all()).results;
  return json({student,completed,attempts,admin:await isAdmin()});
- }catch{return json({error:'The portal is temporarily unavailable.'},503);}}
+ }catch(e){console.error('API error portal:',e instanceof Error?e.message:'unknown');return json({error:'The portal is temporarily unavailable.'},503);}}
 export async function POST(request:Request){try{
  if(request.headers.get('origin')!==new URL(request.url).origin)return json({error:'Request origin is not allowed.'},403);
  if(!request.headers.get('content-type')?.includes('application/json'))return json({error:'Use a JSON request.'},415);
- const raw=await request.text();if(raw.length>8192)return json({error:'The request is too large.'},413);let b:any;try{b=JSON.parse(raw);}catch{return json({error:'Invalid request.'},400);}if(!b||typeof b!=='object'||Array.isArray(b))return json({error:'Invalid request.'},400);
+ const raw=await request.text();if(raw.length>8192)return json({error:'The request is too large.'},413);let b:any;try{b=JSON.parse(raw);}catch(e){console.error('API error portal:',e instanceof Error?e.message:'unknown');return json({error:'Invalid request.'},400);}if(!b||typeof b!=='object'||Array.isArray(b))return json({error:'Invalid request.'},400);
  const action=text(b.action,30),db=database(),ip=networkKey(request);
  if(process.env.APP_SURFACE==='engineering'&&(action!=='enquiry'||b.education))return json({error:'Not found.'},404);
  if(action==='quiz')return json({error:'Use the assigned assessment. Reports are private to authorised staff.'},410);
@@ -45,7 +46,7 @@ export async function POST(request:Request){try{
   const staff=await staffIdentity();if(staff?.role!=='admin')return json({error:'Administrator access is required.'},403);
   if(action==='admin-create'){
    const name=text(b.name,100),email=text(b.email,200).toLowerCase(),phone=text(b.phone,30),place=text(b.place,100),role=text(b.role)||'learner',audience=text(b.audience)||'college';
-   if(!name||!validEmail(email)||!place||!/^\+?[0-9 ()-]{7,25}$/.test(phone)||!['admin','trainer','counsellor','learner'].includes(role)||!['school','college','professional'].includes(audience))return json({error:'Add valid details and choose an account role.'},400);
+   if(!name||!validEmail(email)||!place||!/^\+?[0-9 ()-]{7,25}$/.test(phone)||!(allRoles as string[]).includes(role)||!['school','college','professional'].includes(audience))return json({error:'Add valid details and choose an account role.'},400);
    if(await db.prepare('SELECT id FROM students WHERE email=?').bind(email).first())return json({error:'An account with this email already exists.'},409);
    const password=randomToken(10),salt=randomToken(16),id=crypto.randomUUID();
    await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,role,audience,hash_iterations,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)').bind(id,name,email,phone,place,await passwordHash(password,salt),salt,role,audience,passwordIterations,Date.now()).run();await auditEvent(staff,'account-create',id);return json({ok:true,password,email,id});
@@ -54,7 +55,7 @@ export async function POST(request:Request){try{
   if(staff.id===id)return json({error:'Another administrator must manage your access.'},400);
   if(action==='admin-update'){
    const name=text(b.name,100),email=text(b.email,200).toLowerCase(),phone=text(b.phone,30),place=text(b.place,100),role=text(b.role),audience=text(b.audience);
-   if(!name||!validEmail(email)||!place||!/^\+?[0-9 ()-]{7,25}$/.test(phone)||!['admin','trainer','counsellor','learner'].includes(role)||!['school','college','professional'].includes(audience))return json({error:'Add valid profile details, a role and a learner pathway.'},400);
+   if(!name||!validEmail(email)||!place||!/^\+?[0-9 ()-]{7,25}$/.test(phone)||!(allRoles as string[]).includes(role)||!['school','college','professional'].includes(audience))return json({error:'Add valid profile details, a role and a learner pathway.'},400);
    if(await db.prepare('SELECT id FROM students WHERE email=? AND id<>?').bind(email,id).first())return json({error:'This email already belongs to another account.'},409);
    const roleChanged=role!==target.role,audienceChanged=audience!==target.audience;
    const statements=[db.prepare('UPDATE students SET name=?,email=?,phone=?,place=?,role=?,audience=?,must_change=CASE WHEN ?=1 THEN 1 ELSE must_change END,consent=CASE WHEN ?=1 THEN 0 ELSE consent END,consent_note=CASE WHEN ?=1 THEN ? ELSE consent_note END WHERE id=?').bind(name,email,phone,place,role,audience,roleChanged?1:0,audienceChanged?1:0,audienceChanged?1:0,'',id),db.prepare('DELETE FROM sessions WHERE student_id=?').bind(id)];
@@ -80,4 +81,4 @@ export async function POST(request:Request){try{
   await db.prepare('INSERT INTO progress(student_id,lesson_id,completed) VALUES(?,?,?) ON CONFLICT(student_id,lesson_id) DO NOTHING').bind(student.id,lessonId,Date.now()).run();return json({ok:true});
  }
  return json({error:'Unknown operation.'},400);
- }catch{return json({error:'The request could not be completed. Please try again.'},503);}}
+ }catch(e){console.error('API error portal:',e instanceof Error?e.message:'unknown');return json({error:'The request could not be completed. Please try again.'},503);}}
