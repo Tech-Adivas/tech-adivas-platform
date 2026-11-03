@@ -16,7 +16,8 @@ const admin: NavLink[] = [
   {href:'/admin/assessments',label:'Assessments'}, {href:'/admin/question-coverage',label:'Question coverage'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/videos', label: 'Module videos'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/bulk-accounts', label: 'Bulk accounts'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/ask-insights', label: 'Ask ADIVAS insights'}, {href: '/admin/data-requests', label: 'Data requests'}, {href: '/admin/audit', label: 'Audit log'},
 ];
 // Finance and admissions each get a home page built from the records they work with (lib/desk.ts).
-const finance: NavLink[] = [{href: '/finance', label: 'Company cash flow'}, {href: '/admin/collections', label: 'Collections'}, {href: '/admin/invoices', label: 'Invoices'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/commercial', label: 'Commercial terms'}];
+// Company cash flow is a separate company-finance grant (finance_access), not a school role: the school Finance login sees school features only.
+const finance: NavLink[] = [{href: '/admin/collections', label: 'Collections'}, {href: '/admin/invoices', label: 'Invoices'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/commercial', label: 'Commercial terms'}];
 const counsellor: NavLink[] = [{href: '/admin/my-day', label: 'My day'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/admissions', label: 'Applications'}];
 export const roleLabel: Record<string, string> = {
   learner: 'Learner', trainer: 'Trainer', parent: 'Parent', counsellor: 'Counsellor', finance_admin: 'Finance', academic_head: 'Academic head',
