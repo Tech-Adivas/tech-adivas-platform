@@ -34,7 +34,7 @@ Reused seven verified pure cash-flow domain modules and all **84** original synt
 - Private resumable background CSV exports: PostgreSQL snapshot visibility, 1,000-row chunks, progress, spreadsheet-formula protection, streaming authorized downloads and 24-hour expiry. Amounts are labelled paise. Worker scheduling remains deployment configuration.
 - School Finance navigation opens the application using the existing session; finance/super-admin sign-in can return to `/finance`. Optional dedicated finance surface and host-only, state-bound, single-use HTTPS sign-in handoff are implemented. No shared parent-domain cookie or duplicated password handler.
 - Company-finance grants enforce MFA independently of the academic role. A distinct `mfa_verified_at` proves factor completion. Grant changes revoke existing sessions/handoff codes and retain immutable database-operator history. The web role cannot change grants. Finance sessions have an eight-hour maximum and staff-style idle expiry.
-- Ledger arithmetic reconciliation and additive migrations 071/072. This does not match bank statements automatically.
+- Ledger arithmetic reconciliation and additive migrations 071/072/073. This does not match bank statements automatically.
 
 ## Access matrix
 
@@ -69,3 +69,9 @@ Actual revision-5 dry-run reconciliation passed. A separate in-memory restore ch
 8. No production deployment, DNS change, access invitation, bank connection, automatic tax/payroll liability calculation or money transfer was performed.
 
 Latest DNS/HTTPS check still returned A `35.241.9.139`, no CNAME/TXT at the exact finance hostname, and a hostname-certificate mismatch. Provider-specific TXT names remain unknown; the original Site is unavailable to the connected Sites account (`project not found`). Preserve its hosting identity/private audience and school/email DNS until a reviewed cutover.
+
+## Simple language and configurable work sizes
+
+The site and daily/weekly guides now use simple words. Display labels are separate from saved categories/status codes, so the ledger, identifiers and original audit history are preserved. Lists use server cursors and configurable page sizes, including repeat plans. Exports use configurable chunk sizes and a resumable worker time budget. Repeat dates are derived from the selected date range without a fixed iteration ceiling. List indexes support growth; UI chart maxima are calculated once per dataset.
+
+Employee/student totals and financial balances come from the database, not test fixture values. The synthetic scale runner now accepts different dataset sizes, concurrency and request counts. Per-request bounds and financial/security safeguards remain intentional. See the latest JSON reports and `VALIDATION.md`; these changes do not remove the outstanding production requirements above.

@@ -61,7 +61,7 @@ School invoices/payments remain authoritative. The company ledger does not curre
 
 ## Export worker and operational backups
 
-Schedule `node scripts/cashflow-export-worker.mjs` as a private Cloud Run Job with the scoped database bindings. It expires old jobs, resumes committed 1,000-row chunks and supports concurrent workers with `FOR UPDATE SKIP LOCKED`. A PostgreSQL snapshot fixes visibility across chunks; current finance authorization is checked at download. Exports remain database-backed for 24 hours; streaming does not load the whole file into application memory. Monitor job failures, database/storage growth and retry after transient failures.
+Schedule `node scripts/cashflow-export-worker.mjs` as a private Cloud Run Job with the scoped database bindings. It expires old jobs, resumes committed chunks (1,000 rows by default) and supports concurrent workers with `FOR UPDATE SKIP LOCKED`. A PostgreSQL snapshot fixes visibility across chunks; current finance authorization is checked at download. Exports remain database-backed for 24 hours; streaming does not load the whole file into application memory. Monitor job failures, database/storage growth and retry after transient failures.
 
 Enable managed Cloud SQL backups/PITR, restricted encrypted exports and an explicit retention policy. Record backup IDs, source checksums, database versions and capture times. Preserve Secret Manager keys/bindings separately: MFA ciphertext in a database backup cannot be used without its encryption key. Object-storage backups/permissions are separate if financial attachments are later enabled.
 
@@ -78,3 +78,17 @@ Because 072 changes finance authentication, application/schema rollback must be 
 Latest public DNS still returned A `35.241.9.139`, no CNAME/TXT at the exact finance hostname, and HTTPS certificate-name mismatch. Verification TXT may use another provider-specific label. The connected Sites account cannot access the original project, so its exact domain targets/audience cannot be checked here. Obtain exact provider records and verify private staging HTTPS before reviewing cutover. Do not remove/replace school, root, MX/email or unrelated DNS records. The original Site and its access mode were not changed.
 
 Before release, repeat realistic mixed read/write HTTP tests on the intended Cloud Run/Cloud SQL sizing, with actual concurrency requirements and p50/p95/p99/error-rate targets. Local tests cover 1,100 employees/110,000 students and ten concurrent operations, without a production capacity guarantee. Verify actual two-domain HTTPS sign-in, role boundaries, backup restoration, duplicate prevention, school-payment links and daily desktop/mobile workflows with the reconciled data.
+
+## Work settings for growth
+
+Apply additive migration **073** after 071/072. It adds list indexes and changes repeat-date generation to use the requested date range instead of a fixed number of steps. The rollback approach remains to keep additive schema and deploy a compatible application image; do not delete financial records.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `FINANCE_PAGE_SIZE` | 50 | Default records per page, from 1 to 200. Each list accepts a validated `limit` and returns `pageSize` plus `next`. |
+| `FINANCE_EXPORT_BATCH_SIZE` | 1000 | Rows committed per export chunk, from 1 to 10000. A job can resume with another chunk size. |
+| `FINANCE_EXPORT_RUN_MS` | 45000 | Worker time budget between chunks, from 1000 to 3600000 ms. Unfinished jobs resume on the next run. Allow time for the last database chunk to finish. |
+
+These are per-request/job work settings, not limits on employees, students or ledger records. Page through the returned cursors until `next` is empty. The site uses More entries/More items buttons, without assuming a fixed page size. Repeat-plan listing now returns the same paginated shape; it no longer stops at 100 plans. Keep database connection budgets, exact-money limits, authentication/rate limits, the one-year future generation guard and unknown-value rules in place.
+
+The local scale runner accepts `FINANCE_TEST_EMPLOYEES`, `FINANCE_TEST_STUDENTS`, `FINANCE_TEST_CONCURRENCY`, `FINANCE_TEST_REQUESTS`, `FINANCE_TEST_PGPORT`, `FINANCE_TEST_APP_PORT` and `FINANCE_TEST_REPORT`. Those values seed only a newly created disposable synthetic database. They are not runtime business values. Use `NEXT_DIST_DIR` to isolate concurrent local Next runs. Confirm actual production capacity with the intended database and deployment sizing.
