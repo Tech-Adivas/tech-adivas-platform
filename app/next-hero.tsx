@@ -44,6 +44,7 @@ export function CodeAutopsy() {
 
 type Profile = 'school' | 'college' | 'pro' | 'dev';
 type Exp = 'no' | 'little' | 'yes';
+type Rec = {kind: string; label: string; title: string; meta: string; href: string; cta: string};
 const profiles: {id: Profile; label: string; tier: string}[] = [
   {id: 'school', label: 'I am new to technology', tier: 'Foundation'},
   {id: 'college', label: 'I am in college or a graduate', tier: 'Production AI & Systems'},
@@ -51,18 +52,11 @@ const profiles: {id: Profile; label: string; tier: string}[] = [
   {id: 'dev', label: 'I am a developer', tier: 'Application Engineering'},
 ];
 const exps: {id: Exp; label: string}[] = [{id: 'no', label: 'No'}, {id: 'little', label: 'A little'}, {id: 'yes', label: 'Yes'}];
-const map: Record<Profile, Record<Exp, [string, string, string]>> = {
-  school: {no: ['FOUND-PSDA', 'Problem Solving with Data & AI', '6 weeks'], little: ['AML-DI', 'Applied Machine Learning & Data Intelligence', '6 weeks'], yes: ['FOUND-PSDA', 'Problem Solving with Data & AI, then One Street, One Solution', '6 + 10 weeks']},
-  college: {no: ['FOUND-PSDA', 'Problem Solving with Data & AI', '6 weeks'], little: ['PAISE', 'Production AI & Agentic Systems Engineering', '10 weeks'], yes: ['PAISE', 'Production AI & Agentic Systems Engineering', '10 weeks']},
-  pro: {no: ['FOUND-PSDA', 'Problem Solving with Data & AI', '6 weeks'], little: ['EAIA', 'Enterprise AI Systems & LLMOps Architect', '6 weekends'], yes: ['EAIA', 'Enterprise AI Systems & LLMOps Architect', '6 weekends']},
-  dev: {no: ['FS-PY-AI', 'Asynchronous Python Full-Stack & Microservices', '8 weeks'], little: ['FS-JAVA-AI', 'Enterprise Java Full-Stack & Applied AI', '10 weeks'], yes: ['PAISE', 'Production AI & Agentic Systems Engineering', '10 weeks']},
-};
-
 /** One question, four answers, one recommendation. Nothing is stored or sent. */
-export function PathwaySelector() {
+export function PathwaySelector({recs}: {recs: Record<string, Rec>}) {
   const [p, setP] = useState<Profile | ''>('');
   const [e, setE] = useState<Exp | ''>('');
-  const r = p && e ? map[p][e] : null;
+  const r = p && e ? recs[`${p}:${e}`] ?? null : null;
   return <div className="ui-ps">
     <h2>Where are you starting from?</h2>
     <div className="ui-opts" role="radiogroup" aria-label="Where are you starting from">
@@ -70,7 +64,7 @@ export function PathwaySelector() {
     </div>
     {p && <><h3>Have you written code that others use?</h3>
       <div className="ui-opts ui-opts--row" role="radiogroup" aria-label="Coding experience">{exps.map(x => <button key={x.id} role="radio" aria-checked={e === x.id} onClick={() => setE(x.id)}>{x.label}</button>)}</div></>}
-    <div aria-live="polite">{r && <div className="ui-res"><small>{r[0]} · {r[2]}</small><strong>{r[1]}</strong><a className="ui-btn" href={'/school/programmes/' + r[0].toLowerCase()}>View the programme</a><a className="ui-alt" href="/school/diagnostic">Take the diagnostic first</a><a className="ui-alt" href="/school/contact?interest=Course%20guidance">See other options</a></div>}</div>
+    <div aria-live="polite">{r && <div className="ui-res"><small>{r.label} · {r.meta}</small><strong>{r.title}</strong><a className="ui-btn" href={r.href}>{r.cta}</a><a className="ui-alt" href="/school/diagnostic">Take the diagnostic first</a><a className="ui-alt" href="/school/contact?interest=Course%20guidance">See other options</a></div>}</div>
     <p className="ui-hint">Nothing is saved until you submit.</p>
   </div>;
 }

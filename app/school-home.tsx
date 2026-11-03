@@ -4,6 +4,7 @@ import {PathFinderUi} from './path-finder-ui';
 import {WhatsAppCta} from './whatsapp-cta';
 import {TrackView} from './track';
 import {PathwaySelector} from './next-hero';
+import {pathwayRecs} from '@/lib/pathway-recs';
 import {ProgrammeSpotlight} from './programme-spotlight';
 import {levelLabel, durationLabel} from '@/lib/taxonomy';
 import {SampleActivity} from './sample-activity';
@@ -87,7 +88,7 @@ export async function SchoolHome() {
       </div></section>
 
       <div className="ui-wrap">
-        <section id="pathways" className="ui-sec" aria-label="Choose a pathway"><PathwaySelector /></section>
+        <section id="pathways" className="ui-sec" aria-label="Choose a pathway"><PathwaySelector recs={pathwayRecs()} /></section>
 
         <section id="find" className="ui-sec" aria-labelledby="sh-find">
           <p className="ui-eyebrow">Find my course</p>
