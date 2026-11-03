@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic';
 import {siteBase} from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
+  if (process.env.APP_SURFACE === 'finance') return {rules:[{userAgent:'*',disallow:'/'}]};
   if (process.env.APP_SURFACE === 'tcps') return {rules: [{userAgent: '*', allow: '/', disallow: ['/api/']}], sitemap: siteBase() + '/sitemap.xml'};
-  return {rules: [{userAgent: '*', allow: '/', disallow: ['/admin', '/learn', '/parent', '/trainer', '/passport', '/verify/', '/notifications', '/api/']}], sitemap: siteBase() + '/sitemap.xml'};
+  return {rules: [{userAgent: '*', allow: '/', disallow: ['/finance', '/admin', '/learn', '/parent', '/trainer', '/passport', '/verify/', '/notifications', '/api/']}], sitemap: siteBase() + '/sitemap.xml'};
 }

@@ -22,7 +22,7 @@ export async function postMoney(db:Db,actor:Actor|null,b:Record<string,unknown>)
  if(!Number.isSafeInteger(p.feePaise)||Number(p.feePaise)<0||Number(p.feePaise)>=Number(p.amountPaise)||(kind!=='receipt'&&p.feePaise!==0))throw new Denied(400,'Check the payment fee. It must be less than the full payment.');
  for(const key of ['targetAccountId','obligationId','reversalOf'])if(b[key]!==undefined)p[key]=text(b[key]);
  if((kind==='transfer')!==!!p.targetAccountId||(kind==='reversal')!==!!p.reversalOf)throw new Denied(400,'Choose the other account or the earlier entry to cancel.');
- try{return {id:(await db.prepare('SELECT finance_post(?,?::jsonb) AS id').bind(actor!.id,JSON.stringify(p)).first<{id:string}>())!.id};}
+ try{return {id:(await db.prepare((b.emailCandidateId?'SELECT finance_email_save(?,?,?::jsonb) AS id':'SELECT finance_post(?,?::jsonb) AS id')).bind(...(b.emailCandidateId?[actor!.id,text(b.emailCandidateId),JSON.stringify(p)]:[actor!.id,JSON.stringify(p)])).first<{id:string}>())!.id};}
  catch(e){if(e instanceof Error&&e.message.includes('finance_link_fields'))throw new Denied(400,"Keep the same category and business area as the item you are paying.");if(e instanceof Error&&e.message.includes('finance_'))throw new Denied(409,'This entry could not be saved. Check the account date, amount still due and your access. Reload before trying again.');throw e;}
 }
 export async function dashboard(db:Db,actor:Actor|null,today=indiaToday()){
@@ -58,11 +58,12 @@ export async function history(db:Db,actor:Actor|null,q:URLSearchParams){
  const account=q.get('account');if(account){where.push('t.account_id=?');values.push(text(account));}
  const search=q.get('search');if(search){where.push("(strpos(lower(t.counterparty),lower(?))>0 OR strpos(lower(t.reference),lower(?))>0)");values.push(text(search,100),text(search,100));}
  const before=q.get('before');if(before){const parts=decodeCursor(before);if(parts.length!==3||!Number.isFinite(Date.parse(parts[1])))throw new Denied(400);where.push('(t.occurred_on,t.created_at,t.id)<(?::date,?::timestamptz,?)');values.push(financeDate(parts[0]),parts[1],text(parts[2],240));}
- const rows=(await db.prepare(`SELECT t.id,t.kind,t.account_id,t.occurred_on::text,t.created_at::text AS recorded_at,t.amount_paise,t.fee_paise,t.category,t.counterparty,t.method,t.reference,t.note,t.historical,t.reversal_of,t.actor_id,t.source_actor_name,t.voided,t.fee_for_id,t.allocation FROM finance_transactions t ${where.length?'WHERE '+where.join(' AND '):''} ORDER BY t.occurred_on DESC,t.created_at DESC,t.id DESC LIMIT ?`).bind(...values,size+1).all()).results;
+ const rows=(await db.prepare(`SELECT t.id,t.kind,t.account_id,t.occurred_on::text,t.created_at::text AS recorded_at,t.amount_paise,t.fee_paise,t.category,t.counterparty,t.method,t.reference,t.note,t.historical,t.reversal_of,t.actor_id,t.source_actor_name,t.voided,t.fee_for_id,t.allocation,EXISTS(SELECT 1 FROM finance_transactions rev WHERE rev.reversal_of=t.id) AS reversed,EXISTS(SELECT 1 FROM finance_transactions fee WHERE fee.fee_for_id=t.id AND NOT fee.voided) AS has_linked_fee FROM finance_transactions t ${where.length?'WHERE '+where.join(' AND '):''} ORDER BY t.occurred_on DESC,t.created_at DESC,t.id DESC LIMIT ?`).bind(...values,size+1).all()).results;
  const more=rows.length>size;rows.splice(size);const last=rows.at(-1);return {rows,pageSize:size,next:more?cursor([last.occurred_on,last.recorded_at,last.id]):null};
 }
 export async function upcoming(db:Db,actor:Actor|null,q=new URLSearchParams()){
  await financeRole(db,actor);const size=financePageSize(q),values:unknown[]=[],where=["status='open'","(amount_paise IS NULL OR settled_paise<amount_paise)"];
+ const search=q.get('search');if(search){where.push('strpos(lower(counterparty),lower(?))>0');values.push(text(search,100));}
  const before=q.get('before');if(before){const [d,...parts]=before.split(':');where.push("(coalesce(cash_due,'9999-12-31'::date),id)>(?::date,?)");values.push(financeDate(d),text(parts.join(':'),240));}
  const rows=(await db.prepare(`SELECT *,original_due::text AS original_due,expected_on::text AS expected_on,
  (SELECT name FROM students WHERE students.id=finance_obligations.owner_id) AS owner_name,
@@ -158,4 +159,27 @@ export async function financeAudit(db:Db,actor:Actor|null,q:URLSearchParams){
  UNION ALL SELECT 'native',a.id::text,NULL,NULL,s.name,a.action,a.created_at FROM finance_audit a JOIN students s ON s.id=a.actor_id
  ) SELECT kind,id,source_id,revision,actor_name,action,created_at::text AS created_at FROM records ${where.length?'WHERE '+where.join(' AND '):''} ORDER BY records.created_at DESC,kind DESC,id DESC LIMIT ?`).bind(...values,size+1).all()).results;
  const more=rows.length>size;rows.splice(size);const last=rows.at(-1);return {rows,pageSize:size,next:more?cursor([last.created_at,last.kind,last.id]):null};
+}
+
+/** Update or cancel an unpaid plan; preserve its first due date, settlements and audit history. */
+export async function editObligation(db:Db,actor:Actor|null,b:Record<string,unknown>){
+ await financeRole(db,actor,true);
+ if(!Number.isInteger(b.version)||Number(b.version)<1)throw new Denied(400,'Reload before editing.');
+ const p:Record<string,unknown>={operation:b.operation==='cancel'?'cancel':'edit',reason:text(b.reason,2000)};
+ if(String(p.reason).length<8)throw new Denied(400,'Give a reason of at least 8 characters.');
+ if(p.operation==='edit'){
+  p.amountPaise=b.amountPaise===null?null:paise(b.amountPaise);p.date=b.date===null?null:financeDate(b.date);
+  p.counterparty=text(b.counterparty);p.category=text(b.category);p.allocation=text(b.allocation);p.certainty=text(b.certainty);
+  if(!allocations.includes(String(p.allocation))||!['confirmed','likely','uncertain'].includes(String(p.certainty)))throw new Denied(400,'Check the business area and payment status.');
+ }
+ try{return await db.prepare('SELECT finance_obligation_edit(?,?,?,?::jsonb) AS version').bind(actor!.id,text(b.id),b.version,JSON.stringify(p)).first();}
+ catch(e){if(e instanceof Error&&e.message.includes('finance_'))throw new Denied(409,'This item changed or has linked payments. Reload and check it before saving.');throw e;}
+}
+
+export async function editRecurrence(db:Db,actor:Actor|null,b:Record<string,unknown>){
+ await financeRole(db,actor,true);
+ if(!Number.isInteger(b.version)||Number(b.version)<1||typeof b.enabled!=='boolean')throw new Denied(400,'Reload the plan before editing.');
+ const p={label:text(b.label),amountPaise:b.amountPaise===null?null:paise(b.amountPaise),endsOn:b.endsOn?financeDate(b.endsOn):null,enabled:b.enabled,reason:text(b.reason,2000)};
+ if(p.reason.length<8)throw new Denied(400,'Give a reason of at least 8 characters.');
+ try{return await db.prepare('SELECT finance_recurrence_edit(?,?,?,?::jsonb) AS version').bind(actor!.id,text(b.id),b.version,JSON.stringify(p)).first();}catch(e){if(e instanceof Error)throw new Denied(409,'This plan changed, or its end date is before its first date. Reload and check it.');throw e;}
 }
