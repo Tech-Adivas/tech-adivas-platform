@@ -12,9 +12,9 @@ export async function GET(request:Request){try{
  const {school,finance}=origins(),q=new URL(request.url).searchParams,op=q.get('op'),origin=expectedOrigin(request),db=database();
  if(op==='start'&&origin===finance){const state=randomToken();return redirect(school+'/api/finance-login?op=authorize&state='+state,`finance_login_state=${state}; Path=/api/finance-login; HttpOnly; Secure; SameSite=Lax; Max-Age=120`);}
  if(op==='authorize'&&origin===school){
-  const user=await currentStudent();if(!user||user.must_change)return redirect(school+'/learn?next='+encodeURIComponent('/finance'));
+  const user=await currentStudent();const state=q.get('state');if(!state||!(/^[a-f0-9]{64}$/).test(state))throw new Denied(400,'Restart finance sign-in.');
+  if(!user||user.must_change)return redirect(school+'/learn?next='+encodeURIComponent('/api/finance-login?op=authorize&state='+state));
   await financeRole(db,user);if(await limited('finance-handoff:'+user.id,20,60000))throw new Denied(429,'Please wait a minute.');
-  const state=q.get('state');if(!state||!(/^[a-f0-9]{64}$/).test(state))throw new Denied(400,'Restart finance sign-in.');
   const token=(await cookies()).get('adivas_session')?.value;if(!token)throw new Denied(403);
   // Step-up: the school sign-in has no authenticator code for this person, so ask for one now (only company cash flow needs it). The session goes back to pending for 15 minutes; verifying promotes it and records the proof.
   const proof=await db.prepare('SELECT mfa_verified_at FROM sessions WHERE hash=?').bind(await digest(token)).first<any>();
