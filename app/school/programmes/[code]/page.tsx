@@ -62,6 +62,10 @@ export default async function Page({params}: {params: Promise<{code: string}>}) 
           {sy ? <table className="ui-table"><thead><tr><th>Week</th><th>Focus</th><th>Skills</th><th>Sessions</th></tr></thead><tbody>{sy.cases.map(c => <tr key={c.week}><td>Week {c.week}</td><td>{c.case}</td><td>{c.skills}</td><td>{c.sessions}</td></tr>)}</tbody></table>
             : <table className="ui-table"><thead><tr><th>Week</th><th>You learn</th><th>You do</th><th>You deliver</th></tr></thead><tbody>{p.weeks.map(w => <tr key={w.week}><td>Week {w.week}<br /><small>{w.module}</small></td><td>{w.concepts}</td><td>{w.lab}</td><td>{w.deliverable}</td></tr>)}</tbody></table>}
         </section>}
+        {!locked && !sy && p.weeks.some(w => w.sessions?.length) && <section id="sessions-detail" className="ui-sec" aria-labelledby="h-sessions-detail"><h2 id="h-sessions-detail">Session by session</h2>
+          {p.weeks.filter(w => w.sessions?.length).map(w => <details key={w.week} className="ui-acc"><summary>Week {w.week} · {w.module}</summary>
+            <table className="ui-table"><thead><tr><th>Session</th><th>Learning target</th><th>Guided practical</th><th>Evidence</th></tr></thead><tbody>{w.sessions!.map(x => <tr key={x.n}><td>{x.n} · {x.type}<br /><small>{x.topic}</small></td><td>{x.target}</td><td>{x.practical}</td><td>{x.evidence}</td></tr>)}</tbody></table></details>)}
+        </section>}
 
         {sy && !locked && <section id="sessions" className="ui-sec" aria-labelledby="h-sessions"><h2 id="h-sessions">Session by session</h2>
           <p>{sy.sessions.length} sessions. Open a session to see its objectives, its minute-by-minute flow and what you hand in.{p.code === 'FOUND-PSDA' ? ' The 18 class sessions make 36 hours; the other 12 of the 48 hours are 2 hours of self-investigation each week.' : ''}</p>

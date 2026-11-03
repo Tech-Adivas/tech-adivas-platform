@@ -95,3 +95,13 @@ test('the brochure form keeps its trap field inert and shows an error rather tha
   assert.match(c, /inert><input name="contact_extra"/); assert.doesNotMatch(c, /name="website"/);
   assert.match(c, /throw new Error\('We could not prepare the download/);
 });
+
+test('FS-MSE-AI carries all 48 sessions in order (18 SDLC / 10 FDE / 20 Studio), three a week, each fully described', () => {
+  const p = data.find(x => x.code === 'FS-MSE-AI');
+  const s = p.weeks.flatMap(w => w.sessions ?? []);
+  assert.deepEqual(s.map(x => x.n), Array.from({length: 48}, (_, i) => i + 1));
+  assert.ok(p.weeks.every(w => w.sessions.length === 3));
+  for (const t of ['SDLC', 'FDE', 'Studio']) assert.equal(s.filter(x => x.type === t).length, {SDLC: 18, FDE: 10, Studio: 20}[t]);
+  assert.ok(s.every(x => x.topic && x.target.length > 10 && x.practical.length > 10 && x.evidence), 'every session has a target, practical and evidence');
+  assert.ok(!s.some(x => /Evidence:|PRACTICAL:|- [a-z]/.test(JSON.stringify(x))), 'no extraction artefacts');
+});

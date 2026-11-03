@@ -45,7 +45,9 @@ export function validateProgramme(body: any, id: string): string[] {
   if (body.graduates !== undefined && (!Array.isArray(body.graduates) || body.graduates.some((m: unknown) => !text(m, 5, 120)))) out.push('"Graduate with" items must be 5 to 120 characters each.');
   const weeks = Number(String(body.duration).match(/^\d+/)?.[0] ?? 0);
   if (!Array.isArray(body.weeks) || body.weeks.length !== weeks) out.push(`The week plan needs exactly ${weeks} weeks to match the duration.`);
-  else body.weeks.forEach((w: any, i: number) => { if (!w || w.week !== i + 1 || !text(w.module, 3, 120) || !text(w.concepts, 10, 1500) || !text(w.lab, 10, 1200) || !text(w.deliverable, 10, 1200)) out.push(`Week ${i + 1} needs a number in order, a module, concepts, a lab and a deliverable.`); });
+  else body.weeks.forEach((w: any, i: number) => { if (!w || w.week !== i + 1 || !text(w.module, 3, 120) || !text(w.concepts, 10, 1500) || !text(w.lab, 10, 1200) || !text(w.deliverable, 10, 1200)) out.push(`Week ${i + 1} needs a number in order, a module, concepts, a lab and a deliverable.`);
+    if (w && w.sessions !== undefined && (!Array.isArray(w.sessions) || w.sessions.length > 6 || w.sessions.some((x: any) => !x || !text(x.type, 2, 20) || !text(x.topic, 3, 160) || !text(x.target, 5, 500) || !text(x.practical, 5, 500) || !text(x.evidence, 3, 300)))) out.push(`Week ${i + 1} sessions need a type, topic, learning target, practical and evidence (at most 6).`);
+  });
   const a = body.assessment;
   if (a) {
     if (!Array.isArray(a.rows) || !a.rows.length) out.push('Assessment needs at least one row.');
