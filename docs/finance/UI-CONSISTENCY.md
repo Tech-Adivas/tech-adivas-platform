@@ -98,3 +98,9 @@ An authenticated browser tab requested and checked an export of the synthetic le
 ## Header school link — follow-up
 
 School fee payments is now the shorter School fees action with a cross-app arrow, using the same shared compact button style as Sign out. The two actions stay grouped; on phones the financial-year badge occupies its own row. At 1440/1024/768 px the two controls measured 40 px, and at 390/320 px both measured 44 px. Every pair shared the same top position, with no clipped labels or page overflow. Clicking the link in the separate authenticated synthetic test tab opened `/admin/collections` and the Collections heading. The configured school-domain destination is retained and a trailing slash is normalized. No sign-out or financial mutation was performed. Four stylesheet checks and the production build/TypeScript passed.
+
+## Repeat-plan headings — follow-up
+
+Removed Saved repeat plans from the dialog body, leaving one 20 px dialog title. Selecting a plan changes that title to Edit repeat plan and hides the add-plan disclosure. Back restores the list and its title; reopening the dialog clears an earlier edit selection. Initial loading is explicit, and a completed save cannot change the parent dialog's selection after this component has unmounted.
+
+Browser checks at 1440/1024/768/390/320 px found one heading, the compact list (no table), and no horizontal overflow. The edit view, Back, expanded add form and close/reopen path were checked without saving. The active preview is using the shared ui-dialog/list design; no old table layout was observed in this check. Eleven focused stylesheet/workflow checks passed. The production build/TypeScript passed. No financial records or permissions changed.
