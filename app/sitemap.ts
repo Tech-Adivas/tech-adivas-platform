@@ -12,6 +12,7 @@ const tcps = process.env.APP_SURFACE === 'tcps';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteBase();
+  if(process.env.APP_SURFACE==='finance')return [];
   if (tcps) { const {tcpsCourses} = await import('@/lib/sites'); return [...['/', '/tcps/courses', '/tcps/contact', '/tcps/privacy'].map(p => ({url: base + p, changeFrequency: 'monthly' as const, priority: p === '/' ? 1 : 0.7})), ...tcpsCourses.map(c => ({url: `${base}/tcps/courses/${c.id}`, changeFrequency: 'monthly' as const, priority: 0.6}))]; }
   if (corporate) return ['/', '/services', '/readiness', '/contact', '/privacy'].map(p => ({url: base + p, changeFrequency: 'monthly' as const, priority: p === '/' ? 1 : p === '/privacy' ? 0.3 : 0.7}));
   const pages = ['/school', '/school/learning-paths', '/school/courses', '/school/path', '/school/how-you-learn', '/school/certificates', '/school/diagnostic', '/school/proof', '/school/clinic', '/school/admissions', '/school/help', '/school/contact', '/school/sample', '/school/privacy', '/school/routes'];

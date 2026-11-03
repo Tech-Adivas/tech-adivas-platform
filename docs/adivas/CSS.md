@@ -17,7 +17,8 @@ app/styles/
   base.css             fonts, element defaults and rules shared by all websites
   shared.css           page and feature rules used by more than one website, or by no audited page
   for-school.css       /school, /verify, /passport:   sites/school.css, components.css, theme-bright.css
-  for-workspace.css    /learn, /admin, /trainer, /parent, /recruiter, /notifications:   sites/workspace.css, components.css, theme-bright.css
+  for-workspace.css    /learn, /admin, /trainer, /parent, /recruiter, /notifications:   sites/workspace.css, components.css, auth-editorial.css, portal-theme.css
+  for-finance.css      /finance: Bootstrap grid/utilities, shared form/error rules, ui.css, sites/finance.css
   for-corporate.css    /, /services, /readiness, /contact, /privacy, /engineering:   sites/corporate.css, components.css
   sites/               the rules only one website uses (school.css, workspace.css, corporate.css)
   components.css       imports components/*.css (footer, cards, tables, pages, header, forms, buttons, auth, contact, workspace)
@@ -143,3 +144,9 @@ What changed: 1,227 selectors that name a class used nowhere in `app/`, `lib/` o
 - All class names start with `ui-`. No new `!important` and no `:root:root` tricks; `tests/ui-stylesheet.test.mjs` keeps today's counts as a ceiling (they only go down).
 - Phase 1 moved the header and footer (`app/education.tsx`) and the programmes, course and Learning Paths pages onto it. Phase 2 migrates the remaining school pages (home, diagnostic, admissions, proof, clinic, how it works, certificates, contact, help, privacy), then Phase 3 deletes the stacked `school-*.css` layers.
 - Checks after any style change: `node scripts/responsive-audit.mjs` (overflow, clipping, tap targets at five widths, light and dark) and `SHOTS=all node scripts/responsive-audit.mjs <dir>` for before and after screenshots.
+
+## Finance consistency follow-up (3 November 2026)
+
+Finance uses one import in `app/finance/layout.tsx`, through `for-finance.css`. All its screens reuse the school `ui.css` button/panel/control system. Shared `ui-controls`, `ui-input-group`, `ui-nav-link` and `ui-search-form` rules own appearance and interaction states; `--control-height` is the single size token. Finance layout lives in `sites/finance.css`, extracted from the finance-only section of `sites/workspace.css`; no academic route uses those finance selectors. The new ordered entry is required by the user's request to unify finance CSS and avoids loading unrelated workspace/auth overrides.
+
+The root `index.css` still owns the common foundation. Next's compiled chunks are an implementation detail; do not add page-level CSS imports to finance or redefine button/input painting in its layout stylesheet. See `docs/finance/UI-CONSISTENCY.md` for screenshot findings and measured responsive checks.

@@ -971,3 +971,142 @@ html[data-theme=dark] .ui-bf__err{color:#ff8a80}
 .ui-phero--course .ui-eyebrow>a{display:inline-flex;align-items:center;padding:11px 0;margin:-11px 0}   /* 44px tap area, no change to the layout */
 .ui-cx h3 a{display:block;padding:11px 0;margin:-11px 0}   /* 44px tap area for course card titles, same layout */
 .ui-cc h2 a,.ui-courses h2 a{display:block;padding:11px 0;margin:-11px 0}
+
+/* Shared application controls: one sizing rule for school-style financial and staff forms.
+   Use ui-controls on a surface, ui-input-group for adjacent actions and fields. */
+.ui-controls label{display:grid;gap:var(--sp-2);margin:0;font:600 var(--text-sm)/1.5 var(--font-sans);color:var(--color-text);min-width:0}
+.ui-controls input:not([type=checkbox]):not([type=radio]):not([type=hidden]),.ui-controls select{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:var(--control-height);height:var(--control-height);margin:0;padding:0 var(--sp-3);border:1px solid var(--color-line-strong);border-radius:var(--radius-4);background:var(--color-surface);color:var(--color-ink);font:400 var(--text-base)/1.5 var(--font-sans)}
+.ui-controls textarea{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:96px;margin:0;padding:var(--sp-3);border:1px solid var(--color-line-strong);border-radius:var(--radius-4);background:var(--color-surface);color:var(--color-ink);font:400 var(--text-base)/1.5 var(--font-sans)}
+.ui-controls fieldset{border:0;padding:0;min-width:0}
+.ui-controls legend{display:block;width:auto;float:none;padding:0;margin:0 0 var(--sp-2);font:600 var(--text-sm)/1.5 var(--font-sans);color:var(--color-text)}
+.ui-controls :is(input,select,textarea):focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.ui-controls input[type=hidden]{display:none}
+.ui-input-group{display:grid;grid-template-columns:var(--control-height) minmax(0,1fr) var(--control-height);align-items:stretch;min-width:0}
+.ui-controls .ui-input-group>input{border-radius:0;text-align:center;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+html[data-surface] .ui-input-group>.ui-btn{width:var(--control-height);min-width:var(--control-height);height:var(--control-height);min-height:var(--control-height);padding:0;border-radius:0;box-shadow:none}
+html[data-surface] .ui-input-group>.ui-btn:first-child{border-radius:var(--radius-4) 0 0 var(--radius-4);border-right:0}
+html[data-surface] .ui-input-group>.ui-btn:last-child{border-radius:0 var(--radius-4) var(--radius-4) 0;border-left:0}
+.ui-controls .ui-btn.ui-btn--compact{padding-inline:var(--sp-3);min-width:0;min-height:var(--control-height);white-space:normal}
+/* Navigation rows are not call-to-action pills: reserve the selection edge so text never shifts. */
+html[data-surface] .ui-controls .ui-nav-link{display:flex;align-items:center;justify-content:flex-start;gap:var(--sp-3);box-sizing:border-box;width:100%;height:calc(var(--control-height) + var(--sp-2));min-height:calc(var(--control-height) + var(--sp-2));padding:0 var(--sp-3);border-radius:var(--radius-4);border-color:transparent;border-left-width:3px;text-align:left;white-space:normal;font-size:var(--text-md);line-height:1.3;box-shadow:none;background:transparent;color:var(--color-text);transform:none}
+.ui-nav-link>svg{flex-shrink:0}
+.ui-nav-link>span{min-width:0}
+html[data-surface] .ui-controls .ui-nav-link:hover{background:var(--color-line);color:var(--color-ink);border-color:transparent;box-shadow:none;transform:none}
+html[data-surface] .ui-controls .ui-nav-link[aria-current=page]{background:var(--color-brand-soft);color:var(--color-brand);border-color:transparent;border-left-color:var(--color-brand);box-shadow:none}
+html[data-surface] .ui-controls .ui-btn[aria-pressed=true]{background:var(--color-brand-soft);color:var(--color-brand);border-color:var(--color-brand);box-shadow:none}
+.ui-controls .ui-btn:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
+@media(max-width:760px){html[data-surface] .ui-controls .ui-nav-link{width:auto;height:var(--control-height);min-height:var(--control-height);white-space:nowrap}}
+.ui-controls .ui-actions{margin:0}
+
+.ui-search-form{display:flex;align-items:flex-end;gap:var(--sp-3);flex-wrap:wrap;margin:var(--sp-4) 0}
+.ui-search-form>label{flex:1 1 240px;min-width:0}
+.ui-search-form>.ui-btn{flex:none}
+.ui-record-detail{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:480px){.ui-search-form>label,.ui-search-form>.ui-btn{flex-basis:100%;width:100%}}
+
+/* Data-table actions are separate from text and use the same compact variant everywhere. */
+html[data-surface] .ui-controls .ui-btn:is(.ui-btn--table,.ui-btn--utility){min-height:40px;padding:0 var(--sp-3);border-radius:var(--radius-3);font-size:var(--text-sm);line-height:1.3;white-space:normal;box-shadow:none;transform:none}
+html[data-surface] .ui-controls .ui-btn:is(.ui-btn--table,.ui-btn--utility):hover{box-shadow:none;transform:none}
+.ui-table-actions{display:grid;gap:var(--sp-2);min-width:144px;max-width:176px;align-content:start}
+.ui-table-actions>.ui-btn{width:100%}
+.ui-record-list{max-width:100%;overflow-x:auto;margin-block:var(--sp-4)}
+.ui-record-table{min-width:960px;table-layout:fixed}
+.ui-record-table th:nth-child(1){width:11%}.ui-record-table th:nth-child(2){width:17%}.ui-record-table th:nth-child(3){width:15%}.ui-record-table th:nth-child(4){width:14%}.ui-record-table th:nth-child(6){width:18%}
+.ui-controls .ui-record-table :is(th,td){padding:var(--sp-3);border-bottom:1px solid var(--color-line);vertical-align:top;overflow-wrap:anywhere}
+.ui-record-table .ui-record-amount{white-space:normal;font-variant-numeric:tabular-nums}
+.ui-record-amount>small{display:block;font-size:var(--text-xs);color:var(--color-muted);margin-top:var(--sp-1);white-space:normal}
+.ui-record-meta{display:grid;gap:var(--sp-2);font-size:var(--text-sm);line-height:1.5}
+.ui-record-tags{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+.ui-record-tags>span{font-size:var(--text-xs);font-weight:600}
+.ui-status-late{background:var(--color-warn-soft);color:var(--color-warn);padding:var(--sp-1) var(--sp-2);border-radius:var(--radius-2)}
+@media(pointer:coarse){html[data-surface] .ui-controls .ui-btn:is(.ui-btn--table,.ui-btn--utility){min-height:44px}}
+@media(max-width:760px){
+ .ui-record-list{overflow:visible}.ui-record-table,.ui-record-table tbody{display:block;min-width:0;width:100%}
+ .ui-record-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .ui-record-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4);padding-block:var(--sp-4);border-bottom:1px solid var(--color-line)}
+ .ui-controls .ui-record-table td{display:block;min-width:0;padding:0;border:0}
+ .ui-record-table td::before{content:attr(data-label);display:block;margin-bottom:var(--sp-1);font-size:var(--text-xs);font-weight:600;color:var(--color-muted)}
+ .ui-record-person{grid-column:1/-1;grid-row:1}.ui-record-details,.ui-record-actions{grid-column:1/-1}
+ .ui-record-category{grid-column:1/-1}.ui-record-amount{grid-row:2;grid-column:2}.ui-record-date{grid-row:2;grid-column:1}
+ .ui-table-actions{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;max-width:none}
+ html[data-surface] .ui-controls .ui-btn:is(.ui-btn--table,.ui-btn--utility){min-height:44px}
+}
+
+/* Application forms: one layout for finance entry, edit, email and report screens. */
+.ui-controls{--ui-form-width:720px}
+.ui-controls .ui-entry-form{display:block;width:100%;max-width:var(--ui-form-width);margin:0;min-width:0}
+.ui-form-fields,.ui-form-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4);min-width:0;align-items:start}
+.ui-controls .ui-form-group{grid-column:1/-1;margin:0;padding:0;border:0}
+.ui-controls .ui-form-group[hidden]{display:none}
+.ui-form-fields>.ui-field-wide,.ui-form-fields>p,.ui-form-fields>details,.ui-form-fields>fieldset,.ui-form-fields>label:has(textarea),.ui-form-group>label:has(textarea){grid-column:1/-1}
+.ui-controls .ui-entry-form label{gap:var(--sp-2);font-size:var(--text-sm);line-height:1.4;font-weight:600}
+.ui-controls .ui-entry-form :is(input:not([type=hidden]),select){height:var(--control-height);min-height:var(--control-height);border-radius:var(--radius-3);font-size:var(--text-base)}
+.ui-controls .ui-entry-form textarea{min-height:88px;border-radius:var(--radius-3);font-size:var(--text-base);resize:vertical}
+.ui-controls .ui-entry-form p{font-size:var(--text-sm);line-height:1.5;color:var(--color-muted);margin:0}
+.ui-controls .ui-entry-form details{margin:0;padding:var(--sp-3);border:1px solid var(--color-line);border-radius:var(--radius-3);background:var(--color-page)}
+.ui-controls .ui-entry-form summary{padding:0;font-size:var(--text-sm);font-weight:600;line-height:1.5}
+.ui-controls .ui-entry-form details[open]>:not(summary){margin-top:var(--sp-4)}
+.ui-controls .ui-entry-form details label{margin-bottom:var(--sp-3)}
+.ui-form-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--sp-3);grid-column:1/-1;margin-top:var(--sp-5);padding-top:var(--sp-4);border-top:1px solid var(--color-line)}
+html[data-surface] .ui-controls .ui-form-actions>.ui-btn{min-height:44px;padding:0 var(--sp-4);border-radius:var(--radius-3);box-shadow:none;font-size:var(--text-sm)}
+/* Dialogs are surfaces of their own, with no nested card and no marketing CTA spacing. */
+.ui-controls .ui-dialog{box-sizing:border-box;width:min(var(--ui-form-width),calc(100% - 32px));max-width:none;max-height:calc(100svh - 48px);padding:0;margin:auto;border:1px solid var(--color-line);border-radius:var(--radius-5);background:var(--color-surface);color:var(--color-text);box-shadow:0 24px 80px rgb(15 23 42 / .2);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.ui-dialog::backdrop{background:rgb(15 23 42 / .42);backdrop-filter:blur(3px)}
+.ui-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-4);position:sticky;top:0;z-index:3;padding:var(--sp-5);border-bottom:1px solid var(--color-line);background:var(--color-surface)}
+.ui-dialog-kicker{margin:0 0 var(--sp-1);font-size:var(--text-xs);font-weight:600;line-height:1.4;color:var(--color-muted)}
+.ui-controls .ui-dialog-header h2{margin:0;font:700 var(--text-xl)/1.3 var(--font-sans);letter-spacing:-.02em;color:var(--color-ink)}
+html[data-surface] .ui-controls .ui-dialog-close{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:var(--radius-3);box-shadow:none;color:var(--color-muted)}
+.ui-dialog-body{padding:var(--sp-5)}
+.ui-dialog-section{min-width:0}
+.ui-controls .ui-dialog-section>p{margin:0 0 var(--sp-4);font-size:var(--text-sm);line-height:1.5;color:var(--color-muted)}
+.ui-controls .ui-dialog-section>details{margin:var(--sp-4) 0 0;border-top:1px solid var(--color-line)}
+.ui-controls .ui-dialog-section>details>summary{font-size:var(--text-sm);padding:var(--sp-4) 0}
+.ui-controls .ui-dialog-section h3{font-size:var(--text-base);margin:0 0 var(--sp-3)}
+.ui-dialog .ui-form-actions{position:sticky;bottom:0;z-index:2;margin-inline:calc(-1 * var(--sp-5));margin-bottom:calc(-1 * var(--sp-5));padding:var(--sp-4) var(--sp-5);background:var(--color-surface);box-shadow:0 -6px 16px rgb(15 23 42 / .03)}
+@media(max-width:600px){
+ .ui-form-fields,.ui-form-group{grid-template-columns:minmax(0,1fr)}
+ .ui-controls .ui-dialog{width:calc(100% - 16px);max-height:calc(100svh - 16px);border-radius:var(--radius-4)}
+ .ui-dialog-header,.ui-dialog-body{padding:var(--sp-4)}
+ .ui-dialog .ui-form-actions{bottom:0;margin-inline:calc(-1 * var(--sp-4));margin-bottom:calc(-1 * var(--sp-4));padding:var(--sp-3) var(--sp-4)}
+ .ui-form-actions>.ui-btn{flex:1 1 auto}
+}
+
+body:has(.ui-dialog:modal){overflow:hidden}
+.ui-dialog.ui-dialog-stacked .ui-form-actions{position:static;margin-inline:0;margin-bottom:0;padding-inline:0;box-shadow:none}
+.ui-item-list{list-style:none;margin:var(--sp-3) 0;padding:0}
+.ui-item-list>li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--sp-3);padding:var(--sp-4) 0;border-bottom:1px solid var(--color-line)}
+.ui-item-list>li:first-child{padding-top:0}
+.ui-item-list strong,.ui-item-list small{display:block;overflow-wrap:anywhere;line-height:1.5}
+.ui-item-list strong{font-size:var(--text-sm);font-weight:600;color:var(--color-ink)}
+.ui-item-list small{font-size:var(--text-xs);color:var(--color-muted);margin-top:var(--sp-1)}
+.ui-controls .ui-form-intro{max-width:var(--ui-form-width);margin:var(--sp-4) 0}
+.ui-controls .ui-form-intro h3{font-size:var(--text-lg);line-height:1.4;margin:0 0 var(--sp-2);overflow-wrap:anywhere}
+.ui-controls .ui-form-intro p,.ui-controls .ui-form-intro a,.ui-controls .ui-form-help{font-size:var(--text-sm);line-height:1.5;margin:0 0 var(--sp-2);overflow-wrap:anywhere}
+.ui-controls .ui-form-evidence{margin:var(--sp-4) 0;padding:var(--sp-3);border:1px solid var(--color-line);border-radius:var(--radius-3)}
+.ui-controls .ui-form-evidence summary{padding:0;font-size:var(--text-sm);line-height:1.5}
+.ui-controls .ui-form-help{max-width:var(--ui-form-width);margin-bottom:var(--sp-4);color:var(--color-muted)}
+
+/* Secondary management actions have their own space rather than touching a disclosure card. */
+.ui-management{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);margin-top:var(--sp-5);padding-top:var(--sp-5);border-top:1px solid var(--color-line)}
+.ui-controls .ui-management h3{margin:0;font-size:var(--text-base);font-weight:600;line-height:1.4;color:var(--color-ink)}
+.ui-management .ui-actions{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin:0}
+@media(max-width:760px){.ui-management{align-items:stretch;flex-direction:column}.ui-management .ui-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ui-management .ui-btn{min-width:0;width:100%}}
+
+/* File preparation has a separate status row; action buttons never sit in a sentence. */
+.ui-export{margin:var(--sp-4) 0 var(--sp-5);padding:var(--sp-4);border:1px solid var(--color-line);border-radius:var(--radius-3);background:var(--color-page)}
+.ui-export-heading,.ui-export-status{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4)}
+.ui-controls .ui-export h3{margin:0 0 var(--sp-1);font-size:var(--text-sm);font-weight:600;line-height:1.4;color:var(--color-ink)}
+.ui-controls .ui-export p{margin:0;font-size:var(--text-xs);line-height:1.5;color:var(--color-muted)}
+.ui-export .ui-btn{flex:none}
+.ui-export-status{margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px solid var(--color-line)}
+.ui-export-status [role=status]{display:grid;gap:var(--sp-1);min-width:0;font-size:var(--text-sm);line-height:1.5}
+.ui-export-status span,.ui-export-status small{color:var(--color-muted);font-size:var(--text-xs);overflow-wrap:anywhere}
+@media(max-width:600px){.ui-export-heading,.ui-export-status{align-items:stretch;flex-direction:column;gap:var(--sp-3)}.ui-export .ui-btn{width:100%}}
+
+.ui-export-actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2)}
+@media(max-width:600px){.ui-export-actions{display:grid;grid-template-columns:minmax(0,1fr)}}
+
+/* Cross-app links and session actions share one compact header row. */
+.ui-header-actions{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
+.ui-header-actions form{margin:0}
+@media(max-width:760px){.ui-header-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.ui-header-actions .ui-btn{min-width:0;width:100%}}

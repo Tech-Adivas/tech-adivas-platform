@@ -132,5 +132,5 @@ test('the application role can use every counter: a migration grants sequences t
   const sql = readFileSync('gcp/migrations/052_grant_sequences_to_app.sql', 'utf8');
   assert.match(sql, /GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO adivas_app/); assert.match(sql, /ALTER DEFAULT PRIVILEGES FOR ROLE/);
   const withCounters = readdirSync('gcp/migrations').filter(f => /\b(bigserial|serial|GENERATED (ALWAYS|BY DEFAULT) AS IDENTITY)\b/i.test(readFileSync('gcp/migrations/' + f, 'utf8')));
-  for (const f of withCounters) assert.ok(f < '052_grant_sequences_to_app.sql' || f === '052_grant_sequences_to_app.sql', `${f} creates a counter after the grant migration; add a grant for it`);
+  for (const f of withCounters) assert.ok(f <= '052_grant_sequences_to_app.sql' || /GRANT USAGE, SELECT ON SEQUENCE(?:S)? [\w.]+ TO adivas_app/.test(readFileSync('gcp/migrations/' + f, 'utf8')), `${f} creates a counter after the grant migration; add a grant for it`);
 });
