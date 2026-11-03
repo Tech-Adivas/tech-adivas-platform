@@ -41,6 +41,16 @@ All six desktop navigation rows measured 208×56 px at width 1440 and 176×56 px
 
 Overview, Money received, Money paid, Money due, Past entries, Fees/salaries/bills and Change history were visited at 1440 and 390 px. Visible input/select controls were 48 px high. No clipped action labels or whole-page horizontal overflow was detected. Statement rows retain their own horizontal scrolling region.
 
-The new stylesheet ownership checks and existing school stylesheet checks passed. The full suite passed **975 tests**. Production build/type-check status is recorded in `DELIVERY-CHECKS.json` after the final build. This round visually tested the light theme; it does not claim a complete new dark-mode audit or every possible data/translation length.
+The new stylesheet ownership checks and existing school stylesheet checks passed. The full suite passed **978 tests** after the row-action follow-up below. Production build/type-check status is recorded in `DELIVERY-CHECKS.json` after the final build. This round visually tested the light theme; it does not claim a complete new dark-mode audit or every possible data/translation length.
 
 No financial calculations, data migrations, production records, permissions or DNS changed. Existing deployment and school-payment-link requirements remain.
+
+## Money due row actions — follow-up
+
+The latest screenshot showed Change date inside the detail text and Record money out wrapping below it. Money due now has a dedicated Actions column with compact, evenly spaced buttons. Details are stacked separately, with a clear Late label. The amount column says Still due and shows the unpaid balance; partial payments also show the original total. Past entries retain their recorded amounts and history flags.
+
+The shared `ui.css` owns the table, metadata and compact action styles. Below 761 px, rows become labelled cards with their own action area. There are no employee/student-specific dimensions or row-count assumptions. Existing server pagination remains in use.
+
+Browser checks at 1440, 1024 and 768 px found 40 px action buttons; at 390 and 320 px they measured 44 px. At all five widths, buttons fit their action cell, labels were not clipped, details contained no buttons, and the page had no horizontal overflow. Narrow desktop/tablet tables retain an internal horizontal scroll region.
+
+Record money out opened the selected synthetic employee's payment form with ₹10,000.00 still due. Change date opened that employee's current date (1 November 2026) and a blank reason field. Neither form was submitted. Three rendering regressions cover partial payments, unknown amounts, review-only access and preserved history flags. Full suite: **978 passed, 0 failed**; production build and TypeScript checks passed. These checks used local synthetic data and do not claim a new production load test or complete dark-theme audit.
