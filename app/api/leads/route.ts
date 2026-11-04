@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     if (action === 'create') {                       // public: a visitor asking for fees, a demo, counselling or a callback
       if (s(b.website)) return json({ok: true});     // honeypot field: bots fill it, people never see it
       const ip = networkKey(request);
-      if (await limited('lead:' + ip, ip === 'gateway' ? 200 : 6, 3600000)) throw new Denied(403, 'Too many requests. Please try again later or call us.');
+      if (await limited('lead:' + ip, ip === 'gateway' ? 200 : 6, 3600000)) throw new Denied(429, 'Too many requests. Please try again later or call us.');
       await createLead(db, b);
       return json({ok: true});                       // identical response whether or not a duplicate existed
     }
