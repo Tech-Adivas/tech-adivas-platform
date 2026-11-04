@@ -2,6 +2,8 @@ import type {Db} from './db-types';
 import {notify, recipientsWith} from './notifications';
 import {Denied, audit, can, requirePermission, type Actor} from './rbac';
 import {buildSchedule, checkSchedule, dayStart, type Instalment} from './instalments';
+import {institute, instituteGstin} from './institute';
+import {rupeesInWords} from './money-words';
 
 /** Largest single fee or invoice, in whole rupees. */
 export const MAX_FEE = 10_000_000;
@@ -598,4 +600,35 @@ export async function batchChoices(db: Db, actor: Actor | null) {
   return (await db.prepare(`SELECT b.id,b.code,b.course_id,c.title AS course,b.status,
       (SELECT count(*)::int FROM batch_members m JOIN students s ON s.id=m.student_id AND s.role='learner' AND s.active=1 WHERE m.batch_id=b.id AND m.status='active' AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.student_id=s.id AND i.course_id=b.course_id AND i.status<>'cancelled')) AS unbilled
     FROM batches b JOIN courses c ON c.id=b.course_id WHERE b.status IN ('planned','open','running') ORDER BY b.starts_on DESC LIMIT 60`).all<any>()).results.map(b => ({...b, unbilled: num(b.unbilled)}));
+}
+
+
+/**
+ * Everything the printed invoice or receipt shows, in the layout of the institute's invoice template. Shown to Finance staff, to the learner it is billed to, and to a linked parent
+ * (the verified link is the authorisation). Anyone else gets the same "not found" as for an invoice that does not exist.
+ */
+export async function invoiceDocument(db: Db, actor: Actor | null, invoiceId: string, childId = '') {
+  if (!actor) throw new Denied(403, 'Sign in to continue.');
+  const row = await db.prepare(`SELECT ${INVOICE_COLS},s.name AS learner,s.email AS learner_email,s.phone AS learner_phone,s.place AS learner_place ${INVOICE_FROM} JOIN students s ON s.id=i.student_id WHERE i.id=?`).bind(invoiceId).first<any>();
+  let allowed = !!row && (row.student_id === actor.id || await can(db, actor, 'invoices.read_all'));
+  if (row && !allowed && actor.role === 'parent' && childId === row.student_id) allowed = !!(await db.prepare('SELECT 1 AS ok FROM guardianships WHERE guardian_id=? AND student_id=? AND revoked_at IS NULL').bind(actor.id, row.student_id).first());
+  if (!row || !allowed) throw new Denied(404, 'Invoice not found.');
+  const base = withTotals(row), sched = (await scheduleOf(db, [invoiceId])).get(invoiceId) ?? [];
+  const payments = (await db.prepare('SELECT p.kind,p.amount,p.method,p.reference,p.received_on,p.receipt_no,c.status AS clearance FROM invoice_payments p LEFT JOIN payment_clearances c ON c.payment_id=p.id WHERE p.invoice_id=? ORDER BY p.received_on,p.created').bind(invoiceId).all<any>()).results
+    .map(p => ({kind: p.kind as string, amount: num(p.amount), method: p.method as string, reference: (p.reference || '') as string, received_on: num(p.received_on), receipt_no: p.receipt_no as string, clearance: (p.clearance ?? null) as string | null}));
+  const app = await db.prepare('SELECT reference FROM applications WHERE student_id=? AND course_id=? ORDER BY created DESC LIMIT 1').bind(row.student_id, row.course_id).first<any>();
+  const batch = await db.prepare("SELECT b.code FROM batch_members m JOIN batches b ON b.id=m.batch_id WHERE m.student_id=? AND b.course_id=? AND m.status='active' ORDER BY m.joined DESC LIMIT 1").bind(row.student_id, row.course_id).first<any>();
+  const pct = num(row.gst_percent), list = num(row.list_amount ?? row.amount), total = num(row.amount);
+  const listBase = pct > 0 ? Math.round(list * 100 / (100 + pct)) : list, nowBase = num(row.base_amount ?? row.amount), discount = Math.max(0, listBase - nowBase), tax = num(row.gst_amount);
+  const next = sched.find(x => x.balance > 0) ?? sched.at(-1), received = base.paid - base.refunded;
+  return {
+    id: invoiceId, invoice_no: row.invoice_no as string, status: row.status as string, issued_on: num(row.created), due_on: next ? next.due_on : null,
+    learner: {name: row.learner as string, email: row.learner_email as string, phone: (row.learner_phone || '') as string, place: (row.learner_place || '') as string},
+    admission_ref: (app?.reference || '') as string, course: row.title as string, batch: (batch?.code || '') as string,
+    fee_period: sched.length ? {from: sched[0].due_on, to: sched[sched.length - 1].due_on} : null,
+    lines: [{particular: `${row.title} · course fee`, qty: 1, rate: listBase, amount: listBase}],
+    subtotal: listBase, discount, gst_percent: pct, tax, total, received, balance: base.balance, words: rupeesInWords(total),
+    instalments: sched, payments, voided: row.void_reason ? String(row.void_reason) : '',
+    institute: {...institute, gstin: instituteGstin()},
+  };
 }

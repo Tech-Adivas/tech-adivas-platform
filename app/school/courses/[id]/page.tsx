@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import '@/app/course-enquiry.css';
 import {CourseFee} from '@/app/course-fee';
+import {EnrolOnline} from '@/app/enrol-online';
 import {CourseOffers} from '@/app/course-offers';
 import {publicFees} from '@/lib/public-fees';
 import {FEE_NOTE} from '@/lib/fee-format';
@@ -61,7 +62,7 @@ export default async function CoursePage({params}: Props) {
         <p className="ui-eyebrow"><a href={'/school/courses?category=' + cat}>{catLabel}</a> <span className="ui-chip">{levelLabel(course.level)}</span>{status && <span className={'ui-chip' + (content?.status !== 'approved' ? ' is-draft' : '')}>{status}</span>}</p>
         <h1>{flagshipH1(course.id) ?? course.title}</h1>
         <p className="ui-lede">{content?.oneLineOutcome || course.summary}</p>
-        <div className="ui-actions"><a className="ui-btn" href="#request">Get fees and batch dates</a><WhatsAppCta kind="course" course={course.title} courseId={course.id} label="Ask on WhatsApp" className="ui-btn ui-btn--ghost" /></div>
+        <div className="ui-actions"><EnrolOnline courseId={course.id} /><a className="ui-btn" href="#request">Get fees and batch dates</a><WhatsAppCta kind="course" course={course.title} courseId={course.id} label="Ask on WhatsApp" className="ui-btn ui-btn--ghost" /></div>
         </div>
         <div className="ui-hero-art" aria-hidden="true"><div className="ui-hero-art__card"><span className="ui-hero-art__glow" />{courseArt(course.id, 'ui-hero-art__svg')}</div>
           </div>
