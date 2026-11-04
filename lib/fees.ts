@@ -626,7 +626,7 @@ export async function invoiceDocument(db: Db, actor: Actor | null, invoiceId: st
   return {
     id: invoiceId, invoice_no: row.invoice_no as string, status: row.status as string, issued_on: num(row.created), due_on: next ? next.due_on : null,
     learner: {name: row.learner as string, email: row.learner_email as string, phone: (row.learner_phone || '') as string, place: (row.learner_place || '') as string},
-    admission_ref: (app?.reference || '') as string, course: row.title as string, batch: (batch?.code || '') as string,
+    admission_ref: (app?.reference || 'ADV-' + String(row.student_id).replace(/-/g, '').slice(0, 8).toUpperCase()) as string, course: row.title as string, batch: (batch?.code || '') as string,
     fee_period: sched.length ? {from: sched[0].due_on, to: sched[sched.length - 1].due_on} : null,
     lines: [{particular: `${row.title} · course fee`, qty: 1, rate: listBase, amount: listBase}],
     subtotal: listBase, discount, gst_percent: pct, tax, total, received, balance: base.balance, words: rupeesInWords(total),

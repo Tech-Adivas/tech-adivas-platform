@@ -44,7 +44,7 @@ export function LeadForm({courseId, courseTitle, entry = 'course-page', context 
     e.preventDefault();
     const f = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null);   // the button pressed is included, so with `twoWay` it names the request type
     const c = V.check({
-      name: V.name(f.get('name'), 'Your name'), phone: V.mobile(f.get('phone')), email: V.email(verify ? email : f.get('email') ?? '', {required: verify}),
+      name: V.name(f.get('name'), 'Your name'), phone: V.mobile(f.get('phone')), email: V.email(verify ? email : f.get('email') ?? '', {required: verify || !twoWay}),
       ...(verify ? {organisation: V.placeName(f.get('organisation'), 'School, college or organisation', 150), place: V.placeName(f.get('place'), 'Place')} : {}),
     });
     const found: Record<string, string> = c.ok ? {} : {...c.errors};
@@ -83,7 +83,7 @@ export function LeadForm({courseId, courseTitle, entry = 'course-page', context 
           {vMsg && <p className="lf-sub" role="status">{vMsg}</p>}</div>}
         <label>School, college or organisation<input name="organisation" required maxLength={150} autoComplete="organization" {...aria('lf-e-organisation', errs.organisation)} /><FieldError id="lf-e-organisation" error={errs.organisation} /></label>
         <label>Place (town or city)<input name="place" required maxLength={100} autoComplete="address-level2" {...aria('lf-e-place', errs.place)} /><FieldError id="lf-e-place" error={errs.place} /></label>
-      </> : twoWay ? null : <label>Email (optional)<input name="email" type="email" maxLength={254} autoComplete="email" {...aria('lf-e-email', errs.email)} /><FieldError id="lf-e-email" error={errs.email} /></label>}
+      </> : twoWay ? null : <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" {...aria('lf-e-email', errs.email)} /><FieldError id="lf-e-email" error={errs.email} /></label>}
       {verify && <p className="lf-sub">Your mobile number is checked for format only. A counsellor will confirm it when they call you.</p>}
       {twoWay ? <input type="hidden" name="pref" value="phone" /> : <>
       <label>Best way to reach you<select name="pref" defaultValue="phone"><option value="phone">Phone call</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option></select></label>
