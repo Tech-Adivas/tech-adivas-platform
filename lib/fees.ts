@@ -130,7 +130,7 @@ export async function getInvoice(db: Db, actor: Actor | null, id: string) {
     .map(p => ({...p, amount: num(p.amount), received_on: num(p.received_on), created: num(p.created), recorded_by: staff ? p.recorded_by : undefined}));
   const instalments = (await scheduleOf(db, [id])).get(id) ?? [];
   const concessions = staff ? (await db.prepare('SELECT c.id,c.kind,c.amount,c.reason,c.status,c.created,c.decided_at,c.requested_by AS requested_by_id,r.name AS requested_by,d.name AS decided_by FROM invoice_concessions c JOIN students r ON r.id=c.requested_by LEFT JOIN students d ON d.id=c.decided_by WHERE c.invoice_id=? ORDER BY c.created').bind(id).all<any>()).results.map(c => ({...c, amount: num(c.amount), created: num(c.created), decided_at: c.decided_at == null ? null : num(c.decided_at)})) : [];
-  return {...withTotals(row), ...(staff ? {} : {learner: undefined, learner_email: undefined}), list_amount: num(row.list_amount ?? row.amount), me: actor.id, payments, instalments, concessions};
+  return {...withTotals(row), ...(staff ? {} : {learner: undefined, learner_email: undefined}), list_amount: num(row.list_amount ?? row.amount), me: actor.id, institute: {gstin: process.env.INSTITUTE_GSTIN || ''}, payments, instalments, concessions};
 }
 
 export type InvoiceOptions = {planId?: string; startOn?: unknown; dueOn?: unknown; instalments?: unknown; gstPercent?: unknown; taxMode?: unknown};
@@ -219,6 +219,7 @@ export async function recordPayment(db: Db, actor: Actor | null, invoiceId: stri
         SELECT ?,i.id,'payment',?,?,?,?,?,?,?,? FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id WHERE i.id=? AND i.status='due' AND ? <= i.amount - t.paid`)
         .bind(id, v.amount, v.method, v.reference, v.note, v.receivedOn, receipt, actor!.id, now, invoiceId, v.amount),
       db.prepare("UPDATE invoices SET status='paid' WHERE id=? AND status='due' AND amount <= (SELECT paid FROM invoice_totals WHERE invoice_id=?)").bind(invoiceId, invoiceId),
+      ...(v.method === 'cheque' ? [db.prepare("INSERT INTO payment_clearances(payment_id,status,created) SELECT ?,'pending',? WHERE EXISTS (SELECT 1 FROM invoice_payments WHERE id=?)").bind(id, now, id)] : []),
     ]) as typeof done;
   } catch (e) { if (isDuplicate(e)) throw new Denied(409, 'This reference was already recorded for this invoice.'); throw e; }
   if (done[0]?.meta?.changes === 0) {
@@ -227,6 +228,7 @@ export async function recordPayment(db: Db, actor: Actor | null, invoiceId: stri
   }
   const after = await db.prepare('SELECT i.status,i.amount,t.paid FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id WHERE i.id=?').bind(invoiceId).first<any>();
   await audit(db, actor!, 'payment-record', invoiceId, {payment: id, receipt, amount: v.amount, method: v.method, reference: v.reference, balanceAfter: Math.max(0, num(after.amount) - num(after.paid)), status: after.status});
+  await notify(db, [inv.student_id], {kind: 'fees.receipt', title: `Payment received: ₹${v.amount.toLocaleString('en-IN')}`, body: `Receipt ${receipt}${v.method === 'cheque' ? '. The cheque is subject to clearance.' : ''} Balance to pay: ₹${Math.max(0, num(after.amount) - num(after.paid)).toLocaleString('en-IN')}.`, link: '/learn/fees', dedupeKey: `receipt:${id}`}, now);
   return {id, receiptNo: receipt, status: after.status as string, balance: Math.max(0, num(after.amount) - num(after.paid))};
 }
 
@@ -473,4 +475,106 @@ export async function agreedFee(db: Db, actor: Actor | null, email: string, cour
   const row = await db.prepare(`SELECT a.fee_amount,a.fee_confirmed,cf.amount AS course_fee FROM applications a LEFT JOIN students s ON s.id=a.student_id LEFT JOIN leads l ON l.id=a.lead_id LEFT JOIN course_fees cf ON cf.course_id=a.course_id
     WHERE a.course_id=? AND a.status IN ('approved','enrolled') AND lower(coalesce(s.email,l.email))=lower(?) ORDER BY a.decided_at DESC NULLS LAST LIMIT 1`).bind(courseId, email).first<any>();
   return {agreed: row?.fee_amount == null ? null : num(row.fee_amount), confirmed: !!row && num(row.fee_confirmed) > 0, courseFee: row?.course_fee == null ? null : num(row.course_fee)};
+}
+
+
+// ---- cheque clearance, learner fee pages, bulk invoicing, collection report, daily digest -----------------------------------
+/** What a learner (or their parent) may see about their own fees: invoices, schedule, receipts and refunds. Names of staff are left out. */
+export async function feesOf(db: Db, studentId: string) {
+  const invs = (await db.prepare(`SELECT ${INVOICE_COLS} ${INVOICE_FROM} WHERE i.student_id=? ORDER BY i.created DESC`).bind(studentId).all()).results.map(withTotals) as any[];
+  const ids = invs.map(i => i.id), sched = await scheduleOf(db, ids);
+  const pays = ids.length ? (await db.prepare('SELECT p.invoice_id,p.kind,p.amount,p.method,p.received_on,p.receipt_no,c.status AS clearance FROM invoice_payments p LEFT JOIN payment_clearances c ON c.payment_id=p.id WHERE p.invoice_id = ANY(?::text[]) ORDER BY p.received_on').bind(ids).all<any>()).results : [];
+  const out = invs.map(i => ({id: i.id, invoice_no: i.invoice_no, course: i.title, status: i.status, created: i.created, amount: i.amount, list_amount: num(i.list_amount ?? i.amount), base_amount: num(i.base_amount ?? i.amount), gst_percent: num(i.gst_percent), gst_amount: num(i.gst_amount), paid: i.paid, refunded: i.refunded, balance: i.balance, instalments: sched.get(i.id) ?? [],
+    payments: pays.filter(p => p.invoice_id === i.id).map(p => ({kind: p.kind, amount: num(p.amount), method: p.method, received_on: num(p.received_on), receipt_no: p.receipt_no, clearance: p.clearance ?? null}))}));
+  return {invoices: out, totals: {billed: out.filter(i => i.status !== 'cancelled').reduce((a, i) => a + i.amount, 0), paid: out.reduce((a, i) => a + i.paid - i.refunded, 0), balance: out.reduce((a, i) => a + i.balance, 0)}};
+}
+export async function myFees(db: Db, actor: Actor | null) {
+  if (!actor || actor.role !== 'learner') throw new Denied(403, 'This page is for learners.');
+  return feesOf(db, actor.id);
+}
+
+/** Cheques waiting for the bank to clear them. */
+export async function pendingClearances(db: Db, actor: Actor | null) {
+  await requirePermission(db, actor, 'invoices.write');
+  return (await db.prepare(`SELECT p.id,p.amount,p.reference,p.received_on,p.receipt_no,i.invoice_no,s.name AS learner,co.title AS course,c.created FROM payment_clearances c JOIN invoice_payments p ON p.id=c.payment_id JOIN invoices i ON i.id=p.invoice_id JOIN students s ON s.id=i.student_id JOIN courses co ON co.id=i.course_id WHERE c.status='pending' ORDER BY p.received_on`).all<any>()).results
+    .map(r => ({...r, amount: num(r.amount), received_on: num(r.received_on), created: num(r.created)}));
+}
+export async function decideClearance(db: Db, actor: Actor | null, paymentId: string, verdict: unknown, note: unknown) {
+  await requirePermission(db, actor, 'invoices.write');
+  if (verdict !== 'cleared' && verdict !== 'bounced') throw new Denied(400, 'Choose cleared or bounced.');
+  const why = typeof note === 'string' ? note.trim().slice(0, 300) : '';
+  if (verdict === 'bounced' && why.length < 5) throw new Denied(400, 'Say why it bounced (at least 5 characters).');
+  const p = await db.prepare('SELECT i.student_id,p.amount,p.receipt_no,p.invoice_id FROM invoice_payments p JOIN invoices i ON i.id=p.invoice_id WHERE p.id=?').bind(paymentId).first<any>();
+  if (!p) throw new Denied(404, 'Payment not found.');
+  try { await db.prepare('SELECT payment_clearance_decide(?,?,?,?) AS ok').bind(paymentId, verdict, actor!.id, why).first(); }
+  catch (e) {
+    const m = e instanceof Error ? e.message : '';
+    if (m.includes('clearance_missing')) throw new Denied(409, 'This payment is not waiting for clearance.');
+    if (m.includes('clearance_decided')) throw new Denied(409, 'This cheque has already been decided.');
+    if (m.includes('clearance_refunded')) throw new Denied(409, 'Money from this invoice has already been refunded, so the cheque cannot be marked bounced here.');
+    throw e;
+  }
+  await audit(db, actor!, verdict === 'cleared' ? 'cheque-cleared' : 'cheque-bounced', p.invoice_id, {payment: paymentId, receipt: p.receipt_no, amount: num(p.amount), note: why});
+  if (verdict === 'bounced') await notify(db, [p.student_id], {kind: 'fees.bounced', title: `A cheque of ₹${num(p.amount).toLocaleString('en-IN')} was returned by the bank`, body: `Receipt ${p.receipt_no}. Please contact the office to pay again.`, link: '/learn/fees', dedupeKey: `bounced:${paymentId}`});
+  return {ok: true};
+}
+
+/**
+ * Raises invoices for everyone in a batch who does not already have an open invoice for its course. The amount is the fee agreed at admission, else the course fee.
+ * With dryRun it only lists who would be billed, so it can be checked first. Each learner is handled on their own: one problem never stops the rest.
+ */
+export async function bulkInvoice(db: Db, actor: Actor | null, input: {batchId?: unknown; planId?: unknown; startOn?: unknown; gstPercent?: unknown; taxMode?: unknown; dryRun?: unknown}) {
+  await requirePermission(db, actor, 'invoices.write');
+  const batchId = typeof input.batchId === 'string' ? input.batchId : '';
+  const b = await db.prepare('SELECT id,code,course_id FROM batches WHERE id=?').bind(batchId).first<any>();
+  if (!b) throw new Denied(404, 'Batch not found.');
+  const members = (await db.prepare(`SELECT s.id,s.name,s.email,coalesce(a.fee_amount, cf.amount) AS fee, a.fee_amount AS agreed FROM batch_members m JOIN students s ON s.id=m.student_id AND s.role='learner' AND s.active=1
+    LEFT JOIN applications a ON a.id=m.application_id LEFT JOIN course_fees cf ON cf.course_id=?
+    WHERE m.batch_id=? AND m.status='active' AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.student_id=s.id AND i.course_id=? AND i.status<>'cancelled') ORDER BY s.name`).bind(b.course_id, batchId, b.course_id).all<any>()).results;
+  const plan = members.map(m => ({id: m.id, name: m.name, email: m.email, amount: m.fee == null ? null : num(m.fee), source: m.agreed != null ? 'agreed fee' : m.fee != null ? 'course fee' : 'no fee set'}));
+  if (input.dryRun === true) return {batch: b.code, dryRun: true, learners: plan};
+  const created: {name: string; invoiceNo: string; amount: number}[] = [], skipped: {name: string; reason: string}[] = [];
+  for (const m of plan) {
+    if (m.amount == null) { skipped.push({name: m.name, reason: 'No fee is set for this course or learner.'}); continue; }
+    try { const r = await createInvoice(db, actor, m.id, b.course_id, m.amount, '', {planId: typeof input.planId === 'string' && input.planId ? input.planId : undefined, startOn: input.startOn, gstPercent: input.gstPercent, taxMode: input.taxMode}); created.push({name: m.name, invoiceNo: r.invoiceNo, amount: m.amount}); }
+    catch (e) { skipped.push({name: m.name, reason: e instanceof Denied ? e.message : 'Could not be raised.'}); }
+  }
+  await audit(db, actor!, 'invoice-bulk', batchId, {created: created.length, skipped: skipped.length});
+  return {batch: b.code, dryRun: false, created, skipped};
+}
+
+/** Money received and returned between two days, by day, person and payment method: the cash handed over each day and what to expect in the bank. */
+export async function collectionReport(db: Db, actor: Actor | null, from: unknown, to: unknown) {
+  await requirePermission(db, actor, 'invoices.read_all');
+  const f = dayStart(from), t = dayStart(to);
+  if (f === null || t === null || t < f || t - f > 400 * DAY) throw new Denied(400, 'Choose a start and end date (at most 13 months apart).');
+  const rows = (await db.prepare(`SELECT to_char(to_timestamp(p.received_on/1000.0) AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS day, s.name AS person, p.method,
+      coalesce(sum(p.amount) FILTER (WHERE p.kind='payment' AND c.status IS DISTINCT FROM 'bounced'),0)::bigint AS received, coalesce(sum(p.amount) FILTER (WHERE p.kind='refund'),0)::bigint AS refunded,
+      count(*) FILTER (WHERE p.kind='payment' AND c.status IS DISTINCT FROM 'bounced')::int AS receipts, count(*) FILTER (WHERE c.status='pending')::int AS uncleared
+    FROM invoice_payments p JOIN students s ON s.id=p.recorded_by LEFT JOIN payment_clearances c ON c.payment_id=p.id WHERE p.received_on >= ? AND p.received_on < ? GROUP BY 1,2,3 ORDER BY 1 DESC,2,3`).bind(f, t + DAY).all<any>()).results
+    .map(r => ({day: r.day, person: r.person, method: r.method, received: num(r.received), refunded: num(r.refunded), receipts: num(r.receipts), uncleared: num(r.uncleared), net: num(r.received) - num(r.refunded)}));
+  const byMethod: Record<string, number> = {}; for (const r of rows) byMethod[r.method] = (byMethod[r.method] ?? 0) + r.net;
+  await audit(db, actor!, 'collection-report', `${from}:${to}`);
+  return {rows, byMethod, total: rows.reduce((a, r) => a + r.net, 0)};
+}
+
+/** One message a day to Finance: how much is overdue, how many learners, and cheques waiting more than a week. Sent once per day however often the job runs. */
+export async function notifyFinanceDigest(db: Db, now = Date.now()) {
+  const t = todayStart(now);
+  const o = await db.prepare(`SELECT count(*)::int AS n, count(DISTINCT i.student_id)::int AS learners, coalesce(sum(x.amount - x.paid_amount),0)::bigint AS owed FROM invoice_instalment_status x JOIN invoices i ON i.id=x.invoice_id AND i.status='due' WHERE x.paid_amount < x.amount AND x.due_on < ?`).bind(t).first<any>();
+  const ch = await db.prepare("SELECT count(*)::int AS n FROM payment_clearances c WHERE c.status='pending' AND c.created < ?").bind(now - 7 * DAY).first<any>();
+  if (!num(o?.n) && !num(ch?.n)) return {sent: 0};
+  const day = new Date(t + IST).toISOString().slice(0, 10), parts: string[] = [];
+  if (num(o?.n)) parts.push(`${num(o.n)} instalment${num(o.n) === 1 ? ' is' : 's are'} overdue from ${num(o.learners)} learner${num(o.learners) === 1 ? '' : 's'}: ₹${num(o.owed).toLocaleString('en-IN')} to collect`);
+  if (num(ch?.n)) parts.push(`${num(ch.n)} cheque${num(ch.n) === 1 ? ' has' : 's have'} waited more than a week for clearance`);
+  const sent = await notify(db, await recipientsWith(db, 'invoices.write'), {kind: 'fees.digest', title: 'Fees: ' + parts[0], body: parts.join('. ') + '.', link: '/admin/invoices', dedupeKey: `fees-digest:${day}`}, now);
+  return {sent};
+}
+
+/** Batches that can be billed in one go, with how many members have no open invoice yet. */
+export async function batchChoices(db: Db, actor: Actor | null) {
+  await requirePermission(db, actor, 'invoices.write');
+  return (await db.prepare(`SELECT b.id,b.code,b.course_id,c.title AS course,b.status,
+      (SELECT count(*)::int FROM batch_members m JOIN students s ON s.id=m.student_id AND s.role='learner' AND s.active=1 WHERE m.batch_id=b.id AND m.status='active' AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.student_id=s.id AND i.course_id=b.course_id AND i.status<>'cancelled')) AS unbilled
+    FROM batches b JOIN courses c ON c.id=b.course_id WHERE b.status IN ('planned','open','running') ORDER BY b.starts_on DESC LIMIT 60`).all<any>()).results.map(b => ({...b, unbilled: num(b.unbilled)}));
 }
