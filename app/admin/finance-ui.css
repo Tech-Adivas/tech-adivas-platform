@@ -1,0 +1,87 @@
+/* Finance screens in the school app: one look for tabs, filters, tables, forms, buttons and detail panels. Scoped to .fin-page so no other screen changes. */
+.fin-page{--fin-gap:20px}
+.fin-page>*+*{margin-top:var(--fin-gap)!important}
+.fin-page .ds-head{margin-bottom:4px}
+
+/* Selected state for every segmented filter (the buttons carry aria-pressed, not a class) */
+.shell .fin-page .ds-seg{padding:4px;gap:2px;border-radius:12px;background:var(--color-page);border:1px solid var(--color-line);flex-wrap:wrap}
+.shell .fin-page .ds-seg button{min-height:36px;padding:0 14px;border-radius:9px;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;gap:8px;transition:background .15s,color .15s}
+.shell .fin-page .ds-seg button:hover{color:var(--ds-ink)}
+.shell .fin-page .ds-seg button[aria-pressed=true]{background:var(--color-surface);color:var(--ds-brand);box-shadow:var(--ds-shadow);outline:1px solid var(--color-line)}
+.fin-page .ds-seg .fin-count{min-width:22px;padding:1px 7px;border-radius:999px;background:var(--color-line);color:var(--ds-ink);font-size:.75rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.fin-page .ds-seg button[aria-pressed=true] .fin-count{background:var(--ds-brand);color:#fff}
+
+/* Page tabs: underline, with a count badge */
+.fin-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--color-line);margin-bottom:0}
+.shell .fin-page .fin-tabs button{margin:0 0 -1px;min-height:44px;padding:0 16px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--ds-muted);font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.shell .fin-page .fin-tabs button:hover{color:var(--ds-ink)}
+.shell .fin-page .fin-tabs button[aria-selected=true]{color:var(--ds-brand);border-bottom-color:var(--ds-brand)}
+.fin-tabs .fin-count{min-width:20px;padding:1px 7px;border-radius:999px;background:var(--color-line);font-size:.72rem;font-weight:700;color:var(--ds-ink);text-align:center}
+.fin-tabs .fin-count.alert{background:var(--ds-brand);color:#fff}
+
+/* KPI strip */
+.fin-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.fin-kpis .ds-stat{height:100%}
+
+/* Toolbar above a table */
+.fin-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.fin-toolbar .grow{flex:1 1 260px;max-width:420px}
+.fin-page input[type=text],.fin-page input[type=email],.fin-page input[type=number],.fin-page input[type=date],.fin-page select,.fin-page textarea{min-height:42px;padding:0 12px;border:1px solid var(--color-line-strong);border-radius:10px;background:var(--color-surface);color:var(--ds-ink);font:inherit;width:100%;box-sizing:border-box}
+.fin-page textarea{padding:10px 12px;min-height:84px}
+.fin-page input:focus-visible,.fin-page select:focus-visible,.fin-page textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--ds-brand) 35%,transparent);outline-offset:1px;border-color:var(--ds-brand)}
+
+/* Tables */
+.fin-page .dk-scroll{border:1px solid var(--color-line);border-radius:12px;background:var(--color-surface);max-height:70vh}
+.fin-page .dk-table{border-collapse:separate;border-spacing:0;font-size:.92rem}
+.fin-page .dk-table thead th{position:sticky;top:0;z-index:1;background:var(--color-page);padding:12px 14px;border-bottom:1px solid var(--color-line);font-size:.72rem;letter-spacing:.07em;color:var(--ds-muted);white-space:nowrap}
+.fin-page .dk-table td{padding:13px 14px;vertical-align:middle}
+.fin-page .dk-table tbody tr:last-child td{border-bottom:0}
+.fin-page .dk-table tbody tr:hover td{background:color-mix(in srgb,var(--ds-brand) 4%,var(--color-surface))}
+.fin-page .dk-table td small{display:block;margin-top:2px;color:var(--ds-muted);font-size:.8rem}
+.fin-page .dk-table .strong{font-weight:700;color:var(--ds-ink);white-space:nowrap}
+.fin-page .dk-table td.act,.fin-page .dk-table th.act{text-align:right;white-space:nowrap;width:1%}
+.fin-total{margin:12px 2px 0;color:var(--ds-muted);font-size:.9rem;display:flex;gap:18px;flex-wrap:wrap}
+.fin-total b{color:var(--ds-ink)}
+
+/* Buttons: one primary, one secondary, one small */
+.fin-page button:not(.ds-seg button):not(.fin-tabs button):not(th button):not(.fin-plain),.fin-page a.fin-btn{min-height:40px;padding:0 18px;border-radius:10px;border:1px solid var(--ds-brand);background:var(--ds-brand);color:#fff;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.fin-page button.sec:not(.ds-seg button):not(.fin-tabs button):not(th button),.fin-page button.ds-btn:not(.ds-seg button):not(.fin-tabs button):not(th button){background:var(--color-surface);color:var(--ds-ink);border-color:var(--color-line-strong)}
+.fin-page button.sec:not(.ds-seg button):not(.fin-tabs button):not(th button):hover,.fin-page button.ds-btn:not(.ds-seg button):not(.fin-tabs button):not(th button):hover{border-color:var(--ds-brand);color:var(--ds-brand)}
+.fin-page button.sm:not(.ds-seg button):not(.fin-tabs button):not(th button){min-height:34px;padding:0 12px;font-size:.88rem}
+.fin-page button:disabled:not(th button){opacity:.55;cursor:not-allowed}
+.fin-page button:focus-visible{outline:3px solid color-mix(in srgb,var(--ds-brand) 40%,transparent);outline-offset:2px}
+.fin-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* Forms: labels above, two columns on wide screens, required marked */
+.fin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;max-width:820px;align-items:start}
+.fin-form>.wide,.fin-form>p,.fin-form>.fin-note{grid-column:1/-1}
+.fin-form label,.fin-field{display:grid;gap:6px;font-weight:600;font-size:.88rem;color:var(--ds-ink)}
+.fin-form .hint,.fin-note{font-weight:400;color:var(--ds-muted);font-size:.84rem;margin:0}
+@media(max-width:720px){.fin-form{grid-template-columns:1fr}}
+
+/* Detail panel */
+.fin-detail-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.fin-detail-head h2{margin:0}
+.fin-amounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.fin-amounts>div{padding:12px 14px;border:1px solid var(--color-line);border-radius:12px;background:var(--color-page)}
+.fin-amounts span{display:block;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-muted);font-weight:600}
+.fin-amounts strong{display:block;font-size:1.3rem;margin-top:4px;color:var(--ds-ink);font-variant-numeric:tabular-nums}
+.fin-amounts .due strong{color:var(--ds-brand)}
+.fin-section{padding-top:18px;margin-top:18px;border-top:1px solid var(--color-line)}
+.fin-section>h3{margin:0 0 10px;font-size:1.02rem}
+.fin-empty{padding:28px 12px;text-align:center;color:var(--ds-muted)}
+.fin-empty b{display:block;color:var(--ds-ink);margin-bottom:4px;font-size:1rem}
+.fin-page .st-msg{margin:6px 0;padding:10px 12px;border-radius:10px;font-size:.9rem}
+.fin-page .st-msg.err{background:color-mix(in srgb,#c0392b 10%,var(--color-surface));color:#8e2418}
+.fin-page .st-msg.ok{background:color-mix(in srgb,#1e8e5a 10%,var(--color-surface));color:#126b42}
+
+/* Small screens: totals two across, tabs scroll sideways instead of wrapping, tables scroll inside their frame */
+.fin-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+.shell .fin-page .fin-tabs button{white-space:nowrap;flex:none}
+@media(max-width:640px){
+  .fin-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .fin-kpis .ds-stat{padding:12px;gap:8px}
+  .fin-toolbar .grow{max-width:none;flex-basis:100%}
+  .fin-amounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fin-page .ds-head{gap:12px}
+}

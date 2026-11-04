@@ -1,8 +1,10 @@
 'use client';
 import Link from 'next/link';
 import {useCallback, useEffect, useMemo, useState} from 'react';
-import {Card, Chip, Empty, PageHeader, type Tone} from '@/app/ds';
+import {AlertTriangle, ReceiptIndianRupee, Wallet} from 'lucide-react';
+import {Card, Chip, Empty, PageHeader, Stat, type Tone} from '@/app/ds';
 import '../desk.css';
+import '../finance-ui.css';
 
 /* Finance: every invoice with what was received and what is still owed; record payments (whole or part), refunds and cancellations. */
 const money = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -33,12 +35,12 @@ function Schedule({d, onChanged}: {d: any; onChanged: () => void}) {
     catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
   }
   return (<>
-    <h3 style={{marginTop: 16}}>Payment schedule</h3>
+    <h3>Payment schedule</h3>
     <div className="dk-scroll"><table className="dk-table"><thead><tr><th>#</th><th>Due</th><th className="num">Amount</th><th className="num">Paid</th><th className="num">Balance</th><th>Status</th></tr></thead>
       <tbody>{d.instalments.map((x: any) => <tr key={x.seq}><td>{x.seq}</td><td>{day(x.due_on)}</td><td className="num">{money(x.amount)}</td><td className="num">{money(x.paid)}</td><td className="num">{money(x.balance)}</td><td><Chip tone={dueTone(x, today)}>{x.balance === 0 ? 'paid' : x.due_on < today ? 'overdue' : x.paid > 0 ? 'part paid' : 'upcoming'}</Chip></td></tr>)}
         {!d.instalments.length && <tr><td colSpan={6}>No schedule.</td></tr>}</tbody></table></div>
     {d.status === 'due' && !edit && <p><button type="button" className="sec" onClick={start}>Change the schedule</button></p>}
-    {edit && <form onSubmit={save} style={{display: 'grid', gap: 8, maxWidth: 520}}>
+    {edit && <form onSubmit={save} className="fin-form">
       <p className="dk-note">Instalments already paid stay as they are. The ones below must add up to {money(target)} (now {money(sum)}).</p>
       {rows.map((r, i) => <div key={i} style={{display: 'flex', gap: 8}}><label style={{flex: 1}}>Due date<input type="date" required value={r.date} onChange={e => setRows(rows.map((x, j) => (j === i ? {...x, date: e.target.value} : x)))} /></label>
         <label style={{flex: 1}}>Amount (₹)<input type="number" min={1} step={1} required value={r.amount} onChange={e => setRows(rows.map((x, j) => (j === i ? {...x, amount: e.target.value} : x)))} /></label>
@@ -63,12 +65,12 @@ function Concessions({d, me, onChanged}: {d: any; me: string; onChanged: () => v
   async function decide(id: string, approve: boolean) { setBusy(true); setMsg(null); try { await call('/api/fees', {action: 'decide-concession', concessionId: id, approve}); onChanged(); } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); } }
   const limit = choices?.limit ?? 5000;
   return (<>
-    <h3 style={{marginTop: 16}}>Concessions</h3>
+    <h3>Concessions</h3>
     <p className="dk-note">Fee {money(d.list_amount)}{d.list_amount !== d.amount ? ` · after concessions ${money(d.amount)}` : ''}. Up to {money(limit)} is applied at once; more needs a different approver.</p>
     {d.concessions.length ? <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Date</th><th>Asked by</th><th>Reason</th><th className="num">Amount</th><th>Status</th><th /></tr></thead>
       <tbody>{d.concessions.map((c: any) => <tr key={c.id}><td>{day(c.created)}</td><td>{c.requested_by}</td><td>{c.reason}</td><td className="num">{money(c.amount)}</td><td><Chip tone={c.status === 'applied' ? 'ok' : c.status === 'pending' ? 'warn' : 'neutral'}>{c.status}</Chip>{c.decided_by ? <small> by {c.decided_by}</small> : null}</td>
         <td>{c.status === 'pending' && c.requested_by_id !== me && <><button type="button" disabled={busy} onClick={() => decide(c.id, true)}>Approve</button> <button type="button" className="sec" disabled={busy} onClick={() => decide(c.id, false)}>Reject</button></>}</td></tr>)}</tbody></table></div> : <p className="dk-note">No concessions.</p>}
-    {d.status === 'due' && <form onSubmit={request} style={{display: 'grid', gap: 8, maxWidth: 520, marginTop: 8}}>
+    {d.status === 'due' && <form onSubmit={request} className="fin-form" style={{marginTop: 8}}>
       {choices?.offers?.length > 0 && <label>Use an approved offer<select value={offer} onChange={e => setOffer(e.target.value)}><option value="">No, enter an amount</option>{choices.offers.map((o: any) => <option key={o.id} value={o.id}>{o.title} ({money(o.discount_amount)})</option>)}</select></label>}
       {!offer && <label>Amount to reduce (₹)<input name="amount" type="number" min={1} max={d.balance} step={1} required /></label>}
       <label>{offer ? 'Note (optional)' : 'Reason (at least 10 characters)'}<input name="reason" maxLength={300} required={!offer} minLength={offer ? undefined : 10} /></label>
@@ -117,7 +119,7 @@ function Correct({d, onChanged}: {d: any; onChanged: () => void}) {
     try { await call('/api/fees', {action: 'revise-invoice', invoiceId: d.id, amount: Number(f.get('amount')), reason: f.get('reason')}); setOpen(false); onChanged(); } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
   }
   return !open ? <p><button type="button" className="sec" onClick={() => setOpen(true)}>Correct the amount</button></p> : (
-    <form onSubmit={save} style={{display: 'grid', gap: 8, maxWidth: 520}}>
+    <form onSubmit={save} className="fin-form">
       <label>Correct amount (₹){d.gst_percent > 0 ? ` ${d.tax_mode === 'exclusive' ? 'before' : 'including'} ${d.gst_percent}% GST` : ''}<input name="amount" type="number" min={1} step={1} required defaultValue={d.tax_mode === 'exclusive' ? d.base_amount : d.amount} /></label>
       <label>Reason (at least 10 characters)<input name="reason" required minLength={10} maxLength={300} /></label>
       {msg && <p className={'st-msg ' + msg.t} role="alert">{msg.m}</p>}
@@ -171,7 +173,7 @@ function Bulk({onDone}: {onDone: () => void}) {
   async function check() { setBusy(true); setMsg(''); setResult(null); try { setPreview(await call('/api/fees', body(true))); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }
   async function run() { setBusy(true); setMsg(''); try { setResult(await call('/api/fees', body(false))); setPreview(null); onDone(); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }
   return (<Card title="Invoice a whole batch">
-    <div style={{display: 'grid', gap: 10, maxWidth: 560}}>
+    <div className="fin-form">
       <label>Batch<select value={batch} onChange={e => setBatch(e.target.value)}><option value="">Choose a batch</option>{batches.map(b => <option key={b.id} value={b.id}>{b.code} · {b.course} ({b.unbilled} to bill)</option>)}</select></label>
       <label>Pay in<select value={plan} onChange={e => { setPlan(e.target.value); setPreview(null); }}><option value="">One payment</option>{plans.map((p: any) => <option key={p.id} value={p.id}>{p.name}: {p.instalments} instalments</option>)}</select></label>
       <label>{plan ? 'First payment due' : 'Payment due'}<input type="date" value={start} onChange={e => setStart(e.target.value)} /></label>
@@ -203,33 +205,37 @@ function Detail({id, onChanged, onClose}: {id: string; onChanged: () => void; on
   const canPay = d.status === 'due', canRefund = d.net > 0, canVoid = d.status === 'due' && d.net === 0;
   return (
     <Card title={`${d.learner} · ${d.title}`} action={<button type="button" className="sec" onClick={onClose}>Close</button>}>
-      <p className="dk-note"><b>{d.invoice_no}</b> · {d.learner_email} · raised {day(d.created)} · <Chip tone={tone[label(d) === 'part paid' ? 'part' : d.status] || 'neutral'}>{label(d)}</Chip>{d.void_reason ? ` · ${d.void_reason}` : ''}</p>
-      <p><b>Invoice {money(d.amount)}</b>{d.gst_percent > 0 ? <> (taxable {money(d.base_amount)} + GST {d.gst_percent}% {money(d.gst_amount)})</> : null} · received {money(d.paid)} · refunded {money(d.refunded)} · <b>still to collect {money(d.balance)}</b></p>
+      <div className="fin-detail-head"><p className="dk-note" style={{margin: 0}}><b>{d.invoice_no}</b> · {d.learner_email} · raised {day(d.created)} · <Chip tone={tone[label(d) === 'part paid' ? 'part' : d.status] || 'neutral'}>{label(d)}</Chip>{d.void_reason ? ` · ${d.void_reason}` : ''}</p><a className="fin-btn ds-btn" style={{background: 'var(--color-surface)', color: 'var(--ds-ink)', borderColor: 'var(--color-line-strong)'}} href={`/fee-print?id=${encodeURIComponent(d.id)}`} target="_blank" rel="noopener">Print or save as PDF</a></div>
+      <div className="fin-amounts">
+        <div><span>Invoice total</span><strong>{money(d.amount)}</strong>{d.gst_percent > 0 ? <small>taxable {money(d.base_amount)} + GST {d.gst_percent}% {money(d.gst_amount)}</small> : null}</div>
+        <div><span>Received</span><strong>{money(d.paid)}</strong></div>
+        <div><span>Refunded</span><strong>{money(d.refunded)}</strong></div>
+        <div className="due"><span>Still to collect</span><strong>{money(d.balance)}</strong></div>
+      </div>
+      <div className="fin-section"><h3>Payments and receipts</h3>
       {d.payments.length ? <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Date</th><th>Receipt</th><th>Type</th><th>Method</th><th>Reference</th><th>By</th><th className="num">Amount</th></tr></thead>
         <tbody>{d.payments.map((p: any) => <tr key={p.id}><td>{day(p.received_on)}</td><td><a href={`/fee-print?id=${encodeURIComponent(d.id)}&receipt=${encodeURIComponent(p.receipt_no)}`} target="_blank" rel="noopener">{p.receipt_no}</a></td><td>{p.kind === 'refund' ? <Chip tone="danger">Refund</Chip> : <Chip tone="ok">Payment</Chip>}</td><td>{methods.find(m => m[0] === p.method)?.[1] || p.method}</td><td>{p.reference || '–'}{p.note ? <><br /><small>{p.note}</small></> : null}</td><td>{p.recorded_by}</td><td className="num">{p.kind === 'refund' ? '−' : ''}{money(p.amount)}</td></tr>)}</tbody></table></div>
-        : <p className="dk-note">No money recorded yet.</p>}
-      <p><a href={`/fee-print?id=${encodeURIComponent(d.id)}`} target="_blank" rel="noopener">Print or save the invoice as PDF</a></p>
-      <Correct d={d} onChanged={() => { void load(); onChanged(); }} />
-      <Schedule d={d} onChanged={() => { void load(); onChanged(); }} />
-      <Concessions d={d} me={d.me} onChanged={() => { void load(); onChanged(); }} />
+        : <p className="fin-note">No money recorded yet.</p>}</div>
+      <div className="fin-section"><Correct d={d} onChanged={() => { void load(); onChanged(); }} /><Schedule d={d} onChanged={() => { void load(); onChanged(); }} /></div>
+      <div className="fin-section"><Concessions d={d} me={d.me} onChanged={() => { void load(); onChanged(); }} /></div>
       {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
-      {(canPay || canRefund || canVoid) && <>
+      {(canPay || canRefund || canVoid) && <div className="fin-section"><h3>Record money</h3>
         <div className="ds-seg" role="group" aria-label="Action">
           {canPay && <button type="button" aria-pressed={mode === 'pay'} onClick={() => setMode('pay')}>Record payment</button>}
           {canRefund && <button type="button" aria-pressed={mode === 'refund'} onClick={() => setMode('refund')}>Refund</button>}
           {canVoid && <button type="button" aria-pressed={mode === 'void'} onClick={() => setMode('void')}>Cancel invoice</button>}
         </div>
-        <form key={mode + d.payments.length} onSubmit={submit} className="dk-form" style={{display: 'grid', gap: 10, maxWidth: 520, marginTop: 12}}>
+        <form key={mode + d.payments.length} onSubmit={submit} className="fin-form" style={{marginTop: 14}}>
           {mode !== 'void' && <>
             <label>Amount (₹)<input name="amount" type="number" min={1} max={mode === 'pay' ? d.balance : d.net} step={1} required defaultValue={mode === 'pay' ? d.balance : d.net} /></label>
             <label>How it was paid<select name="method" required defaultValue="upi">{methods.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
             <label>{mode === 'pay' ? 'Date received' : 'Date refunded'}<input name="date" type="date" max={todayIst()} defaultValue={todayIst()} required /></label>
             <label>Reference (UPI / bank / cheque number)<input name="reference" maxLength={60} autoComplete="off" /></label>
           </>}
-          <label>{mode === 'pay' ? 'Note (optional)' : 'Reason (at least 10 characters)'}<input name="note" maxLength={300} required={mode !== 'pay'} minLength={mode === 'pay' ? undefined : 10} /></label>
+          <label className="wide">{mode === 'pay' ? 'Note (optional)' : 'Reason (at least 10 characters)'}<input name="note" maxLength={300} required={mode !== 'pay'} minLength={mode === 'pay' ? undefined : 10} /></label>
           <p><button type="submit" disabled={busy}>{busy ? 'Saving…' : mode === 'pay' ? 'Record payment' : mode === 'refund' ? 'Record refund' : 'Cancel this invoice'}</button></p>
           <p className="dk-note">{mode === 'pay' ? 'A part payment keeps the invoice open for the balance.' : mode === 'refund' ? 'Only money received and not yet returned can be refunded. Refunding everything on a paid invoice cancels it.' : 'Only an invoice with no money held can be cancelled.'} Entries cannot be edited later; mistakes are corrected with a refund.</p>
-        </form></>}
+        </form></div>}
     </Card>
   );
 }
@@ -246,18 +252,18 @@ function NewInvoice({onDone}: {onDone: () => void}) {
     catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
   }
   return (
-    <Card title="Raise an invoice">
-      <form onSubmit={submit} style={{display: 'grid', gap: 10, maxWidth: 520}}>
+    <Card title="Raise an invoice" className="fin-card">
+      <form onSubmit={submit} className="fin-form">
         <label>Learner's sign-in email<input name="email" type="email" required maxLength={160} autoComplete="off" value={email} onChange={e => setEmail(e.target.value)} /></label>
         <label>Course<select value={course} required onChange={e => { setCourse(e.target.value); const c = courses.find(x => x.course_id === e.target.value); if (c) setAmount(String(c.amount)); }}><option value="">Choose a course</option>{courses.map(c => <option key={c.course_id} value={c.course_id}>{c.title} (fee {money(c.amount)})</option>)}</select></label>
         <label>Amount (₹)<input type="number" min={1} max={10000000} step={1} required value={amount} onChange={e => setAmount(e.target.value)} /></label>
-        {agreed?.agreed != null && <p className="dk-note" role="status">Fee agreed at admission: <b>{money(agreed.agreed)}</b>{agreed.confirmed ? '' : ' (not yet confirmed)'}.{Number(amount) && Number(amount) !== agreed.agreed ? ' The amount below is different.' : ''}</p>}
         <label>GST rate (%)<input type="number" min={0} max={28} step={1} value={gst} onChange={e => setGst(e.target.value)} /></label>
-        {Number(gst) > 0 && <label>The amount above<select value={mode} onChange={e => setMode(e.target.value)}><option value="inclusive">includes GST (this is what the learner pays)</option><option value="exclusive">is before GST (GST is added)</option></select></label>}
+        {Number(gst) > 0 && <label className="wide">The amount above<select value={mode} onChange={e => setMode(e.target.value)}><option value="inclusive">includes GST (this is what the learner pays)</option><option value="exclusive">is before GST (GST is added)</option></select></label>}
+        {agreed?.agreed != null && <p className="dk-note" role="status">Fee agreed at admission: <b>{money(agreed.agreed)}</b>{agreed.confirmed ? '' : ' (not yet confirmed)'}.{Number(amount) && Number(amount) !== agreed.agreed ? ' The amount below is different.' : ''}</p>}
         {(() => { const fee = courses.find(x => x.course_id === course)?.amount, amt = Number(amount); return course && fee && amt && amt !== Number(fee) ? <p className="st-msg err" role="status">The course fee is {money(Number(fee))}, but this invoice is for {money(amt)}. To give a reduction, raise the invoice at the full fee and add a concession; it is then recorded and approved.</p> : null; })()}
         <label>Pay in<select value={plan} onChange={e => setPlan(e.target.value)}><option value="">One payment</option>{plans.map((p: any) => <option key={p.id} value={p.id}>{p.name}: {p.instalments} instalments{p.down_payment_percent ? `, ${p.down_payment_percent}% down` : ''}, every {p.interval_days} days</option>)}</select></label>
-        {course && plans.length === 0 && <p className="dk-note">No approved instalment plan applies to this course yet. Create one under <Link href="/admin/commercial">Commercial terms</Link>; a second person must approve it before it appears here.</p>}
         <label>{plan ? 'First payment due' : 'Payment due'}<input name="start" type="date" defaultValue={todayIst()} required /></label>
+        {course && plans.length === 0 && <p className="dk-note">No approved instalment plan applies to this course yet. Create one under <Link href="/admin/commercial">Commercial terms</Link>; a second person must approve it before it appears here.</p>}
         {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
         <p><button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Raise invoice'}</button></p>
       </form>
@@ -267,35 +273,52 @@ function NewInvoice({onDone}: {onDone: () => void}) {
 
 export default function Invoices() {
   const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [q, setQ] = useState(''), [status, setStatus] = useState(''), [open, setOpen] = useState(''), [adding, setAdding] = useState(false), [view, setView] = useState<'invoices' | 'dues' | 'cheques' | 'report' | 'bulk'>('invoices'), [next, setNext] = useState<string | null>(null), [more, setMore] = useState(false);
+  const [counts, setCounts] = useState<any>(null), [kpi, setKpi] = useState<any>(null), [overdue, setOverdue] = useState<number | null>(null), [cheques, setCheques] = useState(0);
   useEffect(() => { const q = new URLSearchParams(location.search), s = q.get('status'); if (s) setStatus(s); if (q.get('raise')) setAdding(true); }, []);
-  const load = useCallback(() => call('/api/desk?op=invoices' + (status ? '&status=' + status : '')).then(j => { setRows(j.invoices); setNext(j.next ?? null); setErr(''); }).catch(e => setErr(e.message)), [status]);
+  const load = useCallback(() => call('/api/desk?op=invoices' + (status ? '&status=' + status : '')).then(j => { setRows(j.invoices); setNext(j.next ?? null); setCounts(j.counts ?? null); setErr(''); }).catch(e => setErr(e.message)), [status]);
+  const loadKpis = useCallback(() => {
+    call('/api/desk?op=finance').then(setKpi).catch(() => {});
+    call('/api/fees?op=dues&filter=overdue').then(j => setOverdue(j.overdue)).catch(() => {});
+    call('/api/fees?op=clearances').then(j => setCheques(j.clearances.length)).catch(() => {});
+  }, []);
+  useEffect(() => { void loadKpis(); }, [loadKpis]);
   useEffect(() => { setRows(null); void load(); }, [load]);
+  const changed = () => { void load(); void loadKpis(); };
   const loadMore = async () => { if (!next) return; setMore(true); try { const j = await call('/api/desk?op=invoices' + (status ? '&status=' + status : '') + '&before=' + encodeURIComponent(next)); setRows(r => [...(r || []), ...j.invoices]); setNext(j.next ?? null); } catch (e) { setErr((e as Error).message); } finally { setMore(false); } };
-  const shown = useMemo(() => { const t = q.trim().toLowerCase(); return (rows || []).filter(r => !t || [r.name, r.email, r.course].some(v => String(v || '').toLowerCase().includes(t))); }, [rows, q]);
+  const shown = useMemo(() => { const t = q.trim().toLowerCase(); return (rows || []).filter(r => !t || [r.name, r.email, r.course, r.invoice_no].some(v => String(v || '').toLowerCase().includes(t))); }, [rows, q]);
   const billed = shown.filter(r => r.status !== 'cancelled').reduce((a, r) => a + r.amount, 0), got = shown.reduce((a, r) => a + r.paid - r.refunded, 0), owed = shown.reduce((a, r) => a + r.balance, 0);
+  const tabs: [typeof view, string, number?][] = [['invoices', 'Invoices'], ['dues', 'Payments due'], ['cheques', 'Cheques', cheques], ['report', 'Collections report'], ['bulk', 'Bill a batch']];
+  const filters: [string, string][] = [['', 'All'], ['due', 'Due'], ['part', 'Part paid'], ['paid', 'Paid'], ['cancelled', 'Cancelled']];
+  const emptyText: Record<string, string> = {'': 'No invoices have been raised yet. Use Raise an invoice, or Bill a batch to invoice a whole batch.', due: 'Nothing is waiting for payment.', part: 'No invoice is part paid right now.', paid: 'No invoice is fully paid yet.', cancelled: 'No invoice has been cancelled.'};
   return (
-    <main id="main" className="ds-page">
-      <PageHeader eyebrow="Finance" title="Invoices" subtitle="Every invoice, newest first, with what was received and what is still owed." actions={<><button type="button" className="ds-btn" onClick={() => setAdding(a => !a)}>{adding ? 'Close' : 'Raise an invoice'}</button><Link prefetch={false} className="ds-btn" href="/admin/collections">Collections</Link></>} />
-      <div className="ds-seg" role="group" aria-label="View"><button type="button" aria-pressed={view === 'invoices'} onClick={() => setView('invoices')}>Invoices</button><button type="button" aria-pressed={view === 'dues'} onClick={() => setView('dues')}>Payments due</button><button type="button" aria-pressed={view === 'cheques'} onClick={() => setView('cheques')}>Cheques</button><button type="button" aria-pressed={view === 'report'} onClick={() => setView('report')}>Collections report</button><button type="button" aria-pressed={view === 'bulk'} onClick={() => setView('bulk')}>Bill a batch</button></div>
-      {err && <p role="alert">{err}</p>}
+    <main id="main" className="ds-page fin-page">
+      <PageHeader eyebrow="Finance" title="Invoices" subtitle="Every invoice, newest first, with what was received and what is still owed." actions={<div className="fin-actions"><button type="button" onClick={() => { setView('invoices'); setAdding(a => !a); }}>{adding ? 'Close the form' : 'Raise an invoice'}</button><Link prefetch={false} className="fin-btn ds-btn sec" href="/admin/collections" style={{background: 'var(--color-surface)', color: 'var(--ds-ink)', borderColor: 'var(--color-line-strong)'}}>Collections</Link></div>} />
+      <div className="fin-kpis">
+        <Stat label="Still to collect" value={money(kpi?.owed ?? 0)} hint={kpi ? `${kpi.owedCount} open invoice${kpi.owedCount === 1 ? '' : 's'}` : 'Loading…'} icon={Wallet} tone={kpi?.owed ? 'warn' : 'ok'} />
+        <Stat label="Overdue instalments" value={money(overdue ?? 0)} hint={overdue ? 'Past their due date' : 'Nothing overdue'} icon={AlertTriangle} tone={overdue ? 'danger' : 'ok'} />
+        <Stat label="Billed this month" value={money(kpi?.monthAmount ?? 0)} hint={kpi ? `${kpi.monthCount} invoice${kpi.monthCount === 1 ? '' : 's'} raised` : 'Loading…'} icon={ReceiptIndianRupee} tone="brand" />
+        <Stat label="Collected this month" value={money(kpi ? kpi.receivedMonth - kpi.refundedMonth : 0)} hint={kpi ? `${money(kpi.receivedMonth)} received${kpi.refundedMonth ? `, ${money(kpi.refundedMonth)} refunded` : ''}` : 'Loading…'} icon={Wallet} tone="ok" />
+      </div>
+      <div className="fin-tabs" role="tablist" aria-label="Invoice views">{tabs.map(([v, l, c]) => <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}>{l}{c ? <span className="fin-count alert">{c}</span> : null}</button>)}</div>
+      {err && <p className="st-msg err" role="alert">{err}</p>}
+      <Waiting onChanged={changed} />
       {view === 'dues' && <Dues />}
       {view === 'cheques' && <Cheques />}
       {view === 'report' && <Report />}
-      {view === 'bulk' && <Bulk onDone={() => { void load(); }} />}
-      <Waiting onChanged={() => { void load(); }} />
-      {adding && <NewInvoice onDone={() => { void load(); }} />}
-      {open && <Detail id={open} onChanged={() => { void load(); }} onClose={() => setOpen('')} />}
+      {view === 'bulk' && <Bulk onDone={changed} />}
+      {view === 'invoices' && adding && <NewInvoice onDone={changed} />}
+      {view === 'invoices' && open && <Detail id={open} onChanged={changed} onClose={() => setOpen('')} />}
       {view === 'invoices' && <Card>
-        <div className="dk-filters">
-          <label className="sf"><span className="sr-only">Search invoices</span><input type="search" placeholder="Search learner, email or course" value={q} onChange={e => setQ(e.target.value)} maxLength={80} /></label>
-          <div className="ds-seg" role="group" aria-label="Invoice status">{[['', 'All'], ['due', 'Due'], ['part', 'Part paid'], ['paid', 'Paid'], ['cancelled', 'Cancelled']].map(([v, l]) => <button key={v} type="button" aria-pressed={status === v} onClick={() => setStatus(v)}>{l}</button>)}</div>
+        <div className="fin-toolbar">
+          <label className="sf grow"><span className="sr-only">Search invoices</span><input type="search" placeholder="Search by learner, email, course or invoice number" value={q} onChange={e => setQ(e.target.value)} maxLength={80} /></label>
+          <div className="ds-seg" role="group" aria-label="Invoice status">{filters.map(([v, l]) => <button key={v} type="button" aria-pressed={status === v} onClick={() => setStatus(v)}>{l}{counts ? <span className="fin-count">{counts[v || 'all']}</span> : null}</button>)}</div>
         </div>
-        {!rows ? <p role="status">Loading…</p> : shown.length ? <>
-          <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Date</th><th>Learner</th><th>Course</th><th>Status</th><th className="num">Amount</th><th className="num">Received</th><th className="num">Balance</th><th /></tr></thead>
-            <tbody>{shown.map(r => <tr key={r.id}><td>{day(r.created)}</td><td>{r.name}<br /><small>{r.invoice_no} · {r.email}</small></td><td>{r.course}</td><td><Chip tone={tone[label(r) === 'part paid' ? 'part' : r.status] || 'neutral'}>{label(r)}</Chip></td><td className="num">{money(r.amount)}</td><td className="num">{money(r.paid - r.refunded)}</td><td className="num">{money(r.balance)}</td><td><button type="button" className="sec" onClick={() => { setOpen(r.id); window.scrollTo({top: 0, behavior: 'smooth'}); }}>Open</button></td></tr>)}</tbody></table></div>
+        {!rows ? <p role="status" className="fin-empty">Loading…</p> : shown.length ? <>
+          <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Invoice</th><th>Learner</th><th>Course</th><th>Date</th><th>Status</th><th className="num">Amount</th><th className="num">Received</th><th className="num">Balance</th><th className="act"><span className="sr-only">Actions</span></th></tr></thead>
+            <tbody>{shown.map(r => <tr key={r.id}><td className="strong">{r.invoice_no}</td><td>{r.name}<small>{r.email}</small></td><td>{r.course}</td><td className="nowrap" style={{whiteSpace: 'nowrap'}}>{day(r.created)}</td><td><Chip tone={tone[label(r) === 'part paid' ? 'part' : r.status] || 'neutral'}>{label(r)}</Chip></td><td className="num">{money(r.amount)}</td><td className="num">{money(r.paid - r.refunded)}</td><td className="num"><b>{money(r.balance)}</b></td><td className="act"><button type="button" className="sec sm" onClick={() => { setOpen(r.id); window.scrollTo({top: 0, behavior: 'smooth'}); }}>Open</button></td></tr>)}</tbody></table></div>
           {next && <p><button type="button" className="sec" onClick={loadMore} disabled={more}>{more ? 'Loading…' : 'Load more invoices'}</button></p>}
-          <p className="dk-note">{shown.length} {shown.length === 1 ? 'invoice' : 'invoices'} · billed {money(billed)} · received (net of refunds) {money(got)} · still to collect {money(owed)}{next ? ' (loaded so far; more invoices are available)' : ''}</p></>
-          : <Empty title="No invoices match" text="Change the search or the status filter." />}
+          <p className="fin-total"><span><b>{shown.length}</b> {shown.length === 1 ? 'invoice' : 'invoices'}</span><span>Billed <b>{money(billed)}</b></span><span>Received <b>{money(got)}</b></span><span>Still to collect <b>{money(owed)}</b></span>{next && <span>(more invoices are available)</span>}</p></>
+          : <div className="fin-empty"><b>{q ? 'No invoice matches your search' : 'Nothing to show here'}</b>{q ? 'Try a different name, email, course or invoice number.' : emptyText[status]}</div>}
       </Card>}
     </main>
   );

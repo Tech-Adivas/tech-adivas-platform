@@ -4,6 +4,7 @@ import {ArrowDown, ArrowUp, ArrowUpDown, CircleDollarSign, Clock3, Search, Trend
 import {courses as catalogue, levelLabel, subjectLabel, subjects} from '@/lib/taxonomy';
 import './fees.css';
 import {Card, Chip, Empty, PageHeader, Stat} from '@/app/ds';
+import '../finance-ui.css';
 
 async function call(url: string, body?: unknown) {
   const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
@@ -21,8 +22,8 @@ export default function FeesPage() {
   useEffect(() => { void load(); }, []);
   const run = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); setMsg({t: 'ok', m: ok}); await load(); } catch (e) { setMsg({t: 'err', m: (e as Error).message}); } };
 
-  if (denied) return <main id="main" className="ds-page"><PageHeader title="Fees" /><p role="alert">You do not have access to fee management. Fees are restricted to Finance and the Super administrator.</p></main>;
-  if (!data) return <main id="main" className="ds-page"><PageHeader title="Fees" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
+  if (denied) return <main id="main" className="ds-page fin-page"><PageHeader title="Fees" /><p role="alert">You do not have access to fee management. Fees are restricted to Finance and the Super administrator.</p></main>;
+  if (!data) return <main id="main" className="ds-page fin-page"><PageHeader title="Fees" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
   const amounts: number[] = data.fees.map((f: any) => f.amount).filter((n: number) => n > 0);
   const avg = amounts.length ? Math.round(amounts.reduce((x, y) => x + y, 0) / amounts.length) : 0;
   const money = (n: number) => '₹' + n.toLocaleString('en-IN');
@@ -35,7 +36,7 @@ export default function FeesPage() {
   const head = (k: typeof sort.k, label: string, num = false) => { const on = sort.k === k; const Icon = on ? (sort.up ? ArrowUp : ArrowDown) : ArrowUpDown;
     return <th scope="col" className={num ? 'num' : ''} aria-sort={on ? (sort.up ? 'ascending' : 'descending') : 'none'}><button type="button" className="fee-sort" onClick={() => setSort({k, up: on ? !sort.up : k !== 'amount' && k !== 'updated'})}>{label}<Icon size={13} aria-hidden="true" /></button></th>; };
   return (
-    <main id="main" className="ds-page">
+    <main id="main" className="ds-page fin-page">
       <PageHeader eyebrow="Finance" title="Fee schedule" subtitle="Internal only. Every change is a proposal that a different authorised person approves, and every view is audited." />
       <div className="ds-grid cols-4 ds-mb">
         <Stat icon={Wallet} label="Courses with a fee" value={amounts.length} hint={`of ${data.fees.length}`} />

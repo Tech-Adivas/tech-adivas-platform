@@ -230,3 +230,10 @@ test('the daily digest tells Finance once a day how much is overdue and how many
 });
 import {readFileSync} from 'node:fs';
 function require079() { return readFileSync('gcp/migrations/079_invoice_instalments_concessions.sql', 'utf8'); }
+const D = await load('desk');
+test('the invoice list says how many invoices each filter holds, and each filter returns exactly its own', async () => {
+  const all = await D.listInvoicesPage(db, as('f1'), undefined);
+  const c = all.counts; assert.equal(c.all, all.invoices.length); assert.equal(c.all, c.due + c.paid + c.cancelled, 'every invoice is due, paid or cancelled');
+  for (const [f, n] of [['due', c.due], ['part', c.part], ['paid', c.paid], ['cancelled', c.cancelled]]) assert.equal((await D.listInvoicesPage(db, as('f1'), f)).invoices.length, n, f);
+  assert.ok(c.paid > 0 && c.part <= c.due);
+});

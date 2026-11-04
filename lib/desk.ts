@@ -91,7 +91,8 @@ export async function listInvoicesPage(db: Db, actor: Actor | null, status?: str
   const rows = (await db.prepare(`SELECT i.id,i.invoice_no,i.amount,i.status,i.created,c.title AS course,s.name,s.email,t.paid,t.refunded FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id JOIN courses c ON c.id=i.course_id JOIN students s ON s.id=i.student_id
       ${conds.length ? 'WHERE ' + conds.join(' AND ') : ''} ORDER BY i.created DESC, i.id DESC LIMIT ?`).bind(...vals, INVOICE_PAGE + 1).all<any>()).results;
   const page = rows.slice(0, INVOICE_PAGE).map(r => ({...r, amount: n(r.amount), created: n(r.created), paid: n(r.paid), refunded: n(r.refunded), balance: r.status === 'cancelled' ? 0 : Math.max(0, n(r.amount) - n(r.paid))}));
+  const cnt = await db.prepare("SELECT count(*)::int AS \"all\", count(*) FILTER (WHERE i.status='due')::int AS due, count(*) FILTER (WHERE i.status='due' AND t.paid>0)::int AS part, count(*) FILTER (WHERE i.status='paid')::int AS paid, count(*) FILTER (WHERE i.status='cancelled')::int AS cancelled FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id").first<any>();
   const last = page[page.length - 1];
-  return {invoices: page, next: rows.length > INVOICE_PAGE && last ? `${last.created}:${last.id}` : null};
+  return {counts: {all: n(cnt?.all), due: n(cnt?.due), part: n(cnt?.part), paid: n(cnt?.paid), cancelled: n(cnt?.cancelled)}, invoices: page, next: rows.length > INVOICE_PAGE && last ? `${last.created}:${last.id}` : null};
 }
 export async function listInvoices(db: Db, actor: Actor | null, status?: string, before?: string) { return (await listInvoicesPage(db, actor, status, before)).invoices; }

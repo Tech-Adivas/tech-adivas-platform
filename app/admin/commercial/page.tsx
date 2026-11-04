@@ -2,6 +2,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import {Card, Chip, Empty, PageHeader, type Tone} from '@/app/ds';
 import {publicCourses} from '@/lib/taxonomy';
+import '../finance-ui.css';
 
 type Kind = 'method' | 'plan' | 'offer' | 'terms';
 type Row = Record<string, any>;
@@ -87,8 +88,8 @@ export default function CommercialPage() {
   useEffect(() => { void load(); }, [load]);
   const run = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); setMsg({t: 'ok', m: ok}); setEditing(''); await load(); } catch (e) { setMsg({t: 'err', m: (e as Error).message}); } };
 
-  if (denied) return <main id="main" className="ds-page"><PageHeader title="Commercial terms" /><p role="alert">You do not have access to commercial terms. They are for Finance, the Academic head and the Super administrator.</p></main>;
-  if (!data) return <main id="main" className="ds-page"><PageHeader title="Commercial terms" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
+  if (denied) return <main id="main" className="ds-page fin-page"><PageHeader title="Commercial terms" /><p role="alert">You do not have access to commercial terms. They are for Finance, the Academic head and the Super administrator.</p></main>;
+  if (!data) return <main id="main" className="ds-page fin-page"><PageHeader title="Commercial terms" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
   const tabs: [Kind, string, string][] = [['method', 'Payment methods', 'methods'], ['plan', 'Instalment plans', 'plans'], ['terms', 'Course terms', 'terms'], ['offer', 'Offers', 'offers']];
   const rows: Row[] = data[tabs.find(t => t[0] === tab)![2]];
   const idOf = (r: Row) => (tab === 'terms' ? r.course_id : r.id);
@@ -97,17 +98,17 @@ export default function CommercialPage() {
   const mine = (r: Row) => r.proposed_by === data.me;
 
   return (
-    <main id="main" className="ds-page">
+    <main id="main" className="ds-page fin-page">
       <PageHeader eyebrow="Finance" title="Commercial terms" subtitle="Nothing here is public until a different authorised person approves it. Visitors see only approved items that are inside their dates." />
       {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
-      <div role="tablist" aria-label="Commercial terms" className="ds-actions ds-mb">{tabs.map(([k, label, key]) => <button key={k} role="tab" aria-selected={tab === k} className={'ds-btn' + (tab === k ? ' primary' : '')} onClick={() => { setTab(k); setEditing(''); setMsg(null); }}>{label} ({data[key].length})</button>)}</div>
+      <div role="tablist" aria-label="Commercial terms" className="fin-tabs">{tabs.map(([k, label, key]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setEditing(''); setMsg(null); }}>{label}<span className="fin-count">{data[key].length}</span></button>)}</div>
 
       {tab === 'terms' ? <Card title="Course terms" className="ds-mb">
         <p className="ds-note">A blank field means not stated: visitors are told to ask. Saving changes returns the course terms to draft until a second person approves them.</p>
         <label>Course <select value={termsCourse} onChange={e => { setTermsCourse(e.target.value); setEditing(''); }}><option value="">Choose a course</option>{publicCourses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
         {termsCourse && <Form key={termsCourse + (data.terms.find((t: Row) => t.course_id === termsCourse)?.updated ?? '')} kind="terms" row={data.terms.find((t: Row) => t.course_id === termsCourse) ?? null} onSave={d => void save(termsCourse, d)} onCancel={() => setTermsCourse('')} />}
       </Card> : (data.canPropose && (editing === 'new' ? <Card title={'New ' + tabs.find(t => t[0] === tab)![1].toLowerCase().replace(/s$/, '')} className="ds-mb"><Form kind={tab} row={null} onSave={d => void save(null, d)} onCancel={() => setEditing('')} /></Card>
-        : <p><button className="ds-btn primary" onClick={() => setEditing('new')}>Add {tab === 'method' ? 'a payment method' : tab === 'plan' ? 'an instalment plan' : 'an offer'}</button></p>))}
+        : <p><button type="button" onClick={() => setEditing("new")}>Add {tab === 'method' ? 'a payment method' : tab === 'plan' ? 'an instalment plan' : 'an offer'}</button></p>))}
 
       {!rows.length ? <Empty title="Nothing entered yet" text="Visitors see the standard counsellor wording until something is entered and approved." /> : rows.map(r => <Card key={idOf(r)} className="ds-mb" title={<>{tab === 'terms' ? courseTitle(r.course_id) : r.label || r.name || r.title} <Chip tone={tone(r.status)}>{statusText[r.status]}</Chip></>}>
         {editing === idOf(r) && tab !== 'terms' ? <Form kind={tab} row={r} onSave={d => void save(idOf(r), d)} onCancel={() => setEditing('')} /> : <>
