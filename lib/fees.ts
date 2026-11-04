@@ -167,7 +167,8 @@ export async function createInvoice(db: Db, actor: Actor | null, studentId: stri
     ...schedule.map((x, k) => db.prepare('INSERT INTO invoice_instalments(id,invoice_id,seq,due_on,amount) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM invoices WHERE id=?)').bind(crypto.randomUUID(), id, k + 1, x.due_on, x.amount, id)),
   ]) as Array<{meta?: {changes?: number}}>;
   if (!done[0]?.meta?.changes) throw new Denied(409, 'This learner already has an unpaid invoice for this course.');
-  await audit(db, actor!, 'invoice-create', id, {student: studentId, course: courseId, amount, plan: planId, instalments: schedule.length});
+  const fee = await db.prepare('SELECT amount FROM course_fees WHERE course_id=?').bind(courseId).first<any>();
+  await audit(db, actor!, 'invoice-create', id, {student: studentId, course: courseId, amount, courseFee: fee ? num(fee.amount) : null, plan: planId, instalments: schedule.length});
   return {id, instalments: schedule.length};
 }
 
