@@ -2,6 +2,8 @@
 import {useEffect, useMemo, useState} from 'react';
 import {useParams} from 'next/navigation';
 import '../enrol.css';
+import {PolicyReview} from '@/app/policy-review';
+import {ACK_STATEMENT} from '@/lib/policy-content';
 
 const inr = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');
 const day = (ms: number) => new Date(ms).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'});
@@ -10,7 +12,7 @@ const day = (ms: number) => new Date(ms).toLocaleDateString('en-IN', {timeZone: 
 export default function Enrol() {
   const {id} = useParams<{id: string}>();
   const [d, setD] = useState<any>(null), [state, setState] = useState<'loading' | 'off' | 'missing' | 'ok'>('loading'), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
-  const [f, setF] = useState({name: '', email: '', phone: '', place: '', audience: 'college', batchId: '', planId: '', provider: '', agree: false, website: ''});
+  const [f, setF] = useState({name: '', email: '', phone: '', place: '', audience: 'college', batchId: '', planId: '', provider: '', agree: false, capacity: 'self', policyOk: false, website: ''});
   useEffect(() => {
     fetch('/api/enrol?op=course&id=' + encodeURIComponent(String(id)), {cache: 'no-store'}).then(async r => {
       if (r.status === 404) { const j = await r.json().catch(() => ({})); setState(/not open for online/i.test(j.error || '') ? 'missing' : 'off'); return; }
@@ -25,7 +27,7 @@ export default function Enrol() {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr('');
     try {
-      const r = await fetch('/api/enrol', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'start', courseId: d.course.id, ...f})});
+      const r = await fetch('/api/enrol', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'start', courseId: d.course.id, ...f, policyAccepted: d.policyRequired ? f.policyOk : undefined})});
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
       location.assign(j.checkoutUrl);
     } catch (x) { setErr((x as Error).message); setBusy(false); }
@@ -60,6 +62,7 @@ export default function Enrol() {
           <section className="en-card"><h2>4. Pay with</h2>
             <div className="en-opts" role="radiogroup" aria-label="Payment gateway">{d.providers.map((p: any) => <label className="en-opt" key={p.id}><input type="radio" name="provider" checked={f.provider === p.id} onChange={() => set('provider', p.id)} /><span><b>{p.label}</b><small>{p.note}</small></span><span /></label>)}</div>
           </section>
+          {d.policyRequired && d.policy && <PolicyReview policy={d.policy} statement={ACK_STATEMENT} agree={f.policyOk} onAgree={v => set('policyOk', v)} capacity={f.capacity} onCapacity={v => set('capacity', v)} courseId={d.course.id} />}
         </div>
         <aside className="en-card en-sum" aria-label="Your order">
           <h2>Your order</h2>
