@@ -178,6 +178,15 @@ test('an invoice raised for the first instalment only and paid in full can be ra
   assert.equal(d.payments.length, 1, 'the receipt is untouched');
   await F.recordPayment(db, as('f1'), k.id, {amount: 30000, method: 'cash'}); assert.equal((await F.getInvoice(db, as('f1'), k.id)).status, 'paid');
 });
+test('an invoice can be split into equal instalments with an optional down payment, with no approved plan needed; wrong choices are refused', async () => {
+  const a = await F.createInvoice(db, as('f1'), '', 'py', 14900, 'l11@x.in', {startOn: '2028-01-05', split: {count: 3, intervalDays: 30, downPercent: 40}, gstPercent: 18, taxMode: 'inclusive'});
+  const d = await F.getInvoice(db, as('f1'), a.id); assert.deepEqual(d.instalments.map(i => i.amount), [5960, 4470, 4470]); assert.equal(d.instalments.reduce((t, i) => t + i.amount, 0), 14900);
+  assert.equal(d.instalments[1].due_on - d.instalments[0].due_on, 30 * DAY);
+  await F.voidInvoice(db, as('f1'), a.id, 'testing the split again');
+  await denied(F.createInvoice(db, as('f1'), '', 'py', 1000, 'l11@x.in', {split: {count: 1}}), 400, /2 to 60/); await denied(F.createInvoice(db, as('f1'), '', 'py', 1000, 'l11@x.in', {split: {count: 3, downPercent: 95}}), 400);
+  const e = await F.createInvoice(db, as('f1'), '', 'py', 3000, 'l11@x.in', {startOn: '2028-02-01', split: {count: 3}, gstPercent: 18, taxMode: 'exclusive'}); const g = await F.getInvoice(db, as('f1'), e.id);
+  assert.equal(g.amount, 3540); assert.deepEqual(g.instalments.map(i => i.amount), [1180, 1180, 1180]);
+});
 test('the agreed fee from admission is found by e-mail and course', async () => {
   await pg.exec("INSERT INTO course_fees(course_id,amount,updated_by,updated) VALUES('py',39900,'sa',1) ON CONFLICT (course_id) DO UPDATE SET amount=39900");
   const none = await F.agreedFee(db, as('f1'), 'nobody@x.in', 'py'); assert.deepEqual([none.agreed, none.courseFee], [null, null]);
