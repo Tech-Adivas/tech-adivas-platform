@@ -163,7 +163,20 @@ test('an unpaid invoice with no money can have its amount corrected, with a reas
   await F.reviseInvoiceAmount(db, as('f1'), k.id, 39900, 'The course fee is 39,900, not 9,900');
   const d = await F.getInvoice(db, as('f1'), k.id); assert.deepEqual([d.amount, d.list_amount, d.base_amount, d.gst_amount], [39900, 39900, 33814, 6086]); assert.deepEqual(d.instalments.map(i => i.amount), [39900]);
   await F.recordPayment(db, as('f1'), k.id, {amount: 100, method: 'cash'});
-  await denied(F.reviseInvoiceAmount(db, as('f1'), k.id, 5000, 'trying after a payment'), 409, /no money recorded/);
+  await denied(F.reviseInvoiceAmount(db, as('f1'), k.id, 5000, 'trying to lower it after a payment'), 409, /can only be increased/);
+});
+test('an invoice raised for the first instalment only and paid in full can be raised to the full fee: what was paid stays, the rest is a new instalment, and it is open again', async () => {
+  const k = (await F.createInvoice(db, as('f1'), '', 'py', 9900, 'l9@x.in', {startOn: '2027-11-01', gstPercent: 18, taxMode: 'inclusive'}));
+  await F.recordPayment(db, as('f1'), k.id, {amount: 9900, method: 'upi', reference: 'FULL-1'});
+  assert.equal((await F.getInvoice(db, as('f1'), k.id)).status, 'paid');
+  await denied(F.reviseInvoiceAmount(db, as('f1'), k.id, 9900, 'same amount, nothing to change'), 409, /can only be increased/);
+  await denied(F.reviseInvoiceAmount(db, as('f1'), k.id, 39900, 'short'), 400); await denied(F.reviseInvoiceAmount(db, as('ia'), k.id, 39900, 'invoice was for the first instalment only'), 403);
+  await F.reviseInvoiceAmount(db, as('f1'), k.id, 39900, 'Invoice was raised for the first instalment only', '2027-12-15');
+  const d = await F.getInvoice(db, as('f1'), k.id);
+  assert.deepEqual([d.status, d.amount, d.paid, d.balance, d.base_amount, d.gst_amount], ['due', 39900, 9900, 30000, 33814, 6086]);
+  assert.deepEqual(d.instalments.map(i => [i.amount, i.paid]), [[9900, 9900], [30000, 0]]); assert.equal(d.instalments[1].due_on, I.dayStart('2027-12-15'));
+  assert.equal(d.payments.length, 1, 'the receipt is untouched');
+  await F.recordPayment(db, as('f1'), k.id, {amount: 30000, method: 'cash'}); assert.equal((await F.getInvoice(db, as('f1'), k.id)).status, 'paid');
 });
 test('the agreed fee from admission is found by e-mail and course', async () => {
   await pg.exec("INSERT INTO course_fees(course_id,amount,updated_by,updated) VALUES('py',39900,'sa',1) ON CONFLICT (course_id) DO UPDATE SET amount=39900");

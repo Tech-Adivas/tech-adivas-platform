@@ -113,14 +113,16 @@ function Waiting({onChanged}: {onChanged: () => void}) {
 /** Correct the amount of an invoice nobody has paid yet. */
 function Correct({d, onChanged}: {d: any; onChanged: () => void}) {
   const [open, setOpen] = useState(false), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [busy, setBusy] = useState(false);
-  if (d.status !== 'due' || d.paid > 0 || d.refunded > 0 || d.concessions.some((c: any) => c.status !== 'rejected')) return null;
+  if (d.status === 'cancelled' || d.refunded > 0 || d.concessions.some((c: any) => c.status !== 'rejected')) return null;
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setMsg(null);
-    try { await call('/api/fees', {action: 'revise-invoice', invoiceId: d.id, amount: Number(f.get('amount')), reason: f.get('reason')}); setOpen(false); onChanged(); } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
+    try { await call('/api/fees', {action: 'revise-invoice', invoiceId: d.id, amount: Number(f.get('amount')), reason: f.get('reason'), dueOn: f.get('dueOn') || undefined}); setOpen(false); onChanged(); } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
   }
-  return !open ? <p><button type="button" className="sec" onClick={() => setOpen(true)}>Correct the amount</button></p> : (
+  return !open ? <p><button type="button" className="sec" onClick={() => setOpen(true)}>{d.paid > 0 ? 'Raise the amount to the full fee' : 'Correct the amount'}</button></p> : (
     <form onSubmit={save} className="fin-form">
-      <label>Correct amount (₹){d.gst_percent > 0 ? ` ${d.tax_mode === 'exclusive' ? 'before' : 'including'} ${d.gst_percent}% GST` : ''}<input name="amount" type="number" min={1} step={1} required defaultValue={d.tax_mode === 'exclusive' ? d.base_amount : d.amount} /></label>
+      <label>{d.paid > 0 ? 'New full amount (₹)' : 'Correct amount (₹)'}{d.gst_percent > 0 ? ` ${d.tax_mode === 'exclusive' ? 'before' : 'including'} ${d.gst_percent}% GST` : ''}<input name="amount" type="number" min={d.paid > 0 ? d.amount + 1 : 1} step={1} required defaultValue={d.paid > 0 ? undefined : d.tax_mode === 'exclusive' ? d.base_amount : d.amount} /></label>
+      {d.paid > 0 && <label>The rest is due on<input name="dueOn" type="date" required defaultValue={new Date(Date.now() + 19_800_000 + 30 * 86_400_000).toISOString().slice(0, 10)} /></label>}
+      {d.paid > 0 && <p className="fin-note wide">₹{Number(d.paid).toLocaleString('en-IN')} already received stays recorded. The difference becomes a new instalment and the invoice is open again.</p>}
       <label>Reason (at least 10 characters)<input name="reason" required minLength={10} maxLength={300} /></label>
       {msg && <p className={'st-msg ' + msg.t} role="alert">{msg.m}</p>}
       <p><button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save the new amount'}</button> <button type="button" className="sec" onClick={() => setOpen(false)}>Cancel</button></p>

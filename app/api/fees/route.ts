@@ -47,7 +47,7 @@ export async function POST(request: Request) {
       case 'decide-clearance': return json(await decideClearance(db, actor, s(b.paymentId), b.verdict, b.note));
       case 'bulk-invoice': return json(await bulkInvoice(db, actor, {batchId: b.batchId, planId: b.planId, startOn: b.startOn, gstPercent: b.gstPercent, taxMode: b.taxMode, dryRun: b.dryRun}));
       case 'decide-refund': return json(await decideRefund(db, actor, s(b.requestId), b.approve === true));
-      case 'revise-invoice': return json(await reviseInvoiceAmount(db, actor, s(b.invoiceId), b.amount, b.reason));
+      case 'revise-invoice': return json(await reviseInvoiceAmount(db, actor, s(b.invoiceId), b.amount, b.reason, s(b.dueOn, 10) || undefined));
       case 'decide-concession': return json(await decideConcession(db, actor, s(b.concessionId), b.approve === true));
       default: return json({error: 'Unknown operation.'}, 400);
     }

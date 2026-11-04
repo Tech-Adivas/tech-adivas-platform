@@ -447,25 +447,42 @@ export async function invoiceChoices(db: Db, actor: Actor | null, courseId: stri
 }
 
 
-/** Corrects the amount of an unpaid invoice that has had no money recorded. The schedule becomes one payment on the first due date (change it afterwards if needed). A reason is required. */
-export async function reviseInvoiceAmount(db: Db, actor: Actor | null, invoiceId: string, amount: unknown, reason: unknown) {
+/**
+ * Corrects the amount of an invoice raised for the wrong amount (for example only the first instalment instead of the full fee). A reason is required.
+ * With no money recorded, the amount is replaced and the schedule becomes one payment on the first due date.
+ * With money already recorded, the amount can only go up: what was paid stays as it is, the extra becomes a new instalment due on dueOn, and a paid invoice is open again.
+ */
+export async function reviseInvoiceAmount(db: Db, actor: Actor | null, invoiceId: string, amount: unknown, reason: unknown, dueOn?: unknown) {
   await requirePermission(db, actor, 'invoices.write');
   const why = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
   if (why.length < 10) throw new Denied(400, 'Give a reason (at least 10 characters).');
   if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0 || amount > MAX_FEE) throw new Denied(400, 'Enter a valid amount (a whole number up to 10,000,000).');
   const inv = await db.prepare('SELECT i.status,i.amount,i.gst_percent,i.tax_mode,t.paid,t.refunded FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id WHERE i.id=?').bind(invoiceId).first<any>();
   if (!inv) throw new Denied(404, 'Invoice not found.');
-  if (inv.status !== 'due' || num(inv.paid) > 0 || num(inv.refunded) > 0) throw new Denied(409, 'Only an unpaid invoice with no money recorded can be corrected. Otherwise refund, cancel and raise a new one.');
+  if (inv.status === 'cancelled' || num(inv.refunded) > 0) throw new Denied(409, 'A cancelled invoice, or one with a refund, cannot be corrected. Raise a new invoice instead.');
   if (await db.prepare("SELECT 1 AS ok FROM invoice_concessions WHERE invoice_id=? AND status<>'rejected'").bind(invoiceId).first()) throw new Denied(409, 'This invoice has a concession. Cancel it and raise a new one.');
   const pct = num(inv.gst_percent), tax = taxSplit(amount, pct, inv.tax_mode === 'exclusive' ? 'exclusive' : pct > 0 ? 'inclusive' : 'none');
   if (tax.total > MAX_FEE) throw new Denied(400, 'The total with GST is above the largest invoice allowed.');
-  const first = await db.prepare('SELECT due_on FROM invoice_instalments WHERE invoice_id=? ORDER BY seq LIMIT 1').bind(invoiceId).first<any>();
-  await db.batch([
-    db.prepare("UPDATE invoices SET amount=?,list_amount=?,base_amount=?,gst_amount=? WHERE id=? AND status='due'").bind(tax.total, tax.total, tax.base, tax.gst, invoiceId),
-    db.prepare('DELETE FROM invoice_instalments WHERE invoice_id=?').bind(invoiceId),
-    db.prepare('INSERT INTO invoice_instalments(id,invoice_id,seq,due_on,amount) VALUES(?,?,1,?,?)').bind(crypto.randomUUID(), invoiceId, first ? num(first.due_on) : todayStart(Date.now()), tax.total),
-  ]);
-  await audit(db, actor!, 'invoice-revise', invoiceId, {from: num(inv.amount), to: tax.total, reason: why});
+  const paid = num(inv.paid);
+  if (paid === 0) {
+    if (inv.status !== 'due') throw new Denied(409, 'Only an unpaid invoice can be corrected this way.');
+    const first = await db.prepare('SELECT due_on FROM invoice_instalments WHERE invoice_id=? ORDER BY seq LIMIT 1').bind(invoiceId).first<any>();
+    await db.batch([
+      db.prepare("UPDATE invoices SET amount=?,list_amount=?,base_amount=?,gst_amount=? WHERE id=? AND status='due'").bind(tax.total, tax.total, tax.base, tax.gst, invoiceId),
+      db.prepare('DELETE FROM invoice_instalments WHERE invoice_id=?').bind(invoiceId),
+      db.prepare('INSERT INTO invoice_instalments(id,invoice_id,seq,due_on,amount) VALUES(?,?,1,?,?)').bind(crypto.randomUUID(), invoiceId, first ? num(first.due_on) : todayStart(Date.now()), tax.total),
+    ]);
+  } else {
+    if (tax.total <= num(inv.amount)) throw new Denied(409, `Money has been received on this invoice (₹${paid.toLocaleString('en-IN')}), so the amount can only be increased. To reduce it, give a concession.`);
+    const due = dayStart(dueOn ?? Date.now() + 30 * DAY);
+    if (due === null) throw new Denied(400, 'Enter the date the rest is due.');
+    const extra = tax.total - num(inv.amount), last = await db.prepare('SELECT coalesce(max(seq),0) AS n FROM invoice_instalments WHERE invoice_id=?').bind(invoiceId).first<any>();
+    await db.batch([
+      db.prepare("UPDATE invoices SET amount=?,list_amount=?,base_amount=?,gst_amount=?,status='due',void_reason=NULL WHERE id=? AND status IN ('due','paid')").bind(tax.total, tax.total, tax.base, tax.gst, invoiceId),
+      db.prepare('INSERT INTO invoice_instalments(id,invoice_id,seq,due_on,amount) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(), invoiceId, num(last?.n) + 1, due, extra),
+    ]);
+  }
+  await audit(db, actor!, 'invoice-revise', invoiceId, {from: num(inv.amount), to: tax.total, paid, reason: why});
   return {ok: true, amount: tax.total};
 }
 
