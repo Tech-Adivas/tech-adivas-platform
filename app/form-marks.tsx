@@ -32,8 +32,15 @@ export function FormMarks() {
     let queued = false;
     const mo = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; mo.disconnect(); mark(); mo.observe(document.body, opts); }); } });
     const opts = {subtree: true, childList: true, attributes: true, attributeFilter: ['required', 'aria-required', 'aria-invalid']};
+    // Any form that fails validation (native or client-side) gets its failing fields outlined in red; each clears as soon as it is valid again.
+    const fieldsOf = (f: HTMLFormElement) => [...f.elements].filter((e): e is HTMLInputElement => /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && !['hidden', 'submit', 'button'].includes((e as HTMLInputElement).type) && !(e as HTMLInputElement).disabled && !e.closest('[aria-hidden=true],[inert]'));
+    const flag = (el: HTMLElement, bad: boolean) => { if (bad) el.setAttribute('aria-invalid', 'true'); else if (el.getAttribute('aria-invalid') === 'true') el.removeAttribute('aria-invalid'); };
+    const onSubmit = (e: Event) => { const f = e.target as HTMLFormElement; if (f?.tagName !== 'FORM') return; for (const el of fieldsOf(f)) flag(el, !el.checkValidity()); };
+    const onInvalid = (e: Event) => { const el = e.target as HTMLElement; if (el?.closest('form') && !el.closest('[aria-hidden=true],[inert]')) flag(el, true); };
+    const onEdit = (e: Event) => { const el = e.target as HTMLInputElement; if (el?.getAttribute?.('aria-invalid') === 'true' && el.checkValidity?.()) flag(el, false); };
+    document.addEventListener('submit', onSubmit, true); document.addEventListener('invalid', onInvalid, true); document.addEventListener('input', onEdit, true); document.addEventListener('change', onEdit, true);
     mark(); mo.observe(document.body, opts);
-    return () => mo.disconnect();
+    return () => { mo.disconnect(); document.removeEventListener('submit', onSubmit, true); document.removeEventListener('invalid', onInvalid, true); document.removeEventListener('input', onEdit, true); document.removeEventListener('change', onEdit, true); };
   }, []);
   return null;
 }
