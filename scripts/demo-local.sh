@@ -9,6 +9,7 @@ trap cleanup EXIT INT TERM
 rnd() { node -e "console.log(require('crypto').randomBytes($1).toString('hex'))"; }
 export PGHOST=127.0.0.1 PGUSER=postgres PGDATABASE=postgres PGPASSWORD=local PG_POOL_SIZE=3 PG_IDLE_TIMEOUT_MS=10000
 export ADMIN_EMAIL=owner@adivas.test ADMIN_PASSWORD="$(rnd 12)"
+export GATEWAY_MODE="${GATEWAY_MODE:-mock}"   # the local demo can try online enrolment with the mock payment gateways (never enabled on the live site by this script)
 export BOT_FILTER=off   # the demo is driven by browser tools (headless Chrome, scripts); production keeps the automated-access filter on
 export MFA_REQUIRED="${MFA_REQUIRED:-}"   # two-step sign-in is off by default; run  MFA_REQUIRED=1 npm run demo  to try it
 export STAFF_EMAIL_DOMAINS="${STAFF_EMAIL_DOMAINS:-techadivas.com,adivas.test}"   # staff need a company address; the demo accounts use adivas.test

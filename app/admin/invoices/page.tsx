@@ -177,7 +177,7 @@ function Bulk({onDone}: {onDone: () => void}) {
   async function run() { setBusy(true); setMsg(''); try { setResult(await call('/api/fees', body(false))); setPreview(null); onDone(); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }
   return (<Card title="Invoice a whole batch">
     <div className="fin-form">
-      <label>Batch<select value={batch} onChange={e => setBatch(e.target.value)}><option value="">Choose a batch</option>{batches.map(b => <option key={b.id} value={b.id}>{b.code} · {b.course} ({b.unbilled} to bill)</option>)}</select></label>
+      <label>Batch<SearchSelect id="bulk-batch" value={batch} placeholder="Type to search the batches" onChange={setBatch} options={batches.map(b => ({value: b.id, label: `${b.code} · ${b.course}`, hint: `${b.unbilled} to bill`}))} /></label>
       <PayIn pp={pp} setPp={p => { setPp(p); setPreview(null); }} plans={plans} total={null} allowCustom={false} />
       <label>GST rate (%)<input type="number" min={0} max={28} step={1} value={gst} onChange={e => setGst(e.target.value)} /></label>
       {Number(gst) > 0 && <label>The fee<select value={mode} onChange={e => setMode(e.target.value)}><option value="inclusive">includes GST</option><option value="exclusive">is before GST (GST is added)</option></select></label>}
@@ -285,6 +285,29 @@ function PayIn({pp, setPp, plans, total, allowCustom = true}: {pp: Pay; setPp: (
   </>);
 }
 
+/** A dropdown you can type into: filters as you type, arrow keys and Enter pick, Escape closes. */
+function SearchSelect({id, value, onChange, options, placeholder = 'Search…', required = false}: {id: string; value: string; onChange: (v: string) => void; options: {value: string; label: string; hint?: string}[]; placeholder?: string; required?: boolean}) {
+  const chosen = options.find(o => o.value === value), [text, setText] = useState(''), [open, setOpen] = useState(false), [at, setAt] = useState(0);
+  const shown = useMemo(() => { const t = text.trim().toLowerCase(); return options.filter(o => !t || (o.label + ' ' + (o.hint || '') + ' ' + o.value).toLowerCase().includes(t)).slice(0, 80); }, [options, text]);
+  const pick = (o: {value: string}) => { onChange(o.value); setText(''); setOpen(false); };
+  return (
+    <div className="fin-combo sf" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { setOpen(false); setText(''); } }}>
+      <input id={id} role="combobox" aria-expanded={open} aria-controls={id + '-list'} aria-autocomplete="list" autoComplete="off" required={required && !value} placeholder={chosen ? chosen.label : placeholder}
+        value={open ? text : chosen ? chosen.label : ''} onFocus={() => { setOpen(true); setAt(0); }} onChange={e => { setText(e.target.value); setOpen(true); setAt(0); }}
+        onKeyDown={e => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setAt(a => Math.min(a + 1, shown.length - 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setAt(a => Math.max(a - 1, 0)); }
+          else if (e.key === 'Enter' && open && shown[at]) { e.preventDefault(); pick(shown[at]); }
+          else if (e.key === 'Escape') { setOpen(false); setText(''); }
+        }} />
+      {value && <button type="button" className="fin-combo-clear" aria-label="Clear the choice" onClick={() => { onChange(''); setText(''); }}>×</button>}
+      {open && <ul id={id + '-list'} role="listbox" className="fin-combo-list">
+        {shown.length === 0 ? <li className="fin-combo-empty">No match. Try part of the course name.</li> : shown.map((o, i) => <li key={o.value} role="option" aria-selected={o.value === value} className={i === at ? 'on' : ''} onMouseDown={e => e.preventDefault()} onClick={() => pick(o)} onMouseEnter={() => setAt(i)}><span>{o.label}</span>{o.hint && <small>{o.hint}</small>}</li>)}
+      </ul>}
+    </div>
+  );
+}
+
 function NewInvoice({onDone}: {onDone: () => void}) {
   const [courses, setCourses] = useState<any[]>([]), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [course, setCourse] = useState(''), [amount, setAmount] = useState(''), [busy, setBusy] = useState(false), [plans, setPlans] = useState<any[]>([]), [pp, setPp] = useState<Pay>(newPay), [email, setEmail] = useState(''), [agreed, setAgreed] = useState<any>(null), [gst, setGst] = useState('18'), [mode, setMode] = useState('inclusive');
   useEffect(() => { const q = new URLSearchParams(location.search); if (q.get('email')) setEmail(q.get('email')!); if (q.get('course')) setCourse(q.get('course')!); }, []);
@@ -300,7 +323,7 @@ function NewInvoice({onDone}: {onDone: () => void}) {
     <Card title="Raise an invoice" className="fin-card">
       <form onSubmit={submit} className="fin-form">
         <label>Learner's sign-in email<input name="email" type="email" required maxLength={160} autoComplete="off" value={email} onChange={e => setEmail(e.target.value)} /></label>
-        <label>Course<select value={course} required onChange={e => { setCourse(e.target.value); const c = courses.find(x => x.course_id === e.target.value); if (c) setAmount(String(c.amount)); }}><option value="">Choose a course</option>{courses.map(c => <option key={c.course_id} value={c.course_id}>{c.title} (fee {money(c.amount)})</option>)}</select></label>
+        <label>Course<SearchSelect id="inv-course" required value={course} placeholder="Type to search the courses" onChange={v => { setCourse(v); const c = courses.find(x => x.course_id === v); if (c) setAmount(String(c.amount)); }} options={courses.map(c => ({value: c.course_id, label: c.title, hint: 'fee ' + money(c.amount)}))} /></label>
         <label>Amount (₹)<input type="number" min={1} max={10000000} step={1} required value={amount} onChange={e => setAmount(e.target.value)} /></label>
         <label>GST rate (%)<input type="number" min={0} max={28} step={1} value={gst} onChange={e => setGst(e.target.value)} /></label>
         {Number(gst) > 0 && <label className="wide">The amount above<select value={mode} onChange={e => setMode(e.target.value)}><option value="inclusive">includes GST (this is what the learner pays)</option><option value="exclusive">is before GST (GST is added)</option></select></label>}

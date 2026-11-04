@@ -187,6 +187,22 @@ test('an invoice can be split into equal instalments with an optional down payme
   const e = await F.createInvoice(db, as('f1'), '', 'py', 3000, 'l11@x.in', {startOn: '2028-02-01', split: {count: 3}, gstPercent: 18, taxMode: 'exclusive'}); const g = await F.getInvoice(db, as('f1'), e.id);
   assert.equal(g.amount, 3540); assert.deepEqual(g.instalments.map(i => i.amount), [1180, 1180, 1180]);
 });
+test('the printed invoice document carries the template fields, is limited to staff, the learner and a linked parent, and words the total the Indian way', async () => {
+  const W = await (await loadLib(['money-words']))('money-words');
+  assert.equal(W.rupeesInWords(39900), 'Rupees Thirty Nine Thousand Nine Hundred Only'); assert.equal(W.rupeesInWords(1250000), 'Rupees Twelve Lakh Fifty Thousand Only'); assert.equal(W.rupeesInWords(0), 'Rupees Zero Only'); assert.equal(W.rupeesInWords(10500), 'Rupees Ten Thousand Five Hundred Only'); assert.equal(W.rupeesInWords(1_00_00_000), 'Rupees One Crore Only');
+  await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role,audience) VALUES(?,?,?,?,?,?,?,?,?,?)').bind('l12', 'Name l12', 'l12@x.in', '9000000000', 'Madurai', 'h', 's', Date.now(), 'learner', 'college').run();
+  await pg.query("INSERT INTO guardianships(id,guardian_id,student_id,relationship,learner_consent,verified_by,verified_at,created) VALUES('g12','pa1','l12','mother',1,'sa',1,1)");
+  const k = (await F.createInvoice(db, as('f1'), '', 'py', 11800, 'l12@x.in', {startOn: '2028-03-01', gstPercent: 18, taxMode: 'inclusive', split: {count: 2, intervalDays: 30}}));
+  await F.recordPayment(db, as('f1'), k.id, {amount: 5900, method: 'upi', reference: 'U-DOC'});
+  const d = await F.invoiceDocument(db, as('f1'), k.id);
+  assert.deepEqual([d.invoice_no, d.learner.name, d.course, d.subtotal, d.discount, d.tax, d.total, d.received, d.balance, d.words], [k.invoiceNo, 'Name l12', 'Python', 10000, 0, 1800, 11800, 5900, 5900, 'Rupees Eleven Thousand Eight Hundred Only']);
+  assert.equal(d.payments[0].reference, 'U-DOC'); assert.equal(d.due_on, d.instalments[1].due_on, 'the due date is the next unpaid instalment'); assert.equal(d.institute.phone, '7904490016');
+  assert.equal((await F.invoiceDocument(db, {id: 'l12', role: 'learner'}, k.id)).invoice_no, k.invoiceNo);
+  await denied(F.invoiceDocument(db, {id: 'l11', role: 'learner'}, k.id), 404); await denied(F.invoiceDocument(db, {id: 'pa2', role: 'parent'}, k.id, 'l12'), 404);
+  assert.equal((await F.invoiceDocument(db, {id: 'pa1', role: 'parent'}, k.id, 'l12')).invoice_no, k.invoiceNo, 'a linked parent may open it');
+  await F.requestConcession(db, as('f1'), k.id, {amount: 1180, reason: 'merit scholarship for the document test'});
+  const c = await F.invoiceDocument(db, as('f1'), k.id); assert.deepEqual([c.subtotal, c.discount, c.tax, c.total], [10000, 1000, 1620, 10620]);
+});
 test('the agreed fee from admission is found by e-mail and course', async () => {
   await pg.exec("INSERT INTO course_fees(course_id,amount,updated_by,updated) VALUES('py',39900,'sa',1) ON CONFLICT (course_id) DO UPDATE SET amount=39900");
   const none = await F.agreedFee(db, as('f1'), 'nobody@x.in', 'py'); assert.deepEqual([none.agreed, none.courseFee], [null, null]);

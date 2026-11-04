@@ -1,5 +1,5 @@
 import {database, sessionActor, limited} from '@/lib/security';
-import {feeSchedule, staffFeeNotes, quoteFee, proposeFee, decideFee, withdrawFeeProposal, grantQuotePermission, revokeQuotePermission, myInvoices, getInvoice, createInvoice, recordPayment, recordRefund, voidInvoice, replanInvoice, instalmentDues, requestConcession, decideConcession, pendingConcessions, invoiceChoices, decideRefund, pendingRefunds, reviseInvoiceAmount, agreedFee, myFees, pendingClearances, decideClearance, bulkInvoice, collectionReport, batchChoices} from '@/lib/fees';
+import {feeSchedule, staffFeeNotes, quoteFee, proposeFee, decideFee, withdrawFeeProposal, grantQuotePermission, revokeQuotePermission, myInvoices, getInvoice, createInvoice, recordPayment, recordRefund, voidInvoice, replanInvoice, instalmentDues, requestConcession, decideConcession, pendingConcessions, invoiceChoices, decideRefund, pendingRefunds, reviseInvoiceAmount, agreedFee, myFees, pendingClearances, decideClearance, bulkInvoice, collectionReport, batchChoices, invoiceDocument} from '@/lib/fees';
 import {Denied} from '@/lib/rbac';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
@@ -18,6 +18,7 @@ export async function GET(request: Request) {
     if (op === 'dues') return json(await instalmentDues(db, actor, url.searchParams.get('filter') || 'all'));
     if (op === 'concessions') return json({concessions: await pendingConcessions(db, actor), me: actor?.id});
     if (op === 'batches') return json({batches: await batchChoices(db, actor)});
+    if (op === 'document') return json({document: await invoiceDocument(db, actor, id, (url.searchParams.get('child') || '').slice(0, 100))});
     if (op === 'my-fees') return json(await myFees(db, actor));
     if (op === 'clearances') return json({clearances: await pendingClearances(db, actor)});
     if (op === 'collection-report') return json(await collectionReport(db, actor, url.searchParams.get('from'), url.searchParams.get('to')));
