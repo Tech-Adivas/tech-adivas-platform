@@ -17,6 +17,80 @@ async function call(url: string, body?: unknown) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); return j;
 }
 
+
+const dueTone = (x: any, today: number): Tone => (x.balance === 0 ? 'ok' : x.due_on < today ? 'danger' : 'warn');
+const dayStartIst = () => Math.floor((Date.now() + 19_800_000) / 86_400_000) * 86_400_000 - 19_800_000;
+
+/** The instalment schedule of one invoice, and a way to change the unpaid part of it. */
+function Schedule({d, onChanged}: {d: any; onChanged: () => void}) {
+  const [edit, setEdit] = useState(false), [rows, setRows] = useState<{date: string; amount: string}[]>([]), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [busy, setBusy] = useState(false);
+  const today = dayStartIst(), open = d.instalments.filter((x: any) => x.balance > 0), locked = d.instalments.filter((x: any) => x.balance === 0).reduce((a: number, x: any) => a + x.amount, 0), target = d.amount - locked;
+  const start = () => { setRows(open.map((x: any) => ({date: new Date(x.due_on + 19_800_000).toISOString().slice(0, 10), amount: String(x.amount)}))); setMsg(null); setEdit(true); };
+  const sum = rows.reduce((a, r) => a + (Number(r.amount) || 0), 0);
+  async function save(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setMsg(null);
+    try { await call('/api/fees', {action: 'replan-invoice', invoiceId: d.id, reason: f.get('reason'), instalments: rows.map(r => ({dueOn: r.date, amount: Number(r.amount)}))}); setEdit(false); onChanged(); }
+    catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
+  }
+  return (<>
+    <h3 style={{marginTop: 16}}>Payment schedule</h3>
+    <div className="dk-scroll"><table className="dk-table"><thead><tr><th>#</th><th>Due</th><th className="num">Amount</th><th className="num">Paid</th><th className="num">Balance</th><th>Status</th></tr></thead>
+      <tbody>{d.instalments.map((x: any) => <tr key={x.seq}><td>{x.seq}</td><td>{day(x.due_on)}</td><td className="num">{money(x.amount)}</td><td className="num">{money(x.paid)}</td><td className="num">{money(x.balance)}</td><td><Chip tone={dueTone(x, today)}>{x.balance === 0 ? 'paid' : x.due_on < today ? 'overdue' : x.paid > 0 ? 'part paid' : 'upcoming'}</Chip></td></tr>)}
+        {!d.instalments.length && <tr><td colSpan={6}>No schedule.</td></tr>}</tbody></table></div>
+    {d.status === 'due' && !edit && <p><button type="button" className="sec" onClick={start}>Change the schedule</button></p>}
+    {edit && <form onSubmit={save} style={{display: 'grid', gap: 8, maxWidth: 520}}>
+      <p className="dk-note">Instalments already paid stay as they are. The ones below must add up to {money(target)} (now {money(sum)}).</p>
+      {rows.map((r, i) => <div key={i} style={{display: 'flex', gap: 8}}><label style={{flex: 1}}>Due date<input type="date" required value={r.date} onChange={e => setRows(rows.map((x, j) => (j === i ? {...x, date: e.target.value} : x)))} /></label>
+        <label style={{flex: 1}}>Amount (₹)<input type="number" min={1} step={1} required value={r.amount} onChange={e => setRows(rows.map((x, j) => (j === i ? {...x, amount: e.target.value} : x)))} /></label>
+        {rows.length > 1 && <button type="button" className="sec" aria-label={`Remove instalment ${i + 1}`} onClick={() => setRows(rows.filter((_, j) => j !== i))}>Remove</button>}</div>)}
+      <p><button type="button" className="sec" onClick={() => setRows([...rows, {date: rows.at(-1)?.date || todayIst(), amount: ''}])}>Add an instalment</button></p>
+      <label>Reason (at least 10 characters)<input name="reason" required minLength={10} maxLength={300} /></label>
+      {msg && <p className={'st-msg ' + msg.t} role="alert">{msg.m}</p>}
+      <p><button type="submit" disabled={busy || sum !== target}>{busy ? 'Saving…' : 'Save schedule'}</button> <button type="button" className="sec" onClick={() => setEdit(false)}>Cancel</button></p>
+    </form>}
+  </>);
+}
+
+/** Concessions on one invoice: those already given, the request form, and decisions by a different approver. */
+function Concessions({d, me, onChanged}: {d: any; me: string; onChanged: () => void}) {
+  const [choices, setChoices] = useState<any>(null), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [busy, setBusy] = useState(false), [offer, setOffer] = useState('');
+  useEffect(() => { if (d.status === 'due') call('/api/fees?op=choices&id=' + encodeURIComponent(d.course_id)).then(setChoices).catch(() => {}); }, [d.status, d.course_id]);
+  async function request(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setMsg(null);
+    try { const r = await call('/api/fees', {action: 'request-concession', invoiceId: d.id, offerId: offer || undefined, amount: offer ? undefined : Number(f.get('amount')), reason: f.get('reason')}); setMsg({t: 'ok', m: r.status === 'applied' ? 'Concession applied.' : 'Sent for approval by another Finance approver.'}); (e.target as HTMLFormElement).reset(); setOffer(''); onChanged(); }
+    catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
+  }
+  async function decide(id: string, approve: boolean) { setBusy(true); setMsg(null); try { await call('/api/fees', {action: 'decide-concession', concessionId: id, approve}); onChanged(); } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); } }
+  const limit = choices?.limit ?? 5000;
+  return (<>
+    <h3 style={{marginTop: 16}}>Concessions</h3>
+    <p className="dk-note">Fee {money(d.list_amount)}{d.list_amount !== d.amount ? ` · after concessions ${money(d.amount)}` : ''}. Up to {money(limit)} is applied at once; more needs a different approver.</p>
+    {d.concessions.length ? <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Date</th><th>Asked by</th><th>Reason</th><th className="num">Amount</th><th>Status</th><th /></tr></thead>
+      <tbody>{d.concessions.map((c: any) => <tr key={c.id}><td>{day(c.created)}</td><td>{c.requested_by}</td><td>{c.reason}</td><td className="num">{money(c.amount)}</td><td><Chip tone={c.status === 'applied' ? 'ok' : c.status === 'pending' ? 'warn' : 'neutral'}>{c.status}</Chip>{c.decided_by ? <small> by {c.decided_by}</small> : null}</td>
+        <td>{c.status === 'pending' && c.requested_by_id !== me && <><button type="button" disabled={busy} onClick={() => decide(c.id, true)}>Approve</button> <button type="button" className="sec" disabled={busy} onClick={() => decide(c.id, false)}>Reject</button></>}</td></tr>)}</tbody></table></div> : <p className="dk-note">No concessions.</p>}
+    {d.status === 'due' && <form onSubmit={request} style={{display: 'grid', gap: 8, maxWidth: 520, marginTop: 8}}>
+      {choices?.offers?.length > 0 && <label>Use an approved offer<select value={offer} onChange={e => setOffer(e.target.value)}><option value="">No, enter an amount</option>{choices.offers.map((o: any) => <option key={o.id} value={o.id}>{o.title} ({money(o.discount_amount)})</option>)}</select></label>}
+      {!offer && <label>Amount to reduce (₹)<input name="amount" type="number" min={1} max={d.balance} step={1} required /></label>}
+      <label>{offer ? 'Note (optional)' : 'Reason (at least 10 characters)'}<input name="reason" maxLength={300} required={!offer} minLength={offer ? undefined : 10} /></label>
+      {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
+      <p><button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Give concession'}</button></p>
+    </form>}
+  </>);
+}
+
+/** Every instalment still to collect: overdue first. */
+function Dues() {
+  const [filter, setFilter] = useState('overdue'), [d, setD] = useState<any>(null), [err, setErr] = useState('');
+  useEffect(() => { setD(null); call('/api/fees?op=dues&filter=' + filter).then(j => { setD(j); setErr(''); }).catch(e => setErr(e.message)); }, [filter]);
+  return (<Card title="Payments due">
+    <div className="ds-seg" role="group" aria-label="Show">{[['overdue', 'Overdue'], ['today', 'Due today'], ['week', 'Next 7 days'], ['all', 'All']].map(([v, l]) => <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)}>{l}</button>)}</div>
+    {err && <p role="alert">{err}</p>}
+    {!d && !err ? <p role="status">Loading…</p> : d && (d.rows.length ? <><div className="dk-scroll"><table className="dk-table"><thead><tr><th>Learner</th><th>Course</th><th>#</th><th>Due</th><th className="num">Still to pay</th><th>Late</th></tr></thead>
+      <tbody>{d.rows.map((r: any) => <tr key={r.invoice_id + r.seq}><td>{r.learner}<br /><small>{r.learner_email}</small></td><td>{r.course}</td><td>{r.seq}</td><td>{day(r.due_on)}</td><td className="num">{money(r.balance)}</td><td>{r.days_overdue ? <Chip tone="danger">{r.days_overdue} days</Chip> : '—'}</td></tr>)}</tbody></table></div>
+      <p className="dk-note">{d.rows.length} instalments · still to collect {money(d.total)} · of which overdue {money(d.overdue)}. Learners are reminded automatically before and after the due date.</p></> : <Empty title="Nothing to collect" text="No instalments match this view." />)}
+  </Card>);
+}
+
 function Detail({id, onChanged, onClose}: {id: string; onChanged: () => void; onClose: () => void}) {
   const [d, setD] = useState<any>(null), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [busy, setBusy] = useState(false), [mode, setMode] = useState<'pay' | 'refund' | 'void'>('pay');
   const load = useCallback(() => call('/api/fees?op=invoice&id=' + encodeURIComponent(id)).then(j => setD(j.invoice)).catch(e => setMsg({t: 'err', m: e.message})), [id]);
@@ -39,6 +113,8 @@ function Detail({id, onChanged, onClose}: {id: string; onChanged: () => void; on
       {d.payments.length ? <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Date</th><th>Receipt</th><th>Type</th><th>Method</th><th>Reference</th><th>By</th><th className="num">Amount</th></tr></thead>
         <tbody>{d.payments.map((p: any) => <tr key={p.id}><td>{day(p.received_on)}</td><td>{p.receipt_no}</td><td>{p.kind === 'refund' ? <Chip tone="danger">Refund</Chip> : <Chip tone="ok">Payment</Chip>}</td><td>{methods.find(m => m[0] === p.method)?.[1] || p.method}</td><td>{p.reference || '–'}{p.note ? <><br /><small>{p.note}</small></> : null}</td><td>{p.recorded_by}</td><td className="num">{p.kind === 'refund' ? '−' : ''}{money(p.amount)}</td></tr>)}</tbody></table></div>
         : <p className="dk-note">No money recorded yet.</p>}
+      <Schedule d={d} onChanged={() => { void load(); onChanged(); }} />
+      <Concessions d={d} me={d.me} onChanged={() => { void load(); onChanged(); }} />
       {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
       {(canPay || canRefund || canVoid) && <>
         <div className="ds-seg" role="group" aria-label="Action">
@@ -62,11 +138,12 @@ function Detail({id, onChanged, onClose}: {id: string; onChanged: () => void; on
 }
 
 function NewInvoice({onDone}: {onDone: () => void}) {
-  const [courses, setCourses] = useState<any[]>([]), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [course, setCourse] = useState(''), [amount, setAmount] = useState(''), [busy, setBusy] = useState(false);
+  const [courses, setCourses] = useState<any[]>([]), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [course, setCourse] = useState(''), [amount, setAmount] = useState(''), [busy, setBusy] = useState(false), [plans, setPlans] = useState<any[]>([]), [plan, setPlan] = useState('');
+  useEffect(() => { setPlan(''); setPlans([]); if (course) call('/api/fees?op=choices&id=' + encodeURIComponent(course)).then(j => setPlans(j.plans || [])).catch(() => {}); }, [course]);
   useEffect(() => { call('/api/fees?op=schedule').then(j => setCourses(j.fees || [])).catch(() => {}); }, []);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setMsg(null);
-    try { await call('/api/fees', {action: 'create-invoice', email: f.get('email'), courseId: course, amount: Number(amount)}); setMsg({t: 'ok', m: 'Invoice raised.'}); (e.target as HTMLFormElement).reset(); setAmount(''); onDone(); }
+    try { await call('/api/fees', {action: 'create-invoice', email: f.get('email'), courseId: course, amount: Number(amount), planId: plan || undefined, startOn: f.get('start') || undefined}); setMsg({t: 'ok', m: 'Invoice raised.'}); (e.target as HTMLFormElement).reset(); setAmount(''); onDone(); }
     catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
   }
   return (
@@ -75,6 +152,8 @@ function NewInvoice({onDone}: {onDone: () => void}) {
         <label>Learner's sign-in email<input name="email" type="email" required maxLength={160} autoComplete="off" /></label>
         <label>Course<select value={course} required onChange={e => { setCourse(e.target.value); const c = courses.find(x => x.course_id === e.target.value); if (c) setAmount(String(c.amount)); }}><option value="">Choose a course</option>{courses.map(c => <option key={c.course_id} value={c.course_id}>{c.title} (fee {money(c.amount)})</option>)}</select></label>
         <label>Amount (₹)<input type="number" min={1} max={10000000} step={1} required value={amount} onChange={e => setAmount(e.target.value)} /></label>
+        <label>Pay in<select value={plan} onChange={e => setPlan(e.target.value)}><option value="">One payment</option>{plans.map(p => <option key={p.id} value={p.id}>{p.name}: {p.instalments} instalments{p.down_payment_percent ? `, ${p.down_payment_percent}% down` : ''}, every {p.interval_days} days</option>)}</select></label>
+        <label>{plan ? 'First payment due' : 'Payment due'}<input name="start" type="date" defaultValue={todayIst()} required /></label>
         {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
         <p><button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Raise invoice'}</button></p>
       </form>
@@ -83,7 +162,7 @@ function NewInvoice({onDone}: {onDone: () => void}) {
 }
 
 export default function Invoices() {
-  const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [q, setQ] = useState(''), [status, setStatus] = useState(''), [open, setOpen] = useState(''), [adding, setAdding] = useState(false), [next, setNext] = useState<string | null>(null), [more, setMore] = useState(false);
+  const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [q, setQ] = useState(''), [status, setStatus] = useState(''), [open, setOpen] = useState(''), [adding, setAdding] = useState(false), [view, setView] = useState<'invoices' | 'dues'>('invoices'), [next, setNext] = useState<string | null>(null), [more, setMore] = useState(false);
   useEffect(() => { const s = new URLSearchParams(location.search).get('status'); if (s) setStatus(s); }, []);
   const load = useCallback(() => call('/api/desk?op=invoices' + (status ? '&status=' + status : '')).then(j => { setRows(j.invoices); setNext(j.next ?? null); setErr(''); }).catch(e => setErr(e.message)), [status]);
   useEffect(() => { setRows(null); void load(); }, [load]);
@@ -93,10 +172,12 @@ export default function Invoices() {
   return (
     <main id="main" className="ds-page">
       <PageHeader eyebrow="Finance" title="Invoices" subtitle="Every invoice, newest first, with what was received and what is still owed." actions={<><button type="button" className="ds-btn" onClick={() => setAdding(a => !a)}>{adding ? 'Close' : 'Raise an invoice'}</button><Link prefetch={false} className="ds-btn" href="/admin/collections">Collections</Link></>} />
+      <div className="ds-seg" role="group" aria-label="View"><button type="button" aria-pressed={view === 'invoices'} onClick={() => setView('invoices')}>Invoices</button><button type="button" aria-pressed={view === 'dues'} onClick={() => setView('dues')}>Payments due</button></div>
       {err && <p role="alert">{err}</p>}
+      {view === 'dues' && <Dues />}
       {adding && <NewInvoice onDone={() => { void load(); }} />}
       {open && <Detail id={open} onChanged={() => { void load(); }} onClose={() => setOpen('')} />}
-      <Card>
+      {view === 'invoices' && <Card>
         <div className="dk-filters">
           <label className="sf"><span className="sr-only">Search invoices</span><input type="search" placeholder="Search learner, email or course" value={q} onChange={e => setQ(e.target.value)} maxLength={80} /></label>
           <div className="ds-seg" role="group" aria-label="Invoice status">{[['', 'All'], ['due', 'Due'], ['part', 'Part paid'], ['paid', 'Paid'], ['cancelled', 'Cancelled']].map(([v, l]) => <button key={v} type="button" aria-pressed={status === v} onClick={() => setStatus(v)}>{l}</button>)}</div>
@@ -107,7 +188,7 @@ export default function Invoices() {
           {next && <p><button type="button" className="sec" onClick={loadMore} disabled={more}>{more ? 'Loading…' : 'Load more invoices'}</button></p>}
           <p className="dk-note">{shown.length} {shown.length === 1 ? 'invoice' : 'invoices'} · billed {money(billed)} · received (net of refunds) {money(got)} · still to collect {money(owed)}{next ? ' (loaded so far; more invoices are available)' : ''}</p></>
           : <Empty title="No invoices match" text="Change the search or the status filter." />}
-      </Card>
+      </Card>}
     </main>
   );
 }

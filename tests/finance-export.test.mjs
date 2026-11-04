@@ -16,3 +16,17 @@ test('the export views expose no name, email, phone, reference or note columns',
   const sql = readFileSync('gcp/migrations/077_finance_export_views.sql', 'utf8');
   assert.doesNotMatch(sql.replace(/--.*$/gm, ''), /\b(name|email|phone|note|reference|place)\b/i);
 });
+test('the fee views expose only structured fields and the export carries them without people or free text', () => {
+  const sql = readFileSync('gcp/migrations/078_finance_export_fee_views.sql', 'utf8').replace(/--.*$/gm, '');
+  assert.doesNotMatch(sql, /\b(email|phone|note|reference|reason|proposed_by|approved_by|decided_by|instructions|terms|eligibility|schedule)\b/i);
+  const out = buildExport({courses: [], invoices: [], payments: [], feeChanges: [{id: 'f', course_id: 'c', amount: '60000', status: 'approved', decided_at: '9', created: '1'}], paymentMethods: [{id: 'm', label: 'UPI', status: 'approved'}],
+    instalmentPlans: [{id: 'p', plan_title: '3 months', course_id: null, instalments: 3, charges_amount: null, valid_from: null, valid_to: null, status: 'approved'}], courseTerms: [{course_id: 'c', online_available: true, classroom_available: null, exam_fee: '500', material_fee: null, project_evaluation_fee: null, status: 'approved'}],
+    offers: [{id: 'o', kind: 'other', title: 'Early', price: null, discount_amount: '1500', credit_percent: null, weeks: null, course_ids: '', quantity: null, valid_from: null, valid_to: null, stackable: false, status: 'draft'}]}, 'a-long-secret-salt-value', 5);
+  assert.equal(out.fee_changes[0].amount, 60000); assert.equal(out.instalment_plans[0].course_id, null); assert.equal(out.course_terms[0].exam_fee, 500); assert.equal(out.offers[0].discount, 1500);
+});
+test('the instalment and concession export carries amounts and dates only', () => {
+  const sql = readFileSync('gcp/migrations/080_finance_export_instalment_views.sql', 'utf8').replace(/--.*$/gm, '');
+  assert.doesNotMatch(sql, /\b(reason|requested_by|decided_by|offer_id|email|phone|name)\b/i);
+  const out = buildExport({courses: [], invoices: [], payments: [], instalments: [{id: 'x', invoice_id: 'i', seq: '1', due_on: '5', amount: '2500'}], concessions: [{id: 'c', invoice_id: 'i', kind: 'manual', amount: '1000', status: 'applied', created: '9'}]}, 'a-long-secret-salt-value', 5);
+  assert.equal(out.instalments[0].amount, 2500); assert.equal(out.concessions[0].status, 'applied');
+});

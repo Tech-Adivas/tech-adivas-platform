@@ -44,7 +44,7 @@ function parse(kind: Kind, i: Record<string, unknown>): Record<string, unknown> 
     : kind === 'plan' ? check({
       name: line(i.name, 2, 80, 'Plan name'), course_id: blank(i.courseId) ? ok(null) : line(i.courseId, 1, 100, 'Course'), instalments: integer(i.instalments, 2, 60, 'Number of instalments'),
       schedule: optText(i.schedule, 600, 'Schedule'), down_payment_text: optText(i.downPaymentText, 400, 'Down payment'), charges_text: optText(i.chargesText, 600, 'Charges'),
-      charges_amount: money('chargesAmount', 'Total charges'), valid_from: day(i.validFrom, false, 'Valid from'), valid_to: day(i.validTo, true, 'Valid to')})
+      charges_amount: money('chargesAmount', 'Total charges'), down_payment_percent: blank(i.downPaymentPercent) ? ok(0) : integer(i.downPaymentPercent, 0, 90, 'Down payment percent'), interval_days: blank(i.intervalDays) ? ok(30) : integer(i.intervalDays, 1, 180, 'Days between instalments'), valid_from: day(i.validFrom, false, 'Valid from'), valid_to: day(i.validTo, true, 'Valid to')})
     : kind === 'offer' ? check({
       kind: oneOf(i.kind, ['starter_sprint', 'scholarship_voucher', 'other'] as const, 'offer type'), title: line(i.title, 2, 80, 'Title'), price: money('price', 'Price'), discount_amount: money('discountAmount', 'Discount'),
       credit_percent: optInt(i.creditPercent, 0, 100, 'Credit percent'), weeks: optInt(i.weeks, 1, 52, 'Weeks'), eligibility: optText(i.eligibility, 600, 'Eligibility'),

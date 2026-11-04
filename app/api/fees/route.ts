@@ -1,5 +1,5 @@
 import {database, sessionActor, limited} from '@/lib/security';
-import {feeSchedule, staffFeeNotes, quoteFee, proposeFee, decideFee, withdrawFeeProposal, grantQuotePermission, revokeQuotePermission, myInvoices, getInvoice, createInvoice, recordPayment, recordRefund, voidInvoice} from '@/lib/fees';
+import {feeSchedule, staffFeeNotes, quoteFee, proposeFee, decideFee, withdrawFeeProposal, grantQuotePermission, revokeQuotePermission, myInvoices, getInvoice, createInvoice, recordPayment, recordRefund, voidInvoice, replanInvoice, instalmentDues, requestConcession, decideConcession, pendingConcessions, invoiceChoices} from '@/lib/fees';
 import {Denied} from '@/lib/rbac';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
@@ -15,6 +15,9 @@ export async function GET(request: Request) {
     if (op === 'quote') return json(await quoteFee(db, actor, id));
     if (op === 'invoices') return json({invoices: await myInvoices(db, actor)});
     if (op === 'invoice') return json({invoice: await getInvoice(db, actor, id)});
+    if (op === 'dues') return json(await instalmentDues(db, actor, url.searchParams.get('filter') || 'all'));
+    if (op === 'concessions') return json({concessions: await pendingConcessions(db, actor)});
+    if (op === 'choices') return json(await invoiceChoices(db, actor, id));
     return json({error: 'Unknown operation.'}, 400);
   } catch (e) { return fail(e); }
 }
@@ -29,10 +32,13 @@ export async function POST(request: Request) {
       case 'withdraw': return json(await withdrawFeeProposal(db, actor, s(b.proposalId)));
       case 'grant-quote': return json(await grantQuotePermission(db, actor, s(b.userId)));
       case 'revoke-quote': return json(await revokeQuotePermission(db, actor, s(b.userId)));
-      case 'create-invoice': return json(await createInvoice(db, actor, s(b.studentId), s(b.courseId), b.amount, s(b.email, 160)));
+      case 'create-invoice': return json(await createInvoice(db, actor, s(b.studentId), s(b.courseId), b.amount, s(b.email, 160), {planId: s(b.planId) || undefined, startOn: s(b.startOn, 10) || undefined, instalments: b.instalments}));
       case 'record-payment': return json(await recordPayment(db, actor, s(b.invoiceId), b));
       case 'record-refund': return json(await recordRefund(db, actor, s(b.invoiceId), b));
       case 'void-invoice': return json(await voidInvoice(db, actor, s(b.invoiceId), b.reason));
+      case 'replan-invoice': return json(await replanInvoice(db, actor, s(b.invoiceId), b.instalments, b.reason));
+      case 'request-concession': return json(await requestConcession(db, actor, s(b.invoiceId), {amount: b.amount, reason: b.reason, offerId: b.offerId}));
+      case 'decide-concession': return json(await decideConcession(db, actor, s(b.concessionId), b.approve === true));
       default: return json({error: 'Unknown operation.'}, 400);
     }
   } catch (e) { return fail(e); }
