@@ -91,28 +91,63 @@ function Dues() {
   </Card>);
 }
 
+/** Concessions and refunds above ₹5,000 waiting for a decision, for the Finance approvers (a person never decides their own request). */
+function Waiting({onChanged}: {onChanged: () => void}) {
+  const [c, setC] = useState<any[]>([]), [r, setR] = useState<any[]>([]), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false), [me, setMe] = useState('');
+  const load = useCallback(() => { call('/api/fees?op=concessions').then(j => setC(j.concessions || [])).catch(() => setC([])); call('/api/fees?op=refunds').then(j => setR(j.refunds || [])).catch(() => setR([])); }, []);
+  useEffect(() => { load(); }, [load]);
+  async function decide(action: string, key: string, id: string, approve: boolean) { setBusy(true); setMsg(''); try { await call('/api/fees', {action, [key]: id, approve}); load(); onChanged(); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }
+  if (!c.length && !r.length) return null;
+  const rows = [...c.map(x => ({...x, what: 'Concession', action: 'decide-concession', key: 'concessionId', text: x.reason})), ...r.map(x => ({...x, what: 'Refund', action: 'decide-refund', key: 'requestId', text: x.note}))];
+  return (<Card title="Waiting for your approval">
+    {msg && <p className="st-msg err" role="alert">{msg}</p>}
+    <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Type</th><th>Learner</th><th>Course</th><th>Asked by</th><th>Reason</th><th className="num">Amount</th><th /></tr></thead>
+      <tbody>{rows.map(x => <tr key={x.what + x.id}><td><Chip tone="warn">{x.what}</Chip></td><td>{x.learner}</td><td>{x.course}</td><td>{x.requested_by}</td><td>{x.text}</td><td className="num">{money(x.amount)}</td>
+        <td><button type="button" disabled={busy} onClick={() => decide(x.action, x.key, x.id, true)}>Approve</button> <button type="button" className="sec" disabled={busy} onClick={() => decide(x.action, x.key, x.id, false)}>Reject</button></td></tr>)}</tbody></table></div>
+    <p className="dk-note">You cannot decide a request you made yourself. The system refuses it.</p>
+  </Card>);
+}
+
+/** Correct the amount of an invoice nobody has paid yet. */
+function Correct({d, onChanged}: {d: any; onChanged: () => void}) {
+  const [open, setOpen] = useState(false), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [busy, setBusy] = useState(false);
+  if (d.status !== 'due' || d.paid > 0 || d.refunded > 0 || d.concessions.some((c: any) => c.status !== 'rejected')) return null;
+  async function save(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setMsg(null);
+    try { await call('/api/fees', {action: 'revise-invoice', invoiceId: d.id, amount: Number(f.get('amount')), reason: f.get('reason')}); setOpen(false); onChanged(); } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
+  }
+  return !open ? <p><button type="button" className="sec" onClick={() => setOpen(true)}>Correct the amount</button></p> : (
+    <form onSubmit={save} style={{display: 'grid', gap: 8, maxWidth: 520}}>
+      <label>Correct amount (₹){d.gst_percent > 0 ? ` ${d.tax_mode === 'exclusive' ? 'before' : 'including'} ${d.gst_percent}% GST` : ''}<input name="amount" type="number" min={1} step={1} required defaultValue={d.tax_mode === 'exclusive' ? d.base_amount : d.amount} /></label>
+      <label>Reason (at least 10 characters)<input name="reason" required minLength={10} maxLength={300} /></label>
+      {msg && <p className={'st-msg ' + msg.t} role="alert">{msg.m}</p>}
+      <p><button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save the new amount'}</button> <button type="button" className="sec" onClick={() => setOpen(false)}>Cancel</button></p>
+    </form>);
+}
+
 function Detail({id, onChanged, onClose}: {id: string; onChanged: () => void; onClose: () => void}) {
   const [d, setD] = useState<any>(null), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [busy, setBusy] = useState(false), [mode, setMode] = useState<'pay' | 'refund' | 'void'>('pay');
   const load = useCallback(() => call('/api/fees?op=invoice&id=' + encodeURIComponent(id)).then(j => setD(j.invoice)).catch(e => setMsg({t: 'err', m: e.message})), [id]);
   useEffect(() => { setD(null); setMsg(null); void load(); }, [load]);
   useEffect(() => { if (d) setMode(d.status === 'due' ? 'pay' : d.net > 0 ? 'refund' : 'pay'); }, [d?.status]);   // eslint-disable-line react-hooks/exhaustive-deps
   async function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault(); const f = new FormData(e.currentTarget), amount = Number(f.get('amount')); setBusy(true); setMsg(null);
+    e.preventDefault(); const f = new FormData(e.currentTarget), amount = Number(f.get('amount')); setBusy(true); setMsg(null); let res: any = null;
     try {
       if (mode === 'void') await call('/api/fees', {action: 'void-invoice', invoiceId: id, reason: f.get('note')});
-      else await call('/api/fees', {action: mode === 'pay' ? 'record-payment' : 'record-refund', invoiceId: id, amount, method: f.get('method'), reference: f.get('reference'), note: f.get('note'), receivedOn: atNoonIst(String(f.get('date') || todayIst()))});
-      setMsg({t: 'ok', m: mode === 'pay' ? 'Payment recorded.' : mode === 'refund' ? 'Refund recorded.' : 'Invoice cancelled.'}); (e.target as HTMLFormElement).reset(); await load(); onChanged();
+      else res = await call('/api/fees', {action: mode === 'pay' ? 'record-payment' : 'record-refund', invoiceId: id, amount, method: f.get('method'), reference: f.get('reference'), note: f.get('note'), receivedOn: atNoonIst(String(f.get('date') || todayIst()))});
+      setMsg({t: 'ok', m: mode === 'pay' ? 'Payment recorded.' : mode === 'refund' ? (res?.status === 'pending' ? 'Sent for approval by another Finance approver. Nothing is refunded until it is approved.' : 'Refund recorded.') : 'Invoice cancelled.'}); (e.target as HTMLFormElement).reset(); await load(); onChanged();
     } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
   }
   if (!d) return <Card><p role="status">{msg?.m || 'Loading…'}</p></Card>;
   const canPay = d.status === 'due', canRefund = d.net > 0, canVoid = d.status === 'due' && d.net === 0;
   return (
     <Card title={`${d.learner} · ${d.title}`} action={<button type="button" className="sec" onClick={onClose}>Close</button>}>
-      <p className="dk-note">{d.learner_email} · raised {day(d.created)} · <Chip tone={tone[label(d) === 'part paid' ? 'part' : d.status] || 'neutral'}>{label(d)}</Chip>{d.void_reason ? ` · ${d.void_reason}` : ''}</p>
-      <p><b>Invoice {money(d.amount)}</b> · received {money(d.paid)} · refunded {money(d.refunded)} · <b>still to collect {money(d.balance)}</b></p>
+      <p className="dk-note"><b>{d.invoice_no}</b> · {d.learner_email} · raised {day(d.created)} · <Chip tone={tone[label(d) === 'part paid' ? 'part' : d.status] || 'neutral'}>{label(d)}</Chip>{d.void_reason ? ` · ${d.void_reason}` : ''}</p>
+      <p><b>Invoice {money(d.amount)}</b>{d.gst_percent > 0 ? <> (taxable {money(d.base_amount)} + GST {d.gst_percent}% {money(d.gst_amount)})</> : null} · received {money(d.paid)} · refunded {money(d.refunded)} · <b>still to collect {money(d.balance)}</b></p>
       {d.payments.length ? <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Date</th><th>Receipt</th><th>Type</th><th>Method</th><th>Reference</th><th>By</th><th className="num">Amount</th></tr></thead>
         <tbody>{d.payments.map((p: any) => <tr key={p.id}><td>{day(p.received_on)}</td><td>{p.receipt_no}</td><td>{p.kind === 'refund' ? <Chip tone="danger">Refund</Chip> : <Chip tone="ok">Payment</Chip>}</td><td>{methods.find(m => m[0] === p.method)?.[1] || p.method}</td><td>{p.reference || '–'}{p.note ? <><br /><small>{p.note}</small></> : null}</td><td>{p.recorded_by}</td><td className="num">{p.kind === 'refund' ? '−' : ''}{money(p.amount)}</td></tr>)}</tbody></table></div>
         : <p className="dk-note">No money recorded yet.</p>}
+      <Correct d={d} onChanged={() => { void load(); onChanged(); }} />
       <Schedule d={d} onChanged={() => { void load(); onChanged(); }} />
       <Concessions d={d} me={d.me} onChanged={() => { void load(); onChanged(); }} />
       {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
@@ -138,22 +173,28 @@ function Detail({id, onChanged, onClose}: {id: string; onChanged: () => void; on
 }
 
 function NewInvoice({onDone}: {onDone: () => void}) {
-  const [courses, setCourses] = useState<any[]>([]), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [course, setCourse] = useState(''), [amount, setAmount] = useState(''), [busy, setBusy] = useState(false), [plans, setPlans] = useState<any[]>([]), [plan, setPlan] = useState('');
+  const [courses, setCourses] = useState<any[]>([]), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [course, setCourse] = useState(''), [amount, setAmount] = useState(''), [busy, setBusy] = useState(false), [plans, setPlans] = useState<any[]>([]), [plan, setPlan] = useState(''), [email, setEmail] = useState(''), [agreed, setAgreed] = useState<any>(null), [gst, setGst] = useState('18'), [mode, setMode] = useState('inclusive');
+  useEffect(() => { const q = new URLSearchParams(location.search); if (q.get('email')) setEmail(q.get('email')!); if (q.get('course')) setCourse(q.get('course')!); }, []);
+  useEffect(() => { setAgreed(null); if (course && /^[^\s@]+@[^\s@]+$/.test(email)) call('/api/fees?op=agreed-fee&id=' + encodeURIComponent(course) + '&email=' + encodeURIComponent(email)).then(j => { setAgreed(j); if (j.agreed && !amount) setAmount(String(j.agreed)); }).catch(() => {}); }, [course, email]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setPlan(''); setPlans([]); if (course) call('/api/fees?op=choices&id=' + encodeURIComponent(course)).then(j => setPlans(j.plans || [])).catch(() => {}); }, [course]);
   useEffect(() => { call('/api/fees?op=schedule').then(j => setCourses(j.fees || [])).catch(() => {}); }, []);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true); setMsg(null);
-    try { await call('/api/fees', {action: 'create-invoice', email: f.get('email'), courseId: course, amount: Number(amount), planId: plan || undefined, startOn: f.get('start') || undefined}); setMsg({t: 'ok', m: 'Invoice raised.'}); (e.target as HTMLFormElement).reset(); setAmount(''); onDone(); }
+    try { await call('/api/fees', {action: 'create-invoice', email, courseId: course, amount: Number(amount), planId: plan || undefined, gstPercent: Number(gst) || 0, taxMode: mode, startOn: f.get('start') || undefined}); setMsg({t: 'ok', m: 'Invoice raised.'}); (e.target as HTMLFormElement).reset(); setAmount(''); onDone(); }
     catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
   }
   return (
     <Card title="Raise an invoice">
       <form onSubmit={submit} style={{display: 'grid', gap: 10, maxWidth: 520}}>
-        <label>Learner's sign-in email<input name="email" type="email" required maxLength={160} autoComplete="off" /></label>
+        <label>Learner's sign-in email<input name="email" type="email" required maxLength={160} autoComplete="off" value={email} onChange={e => setEmail(e.target.value)} /></label>
         <label>Course<select value={course} required onChange={e => { setCourse(e.target.value); const c = courses.find(x => x.course_id === e.target.value); if (c) setAmount(String(c.amount)); }}><option value="">Choose a course</option>{courses.map(c => <option key={c.course_id} value={c.course_id}>{c.title} (fee {money(c.amount)})</option>)}</select></label>
         <label>Amount (₹)<input type="number" min={1} max={10000000} step={1} required value={amount} onChange={e => setAmount(e.target.value)} /></label>
+        {agreed?.agreed != null && <p className="dk-note" role="status">Fee agreed at admission: <b>{money(agreed.agreed)}</b>{agreed.confirmed ? '' : ' (not yet confirmed)'}.{Number(amount) && Number(amount) !== agreed.agreed ? ' The amount below is different.' : ''}</p>}
+        <label>GST rate (%)<input type="number" min={0} max={28} step={1} value={gst} onChange={e => setGst(e.target.value)} /></label>
+        {Number(gst) > 0 && <label>The amount above<select value={mode} onChange={e => setMode(e.target.value)}><option value="inclusive">includes GST (this is what the learner pays)</option><option value="exclusive">is before GST (GST is added)</option></select></label>}
         {(() => { const fee = courses.find(x => x.course_id === course)?.amount, amt = Number(amount); return course && fee && amt && amt !== Number(fee) ? <p className="st-msg err" role="status">The course fee is {money(Number(fee))}, but this invoice is for {money(amt)}. To give a reduction, raise the invoice at the full fee and add a concession; it is then recorded and approved.</p> : null; })()}
-        <label>Pay in<select value={plan} onChange={e => setPlan(e.target.value)}><option value="">One payment</option>{plans.map(p => <option key={p.id} value={p.id}>{p.name}: {p.instalments} instalments{p.down_payment_percent ? `, ${p.down_payment_percent}% down` : ''}, every {p.interval_days} days</option>)}</select></label>
+        <label>Pay in<select value={plan} onChange={e => setPlan(e.target.value)}><option value="">One payment</option>{plans.map((p: any) => <option key={p.id} value={p.id}>{p.name}: {p.instalments} instalments{p.down_payment_percent ? `, ${p.down_payment_percent}% down` : ''}, every {p.interval_days} days</option>)}</select></label>
+        {course && plans.length === 0 && <p className="dk-note">No approved instalment plan applies to this course yet. Create one under <Link href="/admin/commercial">Commercial terms</Link>; a second person must approve it before it appears here.</p>}
         <label>{plan ? 'First payment due' : 'Payment due'}<input name="start" type="date" defaultValue={todayIst()} required /></label>
         {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
         <p><button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Raise invoice'}</button></p>
@@ -164,7 +205,7 @@ function NewInvoice({onDone}: {onDone: () => void}) {
 
 export default function Invoices() {
   const [rows, setRows] = useState<any[] | null>(null), [err, setErr] = useState(''), [q, setQ] = useState(''), [status, setStatus] = useState(''), [open, setOpen] = useState(''), [adding, setAdding] = useState(false), [view, setView] = useState<'invoices' | 'dues'>('invoices'), [next, setNext] = useState<string | null>(null), [more, setMore] = useState(false);
-  useEffect(() => { const s = new URLSearchParams(location.search).get('status'); if (s) setStatus(s); }, []);
+  useEffect(() => { const q = new URLSearchParams(location.search), s = q.get('status'); if (s) setStatus(s); if (q.get('raise')) setAdding(true); }, []);
   const load = useCallback(() => call('/api/desk?op=invoices' + (status ? '&status=' + status : '')).then(j => { setRows(j.invoices); setNext(j.next ?? null); setErr(''); }).catch(e => setErr(e.message)), [status]);
   useEffect(() => { setRows(null); void load(); }, [load]);
   const loadMore = async () => { if (!next) return; setMore(true); try { const j = await call('/api/desk?op=invoices' + (status ? '&status=' + status : '') + '&before=' + encodeURIComponent(next)); setRows(r => [...(r || []), ...j.invoices]); setNext(j.next ?? null); } catch (e) { setErr((e as Error).message); } finally { setMore(false); } };
@@ -176,6 +217,7 @@ export default function Invoices() {
       <div className="ds-seg" role="group" aria-label="View"><button type="button" aria-pressed={view === 'invoices'} onClick={() => setView('invoices')}>Invoices</button><button type="button" aria-pressed={view === 'dues'} onClick={() => setView('dues')}>Payments due</button></div>
       {err && <p role="alert">{err}</p>}
       {view === 'dues' && <Dues />}
+      <Waiting onChanged={() => { void load(); }} />
       {adding && <NewInvoice onDone={() => { void load(); }} />}
       {open && <Detail id={open} onChanged={() => { void load(); }} onClose={() => setOpen('')} />}
       {view === 'invoices' && <Card>
@@ -185,7 +227,7 @@ export default function Invoices() {
         </div>
         {!rows ? <p role="status">Loading…</p> : shown.length ? <>
           <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Date</th><th>Learner</th><th>Course</th><th>Status</th><th className="num">Amount</th><th className="num">Received</th><th className="num">Balance</th><th /></tr></thead>
-            <tbody>{shown.map(r => <tr key={r.id}><td>{day(r.created)}</td><td>{r.name}<br /><small>{r.email}</small></td><td>{r.course}</td><td><Chip tone={tone[label(r) === 'part paid' ? 'part' : r.status] || 'neutral'}>{label(r)}</Chip></td><td className="num">{money(r.amount)}</td><td className="num">{money(r.paid - r.refunded)}</td><td className="num">{money(r.balance)}</td><td><button type="button" className="sec" onClick={() => { setOpen(r.id); window.scrollTo({top: 0, behavior: 'smooth'}); }}>Open</button></td></tr>)}</tbody></table></div>
+            <tbody>{shown.map(r => <tr key={r.id}><td>{day(r.created)}</td><td>{r.name}<br /><small>{r.invoice_no} · {r.email}</small></td><td>{r.course}</td><td><Chip tone={tone[label(r) === 'part paid' ? 'part' : r.status] || 'neutral'}>{label(r)}</Chip></td><td className="num">{money(r.amount)}</td><td className="num">{money(r.paid - r.refunded)}</td><td className="num">{money(r.balance)}</td><td><button type="button" className="sec" onClick={() => { setOpen(r.id); window.scrollTo({top: 0, behavior: 'smooth'}); }}>Open</button></td></tr>)}</tbody></table></div>
           {next && <p><button type="button" className="sec" onClick={loadMore} disabled={more}>{more ? 'Loading…' : 'Load more invoices'}</button></p>}
           <p className="dk-note">{shown.length} {shown.length === 1 ? 'invoice' : 'invoices'} · billed {money(billed)} · received (net of refunds) {money(got)} · still to collect {money(owed)}{next ? ' (loaded so far; more invoices are available)' : ''}</p></>
           : <Empty title="No invoices match" text="Change the search or the status filter." />}

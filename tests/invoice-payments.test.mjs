@@ -52,7 +52,8 @@ test('refunds: only what was received and not yet returned, with a reason; a ful
   await denied(F.recordRefund(db, as('f1'), inv, {amount: 7001, method: 'upi', note: 'Over the amount held'}), 409, /at most ₹7,000/);
   await denied(F.recordRefund(db, as('f1'), inv, {amount: 100, method: 'upi', reference: 'RF-77', note: 'Entered twice by mistake'}), 409, /already recorded/);
   const r2 = await F.recordRefund(db, as('sa'), inv, {amount: 7000, method: 'cash', note: 'Remaining amount returned'});
-  assert.equal(r2.status, 'cancelled'); d = await F.getInvoice(db, as('f1'), inv);
+  assert.equal(r2.status, 'pending', 'more than ₹5,000 waits for a different approver');
+  await F.decideRefund(db, as('f1'), r2.id, true); d = await F.getInvoice(db, as('f1'), inv); assert.equal(d.status, 'cancelled');
   assert.equal(d.net, 0); assert.equal(d.balance, 0); assert.equal(d.void_reason, 'Fully refunded'); assert.equal(d.payments.length, 4);
 });
 test('refunding part of a part payment leaves the invoice open for the balance', async () => {

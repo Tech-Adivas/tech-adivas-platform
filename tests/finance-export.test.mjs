@@ -30,3 +30,7 @@ test('the instalment and concession export carries amounts and dates only', () =
   const out = buildExport({courses: [], invoices: [], payments: [], instalments: [{id: 'x', invoice_id: 'i', seq: '1', due_on: '5', amount: '2500'}], concessions: [{id: 'c', invoice_id: 'i', kind: 'manual', amount: '1000', status: 'applied', created: '9'}]}, 'a-long-secret-salt-value', 5);
   assert.equal(out.instalments[0].amount, 2500); assert.equal(out.concessions[0].status, 'applied');
 });
+test('the export carries the invoice number and GST split', () => {
+  const out = buildExport({courses: [], invoices: [{id: 'i', course_id: 'c', student_id: 's', amount: '11800', status: 'due', created: '1', voided_at: null, invoice_no: 'INV-00001', gst_percent: 18, base_amount: '10000', gst_amount: '1800'}], payments: []}, 'a-long-secret-salt-value', 5);
+  assert.deepEqual([out.invoices[0].invoice_no, out.invoices[0].gst_percent, out.invoices[0].base_amount, out.invoices[0].gst_amount], ['INV-00001', 18, 10000, 1800]);
+});

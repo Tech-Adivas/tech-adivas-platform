@@ -12,7 +12,7 @@ export function buildExport({courses, invoices, payments, feeChanges = [], payme
   const out = {
     version: 1, exported_at: now,
     courses: courses.map(c => ({id: c.id, title: c.title, fee: c.fee == null ? null : Number(c.fee)})),
-    invoices: invoices.map(i => ({id: i.id, course_id: i.course_id, learner_ref: sha(salt + ':' + i.student_id).slice(0, 24), amount: Number(i.amount), status: i.status, created: Number(i.created), voided_at: i.voided_at == null ? null : Number(i.voided_at)})),
+    invoices: invoices.map(i => ({id: i.id, course_id: i.course_id, learner_ref: sha(salt + ':' + i.student_id).slice(0, 24), amount: Number(i.amount), status: i.status, created: Number(i.created), voided_at: i.voided_at == null ? null : Number(i.voided_at), invoice_no: i.invoice_no ?? null, gst_percent: Number(i.gst_percent || 0), base_amount: i.base_amount == null ? null : Number(i.base_amount), gst_amount: Number(i.gst_amount || 0)})),
     payments: payments.map(p => ({id: p.id, invoice_id: p.invoice_id, kind: p.kind, amount: Number(p.amount), method: p.method, received_on: Number(p.received_on), receipt_no: p.receipt_no, created: Number(p.created)})),
     fee_changes: feeChanges.map(f => ({id: f.id, course_id: f.course_id, amount: Number(f.amount), status: f.status, decided_at: f.decided_at == null ? null : Number(f.decided_at), created: Number(f.created)})),
     payment_methods: paymentMethods.map(m => ({id: m.id, label: m.label, status: m.status})),

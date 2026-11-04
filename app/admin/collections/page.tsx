@@ -26,8 +26,8 @@ export default function Collections() {
       </div>
 
       <Card title="Learners to bill" className="ds-mb">
-        {d.toBill.length ? <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Learner</th><th>Course</th><th>Approved</th><th className="num">Current fee</th><th>Fee confirmed</th></tr></thead>
-          <tbody>{d.toBill.map((a: any) => <tr key={a.id}><td>{a.name}<br /><small>{a.email}</small></td><td>{a.course}</td><td>{a.decided_at ? day(a.decided_at) : '–'}</td><td className="num">{a.fee == null ? 'Not set' : money(a.fee)}</td><td>{a.fee_confirmed ? <Chip tone="ok">Yes</Chip> : <Chip tone="warn">Not yet</Chip>}</td></tr>)}</tbody></table></div>
+        {d.toBill.length ? <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Learner</th><th>Course</th><th>Approved</th><th className="num">Current fee</th><th>Fee confirmed</th><th /></tr></thead>
+          <tbody>{d.toBill.map((a: any) => <tr key={a.id}><td>{a.name}<br /><small>{a.email}</small></td><td>{a.course}</td><td>{a.decided_at ? day(a.decided_at) : '–'}</td><td className="num">{a.fee == null ? 'Not set' : money(a.fee)}</td><td>{a.fee_confirmed ? <Chip tone="ok">Yes</Chip> : <Chip tone="warn">Not yet</Chip>}</td><td><Link href={`/admin/invoices?raise=1&email=${encodeURIComponent(a.email || '')}&course=${encodeURIComponent(a.course_id)}`}>Raise invoice</Link></td></tr>)}</tbody></table></div>
           : <Empty icon={UserPlus} title="Everyone approved has an invoice" text="Approved applications without an invoice appear here." />}
       </Card>
 

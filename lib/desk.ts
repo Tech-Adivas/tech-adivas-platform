@@ -71,11 +71,11 @@ export async function financeDesk(db: Db, actor: Actor | null, now = Date.now())
   const proposals = (await db.prepare(`SELECT p.id,c.title AS course,p.proposed_amount,p.created,s.name AS by FROM fee_proposals p JOIN courses c ON c.id=p.course_id JOIN students s ON s.id=p.proposed_by WHERE p.status='pending' ORDER BY p.created`).all<any>()).results
     .map(p => ({...p, proposed_amount: n(p.proposed_amount), created: n(p.created)}));
   // Approved learners with no invoice yet for that course (cancelled invoices do not count).
-  const toBill = (await db.prepare(`SELECT a.id,coalesce(s.name,l.name) AS name,coalesce(s.email,l.email) AS email,c.title AS course,a.decided_at,a.fee_confirmed,cf.amount AS fee
+  const toBill = (await db.prepare(`SELECT a.id,coalesce(s.name,l.name) AS name,coalesce(s.email,l.email) AS email,c.title AS course,a.course_id,a.fee_amount AS agreed_fee,a.decided_at,a.fee_confirmed,cf.amount AS fee
       FROM applications a JOIN courses c ON c.id=a.course_id LEFT JOIN students s ON s.id=a.student_id LEFT JOIN leads l ON l.id=a.lead_id LEFT JOIN course_fees cf ON cf.course_id=a.course_id
       WHERE a.status IN ('approved','enrolled') AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.course_id=a.course_id AND i.student_id=a.student_id AND i.status<>'cancelled')
       ORDER BY a.decided_at NULLS LAST LIMIT 50`).all<any>()).results
-    .map(r => ({...r, decided_at: r.decided_at == null ? null : n(r.decided_at), fee: r.fee == null ? null : n(r.fee), fee_confirmed: n(r.fee_confirmed) > 0}));
+    .map(r => ({...r, decided_at: r.decided_at == null ? null : n(r.decided_at), agreed_fee: r.agreed_fee == null ? null : n(r.agreed_fee), fee: r.fee == null ? null : n(r.fee), fee_confirmed: n(r.fee_confirmed) > 0}));
   return {owed: n(sum?.owed), owedCount: n(sum?.owed_n), monthAmount: n(sum?.month_amount), monthCount: n(sum?.month_n), paidCount: n(sum?.paid_n), receivedMonth: n(cash?.received), refundedMonth: n(cash?.refunded), byCourse, byLearner, proposals, toBill};
 }
 
@@ -88,7 +88,7 @@ export async function listInvoicesPage(db: Db, actor: Actor | null, status?: str
   else if (['due', 'paid', 'cancelled'].includes(status || '')) { conds.push('i.status=?'); vals.push(status); }
   const m = /^(\d{1,16}):([\w-]{1,64})$/.exec(before || '');
   if (m) { conds.push('(i.created<? OR (i.created=? AND i.id<?))'); vals.push(Number(m[1]), Number(m[1]), m[2]); }
-  const rows = (await db.prepare(`SELECT i.id,i.amount,i.status,i.created,c.title AS course,s.name,s.email,t.paid,t.refunded FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id JOIN courses c ON c.id=i.course_id JOIN students s ON s.id=i.student_id
+  const rows = (await db.prepare(`SELECT i.id,i.invoice_no,i.amount,i.status,i.created,c.title AS course,s.name,s.email,t.paid,t.refunded FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id JOIN courses c ON c.id=i.course_id JOIN students s ON s.id=i.student_id
       ${conds.length ? 'WHERE ' + conds.join(' AND ') : ''} ORDER BY i.created DESC, i.id DESC LIMIT ?`).bind(...vals, INVOICE_PAGE + 1).all<any>()).results;
   const page = rows.slice(0, INVOICE_PAGE).map(r => ({...r, amount: n(r.amount), created: n(r.created), paid: n(r.paid), refunded: n(r.refunded), balance: r.status === 'cancelled' ? 0 : Math.max(0, n(r.amount) - n(r.paid))}));
   const last = page[page.length - 1];
