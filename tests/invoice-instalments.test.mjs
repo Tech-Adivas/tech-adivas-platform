@@ -119,5 +119,56 @@ test('invoices that existed before get one instalment for the whole amount, due 
   const rows = (await p3.query('SELECT invoice_id,amount::int a,due_on::bigint d FROM invoice_instalments')).rows; assert.deepEqual(rows.map(r => [r.invoice_id, r.a, Number(r.d)]), [['old', 5000, 1700000000000]]);
   assert.equal(Number((await p3.query("SELECT list_amount FROM invoices WHERE id='old'")).rows[0].list_amount), 5000);
 });
+for (const id of ['l4', 'l5', 'l6', 'l7', 'l8']) await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role,audience) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id, 'Name ' + id, id + '@x.in', '9000000000', 'Madurai', 'h', 's', Date.now(), 'learner', 'college').run();
+test('refunds above ₹5,000 need a different approver and are posted only when approved; the database refuses self-approval', async () => {
+  const x = (await F.createInvoice(db, as('f1'), '', 'cb', 30000, 'l4@x.in', {startOn: '2027-04-01'})).id;
+  await F.recordPayment(db, as('f1'), x, {amount: 20000, method: 'upi', reference: 'R-1'});
+  const small = await F.recordRefund(db, as('f1'), x, {amount: 5000, method: 'upi', note: 'Paid twice by mistake'}); assert.equal(small.status, 'due', 'up to ₹5,000 is posted at once');
+  const big = await F.recordRefund(db, as('f1'), x, {amount: 6000, method: 'upi', note: 'Learner withdrew from the batch'}); assert.equal(big.status, 'pending');
+  assert.equal((await F.getInvoice(db, as('f1'), x)).refunded, 5000, 'nothing is posted until it is approved');
+  await denied(F.recordRefund(db, as('f1'), x, {amount: 6000, method: 'cash', note: 'A second refund while one waits'}), 409, /already waiting/);
+  await denied(F.recordRefund(db, as('f1'), x, {amount: 16000, method: 'cash', note: 'More than was received'}), 409, /at most/);
+  assert.equal((await F.pendingRefunds(db, as('sa'))).length, 1);
+  await denied(F.decideRefund(db, as('f1'), big.id, true), 403, /you asked for/); await denied(F.decideRefund(db, as('ia'), big.id, true), 403);
+  await assert.rejects(pg.query("UPDATE invoice_refund_requests SET status='approved',decided_by=requested_by,decided_at=1 WHERE id=$1", [big.id]), /refund_request_decision_check/);
+  await F.decideRefund(db, as('sa'), big.id, true);
+  const d = await F.getInvoice(db, as('f1'), x); assert.equal(d.refunded, 11000); assert.equal(d.payments.at(-1).kind, 'refund');
+  const again = await F.recordRefund(db, as('f1'), x, {amount: 6000, method: 'upi', note: 'Another refund to be rejected'}); await F.decideRefund(db, as('sa'), again.id, false);
+  assert.equal((await F.getInvoice(db, as('f1'), x)).refunded, 11000, 'a rejected refund posts nothing');
+});
+test('invoice numbers are unique and sequential; GST is split in whole rupees, inclusive or exclusive, and re-worked after a concession', async () => {
+  const a = await F.createInvoice(db, as('f1'), '', 'py', 11800, 'l5@x.in', {gstPercent: 18, taxMode: 'inclusive', startOn: '2027-05-01'});
+  const d = await F.getInvoice(db, as('f1'), a.id); assert.match(a.invoiceNo, /^INV-\d{5}$/); assert.equal(d.invoice_no, a.invoiceNo);
+  assert.deepEqual([d.amount, d.base_amount, d.gst_amount, d.gst_percent], [11800, 10000, 1800, 18]);
+  const b = await F.createInvoice(db, as('f1'), '', 'py', 10000, 'l6@x.in', {gstPercent: 18, taxMode: 'exclusive', startOn: '2027-05-01'});
+  const e = await F.getInvoice(db, as('f1'), b.id); assert.deepEqual([e.amount, e.base_amount, e.gst_amount], [11800, 10000, 1800], 'exclusive adds GST to the amount entered');
+  assert.notEqual(a.invoiceNo, b.invoiceNo);
+  assert.deepEqual(F.taxSplit(1000, 5, 'inclusive'), {total: 1000, base: 952, gst: 48}); assert.deepEqual(F.taxSplit(1000, 0, 'inclusive'), {total: 1000, base: 1000, gst: 0});
+  await denied(F.createInvoice(db, as('f1'), '', 'cb', 1000, 'l7@x.in', {gstPercent: 40}), 400);
+  await F.requestConcession(db, as('f1'), a.id, {amount: 1180, reason: 'merit scholarship, approved by management'});
+  const c = await F.getInvoice(db, as('f1'), a.id); assert.deepEqual([c.amount, c.base_amount, c.gst_amount], [10620, 9000, 1620], 'GST follows the new total');
+  assert.equal((await pg.query("SELECT count(*)::int n FROM invoices WHERE invoice_no IS NULL")).rows[0].n, 0);
+});
+test('an offer cannot be used more times than its quantity', async () => {
+  await pg.exec("INSERT INTO offers(id,kind,title,discount_amount,course_ids,status,proposed_by,approved_by,approved_at,created,updated,stackable,quantity) VALUES('oq','other','Two only',500,'','approved','sa','f1',1,1,1,false,1)");
+  const u = (await F.createInvoice(db, as('f1'), '', 'cb', 9000, 'l7@x.in', {startOn: '2027-06-01'})).id;
+  await F.requestConcession(db, as('f1'), u, {offerId: 'oq'});
+  await F.voidInvoice(db, as('f1'), u, 'recreating to test the quantity');
+  const v = (await F.createInvoice(db, as('f1'), '', 'cb', 9000, 'l7@x.in')).id;
+  await denied(F.requestConcession(db, as('f1'), v, {offerId: 'oq'}), 409, /full number of times/);
+});
+test('an unpaid invoice with no money can have its amount corrected, with a reason; otherwise it cannot', async () => {
+  const k = (await F.createInvoice(db, as('f1'), '', 'cb', 9900, 'l8@x.in', {gstPercent: 18, taxMode: 'inclusive', startOn: '2027-07-01'}));
+  await denied(F.reviseInvoiceAmount(db, as('f1'), k.id, 39900, 'short'), 400); await denied(F.reviseInvoiceAmount(db, as('ia'), k.id, 39900, 'fee was entered wrongly'), 403);
+  await F.reviseInvoiceAmount(db, as('f1'), k.id, 39900, 'The course fee is 39,900, not 9,900');
+  const d = await F.getInvoice(db, as('f1'), k.id); assert.deepEqual([d.amount, d.list_amount, d.base_amount, d.gst_amount], [39900, 39900, 33814, 6086]); assert.deepEqual(d.instalments.map(i => i.amount), [39900]);
+  await F.recordPayment(db, as('f1'), k.id, {amount: 100, method: 'cash'});
+  await denied(F.reviseInvoiceAmount(db, as('f1'), k.id, 5000, 'trying after a payment'), 409, /no money recorded/);
+});
+test('the agreed fee from admission is found by e-mail and course', async () => {
+  await pg.exec("INSERT INTO course_fees(course_id,amount,updated_by,updated) VALUES('py',39900,'sa',1) ON CONFLICT (course_id) DO UPDATE SET amount=39900");
+  const none = await F.agreedFee(db, as('f1'), 'nobody@x.in', 'py'); assert.deepEqual([none.agreed, none.courseFee], [null, null]);
+  await denied(F.agreedFee(db, as('l1'), 'l1@x.in', 'py'), 403);
+});
 import {readFileSync} from 'node:fs';
 function require079() { return readFileSync('gcp/migrations/079_invoice_instalments_concessions.sql', 'utf8'); }

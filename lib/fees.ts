@@ -102,7 +102,7 @@ export const PAYMENT_METHODS = ['cash', 'upi', 'card', 'bank_transfer', 'cheque'
 
 /** An invoice with what has been received and returned. balance = still to collect; net = money the institute is holding. */
 const withTotals = (r: any) => ({...r, amount: num(r.amount), created: num(r.created), paid: num(r.paid), refunded: num(r.refunded), balance: r.status === 'cancelled' ? 0 : Math.max(0, num(r.amount) - num(r.paid)), net: num(r.paid) - num(r.refunded)});
-const INVOICE_COLS = 'i.id,i.student_id,i.course_id,c.title,i.amount,i.list_amount,i.status,i.created,i.void_reason,t.paid,t.refunded';
+const INVOICE_COLS = 'i.id,i.invoice_no,i.gst_percent,i.base_amount,i.gst_amount,i.tax_mode,i.student_id,i.course_id,c.title,i.amount,i.list_amount,i.status,i.created,i.void_reason,t.paid,t.refunded';
 const INVOICE_FROM = 'FROM invoices i JOIN courses c ON c.id=i.course_id JOIN invoice_totals t ON t.invoice_id=i.id';
 
 const scheduleOf = async (db: Db, ids: string[]) => {
@@ -133,7 +133,13 @@ export async function getInvoice(db: Db, actor: Actor | null, id: string) {
   return {...withTotals(row), ...(staff ? {} : {learner: undefined, learner_email: undefined}), list_amount: num(row.list_amount ?? row.amount), me: actor.id, payments, instalments, concessions};
 }
 
-export type InvoiceOptions = {planId?: string; startOn?: unknown; dueOn?: unknown; instalments?: unknown};
+export type InvoiceOptions = {planId?: string; startOn?: unknown; dueOn?: unknown; instalments?: unknown; gstPercent?: unknown; taxMode?: unknown};
+/** GST is worked out in whole rupees. Inclusive: the amount entered is what the learner pays. Exclusive: GST is added to the amount entered. The stored amount is always the total payable. */
+export function taxSplit(entered: number, percent: number, mode: 'none' | 'inclusive' | 'exclusive') {
+  if (mode === 'none' || percent === 0) return {total: entered, base: entered, gst: 0};
+  if (mode === 'exclusive') { const gst = Math.round(entered * percent / 100); return {total: entered + gst, base: entered, gst}; }
+  const base = Math.round(entered * 100 / (100 + percent)); return {total: entered, base, gst: entered - base};
+}
 /**
  * Raises an invoice. With a plan, the schedule follows the plan (down payment, number of instalments, days between); with a written list of instalments, that list is used;
  * otherwise the whole amount is due on one day (dueOn, or today).
@@ -146,6 +152,11 @@ export async function createInvoice(db: Db, actor: Actor | null, studentId: stri
     : await db.prepare("SELECT id FROM students WHERE lower(email)=lower(?) AND role='learner' AND active=1").bind(email).first<{id: string}>();
   if (!s || !await db.prepare('SELECT id FROM courses WHERE id=?').bind(courseId).first()) throw new Denied(404, 'Learner or course not found.');
   studentId = s.id;
+  const pct = opts.gstPercent === undefined || opts.gstPercent === '' || opts.gstPercent === null ? 0 : Number(opts.gstPercent), mode = pct > 0 ? (opts.taxMode === 'exclusive' ? 'exclusive' : 'inclusive') : 'none';
+  if (!Number.isInteger(pct) || pct < 0 || pct > 28) throw new Denied(400, 'Enter a GST rate from 0 to 28 whole percent.');
+  const entered: number = amount, tax = taxSplit(entered, pct, mode);
+  if (tax.total > MAX_FEE) throw new Denied(400, 'The total with GST is above the largest invoice allowed.');
+  const total = tax.total;
   const now = Date.now(), start = dayStart(opts.startOn ?? opts.dueOn ?? now);
   if (start === null) throw new Denied(400, 'Enter a valid start date.');
   let schedule: Instalment[], planId: string | null = null;
@@ -155,21 +166,22 @@ export async function createInvoice(db: Db, actor: Actor | null, studentId: stri
       if (!p || p.status !== 'approved') throw new Denied(409, 'Choose an approved instalment plan.');
       if (p.course_id && p.course_id !== courseId) throw new Denied(409, 'This plan is for a different course.');
       if ((p.valid_from != null && now < Number(p.valid_from)) || (p.valid_to != null && now > Number(p.valid_to))) throw new Denied(409, 'This plan is not valid today.');
-      planId = p.id; schedule = buildSchedule(amount, {instalments: Number(p.instalments), down_payment_percent: Number(p.down_payment_percent), interval_days: Number(p.interval_days)}, start);
-    } else if (opts.instalments !== undefined) schedule = checkSchedule(amount, opts.instalments);
-    else schedule = [{due_on: start, amount}];
+      planId = p.id; schedule = buildSchedule(total, {instalments: Number(p.instalments), down_payment_percent: Number(p.down_payment_percent), interval_days: Number(p.interval_days)}, start);
+    } else if (opts.instalments !== undefined) schedule = checkSchedule(total, opts.instalments);
+    else schedule = [{due_on: start, amount: total}];
   } catch (e) { if (e instanceof RangeError) throw new Denied(400, e.message); throw e; }
   const id = crypto.randomUUID();
   // One statement checks for an open invoice and inserts, so two simultaneous requests cannot both pass the check; the instalments are written only if it was inserted.
   const done = await db.batch([
-    db.prepare("INSERT INTO invoices(id,student_id,course_id,amount,list_amount,plan_id,created_by,created) SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM invoices WHERE student_id=? AND course_id=? AND status='due')")
-      .bind(id, studentId, courseId, amount, amount, planId, actor!.id, now, studentId, courseId),
+    db.prepare("INSERT INTO invoices(id,student_id,course_id,amount,list_amount,base_amount,gst_percent,gst_amount,tax_mode,plan_id,created_by,created) SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM invoices WHERE student_id=? AND course_id=? AND status='due')")
+      .bind(id, studentId, courseId, total, total, tax.base, pct, tax.gst, mode, planId, actor!.id, now, studentId, courseId),
     ...schedule.map((x, k) => db.prepare('INSERT INTO invoice_instalments(id,invoice_id,seq,due_on,amount) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM invoices WHERE id=?)').bind(crypto.randomUUID(), id, k + 1, x.due_on, x.amount, id)),
   ]) as Array<{meta?: {changes?: number}}>;
   if (!done[0]?.meta?.changes) throw new Denied(409, 'This learner already has an unpaid invoice for this course.');
   const fee = await db.prepare('SELECT amount FROM course_fees WHERE course_id=?').bind(courseId).first<any>();
-  await audit(db, actor!, 'invoice-create', id, {student: studentId, course: courseId, amount, courseFee: fee ? num(fee.amount) : null, plan: planId, instalments: schedule.length});
-  return {id, instalments: schedule.length};
+  await audit(db, actor!, 'invoice-create', id, {student: studentId, course: courseId, amount: total, courseFee: fee ? num(fee.amount) : null, gst: {percent: pct, mode, base: tax.base, gst: tax.gst}, plan: planId, instalments: schedule.length});
+  const no = await db.prepare('SELECT invoice_no FROM invoices WHERE id=?').bind(id).first<any>();
+  return {id, invoiceNo: no?.invoice_no as string, instalments: schedule.length};
 }
 
 type MoneyInput = {amount?: unknown; method?: unknown; reference?: unknown; note?: unknown; receivedOn?: unknown};
@@ -218,28 +230,73 @@ export async function recordPayment(db: Db, actor: Actor | null, invoiceId: stri
   return {id, receiptNo: receipt, status: after.status as string, balance: Math.max(0, num(after.amount) - num(after.paid))};
 }
 
-/** Returns money to the learner. Only what was actually received (and not yet returned) can be refunded; a reason is required. A fully refunded paid invoice is cancelled. */
-export async function recordRefund(db: Db, actor: Actor | null, invoiceId: string, input: MoneyInput, now = Date.now()) {
-  await requirePermission(db, actor, 'invoices.write');
-  const v = cleanMoney(input, now, 10);
-  if (!await db.prepare('SELECT 1 AS ok FROM invoices WHERE id=?').bind(invoiceId).first()) throw new Denied(404, 'Invoice not found.');
+/** Largest refund that is posted straight away; above it a different Finance approver must approve. */
+export const REFUND_LIMIT = 5000;
+/** Writes one refund row (only while it fits what was received and not yet returned) and cancels a fully refunded paid invoice. Used by recordRefund and by an approved request. */
+async function postRefund(db: Db, byUser: string, invoiceId: string, v: {amount: number; method: string; reference: string; note: string; receivedOn: number}, now: number) {
   const id = crypto.randomUUID(), receipt = receiptNo(now).replace('RC-', 'RF-');
   let done: Array<{meta?: {changes?: number}}>;
   try {
     done = await db.batch([
       db.prepare(`INSERT INTO invoice_payments(id,invoice_id,kind,amount,method,reference,note,received_on,receipt_no,recorded_by,created)
         SELECT ?,i.id,'refund',?,?,?,?,?,?,?,? FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id WHERE i.id=? AND ? <= t.paid - t.refunded`)
-        .bind(id, v.amount, v.method, v.reference, v.note, v.receivedOn, receipt, actor!.id, now, invoiceId, v.amount),
-      db.prepare("UPDATE invoices SET status='cancelled',void_reason='Fully refunded',voided_by=?,voided_at=? WHERE id=? AND status='paid' AND (SELECT paid FROM invoice_totals WHERE invoice_id=?) <= (SELECT refunded FROM invoice_totals WHERE invoice_id=?)").bind(actor!.id, now, invoiceId, invoiceId, invoiceId),
+        .bind(id, v.amount, v.method, v.reference, v.note, v.receivedOn, receipt, byUser, now, invoiceId, v.amount),
+      db.prepare("UPDATE invoices SET status='cancelled',void_reason='Fully refunded',voided_by=?,voided_at=? WHERE id=? AND status='paid' AND (SELECT paid FROM invoice_totals WHERE invoice_id=?) <= (SELECT refunded FROM invoice_totals WHERE invoice_id=?)").bind(byUser, now, invoiceId, invoiceId, invoiceId),
     ]) as typeof done;
   } catch (e) { if (isDuplicate(e)) throw new Denied(409, 'This reference was already recorded for this invoice.'); throw e; }
   if (done[0]?.meta?.changes === 0) {
     const t = await db.prepare('SELECT t.paid,t.refunded FROM invoice_totals t WHERE t.invoice_id=?').bind(invoiceId).first<any>();
     throw new Denied(409, `You can refund at most ₹${Math.max(0, num(t?.paid) - num(t?.refunded)).toLocaleString('en-IN')} (received minus already refunded).`);
   }
-  const after = await db.prepare('SELECT i.status FROM invoices i WHERE i.id=?').bind(invoiceId).first<any>();
-  await audit(db, actor!, 'payment-refund', invoiceId, {refund: id, receipt, amount: v.amount, method: v.method, reference: v.reference, reason: v.note, status: after.status});
-  return {id, receiptNo: receipt, status: after.status as string};
+  const after = await db.prepare('SELECT status FROM invoices WHERE id=?').bind(invoiceId).first<any>();
+  return {id, receipt, status: after.status as string};
+}
+
+/**
+ * Returns money to the learner. Only what was actually received (and not yet returned) can be refunded; a reason is required. A fully refunded paid invoice is cancelled.
+ * Up to REFUND_LIMIT it is posted at once; above it, it waits for a different Finance approver (decideRefund).
+ */
+export async function recordRefund(db: Db, actor: Actor | null, invoiceId: string, input: MoneyInput, now = Date.now()) {
+  await requirePermission(db, actor, 'invoices.write');
+  const v = cleanMoney(input, now, 10);
+  if (!await db.prepare('SELECT 1 AS ok FROM invoices WHERE id=?').bind(invoiceId).first()) throw new Denied(404, 'Invoice not found.');
+  if (v.amount <= REFUND_LIMIT) {
+    const r = await postRefund(db, actor!.id, invoiceId, v, now);
+    await audit(db, actor!, 'payment-refund', invoiceId, {refund: r.id, receipt: r.receipt, amount: v.amount, method: v.method, reference: v.reference, reason: v.note, status: r.status});
+    return {id: r.id, receiptNo: r.receipt, status: r.status};
+  }
+  const t = await db.prepare('SELECT t.paid,t.refunded FROM invoice_totals t WHERE t.invoice_id=?').bind(invoiceId).first<any>();
+  if (v.amount > num(t?.paid) - num(t?.refunded)) throw new Denied(409, `You can refund at most ₹${Math.max(0, num(t?.paid) - num(t?.refunded)).toLocaleString('en-IN')} (received minus already refunded).`);
+  if (await db.prepare("SELECT 1 AS ok FROM invoice_refund_requests WHERE invoice_id=? AND status='pending'").bind(invoiceId).first()) throw new Denied(409, 'A refund for this invoice is already waiting for approval.');
+  const id = crypto.randomUUID();
+  await db.prepare("INSERT INTO invoice_refund_requests(id,invoice_id,amount,method,reference,note,received_on,status,requested_by,created) VALUES(?,?,?,?,?,?,?,'pending',?,?)").bind(id, invoiceId, v.amount, v.method, v.reference, v.note, v.receivedOn, actor!.id, now).run();
+  await audit(db, actor!, 'refund-request', invoiceId, {request: id, amount: v.amount, reason: v.note});
+  await notify(db, await recipientsWith(db, 'fees.approve', {exclude: [actor!.id]}), {kind: 'fees.refund', title: `A refund of ₹${v.amount.toLocaleString('en-IN')} needs your approval`, link: '/admin/invoices', dedupeKey: `refund:${id}`}, now);
+  return {id, status: 'pending' as const};
+}
+
+/** A different Finance approver approves (the refund is posted now) or rejects a pending refund. */
+export async function decideRefund(db: Db, actor: Actor | null, requestId: string, approve: boolean, now = Date.now()) {
+  await requirePermission(db, actor, 'fees.approve');
+  const q = await db.prepare('SELECT * FROM invoice_refund_requests WHERE id=?').bind(requestId).first<any>();
+  if (!q) throw new Denied(404, 'Refund request not found.');
+  if (q.status !== 'pending') throw new Denied(409, 'This refund has already been decided.');
+  if (q.requested_by === actor!.id) throw new Denied(403, 'You cannot decide a refund you asked for.');
+  let receipt = '';
+  if (approve) {
+    const r = await postRefund(db, q.requested_by, q.invoice_id, {amount: num(q.amount), method: q.method, reference: q.reference, note: q.note, receivedOn: num(q.received_on)}, now);
+    receipt = r.receipt;
+  }
+  await db.prepare("UPDATE invoice_refund_requests SET status=?,decided_by=?,decided_at=? WHERE id=? AND status='pending'").bind(approve ? 'approved' : 'rejected', actor!.id, now, requestId).run();
+  await audit(db, actor!, approve ? 'refund-approve' : 'refund-reject', q.invoice_id, {request: requestId, amount: num(q.amount), receipt});
+  await notify(db, [q.requested_by], {kind: 'fees.refund', title: `Your refund of ₹${num(q.amount).toLocaleString('en-IN')} was ${approve ? 'approved and recorded' : 'rejected'}`, link: '/admin/invoices', dedupeKey: `refund-decided:${requestId}`}, now);
+  return {ok: true, receiptNo: receipt || undefined};
+}
+
+export async function pendingRefunds(db: Db, actor: Actor | null) {
+  await requirePermission(db, actor, 'fees.approve');
+  return (await db.prepare("SELECT q.id,q.invoice_id,i.invoice_no,q.amount,q.note,q.created,r.name AS requested_by,q.requested_by AS requested_by_id,s.name AS learner,c.title AS course FROM invoice_refund_requests q JOIN invoices i ON i.id=q.invoice_id JOIN students r ON r.id=q.requested_by JOIN students s ON s.id=i.student_id JOIN courses c ON c.id=i.course_id WHERE q.status='pending' ORDER BY q.created").all<any>()).results
+    .map(x => ({...x, amount: num(x.amount), created: num(x.created)}));
 }
 
 /** Cancels an unpaid invoice (a wrong amount, a duplicate, a withdrawn learner). Refuses while money is held: refund first. */
@@ -312,11 +369,12 @@ export async function requestConcession(db: Db, actor: Actor | null, invoiceId: 
   const reason = typeof input.reason === 'string' ? input.reason.trim().slice(0, 300) : '';
   let amount = input.amount, kind: 'offer' | 'manual' = 'manual', offerId: string | null = null;
   if (typeof input.offerId === 'string' && input.offerId) {
-    const o = await db.prepare("SELECT id,discount_amount,course_ids,valid_from,valid_to,status,stackable FROM offers WHERE id=?").bind(input.offerId).first<any>();
+    const o = await db.prepare("SELECT id,discount_amount,course_ids,valid_from,valid_to,status,stackable,quantity FROM offers WHERE id=?").bind(input.offerId).first<any>();
     if (!o || o.status !== 'approved' || o.discount_amount == null) throw new Denied(409, 'Choose an approved offer that gives a discount amount.');
     if ((o.valid_from != null && now < Number(o.valid_from)) || (o.valid_to != null && now > Number(o.valid_to))) throw new Denied(409, 'This offer is not valid today.');
     if (String(o.course_ids || '').trim() && !String(o.course_ids).split(',').map((x: string) => x.trim()).includes(inv.course_id)) throw new Denied(409, 'This offer does not apply to this course.');
     if (!o.stackable && await db.prepare("SELECT 1 AS ok FROM invoice_concessions WHERE invoice_id=? AND status<>'rejected'").bind(invoiceId).first()) throw new Denied(409, 'This offer cannot be combined with another concession.');
+    if (o.quantity != null && Number((await db.prepare("SELECT count(*)::int AS n FROM invoice_concessions WHERE offer_id=? AND status<>'rejected'").bind(o.id).first<any>()).n) >= Number(o.quantity)) throw new Denied(409, 'This offer has been used the full number of times.');
     amount = Number(o.discount_amount); kind = 'offer'; offerId = o.id;
   }
   if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0 || amount > MAX_FEE) throw new Denied(400, 'Enter a whole-rupee concession greater than zero.');
@@ -384,4 +442,35 @@ export async function invoiceChoices(db: Db, actor: Actor | null, courseId: stri
   const offers = (await db.prepare(`SELECT id,title,discount_amount,course_ids,stackable FROM offers WHERE status='approved' AND discount_amount IS NOT NULL AND ${live} ORDER BY title`).bind(now, now).all<any>()).results
     .filter(o => !String(o.course_ids || '').trim() || String(o.course_ids).split(',').map((x: string) => x.trim()).includes(courseId));
   return {plans: plans.map(p => ({...p, instalments: num(p.instalments), down_payment_percent: num(p.down_payment_percent), interval_days: num(p.interval_days)})), offers: offers.map(o => ({...o, discount_amount: num(o.discount_amount)})), limit: CONCESSION_LIMIT};
+}
+
+
+/** Corrects the amount of an unpaid invoice that has had no money recorded. The schedule becomes one payment on the first due date (change it afterwards if needed). A reason is required. */
+export async function reviseInvoiceAmount(db: Db, actor: Actor | null, invoiceId: string, amount: unknown, reason: unknown) {
+  await requirePermission(db, actor, 'invoices.write');
+  const why = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
+  if (why.length < 10) throw new Denied(400, 'Give a reason (at least 10 characters).');
+  if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0 || amount > MAX_FEE) throw new Denied(400, 'Enter a valid amount (a whole number up to 10,000,000).');
+  const inv = await db.prepare('SELECT i.status,i.amount,i.gst_percent,i.tax_mode,t.paid,t.refunded FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id WHERE i.id=?').bind(invoiceId).first<any>();
+  if (!inv) throw new Denied(404, 'Invoice not found.');
+  if (inv.status !== 'due' || num(inv.paid) > 0 || num(inv.refunded) > 0) throw new Denied(409, 'Only an unpaid invoice with no money recorded can be corrected. Otherwise refund, cancel and raise a new one.');
+  if (await db.prepare("SELECT 1 AS ok FROM invoice_concessions WHERE invoice_id=? AND status<>'rejected'").bind(invoiceId).first()) throw new Denied(409, 'This invoice has a concession. Cancel it and raise a new one.');
+  const pct = num(inv.gst_percent), tax = taxSplit(amount, pct, inv.tax_mode === 'exclusive' ? 'exclusive' : pct > 0 ? 'inclusive' : 'none');
+  if (tax.total > MAX_FEE) throw new Denied(400, 'The total with GST is above the largest invoice allowed.');
+  const first = await db.prepare('SELECT due_on FROM invoice_instalments WHERE invoice_id=? ORDER BY seq LIMIT 1').bind(invoiceId).first<any>();
+  await db.batch([
+    db.prepare("UPDATE invoices SET amount=?,list_amount=?,base_amount=?,gst_amount=? WHERE id=? AND status='due'").bind(tax.total, tax.total, tax.base, tax.gst, invoiceId),
+    db.prepare('DELETE FROM invoice_instalments WHERE invoice_id=?').bind(invoiceId),
+    db.prepare('INSERT INTO invoice_instalments(id,invoice_id,seq,due_on,amount) VALUES(?,?,1,?,?)').bind(crypto.randomUUID(), invoiceId, first ? num(first.due_on) : todayStart(Date.now()), tax.total),
+  ]);
+  await audit(db, actor!, 'invoice-revise', invoiceId, {from: num(inv.amount), to: tax.total, reason: why});
+  return {ok: true, amount: tax.total};
+}
+
+/** The fee agreed with the learner at admission, for the invoice form: matched by the learner's e-mail and the course. */
+export async function agreedFee(db: Db, actor: Actor | null, email: string, courseId: string) {
+  await requirePermission(db, actor, 'invoices.write');
+  const row = await db.prepare(`SELECT a.fee_amount,a.fee_confirmed,cf.amount AS course_fee FROM applications a LEFT JOIN students s ON s.id=a.student_id LEFT JOIN leads l ON l.id=a.lead_id LEFT JOIN course_fees cf ON cf.course_id=a.course_id
+    WHERE a.course_id=? AND a.status IN ('approved','enrolled') AND lower(coalesce(s.email,l.email))=lower(?) ORDER BY a.decided_at DESC NULLS LAST LIMIT 1`).bind(courseId, email).first<any>();
+  return {agreed: row?.fee_amount == null ? null : num(row.fee_amount), confirmed: !!row && num(row.fee_confirmed) > 0, courseFee: row?.course_fee == null ? null : num(row.course_fee)};
 }

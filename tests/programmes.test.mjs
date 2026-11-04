@@ -64,7 +64,7 @@ test('Agentic Software Engineering: 16 weeks, 208 hours, sixteen weekly modules,
   assert.equal(modules.length, 16, 'sixteen weekly modules');
   assert.ok(p.weeks.every(w => w.concepts && w.lab && w.deliverable), 'every week has concepts, a lab and a deliverable');
   assert.match(p.weeks[15].deliverable, /individual defences/i); assert.match(p.weeks[15].concepts, /Independent technical defence/i); assert.match(p.weeks[15].lab, /defends a design choice/i);
-  assert.equal(p.cap, '12 in teams of 3'); assert.match(p.audience, /entry diagnostic/i);
+  assert.equal(p.cap, '16 in teams of 4'); assert.match(p.audience, /entry diagnostic/i);
   assert.ok(p.outcomes.length >= 7 && p.intro && p.hardware, 'intro, outcomes and the hardware line are given');
   assert.equal(p.assessment.rows.length, 4); assert.match(p.assessment.passRule, /Proposed/); assert.equal(p.included, undefined, 'no inclusions are published until a counsellor confirms them');
   const all = JSON.stringify(p);
