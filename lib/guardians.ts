@@ -1,3 +1,4 @@
+import {feesOf} from './fees';
 import * as V from './validate';
 import type {Db} from './db-types';
 import {PASSWORD_ITERATIONS, passwordHash, randomToken} from './passwords';
@@ -159,4 +160,12 @@ export async function childOverview(db: Db, actor: Actor | null, childId: string
     assignments: assignments.map(a => ({title: a.title, courseTitle: a.courseTitle, week: a.week, due: a.due, state: a.state, overdue: a.overdue, score: a.latest?.score ?? null})),
     results, feedback, certificates, holidays,
   };
+}
+
+/** The fees of one linked child (invoices, schedule, receipts). The verified link is the authorisation, as for every other parent view. */
+export async function childFees(db: Db, actor: Actor | null, childId: string) {
+  const g = await guardian(db, actor);
+  const link = await db.prepare("SELECT x.student_id FROM guardianships x JOIN students u ON u.id=x.student_id WHERE x.guardian_id=? AND x.student_id=? AND x.revoked_at IS NULL AND u.active=1 AND u.role='learner'").bind(g.id, childId).first<any>();
+  if (!link) throw new Denied(404, 'Not found.');
+  return feesOf(db, link.student_id);
 }

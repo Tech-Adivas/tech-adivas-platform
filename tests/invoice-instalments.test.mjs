@@ -4,7 +4,7 @@ import {loadLib} from './load-ts.mjs';
 import {newDb} from './pg-adapter.mjs';
 
 // Invoice schedules, dues, concessions (second approver above ₹5,000) and learner reminders (migration 079).
-const load = await loadLib(['rbac', 'mailer', 'notifications', 'fees', 'instalments', 'desk']);
+const load = await loadLib(['rbac', 'mailer', 'notifications', 'fees', 'instalments', 'desk', 'guardians']);
 const rbac = await load('rbac'), F = await load('fees'), I = await load('instalments');
 const {db, pg} = await newDb();
 const users = {sa: 'super_admin', f1: 'finance_admin', ia: 'institute_admin', l1: 'learner', l2: 'learner', l3: 'learner'};
@@ -169,6 +169,64 @@ test('the agreed fee from admission is found by e-mail and course', async () => 
   await pg.exec("INSERT INTO course_fees(course_id,amount,updated_by,updated) VALUES('py',39900,'sa',1) ON CONFLICT (course_id) DO UPDATE SET amount=39900");
   const none = await F.agreedFee(db, as('f1'), 'nobody@x.in', 'py'); assert.deepEqual([none.agreed, none.courseFee], [null, null]);
   await denied(F.agreedFee(db, as('l1'), 'l1@x.in', 'py'), 403);
+});
+for (const id of ['l9', 'l10', 'l11', 'pa1', 'pa2']) await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role,audience) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id, 'Name ' + id, id + '@x.in', '9000000000', 'Madurai', 'h', 's', Date.now(), id.startsWith('pa') ? 'parent' : 'learner', 'college').run();
+test('a cheque waits for clearance; a bounce stops it counting as money received and reopens the invoice; the ledger rows stay as they were', async () => {
+  const k = (await F.createInvoice(db, as('f1'), '', 'cb', 10000, 'l9@x.in', {startOn: '2027-08-01'})).id;
+  const r = await F.recordPayment(db, as('f1'), k, {amount: 10000, method: 'cheque', reference: 'CHQ-1'}); assert.equal(r.status, 'paid');
+  const wait = await F.pendingClearances(db, as('f1')); assert.equal(wait.length, 1); assert.equal(wait[0].learner, 'Name l9'); await denied(F.pendingClearances(db, as('ia')), 403);
+  await denied(F.decideClearance(db, as('f1'), wait[0].id, 'bounced', ''), 400, /why it bounced/); await denied(F.decideClearance(db, as('f1'), wait[0].id, 'maybe', ''), 400);
+  await F.decideClearance(db, as('f1'), wait[0].id, 'bounced', 'Insufficient funds');
+  const d = await F.getInvoice(db, as('f1'), k); assert.equal(d.status, 'due'); assert.equal(d.paid, 0); assert.equal(d.balance, 10000); assert.equal(d.payments.length, 1, 'the payment row is still there');
+  assert.deepEqual((await sched(k)).map(x => x.paid), [0], 'the schedule follows the totals');
+  await denied(F.decideClearance(db, as('f1'), wait[0].id, 'cleared', ''), 409, /already/);
+  assert.equal((await pg.query("SELECT count(*)::int n FROM notifications WHERE kind='fees.bounced'")).rows[0].n, 1);
+  const ok = await F.recordPayment(db, as('f1'), k, {amount: 4000, method: 'cheque', reference: 'CHQ-2'}); const w2 = await F.pendingClearances(db, as('f1')); await F.decideClearance(db, as('f1'), w2[0].id, 'cleared', '');
+  assert.equal((await F.getInvoice(db, as('f1'), k)).paid, 4000); assert.equal((await F.pendingClearances(db, as('f1'))).length, 0);
+  await assert.rejects(pg.query("UPDATE invoice_payments SET amount=1 WHERE id=$1", [ok.id]), /cannot be changed/);
+});
+test('a bounced cheque is left out of the export to Finance', async () => {
+  const n = (await pg.query("SELECT count(*)::int n FROM finance_export_payments p JOIN payment_clearances c ON c.payment_id=p.id WHERE c.status='bounced'")).rows[0].n;
+  assert.equal(n, 0); assert.ok((await pg.query("SELECT count(*)::int n FROM payment_clearances WHERE status='bounced'")).rows[0].n > 0);
+});
+test('the learner and a linked parent see fees, schedule and receipts; no one else does; staff names are left out', async () => {
+  const k = (await F.createInvoice(db, as('f1'), '', 'py', 9000, 'l10@x.in', {startOn: '2027-09-01'})).id;
+  await F.recordPayment(db, as('f1'), k, {amount: 3000, method: 'upi', reference: 'U-9'});
+  const mine = await F.myFees(db, {id: 'l10', role: 'learner'}); assert.equal(mine.invoices.length, 1); assert.deepEqual([mine.totals.billed, mine.totals.paid, mine.totals.balance], [9000, 3000, 6000]);
+  assert.equal(mine.invoices[0].payments[0].receipt_no.slice(0, 3), 'RC-'); assert.doesNotMatch(JSON.stringify(mine), /Name f1|recorded_by/);
+  await denied(F.myFees(db, {id: 'pa1', role: 'parent'}), 403);
+  await pg.query("INSERT INTO guardianships(id,guardian_id,student_id,relationship,learner_consent,verified_by,verified_at,created) VALUES('g1','pa1','l10','mother',1,'sa',1,1)");
+  const gl = await load('guardians'); const kids = await gl.childFees(db, {id: 'pa1', role: 'parent'}, 'l10'); assert.equal(kids.invoices[0].invoice_no, mine.invoices[0].invoice_no);
+  await assert.rejects(gl.childFees(db, {id: 'pa2', role: 'parent'}, 'l10'), e => e.status === 404, 'another family sees nothing');
+  await assert.rejects(gl.childFees(db, {id: 'l11', role: 'learner'}, 'l10'), e => e.status === 403);
+  assert.equal((await pg.query("SELECT count(*)::int n FROM notifications WHERE user_id='l10' AND kind='fees.receipt'")).rows[0].n, 1, 'the learner is told about the receipt');
+  await denied(F.getInvoice(db, {id: 'l11', role: 'learner'}, k), 404);
+});
+test('bulk invoicing bills everyone in a batch who has no open invoice, at the agreed fee or the course fee, and reports who was skipped', async () => {
+  await pg.exec("INSERT INTO course_fees(course_id,amount,updated_by,updated) VALUES('cb',20000,'sa',1) ON CONFLICT (course_id) DO UPDATE SET amount=20000");
+  await pg.exec("INSERT INTO batches(id,code,course_id,mode,capacity,starts_on,status,created) VALUES('b1','CB-01','cb','online',20,1,'open',1)");
+  await pg.exec("INSERT INTO batch_members(batch_id,student_id,status,joined) VALUES('b1','l11','active',1),('b1','l4','active',1),('b1','l8','withdrawn',1)");
+  await denied(F.bulkInvoice(db, as('ia'), {batchId: 'b1', dryRun: true}), 403); await denied(F.bulkInvoice(db, as('f1'), {batchId: 'nope'}), 404);
+  const preview = await F.bulkInvoice(db, as('f1'), {batchId: 'b1', dryRun: true}); assert.deepEqual(preview.learners.map(l => [l.id, l.amount, l.source]).sort(), [['l11', 20000, 'course fee']], 'l4 already has an open invoice for this course; the withdrawn learner is left out');
+  const done = await F.bulkInvoice(db, as('f1'), {batchId: 'b1', startOn: '2027-10-01', gstPercent: 18, taxMode: 'inclusive'}); assert.equal(done.created.length, 1); assert.equal(done.created[0].amount, 20000); assert.match(done.created[0].invoiceNo, /^INV-/);
+  assert.equal((await F.bulkInvoice(db, as('f1'), {batchId: 'b1', dryRun: true})).learners.length, 0, 'running it again bills no one twice');
+});
+test('the collection report groups money by day, person and method, nets refunds and leaves bounced cheques out', async () => {
+  const ymd = off => new Date(Date.now() + 19800000 + off * DAY).toISOString().slice(0, 10), rep = await F.collectionReport(db, as('f1'), ymd(-30), ymd(1));
+  assert.ok(rep.rows.length > 0 && rep.total > 0); assert.ok(rep.byMethod.upi > 0 && rep.byMethod.cheque >= 0);
+  assert.ok(rep.rows.every(r => r.person && /^\d{4}-\d{2}-\d{2}$/.test(r.day))); assert.ok(rep.rows.some(r => r.person === 'Name f1'));
+  await denied(F.collectionReport(db, as('ia'), '2026-01-01', '2026-01-31'), 403); await denied(F.collectionReport(db, as('f1'), '2026-02-01', '2026-01-01'), 400);
+  const bounced = (await pg.query("SELECT sum(p.amount)::int s FROM invoice_payments p JOIN payment_clearances c ON c.payment_id=p.id WHERE c.status='bounced'")).rows[0].s;
+  assert.equal(bounced, 10000, 'the bounced cheque exists in the ledger but not in the report'); const cheques = rep.rows.filter(r => r.method === 'cheque').reduce((a, r) => a + r.received, 0); assert.equal(cheques, 4000);
+});
+test('the daily digest tells Finance once a day how much is overdue and how many cheques are waiting', async () => {
+  const {db: d4, pg: p4} = await newDb();
+  for (const [id, role] of [['f1', 'finance_admin'], ['l1', 'learner']]) await d4.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role,audience) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id, id, id + '@x.in', '', '', 'h', 's', 1, role, 'college').run();
+  await p4.exec("INSERT INTO courses(id,title,category,summary,duration,fee,weeks) VALUES ('cb','Computer Basics','x','s','6w',0,6)");
+  const now = Date.now(); assert.equal((await F.notifyFinanceDigest(d4, now)).sent, 0, 'nothing overdue, nothing sent');
+  await F.createInvoice(d4, {id: 'f1', role: 'finance_admin'}, 'l1', 'cb', 6000, '', {instalments: [{dueOn: I.dayStart(now) - 3 * DAY, amount: 6000}]});
+  assert.equal((await F.notifyFinanceDigest(d4, now)).sent, 1); assert.equal((await F.notifyFinanceDigest(d4, now)).sent, 0, 'once a day');
+  const msg = (await p4.query("SELECT title,body FROM notifications WHERE kind='fees.digest'")).rows[0]; assert.match(msg.title, /1 instalment is overdue/); assert.match(msg.body, /₹6,000/);
 });
 import {readFileSync} from 'node:fs';
 function require079() { return readFileSync('gcp/migrations/079_invoice_instalments_concessions.sql', 'utf8'); }

@@ -1,5 +1,5 @@
 import {database, sessionActor, limited} from '@/lib/security';
-import {feeSchedule, staffFeeNotes, quoteFee, proposeFee, decideFee, withdrawFeeProposal, grantQuotePermission, revokeQuotePermission, myInvoices, getInvoice, createInvoice, recordPayment, recordRefund, voidInvoice, replanInvoice, instalmentDues, requestConcession, decideConcession, pendingConcessions, invoiceChoices, decideRefund, pendingRefunds, reviseInvoiceAmount, agreedFee} from '@/lib/fees';
+import {feeSchedule, staffFeeNotes, quoteFee, proposeFee, decideFee, withdrawFeeProposal, grantQuotePermission, revokeQuotePermission, myInvoices, getInvoice, createInvoice, recordPayment, recordRefund, voidInvoice, replanInvoice, instalmentDues, requestConcession, decideConcession, pendingConcessions, invoiceChoices, decideRefund, pendingRefunds, reviseInvoiceAmount, agreedFee, myFees, pendingClearances, decideClearance, bulkInvoice, collectionReport, batchChoices} from '@/lib/fees';
 import {Denied} from '@/lib/rbac';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
@@ -17,6 +17,10 @@ export async function GET(request: Request) {
     if (op === 'invoice') return json({invoice: await getInvoice(db, actor, id)});
     if (op === 'dues') return json(await instalmentDues(db, actor, url.searchParams.get('filter') || 'all'));
     if (op === 'concessions') return json({concessions: await pendingConcessions(db, actor)});
+    if (op === 'batches') return json({batches: await batchChoices(db, actor)});
+    if (op === 'my-fees') return json(await myFees(db, actor));
+    if (op === 'clearances') return json({clearances: await pendingClearances(db, actor)});
+    if (op === 'collection-report') return json(await collectionReport(db, actor, url.searchParams.get('from'), url.searchParams.get('to')));
     if (op === 'refunds') return json({refunds: await pendingRefunds(db, actor)});
     if (op === 'agreed-fee') return json(await agreedFee(db, actor, (url.searchParams.get('email') || '').trim().slice(0, 160), id));
     if (op === 'choices') return json(await invoiceChoices(db, actor, id));
@@ -40,6 +44,8 @@ export async function POST(request: Request) {
       case 'void-invoice': return json(await voidInvoice(db, actor, s(b.invoiceId), b.reason));
       case 'replan-invoice': return json(await replanInvoice(db, actor, s(b.invoiceId), b.instalments, b.reason));
       case 'request-concession': return json(await requestConcession(db, actor, s(b.invoiceId), {amount: b.amount, reason: b.reason, offerId: b.offerId}));
+      case 'decide-clearance': return json(await decideClearance(db, actor, s(b.paymentId), b.verdict, b.note));
+      case 'bulk-invoice': return json(await bulkInvoice(db, actor, {batchId: b.batchId, planId: b.planId, startOn: b.startOn, gstPercent: b.gstPercent, taxMode: b.taxMode, dryRun: b.dryRun}));
       case 'decide-refund': return json(await decideRefund(db, actor, s(b.requestId), b.approve === true));
       case 'revise-invoice': return json(await reviseInvoiceAmount(db, actor, s(b.invoiceId), b.amount, b.reason));
       case 'decide-concession': return json(await decideConcession(db, actor, s(b.concessionId), b.approve === true));

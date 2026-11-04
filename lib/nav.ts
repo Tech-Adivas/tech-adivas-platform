@@ -1,7 +1,7 @@
 /** Navigation for the signed-in areas, by role. Pure data so it can be tested; hiding a link is never the access control (the server checks every request). */
 export type NavLink = {href: string; label: string};
 const learner: NavLink[] = [
-  {href: '/learn/home', label: 'Dashboard'}, {href: '/learn/quiz', label: 'Quizzes'}, {href: '/learn/work', label: 'My work'}, {href:'/learn/gradebook',label:'Gradebook'}, {href: '/learn/attendance', label: 'Attendance'}, {href: '/learn/certificates', label: 'Certificates'},
+  {href: '/learn/home', label: 'Dashboard'}, {href: '/learn/quiz', label: 'Quizzes'}, {href: '/learn/work', label: 'My work'}, {href:'/learn/gradebook',label:'Gradebook'}, {href: '/learn/attendance', label: 'Attendance'}, {href: '/learn/fees', label: 'My fees'}, {href: '/learn/certificates', label: 'Certificates'},
   {href: '/learn/interview', label: 'Mock interview'}, {href: '/learn/profile', label: 'My profile'},
 ];
 const trainer: NavLink[] = [
@@ -62,7 +62,7 @@ export function safeNext(next: unknown, role: string | null): string | null {
   // Finance sign-in is a hand-off that starts on the finance site: after the school sign-in, continue it (the grant and MFA are re-checked there).
   if (/^\/api\/finance-login\?op=authorize&state=[a-f0-9]{64}$/.test(next) && role !== 'learner' && role !== 'parent') return next;
   if(path==='/finance'&&['finance_admin','super_admin'].includes(role))return next;
-  const area = role === 'learner' ? ['/learn/home', '/learn/quiz', '/learn/work', '/learn/results', '/learn/gradebook', '/learn/announcements', '/learn/attendance', '/learn/certificates', '/learn/interview', '/learn/profile', '/learn/course/', '/notifications']
+  const area = role === 'learner' ? ['/learn/home', '/learn/quiz', '/learn/work', '/learn/results', '/learn/gradebook', '/learn/announcements', '/learn/attendance', '/learn/fees', '/learn/certificates', '/learn/interview', '/learn/profile', '/learn/course/', '/notifications']
     : role === 'parent' ? ['/parent', '/notifications'] : ['/trainer', '/admin', '/notifications'];
   return area.some(p => (p.endsWith('/') ? path.startsWith(p) : path === p || path.startsWith(p + '/'))) ? next : null;
 }
@@ -115,7 +115,7 @@ export function staffItemActive(href: string, path: string, tab: string | null) 
 // ---- every signed-in role gets the same frame; only the groups differ -----------------------------------------------------------------
 export function learnerGroups(): StaffGroup[] {
   return [
-    {label: 'Learn', items: [{href: '/learn/home', label: 'Dashboard', icon: 'home'}, {href: '/learn/quiz', label: 'Quizzes', icon: 'check'}, {href: '/learn/work', label: 'My work', icon: 'clipboard'}, {href: '/learn/gradebook', label: 'Grades', icon: 'chart'}, {href: '/learn/attendance', label: 'Attendance', icon: 'calendar'}]},
+    {label: 'Learn', items: [{href: '/learn/home', label: 'Dashboard', icon: 'home'}, {href: '/learn/quiz', label: 'Quizzes', icon: 'check'}, {href: '/learn/work', label: 'My work', icon: 'clipboard'}, {href: '/learn/gradebook', label: 'Grades', icon: 'chart'}, {href: '/learn/attendance', label: 'Attendance', icon: 'calendar'}, {href: '/learn/fees', label: 'My fees', icon: 'wallet'}]},
     {label: 'Grow', items: [{href: '/learn/certificates', label: 'Certificates', icon: 'award'}, {href: '/learn/interview', label: 'Mock interview', icon: 'message'}]},
     {label: 'Account', items: [{href: '/notifications', label: 'Notifications', icon: 'bell'}, {href: '/learn/profile', label: 'My profile', icon: 'user'}]},
   ];

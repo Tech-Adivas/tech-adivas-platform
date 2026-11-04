@@ -3,12 +3,18 @@ import {useEffect, useState} from 'react';
 import {useParams} from 'next/navigation';
 import {Gate, fmtDate, fmtDateTime, useLoad} from '@/app/portal-kit';
 import {Card, Chip, PageHeader, Ring} from '@/app/ds';
+import {FeeStatement} from '@/app/fee-statement';
 
 const T = {
   en: {back: '← My children', family: 'Family', verify: 'verify', lang: 'Language', sub: 'A read-only summary from the institute. It states facts; please talk to the trainer for anything you want to understand better.', attendance: 'Attendance', progress: 'Course progress', notices: 'Things to know', none: 'Nothing to flag right now.', upcoming: 'Upcoming classes', recent: 'Recent classes', results: 'Assessment results', pending: 'Result will be shown when the institute releases it.', certs: 'Certificates', holidays: 'Upcoming holidays', weeks: 'weeks', behind: 'weeks behind', cls: (n: number) => `${n} ${n === 1 ? 'class' : 'classes'}`, wk: (c: any) => `week ${c.currentWeek} open`, st: {present: 'Present', late: 'Late', absent: 'Absent', excused: 'Excused'} as Record<string, string>, online: 'Online', noClasses: 'No classes recorded yet.'},
   ta: {back: '← என் குழந்தைகள்', family: 'குடும்பம்', verify: 'சரிபார்க்க', lang: 'மொழி', sub: 'நிறுவனத்திலிருந்து வரும் படிக்க மட்டுமான சுருக்கம். இது உண்மைகளை மட்டுமே கூறுகிறது; மேலும் புரிந்துகொள்ள பயிற்றுநரிடம் பேசுங்கள்.', attendance: 'வருகைப் பதிவு', progress: 'பாட முன்னேற்றம்', notices: 'தெரிந்துகொள்ள வேண்டியவை', none: 'இப்போது குறிப்பிட எதுவும் இல்லை.', upcoming: 'வரவிருக்கும் வகுப்புகள்', recent: 'சமீபத்திய வகுப்புகள்', results: 'மதிப்பீட்டு முடிவுகள்', pending: 'நிறுவனம் வெளியிட்டதும் முடிவு காட்டப்படும்.', certs: 'சான்றிதழ்கள்', holidays: 'வரவிருக்கும் விடுமுறைகள்', weeks: 'வாரங்கள்', behind: 'வாரங்கள் பின்தங்கியுள்ளது', cls: (n: number) => `${n} வகுப்புகள்`, wk: (c: any) => `${c.currentWeek}-ஆம் வாரம் நடைபெறுகிறது`, st: {present: 'வந்திருந்தார்', late: 'தாமதமாக வந்தார்', absent: 'வரவில்லை', excused: 'அனுமதியுடன் விடுப்பு'} as Record<string, string>, online: 'ஆன்லைன்', noClasses: 'இன்னும் வகுப்புகள் பதிவு செய்யப்படவில்லை.'},
 };
 type Lang = 'en' | 'ta';
+
+function Fees({id}: {id: string}) {
+  const {data, state, error} = useLoad<any>(`/api/parent?op=fees&id=${encodeURIComponent(id)}`);
+  return <section style={{marginTop: 16}}><h2>Fees</h2><Gate state={state} error={error}>{data && <FeeStatement data={data} printFor={id} />}</Gate></section>;
+}
 
 export default function Child() {
   const {id} = useParams<{id: string}>();
@@ -33,7 +39,7 @@ export default function Child() {
             <Card title={t.certs}>{d.certificates.length ? <ul>{d.certificates.map((c: any) => <li key={c.verifyCode}>{c.course} · {fmtDate(c.issuedAt)} · <a href={`/verify/${c.verifyCode}`}>{t.verify}</a></li>)}</ul> : <p>—</p>}</Card>
             <Card title={t.holidays}>{d.holidays.length ? <ul>{d.holidays.map((h: any) => <li key={h.day}>{h.day} · {h.name}</li>)}</ul> : <p>—</p>}</Card>
           </div>
-        </>}</Gate></div>
+        </>}</Gate><Fees id={String(id)} /></div>
       </main>
     </>
   );
