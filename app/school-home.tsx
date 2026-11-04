@@ -45,7 +45,7 @@ export async function SchoolHome() {
     {n: flagship.duration.replace(' weeks', ''), l: 'Weeks', d: 'Eight modules, one product'},
     {n: String(flagship.weeks.length * 3), l: 'Live sessions', d: 'Two hours each, three a week'},
     {n: (flagship.hours.match(/(\d+) h/) ?? [])[1] ?? '', l: 'Learning hours', d: 'Live plus independent practice'},
-    {n: (flagship.cap.match(/^\d+/) ?? [])[0] ?? '', l: 'Per cohort', d: 'Teams of three or four, Anna Nagar'},
+    {n: (flagship.cap.match(/^\d+/) ?? [])[0] ?? '', l: 'Per cohort', d: 'Teams of four, Anna Nagar'},
   ] : [];
   const [cards, courses] = await Promise.all([startCards(), finderCourses()]);
   const byId = (id: string) => courses.find(c => c.id === id);
