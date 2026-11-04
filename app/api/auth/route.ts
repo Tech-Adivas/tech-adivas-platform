@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
     if (action === 'password-reset-request') {
       const email = s(b.email).toLowerCase();
-      if (await limited('reset-ip:' + ip, ip === 'gateway' ? 200 : 10, 3600000) || (email && await limited('reset:' + email, 3, 3600000))) throw new Denied(403, 'Too many requests. Please try again later.');
+      if (await limited('reset-ip:' + ip, ip === 'gateway' ? 200 : 10, 3600000) || (email && await limited('reset:' + email, 3, 3600000))) throw new Denied(429, 'Too many requests. Please try again later.');
       const generic = {ok: true, message: 'If that email belongs to an ADIVAS account, we have sent a link to reset the password. The link works for 30 minutes.'};
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(generic);
       const base = baseUrl(request);
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
       return json(generic);   // identical whether or not the account exists, or the mail could be sent
     }
     if (action === 'password-reset-complete') {
-      if (await limited('reset-complete:' + ip, ip === 'gateway' ? 200 : 15, 3600000)) throw new Denied(403, 'Too many attempts. Please try again later.');
+      if (await limited('reset-complete:' + ip, ip === 'gateway' ? 200 : 15, 3600000)) throw new Denied(429, 'Too many attempts. Please try again later.');
       return json(await completeReset(db, s(b.token, 100), typeof b.password === 'string' ? b.password : ''));
     }
 
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
 
     if (action === 'mfa-setup-start') return json(await startSetup(db, rec.id, rec.email));
     if (action === 'mfa-setup-confirm' || action === 'mfa-verify') {
-      if (await limited('mfa:' + rec.id, 8, 900000)) throw new Denied(403, 'Too many attempts. Wait 15 minutes and try again.');
+      if (await limited('mfa:' + rec.id, 8, 900000)) throw new Denied(429, 'Too many attempts. Wait 15 minutes and try again.');
       let recoveryCodes: string[] | undefined, recoveryUsed = false;
       if (action === 'mfa-setup-confirm') recoveryCodes = (await confirmSetup(db, rec.id, s(b.code, 20))).recoveryCodes;
       else {

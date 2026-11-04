@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 
 // Public. The challenge itself is stateless (no stored answers); the sign-up before it saves a lead for the counsellors and lets the result be emailed. Rate-limited to stop scraping the question bank.
 async function throttle(request: Request, kind: string) {
-  try { const ip = networkKey(request); if (await limited(`challenge-${kind}:${ip}`, ip === 'gateway' ? 600 : 60, 3600000)) throw new Denied(403, 'Too many requests. Please try again later.'); }
+  try { const ip = networkKey(request); if (await limited(`challenge-${kind}:${ip}`, ip === 'gateway' ? 600 : 60, 3600000)) throw new Denied(429, 'Too many requests. Please try again later.'); }
   catch (e) { if (e instanceof Denied) throw e; /* if the limiter store is unavailable, the challenge still works */ }
 }
 

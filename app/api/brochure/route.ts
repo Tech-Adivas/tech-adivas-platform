@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     if (closed()) return json({error: 'Not found.'}, 404);
     const b = await readJson(request), s = (v: unknown, n = 100) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
     if (s(b.contact_extra)) return json({ok: true});   // honeypot: a hidden, inert field with an unremarkable name, so browser and password-manager autofill leave it empty
-    const ip = networkKey(request), limit = async () => { if (await limited('brochure:' + ip, ip === 'gateway' ? 200 : 6, 3600000)) throw new Denied(403, 'Too many requests. Please try again later or call us.'); };
+    const ip = networkKey(request), limit = async () => { if (await limited('brochure:' + ip, ip === 'gateway' ? 200 : 6, 3600000)) throw new Denied(429, 'Too many requests. Please try again later or call us.'); };
     const person = {name: b.name, phone: b.phone, email: b.email, consent: b.consent, requestType: 'enquiry'};
     const grant = (p: string, url: string) => json({ok: true, url: url + '&t=' + encodeURIComponent(signPayload({p, exp: Date.now() + 30 * 60_000}))});
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s(b.email, 200))) return json({error: 'Enter a valid email address.', fields: {email: 'Enter a valid email address.'}}, 400);
