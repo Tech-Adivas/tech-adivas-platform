@@ -1,6 +1,7 @@
 import type {Db} from './db-types';
 import {notify, recipientsWith} from './notifications';
 import {Denied, audit, can, requirePermission, type Actor} from './rbac';
+import {buildSchedule, checkSchedule, dayStart, type Instalment} from './instalments';
 
 /** Largest single fee or invoice, in whole rupees. */
 export const MAX_FEE = 10_000_000;
@@ -101,12 +102,21 @@ export const PAYMENT_METHODS = ['cash', 'upi', 'card', 'bank_transfer', 'cheque'
 
 /** An invoice with what has been received and returned. balance = still to collect; net = money the institute is holding. */
 const withTotals = (r: any) => ({...r, amount: num(r.amount), created: num(r.created), paid: num(r.paid), refunded: num(r.refunded), balance: r.status === 'cancelled' ? 0 : Math.max(0, num(r.amount) - num(r.paid)), net: num(r.paid) - num(r.refunded)});
-const INVOICE_COLS = 'i.id,i.student_id,i.course_id,c.title,i.amount,i.status,i.created,i.void_reason,t.paid,t.refunded';
+const INVOICE_COLS = 'i.id,i.student_id,i.course_id,c.title,i.amount,i.list_amount,i.status,i.created,i.void_reason,t.paid,t.refunded';
 const INVOICE_FROM = 'FROM invoices i JOIN courses c ON c.id=i.course_id JOIN invoice_totals t ON t.invoice_id=i.id';
+
+const scheduleOf = async (db: Db, ids: string[]) => {
+  if (!ids.length) return new Map<string, any[]>();
+  const rows = (await db.prepare('SELECT invoice_id,seq,due_on,amount,paid_amount FROM invoice_instalment_status WHERE invoice_id = ANY(?::text[]) ORDER BY invoice_id,seq').bind(ids).all<any>()).results;
+  const out = new Map<string, any[]>();
+  for (const r of rows) { const a = out.get(r.invoice_id) ?? []; a.push({seq: Number(r.seq), due_on: num(r.due_on), amount: num(r.amount), paid: num(r.paid_amount), balance: num(r.amount) - num(r.paid_amount)}); out.set(r.invoice_id, a); }
+  return out;
+};
 
 export async function myInvoices(db: Db, actor: Actor | null) {
   if (!actor) throw new Denied(403, 'Sign in to continue.');
-  return (await db.prepare(`SELECT ${INVOICE_COLS} ${INVOICE_FROM} WHERE i.student_id=? ORDER BY i.created DESC`).bind(actor.id).all()).results.map(withTotals);
+  const list = (await db.prepare(`SELECT ${INVOICE_COLS} ${INVOICE_FROM} WHERE i.student_id=? ORDER BY i.created DESC`).bind(actor.id).all()).results.map(withTotals), sched = await scheduleOf(db, list.map((r: any) => r.id));
+  return list.map((r: any) => ({...r, instalments: sched.get(r.id) ?? []}));
 }
 
 export async function getInvoice(db: Db, actor: Actor | null, id: string) {
@@ -118,10 +128,17 @@ export async function getInvoice(db: Db, actor: Actor | null, id: string) {
   if (staff) await audit(db, actor, 'invoice-read', id);
   const payments = (await db.prepare('SELECT p.id,p.kind,p.amount,p.method,p.reference,p.note,p.received_on,p.receipt_no,p.created,s.name AS recorded_by FROM invoice_payments p JOIN students s ON s.id=p.recorded_by WHERE p.invoice_id=? ORDER BY p.created,p.receipt_no').bind(id).all<any>()).results
     .map(p => ({...p, amount: num(p.amount), received_on: num(p.received_on), created: num(p.created), recorded_by: staff ? p.recorded_by : undefined}));
-  return {...withTotals(row), ...(staff ? {} : {learner: undefined, learner_email: undefined}), payments};
+  const instalments = (await scheduleOf(db, [id])).get(id) ?? [];
+  const concessions = staff ? (await db.prepare('SELECT c.id,c.kind,c.amount,c.reason,c.status,c.created,c.decided_at,c.requested_by AS requested_by_id,r.name AS requested_by,d.name AS decided_by FROM invoice_concessions c JOIN students r ON r.id=c.requested_by LEFT JOIN students d ON d.id=c.decided_by WHERE c.invoice_id=? ORDER BY c.created').bind(id).all<any>()).results.map(c => ({...c, amount: num(c.amount), created: num(c.created), decided_at: c.decided_at == null ? null : num(c.decided_at)})) : [];
+  return {...withTotals(row), ...(staff ? {} : {learner: undefined, learner_email: undefined}), list_amount: num(row.list_amount ?? row.amount), me: actor.id, payments, instalments, concessions};
 }
 
-export async function createInvoice(db: Db, actor: Actor | null, studentId: string, courseId: string, amount: unknown, email = '') {
+export type InvoiceOptions = {planId?: string; startOn?: unknown; dueOn?: unknown; instalments?: unknown};
+/**
+ * Raises an invoice. With a plan, the schedule follows the plan (down payment, number of instalments, days between); with a written list of instalments, that list is used;
+ * otherwise the whole amount is due on one day (dueOn, or today).
+ */
+export async function createInvoice(db: Db, actor: Actor | null, studentId: string, courseId: string, amount: unknown, email = '', opts: InvoiceOptions = {}) {
   await requirePermission(db, actor, 'invoices.write');
   if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0 || amount > MAX_FEE) throw new Denied(400, 'Enter a valid amount (a whole number up to 10,000,000).');
   const s = studentId
@@ -129,13 +146,29 @@ export async function createInvoice(db: Db, actor: Actor | null, studentId: stri
     : await db.prepare("SELECT id FROM students WHERE lower(email)=lower(?) AND role='learner' AND active=1").bind(email).first<{id: string}>();
   if (!s || !await db.prepare('SELECT id FROM courses WHERE id=?').bind(courseId).first()) throw new Denied(404, 'Learner or course not found.');
   studentId = s.id;
+  const now = Date.now(), start = dayStart(opts.startOn ?? opts.dueOn ?? now);
+  if (start === null) throw new Denied(400, 'Enter a valid start date.');
+  let schedule: Instalment[], planId: string | null = null;
+  try {
+    if (opts.planId) {
+      const p = await db.prepare("SELECT id,course_id,instalments,down_payment_percent,interval_days,valid_from,valid_to,status FROM instalment_plans WHERE id=?").bind(opts.planId).first<any>();
+      if (!p || p.status !== 'approved') throw new Denied(409, 'Choose an approved instalment plan.');
+      if (p.course_id && p.course_id !== courseId) throw new Denied(409, 'This plan is for a different course.');
+      if ((p.valid_from != null && now < Number(p.valid_from)) || (p.valid_to != null && now > Number(p.valid_to))) throw new Denied(409, 'This plan is not valid today.');
+      planId = p.id; schedule = buildSchedule(amount, {instalments: Number(p.instalments), down_payment_percent: Number(p.down_payment_percent), interval_days: Number(p.interval_days)}, start);
+    } else if (opts.instalments !== undefined) schedule = checkSchedule(amount, opts.instalments);
+    else schedule = [{due_on: start, amount}];
+  } catch (e) { if (e instanceof RangeError) throw new Denied(400, e.message); throw e; }
   const id = crypto.randomUUID();
-  // One statement checks for an open invoice and inserts, so two simultaneous requests cannot both pass the check.
-  const r = await db.prepare("INSERT INTO invoices(id,student_id,course_id,amount,created_by,created) SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM invoices WHERE student_id=? AND course_id=? AND status='due')")
-    .bind(id, studentId, courseId, amount, actor!.id, Date.now(), studentId, courseId).run();
-  if (!r.meta.changes) throw new Denied(409, 'This learner already has an unpaid invoice for this course.');
-  await audit(db, actor!, 'invoice-create', id, {student: studentId, course: courseId, amount});
-  return {id};
+  // One statement checks for an open invoice and inserts, so two simultaneous requests cannot both pass the check; the instalments are written only if it was inserted.
+  const done = await db.batch([
+    db.prepare("INSERT INTO invoices(id,student_id,course_id,amount,list_amount,plan_id,created_by,created) SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM invoices WHERE student_id=? AND course_id=? AND status='due')")
+      .bind(id, studentId, courseId, amount, amount, planId, actor!.id, now, studentId, courseId),
+    ...schedule.map((x, k) => db.prepare('INSERT INTO invoice_instalments(id,invoice_id,seq,due_on,amount) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM invoices WHERE id=?)').bind(crypto.randomUUID(), id, k + 1, x.due_on, x.amount, id)),
+  ]) as Array<{meta?: {changes?: number}}>;
+  if (!done[0]?.meta?.changes) throw new Denied(409, 'This learner already has an unpaid invoice for this course.');
+  await audit(db, actor!, 'invoice-create', id, {student: studentId, course: courseId, amount, plan: planId, instalments: schedule.length});
+  return {id, instalments: schedule.length};
 }
 
 type MoneyInput = {amount?: unknown; method?: unknown; reference?: unknown; note?: unknown; receivedOn?: unknown};
@@ -220,4 +253,134 @@ export async function voidInvoice(db: Db, actor: Actor | null, invoiceId: string
   if (!r.meta.changes) throw new Denied(409, inv.status === 'paid' ? 'A paid invoice cannot be cancelled. Refund the full amount instead and it is cancelled automatically.' : 'Money has been received on this invoice. Refund it first, then cancel.');
   await audit(db, actor!, 'invoice-void', invoiceId, {reason: why});
   return {ok: true};
+}
+
+
+// ---- instalments, dues and concessions ---------------------------------------------------------------------------------
+const DAY = 86_400_000, IST = 19_800_000;
+const todayStart = (now: number) => Math.floor((now + IST) / DAY) * DAY - IST;
+/** Concessions up to this many rupees are applied by the person who raises them; anything above needs a different approver (also enforced by the database). */
+export const CONCESSION_LIMIT = 5000;
+const dbError = (e: unknown): never => {
+  const m = e instanceof Error ? e.message : '';
+  const map: Record<string, string> = {invoice_missing: 'Invoice not found.', invoice_not_open: 'Only an unpaid invoice can be changed.', schedule_total: 'The instalments must add up to the rest of the amount to be collected.',
+    concession_missing: 'Concession not found.', concession_decided: 'This concession has already been decided.', concession_too_large: 'A concession cannot take the amount below what has already been received.'};
+  const key = Object.keys(map).find(k => m.includes(k));
+  if (key) throw new Denied(key === 'invoice_missing' || key === 'concession_missing' ? 404 : 409, map[key]);
+  if (m.includes('concession_limit_check') || m.includes('concession_rejection_check')) throw new Denied(409, 'A different person must decide this concession.');
+  throw e;
+};
+
+/** Changes the unpaid part of an invoice's schedule (new dates or amounts). Fully paid instalments are kept as they are. A reason is required and kept in the history. */
+export async function replanInvoice(db: Db, actor: Actor | null, invoiceId: string, items: unknown, reason: unknown) {
+  await requirePermission(db, actor, 'invoices.write');
+  const why = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
+  if (why.length < 10) throw new Denied(400, 'Give a reason (at least 10 characters).');
+  const inv = await db.prepare('SELECT amount,status FROM invoices WHERE id=?').bind(invoiceId).first<any>();
+  if (!inv) throw new Denied(404, 'Invoice not found.');
+  const before = (await scheduleOf(db, [invoiceId])).get(invoiceId) ?? [];
+  const lockedTotal = before.filter(x => x.balance === 0).reduce((a, x) => a + x.amount, 0);
+  let list: Instalment[];
+  try { list = checkSchedule(num(inv.amount) - lockedTotal, items); } catch (e) { if (e instanceof RangeError) throw new Denied(400, e.message); throw e; }
+  try { await db.prepare('SELECT invoice_replan(?,?::jsonb) AS ok').bind(invoiceId, JSON.stringify(list)).first(); } catch (e) { dbError(e); }
+  await audit(db, actor!, 'invoice-replan', invoiceId, {reason: why, before, after: list});
+  return {ok: true};
+}
+
+/** Instalments still to collect, with who owes them. filter: overdue | today | week | all. Staff with invoice access only. */
+export async function instalmentDues(db: Db, actor: Actor | null, filter: string = 'all', now = Date.now()) {
+  await requirePermission(db, actor, 'invoices.read_all');
+  const t = todayStart(now), where = filter === 'overdue' ? 'x.due_on < ?' : filter === 'today' ? 'x.due_on >= ? AND x.due_on < ?' : filter === 'week' ? 'x.due_on < ?' : 'x.due_on < ?';
+  const args = filter === 'today' ? [t, t + DAY] : filter === 'week' ? [t + 8 * DAY] : filter === 'overdue' ? [t] : [t + 3650 * DAY];
+  const rows = (await db.prepare(`SELECT x.invoice_id,x.seq,x.due_on,x.amount,x.paid_amount,s.name AS learner,s.email AS learner_email,c.title AS course
+    FROM invoice_instalment_status x JOIN invoices i ON i.id=x.invoice_id AND i.status='due' JOIN students s ON s.id=i.student_id JOIN courses c ON c.id=i.course_id
+    WHERE x.paid_amount < x.amount AND ${where} ORDER BY x.due_on,s.name LIMIT 500`).bind(...args).all<any>()).results;
+  const list = rows.map(r => ({invoice_id: r.invoice_id, seq: Number(r.seq), due_on: num(r.due_on), amount: num(r.amount), paid: num(r.paid_amount), balance: num(r.amount) - num(r.paid_amount), learner: r.learner, learner_email: r.learner_email, course: r.course, days_overdue: Math.max(0, Math.floor((t - num(r.due_on)) / DAY))}));
+  await audit(db, actor!, 'dues-read', filter);
+  return {filter, total: list.reduce((a, r) => a + r.balance, 0), overdue: list.filter(r => r.days_overdue > 0).reduce((a, r) => a + r.balance, 0), rows: list};
+}
+
+/**
+ * Asks for a reduction on an unpaid invoice, from an approved offer or by hand with a reason. Up to the limit it is applied at once; above it, a different Finance approver must approve.
+ */
+export async function requestConcession(db: Db, actor: Actor | null, invoiceId: string, input: {amount?: unknown; reason?: unknown; offerId?: unknown}, now = Date.now()) {
+  await requirePermission(db, actor, 'invoices.write');
+  const inv = await db.prepare('SELECT status,course_id,amount FROM invoices WHERE id=?').bind(invoiceId).first<any>();
+  if (!inv) throw new Denied(404, 'Invoice not found.');
+  if (inv.status !== 'due') throw new Denied(409, 'Only an unpaid invoice can take a concession.');
+  const reason = typeof input.reason === 'string' ? input.reason.trim().slice(0, 300) : '';
+  let amount = input.amount, kind: 'offer' | 'manual' = 'manual', offerId: string | null = null;
+  if (typeof input.offerId === 'string' && input.offerId) {
+    const o = await db.prepare("SELECT id,discount_amount,course_ids,valid_from,valid_to,status,stackable FROM offers WHERE id=?").bind(input.offerId).first<any>();
+    if (!o || o.status !== 'approved' || o.discount_amount == null) throw new Denied(409, 'Choose an approved offer that gives a discount amount.');
+    if ((o.valid_from != null && now < Number(o.valid_from)) || (o.valid_to != null && now > Number(o.valid_to))) throw new Denied(409, 'This offer is not valid today.');
+    if (String(o.course_ids || '').trim() && !String(o.course_ids).split(',').map((x: string) => x.trim()).includes(inv.course_id)) throw new Denied(409, 'This offer does not apply to this course.');
+    if (!o.stackable && await db.prepare("SELECT 1 AS ok FROM invoice_concessions WHERE invoice_id=? AND status<>'rejected'").bind(invoiceId).first()) throw new Denied(409, 'This offer cannot be combined with another concession.');
+    amount = Number(o.discount_amount); kind = 'offer'; offerId = o.id;
+  }
+  if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0 || amount > MAX_FEE) throw new Denied(400, 'Enter a whole-rupee concession greater than zero.');
+  if (kind === 'manual' && reason.length < 10) throw new Denied(400, 'Give a reason (at least 10 characters).');
+  const id = crypto.randomUUID();
+  await db.prepare("INSERT INTO invoice_concessions(id,invoice_id,kind,offer_id,amount,reason,status,requested_by,created) VALUES(?,?,?,?,?,?,'pending',?,?)").bind(id, invoiceId, kind, offerId, amount, reason || 'Approved offer', actor!.id, now).run();
+  if (amount <= CONCESSION_LIMIT) {
+    try { await db.prepare('SELECT invoice_apply_concession(?,?) AS ok').bind(id, actor!.id).first(); }
+    catch (e) { await db.prepare("DELETE FROM invoice_concessions WHERE id=? AND status='pending'").bind(id).run(); dbError(e); }
+    await audit(db, actor!, 'concession-apply', invoiceId, {concession: id, amount, kind, reason});
+    return {id, status: 'applied' as const};
+  }
+  await audit(db, actor!, 'concession-request', invoiceId, {concession: id, amount, kind, reason});
+  await notify(db, await recipientsWith(db, 'fees.approve', {exclude: [actor!.id]}), {kind: 'fees.concession', title: `A concession of ₹${amount.toLocaleString('en-IN')} needs your approval`, link: '/admin/invoices', dedupeKey: `concession:${id}`}, now);
+  return {id, status: 'pending' as const};
+}
+
+/** A different Finance approver approves or rejects a pending concession (maker-checker; the database repeats the rule). */
+export async function decideConcession(db: Db, actor: Actor | null, concessionId: string, approve: boolean, now = Date.now()) {
+  await requirePermission(db, actor, 'fees.approve');
+  const c = await db.prepare('SELECT id,invoice_id,amount,status,requested_by FROM invoice_concessions WHERE id=?').bind(concessionId).first<any>();
+  if (!c) throw new Denied(404, 'Concession not found.');
+  if (c.status !== 'pending') throw new Denied(409, 'This concession has already been decided.');
+  if (c.requested_by === actor!.id) throw new Denied(403, 'You cannot decide a concession you asked for.');
+  try {
+    if (approve) await db.prepare('SELECT invoice_apply_concession(?,?) AS ok').bind(concessionId, actor!.id).first();
+    else await db.prepare("UPDATE invoice_concessions SET status='rejected',decided_by=?,decided_at=? WHERE id=? AND status='pending'").bind(actor!.id, now, concessionId).run();
+  } catch (e) { dbError(e); }
+  await audit(db, actor!, approve ? 'concession-approve' : 'concession-reject', c.invoice_id, {concession: concessionId, amount: num(c.amount)});
+  await notify(db, [c.requested_by], {kind: 'fees.concession', title: `Your concession of ₹${num(c.amount).toLocaleString('en-IN')} was ${approve ? 'approved' : 'rejected'}`, link: '/admin/invoices', dedupeKey: `concession-decided:${concessionId}`}, now);
+  return {ok: true};
+}
+
+/** Concessions waiting for a decision, for the Finance approvers. */
+export async function pendingConcessions(db: Db, actor: Actor | null) {
+  await requirePermission(db, actor, 'fees.approve');
+  return (await db.prepare("SELECT c.id,c.invoice_id,c.kind,c.amount,c.reason,c.created,r.name AS requested_by,r.id AS requested_by_id,s.name AS learner,co.title AS course FROM invoice_concessions c JOIN students r ON r.id=c.requested_by JOIN invoices i ON i.id=c.invoice_id JOIN students s ON s.id=i.student_id JOIN courses co ON co.id=i.course_id WHERE c.status='pending' ORDER BY c.created").all<any>()).results
+    .map(c => ({...c, amount: num(c.amount), created: num(c.created)}));
+}
+
+/**
+ * Reminders for instalments that are due soon or late: 3 days before, on the day, and weekly (up to 4 times) once late.
+ * Each reminder is raised once per instalment and stage, so running this every day never repeats one. Sent to the learner (in the app and by email).
+ */
+export async function notifyInstalmentsDue(db: Db, now = Date.now()) {
+  const t = todayStart(now);
+  const rows = (await db.prepare(`SELECT x.invoice_id,x.seq,x.due_on,x.amount,x.paid_amount,i.student_id,c.title FROM invoice_instalment_status x JOIN invoices i ON i.id=x.invoice_id AND i.status='due' JOIN courses c ON c.id=i.course_id
+    WHERE x.paid_amount < x.amount AND x.due_on < ?`).bind(t + 4 * DAY).all<any>()).results;
+  let sent = 0;
+  for (const r of rows) {
+    const late = Math.floor((t - num(r.due_on)) / DAY), owe = num(r.amount) - num(r.paid_amount);
+    const stage = late < 0 ? (late >= -3 ? 'before' : '') : late === 0 ? 'due' : late % 7 === 0 && late / 7 <= 4 ? 'late' + late / 7 : '';
+    if (!stage) continue;
+    const when = stage === 'before' ? `is due on ${new Date(num(r.due_on) + IST).toISOString().slice(0, 10).split('-').reverse().join('/')}` : stage === 'due' ? 'is due today' : `is ${late} days overdue`;
+    sent += await notify(db, [r.student_id], {kind: 'fees.instalment', title: `Fee instalment ${when}`, body: `${r.title}: instalment ${r.seq}, ₹${owe.toLocaleString('en-IN')} to pay. Contact the office if you have already paid.`, link: '/learn', dedupeKey: `instalment:${r.invoice_id}:${r.seq}:${stage}`}, now);
+  }
+  return {instalments: rows.length, sent};
+}
+
+/** Approved instalment plans and offers that can be used on an invoice for this course (for the invoice screens). */
+export async function invoiceChoices(db: Db, actor: Actor | null, courseId: string, now = Date.now()) {
+  await requirePermission(db, actor, 'invoices.write');
+  const live = '(valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)';
+  const plans = (await db.prepare(`SELECT id,name,instalments,down_payment_percent,interval_days FROM instalment_plans WHERE status='approved' AND (course_id IS NULL OR course_id=?) AND ${live} ORDER BY name`).bind(courseId, now, now).all<any>()).results;
+  const offers = (await db.prepare(`SELECT id,title,discount_amount,course_ids,stackable FROM offers WHERE status='approved' AND discount_amount IS NOT NULL AND ${live} ORDER BY title`).bind(now, now).all<any>()).results
+    .filter(o => !String(o.course_ids || '').trim() || String(o.course_ids).split(',').map((x: string) => x.trim()).includes(courseId));
+  return {plans: plans.map(p => ({...p, instalments: num(p.instalments), down_payment_percent: num(p.down_payment_percent), interval_days: num(p.interval_days)})), offers: offers.map(o => ({...o, discount_amount: num(o.discount_amount)})), limit: CONCESSION_LIMIT};
 }

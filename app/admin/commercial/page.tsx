@@ -24,7 +24,7 @@ const FIELDS: Record<Kind, Field[]> = {
   method: [{k: 'label', col: 'label', label: 'Name (for example UPI, bank transfer)', required: true}, {k: 'instructions', col: 'instructions', label: 'How to pay (shown to visitors)', type: 'area'}],
   plan: [
     {k: 'name', col: 'name', label: 'Plan name', required: true}, {k: 'courseId', col: 'course_id', label: 'Course', type: 'select', options: courseOptions},
-    {k: 'instalments', col: 'instalments', label: 'Number of instalments (2 to 60)', type: 'number', required: true}, {k: 'schedule', col: 'schedule', label: 'Schedule and due dates', type: 'area'},
+    {k: 'instalments', col: 'instalments', label: 'Number of instalments (2 to 60)', type: 'number', required: true}, {k: 'downPaymentPercent', col: 'down_payment_percent', label: 'Down payment, % of the fee (0 for none, up to 90). Used to build the invoice schedule.', type: 'number'}, {k: 'intervalDays', col: 'interval_days', label: 'Days between instalments (1 to 180). Used to build the invoice schedule.', type: 'number'}, {k: 'schedule', col: 'schedule', label: 'Schedule and due dates', type: 'area'},
     {k: 'downPaymentText', col: 'down_payment_text', label: 'Down payment', type: 'area'}, {k: 'chargesText', col: 'charges_text', label: 'Charges, interest or fees (write "No extra charges" if none)', type: 'area'},
     {k: 'chargesAmount', col: 'charges_amount', label: 'Total charges in rupees (enter 0 if none). Needed to show the full amount payable', type: 'number'},
     {k: 'validFrom', col: 'valid_from', label: 'Valid from', type: 'date'}, {k: 'validTo', col: 'valid_to', label: 'Valid until', type: 'date'}],
