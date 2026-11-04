@@ -25,7 +25,7 @@ const FIELDS: Record<Kind, Field[]> = {
   method: [{k: 'label', col: 'label', label: 'Name (for example UPI, bank transfer)', required: true}, {k: 'instructions', col: 'instructions', label: 'How to pay (shown to visitors)', type: 'area'}],
   plan: [
     {k: 'name', col: 'name', label: 'Plan name', required: true}, {k: 'courseId', col: 'course_id', label: 'Course', type: 'select', options: courseOptions},
-    {k: 'instalments', col: 'instalments', label: 'Number of instalments (2 to 60)', type: 'number', required: true}, {k: 'downPaymentPercent', col: 'down_payment_percent', label: 'Down payment, % of the fee (0 for none, up to 90). Used to build the invoice schedule.', type: 'number'}, {k: 'intervalDays', col: 'interval_days', label: 'Days between instalments (1 to 180). Used to build the invoice schedule.', type: 'number'}, {k: 'schedule', col: 'schedule', label: 'Schedule and due dates', type: 'area'},
+    {k: 'instalments', col: 'instalments', label: 'Number of instalments (2 to 60)', type: 'number', required: true}, {k: 'downPaymentPercent', col: 'down_payment_percent', label: 'Down payment (% of the fee, 0 to 90)', type: 'number'}, {k: 'intervalDays', col: 'interval_days', label: 'Days between instalments (1 to 180)', type: 'number'}, {k: 'schedule', col: 'schedule', label: 'Schedule and due dates', type: 'area'},
     {k: 'downPaymentText', col: 'down_payment_text', label: 'Down payment', type: 'area'}, {k: 'chargesText', col: 'charges_text', label: 'Charges, interest or fees (write "No extra charges" if none)', type: 'area'},
     {k: 'chargesAmount', col: 'charges_amount', label: 'Total charges in rupees (enter 0 if none). Needed to show the full amount payable', type: 'number'},
     {k: 'validFrom', col: 'valid_from', label: 'Valid from', type: 'date'}, {k: 'validTo', col: 'valid_to', label: 'Valid until', type: 'date'}],
@@ -61,14 +61,14 @@ function preview(row: Row, kind: Kind, now: number) {
 function Form({kind, row, onSave, onCancel}: {kind: Kind; row: Row | null; onSave: (data: Row) => void; onCancel: () => void}) {
   const fields = FIELDS[kind], [form, setForm] = useState<Row>(toInput(fields, row));
   const set = (k: string, v: unknown) => setForm(f => ({...f, [k]: v}));
-  return <form className="fee-form" style={{display: 'grid', gap: 10}} onSubmit={e => { e.preventDefault(); onSave(toData(fields, form)); }}>
-    {fields.map(f => <label key={f.k} style={{display: 'grid', gap: 4}}>{f.type === 'bool' ? <span><input type="checkbox" checked={!!form[f.k]} onChange={e => set(f.k, e.target.checked)} /> {f.label}</span> : <>
+  return <form className="fee-form fin-form" style={{maxWidth: 900}} onSubmit={e => { e.preventDefault(); onSave(toData(fields, form)); }}>
+    {fields.map(f => <label key={f.k} className={f.type === 'area' || f.type === 'bool' ? 'wide' : undefined} style={{display: 'grid', gap: 4}}>{f.type === 'bool' ? <span><input type="checkbox" checked={!!form[f.k]} onChange={e => set(f.k, e.target.checked)} /> {f.label}</span> : <>
       <span>{f.label}</span>
       {f.type === 'area' ? <textarea rows={3} maxLength={2000} value={form[f.k]} onChange={e => set(f.k, e.target.value)} />
         : f.type === 'select' ? <select value={form[f.k]} onChange={e => set(f.k, e.target.value)}>{f.options!.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         : f.type === 'tri' ? <select value={form[f.k]} onChange={e => set(f.k, e.target.value)}><option value="">Not stated</option><option value="yes">Yes</option><option value="no">No</option></select>
         : <input type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} min={f.type === 'number' ? 0 : undefined} required={f.required} value={form[f.k]} onChange={e => set(f.k, e.target.value)} />}</>}</label>)}
-    <div className="ds-actions"><button className="ds-btn primary">Save draft</button>{' '}<button type="button" className="ds-btn" onClick={onCancel}>Cancel</button></div>
+    <div className="ds-actions wide" style={{gridColumn: '1 / -1'}}><button type="submit">Save draft</button><button type="button" className="sec" onClick={onCancel}>Cancel</button></div>
   </form>;
 }
 

@@ -133,7 +133,7 @@ export async function getInvoice(db: Db, actor: Actor | null, id: string) {
   return {...withTotals(row), ...(staff ? {} : {learner: undefined, learner_email: undefined}), list_amount: num(row.list_amount ?? row.amount), me: actor.id, institute: {gstin: process.env.INSTITUTE_GSTIN || ''}, payments, instalments, concessions};
 }
 
-export type InvoiceOptions = {planId?: string; startOn?: unknown; dueOn?: unknown; instalments?: unknown; gstPercent?: unknown; taxMode?: unknown};
+export type InvoiceOptions = {planId?: string; startOn?: unknown; dueOn?: unknown; instalments?: unknown; gstPercent?: unknown; taxMode?: unknown; split?: unknown};
 /** GST is worked out in whole rupees. Inclusive: the amount entered is what the learner pays. Exclusive: GST is added to the amount entered. The stored amount is always the total payable. */
 export function taxSplit(entered: number, percent: number, mode: 'none' | 'inclusive' | 'exclusive') {
   if (mode === 'none' || percent === 0) return {total: entered, base: entered, gst: 0};
@@ -167,6 +167,10 @@ export async function createInvoice(db: Db, actor: Actor | null, studentId: stri
       if (p.course_id && p.course_id !== courseId) throw new Denied(409, 'This plan is for a different course.');
       if ((p.valid_from != null && now < Number(p.valid_from)) || (p.valid_to != null && now > Number(p.valid_to))) throw new Denied(409, 'This plan is not valid today.');
       planId = p.id; schedule = buildSchedule(total, {instalments: Number(p.instalments), down_payment_percent: Number(p.down_payment_percent), interval_days: Number(p.interval_days)}, start);
+    } else if (opts.split && typeof opts.split === 'object') {
+      const sp = opts.split as {count?: unknown; intervalDays?: unknown; downPercent?: unknown}, count = Number(sp.count), every = Number(sp.intervalDays ?? 30), down = Number(sp.downPercent ?? 0);
+      if (!Number.isInteger(count) || count < 2 || count > 60 || !Number.isInteger(every) || every < 1 || every > 180 || !Number.isInteger(down) || down < 0 || down > 90) throw new Denied(400, 'Choose 2 to 60 instalments, 1 to 180 days apart, with a down payment of 0 to 90 percent.');
+      schedule = buildSchedule(total, {instalments: count, down_payment_percent: down, interval_days: every}, start);
     } else if (opts.instalments !== undefined) schedule = checkSchedule(total, opts.instalments);
     else schedule = [{due_on: start, amount: total}];
   } catch (e) { if (e instanceof RangeError) throw new Denied(400, e.message); throw e; }
@@ -540,7 +544,7 @@ export async function decideClearance(db: Db, actor: Actor | null, paymentId: st
  * Raises invoices for everyone in a batch who does not already have an open invoice for its course. The amount is the fee agreed at admission, else the course fee.
  * With dryRun it only lists who would be billed, so it can be checked first. Each learner is handled on their own: one problem never stops the rest.
  */
-export async function bulkInvoice(db: Db, actor: Actor | null, input: {batchId?: unknown; planId?: unknown; startOn?: unknown; gstPercent?: unknown; taxMode?: unknown; dryRun?: unknown}) {
+export async function bulkInvoice(db: Db, actor: Actor | null, input: {batchId?: unknown; planId?: unknown; startOn?: unknown; gstPercent?: unknown; taxMode?: unknown; split?: unknown; dryRun?: unknown}) {
   await requirePermission(db, actor, 'invoices.write');
   const batchId = typeof input.batchId === 'string' ? input.batchId : '';
   const b = await db.prepare('SELECT id,code,course_id FROM batches WHERE id=?').bind(batchId).first<any>();
@@ -553,7 +557,7 @@ export async function bulkInvoice(db: Db, actor: Actor | null, input: {batchId?:
   const created: {name: string; invoiceNo: string; amount: number}[] = [], skipped: {name: string; reason: string}[] = [];
   for (const m of plan) {
     if (m.amount == null) { skipped.push({name: m.name, reason: 'No fee is set for this course or learner.'}); continue; }
-    try { const r = await createInvoice(db, actor, m.id, b.course_id, m.amount, '', {planId: typeof input.planId === 'string' && input.planId ? input.planId : undefined, startOn: input.startOn, gstPercent: input.gstPercent, taxMode: input.taxMode}); created.push({name: m.name, invoiceNo: r.invoiceNo, amount: m.amount}); }
+    try { const r = await createInvoice(db, actor, m.id, b.course_id, m.amount, '', {planId: typeof input.planId === 'string' && input.planId ? input.planId : undefined, split: input.split, startOn: input.startOn, gstPercent: input.gstPercent, taxMode: input.taxMode}); created.push({name: m.name, invoiceNo: r.invoiceNo, amount: m.amount}); }
     catch (e) { skipped.push({name: m.name, reason: e instanceof Denied ? e.message : 'Could not be raised.'}); }
   }
   await audit(db, actor!, 'invoice-bulk', batchId, {created: created.length, skipped: skipped.length});
