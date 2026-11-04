@@ -17,7 +17,7 @@ const admin: NavLink[] = [
 ];
 // Finance and admissions each get a home page built from the records they work with (lib/desk.ts).
 // Company cash flow is a separate company-finance grant (finance_access), not a school role: the school Finance login sees school features only.
-const finance: NavLink[] = [{href: '/admin/collections', label: 'Collections'}, {href: '/admin/invoices', label: 'Invoices'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/commercial', label: 'Commercial terms'}];
+const finance: NavLink[] = [{href: '/admin/collections', label: 'Collections'}, {href: '/admin/invoices', label: 'Invoices'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/commercial', label: 'Commercial terms'}, {href: '/admin/policies', label: 'Enrolment policy'}, {href: '/admin/cancellations', label: 'Cancellations'}];
 // Managing director, directors and managers: read-only oversight pages.
 const oversight: NavLink[] = [{href: '/admin', label: 'Overview'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/courses', label: 'Catalogue'}];
 const counsellor: NavLink[] = [{href: '/admin/my-day', label: 'My day'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/admissions', label: 'Applications'}];
@@ -80,7 +80,7 @@ const where: Record<string, {group: string; icon: string; label?: string}> = {
   '/trainer/announcements': {group: 'Teaching', icon: 'megaphone'}, '/admin/questions': {group: 'Teaching', icon: 'help'}, '/admin/studio': {group: 'Teaching', icon: 'book'}, '/admin/videos': {group: 'Teaching', icon: 'video'},
   '/admin/certificates': {group: 'Records', icon: 'award'}, '/admin/guardians': {group: 'Records', icon: 'shield'},
   '/admin/tutor-reports': {group: 'Records', icon: 'message'}, '/admin/recommendations': {group: 'Records', icon: 'sparkles'},
-  '/finance': {group:'Finance',icon:'wallet'}, '/admin/collections': {group: 'Finance', icon: 'chart'}, '/admin/invoices': {group: 'Finance', icon: 'file'}, '/admin/fees': {group: 'Finance', icon: 'wallet'}, '/admin/commercial': {group: 'Finance', icon: 'wallet'}, '/admin/courses': {group: 'Teaching', icon: 'book', label: 'Catalogue'},
+  '/finance': {group:'Finance',icon:'wallet'}, '/admin/collections': {group: 'Finance', icon: 'chart'}, '/admin/invoices': {group: 'Finance', icon: 'file'}, '/admin/fees': {group: 'Finance', icon: 'wallet'}, '/admin/commercial': {group: 'Finance', icon: 'wallet'}, '/admin/policies': {group: 'Finance', icon: 'file'}, '/admin/cancellations': {group: 'Finance', icon: 'file'}, '/admin/courses': {group: 'Teaching', icon: 'book', label: 'Catalogue'},
   '/admin/bulk-accounts': {group: 'Administration', icon: 'users'}, '/admin/data-requests': {group: 'Administration', icon: 'lock'}, '/admin/audit': {group: 'Administration', icon: 'lock'}, '/admin/ai-usage': {group: 'Administration', icon: 'cpu'}, '/admin/ask-insights': {group: 'Administration', icon: 'sparkles'},
   '/admin/corporate-queries': {group: 'Administration', icon: 'mail'},
 };

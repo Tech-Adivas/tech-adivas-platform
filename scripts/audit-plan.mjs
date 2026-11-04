@@ -3,7 +3,7 @@
 // (so the check uses real records from the demo data). The certificate check and studio preview use the records the demo
 // seed creates (`links` in .local/test-credentials.json); without them they are visited in their not-found state. Every page in app/ appears here at least once; tests/audit-plan.test.mjs checks that.
 export const PUBLIC = ['/', '/services', '/readiness', '/contact', '/privacy', '/engineering', '/school', '/school/learning-paths', '/school/courses', '/school/courses/python-full-stack-genai', '/school/courses/python-full-stack-genai/curriculum',
-  '/school/courses/ai-productivity', '/school/how-you-learn', '/school/enrol/python-full-stack-genai', '/school/enrol/result', '/pay/mock', '/school/routes', '/school/routes/software-development', '/school/certificates', '/school/contact', '/school/privacy', '/school/sample', '/school/challenge', '/school/diagnostic', '/school/proof', '/school/clinic', '/school/admissions', '/school/programmes', '/school/programmes/paise',
+  '/school/courses/ai-productivity', '/school/how-you-learn', '/school/enrol/python-full-stack-genai', '/school/enrol/result', '/pay/mock', '/school/routes', '/school/routes/software-development', '/school/certificates', '/school/contact', '/school/privacy', '/school/policy', '/school/sample', '/school/challenge', '/school/diagnostic', '/school/proof', '/school/clinic', '/school/admissions', '/school/programmes', '/school/programmes/paise',
   '/school/path', '/school/offers/not-an-offer', '/school/help', '/verify', '/learn', '/learn/reset', '/learn/finance-verify', '/learn/privacy', '/tcps', '/tcps/courses', '/tcps/courses/dca', '/tcps/contact', '/tcps/privacy'];
 
 export function plan(creds, links = {}) {
@@ -17,7 +17,7 @@ export function plan(creds, links = {}) {
       '/trainer >> /trainer/batch/', '/trainer/attendance >> /trainer/learner/', '/admin/questions', '/admin/studio', '/admin/videos']},
     {role: 'parent', acct: by('parent@'), paths: ['/parent', '/parent >> /parent/child/']},
     {role: 'counsellor', acct: by('counsellor@'), paths: ['/admin/my-day', '/admin/leads', '/admin/admissions']},
-    {role: 'finance', acct: by('finance@'), paths: ['/finance', '/admin/collections', '/admin/invoices', '/fee-print', '/admin/fees', '/admin/commercial']},
+    {role: 'finance', acct: by('finance@'), paths: ['/finance', '/admin/collections', '/admin/invoices', '/fee-print', '/admin/fees', '/admin/commercial', '/admin/policies', '/admin/cancellations']},
     {role: 'academic', acct: by('academic@'), paths: ['/admin/courses', '/admin/commercial', '/admin/question-coverage', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/tutor-reports', '/admin/studio', '/admin/questions',
       '/admin/assessments', '/admin/attendance', '/admin/videos', links.preview || '/admin/studio/preview']},
     {role: 'admin', acct: by('institute@'), paths: ['/admin', '/admin/leads', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/questions', '/admin/studio', '/admin/fees',

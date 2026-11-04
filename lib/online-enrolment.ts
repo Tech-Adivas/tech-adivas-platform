@@ -7,6 +7,7 @@ import {addMember} from './ops';
 import {buildSchedule, dayStart} from './instalments';
 import {check, email as emailRule, name as nameRule, oneOf, phone as phoneRule, placeName} from './validate';
 import {assertValid} from './invalid';
+import {policyRequired, publishedPolicyFor, recordAcknowledgement} from './policy';
 import {GST_APPLIES} from './fee-format';
 import {PROVIDERS, gatewayMode, isProvider, createProviderOrder, mockEvent, verify, type GatewayEvent, type ProviderId} from './gateway';
 
@@ -36,7 +37,8 @@ export async function enrolmentOptions(db: Db, courseId: string, now = Date.now(
   const live = '(valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)';
   const plans = (await db.prepare(`SELECT id,name,instalments,down_payment_percent,interval_days FROM instalment_plans WHERE status='approved' AND (course_id IS NULL OR course_id=?) AND ${live} ORDER BY instalments`).bind(courseId, now, now).all<any>()).results
     .map(p => { const first = buildSchedule(fee, {instalments: num(p.instalments), down_payment_percent: num(p.down_payment_percent), interval_days: num(p.interval_days)}, dayStart(now) ?? 0)[0].amount; return {id: p.id, name: p.name, instalments: num(p.instalments), down_payment_percent: num(p.down_payment_percent), interval_days: num(p.interval_days), first_payment: first}; });
-  return {course: {id: c.id, title: c.title}, fee, gst: ONLINE_GST, batches, plans, ...enrolStatus()};
+  const pol = await publishedPolicyFor(db, courseId);
+  return {course: {id: c.id, title: c.title}, fee, gst: ONLINE_GST, batches, plans, policy: pol ? {version: pol.version, title: pol.title, body: pol.body, hash: pol.contentHash} : null, policyRequired: !!(await policyRequired(db, courseId)), ...enrolStatus()};
 }
 
 /** Creates the payment order and returns where to send the learner to pay. Validates everything; creates no account yet. */
@@ -55,9 +57,11 @@ export async function startEnrolment(db: Db, input: Record<string, unknown>, now
   const existing = await db.prepare('SELECT id,role FROM students WHERE lower(email)=?').bind(email).first<any>();
   if (existing && existing.role !== 'learner') throw new Denied(409, 'This email address cannot be used to enrol. Please use another one, or contact us.');
   if (existing && await db.prepare("SELECT 1 AS ok FROM invoices WHERE student_id=? AND course_id=? AND status<>'cancelled'").bind(existing.id, courseId).first()) throw new Denied(409, 'You are already enrolled in this course. Sign in to see your fees.');
+  if (o.policyRequired && input.policyAccepted !== true) throw new Denied(400, 'Please read the enrolment and refund policy and tick the confirmation before you pay.');
   const amount = plan ? plan.first_payment : o.fee, id = crypto.randomUUID(), po = createProviderOrder(provider as ProviderId);
   await db.prepare(`INSERT INTO payment_orders(id,provider,mode,status,amount,fee_amount,course_id,batch_id,plan_id,name,email,phone,place,audience,provider_order_id,created,expires)
     VALUES(?,?,?,'created',?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id, provider, 'mock', amount, o.fee, courseId, batchId, planId, v.name, email, v.phone, v.place, v.audience, po.providerOrderId, now, now + ORDER_TTL).run();
+  if (o.policyRequired) await recordAcknowledgement(db, {capacity: (['self', 'parent', 'guardian', 'employer'] as const).find(c => c === text(input.capacity, 12)) || 'self', channel: 'online_enrolment', name: text(input.acceptorName, 120) || v.name, email, orderId: id, courseId, batchId, confirmed: input.policyAccepted}, now);
   await audit(db, {id: 'public', role: 'visitor'}, 'online-order-create', id, {course: courseId, provider, amount});
   return {orderId: id, amount, checkoutUrl: `/pay/mock?order=${id}`};
 }
@@ -140,6 +144,7 @@ async function finish(db: Db, orderId: string, paymentId: string, baseUrl: strin
       catch (e) { if (e instanceof Denied) return review(db, orderId, `The invoice could not be raised: ${e.message}`, now); throw e; }
       await db.prepare('UPDATE payment_orders SET invoice_id=? WHERE id=?').bind(invoiceId, orderId).run();
     }
+    await db.prepare('UPDATE policy_acceptances SET student_id=?,application_id=?,invoice_id=? WHERE order_id=? AND student_id IS NULL').bind(studentId, applicationId, invoiceId, orderId).run();
     let receipt: string = o.receipt_no || '';
     if (!receipt) {
       try { receipt = (await recordPayment(db, asFinance, invoiceId!, {amount: num(o.amount), method: 'other', reference: `${o.provider}:${paymentId}`, note: 'Online payment (test mode: no money was collected)', receivedOn: now}, now)).receiptNo; }

@@ -67,8 +67,14 @@ export default function FeePrint() {
             <table className="idoc-pay"><thead><tr><th>Date</th><th>Method</th><th>Reference</th><th className="n">Amount</th></tr></thead>
               <tbody>{rows.length ? rows.map((p: any) => <tr key={p.receipt_no}><td>{day(p.received_on)}</td><td>{methods[p.method] || p.method}{p.clearance === 'pending' ? ' (cheque, awaiting clearance)' : ''}{p.clearance === 'bounced' ? ' (returned)' : ''}</td><td>{p.reference || p.receipt_no}</td><td className="n">{p.kind === 'refund' ? '−' : ''}{inr(p.amount)}</td></tr>) : <tr><td colSpan={4} className="idoc-none">No payment received yet.</td></tr>}</tbody></table>
             <p className="idoc-methods">Cash · UPI · Card · Bank transfer · Cheque · Online</p>
-            <h3>Notes and payment terms</h3>
-            <p className="idoc-note">Please quote the invoice number with every payment.{d.instalments.length > 1 ? ' Instalments are due on the dates shown above.' : ''}{d.voided ? ` Cancelled: ${d.voided}.` : ''}</p>
+            <h3>NOTES &amp; PAYMENT TERMS</h3>
+            <ol className="idoc-note idoc-terms">
+              <li>Payments are recorded upon successful confirmation or settlement. Cheques are subject to realisation.</li>
+              {d.balance > 0 && <li>Any outstanding balance is payable according to the agreed instalment schedule.</li>}
+              <li>Please quote the invoice number when making payment or raising a billing query.</li>
+              <li>Cancellation, batch transfer and refunds are governed by the Student Enrolment &amp; Fee Policy applicable to this enrolment, subject to law.{d.policy ? ` Policy version ${d.policy.version}: school.techadivas.com/school/policy.` : ''}</li>
+            </ol>
+            <p className="idoc-note">Billing support: {d.institute.phone || '7904490016'}{d.voided ? `. Cancelled: ${d.voided}.` : ''}</p>
             <h3>Invoice total in words</h3>
             <p className="idoc-note">{d.words}</p>
           </div>

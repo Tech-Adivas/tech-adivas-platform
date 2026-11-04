@@ -1,3 +1,4 @@
+import {acknowledgementFor, flagIfUnacknowledged} from './policy';
 import type {Db} from './db-types';
 import {notify, recipientsWith} from './notifications';
 import {Denied, audit, can, requirePermission, type Actor} from './rbac';
@@ -234,6 +235,7 @@ export async function recordPayment(db: Db, actor: Actor | null, invoiceId: stri
   }
   const after = await db.prepare('SELECT i.status,i.amount,t.paid FROM invoices i JOIN invoice_totals t ON t.invoice_id=i.id WHERE i.id=?').bind(invoiceId).first<any>();
   await audit(db, actor!, 'payment-record', invoiceId, {payment: id, receipt, amount: v.amount, method: v.method, reference: v.reference, balanceAfter: Math.max(0, num(after.amount) - num(after.paid)), status: after.status});
+  await flagIfUnacknowledged(db, invoiceId, now).catch(() => false);   // a payment is never held back for a missing acknowledgement: it is flagged for follow-up
   await notify(db, [inv.student_id], {kind: 'fees.receipt', title: `Payment received: ₹${v.amount.toLocaleString('en-IN')}`, body: `Receipt ${receipt}${v.method === 'cheque' ? '. The cheque is subject to clearance.' : ''} Balance to pay: ₹${Math.max(0, num(after.amount) - num(after.paid)).toLocaleString('en-IN')}.`, link: '/learn/fees', dedupeKey: `receipt:${id}`}, now);
   return {id, receiptNo: receipt, status: after.status as string, balance: Math.max(0, num(after.amount) - num(after.paid))};
 }
@@ -629,6 +631,7 @@ export async function invoiceDocument(db: Db, actor: Actor | null, invoiceId: st
     lines: [{particular: `${row.title} · course fee`, qty: 1, rate: listBase, amount: listBase}],
     subtotal: listBase, discount, gst_percent: pct, tax, total, received, balance: base.balance, words: rupeesInWords(total),
     instalments: sched, payments, voided: row.void_reason ? String(row.void_reason) : '',
+    policy: await acknowledgementFor(db, row.student_id, row.course_id, invoiceId).then(a => a ? {version: a.policy_version} : null).catch(() => null),
     institute: {...institute, gstin: instituteGstin()},
   };
 }
