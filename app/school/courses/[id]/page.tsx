@@ -10,10 +10,11 @@ import {notFound} from 'next/navigation';
 import {EducationHeader, EducationFooter} from '@/app/education';
 import {LeadForm} from '@/app/lead-form';
 import {JsonLd} from '@/app/json-ld';
+import {courseFaq} from '@/lib/course-faq';
 import {TrackView} from '@/app/track';
 import {WhatsAppCta} from '@/app/whatsapp-cta';
 import {ArrowRight} from 'lucide-react';
-import {breadcrumbLd, courseLd, pageMeta, courseSeo, flagshipH1} from '@/lib/seo';
+import {breadcrumbLd, courseLd, faqLd, pageMeta, courseSeo, flagshipH1} from '@/lib/seo';
 import {CourseSpec} from '@/app/course-spec';
 import {courseArt} from '@/app/course-art';
 import {categories, categoryOf} from '@/lib/course-categories';
@@ -46,7 +47,8 @@ export default async function CoursePage({params}: Props) {
   const batches = await (async () => { try { const {database} = await import('@/lib/platform'); return ((await database().prepare("SELECT mode,starts_on,code FROM batches WHERE course_id=? AND status IN ('planned','open') AND starts_on>=? ORDER BY starts_on LIMIT 5").bind(course.id, Date.now()).all<any>()).results).map(b => ({mode: String(b.mode), startsOn: Number(b.starts_on), code: String(b.code)})); } catch { return []; } })();
   // The approved fee (if any) is public: it is shown on the page and published as an offer in the course data.
   const fee = (await publicFees())[course.id];
-  const jsonLd = [courseLd({id: course.id, title: course.title, description: course.summary, code: course.id, fee, batches}), breadcrumbLd([{name: 'ADIVAS', path: '/school'}, {name: 'Courses', path: '/school/courses'}, {name: course.title, path: '/school/courses/' + course.id}])];
+  const instalmentsOn = typeof fee === 'number' && fee > 10_000, faq = courseFaq({title: course.title, weeks: course.weeks, hoursPerWeek: course.hoursPerWeek, fee, nextBatch: batches[0] ?? null, instalments: instalmentsOn});
+  const jsonLd = [courseLd({id: course.id, title: course.title, description: course.summary, code: course.id, fee, batches, weeks: course.weeks, hours: course.hours, level: levelLabel(course.level)}), breadcrumbLd([{name: 'ADIVAS', path: '/school'}, {name: 'Courses', path: '/school/courses'}, {name: course.title, path: '/school/courses/' + course.id}]), faqLd(faq)];
 
   const next = batches[0], weekly = course.weeks > 1 ? Math.max(1, Math.round(course.hoursPerWeek)) : 0;
   const cat = categoryOf(course.id) ?? 'work', catLabel = categories.find(c => c.id === cat)!.label;
@@ -77,6 +79,7 @@ export default async function CoursePage({params}: Props) {
       <div className="ui-wrap">
         <div className="ui-grid ui-grid--course"><div>
           {content && <CourseSpec content={content} showSchool={suitsSchool(course)} />}
+          <section className="cx-faq" aria-labelledby="cfaq"><h2 id="cfaq">Quick answers</h2>{faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
         </div>
         <aside className="ui-aside ui-aside--course ui-aside-end" aria-label="Enquire about this course">
           <CourseOffers courseId={course.id} fee={fee} />
