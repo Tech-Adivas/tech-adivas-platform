@@ -30,11 +30,33 @@ async function sessionGone(original: typeof fetch) {
   } finally { checking = false; }
 }
 
+let lastTarget: HTMLElement | null = null;
+/** After a rejected save, outline in red the empty or invalid required fields of the form or panel the person was working in, plus any field the server named. */
+function markFailed(fields?: Record<string, string>, status = 400) {
+  setTimeout(() => {
+    const t = (document.activeElement as HTMLElement | null)?.closest('form,dialog,section,article') ? document.activeElement as HTMLElement : lastTarget;
+    const box = t?.closest('form') || t?.closest('dialog,section,article,main') || document.body;
+    const bad: HTMLElement[] = [];
+    box.querySelectorAll<HTMLInputElement>('input,select,textarea').forEach(el => {
+      if (el.disabled || ['hidden', 'submit', 'button'].includes(el.type) || el.closest('[aria-hidden=true],[inert]')) return;
+      const named = fields && (fields[el.name] !== undefined || (el.id && fields[el.id] !== undefined));
+      const required = el.required || el.getAttribute('aria-required') === 'true';
+      const empty = el.type === 'checkbox' || el.type === 'radio' ? el.required && !el.checked : !el.value.trim();
+      if (named || (required && (empty || !el.checkValidity()))) { el.setAttribute('aria-invalid', 'true'); bad.push(el); }
+    });
+    // a rejected sign-in, code or other entry in a plain form with nothing specific to point at: outline what was typed, since that is what must be corrected
+    if (!bad.length && box.tagName === 'FORM' && (status === 400 || status === 401 || status === 409)) box.querySelectorAll<HTMLInputElement>('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not([type=search]),textarea').forEach(el => { if (!el.disabled && el.value.trim() && !el.readOnly && !el.closest('[aria-hidden=true],[inert]')) { el.setAttribute('aria-invalid', 'true'); bad.push(el); } });
+    bad[0]?.focus?.({preventScroll: false});
+  }, 50);
+}
+
 function install() {
     const w = window as any;
     if (w.__adivasShield) return;
     const original: typeof fetch = window.fetch.bind(window);
     w.__adivasShield = true;
+    document.addEventListener('pointerdown', e => { lastTarget = e.target as HTMLElement; }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') lastTarget = e.target as HTMLElement; }, true);
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       let res: Response;
       try { res = await original(input, init); }
@@ -64,6 +86,7 @@ function install() {
       const signIn = (res.status === 401 || res.status === 403) && /sign in/i.test(body.error);
       const fields = body.fields && typeof body.fields === 'object' ? Object.fromEntries(Object.keys(body.fields).map(k => [k, GENERIC_ERROR])) : undefined;
       const safe = {...body, error: signIn ? SIGN_IN : res.status === 403 ? NO_ACCESS : res.status === 429 ? SLOW_DOWN_ERROR : res.status === 408 || res.status === 504 ? TIMEOUT_ERROR : res.status >= 502 && res.status <= 503 ? BUSY_ERROR : GENERIC_ERROR, ...(fields ? {fields} : {})};
+      if (method !== 'GET' && (res.status === 400 || res.status === 401 || res.status === 409)) markFailed(body.fields, res.status);
       return new Response(JSON.stringify(safe), {status: res.status, statusText: res.statusText, headers: res.headers});
     };
 }

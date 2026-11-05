@@ -114,3 +114,7 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 
 html[data-theme=dark] .req-star{color:#ff8a80}
 input[type="checkbox"][aria-invalid="true"],input[type="radio"][aria-invalid="true"]{outline:2px solid #c4271f;outline-offset:2px}
+/* A failed field is always red, whatever card or theme rule styles its border (the id-strength :not() beats class selectors that also use !important). */
+html :is(input,select,textarea)[aria-invalid="true"]:not(#_),html .pw-field:has(input[aria-invalid="true"]) input:not(#_){border:1px solid #c4271f !important;box-shadow:0 0 0 3px rgba(196,39,31,.18) !important}
+html :is(input,select,textarea)[aria-invalid="true"]:not(#_):focus-visible{box-shadow:0 0 0 3px rgba(196,39,31,.3) !important}
+html :is(input[type=checkbox],input[type=radio])[aria-invalid="true"]:not(#_){outline:2px solid #c4271f !important;outline-offset:2px;box-shadow:none !important;border:0 !important}
