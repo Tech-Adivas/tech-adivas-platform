@@ -39,7 +39,7 @@ export default function Studio() {
   const [courses, setCourses] = useState<any[] | null>(null), [denied, setDenied] = useState(false);
   const [course, setCourse] = useState<any>(null), [versions, setVersions] = useState<any[]>([]);
   const [open, setOpen] = useState<any>(null);                       // the version being edited
-  const [json, setJson] = useState(''), [summary, setSummary] = useState(''), [sources, setSources] = useState(''), [note, setNote] = useState('');
+  const [json, setJson] = useState(''), [summary, setSummary] = useState(''), [sources, setSources] = useState(''), [note, setNote] = useState(''), [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [type, setType] = useState(''), [q, setQ] = useState(''), [cat, setCat] = useState(''), [stat, setStat] = useState(''), [sort, setSort] = useState('attention');
   const [vLoad, setVLoad] = useState(false), [view, setViewState] = useState<'list' | 'cards'>('list'), [snap, setSnap] = useState('');
@@ -58,6 +58,8 @@ export default function Studio() {
   const pick = async (c: any) => { setCourse(c); setOpen(null); setMsg(null); setVersions([]); setVLoad(true); await loadVersions(c); };
 
   const save = async () => {
+    setTried(true);
+    if (summary.trim().length < 10) { setMsg({t: 'err', m: 'Describe what changed in step 1 (at least 10 characters) before saving.'}); document.getElementById('stl-summary')?.focus(); return; }
     let body; try { body = JSON.parse(json); } catch { setMsg({t: 'err', m: 'The content is not valid JSON yet. Fix the highlighted syntax problem and save again.'}); return; }
     const r = await run(() => api('/api/studio', {action: 'save', id: open.id, body, changeSummary: summary, sources: textToSrc(sources), expectedUpdated: open.updated}), 'Draft saved.');
     if (r) { setProblems(r.problems || []); setChecked(true); setOpen({...open, updated: r.updated}); setSnap(JSON.stringify([json, summary, sources])); }
@@ -142,7 +144,7 @@ export default function Studio() {
           <div className="stl-main">
           <section className="stl-step" aria-labelledby="stp1"><h3 id="stp1"><span>1</span>Describe the change</h3>
             <label>What changed and why <span>(at least 10 characters)</span>
-              <textarea rows={2} value={summary} onChange={e => setSummary(e.target.value)} placeholder="For example: reworded the week 3 lab and added two sources." maxLength={500} style={{width: '100%'}} /></label>
+              <textarea id="stl-summary" aria-invalid={tried && summary.trim().length < 10 ? true : undefined} rows={2} value={summary} onChange={e => setSummary(e.target.value)} placeholder="For example: reworded the week 3 lab and added two sources." maxLength={500} style={{width: '100%'}} /></label>
             <label>Sources checked <span>(optional. One per line: title | https link | date checked as YYYY-MM-DD)</span>
               <textarea rows={3} value={sources} onChange={e => setSources(e.target.value)} placeholder="W3C WCAG 2.2 Quick Reference | https://www.w3.org/WAI/WCAG22/quickref/ | 2026-10-14" style={{width: '100%'}} spellCheck={false} /></label>
             {sourceBad && <p role="alert" className="st-msg err">Each source needs three parts separated by | : the title, an https link and the date you checked it (YYYY-MM-DD).</p>}</section>
