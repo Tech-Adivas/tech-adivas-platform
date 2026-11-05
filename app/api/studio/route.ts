@@ -1,6 +1,6 @@
 import {revalidatePath} from 'next/cache';
 import {database, sessionActor} from '@/lib/security';
-import {listStudioCourses, listVersions, getVersion, startDraft, saveDraft, submitForReview, reviewVersion, publishVersion, flagForReview, dueForReview, archiveVersion, MAX_BODY_BYTES} from '@/lib/studio';
+import {listStudioCourses, listVersions, getVersion, startDraft, saveDraft, submitForReview, reviewVersion, publishVersion, flagForReview, dueForReview, archiveVersion, courseEditors, setCourseEditor, MAX_BODY_BYTES} from '@/lib/studio';
 import {baselineContent, clearContentCache} from '@/lib/content-store';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
@@ -16,6 +16,7 @@ export async function GET(request: Request) {
     if (op === 'courses') return json({courses: await listStudioCourses(db, actor)});
     if (op === 'versions') return json({versions: await listVersions(db, actor, id)});
     if (op === 'version') return json({version: await getVersion(db, actor, id)});
+    if (op === 'editors') return json(await courseEditors(db, actor, id));
     if (op === 'due') return json({due: await dueForReview(db, actor)});
     return json({error: 'Unknown operation.'}, 400);
   } catch (e) { return fail(e); }
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
       case 'publish': { const r = await publishVersion(db, actor, s(b.id)); refresh(r.courseId); return json(r); }
       case 'flag': return json(await flagForReview(db, actor, s(b.courseId)));
       case 'archive': { const r = await archiveVersion(db, actor, s(b.id), b.confirm === true); refresh(r.courseId); return json(r); }
+      case 'editor': return json(await setCourseEditor(db, actor, s(b.courseId), s(b.trainerId), b.enabled !== false));
       default: return json({error: 'Unknown operation.'}, 400);
     }
   } catch (e) { return fail(e); }
