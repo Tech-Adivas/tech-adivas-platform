@@ -63,7 +63,8 @@ test('Agentic Software Engineering: 16 weeks, 208 hours, sixteen weekly modules,
   const modules = [...new Set(p.weeks.map(w => w.module))];
   assert.equal(modules.length, 16, 'sixteen weekly modules');
   assert.ok(p.weeks.every(w => w.concepts && w.lab && w.deliverable), 'every week has concepts, a lab and a deliverable');
-  assert.match(p.weeks[15].deliverable, /individual defences/i); assert.match(p.weeks[15].concepts, /Independent technical defence/i); assert.match(p.weeks[15].lab, /defends a design choice/i);
+  assert.match(p.weeks[15].deliverable, /individual defences/i); assert.match(p.weeks[15].concepts, /defending your own work/i); assert.match(p.weeks[15].lab, /diagnose a live bug/i);
+  assert.equal(new Set(p.weeks.map(w => w.lab)).size, 16, 'every week has its own lab'); assert.equal(new Set(p.weeks.map(w => w.concepts)).size, 16, 'every week has its own concepts');
   assert.equal(p.cap, '16 in teams of 4'); assert.match(p.audience, /entry diagnostic/i);
   assert.ok(p.outcomes.length >= 7 && p.intro && p.hardware, 'intro, outcomes and the hardware line are given');
   assert.equal(p.assessment.rows.length, 4); assert.match(p.assessment.passRule, /Proposed/); assert.equal(p.included, undefined, 'no inclusions are published until a counsellor confirms them');
