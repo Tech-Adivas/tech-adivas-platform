@@ -225,3 +225,30 @@ export async function archiveVersion(db: Db, actor: Actor | null, id: string, co
   await audit(db, actor!, live ? 'content-withdraw' : 'content-discard', id);
   return {ok: true, courseId: v.course_id as string};
 }
+
+// ---- who may edit a course in the studio -------------------------------------------------------------------------------------------
+/** A trainer edits a course in the studio only while assigned to it (the `teaching` list). Academic and administrator roles manage that list here, per course. */
+export async function courseEditors(db: Db, actor: Actor | null, courseId: string) {
+  await requirePermission(db, actor, 'courses.write');
+  const c = await db.prepare('SELECT id,title FROM courses WHERE id=?').bind(courseId).first<any>();
+  if (!c) throw new Denied(404, 'Course not found.');
+  const editors = (await db.prepare("SELECT s.id,s.name,s.email FROM teaching t JOIN students s ON s.id=t.staff_id WHERE t.course_id=? AND s.role='trainer' AND s.active=1 ORDER BY s.name").bind(courseId).all<any>()).results;
+  const others = (await db.prepare("SELECT s.id,s.name,s.email FROM students s WHERE s.role='trainer' AND s.active=1 AND NOT EXISTS(SELECT 1 FROM teaching t WHERE t.staff_id=s.id AND t.course_id=?) ORDER BY s.name").bind(courseId).all<any>()).results;
+  return {course: {id: c.id, title: c.title}, editors, candidates: others};
+}
+
+export async function setCourseEditor(db: Db, actor: Actor | null, courseId: string, trainerId: string, enabled: boolean, now = Date.now()) {
+  const a = await requirePermission(db, actor, 'courses.write');
+  const c = await db.prepare('SELECT id,title FROM courses WHERE id=?').bind(courseId).first<any>();
+  if (!c) throw new Denied(404, 'Course not found.');
+  const t = await db.prepare("SELECT id,name FROM students WHERE id=? AND role='trainer' AND active=1").bind(trainerId).first<any>();
+  if (!t) throw new Denied(400, 'Choose an active trainer.');
+  if (enabled) await db.prepare('INSERT INTO teaching(staff_id,course_id) VALUES(?,?) ON CONFLICT DO NOTHING').bind(trainerId, courseId).run();
+  else {
+    // a draft in progress stays with its author until it is reviewed; only future editing is withdrawn
+    await db.prepare('DELETE FROM teaching WHERE staff_id=? AND course_id=?').bind(trainerId, courseId).run();
+  }
+  await audit(db, a, enabled ? 'course-editor-add' : 'course-editor-remove', courseId, {trainer: trainerId});
+  await notify(db, [trainerId], {kind: 'studio.access', title: enabled ? `You can now edit ${c.title} in the content studio` : `Your editing access to ${c.title} in the content studio was removed`, link: '/admin/studio', dedupeKey: `studio-access:${courseId}:${trainerId}:${enabled ? 1 : 0}:${now}`}, now);
+  return {ok: true};
+}
