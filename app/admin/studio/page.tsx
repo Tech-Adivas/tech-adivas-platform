@@ -70,7 +70,7 @@ export default function Studio() {
   const dirty = open?.status === 'draft' && snap !== JSON.stringify([json, summary, sources]);
   const sourceBad = sources.split('\n').some(l => l.trim() && l.split('|').filter(x => x.trim()).length < 3), summaryOk = summary.trim().length >= 10;
   const selectedCourse=course ? courseById(course.id) : undefined;
-  const reviewHours=open?.body?.modules?.reduce((sum: number,m: {hours?: number})=>sum+(m.hours||0),0) || 0;
+  const reviewHours=Math.round((open?.body?.modules?.reduce((sum: number,m: {hours?: number})=>sum+(m.hours||0),0) || 0)*10)/10;
   if (denied) return <main id="main" className="st"><PageHeader eyebrow="Teaching" title="Content studio" /><p role="alert">You do not have access to the content studio. It is for trainers (their own courses) and academic staff.</p></main>;
   if (!courses) return <main id="main" className="st"><PageHeader eyebrow="Teaching" title="Content studio" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
 

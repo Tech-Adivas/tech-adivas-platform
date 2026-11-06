@@ -19,7 +19,7 @@ export function CourseContentView({c, meta, weeklyPlan = false}: {c: CourseConte
   const shown = weeklyPlan ? c.lessons : c.lessons.some(l => l.id) ? c.lessons.filter(l => l.sample) : c.lessons;   // a course with a full lesson set shows a sample only; the rest are for enrolled learners
   const labs = c.labs ?? [], policy = c.certification, sy = c.syllabus, shared = c.weeks.some(w => w.segments);   // `shared`: a week can span two modules, so the plan is listed week by week
   const outcomeText = (id: string) => c.outcomes.find(o => o.id === id)?.text ?? id;
-  const inside = {topics: sy ? sy.modules.reduce((n, m) => n + m.units.length, 0) : c.weeks.reduce((n, w) => n + w.theory.length, 0), theory: c.modules.reduce((n, m) => n + (m.theory ?? 0), 0), hands: Math.round(c.modules.reduce((n, m) => n + (m.practical ?? 0), 0) * 10) / 10};
+  const inside = {topics: sy ? sy.modules.reduce((n, m) => n + m.units.length, 0) : c.weeks.reduce((n, w) => n + w.theory.length, 0), theory: Math.round(c.modules.reduce((n, m) => n + (m.theory ?? 0), 0) * 10) / 10, hands: Math.round(c.modules.reduce((n, m) => n + (m.practical ?? 0), 0) * 10) / 10};
   return (
     <div className="cc cc-course">
       {c.status === 'approved' ? <p className="cc-draft" role="note">Curriculum {c.version} · <strong>Approved for delivery</strong>{c.reviewed ? ` on ${c.reviewed}` : ''}.</p> : <p className="cc-draft" role="note">Curriculum {c.version} · <strong>Draft</strong>: written for ADIVAS and awaiting academic review and approval. Topics and weeks may change before your batch starts.</p>}
