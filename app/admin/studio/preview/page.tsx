@@ -16,7 +16,7 @@ function Preview() {
   }, [id]);
   if (err) return <main id="main" className="st"><p><Link prefetch={false} className="ds-back" href="/admin/studio">← Back to the content studio</Link></p><h1>Preview</h1><p role="alert">{err}</p></main>;
   if (!v) return <main id="main" className="st"><h1>Preview</h1><p role="status">Loading…</p></main>;
-  const sc = courseById(v.course_id), hours = (v.body?.modules ?? []).reduce((n: number, m: {hours?: number}) => n + (m.hours || 0), 0), weeks = v.body?.weeks?.length ?? 0;
+  const sc = courseById(v.course_id), hours = Math.round((v.body?.modules ?? []).reduce((n: number, m: {hours?: number}) => n + (m.hours || 0), 0) * 10) / 10, weeks = v.body?.weeks?.length ?? 0;
   const meta = sc ? {title: v.course_title, level: levelLabel(sc.level), programType: programTypeLabel(sc.programType), subject: subjectLabel(sc.subject), weeks, hours, hoursPerWeek: weeks ? Math.round(hours / weeks) : 0} : undefined;
   return <main id="main" className="st">
     <p><Link prefetch={false} className="ds-back" href="/admin/studio">← Back to the content studio</Link></p>
