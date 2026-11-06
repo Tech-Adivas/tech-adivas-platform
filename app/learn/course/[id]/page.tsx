@@ -6,6 +6,13 @@ import {TutorPanel} from '@/app/tutor-panel';
 import {Gate, Msg, api, useLoad} from '@/app/portal-kit';
 import {CourseLearning} from '@/app/course-learning';
 import {WeekVideos, useCourseVideos} from '@/app/module-videos';
+import '@/app/interactive-unit.css';
+
+function InteractiveUnits({id}: {id: string}) {
+  const {data} = useLoad<any>(`/api/learn?op=units&course=${encodeURIComponent(id)}`);
+  if (!data?.units?.length) return null;
+  return <section aria-labelledby="iu-list" className="iu-list"><h2 id="iu-list">Interactive practice</h2><ul>{data.units.map((u: any) => <li key={u.id}><a href={`/learn/unit/${encodeURIComponent(id)}/${encodeURIComponent(u.id)}`}><b>{u.title}</b><span>Week {u.week} · about {u.minutes} min · {u.complete ? (u.passed ? 'Complete' : 'Finished, review the weaker parts') : u.done ? `${u.done} of ${u.total} parts done` : 'Not started'}</span></a></li>)}</ul></section>;
+}
 
 export default function CoursePage() {
   const {id} = useParams<{id: string}>();
@@ -23,6 +30,7 @@ export default function CoursePage() {
           <p>{d.progress.weeksDone} of {d.progress.weeks} weeks complete · week {d.progress.currentWeek} is open{d.progress.behind >= 2 ? ` · you are ${d.progress.behind} weeks behind; catch up when you can` : ''}.</p>
           <div className="db-bar" role="img" aria-label={`${d.progress.percent}% complete`}><span style={{width: d.progress.percent + '%'}} /></div>
           <Msg m={msg} />
+          <InteractiveUnits id={String(id)} />
           {!d.hasContent && <p className="st-msg err">The detailed weekly plan for this course has not been published yet. Your trainer will guide you in class.</p>}
           {d.outline ? <CourseLearning d={d} id={String(id)} reload={reload} say={(t, m) => setMsg({t, m})} /> : <>
           <h2>Weekly plan</h2>

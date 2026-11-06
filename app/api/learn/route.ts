@@ -8,6 +8,8 @@ import {getContent, baselineContent, liveOverlay} from '@/lib/content-store';
 import {myRecommendations, setInterests} from '@/lib/recommend';
 import {videoSummary} from '@/lib/video';
 import {moduleVideosEnabled} from '@/lib/features';
+import {openUnit, answerItem, viewStep, unitStats} from '@/lib/interactive';
+import {loadUnit, listUnits} from '@/lib/interactive-files';
 import {Denied} from '@/lib/rbac';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
@@ -64,6 +66,17 @@ export async function GET(request: Request) {
         if (!l || l.week > prog.currentWeek) throw new Denied(404, 'Lesson not found.');
         return json({lesson: l, selfCheckAnswers: l.selfCheck?.length ? await mySelfCheck(db, actor.id, id, l.id!) : null});
       }
+      case 'unit': return json(await openUnit(db, actor, s(p.get('course')), s(p.get('unit')), loadUnit));       // one interactive unit with the learner's saved progress; never the answers
+      case 'units': {                                    // the interactive units of a course whose week has opened for this learner
+        if (!actor) throw new Denied(403, 'Sign in to continue.');
+        const id = s(p.get('course')), prog = await courseProgress(db, actor.id, id);
+        if (!prog || actor.role !== 'learner') throw new Denied(404, 'Course not found.');
+        const units = (await listUnits(id)).filter(u => u.week <= prog.currentWeek);
+        const out = [];
+        for (const u of units) { const o = await openUnit(db, actor, id, u.id, loadUnit); out.push({...u, done: o.summary.done, total: o.summary.total, complete: o.summary.complete, passed: o.summary.passed}); }
+        return json({units: out});
+      }
+      case 'unit-stats': return json(await unitStats(db, actor, s(p.get('course')), s(p.get('unit')), loadUnit));   // trainers and academic staff only
       default: return json({error: 'Unknown operation.'}, 400);
     }
   } catch (e) { return fail(e); }
@@ -77,6 +90,8 @@ export async function POST(request: Request) {
       case 'join-session': return json(await joinSession(db, actor, s(b.sessionId)));
       case 'submit-work': throw new Denied(404, 'Written assignments have been retired. Use quiz assessments.');
       case 'mark-week': { const cid = s(b.courseId), c = await getContent(cid); return json(await markWeekComplete(db, actor, cid, b.week, Date.now(), (c?.lessons || []).filter(l => l.id && l.week === b.week))); }
+      case 'unit-answer': return json(await answerItem(db, actor, s(b.courseId), s(b.unitId), b.blockId, b.itemId, b.choice, loadUnit));
+      case 'unit-step': return json(await viewStep(db, actor, s(b.courseId), s(b.unitId), b.blockId, b.step, loadUnit));
       case 'mark-lesson': { const cid = s(b.courseId), c = await getContent(cid); return json(await markLessonComplete(db, actor, cid, b.lessonId, c?.lessons || [])); }
       case 'self-check': { const cid = s(b.courseId), c = await getContent(cid); return json(await submitSelfCheck(db, actor, cid, b.lessonId, b.answers, c?.lessons || [])); }
       case 'set-interests': return json(await setInterests(db, actor, b.interests));
