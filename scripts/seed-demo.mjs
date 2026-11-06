@@ -76,6 +76,9 @@ const s1 = must(await admin.post('/api/ops', {action: 'schedule', batchId: batch
 await admin.post('/api/ops', {action: 'schedule', batchId: batch, starts: Date.now() + DAY, ends: Date.now() + DAY + 2 * H, roomId: room, topic: 'Safe browsing and email'});
 await trainer.c.post('/api/ops', {action: 'mark-attendance', sessionId: s1, entries: [{studentId: meena.id, status: 'present'}, {studentId: arun.id, status: 'absent'}, {studentId: kid.id, status: 'present'}]});
 await meena.c.post('/api/learn', {action: 'mark-week', courseId: 'computer-basics', week: 1});
+// the interactive unit of Tally week 1 needs a batch with this learner in it
+const tallyBatch = await admin.post('/api/ops', {action: 'create-batch', code: 'TALLY-DEMO', courseId: 'tally-prime-gst', mode: 'online', trainerId: trainer.id, capacity: 20, startsOn: Date.now() - 3 * DAY});
+if (tallyBatch.json?.id) await admin.post('/api/ops', {action: 'add-member', batchId: tallyBatch.json.id, studentId: meena.id});
 // an admissions lead for the counsellor, and a fee proposal for the administrator to approve
 await new Client().post('/api/leads', {name: 'Prospect Parent', phone: '9444400000', email: 'prospect@example.test', audience: 'school', courseId: 'computer-basics', message: 'Please call about the weekend batch.', consent: true, source: 'demo', kind: 'callback'});
 const leads = (await admin.get('/api/leads')).json.leads || []; if (leads[0]) await admin.post('/api/leads', {action: 'assign', id: leads[0].id, counsellorId: counsellor.id});

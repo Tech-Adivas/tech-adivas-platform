@@ -11,7 +11,7 @@ export function plan(creds, links = {}) {
   return [
     {role: 'visitor', acct: null, paths: PUBLIC},
     {role: 'learner', acct: by('learner@'), paths: ['/learn/home', '/learn/assignments', '/learn/quiz', '/learn/work', '/learn/results', '/learn/profile', '/learn/interview',
-      '/learn/course/computer-basics', '/learn/attendance', '/learn/fees', '/learn/certificates', '/learn/announcements', '/learn/gradebook', '/notifications', '/learn?legacy=1',
+      '/learn/course/computer-basics', '/learn/unit/tally-prime-gst/w1-accounting-basics', '/learn/attendance', '/learn/fees', '/learn/certificates', '/learn/announcements', '/learn/gradebook', '/notifications', '/learn?legacy=1',
       links.verify || '/verify/NOT-A-CODE']},
     {role: 'trainer', acct: by('trainer@'), paths: ['/trainer', '/trainer/assignments', '/trainer/quizzes', '/trainer/work', '/trainer/announcements', '/trainer/attendance', '/trainer/gradebook',
       '/trainer >> /trainer/batch/', '/trainer/attendance >> /trainer/learner/', '/admin/questions', '/admin/studio', '/admin/videos']},
