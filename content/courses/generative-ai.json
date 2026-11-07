@@ -692,6 +692,321 @@
           "ta": "மூன்று புகுத்தப்பட்ட வரிகளும் பாதுகாப்புக்கு முன்-பின் முடிவுகளும்"
         }
       }
+    },
+    {
+      "week": 2,
+      "title": "Your first reliable API call",
+      "explain": "An API call is a request your Python code sends to a model provider, with a reply that comes back as JSON. The request carries the model name, the messages and settings such as the maximum output length. The secret key proves who you are and is billed to you, so it lives in an environment variable and never in your code or in Git. A reliable call also expects failure: wrong key, rate limit and timeout are normal, so you catch them, wait and retry a few times, and then stop with a clear message.",
+      "steps": [
+        "Store the key in an environment variable and read it in Python.",
+        "Build the request: model name, one user message and a maximum output length.",
+        "Send it and read the status code before reading the reply.",
+        "Print the reply text, the token counts and the cost you calculate from them.",
+        "Wrap the call in try and except, and retry with a growing wait when the error is a rate limit or timeout.",
+        "Stop after a fixed number of tries and log what failed."
+      ],
+      "realWorld": "A trainee at a Coimbatore accounts firm wrote a script that summarised 200 supplier emails. It stopped at email 61 with a rate-limit error. After adding a short wait and three retries, all 200 finished, and the log showed the total cost.",
+      "worked": {
+        "problem": "Your script prints 'AuthenticationError 401'. What do you check, in order?",
+        "solution": "401 means the provider did not accept the key. First check that the environment variable is set in the same terminal where the script runs. Then check for extra spaces or a missing character. Then check that the key belongs to the provider and project you call, and that it was not revoked. Do not paste the key into the code to test it. Fix the variable, run again, and keep the error text in your log."
+      },
+      "mistakes": [
+        "Typing the key inside the script and committing it to Git.",
+        "Retrying instantly in a loop, which makes a rate limit worse.",
+        "Ignoring the token count, so the cost is a surprise at the end of the month."
+      ],
+      "practice": [
+        "Send one request and print the reply, the tokens used and the cost.",
+        "Remove the key on purpose and read the error, then fix it.",
+        "Add a retry with a growing wait and test it by setting a very short timeout."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Read key from environment",
+            "ta": "சாவியைச் சூழல் மாறியிலிருந்து படி"
+          },
+          {
+            "en": "Send request",
+            "ta": "கோரிக்கையை அனுப்பு"
+          },
+          {
+            "en": "Check status code",
+            "ta": "நிலைக் குறியீட்டைப் பார்"
+          },
+          {
+            "en": "Read reply and tokens",
+            "ta": "பதிலையும் டோக்கன்களையும் படி"
+          },
+          {
+            "en": "Retry or stop and log",
+            "ta": "மீண்டும் முயற்சி அல்லது நிறுத்திப் பதிவு செய்"
+          }
+        ],
+        "alt": {
+          "en": "Flow: Read key from environment to Send request to Check status code to Read reply and tokens to Retry or stop and log",
+          "ta": "முதல் API அழைப்பின் படிநிலை ஓட்டம்"
+        },
+        "caption": {
+          "en": "The order matters.",
+          "ta": "முதல் API அழைப்பின் படிநிலை ஓட்டம்"
+        }
+      }
+    },
+    {
+      "week": 5,
+      "title": "Embeddings and retrieval you can measure",
+      "explain": "An embedding turns a piece of text into a list of numbers so that texts with similar meaning sit close together. Cosine similarity measures that closeness. A vector store keeps each chunk with its numbers and its source and page, and returns the chunks closest to a question. Retrieval can be wrong in quiet ways, so you measure it on its own, apart from the final answer: recall at k asks whether the right chunk is among the top k results, and mean reciprocal rank asks how high it sits. If no chunk is close enough, the system should say the source does not cover the question.",
+      "steps": [
+        "Split the document into chunks and keep the source and page for each chunk.",
+        "Create an embedding for every chunk and store it.",
+        "Embed the question and fetch the top k closest chunks.",
+        "Write 15 questions with the chunk that should be found.",
+        "Calculate recall at 3 and mean reciprocal rank.",
+        "Set a similarity cut-off and refuse when no chunk passes it."
+      ],
+      "realWorld": "A college office built a search over its exam rules. The question 'Can I rewrite a failed paper?' kept returning the fee section because both mention a re-exam. Measuring recall at 3 showed the problem, and a smaller chunk size with the page number fixed it.",
+      "worked": {
+        "problem": "Out of 10 test questions, the right chunk is first for 5, second for 2, fourth for 1, and not in the top 5 for 2. What are recall at 3 and mean reciprocal rank?",
+        "solution": "Recall at 3 counts questions where the right chunk is in the top 3: 5 + 2 = 7 of 10, so 0.70. Mean reciprocal rank averages 1 divided by the rank: 5 questions at 1, 2 at 0.5, 1 at 0.25, and 2 at 0, so (5 + 1 + 0.25 + 0) / 10 = 0.625. Retrieval is acceptable for some uses but misses 3 in 10 questions, so look at why those chunks were not found before touching the prompt."
+      },
+      "mistakes": [
+        "Judging retrieval only by whether the final answer reads well.",
+        "Storing chunks without their source and page, so quotes cannot be checked.",
+        "Always answering, even when the best chunk is a poor match."
+      ],
+      "practice": [
+        "Chunk a short fictional policy and print the top 3 chunks for five questions.",
+        "Build a test set of 15 questions and calculate recall at 3.",
+        "Add a similarity cut-off and list the questions the system now refuses."
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Test question",
+          "Right chunk rank",
+          "In top 3?",
+          "Reciprocal rank"
+        ],
+        "rows": [
+          [
+            "Fee refund rule",
+            "1",
+            "Yes",
+            "1.00"
+          ],
+          [
+            "Re-exam limit",
+            "2",
+            "Yes",
+            "0.50"
+          ],
+          [
+            "Hostel timing",
+            "4",
+            "No",
+            "0.25"
+          ],
+          [
+            "Scholarship date",
+            "Not found",
+            "No",
+            "0.00"
+          ]
+        ],
+        "alt": {
+          "en": "A retrieval test table with rank and reciprocal rank",
+          "ta": "சோதனைக் கேள்வி, சரியான துண்டின் இடம், முதல் மூன்றில் உள்ளதா, தலைகீழ் தர மதிப்பு கொண்ட மீட்டெடுப்புச் சோதனை அட்டவணை"
+        },
+        "caption": {
+          "en": "A retrieval test table with rank and reciprocal rank.",
+          "ta": "சோதனைக் கேள்வி, சரியான துண்டின் இடம், முதல் மூன்றில் உள்ளதா, தலைகீழ் தர மதிப்பு கொண்ட மீட்டெடுப்புச் சோதனை அட்டவணை"
+        }
+      }
+    },
+    {
+      "week": 6,
+      "title": "A golden set and a regression run",
+      "explain": "A golden set is a fixed list of questions with the answers you expect, including normal questions, hard ones and questions the system should refuse. You run the same set every time you change a prompt, a model or a chunk size, and compare the scores. One run proves little because outputs vary, so you run the set several times and report a spread. A regression run is the automatic version: a script that stops the change if the score drops.",
+      "steps": [
+        "Write 40 questions: normal, hard and out-of-scope, each with an expected answer.",
+        "Score each answer with exact match or a short rubric.",
+        "Check any model used as judge against 15 answers a person has labelled.",
+        "Run the set three times and record the lowest, highest and average score.",
+        "Save the scores with the prompt version, model and cost.",
+        "Run the script before every change and block a change that lowers the score."
+      ],
+      "realWorld": "A team changed one line in a prompt to make answers shorter. The golden set showed that refusals on out-of-scope questions dropped from 9 of 10 to 5 of 10. Without the set the change would have gone live.",
+      "worked": {
+        "problem": "Prompt A scores 31, 33 and 32 out of 40 over three runs. Prompt B scores 29, 36 and 33. Which is better?",
+        "solution": "A averages 32 with a spread of 2; B averages 32.7 with a spread of 7. The averages are almost the same, so you cannot call B better. B is also less steady. Add more questions or run more times, and compare the failures by type before choosing."
+      },
+      "mistakes": [
+        "Changing the golden set to make a new prompt look better.",
+        "Trusting a model judge without comparing it to human labels.",
+        "Reporting one lucky run as the result."
+      ],
+      "practice": [
+        "Write 10 golden questions including 3 that should be refused.",
+        "Score two prompts on them and report both runs.",
+        "Write a short script that prints a pass or fail against the saved score."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Change prompt or model",
+            "ta": "தூண்டுதல் அல்லது மாதிரியை மாற்று"
+          },
+          {
+            "en": "Run golden set",
+            "ta": "தங்கத் தொகுப்பை ஓட்டு"
+          },
+          {
+            "en": "Compare with saved score",
+            "ta": "சேமித்த மதிப்பெண்ணுடன் ஒப்பிடு"
+          },
+          {
+            "en": "Pass: keep",
+            "ta": "தேர்ச்சி: வைத்துக்கொள்"
+          },
+          {
+            "en": "Fail: fix or revert",
+            "ta": "தோல்வி: சரிசெய் அல்லது திரும்பப் பெறு"
+          }
+        ],
+        "alt": {
+          "en": "Flow: Change prompt or model to Run golden set to Compare with saved score to Pass: keep to Fail: fix or revert",
+          "ta": "மாற்றத்தை சோதித்து வைத்துக்கொள்வதா திரும்பப் பெறுவதா என முடிவு செய்யும் ஓட்டம்"
+        },
+        "caption": {
+          "en": "The order matters.",
+          "ta": "மாற்றத்தை சோதித்து வைத்துக்கொள்வதா திரும்பப் பெறுவதா என முடிவு செய்யும் ஓட்டம்"
+        }
+      }
+    },
+    {
+      "week": 9,
+      "title": "The approval screen and the decision log",
+      "explain": "In the capstone, a person approves every answer before it is used. The reviewer sees the answer, the quote from the source and the page, and then chooses to approve, edit or reject. Each choice is stored with who decided, when, and the version of the prompt and the model that produced the answer. This log is what lets you show later that a human checked the work and lets you find which change caused a bad answer.",
+      "steps": [
+        "Show the question, the answer, the quote and the page together.",
+        "Give three actions: approve, edit and reject, and ask for a reason on reject.",
+        "Store the decision, the reviewer, the time and the prompt and model version.",
+        "Block any output from leaving the system until it is approved.",
+        "Show a count of approved, edited and rejected answers.",
+        "Review the rejected answers weekly to find the pattern."
+      ],
+      "realWorld": "A small law office tested a document assistant. The reviewer rejected 4 of 20 answers because the quote did not support the claim. The log showed all 4 came from one prompt version, which was rolled back the same day.",
+      "worked": {
+        "problem": "Out of 50 answers, 38 were approved, 7 edited and 5 rejected. What do the numbers say and what do you do next?",
+        "solution": "76 percent were used as they were, 14 percent needed an edit and 10 percent were rejected, so a person changed or stopped 24 percent. Read the 12 edited and rejected answers and group the causes, such as wrong quote, missing refusal or tone. Fix the biggest group, run the golden set and compare."
+      },
+      "mistakes": [
+        "Letting the draft go out while approval is pending.",
+        "Saving the decision without the prompt and model version.",
+        "Making rejection so slow that reviewers start approving by habit."
+      ],
+      "practice": [
+        "Sketch the approval screen with the four items a reviewer must see.",
+        "Write the decision log fields for one row.",
+        "Count approved, edited and rejected answers from a sample log and say what to fix first."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Answer with quote",
+            "ta": "மேற்கோளுடன் பதில்"
+          },
+          {
+            "en": "Reviewer decides",
+            "ta": "மதிப்பாய்வாளர் முடிவு"
+          },
+          {
+            "en": "Log decision and versions",
+            "ta": "முடிவையும் பதிப்புகளையும் பதிவு செய்"
+          },
+          {
+            "en": "Approved: release",
+            "ta": "ஒப்புதல்: வெளியிடு"
+          },
+          {
+            "en": "Edited or rejected: improve",
+            "ta": "திருத்தம் அல்லது நிராகரிப்பு: மேம்படுத்து"
+          }
+        ],
+        "alt": {
+          "en": "Flow: Answer with quote to Reviewer decides to Log decision and versions to Approved: release to Edited or rejected: improve",
+          "ta": "பதிலை ஒப்புதல் அளித்து பதிவு செய்யும் ஓட்டம்"
+        },
+        "caption": {
+          "en": "The order matters.",
+          "ta": "பதிலை ஒப்புதல் அளித்து பதிவு செய்யும் ஓட்டம்"
+        }
+      }
+    },
+    {
+      "week": 10,
+      "title": "The README, the honest demo and the viva",
+      "explain": "A capstone is judged by what you can show and explain. The README states the purpose, the data used, the limits, the known failures, how personal data is handled and the risk map. In the demo you show one real failure and what you did about it, because a system that never fails in a demo has not been tested. In the viva you answer questions about your own choices, such as chunk size, the refusal rule and why a person approves every answer.",
+      "steps": [
+        "Write the purpose and the data used in two short paragraphs.",
+        "List the known failures with an example of each.",
+        "Describe the privacy handling and what is logged and kept.",
+        "Add the risk map against injection, privacy and wrong answers.",
+        "Prepare a demo with one success, one refusal and one failure with the fix.",
+        "Practise answers to why you chose each setting and what you would change next."
+      ],
+      "realWorld": "A learner showed a polished demo with no failures. The reviewer asked for an out-of-scope question and the system answered confidently from the wrong document. A demo that showed this and the refusal rule would have scored higher.",
+      "worked": {
+        "problem": "A viva question asks: 'Why did you choose chunks of 300 words with an overlap of 50?' How do you answer?",
+        "solution": "State the test, not a preference. For example: with 150-word chunks the right answer was often split across two chunks and recall at 3 was 0.62; with 300 words and an overlap of 50 it rose to 0.78 and the quotes stayed readable. Larger chunks lowered precision, so I stopped at 300. Show the table from your logs."
+      },
+      "mistakes": [
+        "Describing the system as perfect and hiding failures.",
+        "Answering the viva with opinions instead of your test results.",
+        "Leaving the risk map out of the README."
+      ],
+      "practice": [
+        "Write the limits section of your README in five sentences.",
+        "Plan a three-minute demo with one failure and its fix.",
+        "Write three viva questions about your design and answer them using your own data."
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Section",
+          "What it must say"
+        ],
+        "rows": [
+          [
+            "Purpose and data",
+            "What it does and which documents it uses"
+          ],
+          [
+            "Limits and failures",
+            "What it cannot do, with real examples"
+          ],
+          [
+            "Privacy",
+            "What personal data is used, logged and deleted"
+          ],
+          [
+            "Risk map",
+            "Injection, wrong answers, data leaks and the defence for each"
+          ]
+        ],
+        "alt": {
+          "en": "README sections and what each must say",
+          "ta": "README பகுதிகளும் ஒவ்வொன்றும் கூற வேண்டியவையும் கொண்ட அட்டவணை"
+        },
+        "caption": {
+          "en": "README sections and what each must say.",
+          "ta": "README பகுதிகளும் ஒவ்வொன்றும் கூற வேண்டியவையும் கொண்ட அட்டவணை"
+        }
+      }
     }
   ],
   "assessmentBlueprint": {
@@ -1786,6 +2101,474 @@
         ],
         "explain": "A validation error is information. Re-prompt once with the error or fall back safely, and log the failure instead of hiding it."
       }
+    },
+    {
+      "id": "gai-c15",
+      "week": 2,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Keep keys safe",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Where should the API key for your project live?",
+        "options": [
+          "Inside the Python file so the script works anywhere",
+          "In an environment variable that the script reads",
+          "In a comment at the top of the README",
+          "In the Git repository so teammates can find it"
+        ],
+        "explain": "A key in code or Git can be copied and billed to you. Keep it in an environment variable and out of the repository.",
+        "hint": "Who can read a Git repository?"
+      },
+      "ta": {
+        "q": "Where should the API key for your project live?",
+        "options": [
+          "Inside the Python file so the script works anywhere",
+          "In an environment variable that the script reads",
+          "In a comment at the top of the README",
+          "In the Git repository so teammates can find it"
+        ],
+        "explain": "A key in code or Git can be copied and billed to you. Keep it in an environment variable and out of the repository.",
+        "hint": "Who can read a Git repository?"
+      },
+      "outcome": "O2"
+    },
+    {
+      "id": "gai-p15",
+      "week": 2,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Handle rate limits",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 2,
+      "scenario": "A back-office team is summarising 500 supplier emails with a script.",
+      "en": {
+        "q": "Your script sending 500 requests stops with a rate-limit error at request 80. What is the best fix?",
+        "options": [
+          "Run it again immediately in a loop until it works",
+          "Remove the error message so the script keeps going",
+          "Wait, retry with a growing delay, stop after a few tries and log the failure",
+          "Switch to a model with no limits and ignore the cost"
+        ],
+        "explain": "Rate limits are normal. A growing wait respects the provider, a fixed number of tries avoids an endless loop and the log shows what failed.",
+        "hint": "What does an instant retry do to the limit?",
+        "scenario": "A back-office team is summarising 500 supplier emails with a script."
+      },
+      "ta": {
+        "q": "Your script sending 500 requests stops with a rate-limit error at request 80. What is the best fix?",
+        "options": [
+          "Run it again immediately in a loop until it works",
+          "Remove the error message so the script keeps going",
+          "Wait, retry with a growing delay, stop after a few tries and log the failure",
+          "Switch to a model with no limits and ignore the cost"
+        ],
+        "explain": "Rate limits are normal. A growing wait respects the provider, a fixed number of tries avoids an endless loop and the log shows what failed.",
+        "hint": "What does an instant retry do to the limit?",
+        "scenario": "A back-office team is summarising 500 supplier emails with a script."
+      },
+      "outcome": "O2"
+    },
+    {
+      "id": "gai-c16",
+      "week": 2,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Read token cost",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 0,
+      "en": {
+        "q": "A call used 1,000 input tokens and 500 output tokens. Input costs Rs 1 per 1,000 tokens and output costs Rs 3 per 1,000 tokens. What was the cost?",
+        "options": [
+          "Rs 2.50",
+          "Rs 1.50",
+          "Rs 4.00",
+          "Rs 3.50"
+        ],
+        "explain": "Input: 1,000 tokens at Rs 1 per 1,000 is Rs 1. Output: 500 tokens at Rs 3 per 1,000 is Rs 1.50. Total Rs 2.50.",
+        "hint": "Work out input and output separately."
+      },
+      "ta": {
+        "q": "A call used 1,000 input tokens and 500 output tokens. Input costs Rs 1 per 1,000 tokens and output costs Rs 3 per 1,000 tokens. What was the cost?",
+        "options": [
+          "Rs 2.50",
+          "Rs 1.50",
+          "Rs 4.00",
+          "Rs 3.50"
+        ],
+        "explain": "Input: 1,000 tokens at Rs 1 per 1,000 is Rs 1. Output: 500 tokens at Rs 3 per 1,000 is Rs 1.50. Total Rs 2.50.",
+        "hint": "Work out input and output separately."
+      },
+      "outcome": "O2"
+    },
+    {
+      "id": "gai-p16",
+      "week": 2,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Diagnose an error",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "The provider returns status 401. What does it most likely mean?",
+        "options": [
+          "The model is too busy",
+          "The key was not accepted",
+          "The reply was too long",
+          "The question was not clear"
+        ],
+        "explain": "A 401 means authentication failed, so check the key, the project and the environment variable before anything else.",
+        "hint": "Which part of the request proves who you are?"
+      },
+      "ta": {
+        "q": "The provider returns status 401. What does it most likely mean?",
+        "options": [
+          "The model is too busy",
+          "The key was not accepted",
+          "The reply was too long",
+          "The question was not clear"
+        ],
+        "explain": "A 401 means authentication failed, so check the key, the project and the environment variable before anything else.",
+        "hint": "Which part of the request proves who you are?"
+      },
+      "outcome": "O2"
+    },
+    {
+      "id": "gai-c17",
+      "week": 5,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Measure retrieval",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Out of 10 test questions, the right chunk is in the top 3 results for 7. What is recall at 3?",
+        "options": [
+          "0.07",
+          "0.70",
+          "7.00",
+          "0.30"
+        ],
+        "explain": "Recall at 3 is the number found in the top 3 divided by the number of questions: 7 divided by 10 is 0.70.",
+        "hint": "Divide found by total."
+      },
+      "ta": {
+        "q": "Out of 10 test questions, the right chunk is in the top 3 results for 7. What is recall at 3?",
+        "options": [
+          "0.07",
+          "0.70",
+          "7.00",
+          "0.30"
+        ],
+        "explain": "Recall at 3 is the number found in the top 3 divided by the number of questions: 7 divided by 10 is 0.70.",
+        "hint": "Divide found by total."
+      },
+      "outcome": "O3"
+    },
+    {
+      "id": "gai-p17",
+      "week": 5,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Refuse when the source is silent",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 2,
+      "scenario": "You are building a policy helper for a company.",
+      "en": {
+        "q": "A user asks about a leave rule that is not in the uploaded policy. The best chunk matches poorly. What should the assistant do?",
+        "options": [
+          "Answer from general knowledge, written confidently",
+          "Pick the closest chunk and quote it anyway",
+          "Say the policy does not cover the question and suggest asking HR",
+          "Return an empty reply with no explanation"
+        ],
+        "explain": "When no chunk is close enough, a safe system refuses and points to a person. Quoting a poor match makes a wrong answer look sourced.",
+        "hint": "Is a poor match evidence?",
+        "scenario": "You are building a policy helper for a company."
+      },
+      "ta": {
+        "q": "A user asks about a leave rule that is not in the uploaded policy. The best chunk matches poorly. What should the assistant do?",
+        "options": [
+          "Answer from general knowledge, written confidently",
+          "Pick the closest chunk and quote it anyway",
+          "Say the policy does not cover the question and suggest asking HR",
+          "Return an empty reply with no explanation"
+        ],
+        "explain": "When no chunk is close enough, a safe system refuses and points to a person. Quoting a poor match makes a wrong answer look sourced.",
+        "hint": "Is a poor match evidence?",
+        "scenario": "You are building a policy helper for a company."
+      },
+      "outcome": "O3"
+    },
+    {
+      "id": "gai-c18",
+      "week": 5,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Understand embeddings",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 0,
+      "en": {
+        "q": "What does an embedding let a program do?",
+        "options": [
+          "Compare the meaning of texts by comparing lists of numbers",
+          "Translate any text without errors",
+          "Prove that an answer is true",
+          "Hide the source of a quote"
+        ],
+        "explain": "Embeddings turn text into numbers so similar meanings sit close together. They help find related text but do not prove an answer is true.",
+        "hint": "Think of closeness, not truth."
+      },
+      "ta": {
+        "q": "What does an embedding let a program do?",
+        "options": [
+          "Compare the meaning of texts by comparing lists of numbers",
+          "Translate any text without errors",
+          "Prove that an answer is true",
+          "Hide the source of a quote"
+        ],
+        "explain": "Embeddings turn text into numbers so similar meanings sit close together. They help find related text but do not prove an answer is true.",
+        "hint": "Think of closeness, not truth."
+      },
+      "outcome": "O3"
+    },
+    {
+      "id": "gai-p18",
+      "week": 5,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Why store the source",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Why should each stored chunk keep its source and page?",
+        "options": [
+          "It makes the database smaller",
+          "So a quote can be checked against the original",
+          "So the model will not need the text",
+          "It stops the model from making errors"
+        ],
+        "explain": "With the source and page, a reviewer can open the original and confirm the quote. Without them, the answer cannot be checked.",
+        "hint": "What does a reviewer need to open?"
+      },
+      "ta": {
+        "q": "Why should each stored chunk keep its source and page?",
+        "options": [
+          "It makes the database smaller",
+          "So a quote can be checked against the original",
+          "So the model will not need the text",
+          "It stops the model from making errors"
+        ],
+        "explain": "With the source and page, a reviewer can open the original and confirm the quote. Without them, the answer cannot be checked.",
+        "hint": "What does a reviewer need to open?"
+      },
+      "outcome": "O3"
+    },
+    {
+      "id": "gai-c19",
+      "week": 6,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Use a golden set",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "You change a prompt to shorten answers. What should you do before keeping the change?",
+        "options": [
+          "Read two answers and decide it looks fine",
+          "Delete the questions it fails",
+          "Run the golden set again and compare it with the saved score",
+          "Tell users to report problems"
+        ],
+        "explain": "A fixed set run before and after shows whether the change helped or broke something, including refusals.",
+        "hint": "Compare the same questions, not new ones."
+      },
+      "ta": {
+        "q": "You change a prompt to shorten answers. What should you do before keeping the change?",
+        "options": [
+          "Read two answers and decide it looks fine",
+          "Delete the questions it fails",
+          "Run the golden set again and compare it with the saved score",
+          "Tell users to report problems"
+        ],
+        "explain": "A fixed set run before and after shows whether the change helped or broke something, including refusals.",
+        "hint": "Compare the same questions, not new ones."
+      },
+      "outcome": "O4"
+    },
+    {
+      "id": "gai-p19",
+      "week": 6,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Read a spread",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Prompt A scores 32, 33 and 32 out of 40; prompt B scores 28, 38 and 31. Which statement is best?",
+        "options": [
+          "B is better because it had the highest single score",
+          "A is steadier, and the averages are close, so more runs are needed before choosing",
+          "A is worse because its top score is lower",
+          "Neither can ever be compared"
+        ],
+        "explain": "Averages are 32.3 and 32.3. B varies much more. One high run proves little, so run more times and compare failures.",
+        "hint": "Compare the averages and the spread."
+      },
+      "ta": {
+        "q": "Prompt A scores 32, 33 and 32 out of 40; prompt B scores 28, 38 and 31. Which statement is best?",
+        "options": [
+          "B is better because it had the highest single score",
+          "A is steadier, and the averages are close, so more runs are needed before choosing",
+          "A is worse because its top score is lower",
+          "Neither can ever be compared"
+        ],
+        "explain": "Averages are 32.3 and 32.3. B varies much more. One high run proves little, so run more times and compare failures.",
+        "hint": "Compare the averages and the spread."
+      },
+      "outcome": "O4"
+    },
+    {
+      "id": "gai-c20",
+      "week": 10,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Demonstrate honestly",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "What is the best way to end your capstone demo?",
+        "options": [
+          "Show only the questions that work",
+          "Skip the failures to save time",
+          "Show one failure, explain the cause and what you did about it",
+          "Say the system has no limits"
+        ],
+        "explain": "A shown failure with its fix proves that you tested the system and understand its limits.",
+        "hint": "What does a reviewer want to see besides success?"
+      },
+      "ta": {
+        "q": "What is the best way to end your capstone demo?",
+        "options": [
+          "Show only the questions that work",
+          "Skip the failures to save time",
+          "Show one failure, explain the cause and what you did about it",
+          "Say the system has no limits"
+        ],
+        "explain": "A shown failure with its fix proves that you tested the system and understand its limits.",
+        "hint": "What does a reviewer want to see besides success?"
+      },
+      "outcome": "O7"
+    },
+    {
+      "id": "gai-p20",
+      "week": 10,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Answer a viva question",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 0,
+      "en": {
+        "q": "A reviewer asks why you chose a 0.75 similarity cut-off. What is the strongest answer?",
+        "options": [
+          "I tested several values on my 15 questions and 0.75 gave the best balance of correct answers and refusals",
+          "It is the default so I did not change it",
+          "The tool required it",
+          "Higher numbers always look better"
+        ],
+        "explain": "A design choice is defended with your own test results, not with a default or a guess.",
+        "hint": "Where is your evidence?"
+      },
+      "ta": {
+        "q": "A reviewer asks why you chose a 0.75 similarity cut-off. What is the strongest answer?",
+        "options": [
+          "I tested several values on my 15 questions and 0.75 gave the best balance of correct answers and refusals",
+          "It is the default so I did not change it",
+          "The tool required it",
+          "Higher numbers always look better"
+        ],
+        "explain": "A design choice is defended with your own test results, not with a default or a guess.",
+        "hint": "Where is your evidence?"
+      },
+      "outcome": "O7"
+    },
+    {
+      "id": "gai-c21",
+      "week": 10,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Write the README",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Which item must be in the README of an AI document assistant?",
+        "options": [
+          "Only a list of the libraries used",
+          "The limits, known failures, privacy handling and risk map",
+          "A claim that it is always correct",
+          "The secret key for the demo"
+        ],
+        "explain": "A README tells a reader what the system does, what it cannot do and how risks and personal data are handled.",
+        "hint": "What should a reader know before trusting it?"
+      },
+      "ta": {
+        "q": "Which item must be in the README of an AI document assistant?",
+        "options": [
+          "Only a list of the libraries used",
+          "The limits, known failures, privacy handling and risk map",
+          "A claim that it is always correct",
+          "The secret key for the demo"
+        ],
+        "explain": "A README tells a reader what the system does, what it cannot do and how risks and personal data are handled.",
+        "hint": "What should a reader know before trusting it?"
+      },
+      "outcome": "O7"
+    },
+    {
+      "id": "gai-p21",
+      "week": 10,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Disclose AI use",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 0,
+      "en": {
+        "q": "Your report was drafted with AI help and checked by you. What is the honest approach?",
+        "options": [
+          "Say that AI helped, what it did and what you verified",
+          "Say nothing because you checked it",
+          "Say the AI wrote it all",
+          "Remove the sources so it looks original"
+        ],
+        "explain": "Disclose how AI was used and what you verified. Hiding it or overstating it both mislead readers.",
+        "hint": "Describe what the AI did and what you did."
+      },
+      "ta": {
+        "q": "Your report was drafted with AI help and checked by you. What is the honest approach?",
+        "options": [
+          "Say that AI helped, what it did and what you verified",
+          "Say nothing because you checked it",
+          "Say the AI wrote it all",
+          "Remove the sources so it looks original"
+        ],
+        "explain": "Disclose how AI was used and what you verified. Hiding it or overstating it both mislead readers.",
+        "hint": "Describe what the AI did and what you did."
+      },
+      "outcome": "O6"
     }
   ],
   "syllabus": {
