@@ -1,8 +1,9 @@
 'use client';
 import {useEffect, useState} from 'react';
 
-export async function api(url: string, body?: unknown) {
-  const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
+/** `reason: true` asks the error shield to keep the server's own wording for a rejected save (a clash, a closed batch), for staff screens where the exact reason is what the person needs. */
+export async function api(url: string, body?: unknown, opts: {reason?: boolean} = {}) {
+  const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json', ...(opts.reason ? {'x-show-reason': '1'} : {})}, body: JSON.stringify(body)} : {cache: 'no-store'});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.error || 'Please try again.'), {status: r.status});
   return j;
@@ -31,7 +32,7 @@ export function useLoad<T>(url: string | null, deps: unknown[] = []) {
 
 import {signInHref} from '@/lib/nav';
 export function Gate({state, error, children, who = 'learner'}: {state: string; error: string; children: React.ReactNode; who?: string}) {
-  if (state === 'loading') return <p role="status">Loading…</p>;
+  if (state === 'loading') return <Skeleton kind="list" />;
   if (state === 'signedout') return <p role="alert">Your session has ended or you are not signed in. Please <a href={signInHref(typeof location !== 'undefined' ? location.pathname + location.search : null)}>sign in</a> to continue; you will come back to this page.</p>;
   if (state === 'denied') return <p role="alert">{who === 'staff' ? 'This page is not available to your account.' : 'We could not find that.'} {error}</p>;
   if (state === 'error') return <p role="alert">{error || 'Something went wrong. Please try again.'}</p>;
@@ -43,5 +44,6 @@ export function Msg({m}: {m: {t: 'ok' | 'err'; m: string} | null}) {
 }
 
 import {AppBar} from './app-bar';
+import {Skeleton} from './skeleton';
 /** The signed-in frame (top bar and left navigation) now comes from the page layout; this stays so pages need no change. */
 export function PortalNav(_props: {kind: 'learner' | 'trainer' | 'parent'}) { return null; }

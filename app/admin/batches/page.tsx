@@ -138,7 +138,7 @@ export default function Batches() {
               <p className="bx-meta"><Chip tone={modeTone[chosen.mode]}>{modeLabel(chosen.mode)}</Chip><Chip tone={statusTone[chosen.status]}>{STATUS_LABEL[chosen.status]}</Chip><span>Trainer: {chosen.trainer_name || 'not assigned'}</span><span>{chosen.members} of {chosen.capacity} learners</span><span>Starts {fmtDate(chosen.starts_on)}</span></p></div>
             <div className="bx-actions">{!closedStatus(chosen.status) && <button className="sec" onClick={() => setForm(chosen)}><Pencil size={15} /> Edit batch</button>}<button className="bx-icon" onClick={() => setSel('')} aria-label="Close batch"><X size={18} /></button></div>
           </div>
-          <div className="bx-tabs" role="tablist">{([['learners', `Learners (${chosen.members})`], ['timetable', 'Weekly timetable'], ['classes', `Classes${sessions.data ? ` (${sessions.data.sessions.length})` : ''}`]] as const).map(([k, l]) =>
+          <div className="bx-tabs" role="tablist">{([['learners', `Learners (${chosen.members})`], ['timetable', 'Schedule classes'], ['classes', `Classes${sessions.data ? ` (${sessions.data.sessions.length})` : ''}`]] as const).map(([k, l]) =>
             <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
 
           {tab === 'learners' && roster.data && <div role="tabpanel">
@@ -152,7 +152,7 @@ export default function Batches() {
             </tbody></table></div> : <Empty icon={Users} title="No learners yet" text="Add learners above. Each learner can be in one active batch per course." />}
           </div>}
 
-          {tab === 'timetable' && <div role="tabpanel"><TimetablePanel batchId={sel} mode={chosen.mode} rooms={activeRooms} onChanged={() => { sessions.reload(); batches.reload(); }} /></div>}
+          {tab === 'timetable' && <div role="tabpanel"><TimetablePanel batchId={sel} mode={chosen.mode} rooms={activeRooms} courseWeeks={pick.data?.courses?.find((c: any) => c.id === chosen.course_id)?.weeks} onChanged={() => { sessions.reload(); batches.reload(); }} /></div>}
 
           {tab === 'classes' && sessions.data && <div role="tabpanel">
             {!closedStatus(chosen.status) && <details className="bx-add"><summary><Plus size={15} /> Schedule a single class</summary>
