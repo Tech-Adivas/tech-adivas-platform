@@ -18,7 +18,7 @@ export const STAGES: {id: Stage; label: string}[] = [{id: 'college', label: 'Col
 export const KNOWLEDGE: {id: Knowledge; label: string}[] = [{id: 'new', label: 'I am new to it'}, {id: 'some', label: 'I know a little'}, {id: 'confident', label: 'I am fairly confident'}];
 /** Each interest lists the courses that answer it, most future-focused first. Every id is a public course (tests check). */
 export const INTERESTS: {id: Interest; label: string; ids: string[]}[] = [
-  {id: 'ai', label: 'AI & Emerging Technologies', ids: ['generative-ai', 'ai-agents-builder', 'ai-machine-learning', 'rag-quality-evaluation', 'ai-security-reliability', 'ai-workflow-automation']},
+  {id: 'ai', label: 'AI & Emerging Technologies', ids: ['generative-ai', 'forward-deployed-ai-engineering', 'ai-agents-builder', 'ai-machine-learning', 'rag-quality-evaluation', 'ai-security-reliability', 'ai-workflow-automation']},
   {id: 'fullstack', label: 'Software & Full-Stack Development', ids: ['python-full-stack-genai', 'java-full-stack-ai', 'mern-full-stack', 'frontend-development-with-ai']},
   {id: 'data', label: 'Data Analytics & Machine Learning', ids: ['data-science', 'ai-machine-learning', 'data-analytics-power-bi', 'ai-business-data-analysis']},
   {id: 'cloud', label: 'Cloud & DevOps', ids: ['cloud-devops']},

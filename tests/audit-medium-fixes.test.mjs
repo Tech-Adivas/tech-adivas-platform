@@ -83,3 +83,15 @@ test('doc 59: an announcement reaches the whole audience in one statement, and a
   assert.equal(r.notified, 3);                                                                              // l1, l2, l3 are the active learners
   assert.equal(Number((await pg.query("SELECT count(*)::int n FROM notifications WHERE kind='announcement.new' AND dedupe_key=$1", ['announcement:' + r.id])).rows[0].n), 3);
 });
+
+test('the course list opens with AI courses first, the priority ones in order, and the hero carries the featured-course carousel', async () => {
+  const T = await loadLib(['taxonomy', 'catalogue', 'course-search', 'proposed-ai-courses']).then(l => l('taxonomy'));
+  const order = T.aiFirst(T.publicCourses).map(c => c.id), firstSkills = order.findIndex(id => T.groupOf(T.courseById(id)) !== 'ai');
+  assert.deepEqual(order.slice(0, 3), ['forward-deployed-ai-engineering', 'generative-ai', 'ai-agents-builder']);
+  assert.ok(firstSkills > 0 && order.slice(firstSkills).every(id => T.groupOf(T.courseById(id)) !== 'ai'), 'every AI course comes before the first full-stack or cloud course');
+  const {readFileSync} = await import('node:fs');
+  const home = readFileSync('app/school-home.tsx', 'utf8'), car = readFileSync('app/hero-carousel.tsx', 'utf8');
+  assert.match(home, /<HeroCarousel[\s\S]*<CourseSlide id="forward-deployed-ai-engineering"/);
+  assert.match(car, /aria-roledescription="carousel"/); assert.match(car, /prefers-reduced-motion: reduce/); assert.match(car, /Pause automatic rotation/);
+  assert.match(readFileSync('app/styles/ui.css', 'utf8'), /\.ui-cx__fee\.is-ask\{flex:1 1 100%/);
+});

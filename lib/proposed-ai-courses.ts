@@ -319,6 +319,24 @@ export const proposedAICourses = [
       "Safe prompts and Tamil-English prompting",
       "Portfolio and live change"
     ]
+  },
+  {
+    "id": "forward-deployed-ai-engineering",
+    "title": "Forward Deployed AI Engineering",
+    "category": "Proposed AI Programmes",
+    "duration": "3 months · 120 training hrs",
+    "hours": 120,
+    "weeks": 12,
+    "summary": "Work from a client problem to a deployed AI service: scoping, validated model output, quoted answers from client documents, bounded agents, evaluation, security, a delivery pipeline and a handover.",
+    "topics": [
+      "Scoping a client problem and measuring a baseline",
+      "Python services with validated model output",
+      "Retrieval with quoted answers and honest refusal",
+      "Bounded agents with human approval",
+      "Batch and long-running AI work",
+      "Evaluation, prompt-injection testing and observability",
+      "Containers, pipelines, deployment, runbook and client handover"
+    ]
   }
 ] as const;
 export const proposedAIIds: readonly string[] = proposedAICourses.map(c => c.id);

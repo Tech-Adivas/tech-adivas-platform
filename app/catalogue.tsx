@@ -7,7 +7,9 @@ import {EducationHeader, EducationFooter} from './education';
 import {courseCode} from './course-code';
 import {courseArt} from './course-art';
 import {categories, categoryOf, type CategoryId} from '@/lib/course-categories';
-import {publicCourses as courses, filterCourses, normalizeLevel, levelLabel, levels, durationBands, durationLabel, type Filters} from '@/lib/taxonomy';
+import {publicCourses as publicList, aiFirst, filterCourses, normalizeLevel, levelLabel, levels, durationBands, durationLabel, type Filters} from '@/lib/taxonomy';
+/** The list in its default order: AI courses first (the priority ones in order), then full-stack and cloud engineering. Sorting by fee, length or level still works on top of it. */
+const courses = aiFirst(publicList);
 import './styles/ui.css';
 
 const keys = ['query', 'audience', 'level', 'duration', 'category', 'sort'] as const;
@@ -111,7 +113,7 @@ export function CourseCatalogue({tiers = {}, fees = {}, facts = {}, extra}: {tie
                   {facts[c.id]?.ship && <p className="ui-cx__ship"><b>You ship</b>{facts[c.id]!.ship}</p>}
                   <div className="ui-cx__foot">
                     <ul className="ui-cx__meta" aria-label="Course facts"><li><span className="ui-dots" aria-hidden="true">{[1, 2, 3].map(n => <i key={n} className={n <= dots ? 'on' : ''} />)}</span>{levelLabel(c.level)}</li><li>{durationLabel(c.weeks)}</li></ul>
-                    <span className="ui-cx__fee"><b><CourseFee amount={fees[c.id]} /></b><span className="ui-cx__go" aria-hidden="true"><ArrowRight size={16} /></span></span>
+                    <span className={'ui-cx__fee' + (typeof fees[c.id] === 'number' ? '' : ' is-ask')}><b><CourseFee amount={fees[c.id]} /></b><span className="ui-cx__go" aria-hidden="true"><ArrowRight size={16} /></span></span>
                   </div>
                 </article></li>; })}
             </ul>
