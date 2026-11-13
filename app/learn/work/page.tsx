@@ -62,7 +62,7 @@ export default function MyWork() {
       {err && <p role="alert">{err}</p>}
       {open && <Detail id={open} onChanged={() => void load()} onClose={() => setOpen('')} />}
       <Card>
-        {!list ? <p role="status">Loading…</p> : !list.length ? <Empty icon={ClipboardList} title="No work set yet" text="When a trainer sets a project or lab for your course, it appears here." />
+        {!list ? <p role="status">Loading…</p> : !list.length ? <Empty icon={ClipboardList} title="No work set yet" text="When a trainer sets a project or lab for your course, it appears here with its due date. You can submit, read feedback and try again from this page." />
           : <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Work</th><th>Course</th><th>Due</th><th>Status</th><th className="num">Score</th><th /></tr></thead>
             <tbody>{list.map(w => { const st = w.last_status || 'none'; return <tr key={w.id}><td><b>{w.title}</b><br /><small>{w.kind}{w.batch ? ' · batch ' + w.batch : ''}</small></td><td>{w.course}</td><td>{w.due ? <>{day(w.due)}{w.due < now && st === 'none' && w.status === 'open' ? <><br /><small>overdue</small></> : null}</> : '—'}</td><td><Chip tone={tone[st]}>{w.status === 'closed' && st === 'none' ? 'Closed' : label[st]}</Chip></td><td className="num">{w.last_score == null ? '—' : `${w.last_score} / ${w.max_score}`}</td><td><button type="button" className="sec" onClick={() => { setOpen(w.id); window.scrollTo({top: 0, behavior: 'smooth'}); }}>Open</button></td></tr>; })}</tbody></table></div>}
       </Card>

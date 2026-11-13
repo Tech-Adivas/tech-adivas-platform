@@ -27,7 +27,7 @@ export default function Interview() {
         <PageHeader eyebrow="Grow" title="Mock interview" />
         <Gate state={st.state} error={st.error}>{d && <>
           <Msg m={msg} />
-          {!d.available && <Card><Empty icon={MessageSquare} title="Mock interviews are not switched on yet" text="Ask your trainer about interview practice in class. This page will show your practice sessions when the feature is on." /></Card>}
+          {!d.available && <Card><Empty icon={MessageSquare} title="Mock interviews are not switched on yet" text="When it is on, an AI plays the interviewer for a practice round, then gives feedback you can use. It is practice only, never a real interview. Ask your trainer when it will open for your batch." /></Card>}
           {d.available && !d.consented && <section aria-labelledby="how">
             <h2 id="how">How this works</h2>
             <ul>

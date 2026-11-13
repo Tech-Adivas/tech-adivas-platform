@@ -9,7 +9,7 @@ const startOfToday = () => Math.floor((Date.now() + 19_800_000) / 86_400_000) * 
 
 export function FeeStatement({data, printFor}: {data: any; printFor?: string}) {
   const today = startOfToday(), t = data.totals;
-  if (!data.invoices.length) return <Empty title="No fees yet" text="When the institute raises an invoice for you, it appears here with its payment dates and receipts." />;
+  if (!data.invoices.length) return <Empty title="No fees yet" text="When the institute raises an invoice for you, it appears here with its payment dates and receipts. Questions about a fee? Ask the front desk or use the contact page." action={<a className="ds-btn" href="/school/contact">Contact the institute</a>} />;
   return (<>
     <div className="ds-stats" style={{marginBottom: 16}}>
       <div className="ds-stat"><span>Billed</span><strong>{money(t.billed)}</strong></div>
