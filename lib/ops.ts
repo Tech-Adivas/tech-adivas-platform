@@ -1,6 +1,6 @@
 import type {Db} from './db-types';
 import {joinState} from './online';
-import {Denied, audit, can, requirePermission, type Actor} from './rbac';
+import {ACADEMIC_APPROVERS, Denied, audit, can, requireAcademicApprover, requirePermission, type Actor} from './rbac';
 import * as V from './validate';
 import {withVersion, checkVersion, BATCH_FIELDS} from './concurrency';
 import {notify, recipientsWith} from './notifications';
@@ -16,6 +16,9 @@ export const istDay = (ms: number) => new Date(ms + IST_MS).toISOString().slice(
 const attendanceStatuses = ['present', 'absent', 'late', 'excused'];
 /** The institute expects at least this much attendance in every batch. An alert goes out the moment a learner falls below it, once enough classes have been held to mean something. */
 export const ATTENDANCE_MINIMUM = 75;
+/** A trainer marks a class directly from this long before it starts until this long after it ends; outside that, the academic head approves a request. */
+export const MARK_EARLY_MS = 6 * 3600_000;
+export const MARK_LATE_MS = 12 * 3600_000;
 export const ALERT_MIN_CLASSES = 3;
 /** A learner who leaves more than this long before the class ends is shown as having left early. */
 export const LEFT_EARLY_MS = 10 * 60_000;
@@ -386,12 +389,13 @@ export async function batchSessions(db: Db, actor: Actor | null, batchId: string
 // ---- attendance --------------------------------------------------------------------------------------------------------------
 export type AttendanceEntry = {studentId: string; status: string; timeIn?: number | null; timeOut?: number | null};
 
-export async function markAttendance(db: Db, actor: Actor | null, sessionId: string, entries: unknown, nowMs = Date.now(), reason: unknown = '') {
+export async function markAttendance(db: Db, actor: Actor | null, sessionId: string, entries: unknown, nowMs = Date.now(), reason: unknown = '', approval?: {requestId: string; approverId: string}) {
   await requirePermission(db, actor, 'attendance.mark');
   const s = await db.prepare('SELECT s.id,s.batch_id,s.starts,s.ends,s.status,b.trainer_id FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?').bind(sessionId).first<any>();
   if (!s || (actor!.role === 'trainer' && s.trainer_id !== actor!.id)) throw new Denied(404, 'Class not found.');
   if (s.status === 'cancelled') throw new Denied(409, 'This class was cancelled.');
-  if (s.starts > nowMs + 6 * 3600_000) throw new Denied(409, 'Attendance can be marked from shortly before the class starts.');
+  if (s.starts > nowMs + MARK_EARLY_MS) throw new Denied(409, 'Attendance can be marked from shortly before the class starts.');
+  if (actor!.role === 'trainer' && !approval && nowMs > Number(s.ends) + MARK_LATE_MS) throw new Denied(409, 'This class ended more than 12 hours ago, so attendance can no longer be marked directly. Send a request to the academic head with the reason.');
   if (!Array.isArray(entries) || !entries.length || entries.length > 500) throw new Denied(400, 'Send the attendance list.');
   const members = new Set((await db.prepare("SELECT student_id FROM batch_members WHERE batch_id=? AND status='active'").bind(s.batch_id).all<{student_id: string}>()).results.map(r => r.student_id));
   const now = nowMs, stmts = [];
@@ -401,7 +405,7 @@ export async function markAttendance(db: Db, actor: Actor | null, sessionId: str
   const changes = (entries as AttendanceEntry[]).filter(e => e && before.has(e.studentId) && before.get(e.studentId) !== e.status).map(e => ({studentId: e.studentId, from: before.get(e.studentId), to: e.status}));
   const why = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
   if (changes.length) {
-    if (actor!.role === 'trainer' && s.starts < nowMs - 30 * 24 * 3600_000) throw new Denied(403, 'Attendance older than 30 days can be corrected only by an administrator.');
+    if (actor!.role === 'trainer' && !approval && s.starts < nowMs - 30 * 24 * 3600_000) throw new Denied(403, 'Attendance older than 30 days can be corrected only by an administrator.');
     if (why.length < 10) throw new Denied(400, 'Say why attendance is being corrected (at least 10 characters).');
   }
   const starts = Number(s.starts), ends = Number(s.ends), lo = starts - 2 * 3600_000, hi = ends + 3 * 3600_000;
@@ -421,9 +425,75 @@ export async function markAttendance(db: Db, actor: Actor | null, sessionId: str
   }
   stmts.push(db.prepare("UPDATE batch_sessions SET status='held' WHERE id=?").bind(sessionId));
   await db.batch(stmts);
-  await audit(db, actor!, 'attendance-mark', sessionId, {marked: (entries as unknown[]).length, corrected: changes.length, changes: changes.slice(0, 100), ...(changes.length ? {reason: why} : {})});
+  await audit(db, actor!, 'attendance-mark', sessionId, {marked: (entries as unknown[]).length, corrected: changes.length, changes: changes.slice(0, 100), ...(changes.length ? {reason: why} : {}), ...(approval ? {approvedRequest: approval.requestId, approvedBy: approval.approverId} : {})});
   await alertLowAttendance(db, s.batch_id, sessionId, watch, now);
   return {ok: true, marked: (entries as unknown[]).length};
+}
+
+// ---- late attendance: requests the academic head approves -------------------------------------------------------------------
+type ProposedEntry = {studentId: string; status: string; timeIn?: number | null; timeOut?: number | null};
+
+/** A trainer cannot mark a class that is outside the direct window; they send the marks and a reason instead. */
+export async function requestAttendanceApproval(db: Db, actor: Actor | null, sessionId: string, entries: unknown, reason: unknown, nowMs = Date.now()) {
+  await requirePermission(db, actor, 'attendance.mark');
+  if (actor!.role !== 'trainer') throw new Denied(403, 'Only the batch trainer sends a request. Academic and administrative staff mark attendance directly.');
+  const s = await db.prepare('SELECT s.id,s.batch_id,s.starts,s.ends,s.status,s.topic,b.trainer_id,b.code FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?').bind(sessionId).first<any>();
+  if (!s || s.trainer_id !== actor!.id) throw new Denied(404, 'Class not found.');
+  if (s.status === 'cancelled') throw new Denied(409, 'This class was cancelled.');
+  if (nowMs <= Number(s.ends) + MARK_LATE_MS) throw new Denied(400, 'This class can still be marked directly. Save the attendance instead of sending a request.');
+  const why = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
+  if (why.length < 10) throw new Denied(400, 'Say why the attendance is late or needs changing (at least 10 characters).');
+  if (!Array.isArray(entries) || !entries.length || entries.length > 500) throw new Denied(400, 'Send the attendance list.');
+  const members = new Set((await db.prepare("SELECT student_id FROM batch_members WHERE batch_id=? AND status='active'").bind(s.batch_id).all<{student_id: string}>()).results.map(r => r.student_id));
+  const clean: ProposedEntry[] = (entries as ProposedEntry[]).map(e => {
+    if (!e || typeof e.studentId !== 'string' || !attendanceStatuses.includes(e.status)) throw new Denied(400, 'Each entry needs a learner and a status (present, absent, late or excused).');
+    if (!members.has(e.studentId)) throw new Denied(400, 'A listed learner is not in this batch.');
+    const out: ProposedEntry = {studentId: e.studentId, status: e.status};
+    if ('timeIn' in e) out.timeIn = e.timeIn == null ? null : Number(e.timeIn);
+    if ('timeOut' in e) out.timeOut = e.timeOut == null ? null : Number(e.timeOut);
+    return out;
+  });
+  const id = crypto.randomUUID();
+  try { await db.prepare("INSERT INTO attendance_requests(id,session_id,requested_by,reason,entries,created) VALUES(?,?,?,?,?,?)").bind(id, sessionId, actor!.id, why, JSON.stringify(clean), nowMs).run(); }
+  catch (e) { if (/attendance_request_one_pending/.test(String((e as Error).message))) throw new Denied(409, 'A request for this class is already waiting for the academic head.'); throw e; }
+  await audit(db, actor!, 'attendance-request', sessionId, {request: id, learners: clean.length, reason: why});
+  const approvers = (await db.prepare(`SELECT id FROM students WHERE role IN (${ACADEMIC_APPROVERS.map(() => '?').join(',')}) AND active=1`).bind(...ACADEMIC_APPROVERS).all<{id: string}>()).results.map(r => r.id);
+  await notify(db, approvers, {kind: 'attendance.request', title: 'A trainer has asked you to approve late attendance', body: `${s.code}${s.topic ? ' · ' + s.topic : ''}: ${why}`, link: '/admin/attendance', dedupeKey: `attendance-request:${id}`}, nowMs);
+  return {ok: true, id};
+}
+
+/** Approvers see what is waiting and what was decided lately; a trainer sees their own requests. Pass a class to narrow the list. */
+export async function listAttendanceRequests(db: Db, actor: Actor | null, sessionId = '') {
+  await requirePermission(db, actor, 'attendance.mark');
+  const approver = ACADEMIC_APPROVERS.includes(actor!.role), mine = actor!.role === 'trainer';
+  const rows = (await db.prepare(`SELECT r.id,r.session_id,r.reason,r.entries,r.status,r.decision_note,r.decided_at,r.created,u.name AS trainer,d.name AS decided_by_name,s.starts,s.topic,b.code AS batch,c.title AS course_title
+      FROM attendance_requests r JOIN batch_sessions s ON s.id=r.session_id JOIN batches b ON b.id=s.batch_id JOIN courses c ON c.id=b.course_id JOIN students u ON u.id=r.requested_by LEFT JOIN students d ON d.id=r.decided_by
+      WHERE (? OR r.requested_by=?) AND (?='' OR r.session_id=?) ORDER BY CASE r.status WHEN 'pending' THEN 0 ELSE 1 END, r.created DESC LIMIT 60`).bind(approver || !mine, actor!.id, sessionId, sessionId).all<any>()).results;
+  return {canDecide: approver, requests: rows.map(r => {
+    const e = JSON.parse(r.entries) as ProposedEntry[], count = (st: string) => e.filter(x => x.status === st).length;
+    return {id: r.id, sessionId: r.session_id, batch: r.batch, courseTitle: r.course_title, topic: r.topic, starts: Number(r.starts), trainer: r.trainer, reason: r.reason, status: r.status, decisionNote: r.decision_note, decidedBy: r.decided_by_name, decidedAt: r.decided_at == null ? null : Number(r.decided_at), created: Number(r.created),
+      counts: {present: count('present'), late: count('late'), absent: count('absent'), excused: count('excused')}};
+  })};
+}
+
+export async function decideAttendanceRequest(db: Db, actor: Actor | null, id: string, decision: unknown, note: unknown, nowMs = Date.now()) {
+  requireAcademicApprover(actor);
+  const r = await db.prepare("SELECT r.*,b.code,s.topic FROM attendance_requests r JOIN batch_sessions s ON s.id=r.session_id JOIN batches b ON b.id=s.batch_id WHERE r.id=?").bind(id).first<any>();
+  if (!r) throw new Denied(404, 'Request not found.');
+  if (r.status !== 'pending') throw new Denied(409, 'This request has already been decided.');
+  if (decision !== 'approve' && decision !== 'reject') throw new Denied(400, 'Choose approve or reject.');
+  const why = typeof note === 'string' ? note.trim().slice(0, 300) : '';
+  if (decision === 'reject' && why.length < 5) throw new Denied(400, 'Say why the request is rejected, so the trainer knows what to do.');
+  if (decision === 'approve') {
+    const trainer = await db.prepare("SELECT id,role FROM students WHERE id=? AND active=1").bind(r.requested_by).first<any>();
+    if (!trainer) throw new Denied(409, 'The trainer who sent this request is no longer active. Reject it and mark the class directly.');
+    // The marks are recorded as the trainer's, with the approval kept in the audit log; the original window does not apply to an approved request.
+    await markAttendance(db, {id: trainer.id, role: 'trainer'}, r.session_id, JSON.parse(r.entries), nowMs, r.reason, {requestId: id, approverId: actor!.id});
+  }
+  await db.prepare('UPDATE attendance_requests SET status=?,decided_by=?,decided_at=?,decision_note=? WHERE id=?').bind(decision === 'approve' ? 'approved' : 'rejected', actor!.id, nowMs, why, id).run();
+  await audit(db, actor!, 'attendance-request-' + decision, r.session_id, {request: id, ...(why ? {note: why} : {})});
+  await notify(db, [r.requested_by], {kind: 'attendance.decision', title: decision === 'approve' ? 'Your attendance request was approved' : 'Your attendance request was not approved', body: `${r.code}${r.topic ? ' · ' + r.topic : ''}${why ? ': ' + why : ''}`, link: '/trainer/attendance', dedupeKey: `attendance-decision:${id}`}, nowMs);
+  return {ok: true, status: decision === 'approve' ? 'approved' : 'rejected'};
 }
 
 /**
@@ -452,12 +522,12 @@ async function alertLowAttendance(db: Db, batchId: string, sessionId: string, wa
   return alerted;
 }
 
-export async function attendanceSessionSheet(db: Db, actor: Actor | null, sessionId: string) {
+export async function attendanceSessionSheet(db: Db, actor: Actor | null, sessionId: string, nowMs = Date.now()) {
   await requirePermission(db, actor, 'attendance.mark');
   const s = await db.prepare('SELECT s.id,s.batch_id,s.starts,s.ends,s.status,s.topic,b.trainer_id FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?').bind(sessionId).first<any>();
   if (!s || (actor!.role === 'trainer' && s.trainer_id !== actor!.id)) throw new Denied(404, 'Class not found.');
   const rows = (await db.prepare("SELECT m.student_id,u.name,a.status,a.time_in,a.time_out,j.first_joined AS joined_at,j.clicks FROM batch_members m JOIN students u ON u.id=m.student_id LEFT JOIN attendance a ON a.session_id=? AND a.student_id=m.student_id LEFT JOIN session_joins j ON j.session_id=? AND j.student_id=m.student_id WHERE m.batch_id=? AND m.status='active' ORDER BY u.name").bind(sessionId, sessionId, s.batch_id).all<any>()).results.map(r => ({...r, joined_at: r.joined_at == null ? null : Number(r.joined_at), time_in: r.time_in == null ? null : Number(r.time_in), time_out: r.time_out == null ? null : Number(r.time_out), clicks: Number(r.clicks ?? 0)}));
-  return {session: {id: s.id, starts: s.starts, ends: Number(s.ends), status: s.status, topic: s.topic}, learners: rows};
+  return {session: {id: s.id, starts: s.starts, ends: Number(s.ends), status: s.status, topic: s.topic}, canMarkDirectly: !(actor!.role === 'trainer' && nowMs > Number(s.ends) + MARK_LATE_MS), learners: rows};
 }
 
 /** Percentage = (present + late) / (classes held that count), where excused classes are left out. */

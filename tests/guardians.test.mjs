@@ -20,7 +20,7 @@ const bid = (await ops.createBatch(db, as('a1'), {code: 'C1-ON', courseId: 'c1',
 for (const l of ['kid1', 'kid2', 'adult', 'other']) await ops.addMember(db, as('a1'), bid, l);
 const mk = (batch, hoursAgo, dur = 1) => ops.scheduleSession(db, as('a1'), {batchId: batch, starts: NOW - hoursAgo * H, ends: NOW - hoursAgo * H + dur * H, topic: 'Class ' + hoursAgo}).then(r => r.id);
 const s1 = await mk(bid, 72), s2 = await mk(bid, 48), s3 = await mk(bid, 24);
-const mark = (sid, entries) => ops.markAttendance(db, as('t1'), sid, entries, NOW);
+const mark = (sid, entries) => ops.markAttendance(db, as('a1'), sid, entries, NOW);
 await mark(s1, [{studentId: 'kid1', status: 'present'}, {studentId: 'other', status: 'present'}, {studentId: 'kid2', status: 'present'}, {studentId: 'adult', status: 'present'}]);
 await mark(s2, [{studentId: 'kid1', status: 'absent'}, {studentId: 'other', status: 'present'}, {studentId: 'kid2', status: 'present'}, {studentId: 'adult', status: 'present'}]);
 await mark(s3, [{studentId: 'kid1', status: 'late'}, {studentId: 'other', status: 'absent'}, {studentId: 'kid2', status: 'present'}, {studentId: 'adult', status: 'present'}]);

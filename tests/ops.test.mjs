@@ -127,7 +127,7 @@ test('attendance: only the batch trainer (or operations staff) can mark it, for 
   await ops.markAttendance(db, as('t1'), first, [{studentId: 'l3', status: 'excused'}], NOW, 'Medical note shown on the day');   // correcting a mark overwrites it
   const aud = (await pg.query("SELECT detail FROM audit WHERE action='attendance-mark' ORDER BY seq DESC LIMIT 1")).rows[0].detail;
   assert.deepEqual(aud.changes, [{studentId: 'l3', from: 'absent', to: 'excused'}]); assert.equal(aud.reason, 'Medical note shown on the day');
-  await denied(ops.markAttendance(db, as('t1'), first, [{studentId: 'l3', status: 'present'}], NOW + 31 * 24 * 3600_000, 'Late correction attempt'), 403);   // trainers cannot rewrite old classes
+  await denied(ops.markAttendance(db, as('t1'), first, [{studentId: 'l3', status: 'present'}], NOW + 31 * 24 * 3600_000, 'Late correction attempt'), 409);   // a trainer cannot rewrite old classes: they send a request to the academic head
   assert.equal((await pg.query('SELECT status FROM attendance WHERE session_id=$1 AND student_id=\'l3\'', [first])).rows[0].status, 'excused');
   assert.equal((await pg.query('SELECT status FROM batch_sessions WHERE id=$1', [first])).rows[0].status, 'held');
   const cancelled = (await pg.query("SELECT id FROM batch_sessions WHERE status='cancelled' AND batch_id=$1 LIMIT 1", [bOff2])).rows[0]?.id;
@@ -139,7 +139,7 @@ test('attendance percentage counts present and late, and leaves excused classes 
   const [s1, s2, s3] = sessions;
   const NOW = monday10 + 3 * DAY;
   await ops.markAttendance(db, as('a1'), s2.id, [{studentId: 'l1', status: 'present'}, {studentId: 'l2', status: 'absent'}, {studentId: 'l3', status: 'present'}], NOW);
-  await ops.markAttendance(db, as('t1'), s3.id, [{studentId: 'l1', status: 'absent'}, {studentId: 'l2', status: 'absent'}, {studentId: 'l3', status: 'late'}], NOW);
+  await ops.markAttendance(db, as('a1'), s3.id, [{studentId: 'l1', status: 'absent'}, {studentId: 'l2', status: 'absent'}, {studentId: 'l3', status: 'late'}], NOW);
   assert.deepEqual(await ops.attendanceSummary(db, 'l1', bOff), {present: 2, late: 0, absent: 1, excused: 0, held: 3, percent: 67});
   assert.deepEqual(await ops.attendanceSummary(db, 'l2', bOff), {present: 0, late: 1, absent: 2, excused: 0, held: 3, percent: 33});
   assert.deepEqual(await ops.attendanceSummary(db, 'l3', bOff), {present: 2 - 1 + 0, late: 1, absent: 0, excused: 1, held: 3, percent: 100});
