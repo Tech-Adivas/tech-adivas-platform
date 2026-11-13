@@ -6,7 +6,7 @@ const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('the copy guard covers the learner area and public course pages, never staff', () => {
   const shell = read('app/staff-shell.tsx');
-  assert.match(shell, /role === 'learner' && <ContentGuard watermark=\{who\} \/>/);
+  assert.match(shell, /role === 'learner' && <ContentGuard \/>/);
   assert.match(read('app/school/courses/[id]/page.tsx'), /<ContentGuard \/>/);
   assert.match(read('app/school/courses/[id]/curriculum/page.tsx'), /actor\?\.role==='learner'&&<ContentGuard/);
 });
