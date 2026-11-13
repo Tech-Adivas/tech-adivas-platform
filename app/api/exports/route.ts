@@ -1,6 +1,8 @@
 import {database, limited, sessionActor} from '@/lib/security';
 import {exportAttendance, exportLeads, exportResults, exportRoster, type CsvFile} from '@/lib/exports';
 import {Denied} from '@/lib/rbac';
+import {attendanceComplianceRows, COMPLIANCE_HEADER} from '@/lib/attendance-extras';
+import {toCsv} from '@/lib/exports';
 import {fail, json} from '../_http';
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +18,7 @@ export async function GET(request: Request) {
       case 'roster': return file(await exportRoster(db, actor, batch));
       case 'attendance': return file(await exportAttendance(db, actor, batch));
       case 'results': return file(await exportResults(db, actor, batch));
+      case 'attendance-compliance': { const rows = await attendanceComplianceRows(db, actor); return file({filename: 'attendance-compliance.csv', csv: toCsv(COMPLIANCE_HEADER, rows)}); }
       case 'leads': return file(await exportLeads(db, actor));
       default: return json({error: 'Unknown export.'}, 400);
     }

@@ -5,9 +5,10 @@ import {useState} from 'react';
 import {Chip, PageHeader, Empty} from '@/app/ds';
 
 /** Attendance for the people who mark it: classes waiting to be marked, what is coming up, and each batch's rate with the learners who need a conversation. */
-export function AttendanceBoard({eyebrow}: {eyebrow: string}) {
+export function AttendanceBoard({eyebrow, institute = false}: {eyebrow: string; institute?: boolean}) {
   const {data, state, error} = useLoad<any>('/api/ops?op=attendance-board');
   const reqs = useLoad<any>('/api/ops?op=attendance-requests');
+  const an = useLoad<any>(institute ? '/api/ops?op=attendance-analytics' : null);
   const [note, setNote] = useState<Record<string, string>>({}), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null);
   async function decide(id: string, decision: 'approve' | 'reject') {
     const r = await fetch('/api/ops', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'decide-attendance-request', id, decision, note: note[id] ?? ''})});
@@ -22,6 +23,17 @@ export function AttendanceBoard({eyebrow}: {eyebrow: string}) {
     <main id="main" className="st ds-page">
       <PageHeader eyebrow={eyebrow} title="Attendance" subtitle="Mark each class, then see how every batch is doing. Learners below 75% are listed so someone can follow up." />
       <Gate state={state} error={error} who="staff">{data && <>
+        {institute && an.data && <section className="db-hero" aria-label="Institute attendance"><h2>Across the institute <small>(last {an.data.days} days)</small></h2>
+          <div className="ds-stats">
+            <div className="ds-stat"><div><small>Overall attendance</small><div className="ds-stat-value">{an.data.overall === null ? '—' : an.data.overall + '%'}</div></div></div>
+            <div className="ds-stat"><div><small>Learners below {an.data.minimum}%</small><div className="ds-stat-value">{an.data.belowTotal}</div></div></div>
+            <div className="ds-stat"><div><small>Classes not marked (past 12 hours)</small><div className="ds-stat-value">{an.data.unmarkedClasses}</div></div></div>
+          </div>
+          <div className="st-wrap"><table><thead><tr><th scope="col">Batch</th><th scope="col">Trainer</th><th scope="col">Classes held</th><th scope="col">Attendance</th><th scope="col">Present · Late · Absent · Excused</th><th scope="col">Below {an.data.minimum}%</th></tr></thead><tbody>
+            {an.data.batches.map((b: any) => <tr key={b.id}><td><strong>{b.code}</strong><br /><small>{b.course}</small></td><td>{b.trainer ?? '—'}</td><td>{b.held}</td><td>{b.percent === null ? '—' : <Chip tone={b.percent < an.data.minimum ? 'warn' : 'ok'}>{b.percent}%</Chip>}</td><td><small>{b.present} · {b.late} · {b.absent} · {b.excused}</small></td><td>{b.below.length ? <ul className="plain">{b.below.slice(0, 4).map((l: any) => <li key={l.id}>{l.name} · {l.percent}%</li>)}{b.below.length > 4 && <li>and {b.below.length - 4} more</li>}</ul> : '—'}</td></tr>)}</tbody></table></div>
+          {an.data.trainers.length > 0 && <p><strong>By trainer:</strong> {an.data.trainers.map((t: any) => `${t.trainer} ${t.percent === null ? '—' : t.percent + '%'}`).join(' · ')}</p>}
+          {an.data.trend.length > 0 && <p><strong>Weekly trend (oldest first):</strong> {an.data.trend.map((w: any) => w.percent === null ? '—' : w.percent + '%').join(' → ')}</p>}
+          <p><a className="btn ghost" href="/api/exports?op=attendance-compliance" download>Download the compliance report (CSV)</a></p></section>}
         {list.length > 0 && <section className="db-hero" aria-label="Late attendance requests"><h2>{reqs.data.canDecide ? `Late attendance requests (${list.filter(r => r.status === 'pending').length} waiting)` : 'Your late attendance requests'}</h2>
           {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
           <div className="st-wrap"><table><thead><tr><th scope="col">Class</th><th scope="col">Trainer</th><th scope="col">Proposed</th><th scope="col">Reason</th><th scope="col">Status</th></tr></thead><tbody>

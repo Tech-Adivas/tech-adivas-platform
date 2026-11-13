@@ -11,6 +11,7 @@ import {moduleVideosEnabled} from '@/lib/features';
 import {openUnit, answerItem, viewStep, unitStats} from '@/lib/interactive';
 import {loadUnit, listUnits} from '@/lib/interactive-files';
 import {Denied} from '@/lib/rbac';
+import {requestLeave, withdrawLeave, listLeave, checkIn} from '@/lib/attendance-extras';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
 
@@ -34,6 +35,7 @@ export async function GET(request: Request) {
       case 'schedule': return json(await studentSchedule(db, actor));
       case 'attendance': return json(await myAttendanceDetail(db, actor));
       case 'certificates': return json({certificates: await myCertificates(db, actor)});
+      case 'my-leave': return json(await listLeave(db, actor));
       case 'certificate-outlook': return json({outlook: await myCertificateOutlook(db, actor)});
       case 'recommendations': { const live = await liveOverlay(db); return json(await myRecommendations(db, actor, id => live.has(id) || !!baselineContent(id))); }
       case 'guardians': return json(await myGuardiansView(db, actor));
@@ -96,6 +98,9 @@ export async function POST(request: Request) {
       case 'mark-lesson': { const cid = s(b.courseId), c = await getContent(cid); return json(await markLessonComplete(db, actor, cid, b.lessonId, c?.lessons || [])); }
       case 'self-check': { const cid = s(b.courseId), c = await getContent(cid); return json(await submitSelfCheck(db, actor, cid, b.lessonId, b.answers, c?.lessons || [])); }
       case 'set-interests': return json(await setInterests(db, actor, b.interests));
+      case 'leave-request': return json(await requestLeave(db, actor, s(b.sessionId), b.reason));
+      case 'leave-withdraw': return json(await withdrawLeave(db, actor, s(b.id)));
+      case 'check-in': return json(await checkIn(db, actor, s(b.sessionId), b.code));
       case 'withdraw-guardian': return json(await withdrawGuardianConsent(db, actor, s(b.id)));
       default: return json({error: 'Unknown operation.'}, 400);
     }

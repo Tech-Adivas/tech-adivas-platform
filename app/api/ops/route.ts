@@ -1,3 +1,4 @@
+import * as EX from '@/lib/attendance-extras';
 import {scheduleMeet, removeMeet, recordingCandidates, attachRecording, sessionJoins} from '@/lib/live-meet';
 import {setSessionOnline, setBatchMeeting, joinSession} from '@/lib/online';
 import {Denied} from '@/lib/rbac';
@@ -25,6 +26,9 @@ export async function GET(request: Request) {
       case 'roster': return json(await ops.batchRoster(db, actor, id));
       case 'sessions': return json({sessions: await ops.batchSessions(db, actor, id)});
       case 'sheet': return json(await ops.attendanceSessionSheet(db, actor, id));
+      case 'leave-requests': return json(await EX.listLeave(db, actor, {sessionId: id, pendingOnly: p.get('pending') === '1'}));
+      case 'checkin-code': return json(await EX.currentCheckinCode(db, actor, id));
+      case 'attendance-analytics': return json(await EX.attendanceAnalytics(db, actor));
       case 'attendance-requests': return json(await ops.listAttendanceRequests(db, actor, id));
       case 'rooms': return json({rooms: await ops.listRooms(db, actor)});
       case 'holidays': return json({holidays: await ops.listHolidays(db)});
@@ -72,6 +76,8 @@ export async function POST(request: Request) {
       case 'attach-recording': return json(await attachRecording(db, actor, b as any));
       case 'session-joins': return json(await sessionJoins(db, actor, s(b.sessionId)));
       case 'set-batch-meeting': return json(await setBatchMeeting(db, actor, s(b.batchId), b.url));
+      case 'decide-leave': return json(await EX.decideLeave(db, actor, s(b.id), b.decision, b.note));
+      case 'make-checkin-code': return json(await EX.makeCheckinCode(db, actor, s(b.sessionId)));
       case 'request-attendance': return json(await ops.requestAttendanceApproval(db, actor, s(b.sessionId), b.entries, b.reason));
       case 'decide-attendance-request': return json(await ops.decideAttendanceRequest(db, actor, s(b.id), b.decision, b.note));
       case 'mark-attendance': return json(await ops.markAttendance(db, actor, s(b.sessionId), b.entries, Date.now(), b.reason));
