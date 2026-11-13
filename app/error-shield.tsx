@@ -85,6 +85,8 @@ function install() {
       if (res.status === 401 || res.status === 403) void sessionGone(original);
       const signIn = (res.status === 401 || res.status === 403) && /sign in/i.test(body.error);
       const fields = body.fields && typeof body.fields === 'object' ? Object.fromEntries(Object.keys(body.fields).map(k => [k, GENERIC_ERROR])) : undefined;
+      // A staff screen that asked for the reason (see api() in portal-kit) keeps the server's wording for an ordinary rejection, such as a clash or a closed batch.
+      if (method !== 'GET' && (res.status === 400 || res.status === 409) && new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined)).get('x-show-reason') === '1') return res;
       const safe = {...body, error: signIn ? SIGN_IN : res.status === 403 ? NO_ACCESS : res.status === 429 ? SLOW_DOWN_ERROR : res.status === 408 || res.status === 504 ? TIMEOUT_ERROR : res.status >= 502 && res.status <= 503 ? BUSY_ERROR : GENERIC_ERROR, ...(fields ? {fields} : {})};
       if (method !== 'GET' && (res.status === 400 || res.status === 401 || res.status === 409)) markFailed(body.fields, res.status);
       return new Response(JSON.stringify(safe), {status: res.status, statusText: res.statusText, headers: res.headers});
