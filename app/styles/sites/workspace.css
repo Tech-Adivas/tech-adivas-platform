@@ -620,3 +620,51 @@ h2{font-size:clamp(2.5rem,4vw,3.8rem)}
 /* Phone links are tapped on the move: at least 44px tall (WCAG 2.5.8 asks for 24px; 44px is comfortable) */
 .ds-page a[href^="tel:"],.dk-list a.dk-call{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 .audit-detail{font-size:.78rem;white-space:normal;word-break:break-word}.audit-chain{margin:12px 0 18px}
+
+/* Form alignment pass: one label-over-control pattern, equal-width columns, weekday chips */
+.shell .st form .ds-field,.shell .st form>label:not(:has(>input[type=checkbox])):not(:has(>input[type=radio])){display:grid;gap:6px;align-content:start;min-width:0}
+.shell .st form>label>:is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=file]),.shell .st form .ds-field :is(input,select,textarea){margin-top:0;width:100%;max-width:none;box-sizing:border-box}
+.shell .st form>label>span:not(.sr-only){font-weight:400}
+.shell .st form .ds-field>label{font-weight:600}
+.shell .st form .ds-field>label:first-child{color:var(--ds-muted);font-weight:500;font-size:.8125rem}
+.shell .st form .ds-field>small{color:var(--ds-muted)}
+.shell .st form .ds-field>input+label{margin-top:4px}
+.shell .st form button{align-self:end}
+.shell .st form>label>input[type=time],.shell .st form>label>input[type=date],.shell .st form>label>input[type=number]{max-width:none}
+form fieldset.ds-days{border:0;padding:0;margin:0;min-width:0}
+form fieldset.ds-days legend{padding:0;margin:0 0 8px;font-weight:600;font-size:.875rem;color:var(--ds-ink)}
+.ds-days__row{display:flex;flex-wrap:wrap;gap:8px}
+.shell label.ds-day:has(>input[type=checkbox]){display:inline-flex;align-items:center;justify-content:center;gap:0;min-width:56px;min-height:44px;padding:0 14px;margin:0;border:1px solid var(--ds-line);border-radius:999px;background:var(--ds-surface);color:var(--ds-text);font-weight:600;cursor:pointer;box-sizing:border-box}
+.shell label.ds-day>input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;margin:0;min-height:0}
+.shell label.ds-day:has(>input:checked){background:var(--ds-brand);border-color:var(--ds-brand);color:#fff}
+.shell label.ds-day:has(>input:focus-visible){outline:2px solid var(--ds-brand);outline-offset:2px}
+.shell .st form.ds-cert{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;align-items:start}
+.shell .st form.ds-cert>.ds-field{grid-column:auto}
+.shell .st form.ds-cert>p{grid-column:1/-1;margin:0}
+@media(max-width:700px){.shell .st form.ds-cert{grid-template-columns:1fr}}
+.shell label.ds-day:has(>input:checked),.shell label.ds-day:has(>input:checked)>span{color:#fff}
+form.bx-tt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 16px;align-items:end}
+form.bx-tt>fieldset,form.bx-tt>p,form.bx-tt>button,form.bx-tt>div{grid-column:1/-1}
+form.bx-tt>label{display:grid;gap:6px;margin:0}
+form.bx-tt>label>:is(input,select){margin-top:0;width:100%;max-width:none;box-sizing:border-box}
+.shell label.ds-day:has(>input:checked),.shell label.ds-day:has(>input:checked) span,.shell label.ds-day:has(>input:checked)>span{color:#fff!important;-webkit-text-fill-color:#fff}
+/* Plain staff forms: two even columns on desktop (was four narrow ones), one on phones */
+.shell .st>form:not([class]),.shell .st>section>form:not([class]){grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+.shell .st form:not([class]):not(.st-inline):not(.lf):not(.au-form){grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+/* File pickers: same height, radius and button style as the other fields */
+.shell input[type=file]{box-sizing:border-box;width:100%;max-width:none;min-height:48px;padding:6px 8px;border:1px dashed var(--ds-line);border-radius:10px;background:var(--ds-surface);color:var(--ds-muted);font:inherit;font-size:.875rem;cursor:pointer}
+.shell input[type=file]::file-selector-button{margin:0 12px 0 0;min-height:34px;padding:0 14px;border:1px solid var(--ds-line);border-radius:8px;background:var(--color-page);color:var(--ds-ink);font:inherit;font-weight:600;cursor:pointer}
+.shell input[type=file]:hover::file-selector-button{border-color:var(--ds-brand);color:var(--ds-brand)}
+.shell .st label>span.req-label{font-weight:inherit!important;color:inherit!important}
+form.bx-tt{align-items:start}
+form.bx-tt>label{display:block}
+form.bx-tt>label>:is(input,select){display:block;margin-top:6px}
+form.bx-tt :is(input,select),.bx-card form :is(input:not([type=checkbox]):not([type=radio]),select){height:46px;min-height:46px;box-sizing:border-box}
+/* Attendance marking: one tap per learner, colour-coded */
+.att-seg{display:inline-flex;gap:4px;padding:3px;border-radius:999px;background:var(--color-page);flex-wrap:wrap}
+.att-opt{min-height:38px;padding:0 12px;margin:0;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--ds-text,#333);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer}
+.att-opt.on{color:#fff}
+.att-opt.att-present.on{background:#1f7a46}.att-opt.att-late.on{background:#a15c00}.att-opt.att-absent.on{background:#b3261e}.att-opt.att-excused.on{background:#555e6d}
+.att-opt:focus-visible{outline:2px solid var(--ds-brand,#a01218);outline-offset:2px}
+.att-count{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.att-count button{margin-left:auto}
