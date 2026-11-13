@@ -77,6 +77,6 @@ export async function joinSession(db: Db, actor: Actor | null, sessionId: string
   if (learner && now > ends + JOIN_LATE_MS) throw new Denied(409, 'This class has ended.');
   if (learner) await db.prepare('INSERT INTO session_joins(session_id,student_id,first_joined,last_joined,clicks) VALUES(?,?,?,?,1) ON CONFLICT(session_id,student_id) DO UPDATE SET last_joined=EXCLUDED.last_joined,clicks=session_joins.clicks+1').bind(sessionId, actor.id, now, now).run();
   // Classes made with a Google Meet link (lib/live-meet.ts) also record attendance on the first join: present, or late after the first 10 minutes. A trainer's own mark is never overwritten.
-  if (learner && s.meet_source) await db.prepare("INSERT INTO attendance(session_id,student_id,status,marked_by,marked_at,source) VALUES(?,?,?,?,?,'join') ON CONFLICT(session_id,student_id) DO NOTHING").bind(sessionId, actor.id, now > starts + 600_000 ? 'late' : 'present', actor.id, now).run();
+  if (learner && s.meet_source) await db.prepare("INSERT INTO attendance(session_id,student_id,status,marked_by,marked_at,source,time_in) VALUES(?,?,?,?,?,'join',?) ON CONFLICT(session_id,student_id) DO UPDATE SET time_in=COALESCE(attendance.time_in,EXCLUDED.time_in) WHERE attendance.status IN ('present','late')").bind(sessionId, actor.id, now > starts + 600_000 ? 'late' : 'present', actor.id, now, now).run();
   return {url: s.url as string, host: hostOf(s.url)};
 }
