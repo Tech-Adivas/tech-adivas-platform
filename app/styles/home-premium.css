@@ -255,3 +255,126 @@ html[data-surface] .ui-home .ui-routes>li:nth-child(4){background:linear-gradien
 @media (max-width:560px){.ui-spot__mods{grid-template-columns:repeat(2,minmax(0,1fr))}.ui-spot__cta{flex-wrap:wrap}}
 .ui-home .ui-spot h2{color:#fff!important}
 .ui-home .ui-spot .ui-spot__sub{color:#e3d6fa!important}
+
+/* Hero carousel: slides share one grid cell so the panel never changes height; the inactive ones fade out and cannot be focused */
+.ui-car{display:grid;gap:14px;min-width:0}
+.ui-car__stage{display:grid}
+.ui-car__slide{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.ui-car__slide.on{opacity:1;visibility:visible}
+.ui-car__slide>.ui-spot{height:100%}
+.ui-car__ctl{display:flex;align-items:center;justify-content:center;gap:6px}
+.ui-car__btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:background .18s,border-color .18s}
+.ui-car__btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5)}
+.ui-car__btn:focus-visible,.ui-car__dot:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ui-car__pause{margin-left:6px}
+.ui-car__dots{display:flex;align-items:center}
+.ui-car__dot{display:grid;place-items:center;width:30px;height:44px;padding:0;border:0;background:transparent;cursor:pointer}
+.ui-car__dot span{display:block;width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.4);transition:width .25s,background .25s}
+.ui-car__dot.on span{width:26px;background:#fff}
+@media (prefers-reduced-motion:reduce){.ui-car__slide,.ui-car__dot span,.ui-car__btn{transition:none}}
+.ui-car__slide>.ui-spot{display:flex;flex-direction:column}
+.ui-car__slide>.ui-spot .ui-spot__foot{margin-top:auto;padding-top:14px}
+
+/* Hero art: the network sits behind the programme card, showing through the glass; decorative, and still for reduced motion */
+.ui-heroart{position:relative;isolation:isolate;min-width:0}
+.ui-heroart>.hn{position:absolute;z-index:-1;pointer-events:none;inset:-64px -48px;width:calc(100% + 96px);height:calc(100% + 128px)}
+.hn-edge{fill:none;stroke:rgba(255,255,255,.2);stroke-width:1.2}
+.hn-flow{stroke:#ff9fd0;stroke-opacity:.85;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:2 12;animation:hn-dash 2.6s linear infinite}
+.hn-dot{fill:rgba(255,255,255,.55);animation:hn-twinkle 4.2s ease-in-out infinite}
+.hn-halo{fill:none;stroke:url(#hn-ring);stroke-opacity:.5;stroke-width:1.2}
+.hn-disc{fill:rgba(18,14,48,.62);stroke:rgba(255,255,255,.35);stroke-width:1.2}
+.hn-ico{color:#fff;stroke:#fff}
+.hn-ico svg{stroke:#fff}
+.hn-node{transform-box:fill-box;transform-origin:center;animation:hn-float 6.5s ease-in-out infinite}
+@keyframes hn-dash{to{stroke-dashoffset:-56}}
+@keyframes hn-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes hn-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@media (max-width:900px){.ui-heroart>.hn{inset:-40px -24px;width:calc(100% + 48px);height:calc(100% + 80px);opacity:.8}}
+@media (prefers-reduced-motion:reduce){.hn-flow,.hn-dot,.hn-node{animation:none}}
+
+/* Hero AI backdrop (neural mesh, model-core rings, circuit traces) */
+.ui-home .ui-phero>.hb{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hb-link{stroke:rgba(190,170,255,.2);stroke-width:1;animation:hb-link 8s ease-out infinite}
+.hb-pulse{stroke:#ff8fcb;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:6 140;animation:hb-run 4.5s linear infinite}
+.hb-node{fill:#c9bbff;opacity:.55;transform-box:fill-box;transform-origin:center;animation:hb-node 8s ease-out infinite}
+.hb-node--hot{fill:#ff7cc0}
+.hb-ring{fill:none;stroke:rgba(255,255,255,.1);stroke-width:1;stroke-dasharray:3 9}
+.hb-ring--b{stroke:rgba(255,140,200,.16);stroke-dasharray:none}
+.hb-orbit{transform-box:view-box;transform-origin:1090px 360px;animation:hb-spin 30s linear infinite}
+.hb-sat{fill:#ffb3dc;filter:drop-shadow(0 0 6px #ff4fa3)}.hb-sat--b{fill:#9fd8ff;filter:drop-shadow(0 0 5px #5ab8ff)}
+.hb-hub{fill:#fff;filter:drop-shadow(0 0 14px #ff4fa3)}
+.hb-hub-ring{fill:none;stroke:#ff8fcb;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:hb-emit 8s ease-out infinite}
+.hb-glow{transform-box:fill-box;transform-origin:center;animation:hb-breathe 8s ease-in-out infinite}
+.hb-arc{fill:none;stroke:#7fd0ff;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;opacity:0;animation:hb-arc 8s ease-in-out infinite}
+.hb-trace{fill:none;stroke:rgba(120,200,255,.28);stroke-width:1.2}
+@keyframes hb-spin{to{transform:rotate(360deg)}}
+@keyframes hb-node{0%{opacity:.5;transform:scale(1)}6%{opacity:1;transform:scale(2.6);filter:drop-shadow(0 0 8px #ff6fb8)}22%,100%{opacity:.55;transform:scale(1)}}
+@keyframes hb-link{0%{stroke:rgba(190,170,255,.18)}6%{stroke:rgba(255,150,210,.75)}24%,100%{stroke:rgba(190,170,255,.18)}}
+@keyframes hb-emit{0%{opacity:.9;transform:scale(1)}55%,100%{opacity:0;transform:scale(70)}}
+@keyframes hb-breathe{50%{transform:scale(1.08);opacity:.85}}
+@keyframes hb-arc{0%{stroke-dashoffset:900;opacity:0}15%{opacity:.8}50%{stroke-dashoffset:0;opacity:.7}75%,100%{stroke-dashoffset:-900;opacity:0}}
+@keyframes hb-run{to{stroke-dashoffset:-146}}
+@keyframes hb-tw{50%{opacity:.25}}
+@media (max-width:900px){.ui-home .ui-phero>.hb{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.hb-pulse,.hb-node,.hb-link,.hb-orbit,.hb-hub-ring,.hb-glow,.hb-arc{animation:none}.hb-arc{opacity:.35;stroke-dashoffset:0}}
+
+/* Hero: real problems AI can help with */
+.ui-prob{margin-top:22px;max-width:560px;padding:14px 16px 12px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ui-prob__lead{display:block;margin-bottom:8px;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ff9fd0}
+.ui-prob__stack{display:grid}
+.ui-prob__stack{min-height:64px}
+.ui-prob__item{display:flex;gap:12px;align-items:flex-start;animation:ui-prob-in .5s ease-out}
+@keyframes ui-prob-in{from{opacity:0;transform:translateY(8px)}}
+.ui-prob__ico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,79,163,.18);color:#ffb3dc}
+.ui-prob__item b{display:block;font-size:.98rem;line-height:1.35;font-weight:700}
+.ui-prob__item span:not(.ui-prob__ico){display:block;margin-top:2px;font-size:.88rem;line-height:1.4;opacity:.82}
+.ui-prob__dots{display:flex;gap:6px;margin-top:10px}
+.ui-prob__dots button{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer;position:relative}
+.ui-prob__dots button::after{content:"";position:absolute;inset:8px 3px;border-radius:4px;background:rgba(255,255,255,.3)}
+.ui-prob__dots button.is-on::after{background:#ff7cc0}
+@media (prefers-reduced-motion:reduce){.ui-prob__item{animation:none}}
+
+/* Problem scenes: animated pictures instead of icons */
+.ui-prob__item{flex-direction:column;gap:8px}
+.ui-prob__scene{width:100%;height:auto;max-height:118px;display:block;border-radius:12px;background:rgba(255,255,255,.04)}
+.ui-prob__stack{min-height:182px}
+.ui-prob__scene .pv-chip{fill:rgba(255,79,163,.22);stroke:#ff8fcb;stroke-width:1.4}
+.ui-prob__scene .pv-spark{fill:#fff}
+.ui-prob__scene .pv-ring{fill:none;stroke:#ff8fcb;stroke-width:1.4;transform-box:fill-box;transform-origin:center;animation:pv-ring 2.4s ease-out infinite}
+.ui-prob__scene .pv-flow path{fill:none;stroke:#b9a8ff;stroke-width:2;stroke-linecap:round;stroke-dasharray:3 7;animation:pv-flow 1s linear infinite}
+.ui-prob__scene .pv-leaf{fill:#3fae6a;opacity:.9}.ui-prob__scene .pv-leaf--ok{fill:#46d08a}
+.ui-prob__scene .pv-vein{fill:none;stroke:#1b6b3d;stroke-width:1.6;stroke-linecap:round}
+.ui-prob__scene .pv-spot{fill:#c0623a;animation:pv-blink 3s ease-in-out infinite}
+.ui-prob__scene .pv-box{fill:none;stroke:#ff7cc0;stroke-width:1.5;stroke-dasharray:4 3;opacity:0;animation:pv-box 3s ease-in-out infinite}
+.ui-prob__scene .pv-scan{fill:#7fd0ff;opacity:.85;animation:pv-scan 3s ease-in-out infinite}
+.ui-prob__scene .pv-doc{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.35);stroke-width:1}
+.ui-prob__scene .pv-line{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2.2;stroke-linecap:round}
+.ui-prob__scene .pv-type{stroke-dasharray:40;animation:pv-type 3s ease-in-out infinite}
+.ui-prob__scene .pv-okc{fill:#46d08a}
+.ui-prob__scene .pv-tick{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ui-prob__scene .pv-person{fill:#c9bbff}.ui-prob__scene .pv-person--urgent{fill:#ff5d73}
+.ui-prob__scene .pv-body{fill:rgba(201,187,255,.5)}
+.ui-prob__scene .pv-bubble{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.4);stroke-width:1}
+.ui-prob__scene .pv-warn{fill:#ff5d73}.ui-prob__scene .pv-bang{stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.ui-prob__scene .pv-shield{fill:#46d08a;opacity:.92}
+.ui-prob__scene .pv-cloud{fill:rgba(190,205,235,.55)}
+.ui-prob__scene .pv-rain{fill:none;stroke:#7fd0ff;stroke-width:2.4;stroke-linecap:round;animation:pv-rain 1s linear infinite}
+.ui-prob__scene .pv-bell{fill:#ffb347}
+.ui-prob__scene .pv-wave{fill:none;stroke:#ffb347;stroke-width:2;stroke-linecap:round;animation:pv-wave 1.6s ease-out infinite}.ui-prob__scene .pv-wave--b{animation-delay:.4s}
+.ui-prob__scene .pv-glyph{fill:#fff;font:700 24px system-ui,sans-serif}
+.ui-prob__scene .pv-pop{transform-box:fill-box;transform-origin:center;animation:pv-pop 3s ease-out infinite}
+.ui-prob__scene .pv-jump{animation:pv-jump 3s ease-in-out infinite}
+.ui-prob__scene .pv-shake{animation:pv-shake 3s ease-in-out infinite}
+@keyframes pv-ring{0%{opacity:.8;transform:scale(.7)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes pv-flow{to{stroke-dashoffset:-20}}
+@keyframes pv-blink{50%{opacity:.35}}
+@keyframes pv-box{0%,25%{opacity:0}40%,75%{opacity:1}100%{opacity:0}}
+@keyframes pv-scan{0%{transform:translateX(0)}60%,100%{transform:translateX(64px)}}
+@keyframes pv-type{0%{stroke-dashoffset:40}50%,100%{stroke-dashoffset:0}}
+@keyframes pv-pop{0%,30%{opacity:0;transform:scale(.6)}45%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes pv-jump{0%,30%{transform:translateX(64px)}55%,100%{transform:translateX(0)}}
+@keyframes pv-shake{0%,40%{transform:translateX(0)}10%{transform:translateX(-2px)}20%{transform:translateX(2px)}60%,100%{opacity:.55}}
+@keyframes pv-rain{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(10px);opacity:0}}
+@keyframes pv-wave{0%{opacity:0}30%{opacity:1}100%{opacity:0;transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.ui-prob__scene *{animation:none!important}.ui-prob__scene .pv-pop{opacity:1}.ui-prob__scene .pv-box{opacity:1}}
+.ui-prob{width:min(560px,100%);box-sizing:border-box}

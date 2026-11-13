@@ -112,6 +112,7 @@ const classification: Record<string, Row> = {
   'c-c-foundation-advanced-combined-programme': [PC, 'programming', 'intermediate'],
   'frontend-development-with-ai': [PC, 'programming', 'intermediate'],
   'generative-ai': [PC, 'ai-data', 'intermediate'],
+  'forward-deployed-ai-engineering': [PC, 'ai-data', 'advanced'],
   'data-analytics-power-bi': [PC, 'ai-data', 'intermediate'],
   'cyber-security': [PC, 'hardware-security', 'intermediate'],
   'linux-administration': [PC, 'cloud-devops', 'intermediate'],
@@ -176,6 +177,13 @@ export const groupOf = (c: {subject: string; title: string}): CourseGroup => c.s
 const SCHOOL_EXTRA: ReadonlySet<string> = new Set(['java-full-stack-ai', 'python-full-stack-genai', 'mern-full-stack', 'frontend-development-with-ai', 'cloud-devops']);
 export const PUBLIC_HIDDEN: ReadonlySet<string> = new Set(courses.filter(c => !(groupOf(c) === 'ai' || SCHOOL_EXTRA.has(c.id))).map(c => c.id));
 export const isPublicCourse = (id: string) => !PUBLIC_HIDDEN.has(id);
+/** The AI courses a visitor should meet first, in this order; any other AI course follows in catalogue order. */
+const AI_PRIORITY = ['forward-deployed-ai-engineering', 'generative-ai', 'ai-agents-builder', 'rag-quality-evaluation', 'ai-security-reliability', 'ai-machine-learning', 'ai-workflow-automation', 'ai-prompt-engineering'];
+/** Default order for the public course list: AI courses first (the priority ones in the order above), then full-stack and cloud engineering, each otherwise in catalogue order. */
+export function aiFirst<T extends {id: string; subject: string; title: string}>(list: readonly T[]): T[] {
+  const rank = (c: T) => { const i = AI_PRIORITY.indexOf(c.id); return groupOf(c) === 'ai' ? (i >= 0 ? i : AI_PRIORITY.length) : AI_PRIORITY.length + 1; };
+  return list.map((c, i) => [c, i] as const).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
 /** What visitors can see on the school site. */
 export const publicCourses: Course[] = courses.filter(c => isPublicCourse(c.id));
 export const publicCourseById = (id: string) => publicCourses.find(c => c.id === id);

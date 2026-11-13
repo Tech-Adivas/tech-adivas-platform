@@ -1,3 +1,5 @@
+import {HeroBackdrop} from './hero-backdrop';
+import {HeroProblems} from './hero-problems';
 import {Monitor, Building2, BookOpen, FlaskConical, BadgeCheck, MonitorCheck, ArrowRight, Brain, CodeXml, ChartColumn, Cloud} from 'lucide-react';
 import {EducationHeader, EducationFooter} from './education';
 import {PathFinderUi} from './path-finder-ui';
@@ -6,6 +8,8 @@ import {TrackView} from './track';
 import {PathwaySelector} from './next-hero';
 import {pathwayRecs} from '@/lib/pathway-recs';
 import {ProgrammeSpotlight} from './programme-spotlight';
+import {HeroCarousel} from './hero-carousel';
+import {CourseSlide} from './course-slide';
 import {levelLabel, durationLabel} from '@/lib/taxonomy';
 import {SampleActivity} from './sample-activity';
 import {finderCourses, startCards} from '@/lib/finder-data';
@@ -61,15 +65,22 @@ export async function SchoolHome() {
     <EducationHeader />
     <TrackView name="home_view" />
     <main id="main" className="ui ui-home">
-      <header className="ui-phero ui-phero--split"><div className="ui-phero__in">
+      <header className="ui-phero ui-phero--split"><HeroBackdrop /><div className="ui-phero__in">
         <div className="ui-hero__copy">
           <p className="ui-eyebrow">ADIVAS School of Future Technologies</p>
           <h1 id="sh-h1">Build AI systems that work. <span className="ui-grad">Then defend them.</span></h1>
           <p className="ui-lede">Hands-on programmes in applied AI and engineering. Solve real problems, build systems that run, explain your decisions.</p>
           <div className="ui-actions"><a className="ui-btn" href="/school/diagnostic">Take the diagnostic</a><WhatsAppCta kind="hero" label="Get Fees &amp; Batch Details" className="ui-btn ui-btn--wa" /></div>
           <p className="ui-hero__meta"><a href="#pathways">Explore the four pathways</a></p>
+          <HeroProblems />
         </div>
-        <ProgrammeSpotlight />
+        <div className="ui-heroart">
+        <HeroCarousel labels={['Forward Deployed AI Engineering', 'Agentic Software Engineering programme', 'Applied Generative AI with Python']}>
+            <CourseSlide id="forward-deployed-ai-engineering" tag="New course" chip="Syllabus in review" blurb="Scope, build, test, secure and hand over an AI service for a client." />
+            <ProgrammeSpotlight />
+            <CourseSlide id="generative-ai" tag="Popular course" blurb="Build and test a grounded Python AI assistant with human approval." />
+          </HeroCarousel>
+        </div>
         <dl className="ui-fact" aria-label="The flagship programme at a glance">{stats.map(x => <div key={x.l}><dt>{x.l}</dt><dd>{x.n}</dd><dd className="ui-fact__d">{x.d}</dd></div>)}</dl>
       </div></header>
 
