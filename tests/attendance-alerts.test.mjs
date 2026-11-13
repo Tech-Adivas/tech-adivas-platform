@@ -59,3 +59,11 @@ test('arrival and departure times are optional, kept with the mark, validated an
   row = (await ops.attendanceSessionSheet(db, as('t1'), sess[0])).learners.find(l => l.student_id === 'l1'); assert.equal(row.time_in, null); assert.equal(row.time_out, null);
   assert.equal(ops.minutesAttended(1, 2, null, 5), null);
 });
+
+test('trainers always see the Take attendance button; a class that is too far ahead shows when marking opens', async () => {
+  const {readFileSync} = await import('node:fs');
+  const page = readFileSync('app/trainer/batch/[id]/page.tsx', 'utf8');
+  assert.match(page, /<span className="att-soon"><button type="button" disabled[^>]*>Take attendance<\/button>/);
+  assert.match(page, /Opens at \{fmtDateTime\(s\.starts - 6 \* 3600_000\)\}/);
+  assert.match(readFileSync('app/attendance-board.tsx', 'utf8'), /Marking opens \{fmtDateTime\(c\.starts - 6 \* 3600_000\)\}/);
+});
