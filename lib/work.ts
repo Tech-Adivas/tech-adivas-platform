@@ -143,8 +143,9 @@ export async function staffWork(db: Db, actor: Actor | null) {
   const scope = actor!.role === 'trainer' ? 'AND EXISTS (SELECT 1 FROM teaching t WHERE t.staff_id=? AND t.course_id=i.course_id)' : '', bind = actor!.role === 'trainer' ? [actor!.id] : [];
   const items = (await db.prepare(`SELECT i.*,c.title AS course,b.code AS batch,
       (SELECT count(*) FROM work_submissions s WHERE s.item_id=i.id AND s.status='submitted')::int AS waiting,
+      (SELECT min(s.created) FROM work_submissions s WHERE s.item_id=i.id AND s.status='submitted') AS oldest_waiting,
       (SELECT count(DISTINCT s.student_id) FROM work_submissions s WHERE s.item_id=i.id)::int AS learners
-    FROM work_items i JOIN courses c ON c.id=i.course_id LEFT JOIN batches b ON b.id=i.batch_id WHERE i.status<>'archived' ${scope} ORDER BY i.created DESC LIMIT 300`).bind(...bind).all<any>()).results.map(r => ({...itemRow(r), waiting: num(r.waiting), learners: num(r.learners)}));
+    FROM work_items i JOIN courses c ON c.id=i.course_id LEFT JOIN batches b ON b.id=i.batch_id WHERE i.status<>'archived' ${scope} ORDER BY i.created DESC LIMIT 300`).bind(...bind).all<any>()).results.map(r => ({...itemRow(r), waiting: num(r.waiting), oldestWaiting: r.oldest_waiting == null ? null : num(r.oldest_waiting), learners: num(r.learners)}));
   const courses = (await db.prepare(`SELECT c.id,c.title FROM courses c WHERE ${actor!.role === 'trainer' ? 'EXISTS (SELECT 1 FROM teaching t WHERE t.staff_id=? AND t.course_id=c.id)' : '1=1'} ORDER BY c.title`).bind(...bind).all<any>()).results;
   const batches = (await db.prepare(`SELECT b.id,b.code,b.course_id FROM batches b WHERE b.status IN ('planned','open','running') ${actor!.role === 'trainer' ? 'AND b.trainer_id=?' : ''} ORDER BY b.code`).bind(...bind).all<any>()).results;
   return {items, courses, batches};
