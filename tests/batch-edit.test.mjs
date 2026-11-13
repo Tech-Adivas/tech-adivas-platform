@@ -72,3 +72,12 @@ test('a closed batch cannot be edited', async () => {
   await ops.setBatchStatus(db, as('sa'), b1, 'cancelled');
   await denied(ops.updateBatch(db, as('sa'), b1, {...base, code: 'B-ONE-X'}), 409, /closed/);
 });
+
+test('rooms: an unused room can be deleted; a room that classes used is kept; only operations staff may delete', async () => {
+  const spare = (await ops.createRoom(db, as('sa'), {name: 'Spare', kind: 'classroom', capacity: 8})).id;
+  await denied(ops.deleteRoom(db, as('t1'), {id: spare}), 403); await denied(ops.deleteRoom(db, as('sa'), {id: 'nope'}), 404);
+  await denied(ops.deleteRoom(db, as('sa'), {id: both}), 409, /kept for the records/);
+  await ops.deleteRoom(db, as('sa'), {id: spare});
+  assert.equal((await pg.query('SELECT count(*)::int n FROM rooms WHERE id=$1', [spare])).rows[0].n, 0);
+  assert.equal((await pg.query('SELECT count(*)::int n FROM rooms WHERE id=$1', [both])).rows[0].n, 1);
+});

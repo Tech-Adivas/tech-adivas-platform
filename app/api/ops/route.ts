@@ -50,6 +50,7 @@ export async function POST(request: Request) {
       case 'create-batch': return json(await ops.createBatch(db, actor, b as any));
       case 'update-batch': return json(await ops.updateBatch(db, actor, s(b.batchId), b as any));
       case 'delete-batch': return json(await ops.deleteBatch(db, actor, s(b.batchId)));
+      case 'delete-room': return json(await ops.deleteRoom(db, actor, b as any));
       case 'update-room': return json(await ops.updateRoom(db, actor, b as any));
       case 'batch-status': return json(await ops.setBatchStatus(db, actor, s(b.batchId), s(b.status)));
       case 'add-member': return json(await ops.addMember(db, actor, s(b.batchId), s(b.studentId)));

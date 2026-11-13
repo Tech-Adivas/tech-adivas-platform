@@ -52,6 +52,20 @@ export async function removeAnnouncement(db: Db, actor: Actor | null, id: unknow
   return {ok: true, retracted};
 }
 
+/** Correct the wording of an announcement. The audience cannot change; learners who already received it see the corrected text, and nobody is notified again. */
+export async function editAnnouncement(db: Db, actor: Actor | null, id: unknown, i: {title: unknown; body: unknown}, now = Date.now()) {
+  await requirePermission(db, actor, 'announcements.post');
+  const a = typeof id === 'string' ? await db.prepare('SELECT id,author_id,title,body,removed_at FROM announcements WHERE id=?').bind(id).first<any>() : null;
+  if (!a) throw new Denied(404, 'Announcement not found.');
+  if (a.removed_at) throw new Denied(409, 'A removed announcement cannot be edited.');
+  if (a.author_id !== actor!.id && !await can(db, actor, 'batches.manage')) throw new Denied(403, 'You can edit only your own announcements.');
+  const v = assertValid(V.check({title: V.line(i.title, 3, 150, 'The title'), body: V.paragraph(i.body, 1, 3000, 'The message')})).values;
+  await db.prepare('UPDATE announcements SET title=?,body=? WHERE id=?').bind(v.title, v.body, a.id).run();
+  await db.prepare('UPDATE notifications SET title=?,body=? WHERE dedupe_key=?').bind(v.title, v.body.slice(0, 200), `announcement:${a.id}`).run();
+  await audit(db, actor!, 'announcement-edit', a.id, {was: a.title});
+  return {ok: true};
+}
+
 /** What the signed-in learner may read: their batches' announcements and the all-learner ones, newest first. */
 export async function learnerAnnouncements(db: Db, actor: Actor | null, limit = 10) {
   if (!actor || actor.role !== 'learner') throw new Denied(403, 'Sign in as a learner to read announcements.');

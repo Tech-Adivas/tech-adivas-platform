@@ -1,5 +1,5 @@
 import {database, sessionActor} from '@/lib/security';
-import {learnerAnnouncements, postAnnouncement, removeAnnouncement, staffAnnouncements} from '@/lib/announcements';
+import {learnerAnnouncements, editAnnouncement, postAnnouncement, removeAnnouncement, staffAnnouncements} from '@/lib/announcements';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +16,7 @@ export async function POST(request: Request) {
     if (process.env.APP_SURFACE === 'engineering') return json({error: 'Not found.'}, 404);
     const b = await readJson(request, 8192), db = database(), actor = await sessionActor();
     if (b.action === 'post') return json(await postAnnouncement(db, actor, {batchId: b.batchId, title: b.title, body: b.body}));
+    if (b.action === 'edit') return json(await editAnnouncement(db, actor, b.id, {title: b.title, body: b.body}));
     if (b.action === 'remove') return json(await removeAnnouncement(db, actor, b.id));
     return json({error: 'Unknown operation.'}, 400);
   } catch (e) { return fail(e); }

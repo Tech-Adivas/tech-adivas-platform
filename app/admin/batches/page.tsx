@@ -57,7 +57,8 @@ function RoomsDialog({rooms, onClose, call}: {rooms: any[]; onClose: () => void;
     <div className="bx-table"><table><thead><tr><th>Room</th><th>Type</th><th>Seats</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>
       {rooms.map(r => edit === r.id ? <tr key={r.id}><td colSpan={5}>{row(r)}</td></tr> : <tr key={r.id} className={r.active ? '' : 'off'}><td><strong>{r.name}</strong></td><td>{roomLabel(r.kind)}</td><td>{r.capacity}</td><td>{r.active ? <Chip tone="ok">In use</Chip> : <Chip>Out of use</Chip>}</td>
         <td className="bx-row-actions"><button className="bx-link" onClick={() => setEdit(r.id)}><Pencil size={14} /> Edit</button>
-          <button className="bx-link" onClick={() => void call({action: 'update-room', id: r.id, name: r.name, kind: r.kind, capacity: r.capacity, active: !r.active}, r.active ? 'Room taken out of use.' : 'Room back in use.')}>{r.active ? 'Take out of use' : 'Put back in use'}</button></td></tr>)}
+          <button className="bx-link" onClick={() => void call({action: 'update-room', id: r.id, name: r.name, kind: r.kind, capacity: r.capacity, active: !r.active}, r.active ? 'Room taken out of use.' : 'Room back in use.')}>{r.active ? 'Take out of use' : 'Put back in use'}</button>
+          <button className="bx-link" onClick={() => { if (confirm(`Delete room ${r.name}? This works only for a room that no class has used.`)) void call({action: 'delete-room', id: r.id}, 'Room deleted.'); }}>Delete</button></td></tr>)}
       {!rooms.length && <tr><td colSpan={5} className="bx-muted">No rooms yet.</td></tr>}
     </tbody></table></div>
     <h3>Add a room or lab</h3>{row()}

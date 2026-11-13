@@ -56,6 +56,18 @@ test('learners read only their batch\'s and the all-learner announcements; remov
   assert.equal(await n("SELECT count(*)::int n FROM announcements WHERE id=$1", [id]), 1, 'it is kept for the audit trail');
 });
 
+test('an announcement can be edited by its author or operations staff; the audience stays, removed ones cannot be edited, learners see the corrected wording', async () => {
+  const {id} = await AN.postAnnouncement(db, as('t1'), {batchId: 'b1', title: 'Class at 10', body: 'Bring your laptop.'});
+  await denied(AN.editAnnouncement(db, as('t2'), id, {title: 'Class at 11', body: 'Bring your laptop.'}), 403); await denied(AN.editAnnouncement(db, as('l1'), id, {title: 'Class at 11', body: 'x'}), 403);
+  await denied(AN.editAnnouncement(db, as('t1'), 'nope', {title: 'Class at 11', body: 'x'}), 404);
+  await assert.rejects(AN.editAnnouncement(db, as('t1'), id, {title: 'ab', body: 'x'}));
+  await AN.editAnnouncement(db, as('t1'), id, {title: 'Class at 11', body: 'Bring your laptop and charger.'});
+  const seen = (await AN.learnerAnnouncements(db, as('l1'))).find(a => a.id === id); assert.equal(seen.title, 'Class at 11'); assert.equal(seen.body, 'Bring your laptop and charger.');
+  assert.equal((await pg.query("SELECT batch_id FROM announcements WHERE id=$1", [id])).rows[0].batch_id, 'b1', 'the audience does not change');
+  assert.equal((await pg.query("SELECT count(*)::int n FROM notifications WHERE dedupe_key=$1 AND title='Class at 11'", [`announcement:${id}`])).rows[0].n > 0, true, 'the notification shows the corrected title');
+  await AN.removeAnnouncement(db, as('t1'), id); await denied(AN.editAnnouncement(db, as('t1'), id, {title: 'Class at 12', body: 'x'}), 409);
+});
+
 test('staff view: a trainer sees their batches and posts; operations staff see everything and can broadcast', async () => {
   const t = await AN.staffAnnouncements(db, as('t1')); assert.deepEqual(t.batches.map(b => b.code), ['CB-1']); assert.equal(t.canBroadcast, false); assert.ok(t.posted.every(p => p.author === 'Name T1'));
   const a = await AN.staffAnnouncements(db, as('a1')); assert.deepEqual(a.batches.map(b => b.code), ['CB-1', 'CB-2']); assert.equal(a.canBroadcast, true);
