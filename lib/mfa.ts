@@ -38,6 +38,17 @@ export function hotp(secret: Buffer, counter: number, digits = 6): string {
   return String(code).padStart(digits, '0');
 }
 export const timeStep = (ms: number, step = 30) => Math.floor(ms / 1000 / step);
+/**
+ * Why a six-digit code did not work, for a helpful message: "used" (it is a real code from a step that was already used, or the one used at setup, so wait for the next one),
+ * "drift" (it is a real code but for a moment more than a minute away, so the phone's clock is off), or null (just wrong). Nothing is accepted because of this.
+ */
+export function explainWrongCode(secret: Buffer, code: string, nowMs: number, lastStep = 0): 'used' | 'drift' | null {
+  if (!/^\d{6}$/.test(code)) return null;
+  const now = timeStep(nowMs);
+  for (let d = -1; d <= 1; d++) if (hotp(secret, now + d) === code && now + d <= lastStep) return 'used';
+  for (let d = -20; d <= 20; d++) if (Math.abs(d) > 1 && hotp(secret, now + d) === code) return 'drift';
+  return null;
+}
 /** Returns the matching time step (within +-1 step of clock drift) that is newer than lastStep, or null. */
 export function verifyTotp(secret: Buffer, code: string, nowMs: number, lastStep = 0): number | null {
   if (!/^\d{6}$/.test(code)) return null;
@@ -64,19 +75,31 @@ export function decryptSecret(blob: string, key: Buffer): Buffer {
 
 // ---- service --------------------------------------------------------------------------------------------------------------
 export const ISSUER = 'ADIVAS';
+export const SETUP_KEEP_MS = 15 * 60_000;
+const otpUri = (email: string, b32: string) => `otpauth://totp/${ISSUER}:${encodeURIComponent(email)}?secret=${b32}&issuer=${ISSUER}&algorithm=SHA1&digits=6&period=30`;
 export async function mfaEnabled(db: Db, userId: string) {
   return !!await db.prepare('SELECT 1 AS ok FROM mfa_secrets WHERE user_id=? AND enabled=1').bind(userId).first();
 }
 
 export async function startSetup(db: Db, userId: string, email: string, key: Buffer = keyFromEnv()) {
   if (await mfaEnabled(db, userId)) throw new Denied(409, 'Multi-factor authentication is already on for this account.');
+  // An unconfirmed key that was made a few minutes ago is shown again, not replaced: opening the setup page twice (a refresh, a second tab, the phone and the laptop) must not
+  // leave the authenticator app holding a key the server has already thrown away, which made every code "not correct".
+  const pending = await db.prepare('SELECT secret_enc,created FROM mfa_secrets WHERE user_id=? AND enabled=0').bind(userId).first<any>();
+  if (pending && Date.now() - Number(pending.created) < SETUP_KEEP_MS) { const b32 = base32Encode(decryptSecret(pending.secret_enc, key)); return {secret: b32, uri: otpUri(email, b32)}; }
   const secret = randomBytes(20);
   await db.prepare('INSERT INTO mfa_secrets(user_id,secret_enc,enabled,last_step,created) VALUES(?,?,0,0,?) ON CONFLICT(user_id) DO UPDATE SET secret_enc=EXCLUDED.secret_enc,enabled=0,last_step=0,created=EXCLUDED.created')
     .bind(userId, encryptSecret(secret, key), Date.now()).run();
   const b32 = base32Encode(secret);
-  return {secret: b32, uri: `otpauth://totp/${ISSUER}:${encodeURIComponent(email)}?secret=${b32}&issuer=${ISSUER}&algorithm=SHA1&digits=6&period=30`};
+  return {secret: b32, uri: otpUri(email, b32)};
 }
 
+/** What to tell the person when a code did not work: the likely reason, so they do not just retry the same thing. */
+export function wrongCodeMessage(reason: 'used' | 'drift' | null | undefined): string {
+  if (reason === 'used') return 'That code was already used. Wait for the app to show a new code (every 30 seconds) and enter that one.';
+  if (reason === 'drift') return "That code is from a different time: your phone's clock looks out of step. Turn on automatic date and time on your phone (in Google Authenticator: Settings, Time correction for codes, Sync now), then try again.";
+  return 'That code is not correct. Make sure you are using the entry for this account, and that you type the newest code shown.';
+}
 const newRecoveryCode = () => { const h = randomBytes(5).toString('hex'); return `${h.slice(0, 5)}-${h.slice(5)}`; };
 const normalise = (c: string) => c.trim().toLowerCase().replace(/\s+/g, '');
 
@@ -84,8 +107,8 @@ const normalise = (c: string) => c.trim().toLowerCase().replace(/\s+/g, '');
 export async function confirmSetup(db: Db, userId: string, code: string, key: Buffer = keyFromEnv(), now = Date.now()) {
   const row = await db.prepare('SELECT secret_enc,enabled FROM mfa_secrets WHERE user_id=?').bind(userId).first<any>();
   if (!row || row.enabled) throw new Denied(409, 'Start setup first.');
-  const step = verifyTotp(decryptSecret(row.secret_enc, key), String(code), now, 0);
-  if (step === null) throw new Denied(400, 'That code is not correct. Check the time on your phone and try again.');
+  const secret = decryptSecret(row.secret_enc, key), step = verifyTotp(secret, String(code), now, 0);
+  if (step === null) throw new Denied(400, wrongCodeMessage(explainWrongCode(secret, String(code), now, 0)));
   const codes = Array.from({length: 8}, newRecoveryCode);
   await db.batch([
     db.prepare('UPDATE mfa_secrets SET enabled=1,last_step=? WHERE user_id=?').bind(step, userId),
@@ -97,17 +120,17 @@ export async function confirmSetup(db: Db, userId: string, code: string, key: Bu
 }
 
 /** Verifies a login code (TOTP or one recovery code). A TOTP code works once; a recovery code works once. */
-export async function verifyLogin(db: Db, userId: string, input: string, key: Buffer = keyFromEnv(), now = Date.now()) {
+export async function verifyLogin(db: Db, userId: string, input: string, key: Buffer = keyFromEnv(), now = Date.now()): Promise<{ok: boolean; recovery: boolean; reason?: 'used' | 'drift' | null}> {
   const row = await db.prepare('SELECT secret_enc,last_step FROM mfa_secrets WHERE user_id=? AND enabled=1').bind(userId).first<any>();
   if (!row) throw new Denied(409, 'Multi-factor authentication is not set up.');
   const code = input.trim();
   if (/^\d{6}$/.test(code)) {
-    const step = verifyTotp(decryptSecret(row.secret_enc, key), code, now, Number(row.last_step));
+    const secret = decryptSecret(row.secret_enc, key), step = verifyTotp(secret, code, now, Number(row.last_step));
     if (step !== null) {
       const r = await db.prepare('UPDATE mfa_secrets SET last_step=? WHERE user_id=? AND last_step<?').bind(step, userId, step).run();   // atomic: a replayed code changes nothing
       if (r.meta.changes) return {ok: true, recovery: false};
     }
-    return {ok: false, recovery: false};
+    return {ok: false, recovery: false, reason: explainWrongCode(secret, code, now, Number(row.last_step))};
   }
   const r = await db.prepare('UPDATE mfa_recovery SET used=1 WHERE user_id=? AND code_hash=? AND used=0').bind(userId, await digest(normalise(code))).run();
   if (r.meta.changes) { await audit(db, {id: userId, role: 'user'}, 'mfa-recovery-used', userId); return {ok: true, recovery: true}; }

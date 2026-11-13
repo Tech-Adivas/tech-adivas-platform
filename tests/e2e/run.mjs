@@ -558,16 +558,16 @@ if (process.env.MFA_REQUIRED === '1') {
   const c1 = new Client(), l2 = await c1.post('/api/portal', {action: 'login', email, password: temp2});
   ok(l2.json.mfa === 'required', 'next sign-in asks for a code');
   ok((await c1.get('/api/fees?op=schedule')).status === 403, 'a password alone no longer opens the session');
-  ok((await c1.post('/api/auth', {action: 'mfa-verify', code: '123456'})).status === 403, 'a wrong code is refused');
+  ok((await c1.post('/api/auth', {action: 'mfa-verify', code: '123456'})).status === 400, 'a wrong code is refused');
   ok((await c1.post('/api/auth', {action: 'mfa-verify', code: conf.json.recoveryCodes[0]})).json?.recoveryUsed === true, 'a recovery code signs in');
   ok((await c1.get('/api/fees?op=schedule')).status === 200, 'and opens the session');
   await c1.post('/api/portal', {action: 'logout'});
   const c2 = new Client(); await c2.post('/api/portal', {action: 'login', email, password: temp2});
-  ok((await c2.post('/api/auth', {action: 'mfa-verify', code: conf.json.recoveryCodes[0]})).status === 403, 'a recovery code cannot be reused');
+  ok((await c2.post('/api/auth', {action: 'mfa-verify', code: conf.json.recoveryCodes[0]})).status === 400, 'a recovery code cannot be reused');
   ok((await c2.post('/api/auth', {action: 'mfa-verify', code: totpAt(st.json.secret, 1)})).status === 200, 'a fresh authenticator code works');
   await c2.post('/api/portal', {action: 'logout'});
   const c3 = new Client(); await c3.post('/api/portal', {action: 'login', email, password: temp2});
-  ok((await c3.post('/api/auth', {action: 'mfa-verify', code: totpAt(st.json.secret, 1)})).status === 403, 'an authenticator code cannot be replayed');
+  ok((await c3.post('/api/auth', {action: 'mfa-verify', code: totpAt(st.json.secret, 1)})).status === 400, 'an authenticator code cannot be replayed');
   const me = (await admin.get('/api/leads?op=counsellors')).status;   // admin still works
   ok(me === 200, 'the administrator session is unaffected');
   const victim = created.json.id;

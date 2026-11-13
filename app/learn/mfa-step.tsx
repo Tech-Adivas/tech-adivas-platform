@@ -5,7 +5,7 @@ import {AuthShell} from '../auth-shell';
 import {QrCode} from '../qr-code';
 
 async function api(body: unknown) {
-  const r = await fetch('/api/auth', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const r = await fetch('/api/auth', {method: 'POST', headers: {'Content-Type': 'application/json', 'x-show-reason': '1'}, body: JSON.stringify(body)});   // keep the server's explanation of a wrong code (used, clock off, wrong entry)
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || 'Please try again.');
   return j;

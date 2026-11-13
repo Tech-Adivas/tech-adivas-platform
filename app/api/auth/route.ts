@@ -1,7 +1,7 @@
 import {hasCompanyFinance} from '@/lib/finance-auth-policy';
 import {database, switchActiveRole, sessionRecord, limited, sessionActor, digest, sessionTtlMs} from '@/lib/security';
 import {networkKey} from '@/lib/platform';
-import {mfaEnabled, mfaApplies, startSetup, confirmSetup, verifyLogin, resetMfa} from '@/lib/mfa';
+import {mfaEnabled, mfaApplies, startSetup, confirmSetup, verifyLogin, resetMfa, wrongCodeMessage} from '@/lib/mfa';
 import {sendQueued} from '@/lib/outbox';
 import {createResetToken, completeReset, RESET_TTL_MS} from '@/lib/reset';
 import {sendMail} from '@/lib/mailer';
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       else {
         if (rec.mfa_ok === 1) throw new Denied(409, 'Already verified.');
         const r = await verifyLogin(db, rec.id, s(b.code, 20));
-        if (!r.ok) throw new Denied(403, 'That code is not correct.');
+        if (!r.ok) throw new Denied(400, wrongCodeMessage(r.reason));
         recoveryUsed = r.recovery;
       }
       if (rec.mfa_ok === 0) {   // second factor satisfied: promote this session to a full one with the normal lifetime
