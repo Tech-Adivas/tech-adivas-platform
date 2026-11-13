@@ -28,7 +28,7 @@ const probe = () => {
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
     if (!r.width || !r.height || cs.visibility === 'hidden' || cs.display === 'none') continue;
     if ((r.right > vw + 2 || r.left < -2) && cs.position !== 'fixed' && !scrolls(el) && !/^(svg|path|use|g|circle|rect)$/i.test(el.tagName) && !el.closest('[aria-hidden=true]')) out.push('CLIPPED ' + desc(el) + ' extends to ' + Math.round(r.right) + 'px');
-    if (el.children.length === 0 && el.textContent.trim() && cs.overflow === 'hidden' && cs.textOverflow !== 'ellipsis' && el.scrollWidth > el.clientWidth + 2) out.push('TEXT-CUT ' + desc(el) + ' "' + el.textContent.trim().slice(0, 40) + '"');
+    if (el.children.length === 0 && el.textContent.trim() && cs.overflow === 'hidden' && cs.textOverflow !== 'ellipsis' && !el.matches('.sr-only') && el.scrollWidth > el.clientWidth + 2) out.push('TEXT-CUT ' + desc(el) + ' "' + el.textContent.trim().slice(0, 40) + '"');
     if (vw < 768 && /^(a|button)$/i.test(el.tagName) && r.height < 32 && !el.closest('p,li > span,small,footer') && el.textContent.trim() && !el.closest('.skip')) out.push('TAP ' + desc(el) + ' is ' + Math.round(r.height) + 'px high: "' + el.textContent.trim().slice(0, 30) + '"');
   }
   for (const img of document.images) if (img.complete && img.naturalWidth === 0 && img.getBoundingClientRect().width) out.push('IMAGE broken ' + (img.currentSrc || img.src).slice(-60));
