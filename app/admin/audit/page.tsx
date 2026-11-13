@@ -2,6 +2,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import {Card, Empty, PageHeader} from '@/app/ds';
 import '../desk.css';
+import {Skeleton} from '@/app/skeleton';
 
 type Row = {seq: number; actor: string; actor_name: string | null; role: string; action: string; resource: string; created: number; detail: string};
 const when = (ms: number) => new Date(ms).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'medium'});
@@ -39,7 +40,7 @@ export default function AuditPage() {
           <label>To<input type="date" value={f.to} onChange={set('to')} /></label>
           <button type="submit" className="ds-btn">Apply filters</button>
         </form>
-        {!rows ? <p role="status">Loading…</p> : rows.length ? <>
+        {!rows ? <Skeleton /> : rows.length ? <>
           <div className="dk-scroll"><table className="dk-table"><thead><tr><th>#</th><th>When (IST)</th><th>Actor</th><th>Role</th><th>Action</th><th>Resource</th></tr></thead>
             <tbody>{rows.map(r => <tr key={r.seq}><td>{r.seq}</td><td>{when(r.created)}</td><td>{r.actor_name || '—'}<br /><small>{r.actor}</small></td><td>{r.role}</td><td>{r.action}</td><td>{r.resource}{r.detail && r.detail !== '{}' && <><br /><small>{r.detail}</small></>}</td></tr>)}</tbody></table></div>
           {next && <p><button type="button" className="sec" disabled={busy} onClick={() => void load(applied, next)}>{busy ? 'Loading…' : 'Load more'}</button></p>}

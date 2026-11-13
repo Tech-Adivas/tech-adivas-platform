@@ -3,6 +3,7 @@ import {useEffect, useMemo, useState} from 'react';
 import {AlertTriangle, CheckCircle2, ListChecks, Tag} from 'lucide-react';
 import {Card, Chip, Empty, PageHeader, Stat} from '@/app/ds';
 import '../desk.css';
+import {Skeleton} from '@/app/skeleton';
 
 /* Academic head: which outcomes have questions, automatic tags to confirm, thin weeks in the graded bank, and quizzes that still hold public practice items. */
 export default function QuestionCoverage() {
@@ -10,7 +11,7 @@ export default function QuestionCoverage() {
   useEffect(() => { fetch('/api/question-coverage', {cache: 'no-store'}).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not load coverage.'); setD(j); }).catch(e => setErr(e.message)); }, []);
   const rows = useMemo(() => (d?.rows || []).filter((r: any) => (!q || r.title.toLowerCase().includes(q.toLowerCase())) && (!only || r.missing.length)), [d, q, only]);
   if (err) return <main id="main" className="ds-page"><PageHeader title="Question coverage" /><p role="alert">{err}</p></main>;
-  if (!d) return <main id="main" className="ds-page"><PageHeader title="Question coverage" /><p role="status">Loading…</p></main>;
+  if (!d) return <main id="main" className="ds-page"><PageHeader title="Question coverage" /><Skeleton /></main>;
   return (
     <main id="main" className="ds-page">
       <PageHeader eyebrow="Assessments" title="Question coverage" subtitle={`Whether every learning outcome has questions, which outcome tags still need confirming, and where the graded question bank is thin. A quiz draws ${d.thresholds.weekNeeds} questions, so a week needs at least ${d.thresholds.weekNeeds} approved questions; under ${d.thresholds.lowWeek} is low.`} />

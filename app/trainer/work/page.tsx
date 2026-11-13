@@ -2,6 +2,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import {ClipboardList} from 'lucide-react';
 import {Card, Chip, Empty, PageHeader, type Tone} from '@/app/ds';
+import {Skeleton} from '@/app/skeleton';
 
 /* Student work for trainers and the academic head: set work for a course or batch, then mark or return what learners submit. */
 const day = (ms: number) => new Date(ms).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'});
@@ -29,7 +30,7 @@ function Detail({id, onChanged, onClose}: {id: string; onChanged: () => void; on
   const [w, setW] = useState<any>(null), [err, setErr] = useState(''), [reviewing, setReviewing] = useState('');
   const load = useCallback(() => call('/api/work?op=one&id=' + encodeURIComponent(id)).then(j => { setW(j.work); setErr(''); }).catch(e => setErr(e.message)), [id]);
   useEffect(() => { setW(null); void load(); }, [load]);
-  if (!w) return <Card><p role="status">{err || 'Loading…'}</p></Card>;
+  if (!w) return <Card>{err ? <p role="status">{err}</p> : <Skeleton />}</Card>;
   const setStatus = (status: string) => call('/api/work', {action: 'update', id, status}).then(() => { void load(); onChanged(); }).catch(e => setErr(e.message));
   return (
     <Card title={w.title} action={<button type="button" className="sec" onClick={onClose}>Close</button>}>
@@ -84,7 +85,7 @@ export default function StaffWork() {
       {adding && data && <NewWork data={data} onDone={() => void load()} />}
       {open && <Detail id={open} onChanged={() => void load()} onClose={() => setOpen('')} />}
       <Card>
-        {!data ? <p role="status">Loading…</p> : !data.items.length ? <Empty icon={ClipboardList} title="No work set yet" text="Use 'Set new work' to give your learners a project or lab." />
+        {!data ? <Skeleton /> : !data.items.length ? <Empty icon={ClipboardList} title="No work set yet" text="Use 'Set new work' to give your learners a project or lab." />
           : <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Work</th><th>For</th><th>Due</th><th className="num">Waiting</th><th className="num">Learners</th><th>Status</th><th /></tr></thead>
             <tbody>{data.items.map((w: any) => <tr key={w.id}><td><b>{w.title}</b><br /><small>{w.kind}</small></td><td>{w.course}{w.batch ? <><br /><small>batch {w.batch}</small></> : null}</td><td>{w.due ? day(w.due) : '—'}</td><td className="num">{w.waiting ? <><Chip tone="warn">{w.waiting}</Chip>{w.oldestWaiting ? <><br /><small>{(() => { const d = Math.floor((Date.now() - w.oldestWaiting) / 86400_000); return d >= 3 ? <strong style={{color: 'var(--color-danger, #b3261e)'}}>oldest {d} days</strong> : d >= 1 ? `oldest ${d} day${d === 1 ? '' : 's'}` : 'oldest today'; })()}</small></> : null}</> : 0}</td><td className="num">{w.learners}</td><td><Chip tone={w.status === 'open' ? 'ok' : 'neutral'}>{w.status}</Chip></td><td><button type="button" className="sec" onClick={() => { setOpen(w.id); window.scrollTo({top: 0, behavior: 'smooth'}); }}>Open</button></td></tr>)}</tbody></table></div>}
       </Card>

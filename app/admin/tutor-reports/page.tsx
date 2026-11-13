@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, useState} from 'react';
 import {PageHeader} from '@/app/ds';
+import {Skeleton} from '@/app/skeleton';
 
 async function api(url: string, body?: unknown) {
   const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
@@ -20,7 +21,7 @@ export default function TutorReports() {
     finally { setBusy(''); }
   };
   if (err) return <main id="main" className="st"><PageHeader eyebrow="Records" title="Tutor reports" /><p role="alert">{err}</p></main>;
-  if (!data) return <main id="main" className="st"><PageHeader eyebrow="Records" title="Tutor reports" /><p role="status">Loading…</p></main>;
+  if (!data) return <main id="main" className="st"><PageHeader eyebrow="Records" title="Tutor reports" /><Skeleton /></main>;
   const rows: any[] = data.reports, pages = Math.max(1, Math.ceil(data.total / data.pageSize));
   return <main id="main" className="st"><PageHeader eyebrow="Records" title="Tutor reports" />
     <p>Answers that learners flagged as wrong or unhelpful. You see only the reported exchange, not their wider conversations. Fix the underlying course content in the content studio if the material was unclear.</p>

@@ -3,6 +3,7 @@ import {useEffect, useState} from 'react';
 import {Card, Chip, Empty, PageHeader} from '@/app/ds';
 import '../desk.css';
 import '../finance-ui.css';
+import {Skeleton} from '@/app/skeleton';
 
 const day = (ms: number | null) => ms ? new Date(ms).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '—';
 const inr = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -20,7 +21,7 @@ export default function Cancellations() {
     if (!r.ok) { setErr(j.error || 'Something went wrong.'); return; }
     setMsg(ok); load();
   }
-  if (!d) return <main id="main" className="ds-page fin-page"><PageHeader title="Cancellations & transfers" />{err ? <p role="alert">{err}</p> : <p role="status">Loading…</p>}</main>;
+  if (!d) return <main id="main" className="ds-page fin-page"><PageHeader title="Cancellations & transfers" />{err ? <p role="alert">{err}</p> : <Skeleton />}</main>;
   return (
     <main id="main" className="ds-page fin-page">
       <PageHeader eyebrow="Finance" title="Cancellations & transfers" subtitle="Every request is decided by a person. The notice result is worked out by the server from the first session time; a late request is reviewed, never rejected automatically." />

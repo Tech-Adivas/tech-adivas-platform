@@ -4,6 +4,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {Card, Chip, Empty, PageHeader, Stat, type Tone} from '@/app/ds';
 import {ClipboardCheck, GraduationCap, Hourglass, UserCheck} from 'lucide-react';
 import '../desk.css';
+import {Skeleton} from '@/app/skeleton';
 
 /* Admissions pipeline: applications raised from leads, decided by a second administrator, then enrolled into a batch. Finance raises the invoice afterwards. */
 const money = (n: number | null | undefined) => (n == null ? 'Not set' : '₹' + Number(n).toLocaleString('en-IN'));
@@ -34,7 +35,7 @@ function Detail({id, canDecide, canEnrol, onChanged, onClose}: {id: string; canD
       await load(); onChanged();
     } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
   }
-  if (!a) return <Card><p role="status">{msg?.m || 'Loading…'}</p></Card>;
+  if (!a) return <Card>{msg?.m ? <p role="status">{msg?.m}</p> : <Skeleton />}</Card>;
   const open = a.status === 'submitted' || a.status === 'approved';
   return (
     <Card title={`${a.name || 'Applicant'} · ${a.course}`} action={<button type="button" className="sec" onClick={onClose}>Close</button>}>
@@ -85,7 +86,7 @@ export default function Admissions() {
           <label className="sf"><span className="sr-only">Search applications</span><input type="search" placeholder="Search name, email, phone or reference" value={q} onChange={e => setQ(e.target.value)} maxLength={80} /></label>
           <div className="ds-seg" role="group" aria-label="Application status">{tabs.map(([v, l]) => <button key={v} type="button" aria-pressed={status === v} onClick={() => setStatus(v)}>{l}{v && c[v] ? ` (${c[v]})` : ''}</button>)}</div>
         </div>
-        {!data ? <p role="status">Loading…</p> : rows.length ? <>
+        {!data ? <Skeleton /> : rows.length ? <>
           <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Raised</th><th>Applicant</th><th>Course</th><th>Status</th><th className="num">Fee</th><th>Batch</th><th /></tr></thead>
             <tbody>{rows.map(r => <tr key={r.id}><td>{day(r.created)}<br /><small>{r.reference}</small></td><td>{r.name || '—'}<br /><small>{r.email}</small></td><td>{r.course}</td><td><Chip tone={tone[r.status] || 'neutral'}>{label[r.status] || r.status}</Chip></td><td className="num">{money(r.fee_amount)}</td><td>{r.batch || '—'}</td><td><button type="button" className="sec" onClick={() => { setOpen(r.id); window.scrollTo({top: 0, behavior: 'smooth'}); }}>Open</button></td></tr>)}</tbody></table></div>
           {data.hasMore && <p><button type="button" className="sec" onClick={() => void load(data.nextOffset)}>Load more</button></p>}</>

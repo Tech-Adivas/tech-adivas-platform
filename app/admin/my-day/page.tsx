@@ -4,6 +4,7 @@ import {useEffect, useState} from 'react';
 import {AlarmClock, Armchair, Flame, PhoneCall, Target} from 'lucide-react';
 import {Card, Chip, Empty, PageHeader, Stat, type Tone} from '@/app/ds';
 import '../desk.css';
+import {Skeleton} from '@/app/skeleton';
 
 /* Counsellor home: today's calls, new leads against their reply target, the pipeline, seats left, applications and lead sources. */
 const label: Record<string, string> = {new: 'New', contacted: 'Contacted', qualified: 'Qualified', demo_scheduled: 'Demo scheduled', demo_attended: 'Demo attended', admission_offered: 'Admission offered', enrolled: 'Enrolled', lost: 'Lost'};
@@ -16,7 +17,7 @@ export default function MyDay() {
   const [d, setD] = useState<any>(null), [err, setErr] = useState('');
   useEffect(() => { fetch('/api/desk?op=counsellor', {cache: 'no-store'}).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not load your day.'); setD(j); }).catch(e => setErr(e.message)); }, []);
   if (err) return <main id="main" className="ds-page"><PageHeader title="My day" /><p role="alert">{err}</p></main>;
-  if (!d) return <main id="main" className="ds-page"><PageHeader title="My day" /><p role="status">Loading…</p></main>;
+  if (!d) return <main id="main" className="ds-page"><PageHeader title="My day" /><Skeleton /></main>;
   const now = Date.now(), urgent = d.fresh.filter((l: any) => l.late || l.soon).length, max = Math.max(1, ...d.pipeline.map((p: any) => p.count));
   return (
     <main id="main" className="ds-page">

@@ -2,6 +2,7 @@
 import {useEffect, useState} from 'react';
 import {Bars, Card, Chip, Empty, PageHeader, Stat, type Tone} from '@/app/ds';
 import {Flame, Inbox, PhoneCall, UserCheck} from 'lucide-react';
+import {Skeleton} from '@/app/skeleton';
 
 async function call(url: string, body?: unknown) {
   const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
@@ -82,7 +83,7 @@ export default function LeadsPage() {
   const run = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); setMsg({t: 'ok', m: ok}); load(); } catch (e) { setMsg({t: 'err', m: (e as Error).message}); load(); } };
 
   if (denied) return <main id="main" className="ds-page"><PageHeader title="Leads pipeline" /><p role="alert">You do not have access to lead management.</p></main>;
-  if (!leads) return <main id="main" className="ds-page"><PageHeader title="Leads pipeline" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
+  if (!leads) return <main id="main" className="ds-page"><PageHeader title="Leads pipeline" />{msg?.m ? <p role="status">{msg?.m}</p> : <Skeleton />}</main>;
   const count = (st: string) => leads.filter(l => l.status === st).length;
   const open = leads.filter(l => !['enrolled', 'lost'].includes(l.status));
   const today = endOfTodayIst();

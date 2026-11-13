@@ -5,6 +5,7 @@ import './courses.css';
 import '../studio/studio.css';
 import {Card, Chip, Empty, PageHeader, Stat} from '@/app/ds';
 import {durationLabel} from '@/lib/taxonomy';
+import {Skeleton} from '@/app/skeleton';
 
 async function call(url: string, body?: unknown) {
   const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
@@ -31,7 +32,7 @@ export default function CoursesPage() {
   const shown = useMemo(() => (data?.courses ?? []).filter(r => (!site || r.site === site) && (!state || (state === 'on') === r.active) && (!term || (r.title + ' ' + r.id + ' ' + r.category).toLowerCase().includes(term))), [data, site, state, term]);
   if (denied) return <main id="main" className="ds-page"><PageHeader title="Catalogue" /><p role="alert">You do not have access to the catalogue. It is for the Academic head and the Super administrator.</p></main>;
   if (loadErr && !data) return <main id="main" className="ds-page"><PageHeader title="Catalogue" /><p role="alert">{loadErr}</p><button className="ds-btn" onClick={() => void load()}>Try again</button></main>;
-  if (!data) return <main id="main" className="ds-page"><PageHeader title="Catalogue" /><p role="status">Loading…</p></main>;
+  if (!data) return <main id="main" className="ds-page"><PageHeader title="Catalogue" /><Skeleton /></main>;
   const w = data.canWrite, all = data.courses, filtered = !!(q || site || state);
   const clear = () => { setQ(''); setSite(''); setState(''); };
 

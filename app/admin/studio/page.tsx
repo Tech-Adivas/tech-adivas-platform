@@ -11,6 +11,7 @@ import {categories, categoryOf} from '@/lib/course-categories';
 import {Search, LayoutGrid, List as ListIcon, ArrowLeft, ExternalLink, Check, CircleAlert} from 'lucide-react';
 import {CourseEditors} from './course-editors';
 import './studio.css';
+import {Skeleton} from '@/app/skeleton';
 
 async function api(url: string, body?: unknown) {
   let r: Response;
@@ -72,7 +73,7 @@ export default function Studio() {
   const selectedCourse=course ? courseById(course.id) : undefined;
   const reviewHours=Math.round((open?.body?.modules?.reduce((sum: number,m: {hours?: number})=>sum+(m.hours||0),0) || 0)*10)/10;
   if (denied) return <main id="main" className="st"><PageHeader eyebrow="Teaching" title="Content studio" /><p role="alert">You do not have access to the content studio. It is for trainers (their own courses) and academic staff.</p></main>;
-  if (!courses) return <main id="main" className="st"><PageHeader eyebrow="Teaching" title="Content studio" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
+  if (!courses) return <main id="main" className="st"><PageHeader eyebrow="Teaching" title="Content studio" />{msg?.m ? <p role="status">{msg?.m}</p> : <Skeleton />}</main>;
 
   return (
     <main id="main" className="st studio-page">
