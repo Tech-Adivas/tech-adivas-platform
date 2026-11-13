@@ -4,6 +4,7 @@ import {Card, Chip, Empty, PageHeader} from '@/app/ds';
 import {PolicyText} from '@/app/policy-review';
 import '../desk.css';
 import '../finance-ui.css';
+import {Skeleton} from '@/app/skeleton';
 
 const day = (ms: number | null) => ms ? new Date(ms).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'}) : '—';
 const tone: Record<string, any> = {draft: 'neutral', pending_approval: 'warn', approved: 'info', published: 'ok', archived: 'neutral'};
@@ -23,7 +24,7 @@ export default function Policies() {
     setMsg(ok); load();
   }
   async function open(id: string) { const r = await fetch('/api/policy?op=get&id=' + id); const j = await r.json(); if (r.ok) setView(j.policy); }
-  if (!d) return <main id="main" className="ds-page fin-page"><PageHeader title="Enrolment policy" />{err ? <p role="alert">{err}</p> : <p role="status">Loading…</p>}</main>;
+  if (!d) return <main id="main" className="ds-page fin-page"><PageHeader title="Enrolment policy" />{err ? <p role="alert">{err}</p> : <Skeleton />}</main>;
   return (
     <main id="main" className="ds-page fin-page">
       <PageHeader eyebrow="Finance" title="Enrolment policy" subtitle="Draft, approve and publish the Student Enrolment, Fee Payment, Cancellation & Refund Policy. A published version never changes: editing it creates a new version."

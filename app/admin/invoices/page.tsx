@@ -6,6 +6,7 @@ import {Card, Chip, Empty, PageHeader, Stat, type Tone} from '@/app/ds';
 import '../desk.css';
 import '../finance-ui.css';
 import {buildSchedule, dayStart} from '@/lib/instalments';
+import {Skeleton} from '@/app/skeleton';
 
 /* Finance: every invoice with what was received and what is still owed; record payments (whole or part), refunds and cancellations. */
 const money = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -88,7 +89,7 @@ function Dues() {
   return (<Card title="Payments due">
     <div className="ds-seg" role="group" aria-label="Show">{[['overdue', 'Overdue'], ['today', 'Due today'], ['week', 'Next 7 days'], ['all', 'All']].map(([v, l]) => <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)}>{l}</button>)}</div>
     {err && <p role="alert">{err}</p>}
-    {!d && !err ? <p role="status">Loading…</p> : d && (d.rows.length ? <><div className="dk-scroll"><table className="dk-table"><thead><tr><th>Learner</th><th>Course</th><th>#</th><th>Due</th><th className="num">Still to pay</th><th>Late</th></tr></thead>
+    {!d && !err ? <Skeleton /> : d && (d.rows.length ? <><div className="dk-scroll"><table className="dk-table"><thead><tr><th>Learner</th><th>Course</th><th>#</th><th>Due</th><th className="num">Still to pay</th><th>Late</th></tr></thead>
       <tbody>{d.rows.map((r: any) => <tr key={r.invoice_id + r.seq}><td>{r.learner}<br /><small>{r.learner_email}</small></td><td>{r.course}</td><td>{r.seq}</td><td>{day(r.due_on)}</td><td className="num">{money(r.balance)}</td><td>{r.days_overdue ? <Chip tone="danger">{r.days_overdue} days</Chip> : '—'}</td></tr>)}</tbody></table></div>
       <p className="dk-note">{d.rows.length} instalments · still to collect {money(d.total)} · of which overdue {money(d.overdue)}. Learners are reminded automatically before and after the due date.</p></> : <Empty title="Nothing to collect" text="No instalments match this view." />)}
   </Card>);
@@ -142,7 +143,7 @@ function Cheques() {
   }
   return (<Card title="Cheques waiting for clearance">
     {msg && <p className="st-msg err" role="alert">{msg}</p>}
-    {!rows ? <p role="status">Loading…</p> : rows.length ? <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Received</th><th>Learner</th><th>Invoice</th><th>Cheque no.</th><th>Receipt</th><th className="num">Amount</th><th className="act" /></tr></thead>
+    {!rows ? <Skeleton /> : rows.length ? <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Received</th><th>Learner</th><th>Invoice</th><th>Cheque no.</th><th>Receipt</th><th className="num">Amount</th><th className="act" /></tr></thead>
       <tbody>{rows.map(r => <tr key={r.id}><td>{day(r.received_on)}</td><td>{r.learner}<br /><small>{r.course}</small></td><td>{r.invoice_no}</td><td>{r.reference || '–'}</td><td>{r.receipt_no}</td><td className="num">{money(r.amount)}</td>
         <td className="act"><button type="button" className="sm" disabled={busy} onClick={() => decide(r.id, 'cleared')}>Cleared</button><button type="button" className="sec sm" disabled={busy} onClick={() => decide(r.id, 'bounced')}>Bounced</button></td></tr>)}</tbody></table></div>
       : <Empty title="No cheques waiting" text="Cheques you record appear here until the bank clears them. A bounced cheque stops counting as money received." />}
@@ -158,7 +159,7 @@ function Report() {
   return (<Card title="Collections report">
     <div style={{display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end'}}><label>From<input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)} /></label><label>To<input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} /></label><button type="button" className="sec" onClick={csv} disabled={!d || !d.rows.length}>Download CSV</button></div>
     {err && <p role="alert">{err}</p>}
-    {!d && !err ? <p role="status">Loading…</p> : d && (d.rows.length ? <>
+    {!d && !err ? <Skeleton /> : d && (d.rows.length ? <>
       <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Date</th><th>Taken by</th><th>Method</th><th className="num">Receipts</th><th className="num">Received</th><th className="num">Refunded</th><th className="num">Net</th></tr></thead>
         <tbody>{d.rows.map((r: any, i: number) => <tr key={i}><td>{r.day.split('-').reverse().join('/')}</td><td>{r.person}</td><td>{methods.find(m => m[0] === r.method)?.[1] || r.method}{r.uncleared ? <small> · {r.uncleared} awaiting clearance</small> : null}</td><td className="num">{r.receipts}</td><td className="num">{money(r.received)}</td><td className="num">{money(r.refunded)}</td><td className="num"><b>{money(r.net)}</b></td></tr>)}</tbody></table></div>
       <p className="dk-note">Total {money(d.total)}. {(Object.entries(d.byMethod) as [string, number][]).map(([m, v]) => `${methods.find(x => x[0] === m)?.[1] || m}: ${money(Number(v))}`).join(' · ')}. Cash handed over is the Cash line for each person and day. Bounced cheques are left out.</p></> : <Empty title="No money recorded" text="Nothing was received or refunded between these dates." />)}
@@ -203,7 +204,7 @@ function Detail({id, onChanged, onClose}: {id: string; onChanged: () => void; on
       setMsg({t: 'ok', m: mode === 'pay' ? 'Payment recorded.' : mode === 'refund' ? (res?.status === 'pending' ? 'Sent for approval by another Finance approver. Nothing is refunded until it is approved.' : 'Refund recorded.') : 'Invoice cancelled.'}); (e.target as HTMLFormElement).reset(); await load(); onChanged();
     } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } finally { setBusy(false); }
   }
-  if (!d) return <Card><p role="status">{msg?.m || 'Loading…'}</p></Card>;
+  if (!d) return <Card>{msg?.m ? <p role="status">{msg?.m}</p> : <Skeleton />}</Card>;
   const canPay = d.status === 'due', canRefund = d.net > 0, canVoid = d.status === 'due' && d.net === 0;
   return (
     <Card title={`${d.learner} · ${d.title}`} action={<button type="button" className="sec" onClick={onClose}>Close</button>}>
@@ -379,7 +380,7 @@ export default function Invoices() {
           <label className="sf grow"><span className="sr-only">Search invoices</span><input type="search" placeholder="Search by learner, email, course or invoice number" value={q} onChange={e => setQ(e.target.value)} maxLength={80} /></label>
           <div className="ds-seg" role="group" aria-label="Invoice status">{filters.map(([v, l]) => <button key={v} type="button" aria-pressed={status === v} onClick={() => setStatus(v)}>{l}{counts ? <span className="fin-count">{counts[v || 'all']}</span> : null}</button>)}</div>
         </div>
-        {!rows ? <p role="status" className="fin-empty">Loading…</p> : shown.length ? <>
+        {!rows ? <Skeleton kind="list" /> : shown.length ? <>
           <div className="dk-scroll"><table className="dk-table"><thead><tr><th>Invoice</th><th>Learner</th><th>Course</th><th>Date</th><th>Status</th><th className="num">Amount</th><th className="num">Received</th><th className="num">Balance</th><th className="act"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>{shown.map(r => <tr key={r.id}><td className="strong">{r.invoice_no}</td><td>{r.name}<small>{r.email}</small></td><td>{r.course}</td><td className="nowrap" style={{whiteSpace: 'nowrap'}}>{day(r.created)}</td><td><Chip tone={tone[label(r) === 'part paid' ? 'part' : r.status] || 'neutral'}>{label(r)}</Chip></td><td className="num">{money(r.amount)}</td><td className="num">{money(r.paid - r.refunded)}</td><td className="num"><b>{money(r.balance)}</b></td><td className="act"><button type="button" className="sec sm" onClick={() => { setOpen(r.id); window.scrollTo({top: 0, behavior: 'smooth'}); }}>Open</button></td></tr>)}</tbody></table></div>
           {next && <p><button type="button" className="sec" onClick={loadMore} disabled={more}>{more ? 'Loading…' : 'Load more invoices'}</button></p>}

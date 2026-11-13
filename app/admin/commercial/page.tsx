@@ -3,6 +3,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {Card, Chip, Empty, PageHeader, type Tone} from '@/app/ds';
 import {publicCourses} from '@/lib/taxonomy';
 import '../finance-ui.css';
+import {Skeleton} from '@/app/skeleton';
 
 type Kind = 'method' | 'plan' | 'offer' | 'terms';
 type Row = Record<string, any>;
@@ -89,7 +90,7 @@ export default function CommercialPage() {
   const run = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); setMsg({t: 'ok', m: ok}); setEditing(''); await load(); } catch (e) { setMsg({t: 'err', m: (e as Error).message}); } };
 
   if (denied) return <main id="main" className="ds-page fin-page"><PageHeader title="Commercial terms" /><p role="alert">You do not have access to commercial terms. They are for Finance, the Academic head and the Super administrator.</p></main>;
-  if (!data) return <main id="main" className="ds-page fin-page"><PageHeader title="Commercial terms" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
+  if (!data) return <main id="main" className="ds-page fin-page"><PageHeader title="Commercial terms" />{msg?.m ? <p role="status">{msg?.m}</p> : <Skeleton />}</main>;
   const tabs: [Kind, string, string][] = [['method', 'Payment methods', 'methods'], ['plan', 'Instalment plans', 'plans'], ['terms', 'Course terms', 'terms'], ['offer', 'Offers', 'offers']];
   const rows: Row[] = data[tabs.find(t => t[0] === tab)![2]];
   const idOf = (r: Row) => (tab === 'terms' ? r.course_id : r.id);

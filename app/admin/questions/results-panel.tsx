@@ -1,5 +1,6 @@
 'use client';
 import {useCallback, useEffect, useState} from 'react';
+import {Skeleton} from '@/app/skeleton';
 
 async function call(url: string, body?: unknown) {
   const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
@@ -12,7 +13,7 @@ function AttemptDetail({id, onChanged, onClose}: {id: string; onChanged: () => v
   const [a, setA] = useState<any>(null), [err, setErr] = useState(''), [ok, setOk] = useState(''), [editing, setEditing] = useState(''), [busy, setBusy] = useState(false);
   const load = useCallback(() => call('/api/quiz?op=staff-attempt&id=' + encodeURIComponent(id)).then(j => { setA(j.attempt); setErr(''); }).catch(e => setErr(e.message)), [id]);
   useEffect(() => { setA(null); setOk(''); void load(); }, [load]);
-  if (!a) return <p role="status">{err || 'Loading…'}</p>;
+  if (!a) return err ? <p role="status">{err}</p> : <Skeleton />;
   return (
     <section className="qa-attempt" aria-label={`Attempt by ${a.learner}`}>
       <p><b>{a.learner}</b> · attempt {a.attempt_no}{a.late ? ' · late' : ''}{a.status === 'submitted' ? ` · ${a.score} / ${a.max_score} (pass mark ${a.pass_percent}%)` : ' · not submitted yet'} <button type="button" className="sec" onClick={onClose}>Close</button></p>

@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, useState} from 'react';
 import {PageHeader} from '@/app/ds';
+import {Skeleton} from '@/app/skeleton';
 
 type Q = {id: string; name: string; email: string; phone: string; interest: string; message: string; created: number};
 async function call(url: string) {
@@ -25,7 +26,7 @@ export default function CorporateQueries() {
       <PageHeader eyebrow="Administration" title="Corporate queries" />
       <p>Messages sent through the Tech Adivas (corporate) website. Visible only to one authorised account. Each view is recorded in the audit log.</p>
       {err && <p className="st-msg err" role="alert">{err}</p>}
-      {!rows ? <p role="status">Loading…</p> : !rows.length ? <p>No corporate enquiries yet.</p> : (
+      {!rows ? <Skeleton /> : !rows.length ? <p>No corporate enquiries yet.</p> : (
         <div style={{overflowX: 'auto'}}><table><thead><tr><th>Received</th><th>From</th><th>Interest</th><th>Message</th></tr></thead><tbody>
           {rows.map(q => <tr key={q.id}><td>{when(q.created)}</td><td><strong>{q.name}</strong><br /><a href={`mailto:${q.email}`}>{q.email}</a><br />{q.phone}</td><td>{q.interest.replace(/^Engineering:\s*/, '')}</td><td style={{whiteSpace: 'pre-wrap', maxWidth: 480}}>{q.message}</td></tr>)}
         </tbody></table></div>)}

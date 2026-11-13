@@ -3,6 +3,7 @@ import {useEffect, useState} from 'react';
 import {Video} from 'lucide-react';
 import {Card, Chip, Empty, PageHeader, type Tone} from '@/app/ds';
 import './videos.css';
+import {Skeleton} from '@/app/skeleton';
 
 async function call(url: string, body?: unknown) {
   const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
@@ -50,7 +51,7 @@ export default function Videos() {
   const move = (w: number, id: string, by: number) => { const ids = data.videos.filter((v: any) => v.week === w && v.status !== 'retired').map((v: any) => v.id), i = ids.indexOf(id), j = i + by; if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; void run(() => call('/api/video', {op: 'reorder', courseId: cid, week: w, ids}), 'Order saved.'); };
 
   if (denied) return <main id="main" className="ds-page"><PageHeader title="Module videos" /><p role="alert">You do not have access to module videos.</p></main>;
-  if (!courses) return <main id="main" className="ds-page"><PageHeader title="Module videos" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
+  if (!courses) return <main id="main" className="ds-page"><PageHeader title="Module videos" />{msg?.m ? <p role="status">{msg?.m}</p> : <Skeleton />}</main>;
   const weeks: number[] = data ? [...new Set<number>(data.videos.map((v: any) => v.week))].sort((a, b) => a - b) : [];
   return (
     <main id="main" className="ds-page">

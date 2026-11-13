@@ -5,6 +5,7 @@ import {courses as catalogue, levelLabel, subjectLabel, subjects} from '@/lib/ta
 import './fees.css';
 import {Card, Chip, Empty, PageHeader, Stat} from '@/app/ds';
 import '../finance-ui.css';
+import {Skeleton} from '@/app/skeleton';
 
 async function call(url: string, body?: unknown) {
   const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
@@ -23,7 +24,7 @@ export default function FeesPage() {
   const run = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); setMsg({t: 'ok', m: ok}); await load(); } catch (e) { setMsg({t: 'err', m: (e as Error).message}); } };
 
   if (denied) return <main id="main" className="ds-page fin-page"><PageHeader title="Fees" /><p role="alert">You do not have access to fee management. Fees are restricted to Finance and the Super administrator.</p></main>;
-  if (!data) return <main id="main" className="ds-page fin-page"><PageHeader title="Fees" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
+  if (!data) return <main id="main" className="ds-page fin-page"><PageHeader title="Fees" />{msg?.m ? <p role="status">{msg?.m}</p> : <Skeleton />}</main>;
   const amounts: number[] = data.fees.map((f: any) => f.amount).filter((n: number) => n > 0);
   const avg = amounts.length ? Math.round(amounts.reduce((x, y) => x + y, 0) / amounts.length) : 0;
   const money = (n: number) => '₹' + n.toLocaleString('en-IN');

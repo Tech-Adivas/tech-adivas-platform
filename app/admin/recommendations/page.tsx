@@ -1,6 +1,7 @@
 'use client';
 import {useEffect, useState} from 'react';
 import {PageHeader} from '@/app/ds';
+import {Skeleton} from '@/app/skeleton';
 
 async function call(url: string, body?: unknown) {
   const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
@@ -19,7 +20,7 @@ export default function RecommendationRules() {
     try { await call('/api/recommendations', {key, weight: Number(f.get('weight')), enabled: f.get('enabled') === 'on'}); setMsg({t: 'ok', m: 'Rule saved.'}); await load(); } catch (x) { setMsg({t: 'err', m: (x as Error).message}); }
   };
   if (denied) return <main id="main" className="st"><PageHeader eyebrow="Records" title="Recommendations" /><p role="alert">You do not have access to recommendation settings.</p></main>;
-  if (!rules) return <main id="main" className="st"><PageHeader eyebrow="Records" title="Recommendations" /><p role="status">{msg?.m || 'Loading…'}</p></main>;
+  if (!rules) return <main id="main" className="st"><PageHeader eyebrow="Records" title="Recommendations" />{msg?.m ? <p role="status">{msg?.m}</p> : <Skeleton />}</main>;
   return (
     <main id="main" className="st">
       <PageHeader eyebrow="Records" title="Course recommendation rules" />

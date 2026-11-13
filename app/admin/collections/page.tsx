@@ -5,6 +5,7 @@ import {FileText, Hourglass, ReceiptIndianRupee, UserPlus, Wallet} from 'lucide-
 import {Card, Chip, Empty, PageHeader, Stat} from '@/app/ds';
 import '../desk.css';
 import '../finance-ui.css';
+import {Skeleton} from '@/app/skeleton';
 
 /* Finance home: what is still owed, invoices raised this month, fee changes waiting for a second person, approved learners not yet billed. */
 const money = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -14,7 +15,7 @@ export default function Collections() {
   const [d, setD] = useState<any>(null), [err, setErr] = useState('');
   useEffect(() => { fetch('/api/desk?op=finance', {cache: 'no-store'}).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not load collections.'); setD(j); }).catch(e => setErr(e.message)); }, []);
   if (err) return <main id="main" className="ds-page fin-page"><PageHeader title="Collections" /><p role="alert">{err}</p></main>;
-  if (!d) return <main id="main" className="ds-page fin-page"><PageHeader title="Collections" /><p role="status">Loading…</p></main>;
+  if (!d) return <main id="main" className="ds-page fin-page"><PageHeader title="Collections" /><Skeleton /></main>;
   return (
     <main id="main" className="ds-page fin-page">
       <PageHeader eyebrow="Finance" title="Collections" subtitle="What is still owed, what was billed this month, fee changes waiting for approval and learners who still need an invoice." actions={<><Link prefetch={false} className="ds-btn" href="/admin/invoices">All invoices</Link><Link prefetch={false} className="ds-btn" href="/admin/fees">Fees</Link></>} />

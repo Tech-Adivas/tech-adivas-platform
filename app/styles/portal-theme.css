@@ -31,3 +31,137 @@ html:root:root .shell .ds-next p,html:root:root .shell .ds-next small{color:#c3c
 html:root:root .shell .ds-next .ds-next-icon{background:rgba(255,255,255,.12);color:#fff;border-radius:14px}
 html:root:root .shell .ds-next .ds-next-cta{background:#fff;color:#0b1226;border-color:#fff;box-shadow:none}
 html:root:root .shell .ds-next .ds-next-cta:hover{background:#e8ecfa;color:#0b1226}
+
+/* Premium night mode for the signed-in workspace: layered surfaces, tinted glass icon chips (the light-mode gradient chip washed out on dark), crisper numerals and visible hairlines. */
+html[data-theme=dark]:root .shell{--pt-hair:rgba(255,255,255,.09);--pt-glow:0 0 0 1px rgba(255,255,255,.05),0 18px 40px -22px rgba(124,140,255,.35)}
+html[data-theme=dark]:root .shell .ds-card,html[data-theme=dark]:root .shell .ds-stat,html[data-theme=dark]:root .shell .db-hero,html[data-theme=dark]:root .shell .panel-card{background:linear-gradient(180deg,color-mix(in srgb,var(--color-surface) 93%,#ffffff),var(--color-surface));border-color:var(--pt-hair)}
+html[data-theme=dark]:root .shell a.ds-stat:hover{border-color:rgba(165,180,252,.45);box-shadow:var(--pt-glow)}
+html[data-theme=dark]:root .shell .ds-stat-icon{background:color-mix(in srgb,var(--tone) 22%,#0d0a1c);color:color-mix(in srgb,var(--tone) 70%,#ffffff);border:1px solid color-mix(in srgb,var(--tone) 38%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 22px -12px var(--tone)}
+html[data-theme=dark]:root .shell .tone-neutral .ds-stat-icon,html[data-theme=dark]:root .shell .ds-stat-icon.tone-neutral{--tone:#a5b4fc}
+html[data-theme=dark]:root .shell .ds-stat-value{color:var(--color-ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+html[data-theme=dark]:root .shell .ds-stat-label,html[data-theme=dark]:root .shell .ds-stat small{color:var(--color-muted)}
+html[data-theme=dark]:root .shell thead th{background:color-mix(in srgb,var(--color-surface) 88%,#ffffff);border-color:var(--pt-hair)}
+html[data-theme=dark]:root .shell tbody td{border-color:var(--pt-hair)}
+html[data-theme=dark]:root .shell input:not([type=checkbox]):not([type=radio]),html[data-theme=dark]:root .shell select,html[data-theme=dark]:root .shell textarea{background:color-mix(in srgb,var(--color-surface) 82%,#000);border-color:rgba(255,255,255,.16)}
+html[data-theme=dark]:root .shell input:focus-visible,html[data-theme=dark]:root .shell select:focus-visible,html[data-theme=dark]:root .shell textarea:focus-visible{border-color:#a5b4fc;box-shadow:0 0 0 3px rgba(165,180,252,.28)}
+html[data-theme=dark]:root .shell .ds-btn,html[data-theme=dark]:root .shell button.sec{border-color:rgba(255,255,255,.18)}
+html[data-theme=dark]:root .shell .ds-btn:hover,html[data-theme=dark]:root .shell button.sec:hover{border-color:rgba(165,180,252,.6);background:color-mix(in srgb,var(--color-surface) 80%,#a5b4fc)}
+html[data-theme=dark]:root .shell-side a[aria-current=page]{background:linear-gradient(90deg,rgba(165,180,252,.16),transparent 92%)}
+
+/* Layout polish for every signed-in role: cards in one grid share one top edge (the sibling-section gap made the second card sit lower), stat tiles sit side by side, and list cards do not end with dead space. */
+html:root:root .shell .ds-page .ds-grid>*,html:root:root .shell .ds-page .ds-grid>section+section{margin-top:0}
+html:root:root .shell .ds-page .ds-grid{align-items:stretch}
+html:root:root .shell .ds-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+html:root:root .shell .ds-card>ul.plain,html:root:root .shell .ds-card>ul.ds-list{margin-bottom:0}
+html:root:root .shell .ds-card:has(>ul.plain:last-child){padding-bottom:20px}
+html:root:root .shell td:last-child.num,html:root:root .shell th:last-child.num{text-align:right}
+
+/* Attendance extras: the check-in code and leave requests on a class */
+.att-extras{display:grid;gap:14px;margin:14px 0}
+.att-code__value{margin:6px 0;font-size:clamp(2.4rem,6vw,3.6rem);font-weight:800;letter-spacing:.3em;font-variant-numeric:tabular-nums;color:var(--color-ink)}
+.att-extras h3{margin:0 0 6px;font-size:1rem}
+.leave-form{display:grid;gap:8px;max-width:520px;margin-top:8px}
+
+/* Learner "Next classes": a calendar tile, the class, its actions; leave and check-in open full width underneath */
+.att-classes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.att-class{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:14px 16px;border:1px solid var(--color-line);border-radius:16px;background:color-mix(in srgb,var(--color-page) 45%,var(--color-surface))}
+.att-date{display:grid;justify-items:center;width:58px;padding:6px 0 7px;border-radius:14px;background:color-mix(in srgb,var(--color-brand) 12%,var(--color-surface));color:var(--color-brand);line-height:1.1}
+.att-date span,.att-date small{font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.att-date b{font-size:1.4rem;font-weight:800;color:var(--color-ink)}
+html[data-theme=dark]:root .att-date{background:rgba(165,180,252,.14);color:#c7d0ff;box-shadow:inset 0 0 0 1px rgba(165,180,252,.28)}
+.att-class__main strong{display:block;color:var(--color-ink)}
+.att-class__main small{display:block;margin-top:2px;color:var(--color-muted)}
+.att-class__btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.att-note{grid-column:1/-1;margin:0}
+.leave-form{grid-column:1/-1;display:grid;gap:8px;max-width:none;margin:2px 0 0;padding:14px 16px;border:1px solid var(--color-line);border-radius:14px;background:var(--color-surface)}
+.leave-form label{font-weight:600;font-size:.875rem;color:var(--color-ink)}
+.leave-form textarea{min-height:92px;width:100%;box-sizing:border-box;resize:vertical}
+.leave-code{width:100%;max-width:16rem;box-sizing:border-box;text-align:center;font-size:1.6rem;font-weight:800;letter-spacing:.45em;font-variant-numeric:tabular-nums}
+.leave-form__foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.leave-form__foot small{color:var(--color-muted);max-width:46ch}
+.leave-form__foot span{display:flex;gap:10px;align-items:center}
+.leave-form button.link{background:none;border:0;box-shadow:none;color:var(--color-muted);text-decoration:underline;min-height:40px;padding:0 8px;cursor:pointer}
+html:root:root .shell .leave-form button[type=submit][disabled]{background:var(--color-line);border-color:transparent;color:var(--color-muted);box-shadow:none;opacity:1;cursor:not-allowed}
+@media(max-width:640px){.att-class{grid-template-columns:auto minmax(0,1fr)}.att-class__btns{grid-column:1/-1;justify-content:flex-start}.leave-form__foot span{width:100%;justify-content:flex-end}}
+html:root:root .shell .db-hero .att-classes{padding:0;margin:12px 0 0}
+html:root:root .shell .att-class{margin:0}
+html:root:root .shell form.leave-form{max-width:none;width:100%;box-sizing:border-box;grid-template-columns:1fr;margin:2px 0 0}
+
+/* ===== ADIVAS workspace design system: one scale for space, type, radius, elevation and motion, in light and dark ===== */
+html:root:root .shell{
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;
+  --fs-xs:.75rem;--fs-sm:.875rem;--fs-md:1rem;--fs-lg:1.125rem;--fs-xl:1.5rem;--fs-2xl:2rem;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;
+  --el-1:0 1px 2px rgba(15,23,42,.05),0 1px 1px rgba(15,23,42,.03);
+  --el-2:0 1px 2px rgba(15,23,42,.05),0 8px 24px -8px rgba(15,23,42,.10);
+  --el-3:0 2px 4px rgba(15,23,42,.06),0 18px 40px -12px rgba(15,23,42,.18);
+  --ease:cubic-bezier(.2,.7,.2,1);--dur:.18s;
+  --hair:color-mix(in srgb,var(--color-ink) 9%,transparent);
+  --ring:0 0 0 3px color-mix(in srgb,var(--color-brand) 28%,transparent);
+}
+html[data-theme=dark]:root .shell{--el-1:0 1px 2px rgba(0,0,0,.5);--el-2:0 1px 2px rgba(0,0,0,.5),0 10px 28px -10px rgba(0,0,0,.6);--el-3:0 2px 4px rgba(0,0,0,.5),0 22px 44px -14px rgba(0,0,0,.7);--hair:rgba(255,255,255,.09);--ring:0 0 0 3px rgba(165,180,252,.32)}
+
+/* Rhythm: the same gaps on every screen (page 24, cards 24 inside, grids 16, controls 8 between label and field) */
+html:root:root .shell .ds-page,html:root:root .shell .st{display:block}
+html:root:root .shell .ds-page>*+*,html:root:root .shell .st>*+*{margin-top:var(--sp-5)}
+html:root:root .shell .ds-page>.ds-head+*,html:root:root .shell .st>h1+*{margin-top:var(--sp-4)}
+html:root:root .shell .ds-grid,html:root:root .shell .ds-stats{gap:var(--sp-4)}
+html:root:root .shell .ds-card,html:root:root .shell .db-hero,html:root:root .shell .panel-card{padding:var(--sp-5);border-radius:var(--r-lg)}
+html:root:root .shell .ds-card h2,html:root:root .shell .db-hero h2{margin:0 0 var(--sp-3);font-size:var(--fs-lg);line-height:1.3}
+html:root:root .shell .ds-stat{padding:var(--sp-4) var(--sp-5);gap:var(--sp-4)}
+html:root:root .shell table th,html:root:root .shell table td{padding:var(--sp-3) var(--sp-4)}
+html:root:root .shell form label,html:root:root .shell .fld{gap:var(--sp-2)}
+html:root:root .shell h1{margin:0 0 var(--sp-2)}
+html:root:root .shell h1+p{color:var(--color-muted);max-width:68ch;margin-bottom:var(--sp-5)}
+
+/* Elevation and surfaces (light): white cards on a faintly tinted page, hairline borders, soft shadow that lifts on hover */
+html:root:root .shell .ds-card,html:root:root .shell .ds-stat,html:root:root .shell .db-hero,html:root:root .shell .panel-card{box-shadow:var(--el-1);border:1px solid var(--hair)}
+html:root:root .shell a.ds-stat:hover,html:root:root .shell .ds-card.is-link:hover{box-shadow:var(--el-3);transform:translateY(-2px)}
+html[data-theme=dark]:root .shell .ds-card,html[data-theme=dark]:root .shell .ds-stat,html[data-theme=dark]:root .shell .db-hero{box-shadow:var(--el-1)}
+
+/* Interaction: one focus ring, one press feel, calm transitions */
+html:root:root .shell :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;box-shadow:var(--ring)}
+html[data-theme=dark]:root .shell :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline-color:#a5b4fc}
+html:root:root .shell :is(button,.ds-btn,.btn,.button){transition:transform var(--dur) var(--ease),background var(--dur) var(--ease),box-shadow var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+html:root:root .shell :is(button,.ds-btn,.btn,.button):active:not(:disabled){transform:translateY(1px) scale(.99)}
+html:root:root .shell :is(button,.ds-btn,.btn):disabled{cursor:not-allowed}
+html:root:root .shell tbody tr{transition:background var(--dur) var(--ease)}
+html:root:root .shell table{border:1px solid var(--hair);border-radius:var(--r-md)}
+html:root:root .shell thead tr:first-child th:first-child{border-top-left-radius:calc(var(--r-md) - 1px)}
+html:root:root .shell thead tr:first-child th:last-child{border-top-right-radius:calc(var(--r-md) - 1px)}
+html:root:root .shell thead th{border-bottom:1px solid var(--hair)}
+html:root:root .shell tbody td{border-bottom:1px solid var(--hair)}
+html:root:root .shell tbody tr:last-child td{border-bottom:0}
+
+/* Empty states: centred, quiet, with the icon in a soft tile */
+html:root:root .shell .ds-empty{display:grid;justify-items:center;gap:var(--sp-2);padding:var(--sp-6) var(--sp-5);text-align:center;border:1px dashed var(--hair);border-radius:var(--r-lg);background:color-mix(in srgb,var(--color-page) 50%,var(--color-surface))}
+html:root:root .shell .ds-empty-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--color-brand) 10%,var(--color-surface));color:var(--color-brand)}
+html:root:root .shell .ds-empty-title{margin:var(--sp-2) 0 0;font-size:var(--fs-lg)}
+html:root:root .shell .ds-empty p{margin:0;max-width:46ch;color:var(--color-muted)}
+
+/* Loading skeletons: the shape of the page, one calm shimmer (still under reduced motion) */
+.sk{display:grid;gap:var(--sp-4)}
+.sk-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--sp-4)}
+.sk-tile,.sk-panel{border:1px solid var(--hair,rgba(120,120,160,.18));border-radius:var(--r-lg,20px);background:var(--color-surface)}
+.sk-tile{display:flex;gap:var(--sp-4,16px);align-items:center;padding:var(--sp-4,16px) var(--sp-5,24px)}
+.sk-panel{display:grid;gap:var(--sp-3,12px);padding:var(--sp-5,24px)}
+.sk-stack{display:grid;gap:var(--sp-2,8px);flex:1}
+.sk-dot{width:42px;height:42px;border-radius:14px;flex:none}
+.sk-line,.sk-dot,.sk-input{background:linear-gradient(100deg,color-mix(in srgb,var(--color-ink) 7%,transparent) 30%,color-mix(in srgb,var(--color-ink) 14%,transparent) 50%,color-mix(in srgb,var(--color-ink) 7%,transparent) 70%);background-size:220% 100%;animation:sk-shimmer 1.4s linear infinite}
+.sk-line{display:block;height:14px;border-radius:7px}.sk-line--sm{height:10px}.sk-line--lg{height:22px}
+.sk-field{display:grid;gap:var(--sp-2,8px)}.sk-input{display:block;height:46px;border-radius:12px}
+@keyframes sk-shimmer{from{background-position:120% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.sk-line,.sk-dot,.sk-input{animation:none}}
+
+/* Dimmed states keep their contrast: quiet them with colour, not opacity (opacity also fades the text below the readable minimum) */
+html:root:root .shell .studio-page .stl-tiles button.zero,html:root:root .shell .stl-tiles .zero{opacity:1}
+html:root:root .shell .stl-tiles .zero b{color:var(--color-muted)}
+html:root:root .shell .stl-tiles span{color:var(--color-muted)}
+html:root:root .shell .tf-list small{opacity:1;color:var(--color-muted)}
+html:root:root .shell .nt-list li.read{opacity:1}
+html:root:root .shell .nt-list li.read h3,html:root:root .shell .nt-list li.read strong{font-weight:500}
+@media(max-width:1000px){html:root:root .shell-side:not(.open){box-shadow:none}html:root:root .shell-side.open{box-shadow:var(--el-3)}}
+
+/* The frame's own loading placeholders follow the theme (they were a fixed light grey) */
+.appbar-skeleton,.shell-skeleton i{background:linear-gradient(100deg,color-mix(in srgb,var(--color-ink) 7%,transparent) 30%,color-mix(in srgb,var(--color-ink) 14%,transparent) 50%,color-mix(in srgb,var(--color-ink) 7%,transparent) 70%);background-size:220% 100%;animation:sk-shimmer 1.4s linear infinite}
+@media (prefers-reduced-motion:reduce){.appbar-skeleton,.shell-skeleton i{animation:none}}

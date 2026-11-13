@@ -4,6 +4,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {PageHeader} from '@/app/ds';
 import './notifications.css';
 import {notificationStorageKey,publishUnreadCount} from '@/app/notification-state';
+import {Skeleton} from '@/app/skeleton';
 async function api(body?:unknown,all=false){const r=await fetch('/api/notifications'+(all?'?scope=all':''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}:{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||'Request failed');return j;}
 type Notice={id:string;title:string;body:string;link:string;created:number;read_at:number|null};
 type Data={items:Notice[];unread:number;emailAvailable:boolean;emailEnabled:boolean};
@@ -17,7 +18,7 @@ export default function Notifications(){
   const load=useCallback(async()=>{const request=++version.current;try{const j=await api(undefined,true);if(request===version.current){setD(j);setErr('')}}catch(e){if(request===version.current)setErr((e as Error).message)}},[]);
   useEffect(()=>{void load();const storage=(e:StorageEvent)=>{if(e.key===notificationStorageKey)void load()};const visible=()=>{if(document.visibilityState==='visible')void load()};const timer=setInterval(load,60000);window.addEventListener('storage',storage);window.addEventListener('focus',load);document.addEventListener('visibilitychange',visible);return()=>{clearInterval(timer);window.removeEventListener('storage',storage);window.removeEventListener('focus',load);document.removeEventListener('visibilitychange',visible)}},[load]);
   async function read(id?:string){if(busy)return false;setBusy(id||'all');setErr('');version.current++;try{const result=await api({action:'read',...(id?{id}:{})});version.current++;setD(old=>old?{...old,items:old.items.map(n=>(!id||n.id===id)&&n.read_at===null?{...n,read_at:Date.now()}:n),unread:result.unread}:old);publishUnreadCount(result.unread);await load();return true;}catch(e){setErr((e as Error).message);return false;}finally{setBusy('')}}
-  if(!d)return <main id="main" className="st ds-page"><PageHeader eyebrow="Account" title="Notifications"/>{err?<p role="alert">{/Sign in/i.test(err)?<>Please <a href={signInHref('/notifications')}>sign in</a> to see your notifications.</>:err}</p>:<p role="status">Loading…</p>}</main>;
+  if(!d)return <main id="main" className="st ds-page"><PageHeader eyebrow="Account" title="Notifications"/>{err?<p role="alert">{/Sign in/i.test(err)?<>Please <a href={signInHref('/notifications')}>sign in</a> to see your notifications.</>:err}</p>:<Skeleton />}</main>;
   const items=mode==='all'?d.items:d.items.filter(n=>n.read_at===null);
   return <main id="main" className="st ds-page">
     <PageHeader eyebrow="Account" title="Notifications" subtitle={d.unread?`${d.unread} unread`:'You are all caught up.'} actions={d.unread>0?<button type="button" className="ds-btn" disabled={!!busy} onClick={()=>void read()}>Mark all as read</button>:undefined}/>
