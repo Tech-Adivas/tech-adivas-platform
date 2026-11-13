@@ -3,7 +3,7 @@ import {programTypeLabel} from '@/lib/taxonomy';
 import {TcpsCourseSearch} from '../course-search';
 import {tcpsMeta} from '@/lib/tcps-seo';
 
-export const generateMetadata = () => tcpsMeta({title: 'Diploma, accounting, programming and design courses in Madurai', description: 'Diploma, certificate and foundation courses at the TCPS study centre in Anna Nagar, Madurai.', path: '/tcps/courses'});
+export const generateMetadata = () => tcpsMeta({title: 'Diploma and computer courses in Madurai', description: 'Diploma, certificate and foundation courses at the TCPS study centre in Anna Nagar, Madurai.', path: '/tcps/courses'});
 
 export default function Page() {
   return (

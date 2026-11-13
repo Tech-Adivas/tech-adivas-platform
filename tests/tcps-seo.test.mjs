@@ -37,3 +37,10 @@ test('every TCPS page gets a canonical on the TCPS host, and home is the bare ad
     assert.equal(course.openGraph.siteName, s.TCPS_SITE.name);
   } finally { delete process.env.CANONICAL_URL; }
 });
+
+test('every TCPS course page title stays within 60 characters including the site suffix', () => {
+  for (const course of s.tcpsCourses) {
+    const t = k.tcpsTitle(`${course.title} in Madurai`), full = typeof t === 'string' ? t + ' · TCPS Anna Nagar' : t.absolute;
+    assert.ok(full.length <= 60, `${course.id}: ${full.length} characters`);
+  }
+});

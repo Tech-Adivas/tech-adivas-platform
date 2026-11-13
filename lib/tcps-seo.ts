@@ -7,10 +7,19 @@ type C = (typeof tcpsCourses)[number];
 const abs = (p: string) => siteBase() + p;
 
 /** Page metadata for every TCPS page: a canonical address on the TCPS host (home is '/', never '/tcps'), TCPS share card and site name, nothing from the school site. */
+const TITLE_SUFFIX = ' · TCPS Anna Nagar', TITLE_MAX = 60;
+/** Search results cut a title near 60 characters. Keep the site suffix when the whole title fits; otherwise drop the suffix, and shorten at a word boundary only as a last resort. */
+export function tcpsTitle(title: string): {absolute: string} | string {
+  if (title.length + TITLE_SUFFIX.length <= TITLE_MAX) return title;
+  if (title.length <= TITLE_MAX) return {absolute: title};
+  const cut = title.slice(0, TITLE_MAX - 1).replace(/\s+\S*$/, '').replace(/[\s,:;|·-]+$/, '');
+  return {absolute: cut + '…'};
+}
+
 export function tcpsMeta({title, description, path, absolute = false}: {title: string; description: string; path: string; absolute?: boolean}): Metadata {
   const url = abs(path === '/tcps' ? '/' : path);
   return {
-    title: absolute ? {absolute: title} : title, description, alternates: {canonical: url},
+    title: absolute ? {absolute: title} : tcpsTitle(title), description, alternates: {canonical: url},
     openGraph: {title, description, url, type: 'website', siteName: TCPS_SITE.name, locale: 'en_IN', images: [{url: abs('/opengraph-image'), width: 1200, height: 630, alt: TCPS_SITE.name}]},
     twitter: {card: 'summary_large_image', title, description, images: [abs('/opengraph-image')]},
   };
