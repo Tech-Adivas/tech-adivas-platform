@@ -63,7 +63,6 @@ function Player({v, mark, onSaved, onEnded}: {v: Any; mark: {name: string; tag: 
     <div className="vw-stage">
       <div className="vw-frame" ref={box}>
         <div ref={host} />
-        <div className="vw-mark" aria-hidden="true">{mark.name} · {mark.tag}</div>
       </div>
       {err ? <p className="st-msg err" role="alert">{err}</p> : !ready && <p className="vw-note" role="status">Loading the player…</p>}
       <div className="vw-tools"><button type="button" className="ds-btn" onClick={() => { const el = box.current; if (el?.requestFullscreen) void el.requestFullscreen(); }}>Full screen</button></div>

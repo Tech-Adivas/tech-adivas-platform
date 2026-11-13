@@ -235,6 +235,6 @@ test('migration 062 is additive, grants the application role, and the code never
   const ui = readFileSync('app/module-videos.tsx', 'utf8');
   assert.ok(!/href=\{?[`'"]https:\/\/(www\.)?youtu/.test(ui) && !/Open on YouTube|Watch on YouTube/i.test(ui), 'no link to YouTube');
   assert.match(ui, /youtube-nocookie\.com/); assert.match(ui, /iframe_api/); assert.match(ui, /pointer-events/.test(readFileSync('app/module-videos.css', 'utf8')) ? /./ : /pointer-events/);
-  assert.match(readFileSync('app/module-videos.css', 'utf8'), /\.vw-mark\{[^}]*pointer-events:none/);
+  assert.doesNotMatch(readFileSync('app/module-videos.tsx', 'utf8'), /vw-mark/);
   assert.ok(!/iframe_api/.test(readFileSync('app/learn/course/[id]/page.tsx', 'utf8')), 'the player script is not part of the page itself');
 });

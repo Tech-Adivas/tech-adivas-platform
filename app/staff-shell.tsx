@@ -81,7 +81,7 @@ export function WorkspaceShell({children}: {children: React.ReactNode}) {
   if (signedOut) return <main id="main" className="shell-signin"><p role="status">Taking you to sign in…</p></main>;
   return (
     <div className="shell">
-      {role === 'learner' && <ContentGuard watermark={who} />}
+      {role === 'learner' && <ContentGuard />}
       <AppBar kind="staff" compact onMenu={() => setOpen(true)} />
       <div className="shell-body">
         <Suspense fallback={null}><Sidebar role={role} corporate={corporate} videos={videos} open={open} close={() => setOpen(false)} /></Suspense>
