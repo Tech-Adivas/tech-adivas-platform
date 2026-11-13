@@ -3,7 +3,7 @@ import {joinState} from './online';
 import {Denied, audit, can, requirePermission, type Actor} from './rbac';
 import * as V from './validate';
 import {withVersion, checkVersion, BATCH_FIELDS} from './concurrency';
-import {notify} from './notifications';
+import {notify, recipientsWith} from './notifications';
 import {publicCourses} from './taxonomy';
 
 /**
@@ -14,6 +14,16 @@ export const IST_MS = 19_800_000;
 export const istDay = (ms: number) => new Date(ms + IST_MS).toISOString().slice(0, 10);
 
 const attendanceStatuses = ['present', 'absent', 'late', 'excused'];
+/** The institute expects at least this much attendance in every batch. An alert goes out the moment a learner falls below it, once enough classes have been held to mean something. */
+export const ATTENDANCE_MINIMUM = 75;
+export const ALERT_MIN_CLASSES = 3;
+/** A learner who leaves more than this long before the class ends is shown as having left early. */
+export const LEFT_EARLY_MS = 10 * 60_000;
+/** Minutes of the scheduled class the learner was there for, or null when the arrival or the departure was not recorded. */
+export function minutesAttended(starts: number, ends: number, timeIn: number | null, timeOut: number | null): number | null {
+  if (timeIn == null || timeOut == null) return null;
+  return Math.max(0, Math.round((Math.min(timeOut, ends) - Math.max(timeIn, starts)) / 60_000));
+}
 
 const text = (v: unknown, min: number, max: number, what: string) => {
   if (typeof v !== 'string' || v.trim().length < min || v.trim().length > max) throw new Denied(400, `${what} must be ${min}-${max} characters.`);
@@ -54,6 +64,16 @@ export async function updateRoom(db: Db, actor: Actor | null, i: {id: unknown; n
   if (!active && await db.prepare("SELECT 1 AS ok FROM batch_sessions WHERE room_id=? AND status='scheduled' AND starts>=?").bind(id, Date.now()).first()) throw new Denied(409, 'Upcoming classes are booked in this room. Move or cancel them before taking it out of use.');
   await db.prepare('UPDATE rooms SET name=?,kind=?,capacity=?,active=? WHERE id=?').bind(name, i.kind, capacity, active, id).run();
   await audit(db, actor!, 'room-update', id);
+  return {ok: true};
+}
+/** Delete a room that was added by mistake. A room that was ever used by a class or a timetable rule is kept (take it out of use instead) so the records stay intact. */
+export async function deleteRoom(db: Db, actor: Actor | null, i: {id: unknown}) {
+  await requirePermission(db, actor, 'batches.manage');
+  const id = String(i.id || ''), room = await db.prepare('SELECT id FROM rooms WHERE id=?').bind(id).first();
+  if (!room) throw new Denied(404, 'Room not found.');
+  if (await db.prepare('SELECT 1 AS ok FROM batch_sessions WHERE room_id=? LIMIT 1').bind(id).first() || await db.prepare('SELECT 1 AS ok FROM timetable_rules WHERE room_id=? LIMIT 1').bind(id).first()) throw new Denied(409, 'This room has been used by classes or a timetable, so it is kept for the records. Take it out of use instead.');
+  await db.prepare('DELETE FROM rooms WHERE id=?').bind(id).run();
+  await audit(db, actor!, 'room-delete', id);
   return {ok: true};
 }
 export async function listRooms(db: Db, actor: Actor | null) {
@@ -364,11 +384,11 @@ export async function batchSessions(db: Db, actor: Actor | null, batchId: string
 }
 
 // ---- attendance --------------------------------------------------------------------------------------------------------------
-export type AttendanceEntry = {studentId: string; status: string};
+export type AttendanceEntry = {studentId: string; status: string; timeIn?: number | null; timeOut?: number | null};
 
 export async function markAttendance(db: Db, actor: Actor | null, sessionId: string, entries: unknown, nowMs = Date.now(), reason: unknown = '') {
   await requirePermission(db, actor, 'attendance.mark');
-  const s = await db.prepare('SELECT s.id,s.batch_id,s.starts,s.status,b.trainer_id FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?').bind(sessionId).first<any>();
+  const s = await db.prepare('SELECT s.id,s.batch_id,s.starts,s.ends,s.status,b.trainer_id FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?').bind(sessionId).first<any>();
   if (!s || (actor!.role === 'trainer' && s.trainer_id !== actor!.id)) throw new Denied(404, 'Class not found.');
   if (s.status === 'cancelled') throw new Denied(409, 'This class was cancelled.');
   if (s.starts > nowMs + 6 * 3600_000) throw new Denied(409, 'Attendance can be marked from shortly before the class starts.');
@@ -376,39 +396,78 @@ export async function markAttendance(db: Db, actor: Actor | null, sessionId: str
   const members = new Set((await db.prepare("SELECT student_id FROM batch_members WHERE batch_id=? AND status='active'").bind(s.batch_id).all<{student_id: string}>()).results.map(r => r.student_id));
   const now = nowMs, stmts = [];
   // A correction (an existing mark changed) must say why, trainers cannot rewrite classes older than 30 days, and the audit keeps who changed from what to what.
-  const before = new Map((await db.prepare('SELECT student_id,status FROM attendance WHERE session_id=?').bind(sessionId).all<{student_id: string; status: string}>()).results.map(r => [r.student_id, r.status]));
+  const prev = new Map((await db.prepare('SELECT student_id,status,time_in,time_out FROM attendance WHERE session_id=?').bind(sessionId).all<any>()).results.map(r => [r.student_id, r]));
+  const before = new Map([...prev].map(([k, v]) => [k, v.status as string]));
   const changes = (entries as AttendanceEntry[]).filter(e => e && before.has(e.studentId) && before.get(e.studentId) !== e.status).map(e => ({studentId: e.studentId, from: before.get(e.studentId), to: e.status}));
   const why = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
   if (changes.length) {
     if (actor!.role === 'trainer' && s.starts < nowMs - 30 * 24 * 3600_000) throw new Denied(403, 'Attendance older than 30 days can be corrected only by an administrator.');
     if (why.length < 10) throw new Denied(400, 'Say why attendance is being corrected (at least 10 characters).');
   }
+  const starts = Number(s.starts), ends = Number(s.ends), lo = starts - 2 * 3600_000, hi = ends + 3 * 3600_000;
+  const stamp = (v: unknown, what: string) => { if (v === null || v === undefined || v === '') return null; const n = Number(v); if (!Number.isFinite(n) || !Number.isInteger(n) || n < lo || n > hi) throw new Denied(400, `${what} must be a time near the class (from 2 hours before it starts to 3 hours after it ends).`); return n; };
+  // Learners whose new mark could take them under the minimum: their percentage before this save is compared with the one after it.
+  const watch = new Map<string, number | null>();
   for (const e of entries as AttendanceEntry[]) {
     if (!e || typeof e.studentId !== 'string' || !attendanceStatuses.includes(e.status)) throw new Denied(400, 'Each entry needs a learner and a status (present, absent, late or excused).');
     if (!members.has(e.studentId)) throw new Denied(400, 'A listed learner is not in this batch.');
-    stmts.push(db.prepare('INSERT INTO attendance(session_id,student_id,status,marked_by,marked_at) VALUES(?,?,?,?,?) ON CONFLICT(session_id,student_id) DO UPDATE SET status=EXCLUDED.status,marked_by=EXCLUDED.marked_by,marked_at=EXCLUDED.marked_at').bind(sessionId, e.studentId, e.status, actor!.id, now));
+    const old = prev.get(e.studentId), here = e.status === 'present' || e.status === 'late';
+    // Times are kept when the entry does not mention them (a Join click may have filled the arrival), and cleared for absent and excused marks.
+    const tin = !here ? null : 'timeIn' in e ? stamp(e.timeIn, 'The arrival time') : (old?.time_in == null ? null : Number(old.time_in));
+    const tout = !here ? null : 'timeOut' in e ? stamp(e.timeOut, 'The departure time') : (old?.time_out == null ? null : Number(old.time_out));
+    if (tin !== null && tout !== null && tout <= tin) throw new Denied(400, 'The departure time must be after the arrival time.');
+    if (e.status === 'absent' && before.get(e.studentId) !== 'absent') watch.set(e.studentId, (await attendanceSummary(db, e.studentId, s.batch_id)).percent);
+    stmts.push(db.prepare('INSERT INTO attendance(session_id,student_id,status,marked_by,marked_at,time_in,time_out) VALUES(?,?,?,?,?,?,?) ON CONFLICT(session_id,student_id) DO UPDATE SET status=EXCLUDED.status,marked_by=EXCLUDED.marked_by,marked_at=EXCLUDED.marked_at,time_in=EXCLUDED.time_in,time_out=EXCLUDED.time_out').bind(sessionId, e.studentId, e.status, actor!.id, now, tin, tout));
   }
   stmts.push(db.prepare("UPDATE batch_sessions SET status='held' WHERE id=?").bind(sessionId));
   await db.batch(stmts);
   await audit(db, actor!, 'attendance-mark', sessionId, {marked: (entries as unknown[]).length, corrected: changes.length, changes: changes.slice(0, 100), ...(changes.length ? {reason: why} : {})});
+  await alertLowAttendance(db, s.batch_id, sessionId, watch, now);
   return {ok: true, marked: (entries as unknown[]).length};
+}
+
+/**
+ * Tells the learner, their linked parent or guardian, the batch trainer and the staff who manage batches the moment a learner's attendance in a batch drops under
+ * the minimum. Only the drop is announced (it was at or above the minimum, or not yet measurable, and now is below), and only once at least ALERT_MIN_CLASSES counted
+ * classes have been held; a learner who stays low is not told again for every absence. E-mail carries a generic title; the name and figure are in-app only.
+ */
+async function alertLowAttendance(db: Db, batchId: string, sessionId: string, watch: Map<string, number | null>, now: number) {
+  let alerted = 0;
+  try {
+    if (!watch.size) return 0;
+    const b = await db.prepare('SELECT b.code,b.trainer_id,b.course_id,c.title FROM batches b JOIN courses c ON c.id=b.course_id WHERE b.id=?').bind(batchId).first<any>();
+    if (!b) return 0;
+    const staff = [...new Set([...(await recipientsWith(db, 'batches.manage')), ...(b.trainer_id ? [b.trainer_id] : [])])];
+    for (const [studentId, was] of watch) {
+      const a = await attendanceSummary(db, studentId, batchId);
+      if (a.percent === null || a.percent >= ATTENDANCE_MINIMUM || (was !== null && was < ATTENDANCE_MINIMUM) || a.present + a.late + a.absent < ALERT_MIN_CLASSES) continue;
+      const who = (await db.prepare('SELECT name FROM students WHERE id=?').bind(studentId).first<{name: string}>())?.name ?? 'A learner';
+      const key = `low-attendance:${studentId}:${batchId}:${sessionId}`, detail = `${a.present + a.late} of ${a.present + a.late + a.absent} counted classes attended (${a.percent}%). The institute expects at least ${ATTENDANCE_MINIMUM}%.`;
+      const guardians = (await db.prepare('SELECT guardian_id FROM guardianships WHERE student_id=? AND revoked_at IS NULL AND verified_at IS NOT NULL').bind(studentId).all<{guardian_id: string}>()).results.map(g => g.guardian_id);
+      alerted += await notify(db, [studentId], {kind: 'attendance.low', title: 'Your attendance has fallen below the minimum', body: `${b.title} (${b.code}): ${detail}`, link: '/learn/attendance', dedupeKey: key + ':learner'}, now);
+      if (guardians.length) alerted += await notify(db, guardians, {kind: 'attendance.low', title: "Your child's attendance has fallen below the minimum", body: `${who}, ${b.title} (${b.code}): ${detail}`, link: '/parent', dedupeKey: key + ':guardian'}, now);
+      alerted += await notify(db, staff, {kind: 'attendance.low', title: 'A learner\'s attendance has fallen below the minimum', body: `${who}, ${b.title} (${b.code}): ${detail}`, link: '/admin/attendance', dedupeKey: key + ':staff'}, now);
+    }
+  } catch (e) { console.error('low attendance alert failed', e instanceof Error ? e.message : 'unknown'); }
+  return alerted;
 }
 
 export async function attendanceSessionSheet(db: Db, actor: Actor | null, sessionId: string) {
   await requirePermission(db, actor, 'attendance.mark');
-  const s = await db.prepare('SELECT s.id,s.batch_id,s.starts,s.status,s.topic,b.trainer_id FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?').bind(sessionId).first<any>();
+  const s = await db.prepare('SELECT s.id,s.batch_id,s.starts,s.ends,s.status,s.topic,b.trainer_id FROM batch_sessions s JOIN batches b ON b.id=s.batch_id WHERE s.id=?').bind(sessionId).first<any>();
   if (!s || (actor!.role === 'trainer' && s.trainer_id !== actor!.id)) throw new Denied(404, 'Class not found.');
-  const rows = (await db.prepare("SELECT m.student_id,u.name,a.status,j.first_joined AS joined_at,j.clicks FROM batch_members m JOIN students u ON u.id=m.student_id LEFT JOIN attendance a ON a.session_id=? AND a.student_id=m.student_id LEFT JOIN session_joins j ON j.session_id=? AND j.student_id=m.student_id WHERE m.batch_id=? AND m.status='active' ORDER BY u.name").bind(sessionId, sessionId, s.batch_id).all<any>()).results.map(r => ({...r, joined_at: r.joined_at == null ? null : Number(r.joined_at), clicks: Number(r.clicks ?? 0)}));
-  return {session: {id: s.id, starts: s.starts, status: s.status, topic: s.topic}, learners: rows};
+  const rows = (await db.prepare("SELECT m.student_id,u.name,a.status,a.time_in,a.time_out,j.first_joined AS joined_at,j.clicks FROM batch_members m JOIN students u ON u.id=m.student_id LEFT JOIN attendance a ON a.session_id=? AND a.student_id=m.student_id LEFT JOIN session_joins j ON j.session_id=? AND j.student_id=m.student_id WHERE m.batch_id=? AND m.status='active' ORDER BY u.name").bind(sessionId, sessionId, s.batch_id).all<any>()).results.map(r => ({...r, joined_at: r.joined_at == null ? null : Number(r.joined_at), time_in: r.time_in == null ? null : Number(r.time_in), time_out: r.time_out == null ? null : Number(r.time_out), clicks: Number(r.clicks ?? 0)}));
+  return {session: {id: s.id, starts: s.starts, ends: Number(s.ends), status: s.status, topic: s.topic}, learners: rows};
 }
 
 /** Percentage = (present + late) / (classes held that count), where excused classes are left out. */
-export async function attendanceSummary(db: Db, studentId: string, batchId?: string, courseId?: string) {
+export type AttendanceCounts = {present: number; late: number; absent: number; excused: number; held: number; percent: number | null};
+export async function attendanceSummary(db: Db, studentId: string, batchId?: string, courseId?: string): Promise<AttendanceCounts> {
   const rows = (await db.prepare(`SELECT a.status,count(*)::int AS n FROM attendance a JOIN batch_sessions s ON s.id=a.session_id JOIN batches b ON b.id=s.batch_id WHERE a.student_id=? AND s.status='held' ${batchId ? 'AND s.batch_id=?' : ''} ${courseId ? 'AND b.course_id=?' : ''} GROUP BY a.status`).bind(studentId,...(batchId ? [batchId] : []),...(courseId ? [courseId] : [])).all<{status: string; n: number}>()).results;
-  const c: Record<string, number> = {present: 0, late: 0, absent: 0, excused: 0};
+  const c = {present: 0, late: 0, absent: 0, excused: 0} as Record<string, number>;
   for (const r of rows) c[r.status] = r.n;
   const counted = c.present + c.late + c.absent;
-  return {...c, held: counted + c.excused, percent: counted ? Math.round(100 * (c.present + c.late) / counted) : null};
+  return {present: c.present, late: c.late, absent: c.absent, excused: c.excused, held: counted + c.excused, percent: counted ? Math.round(100 * (c.present + c.late) / counted) : null};
 }
 
 // ---- learner views ------------------------------------------------------------------------------------------------------------
@@ -457,11 +516,11 @@ export {can, requirePermission};
 /** A learner's own attendance: the percentage for each batch and their recent classes with how each one was marked. */
 export async function myAttendanceDetail(db: Db, actor: Actor | null, now = Date.now()) {
   const sched = await studentSchedule(db, actor, now);
-  const classes = (await db.prepare(`SELECT s.id,s.starts,s.topic,s.status AS class_status,s.cancel_reason,s.recording_url,s.class_notes,b.code AS batch,c.title AS course_title,a.status AS mine
+  const classes = (await db.prepare(`SELECT s.id,s.starts,s.topic,s.ends,s.status AS class_status,s.cancel_reason,s.recording_url,s.class_notes,b.code AS batch,c.title AS course_title,a.status AS mine,a.time_in,a.time_out
       FROM batch_members m JOIN batches b ON b.id=m.batch_id JOIN batch_sessions s ON s.batch_id=b.id JOIN courses c ON c.id=b.course_id
       LEFT JOIN attendance a ON a.session_id=s.id AND a.student_id=m.student_id
       WHERE m.student_id=? AND m.status IN ('active','completed') AND s.status IN ('held','cancelled') AND s.starts<=? ORDER BY s.starts DESC LIMIT 60`).bind(actor!.id, now).all<any>()).results;
-  return {summary: sched.attendance, upcoming: sched.upcoming, classes, minimum: 75};
+  return {summary: sched.attendance, upcoming: sched.upcoming, minimum: ATTENDANCE_MINIMUM, classes: classes.map(c => { const tin = c.time_in == null ? null : Number(c.time_in), tout = c.time_out == null ? null : Number(c.time_out), starts = Number(c.starts), ends = Number(c.ends); return {...c, time_in: tin, time_out: tout, minutes: minutesAttended(starts, ends, tin, tout), left_early: tout !== null && tout < ends - LEFT_EARLY_MS}; })};
 }
 
 /**

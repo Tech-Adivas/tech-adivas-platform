@@ -3,7 +3,7 @@ import * as V from './validate';
 import type {Db} from './db-types';
 import {PASSWORD_ITERATIONS, passwordHash, randomToken} from './passwords';
 import {Denied, audit, requirePermission, type Actor} from './rbac';
-import {attendanceSummary, listHolidays, studentSchedule} from './ops';
+import {ATTENDANCE_MINIMUM, attendanceSummary, listHolidays, studentSchedule} from './ops';
 import {availableAssignments, courseProgress, myCertificates, studentFeedback} from './learning';
 import {myAttempts} from './quiz';
 
@@ -16,7 +16,7 @@ import {myAttempts} from './quiz';
  *    other learners, contact details, fees, or anything unpublished.
  */
 export const relationships = ['mother', 'father', 'guardian', 'other'];
-export const LOW_ATTENDANCE = 75;
+export const LOW_ATTENDANCE = ATTENDANCE_MINIMUM;
 
 // ---- staff: creating and ending links -----------------------------------------------------------------------------------------
 export type GuardianInput = {studentId: unknown; name: unknown; email: unknown; phone: unknown; place?: unknown; relationship: unknown; learnerConsent?: unknown; consentNote?: unknown};
