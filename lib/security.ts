@@ -7,6 +7,7 @@ export type Account = {id:string;name:string;email:string;phone:string;place:str
 export {randomToken,digest,passwordHash,equalHash} from './passwords';
 import {digest} from './passwords';
 const STAFF_IDLE_MS=60*60*1000;
+const LEARNER_IDLE_MS=48*60*60*1000;   // learners and parents also sign in again after two days without using the site (the 7-day limit still applies)
 export const sessionTtlMs=(role:string)=>(role==='learner'||role==='parent'?7*24*3600:8*3600)*1000;
 /** Full sessions only: MFA must be satisfied (mfa_ok=1) and staff sessions expire after an hour without use. */
 export async function currentStudent(){
@@ -17,6 +18,7 @@ export async function currentStudent(){
  const{last_seen,active_role,finance_granted,mfa_verified_at,...user}=row;
  if(process.env.APP_SURFACE==='finance'&&finance_granted&&!mfa_verified_at){await database().prepare('DELETE FROM sessions WHERE hash=?').bind(hash).run();return null;}
  if(((staffRoles as string[]).includes(user.role)||(process.env.APP_SURFACE==='finance'&&finance_granted))&&last_seen&&now-last_seen>STAFF_IDLE_MS){await database().prepare('DELETE FROM sessions WHERE hash=?').bind(hash).run();return null;}
+ if((user.role==='learner'||user.role==='parent')&&last_seen&&now-last_seen>LEARNER_IDLE_MS){await database().prepare('DELETE FROM sessions WHERE hash=?').bind(hash).run();return null;}
  if(now-(last_seen||0)>60000)await database().prepare('UPDATE sessions SET last_seen=? WHERE hash=?').bind(now,hash).run();
  // Extra roles are granted by a super administrator; the person picks which one to act as. Permissions never combine.
  if((staffRoles as string[]).includes(user.role)){

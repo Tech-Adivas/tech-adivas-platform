@@ -86,7 +86,8 @@ test('a concession above ₹5,000 waits for a different approver; the requester 
   await F.recordPayment(db, as('f1'), x, {amount: 13000, method: 'cash'});
   await denied(F.requestConcession(db, as('f1'), x, {amount: 2000, reason: 'more than is left to collect'}), 409, /below what has already been received/);
   const done = await F.requestConcession(db, as('f1'), x, {amount: 1000, reason: 'closing the last balance'});
-  assert.equal(done.status, 'applied'); assert.equal((await pg.query('SELECT status FROM invoices WHERE id=$1', [x])).rows[0].status, 'paid', 'nothing left to collect marks it paid');
+  assert.equal(done.status, 'pending', 'concessions already given on the invoice (6,000) count towards the limit, so even 1,000 more needs the second approver');
+  await F.decideConcession(db, as('sa'), done.id, true); assert.equal((await pg.query('SELECT status FROM invoices WHERE id=$1', [x])).rows[0].status, 'paid', 'nothing left to collect marks it paid');
 });
 test('an approved offer gives its own discount, only for its courses and dates, and stackable rules hold', async () => {
   await pg.exec("INSERT INTO offers(id,kind,title,discount_amount,course_ids,status,proposed_by,approved_by,approved_at,created,updated,stackable) VALUES('o1','other','Early bird',1500,'py','approved','sa','f1',1,1,1,false),('o2','other','Draft offer',500,'','draft',NULL,NULL,NULL,1,1,false)");
@@ -274,4 +275,29 @@ test('the invoice list says how many invoices each filter holds, and each filter
   const c = all.counts; assert.equal(c.all, all.invoices.length); assert.equal(c.all, c.due + c.paid + c.cancelled, 'every invoice is due, paid or cancelled');
   for (const [f, n] of [['due', c.due], ['part', c.part], ['paid', c.paid], ['cancelled', c.cancelled]]) assert.equal((await D.listInvoicesPage(db, as('f1'), f)).invoices.length, n, f);
   assert.ok(c.paid > 0 && c.part <= c.due);
+});
+
+test('F-04: refunds count in total towards the ₹5,000 limit, so small refunds cannot be stacked past the second approver', async () => {
+  for (const id of ['m90', 'm91', 'm92']) await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role,audience) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(id, 'Name ' + id, id + '@x.in', '9000000000', 'Madurai', 'h', 's', Date.now(), 'learner', 'college').run();
+  const x = (await F.createInvoice(db, as('f1'), '', 'cb', 30000, 'm90@x.in', {startOn: '2027-04-01'})).id;
+  await F.recordPayment(db, as('f1'), x, {amount: 20000, method: 'upi', reference: 'R-F04'});
+  assert.equal((await F.recordRefund(db, as('f1'), x, {amount: 4000, method: 'upi', note: 'Paid twice by mistake'})).status, 'due');
+  const next = await F.recordRefund(db, as('f1'), x, {amount: 2000, method: 'upi', note: 'A second small refund the same week'});
+  assert.equal(next.status, 'pending', '4,000 already returned, so 2,000 more passes the 5,000 limit and waits for a different approver');
+  assert.equal((await F.getInvoice(db, as('f1'), x)).refunded, 4000);
+});
+test('F-04: concessions count in total, and a concession that could never apply is refused when asked for', async () => {
+  const x = (await F.createInvoice(db, as('f1'), '', 'cb', 30000, 'm91@x.in', {startOn: '2027-04-01'})).id;
+  assert.equal((await F.requestConcession(db, as('f1'), x, {amount: 3000, reason: 'first scholarship instalment'})).status, 'applied');
+  assert.equal((await F.requestConcession(db, as('f1'), x, {amount: 3000, reason: 'second scholarship instalment'})).status, 'pending');
+  await F.recordPayment(db, as('f1'), x, {amount: 20000, method: 'cash'});
+  await denied(F.requestConcession(db, as('f1'), x, {amount: 9000, reason: 'more than is left to collect now'}), 409, /below what has already been received/);
+});
+test('F-05: an unpaid invoice can be corrected a little, but a cut above the concession limit goes through a concession', async () => {
+  const x = (await F.createInvoice(db, as('f1'), '', 'cb', 20000, 'm92@x.in', {startOn: '2027-04-01'})).id;
+  await denied(F.reviseInvoiceAmount(db, as('f1'), x, 1000, 'Typed the wrong amount at the counter'), 409, /record a concession/);
+  await F.reviseInvoiceAmount(db, as('f1'), x, 16000, 'Corrected a typing error in the amount');
+  assert.equal((await F.getInvoice(db, as('f1'), x)).amount, 16000);
+  await F.reviseInvoiceAmount(db, as('f1'), x, 18000, 'Added the books charge that was left out');
+  assert.equal((await F.getInvoice(db, as('f1'), x)).amount, 18000);
 });

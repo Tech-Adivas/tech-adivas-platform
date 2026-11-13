@@ -1,6 +1,6 @@
 import {database, sessionActor, limited} from '@/lib/security';
 import {networkKey} from '@/lib/platform';
-import {verifyCertificate, issueCertificate, revokeCertificate, certificateEligibility} from '@/lib/learning';
+import {verifyCertificate, issueCertificate, revokeCertificate, certificateEligibility, listIssuedCertificates} from '@/lib/learning';
 import {Denied, requirePermission} from '@/lib/rbac';
 import {getContent} from '@/lib/content-store';
 import {fail, json, readJson} from '../_http';
@@ -22,6 +22,7 @@ export async function GET(request: Request) {
       await requirePermission(db, actor, 'certificates.issue');
       { const courseId = s(p.get('courseId')); return json(await certificateEligibility(db, s(p.get('studentId')), courseId, Date.now(), await policyOf(courseId))); }
     }
+    if (p.get('op') === 'list') return json({certificates: await listIssuedCertificates(db, await sessionActor())});   // staff
     if (p.get('op') === 'pdf') return await certificatePdf(db, p.get('id'), p.get('download') === '1');   // the owner (or certificate staff) gets the PDF
     // Public verification: rate-limited, and the answer is the same shape for unknown and malformed codes.
     const ip = networkKey(request);

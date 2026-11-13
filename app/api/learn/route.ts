@@ -36,7 +36,7 @@ export async function GET(request: Request) {
       case 'attendance': return json(await myAttendanceDetail(db, actor));
       case 'certificates': return json({certificates: await myCertificates(db, actor)});
       case 'my-leave': return json(await listLeave(db, actor));
-      case 'certificate-outlook': return json({outlook: await myCertificateOutlook(db, actor)});
+      case 'certificate-outlook': return json({outlook: await myCertificateOutlook(db, actor, Date.now(), async id => (await getContent(id))?.certification ?? null)});
       case 'recommendations': { const live = await liveOverlay(db); return json(await myRecommendations(db, actor, id => live.has(id) || !!baselineContent(id))); }
       case 'guardians': return json(await myGuardiansView(db, actor));
       case 'course': {

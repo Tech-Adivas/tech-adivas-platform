@@ -278,7 +278,7 @@ export async function updateQuiz(db: Db, actor: Actor | null, quizId: string, i:
     const needs = (i.resultsRelease ?? quiz.results_release) === 'after_close';
     throw new Invalid({closes: `This draft's closing time (${new Date(Number(quiz.closes)).toLocaleString('en-IN')}) has already passed. Choose a new closing time in the future${needs ? ' (required, because results show after the quiz closes)' : ', or clear it to leave the quiz without an end'}.`});
   }
-  const v = cleanQuiz({courseId: quiz.course_id, title: i.title as string, kind: quiz.kind, week: i.week as number, tier: quiz.tier, durationMinutes: i.durationMinutes as number, passPercent: i.passPercent as number, maxAttempts: i.maxAttempts as number, poolSize: Number(quiz.pool_size), opens: opens as number, closes: closes as number, resultsRelease: (i.resultsRelease ?? quiz.results_release) as string}, course, now);
+  const v = cleanQuiz({courseId: quiz.course_id, title: i.title as string, kind: quiz.kind, week: (i.week === undefined ? Number(quiz.week) : i.week) as number, tier: quiz.tier, durationMinutes: i.durationMinutes as number, passPercent: i.passPercent as number, maxAttempts: i.maxAttempts as number, poolSize: Number(quiz.pool_size), opens: opens as number, closes: closes as number, resultsRelease: (i.resultsRelease ?? quiz.results_release) as string}, course, now);
   if (quiz.kind === 'weekly' && !v.week) throw new Invalid({week: 'A weekly checkpoint belongs to a week. Choose which one.'});
   if (v.week !== Number(quiz.week) && await poolCount(db, quizId)) throw new Invalid({week: 'Questions are already chosen for this week. Clear the question set before changing the week.'});
   const r = await db.prepare("UPDATE quizzes SET title=?,week=?,duration_minutes=?,pass_percent=?,max_attempts=?,results_release=?,opens=?,closes=? WHERE id=? AND state='draft'").bind(v.title, v.week, v.dur, v.pass, v.max, v.release, v.opens, v.closes, quizId).run();
@@ -574,7 +574,8 @@ export async function getResult(db: Db, actor: Actor | null, attemptId: string) 
   if (!releasedNow(a, quiz)) return {...base, resultsAvailable: false};
   const served: Served[] = JSON.parse(a.served), graded: Graded[] = JSON.parse(a.graded), percent = a.max_score ? Math.round(100 * a.score / a.max_score) : 0;
   return {
-    ...base, resultsAvailable: true, score: a.score, maxScore: a.max_score, percent, passed: percent >= quiz.pass_percent,
+    ...base, resultsAvailable: true, score: a.score, maxScore: a.max_score, percent, passed: a.max_score > 0 && 100 * a.score >= quiz.pass_percent * a.max_score,   // the exact comparison certification uses, so "passed" here and there always agree
+   
     questions: served.map((s, i) => ({id: s.qid, skill: s.q.skill, earned: graded[i].earned, max: graded[i].max, correct: graded[i].correct, overridden: !!graded[i].overridden, yourAnswer: graded[i].response,
       tier: s.q.tier, explanation: {en: s.q.en.explain, ta: s.q.tier === 'school' ? s.q.ta.explain : null}, correctAnswer: {en: display(s, 'en'), ta: s.q.tier === 'school' ? display(s, 'ta') : null}})),
   };

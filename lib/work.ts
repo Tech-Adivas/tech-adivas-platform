@@ -58,7 +58,8 @@ async function audience(db: Db, courseId: string, batchId: string | null) {
 export async function createWork(db: Db, actor: Actor | null, input: WorkInput, now = Date.now()) {
   await requirePermission(db, actor, 'assignments.manage');
   const courseId = text(input.courseId, 100), batchId = text(input.batchId, 100) || null;
-  if (!await db.prepare('SELECT 1 AS ok FROM courses WHERE id=?').bind(courseId).first()) throw new Denied(404, 'Course not found.');
+  const course = await db.prepare('SELECT weeks FROM courses WHERE id=?').bind(courseId).first<{weeks: number}>();
+  if (!course) throw new Denied(404, 'Course not found.');
   if (!await teachesCourse(db, actor!, courseId)) throw new Denied(403, 'This course is outside your assignment.');
   if (batchId) {
     const b = await db.prepare('SELECT course_id,trainer_id,status FROM batches WHERE id=?').bind(batchId).first<any>();
@@ -67,6 +68,7 @@ export async function createWork(db: Db, actor: Actor | null, input: WorkInput, 
     if (actor!.role === 'trainer' && b.trainer_id !== actor!.id) throw new Denied(403, 'You can set work only for your own batches.');
   }
   const v = cleanItem(input, now), id = crypto.randomUUID();
+  if (v.week !== null && v.week > Number(course.weeks)) throw new Denied(400, `This course has ${course.weeks} weeks, so work cannot be set for week ${v.week}.`);
   await db.prepare(`INSERT INTO work_items(id,course_id,batch_id,week,title,brief,kind,allow_text,allow_link,allow_file,due,max_attempts,max_score,status,created_by,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'open',?,?,?)`)
     .bind(id, courseId, batchId, v.week, v.title, v.brief, v.kind, v.allowText, v.allowLink, v.allowFile, v.due, v.maxAttempts, v.maxScore, actor!.id, now, now).run();
   await audit(db, actor!, 'work-create', id, {course: courseId, batch: batchId, title: v.title});
@@ -127,7 +129,9 @@ export async function getWork(db: Db, actor: Actor | null, id: string, storage: 
     if (!enrolled || !member || w.status === 'archived') throw new Denied(404, 'Work not found.');
     const subs = (await db.prepare('SELECT s.*,r.name AS reviewer FROM work_submissions s LEFT JOIN students r ON r.id=s.reviewed_by WHERE s.item_id=? AND s.student_id=? ORDER BY s.attempt').bind(id, actor.id).all<any>()).results;
     const fl = await files(subs.map(s => s.id)), last = subs[subs.length - 1];
-    const canSubmit = w.status === 'open' && num(subs.length) < num(w.max_attempts) && (!last || last.status === 'returned');
+    // Same membership test as submitWork: a learner whose batch membership is completed can read the work and its feedback but not submit to it.
+    const activeMember = !w.batch_id || !!await db.prepare("SELECT 1 AS ok FROM batch_members WHERE batch_id=? AND student_id=? AND status='active'").bind(w.batch_id, actor.id).first();
+    const canSubmit = activeMember && w.status === 'open' && num(subs.length) < num(w.max_attempts) && (!last || last.status === 'returned');
     return {...itemRow(w), submissions: subs.map(s => shape(s, fl)), canSubmit, filesEnabled: num(w.allow_file) > 0 && fileSubmissionsEnabled(storage)};
   }
   if (!isReviewer(actor) || !await can(db, actor, 'assignments.review') || !await teachesCourse(db, actor, w.course_id)) throw new Denied(404, 'Work not found.');

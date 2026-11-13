@@ -10,6 +10,8 @@ const now = Date.now(), D = 864e5;
 for (const [id, role] of [['t1', 'trainer'], ['t2', 'trainer'], ['ah', 'academic_head'], ['l1', 'learner'], ['l2', 'learner']]) await db.prepare('INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role) VALUES(?,?,?,?,?,?,?,?,?)').bind(id, 'Name ' + id, id + '@x.in', '9000000000', 'Madurai', 'h', 's', 1, role).run();
 await pg.exec(`INSERT INTO courses(id,title,category,summary,duration,fee,weeks) VALUES ('c1','Tally Prime','x','s','10w',0,10),('c2','Other','x','s','4w',0,4);
  INSERT INTO teaching(staff_id,course_id) VALUES ('t1','c1');
+ INSERT INTO batches(id,code,course_id,mode,trainer_id,capacity,starts_on,created) VALUES ('b1','LAB-1','c1','online','t1',10,${now - 20 * D},1);
+ INSERT INTO batch_members(batch_id,student_id,status,joined) VALUES ('b1','l1','active',1);   -- a trainer sees the learners in their own batches
  INSERT INTO enrolments(student_id,course_id,starts,active) VALUES ('l1','c1',${now - 20 * D},1),('l2','c2',${now - 20 * D},1);
  INSERT INTO files(id,owner_id,context,context_id,name,mime,size,sha256,storage_key,created) VALUES ('ex1','t1','course_asset','c1','company-data.xlsx','application/vnd.ms-excel',10,'a','course/c1/ex1',1),('ex2','t1','course_asset','c1','answer-key.pdf','application/pdf',10,'b','course/c1/ex2',1),('other','t1','course_asset','c2','elsewhere.pdf','application/pdf',10,'c','course/c2/other',1);`);
 const as = (id, role) => ({id, role}), t1 = as('t1', 'trainer'), l1 = as('l1', 'learner');

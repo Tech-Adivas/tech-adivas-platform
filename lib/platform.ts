@@ -4,7 +4,7 @@ types.setTypeParser(20,value=>{const n=Number(value);if(!Number.isSafeInteger(n)
 let pool:Pool|undefined;
 function connection(){
  if(!pool){const host=process.env.PGHOST;if(!host||!process.env.PGUSER||!process.env.PGDATABASE||!process.env.PGPASSWORD)throw new Error('Database configuration missing');
-  pool=new Pool({host,user:process.env.PGUSER,database:process.env.PGDATABASE,password:process.env.PGPASSWORD,max:Math.min(10,Math.max(1,Number(process.env.PG_POOL_SIZE)||5)),connectionTimeoutMillis:10000,idleTimeoutMillis:Number(process.env.PG_IDLE_TIMEOUT_MS)||30000,options:'-c statement_timeout=15000'});
+  pool=new Pool({host,user:process.env.PGUSER,database:process.env.PGDATABASE,password:process.env.PGPASSWORD,max:Math.min(20,Math.max(1,Number(process.env.PG_POOL_SIZE)||5)),connectionTimeoutMillis:10000,idleTimeoutMillis:Number(process.env.PG_IDLE_TIMEOUT_MS)||30000,options:'-c statement_timeout=15000'});
   pool.on('error',()=>console.error('Database pool connection error'));
  }
  return pool;

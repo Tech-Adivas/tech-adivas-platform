@@ -9,6 +9,8 @@ export default function Certificates() {
   const [elig, setElig] = useState<any>(null);
   const [who, setWho] = useState({student: '', course: ''});
   const [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null);
+  const list = useLoad<any>('/api/certs?op=list');
+  async function withdraw(id: string) { const why = prompt('Why is this certificate being withdrawn? (at least 10 characters, kept in the audit log)'); if (!why) return; try { await api('/api/certs', {action: 'revoke', id, reason: why}, {reason: true}); setMsg({t: 'ok', m: 'Certificate withdrawn. A corrected one can now be issued.'}); list.reload(); } catch (err) { setMsg({t: 'err', m: (err as Error).message}); } }
   const [issued, setIssued] = useState(''), [qL, setQL] = useState(''), [qC, setQC] = useState('');
   const has = (text: string, q: string) => text.toLowerCase().includes(q.trim().toLowerCase());
   async function check(e: React.FormEvent<HTMLFormElement>) {
@@ -40,6 +42,9 @@ export default function Certificates() {
             <label>Override reason (recorded in the audit log)<textarea name="reason" required minLength={10} rows={3} /></label><button>Issue with override</button></form>}
           {issued && <p>Verification code: <strong>{issued}</strong> · <a href={`/verify/${issued}`}>public page</a></p>}</section>}
       </>}</Gate>
+      <section className="db-hero" aria-label="Issued certificates"><h2>Issued certificates</h2>
+        <Gate state={list.state} error={list.error} who="staff">{list.data && (list.data.certificates.length ? <div className="st-wrap"><table><thead><tr><th scope="col">Learner</th><th scope="col">Course</th><th scope="col">Code</th><th scope="col">Issued</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead><tbody>
+          {list.data.certificates.map((c: any) => <tr key={c.id}><td>{c.learner}</td><td>{c.course_title}</td><td><a href={`/verify/${c.verify_code}`}>{c.verify_code}</a></td><td>{new Date(Number(c.issued_at)).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'})}{c.override_reason ? <><br /><small>Issued by override</small></> : null}</td><td>{c.revoked_at ? <em>Withdrawn</em> : <button type="button" className="sec" onClick={() => void withdraw(c.id)}>Withdraw</button>}</td></tr>)}</tbody></table></div> : <p>No certificates have been issued yet.</p>)}</Gate></section>
     </main>
   );
 }
