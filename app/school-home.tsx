@@ -76,9 +76,9 @@ export async function SchoolHome() {
         </div>
         <div className="ui-heroart">
         <HeroCarousel labels={['Forward Deployed AI Engineering', 'Agentic Software Engineering programme', 'Applied Generative AI with Python']}>
-            <CourseSlide id="forward-deployed-ai-engineering" tag="New course" chip="Syllabus in review" blurb="Scope, build, test, secure and hand over an AI service for a client." />
+            <CourseSlide id="forward-deployed-ai-engineering" tag="New course" chip="Syllabus in review" blurb="Scope, build, test, secure and hand over an AI service for a client." modules={['Field foundations', 'Model services', 'Grounded answers', 'Agents and tools', 'Trust and evaluation', 'Ship and hand over']} />
             <ProgrammeSpotlight />
-            <CourseSlide id="generative-ai" tag="Popular course" blurb="Build and test a grounded Python AI assistant with human approval." />
+            <CourseSlide id="generative-ai" tag="Popular course" blurb="Build and test a grounded Python AI assistant with human approval." modules={['Models and prompting', 'Reliable APIs', 'Grounded retrieval', 'Evaluation', 'Agents and approval', 'Safety and privacy', 'Capstone assistant']} />
           </HeroCarousel>
         </div>
         <dl className="ui-fact" aria-label="The flagship programme at a glance">{stats.map(x => <div key={x.l}><dt>{x.l}</dt><dd>{x.n}</dd><dd className="ui-fact__d">{x.d}</dd></div>)}</dl>
