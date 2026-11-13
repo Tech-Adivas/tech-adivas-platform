@@ -1,17 +1,32 @@
 'use client';
 import {CalendarClock} from 'lucide-react';
 import {Gate, fmtDateTime, useLoad} from '@/app/portal-kit';
+import {useState} from 'react';
 import {Chip, PageHeader, Empty} from '@/app/ds';
 
 /** Attendance for the people who mark it: classes waiting to be marked, what is coming up, and each batch's rate with the learners who need a conversation. */
 export function AttendanceBoard({eyebrow}: {eyebrow: string}) {
   const {data, state, error} = useLoad<any>('/api/ops?op=attendance-board');
+  const reqs = useLoad<any>('/api/ops?op=attendance-requests');
+  const [note, setNote] = useState<Record<string, string>>({}), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null);
+  async function decide(id: string, decision: 'approve' | 'reject') {
+    const r = await fetch('/api/ops', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'decide-attendance-request', id, decision, note: note[id] ?? ''})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { setMsg({t: 'err', m: j.error || 'The request could not be decided.'}); return; }
+    setMsg({t: 'ok', m: decision === 'approve' ? 'Approved. The attendance is recorded.' : 'Rejected. The trainer has been told.'}); reqs.reload();
+  }
+  const tone: Record<string, 'warn' | 'ok' | 'neutral'> = {pending: 'warn', approved: 'ok', rejected: 'neutral'}, list: any[] = reqs.data?.requests ?? [];
   const classRow = (c: any, cta: string) => <tr key={c.id}><td>{fmtDateTime(c.starts)}</td><td>{c.topic || c.course_title}<br /><small>{c.course_title}</small></td><td>{c.batch}</td><td>{c.marked}/{c.members}</td><td>{c.starts > Date.now() + 6 * 3600_000 ? <small>Marking opens {fmtDateTime(c.starts - 6 * 3600_000)}</small> : <a className="btn" href={`/trainer/batch/${c.batch_id}?session=${c.id}`}>{cta}</a>}</td></tr>;
   const head = <thead><tr><th scope="col">When</th><th scope="col">Class</th><th scope="col">Batch</th><th scope="col">Marked</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>;
   return (
     <main id="main" className="st ds-page">
       <PageHeader eyebrow={eyebrow} title="Attendance" subtitle="Mark each class, then see how every batch is doing. Learners below 75% are listed so someone can follow up." />
       <Gate state={state} error={error} who="staff">{data && <>
+        {list.length > 0 && <section className="db-hero" aria-label="Late attendance requests"><h2>{reqs.data.canDecide ? `Late attendance requests (${list.filter(r => r.status === 'pending').length} waiting)` : 'Your late attendance requests'}</h2>
+          {msg && <p className={'st-msg ' + msg.t} role={msg.t === 'err' ? 'alert' : 'status'}>{msg.m}</p>}
+          <div className="st-wrap"><table><thead><tr><th scope="col">Class</th><th scope="col">Trainer</th><th scope="col">Proposed</th><th scope="col">Reason</th><th scope="col">Status</th></tr></thead><tbody>
+            {list.map(r => <tr key={r.id}><td>{fmtDateTime(r.starts)}<br /><small>{r.batch}{r.topic ? ` · ${r.topic}` : ''}</small></td><td>{r.trainer}</td><td><small>{r.counts.present} present · {r.counts.late} late · {r.counts.absent} absent · {r.counts.excused} excused</small></td><td>{r.reason}</td>
+              <td>{r.status === 'pending' && reqs.data.canDecide ? <div><label className="fld"><span className="sr-only">Note for the trainer</span><input value={note[r.id] ?? ''} maxLength={300} placeholder="Note (needed to reject)" onChange={e => setNote(n => ({...n, [r.id]: e.target.value}))} /></label> <button type="button" onClick={() => void decide(r.id, 'approve')}>Approve</button> <button type="button" className="sec" onClick={() => void decide(r.id, 'reject')}>Reject</button></div> : <><Chip tone={tone[r.status]}>{r.status === 'pending' ? 'Waiting' : r.status === 'approved' ? 'Approved' : 'Not approved'}</Chip>{r.decisionNote ? <><br /><small>{r.decisionNote}</small></> : null}</>}</td></tr>)}</tbody></table></div></section>}
         <section className="db-hero"><h2>Waiting to be marked ({data.toMark.length})</h2>
           {data.olderUnmarked > 0 && <p role="status">{data.olderUnmarked} older class{data.olderUnmarked === 1 ? '' : 'es'} (more than {data.windowDays} days ago) still {data.olderUnmarked === 1 ? 'has' : 'have'} unmarked learners. Open the batch to review them.</p>}
           {!data.toMark.length ? <p>No class in the last {data.windowDays} days is waiting. Well done.</p> : <div className="st-wrap"><table>{head}<tbody>{data.toMark.map((c: any) => classRow(c, 'Mark attendance'))}</tbody></table></div>}</section>

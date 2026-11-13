@@ -25,6 +25,7 @@ export async function GET(request: Request) {
       case 'roster': return json(await ops.batchRoster(db, actor, id));
       case 'sessions': return json({sessions: await ops.batchSessions(db, actor, id)});
       case 'sheet': return json(await ops.attendanceSessionSheet(db, actor, id));
+      case 'attendance-requests': return json(await ops.listAttendanceRequests(db, actor, id));
       case 'rooms': return json({rooms: await ops.listRooms(db, actor)});
       case 'holidays': return json({holidays: await ops.listHolidays(db)});
       case 'timetables': return json({timetables: await TT.listTimetables(db, actor, id)});
@@ -71,6 +72,8 @@ export async function POST(request: Request) {
       case 'attach-recording': return json(await attachRecording(db, actor, b as any));
       case 'session-joins': return json(await sessionJoins(db, actor, s(b.sessionId)));
       case 'set-batch-meeting': return json(await setBatchMeeting(db, actor, s(b.batchId), b.url));
+      case 'request-attendance': return json(await ops.requestAttendanceApproval(db, actor, s(b.sessionId), b.entries, b.reason));
+      case 'decide-attendance-request': return json(await ops.decideAttendanceRequest(db, actor, s(b.id), b.decision, b.note));
       case 'mark-attendance': return json(await ops.markAttendance(db, actor, s(b.sessionId), b.entries, Date.now(), b.reason));
       case 'set-holiday': return json(await ops.setHoliday(db, actor, b.day, b.name));
       case 'remove-holiday': return json(await ops.removeHoliday(db, actor, s(b.day)));
