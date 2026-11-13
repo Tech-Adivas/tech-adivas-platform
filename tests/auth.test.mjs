@@ -81,7 +81,7 @@ test('login codes work once: a replayed code and an older code are rejected', as
   const s = mfa.base32Decode(secretB32), later = now + 60_000;
   const c = mfa.hotp(s, mfa.timeStep(later));
   assert.deepEqual(await mfa.verifyLogin(db, 'u1', c, key, later), {ok: true, recovery: false});
-  assert.deepEqual(await mfa.verifyLogin(db, 'u1', c, key, later), {ok: false, recovery: false}, 'replay');
+  assert.deepEqual(await mfa.verifyLogin(db, 'u1', c, key, later), {ok: false, recovery: false, reason: 'used'}, 'replay');
   assert.equal((await mfa.verifyLogin(db, 'u1', mfa.hotp(s, mfa.timeStep(later) - 1), key, later)).ok, false, 'older step');
   assert.equal((await mfa.verifyLogin(db, 'u1', '000000', key, later)).ok, false);
   await denied(mfa.verifyLogin(db, 'u2', '123456', key, later), 409);                    // account without MFA
@@ -137,4 +137,25 @@ test('reset: two simultaneous attempts with the same token cannot both succeed',
   const r = await reset.createResetToken(db, 'u1@x.in', now);
   const results = await Promise.allSettled([reset.completeReset(db, r.token, 'a-long-enough-password-1', now + 1000), reset.completeReset(db, r.token, 'a-long-enough-password-2', now + 1000)]);
   assert.equal(results.filter(x => x.status === 'fulfilled').length, 1);
+});
+
+test('setup shows the same key again within a few minutes, so a refresh or a second tab cannot leave the app with a discarded key', async () => {
+  await pg.exec("INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role) VALUES ('u9','U Nine','u9@x.in','9','x','h','s',1,'finance_admin')");
+  const a = await mfa.startSetup(db, 'u9', 'u9@x.in', key), b = await mfa.startSetup(db, 'u9', 'u9@x.in', key);
+  assert.equal(b.secret, a.secret); assert.equal(b.uri, a.uri);
+  await pg.exec("UPDATE mfa_secrets SET created=1 WHERE user_id='u9'");                                         // an old unconfirmed key is replaced
+  assert.notEqual((await mfa.startSetup(db, 'u9', 'u9@x.in', key)).secret, a.secret);
+});
+
+test('a wrong code is explained: already used (including the setup code), phone clock out of step, or simply not right', async () => {
+  await pg.exec("INSERT INTO students(id,name,email,phone,place,password_hash,salt,created,role) VALUES ('u8','U Eight','u8@x.in','8','x','h','s',1,'finance_admin')");
+  const set = await mfa.startSetup(db, 'u8', 'u8@x.in', key), sec = mfa.base32Decode(set.secret), t = now + 600_000, step = mfa.timeStep(t);
+  await mfa.confirmSetup(db, 'u8', mfa.hotp(sec, step), key, t);
+  const same = await mfa.verifyLogin(db, 'u8', mfa.hotp(sec, step), key, t);                                    // signing in straight after setup with the same code
+  assert.equal(same.ok, false); assert.equal(same.reason, 'used');
+  const drift = await mfa.verifyLogin(db, 'u8', mfa.hotp(sec, step + 8), key, t);
+  assert.equal(drift.ok, false); assert.equal(drift.reason, 'drift');
+  assert.equal((await mfa.verifyLogin(db, 'u8', '000000', key, t)).reason ?? null, null);
+  assert.match(mfa.wrongCodeMessage('used'), /already used/); assert.match(mfa.wrongCodeMessage('drift'), /clock/); assert.match(mfa.wrongCodeMessage(null), /not correct/);
+  assert.equal((await mfa.verifyLogin(db, 'u8', mfa.hotp(sec, step + 1), key, t)).ok, true);                  // the next code works
 });
