@@ -1,6 +1,6 @@
 import type {Db} from './db-types';
 import {Denied, audit, can, requirePermission, type Actor} from './rbac';
-import {notify} from './notifications';
+import {notify, notifyAudience} from './notifications';
 import * as V from './validate';
 import {assertValid} from './invalid';
 
@@ -31,12 +31,10 @@ export async function postAnnouncement(db: Db, actor: Actor | null, i: {batchId?
   if (recent >= MAX_ACTIVE_PER_HOUR) throw new Denied(429, 'You have posted a lot in the last hour. Please wait a little before posting again.');
   const id = crypto.randomUUID();
   await db.prepare('INSERT INTO announcements(id,batch_id,author_id,title,body,created) VALUES(?,?,?,?,?,?)').bind(id, batch?.id ?? null, actor!.id, v.title, v.body, now).run();
-  const audience = (await (everyone
-    ? db.prepare("SELECT id AS student_id FROM students WHERE role='learner' AND active=1").all<{student_id: string}>()
-    : db.prepare("SELECT student_id FROM batch_members WHERE batch_id=? AND status='active'").bind(batch.id).all<{student_id: string}>())).results.map(r => r.student_id);
-  await notify(db, audience, {kind: 'announcement.new', title: v.title, body: v.body.slice(0, 200), link: '/learn/home', dedupeKey: `announcement:${id}`}, now);
+  // One statement for the whole audience (it used to be one INSERT per learner inside the request).
+  const notified = await notifyAudience(db, everyone ? "SELECT id AS uid FROM students WHERE role='learner' AND active=1" : "SELECT student_id AS uid FROM batch_members WHERE batch_id=? AND status='active'", everyone ? [] : [batch.id], {kind: 'announcement.new', title: v.title, body: v.body.slice(0, 200), link: '/learn/home', dedupeKey: `announcement:${id}`}, now);
   await audit(db, actor!, 'announcement-post', `${id}:${batch?.id ?? 'all'}`);
-  return {id, notified: audience.length};
+  return {id, notified};
 }
 
 export async function removeAnnouncement(db: Db, actor: Actor | null, id: unknown, now = Date.now()) {

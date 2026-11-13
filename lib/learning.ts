@@ -309,15 +309,25 @@ export async function dashboard(db: Db, actor: Actor | null, now = Date.now()) {
 }
 
 // ---- trainer's view of one learner ----------------------------------------------------------------------------------------------
+/** Adds up per-course attendance counts and recomputes the percentage from the totals. */
+function sumAttendance(parts: Awaited<ReturnType<typeof attendanceSummary>>[]) {
+  const t = {present: 0, late: 0, absent: 0, excused: 0};
+  for (const p of parts) { t.present += p.present; t.late += p.late; t.absent += p.absent; t.excused += p.excused; }
+  const counted = t.present + t.late + t.absent;
+  return {...t, held: counted + t.excused, percent: counted ? Math.round(100 * (t.present + t.late) / counted) : null};
+}
 export async function learnerProgressForStaff(db: Db, actor: Actor | null, studentId: string, now = Date.now()) {
   await requirePermission(db, actor, 'progress.read');
   const u = await db.prepare("SELECT id,name,email FROM students WHERE id=? AND role='learner'").bind(studentId).first<any>();
   if (!u) throw new Denied(404, 'Learner not found.');
   const mine = actor!.role === 'trainer';
-  const courseIds = (await db.prepare(`SELECT e.course_id FROM enrolments e ${mine ? 'JOIN teaching t ON t.course_id=e.course_id AND t.staff_id=?' : ''} WHERE e.student_id=? AND e.active=1`).bind(...(mine ? [actor!.id, studentId] : [studentId])).all<{course_id: string}>()).results.map(r => r.course_id);
+  // A trainer sees the learners in their own batches, and only the courses of those batches. (Scoping by the courses they teach showed every learner in every batch of that course, and attendance from other courses.)
+  const courseIds = (await db.prepare(mine
+    ? "SELECT DISTINCT e.course_id FROM enrolments e JOIN batches b ON b.course_id=e.course_id AND b.trainer_id=? JOIN batch_members m ON m.batch_id=b.id AND m.student_id=e.student_id AND m.status IN ('active','completed') WHERE e.student_id=? AND e.active=1"
+    : 'SELECT e.course_id FROM enrolments e WHERE e.student_id=? AND e.active=1').bind(...(mine ? [actor!.id, studentId] : [studentId])).all<{course_id: string}>()).results.map(r => r.course_id);
   if (!courseIds.length) throw new Denied(404, 'Learner not found.');                          // not one of this trainer's learners
   const courses = (await Promise.all(courseIds.map(id => courseProgress(db, studentId, id, now)))).filter(Boolean) as NonNullable<Awaited<ReturnType<typeof courseProgress>>>[];
-  const attendance = await attendanceSummary(db, studentId);
+  const attendance = mine ? sumAttendance(await Promise.all(courseIds.map(id => attendanceSummary(db, studentId, undefined, id)))) : await attendanceSummary(db, studentId);
   const assignments: any[] = [];
   const quizzes = (await db.prepare(`SELECT q.title,t.attempt_no,t.status,t.score,t.max_score,t.submitted_at FROM quiz_attempts t JOIN quizzes q ON q.id=t.quiz_id WHERE t.student_id=? AND q.course_id IN (${courseIds.map(() => '?').join(',')}) ORDER BY t.started DESC LIMIT 20`).bind(studentId, ...courseIds).all()).results;
   // Explainable flags, not a prediction: each states the fact it is based on.
@@ -337,11 +347,13 @@ export const CERT_KIND_NOTE = 'ADIVAS course-completion certificate. It is an in
 export async function certificateEligibility(db: Db, studentId: string, courseId: string, now = Date.now(), policy?: CertificationPolicy | null) {
   const progress = await courseProgress(db, studentId, courseId, now);
   const checks: {name: string; ok: boolean; detail: string}[] = [];
-  if (!progress) return {eligible: false, checks: [{name: 'Enrolled', ok: false, detail: 'The learner is not enrolled in this course.'}]};
+  if (!progress) return {eligible: false, checks: [{name: 'Enrolled', ok: false, blocking: true, detail: 'The learner is not enrolled in this course, so no certificate can be issued, even with an override.'}]};
   checks.push({name: 'All course weeks completed', ok: progress.weeksDone === progress.weeks, detail: `${progress.weeksDone} of ${progress.weeks} weeks`});
   checks.push(...await quizCertificateChecks(db,studentId,courseId,now,policy));
   const att = await attendanceSummary(db, studentId, undefined, courseId);
-  checks.push({name: `Attendance at least ${ATTENDANCE_THRESHOLD}%`, ok: att.percent === null || att.percent >= ATTENDANCE_THRESHOLD, detail: att.percent === null ? 'No classes recorded' : `${att.percent}%`});
+  // A learner who sits in a batch for this course must have attendance on record: "no classes recorded" is not a pass. A self-paced learner with no batch has no classes to attend.
+  const inBatch = !!await db.prepare("SELECT 1 AS ok FROM batch_members m JOIN batches b ON b.id=m.batch_id WHERE m.student_id=? AND b.course_id=? AND m.status IN ('active','completed')").bind(studentId, courseId).first();
+  checks.push({name: `Attendance at least ${ATTENDANCE_THRESHOLD}%`, ok: att.percent === null ? !inBatch : att.percent >= ATTENDANCE_THRESHOLD, detail: att.percent === null ? (inBatch ? 'No attended classes are recorded yet. Attendance must be marked before a certificate, or issue with a recorded reason.' : 'Not applicable: no batch classes for this course') : `${att.percent}%`});
   return {eligible: checks.every(c => c.ok), checks};
 }
 
@@ -362,10 +374,15 @@ export async function issueCertificate(db: Db, actor: Actor | null, studentId: s
   if (!el.eligible && reason.length < 10) throw Object.assign(new Denied(409, 'The learner has not met every completion requirement: ' + el.checks.filter(c => !c.ok).map(c => `${c.name} (${c.detail})`).join('; ')), {checks: el.checks});
   const id = crypto.randomUUID(), code = newVerifyCode();
   try { await db.prepare('INSERT INTO certificates(id,student_id,course_id,verify_code,issued_by,issued_at,override_reason) VALUES(?,?,?,?,?,?,?)').bind(id, studentId, courseId, code, actor!.id, now, el.eligible ? '' : reason).run(); }
-  catch (e: any) { if (/duplicate key|certificates_student_id/i.test(String(e?.message))) throw new Denied(409, 'A certificate has already been issued for this learner and course.'); throw e; }
+  catch (e: any) { if (/duplicate key|certificates_student_id|certificates_one_valid/i.test(String(e?.message))) throw new Denied(409, 'A certificate has already been issued for this learner and course.'); throw e; }
   await audit(db, actor!, el.eligible ? 'certificate-issue' : 'certificate-issue-override', id, {student: studentId, course: courseId, ...(el.eligible ? {} : {overrideReason: reason, unmet: el.checks.filter((c: {ok: boolean}) => !c.ok).map((c: {name: string}) => c.name)})});
   await notify(db, [studentId], {kind: 'certificate.issued', title: 'Your certificate is ready', link: '/learn/certificates', dedupeKey: `cert:${id}`}, now);
   return {id, verifyCode: code};
+}
+/** Staff list of issued certificates (newest first), so one that was wrongly issued can be withdrawn. */
+export async function listIssuedCertificates(db: Db, actor: Actor | null, limit = 50) {
+  await requirePermission(db, actor, 'certificates.issue');
+  return (await db.prepare('SELECT x.id,x.verify_code,x.issued_at,x.revoked_at,x.override_reason,u.name AS learner,c.title AS course_title FROM certificates x JOIN students u ON u.id=x.student_id JOIN courses c ON c.id=x.course_id ORDER BY x.issued_at DESC LIMIT ?').bind(Math.min(200, Math.max(1, limit))).all()).results;
 }
 export async function revokeCertificate(db: Db, actor: Actor | null, id: string, reason: unknown) {
   await requirePermission(db, actor, 'certificates.issue');
@@ -381,11 +398,11 @@ export async function myCertificates(db: Db, actor: Actor | null) {
 }
 
 /** What is left before each of a learner's own courses can be certified: the same checks staff use, shown to the learner as a short list. */
-export async function myCertificateOutlook(db: Db, actor: Actor | null, now = Date.now()) {
+export async function myCertificateOutlook(db: Db, actor: Actor | null, now = Date.now(), policyOf: (courseId: string) => Promise<CertificationPolicy | null> = async () => null) {
   const a = await learner(db, actor);
   const have = new Set((await db.prepare('SELECT course_id FROM certificates WHERE student_id=? AND revoked_at IS NULL').bind(a.id).all<{course_id: string}>()).results.map(r => r.course_id));
   const courses = (await db.prepare('SELECT e.course_id,c.title FROM enrolments e JOIN courses c ON c.id=e.course_id WHERE e.student_id=? AND e.active=1 ORDER BY c.title').bind(a.id).all<{course_id: string; title: string}>()).results.filter(c => !have.has(c.course_id));
-  return Promise.all(courses.map(async c => { const r = await certificateEligibility(db, a.id, c.course_id, now); return {courseId: c.course_id, title: c.title, eligible: r.eligible, checks: r.checks, left: r.checks.filter(x => !x.ok).length}; }));
+  return Promise.all(courses.map(async c => { const r = await certificateEligibility(db, a.id, c.course_id, now, await policyOf(c.course_id)); return {courseId: c.course_id, title: c.title, eligible: r.eligible, checks: r.checks, left: r.checks.filter(x => !x.ok).length}; }));
 }
 
 /** Public verification: discloses only what is needed. School-age learners appear as first name and last initial. */

@@ -13,12 +13,12 @@ const ist = (ms: number) => new Date(ms).toLocaleString('en-IN', {timeZone: 'Asi
 /**
  * Scheduling for one batch, in two ways. "One class" is a single date with a start time (nothing repeats, so there is no weekday and no range).
  * "Repeat weekly" is a pattern: the days, a first date and how long it runs (a last date, or a number of weeks, which is how courses are planned). A pattern needs
- * that range because it has to know where to stop; a single class does not. Repeating patterns are previewed (nothing saved) before they are created, and can be changed or ended from a date.
+ * that range because it has to know where to stop; a single class does not. Repeating patterns are previewed (nothing saved) before they are created and can be ended from a date; to change one, end it and create the new pattern (the server also offers change-timetable, which has no screen yet).
  */
 export function TimetablePanel({batchId, mode, rooms, onChanged, courseWeeks}: {batchId: string; mode: string; rooms: any[]; onChanged: () => void; courseWeeks?: number}) {
   const [rules, setRules] = useState<any[]>([]), [days, setDays] = useState<number[]>([]), [kind, setKind] = useState<'one' | 'repeat'>('one'), [until, setUntil] = useState<'weeks' | 'date'>('weeks'), [busy, setBusy] = useState(false);
   const [hc, setHc] = useState<any[]>([]), [pv, setPv] = useState<any>(null), [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null), [conf, setConf] = useState<any[]>([]);
-  const load = () => { api('/api/ops?op=timetables&id=' + batchId).then(d => setRules(d.timetables)).catch(() => setRules([])); api('/api/ops?op=holiday-conflicts').then(d => setHc(d.classes.filter((c: any) => c.batch))).catch(() => setHc([])); };
+  const load = () => { api('/api/ops?op=timetables&id=' + batchId).then(d => setRules(d.timetables)).catch(e => { setRules([]); setMsg({t: 'err', m: 'The existing patterns could not be loaded: ' + e.message}); }); api('/api/ops?op=holiday-conflicts').then(d => setHc(d.classes.filter((c: any) => c.batch))).catch(() => { setHc([]); setMsg(m => m ?? {t: 'err', m: 'Holiday clashes could not be checked. Reload before relying on this timetable.'}); }); };
   useEffect(() => { setPv(null); setMsg(null); void load(); }, [batchId]);
 
   const read = (form: HTMLFormElement) => {

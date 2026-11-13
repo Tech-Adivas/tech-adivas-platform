@@ -45,7 +45,7 @@ export async function POST(request:Request){try{
  if(action==='login'){
   const email=text(b.email,200).toLowerCase(),password=typeof b.password==='string'?b.password:'';
   if(!validEmail(email)||password.length>128||!password)return json({error:'Enter your email and password.'},400);
-  if(await limited('login-ip:'+ip,['anonymous','gateway'].includes(ip)?3000:30)||await limited('login:'+email,10))return json({error:'Too many attempts. Try again in 15 minutes.'},429);
+  if(await limited('login-ip:'+ip,['anonymous','gateway'].includes(ip)?3000:30)||await limited('login:'+email+':'+ip,10)||await limited('login-account:'+email,60))return json({error:'Too many attempts. Try again in 15 minutes.'},429);
   const row=await db.prepare('SELECT * FROM students WHERE email=?').bind(email).first<any>();const hash=await passwordHash(password,row?.salt||'adivas-unknown-user-salt',row?.hash_iterations||passwordIterations);
   if(!row||!row.active||!equalHash(hash,row.password_hash))return json({error:'Email or password is incorrect. Contact the institute if you need access.'},401);
   if(row.role==='recruiter')return json({error:'This type of account is no longer used. Please contact the institute if you need access.'},403);   // the recruiter portal was retired

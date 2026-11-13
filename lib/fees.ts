@@ -270,7 +270,9 @@ export async function recordRefund(db: Db, actor: Actor | null, invoiceId: strin
   await requirePermission(db, actor, 'invoices.write');
   const v = cleanMoney(input, now, 10);
   if (!await db.prepare('SELECT 1 AS ok FROM invoices WHERE id=?').bind(invoiceId).first()) throw new Denied(404, 'Invoice not found.');
-  if (v.amount <= REFUND_LIMIT) {
+  // The limit is on what is returned in total for the invoice, not on each refund: five refunds of ₹5,000 are a ₹25,000 refund and need the second approver like any other.
+  const refundedSoFar = num((await db.prepare('SELECT t.refunded FROM invoice_totals t WHERE t.invoice_id=?').bind(invoiceId).first<any>())?.refunded);
+  if (refundedSoFar + v.amount <= REFUND_LIMIT) {
     const r = await postRefund(db, actor!.id, invoiceId, v, now);
     await audit(db, actor!, 'payment-refund', invoiceId, {refund: r.id, receipt: r.receipt, amount: v.amount, method: v.method, reference: v.reference, reason: v.note, status: r.status});
     return {id: r.id, receiptNo: r.receipt, status: r.status};
@@ -389,9 +391,14 @@ export async function requestConcession(db: Db, actor: Actor | null, invoiceId: 
   }
   if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0 || amount > MAX_FEE) throw new Denied(400, 'Enter a whole-rupee concession greater than zero.');
   if (kind === 'manual' && reason.length < 10) throw new Denied(400, 'Give a reason (at least 10 characters).');
+  // Checked when it is asked for (the database repeats it when it is applied), so a request that could never be applied is refused at once instead of waiting for an approver.
+  const received = num((await db.prepare('SELECT t.paid,t.refunded FROM invoice_totals t WHERE t.invoice_id=?').bind(invoiceId).first<any>())?.paid);
+  if (num(inv.amount) - amount < received) throw new Denied(409, 'A concession cannot take the amount below what has already been received.');
   const id = crypto.randomUUID();
   await db.prepare("INSERT INTO invoice_concessions(id,invoice_id,kind,offer_id,amount,reason,status,requested_by,created) VALUES(?,?,?,?,?,?,'pending',?,?)").bind(id, invoiceId, kind, offerId, amount, reason || 'Approved offer', actor!.id, now).run();
-  if (amount <= CONCESSION_LIMIT) {
+  // Likewise for concessions: the limit applies to everything already given or waiting on this invoice plus this one.
+  const givenSoFar = num((await db.prepare("SELECT coalesce(sum(amount),0) AS n FROM invoice_concessions WHERE invoice_id=? AND status<>'rejected' AND id<>?").bind(invoiceId, id).first<any>())?.n);
+  if (givenSoFar + amount <= CONCESSION_LIMIT) {
     try { await db.prepare('SELECT invoice_apply_concession(?,?) AS ok').bind(id, actor!.id).first(); }
     catch (e) { await db.prepare("DELETE FROM invoice_concessions WHERE id=? AND status='pending'").bind(id).run(); dbError(e); }
     await audit(db, actor!, 'concession-apply', invoiceId, {concession: id, amount, kind, reason});
@@ -474,6 +481,8 @@ export async function reviseInvoiceAmount(db: Db, actor: Actor | null, invoiceId
   const paid = num(inv.paid);
   if (paid === 0) {
     if (inv.status !== 'due') throw new Denied(409, 'Only an unpaid invoice can be corrected this way.');
+    // Lowering an invoice is a discount: a small correction is allowed, anything above the concession limit goes through a concession so a second Finance person approves it.
+    if (num(inv.amount) - tax.total > CONCESSION_LIMIT) throw new Denied(409, `To lower an unpaid invoice by more than ₹${CONCESSION_LIMIT.toLocaleString('en-IN')}, record a concession: a second Finance person approves it.`);
     const first = await db.prepare('SELECT due_on FROM invoice_instalments WHERE invoice_id=? ORDER BY seq LIMIT 1').bind(invoiceId).first<any>();
     await db.batch([
       db.prepare("UPDATE invoices SET amount=?,list_amount=?,base_amount=?,gst_amount=? WHERE id=? AND status='due'").bind(tax.total, tax.total, tax.base, tax.gst, invoiceId),

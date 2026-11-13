@@ -26,7 +26,7 @@ export async function myResults(db: Db, actor: Actor | null, now = Date.now()) {
       const q = list[0], shown = list.filter(a => releasedNow(a, q, now)).map(a => ({attemptNo: Number(a.attempt_no), score: Number(a.score), maxScore: Number(a.max_score), percent: pct(Number(a.score), Number(a.max_score)), at: Number(a.submitted_at)}));
       const best = shown.reduce<any>((b, a) => (!b || a.percent > b.percent ? a : b), null);
       return {quizId: q.quiz_id, title: q.title, kind: q.kind, week: Number(q.week), attempts: list.length, passPercent: Number(q.pass_percent), resultsPending: list.length > shown.length,
-        best: best && {...best, passed: best.percent >= Number(q.pass_percent)}, latest: shown[shown.length - 1] || null};
+        best: best && {...best, passed: best.maxScore > 0 && 100 * best.score >= Number(q.pass_percent) * best.maxScore}, latest: shown[shown.length - 1] || null};
     }).sort((a, b) => (b.latest?.at ?? 0) - (a.latest?.at ?? 0));
     const latestSub = new Map<string, any>();
     for (const s of subs.filter(x => x.course_id === c.course_id)) latestSub.set(s.assignment_id, s);        // ascending attempts: the last one wins

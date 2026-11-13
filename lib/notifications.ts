@@ -27,6 +27,21 @@ export async function notify(db: Db, userIds: string[], n: Notice, now = Date.no
   return created;
 }
 
+/**
+ * The same as notify(), for a whole audience chosen by a query: one statement instead of one INSERT per person (an announcement to every learner was one round-trip each).
+ * `audienceSql` must select one column named uid; its placeholders are bound from `binds`. Existing dedupe keys are skipped, as in notify().
+ */
+export async function notifyAudience(db: Db, audienceSql: string, binds: unknown[], n: Notice, now = Date.now()): Promise<number> {
+  try {
+    const title = clip(n.title, 140);
+    if (!title) return 0;
+    const r = await db.prepare(`INSERT INTO notifications(id,user_id,kind,title,body,link,dedupe_key,created) SELECT gen_random_uuid()::text, x.uid, ?, ?, ?, ?, ?, ? FROM (${audienceSql}) x ON CONFLICT DO NOTHING`)
+      .bind(clip(n.kind, 40), title, clip(n.body, 500), safeLink(n.link), n.dedupeKey ?? null, now, ...binds).run();
+    if (r.meta.changes) await deliverPending(db, 20, now).catch(() => {});
+    return Number(r.meta.changes ?? 0);
+  } catch (e) { console.error('notify audience failed', e instanceof Error ? e.message : 'unknown'); return 0; }
+}
+
 /** Users who hold a permission through their role, limited to staff who teach the course when one is given. Optionally excludes the actor. */
 export async function recipientsWith(db: Db, permission: Permission, opts: {courseId?: string; exclude?: string[]} = {}): Promise<string[]> {
   const roles = (Object.keys(roleMatrix) as Role[]).filter(r => roleMatrix[r].includes(permission));

@@ -77,10 +77,13 @@ export async function decideLeave(db: Db, actor: Actor | null, id: string, decis
   if (decision !== 'approve' && decision !== 'reject') throw new Denied(400, 'Choose approve or reject.');
   const why = clip(note, 300);
   if (decision === 'reject' && why.length < 5) throw new Denied(400, 'Say why the leave is not approved, so the learner knows what to do.');
-  const stmts = [db.prepare('UPDATE attendance_leave_requests SET status=?,decided_by=?,decided_at=?,decision_note=? WHERE id=?').bind(decision === 'approve' ? 'approved' : 'rejected', actor!.id, now, why, id)];
-  if (decision === 'approve') stmts.push(db.prepare("INSERT INTO attendance(session_id,student_id,status,marked_by,marked_at,source) VALUES(?,?,'excused',?,?,'leave') ON CONFLICT(session_id,student_id) DO UPDATE SET status='excused',marked_by=EXCLUDED.marked_by,marked_at=EXCLUDED.marked_at,time_in=NULL,time_out=NULL").bind(r.session_id, r.student_id, actor!.id, now));
+  // Leave excuses an absence or a class not yet marked. It never overwrites a present or late mark (the learner was there), and it records what the mark was before.
+  const existing = await db.prepare('SELECT status FROM attendance WHERE session_id=? AND student_id=?').bind(r.session_id, r.student_id).first<{status: string}>();
+  const keeps = !!existing && (existing.status === 'present' || existing.status === 'late');
+  const stmts = [db.prepare('UPDATE attendance_leave_requests SET status=?,decided_by=?,decided_at=?,decision_note=? WHERE id=? AND status=?').bind(decision === 'approve' ? 'approved' : 'rejected', actor!.id, now, why, id, 'pending')];
+  if (decision === 'approve' && !keeps) stmts.push(db.prepare("INSERT INTO attendance(session_id,student_id,status,marked_by,marked_at,source) VALUES(?,?,'excused',?,?,'leave') ON CONFLICT(session_id,student_id) DO UPDATE SET status='excused',marked_by=EXCLUDED.marked_by,marked_at=EXCLUDED.marked_at,time_in=NULL,time_out=NULL").bind(r.session_id, r.student_id, actor!.id, now));
   await db.batch(stmts);
-  await audit(db, actor!, 'leave-' + decision, r.session_id, {request: id, learner: r.student_id, ...(why ? {note: why} : {})});
+  await audit(db, actor!, 'leave-' + decision, r.session_id, {request: id, learner: r.student_id, ...(existing ? {previousMark: existing.status, ...(keeps ? {kept: true} : {})} : {}), ...(why ? {note: why} : {})});
   await notify(db, [r.student_id], {kind: 'attendance.leave_decision', title: decision === 'approve' ? 'Your leave was approved' : 'Your leave was not approved', body: `${r.code}${r.topic ? ' · ' + r.topic : ''}${why ? ': ' + why : ''}`, link: '/learn/attendance', dedupeKey: `leave-decision:${id}`}, now);
   return {ok: true, status: decision === 'approve' ? 'approved' : 'rejected'};
 }
@@ -146,9 +149,9 @@ export async function attendanceAnalytics(db: Db, actor: Actor | null, now = Dat
     WHERE b.status IN ('planned','open','running') GROUP BY b.id,c.title,u.name ORDER BY b.code`).bind(since).all<any>()).results;
   const perLearner = (await db.prepare(`SELECT s.batch_id,a.student_id,u.name,
       count(*) FILTER (WHERE a.status IN ('present','late'))::int AS att, count(*) FILTER (WHERE a.status IN ('present','late','absent'))::int AS counted
-    FROM attendance a JOIN batch_sessions s ON s.id=a.session_id AND s.status='held' JOIN students u ON u.id=a.student_id
+    FROM attendance a JOIN batch_sessions s ON s.id=a.session_id AND s.status='held' AND s.starts>=? JOIN students u ON u.id=a.student_id
     JOIN batch_members m ON m.batch_id=s.batch_id AND m.student_id=a.student_id AND m.status='active'
-    GROUP BY s.batch_id,a.student_id,u.name`).all<any>()).results;
+    GROUP BY s.batch_id,a.student_id,u.name`).bind(since).all<any>()).results;
   const low = new Map<string, {id: string; name: string; percent: number}[]>();
   for (const r of perLearner) { const p = pct(Number(r.att), Number(r.counted)); if (p !== null && p < ATTENDANCE_MINIMUM && Number(r.counted) >= ALERT_MIN_CLASSES) low.set(r.batch_id, [...(low.get(r.batch_id) ?? []), {id: r.student_id, name: r.name, percent: p}]); }
   const rows = batches.map(b => ({id: b.id, code: b.code, course: b.course, trainer: b.trainer, held: Number(b.held), percent: pct(Number(b.present) + Number(b.late), Number(b.present) + Number(b.late) + Number(b.absent)), present: Number(b.present), late: Number(b.late), absent: Number(b.absent), excused: Number(b.excused), below: (low.get(b.id) ?? []).sort((x, y) => x.percent - y.percent)}));
