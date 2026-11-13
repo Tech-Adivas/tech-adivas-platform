@@ -22,7 +22,7 @@ Assessment: weekly labs 30%, knowledge checks 10%, evaluation and security assig
 Contents of the draft: 8 outcomes, 12 weekly plans, 2 projects (a service-desk triage assistant, and a deployed document-grounded capstone), 6 sample lessons with diagrams (English and Tamil labels), 24 questions (12 college, 12 professional; four question types; five with diagrams) and a syllabus block for the gated syllabus page.
 
 ## Decisions for you
-1. **Fee.** None approved. The fee seed carries a proposed internal figure of 14,900 (about 124 an hour, against 12,900 for Applied Generative AI with Python at the same hours) that is used only when a fresh environment is initialised. On the live database the course has no fee row, so a fee must be proposed and approved through the fee workflow.
+1. **Fee.** None approved. The fee seed carries the owner's stated figure of 19,900 (about 166 an hour, against 12,900 for Applied Generative AI with Python at the same hours) that is used only when a fresh environment is initialised. On the live database the course has no fee row, so a fee must be proposed and approved through the fee workflow.
 2. **Who teaches it.** The labs assume a trainer who has built and deployed a small model-backed service. A named trainer should rehearse every lab first.
 3. **Level and entry check.** It needs the observed Python diagnostic. Completing Applied Generative AI with Python helps but is not required.
 4. **Cloud usage.** Weeks 11 and 12 use a small cloud machine or container service on a free or low-cost tier from any one provider. Decide whether ADIVAS provides an account or learners use their own.

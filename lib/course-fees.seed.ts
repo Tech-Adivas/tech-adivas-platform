@@ -72,9 +72,9 @@ export const initialFees: Record<string, number> = {
   "rag-quality-evaluation": 17900,
   "ai-security-reliability": 17900,
   "digital-marketing": 18900,
-  // Proposed internal figure for a new programme (120 hrs, advanced, about ₹124 an hour on the fee ladder), used only when a fresh environment is initialised. It is NOT an approved fee:
+  // Proposed internal figure for a new programme (120 hrs, advanced, about ₹166 an hour; owner-stated figure 19,900 on 2026-11-14), used only when a fresh environment is initialised. It is NOT an approved fee:
   // the live fee is proposed and approved through the fee workflow, and the public site shows no fee.
-  "forward-deployed-ai-engineering": 14900,
+  "forward-deployed-ai-engineering": 19900,
   // Proposed fees for two new programmes (2026-10-25). They are NOT inserted into production: set them through the fee proposal and approval workflow after the owner decides.
   "ai-everyday-basics": 1900,
   "ops-supply-chain-analytics": 14900,
