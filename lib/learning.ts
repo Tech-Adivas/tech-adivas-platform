@@ -380,6 +380,14 @@ export async function myCertificates(db: Db, actor: Actor | null) {
   return (await db.prepare('SELECT x.id,c.title AS course_title,x.verify_code,x.issued_at,x.revoked_at FROM certificates x JOIN courses c ON c.id=x.course_id WHERE x.student_id=? ORDER BY x.issued_at DESC').bind(a.id).all()).results;
 }
 
+/** What is left before each of a learner's own courses can be certified: the same checks staff use, shown to the learner as a short list. */
+export async function myCertificateOutlook(db: Db, actor: Actor | null, now = Date.now()) {
+  const a = await learner(db, actor);
+  const have = new Set((await db.prepare('SELECT course_id FROM certificates WHERE student_id=? AND revoked_at IS NULL').bind(a.id).all<{course_id: string}>()).results.map(r => r.course_id));
+  const courses = (await db.prepare('SELECT e.course_id,c.title FROM enrolments e JOIN courses c ON c.id=e.course_id WHERE e.student_id=? AND e.active=1 ORDER BY c.title').bind(a.id).all<{course_id: string; title: string}>()).results.filter(c => !have.has(c.course_id));
+  return Promise.all(courses.map(async c => { const r = await certificateEligibility(db, a.id, c.course_id, now); return {courseId: c.course_id, title: c.title, eligible: r.eligible, checks: r.checks, left: r.checks.filter(x => !x.ok).length}; }));
+}
+
 /** Public verification: discloses only what is needed. School-age learners appear as first name and last initial. */
 export async function verifyCertificate(db: Db, code: unknown) {
   if (typeof code !== 'string' || !/^ADV-[A-Z0-9-]{8,16}$/.test(code.toUpperCase())) return {valid: false};

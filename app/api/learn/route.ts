@@ -1,7 +1,7 @@
 import {joinSession} from '@/lib/online';
 import {database, sessionActor} from '@/lib/security';
 import {myResults} from '@/lib/results';
-import {dashboard, buildWeeks, availableAssignments, submitWork, markWeekComplete, markLessonComplete, submitSelfCheck, mySelfCheck, lessonsDone, courseProgress, certificateEligibility, studentFeedback, myCertificates} from '@/lib/learning';
+import {myCertificateOutlook, dashboard, buildWeeks, availableAssignments, submitWork, markWeekComplete, markLessonComplete, submitSelfCheck, mySelfCheck, lessonsDone, courseProgress, certificateEligibility, studentFeedback, myCertificates} from '@/lib/learning';
 import {studentSchedule, myAttendanceDetail} from '@/lib/ops';
 import {myGuardiansView, withdrawGuardianConsent} from '@/lib/guardians';
 import {getContent, baselineContent, liveOverlay} from '@/lib/content-store';
@@ -34,6 +34,7 @@ export async function GET(request: Request) {
       case 'schedule': return json(await studentSchedule(db, actor));
       case 'attendance': return json(await myAttendanceDetail(db, actor));
       case 'certificates': return json({certificates: await myCertificates(db, actor)});
+      case 'certificate-outlook': return json({outlook: await myCertificateOutlook(db, actor)});
       case 'recommendations': { const live = await liveOverlay(db); return json(await myRecommendations(db, actor, id => live.has(id) || !!baselineContent(id))); }
       case 'guardians': return json(await myGuardiansView(db, actor));
       case 'course': {
