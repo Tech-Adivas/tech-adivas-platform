@@ -6,6 +6,7 @@ import {flushOutbox} from '@/lib/outbox';
 import {leadReminders} from '@/lib/leads';
 import {deliverPending, notifyReviewsDue} from '@/lib/notifications';
 import {sendReminders, heartbeat} from '@/lib/reminders';
+import {sendEarlyWarnings} from '@/lib/early-warning';
 import {notifyInstalmentsDue, notifyFinanceDigest} from '@/lib/fees';
 import {deliverMessages} from '@/lib/messaging';
 import {fail, json} from '../../_http';
@@ -20,9 +21,9 @@ export async function POST(request: Request) {
     const given = Buffer.from(request.headers.get('x-cron-secret') || ''), want = Buffer.from(secret);
     if (given.length !== want.length || !timingSafeEqual(given, want)) return json({error: 'Not found.'}, 404);
     const db = database();
-    const reviews = await notifyReviewsDue(db), instalments = await notifyInstalmentsDue(db), digest = await notifyFinanceDigest(db), leads = await leadReminders(db), reminders = await sendReminders(db);
+    const reviews = await notifyReviewsDue(db), instalments = await notifyInstalmentsDue(db), digest = await notifyFinanceDigest(db), leads = await leadReminders(db), reminders = await sendReminders(db), warnings = await sendEarlyWarnings(db);
     await heartbeat(db, 'notify', true, JSON.stringify(reminders));
     const messages = await deliverMessages(db);
-    return json({reviews, instalments, digest, leads, reminders, messages, email: await deliverPending(db, 100), outbox: await flushOutbox(db, 100), tutorConversationsPurged: await purgeOldConversations(db), interviewsPurged: await purgeOldInterviews(db)});
+    return json({reviews, instalments, digest, leads, reminders, warnings, messages, email: await deliverPending(db, 100), outbox: await flushOutbox(db, 100), tutorConversationsPurged: await purgeOldConversations(db), interviewsPurged: await purgeOldInterviews(db)});
   } catch (e) { await heartbeat(database(), 'notify', false, e instanceof Error ? e.message : 'failed').catch(() => {}); return fail(e); }
 }
