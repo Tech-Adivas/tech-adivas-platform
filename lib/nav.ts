@@ -12,15 +12,15 @@ const academic: NavLink[] = [
   {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/ask-insights', label: 'Ask ADIVAS insights'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/commercial', label: 'Commercial terms'},
 ];
 const admin: NavLink[] = [
-  {href: '/admin', label: 'Overview'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/admissions', label: 'Applications'}, {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'},
+  {href: '/admin', label: 'Overview'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/follow-up', label: 'Follow-up centre'}, {href: '/admin/admissions', label: 'Applications'}, {href: '/admin/batches', label: 'Batches'}, {href: '/admin/attendance', label: 'Attendance'}, {href: '/admin/certificates', label: 'Certificates'}, {href: '/admin/guardians', label: 'Guardians'},
   {href:'/admin/assessments',label:'Assessments'}, {href:'/admin/question-coverage',label:'Question coverage'}, {href:'/trainer/gradebook',label:'Gradebook'}, {href: '/admin/studio', label: 'Content studio'}, {href: '/admin/videos', label: 'Module videos'}, {href: '/admin/tutor-reports', label: 'Tutor reports'}, {href: '/admin/recommendations', label: 'Recommendations'}, {href: '/admin/bulk-accounts', label: 'Bulk accounts'}, {href: '/admin/ai-usage', label: 'AI usage'}, {href: '/admin/ask-insights', label: 'Ask ADIVAS insights'}, {href: '/admin/data-requests', label: 'Data requests'}, {href: '/admin/audit', label: 'Audit log'},
 ];
 // Finance and admissions each get a home page built from the records they work with (lib/desk.ts).
 // Company cash flow is a separate company-finance grant (finance_access), not a school role: the school Finance login sees school features only.
 const finance: NavLink[] = [{href: '/admin/collections', label: 'Collections'}, {href: '/admin/invoices', label: 'Invoices'}, {href: '/admin/fees', label: 'Fees'}, {href: '/admin/commercial', label: 'Commercial terms'}, {href: '/admin/policies', label: 'Enrolment policy'}, {href: '/admin/cancellations', label: 'Cancellations'}];
 // Managing director, directors and managers: read-only oversight pages.
-const oversight: NavLink[] = [{href: '/admin', label: 'Overview'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/courses', label: 'Catalogue'}];
-const counsellor: NavLink[] = [{href: '/admin/my-day', label: 'My day'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/admissions', label: 'Applications'}];
+const oversight: NavLink[] = [{href: '/admin', label: 'Overview'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/follow-up', label: 'Follow-up centre'}, {href: '/admin/courses', label: 'Catalogue'}];
+const counsellor: NavLink[] = [{href: '/admin/my-day', label: 'My day'}, {href: '/admin/leads', label: 'Leads'}, {href: '/admin/follow-up', label: 'Follow-up centre'}, {href: '/admin/admissions', label: 'Applications'}];
 export const roleLabel: Record<string, string> = {
   learner: 'Learner', trainer: 'Trainer', parent: 'Parent', counsellor: 'Counsellor', finance_admin: 'Finance', academic_head: 'Academic head', md: 'Managing director', director: 'Director', manager: 'Manager',
   admin: 'Administrator', institute_admin: 'Administrator', super_admin: 'Super administrator',
@@ -74,7 +74,7 @@ export type StaffItem = {href: string; label: string; icon: string};
 export type StaffGroup = {label: string; items: StaffItem[]};
 const where: Record<string, {group: string; icon: string; label?: string}> = {
   '/admin': {group: 'Workspace', icon: 'home', label: 'Summary'}, '/trainer': {group: 'Workspace', icon: 'home', label: 'My batches'},
-  '/admin/my-day': {group: 'Admissions', icon: 'home'}, '/admin/leads': {group: 'Admissions', icon: 'users'}, '/admin/admissions': {group: 'Admissions', icon: 'clipboard'},
+  '/admin/my-day': {group: 'Admissions', icon: 'home'}, '/admin/leads': {group: 'Admissions', icon: 'users'}, '/admin/follow-up': {group: 'Admissions', icon: 'clipboard'}, '/admin/admissions': {group: 'Admissions', icon: 'clipboard'},
   '/admin/batches': {group: 'Teaching', icon: 'calendar'}, '/admin/attendance': {group: 'Teaching', icon: 'check', label: 'Attendance'}, '/trainer/attendance': {group: 'Teaching', icon: 'check', label: 'Attendance'}, '/trainer/quizzes': {group: 'Teaching', icon: 'check'}, '/trainer/work': {group: 'Teaching', icon: 'clipboard', label: 'Student work'},
   '/admin/assessments':{group:'Teaching',icon:'clipboard'}, '/admin/question-coverage':{group:'Teaching',icon:'chart'}, '/trainer/gradebook':{group:'Records',icon:'check'},
   '/trainer/announcements': {group: 'Teaching', icon: 'megaphone'}, '/admin/questions': {group: 'Teaching', icon: 'help'}, '/admin/studio': {group: 'Teaching', icon: 'book'}, '/admin/videos': {group: 'Teaching', icon: 'video'},

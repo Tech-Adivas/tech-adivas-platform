@@ -16,11 +16,11 @@ export function plan(creds, links = {}) {
     {role: 'trainer', acct: by('trainer@'), paths: ['/trainer', '/trainer/assignments', '/trainer/quizzes', '/trainer/work', '/trainer/announcements', '/trainer/attendance', '/trainer/gradebook',
       '/trainer >> /trainer/batch/', '/trainer/attendance >> /trainer/learner/', '/admin/questions', '/admin/studio', '/admin/videos']},
     {role: 'parent', acct: by('parent@'), paths: ['/parent', '/parent >> /parent/child/']},
-    {role: 'counsellor', acct: by('counsellor@'), paths: ['/admin/my-day', '/admin/leads', '/admin/admissions']},
+    {role: 'counsellor', acct: by('counsellor@'), paths: ['/admin/my-day', '/admin/leads', '/admin/follow-up', '/admin/admissions']},
     {role: 'finance', acct: by('finance@'), paths: ['/finance', '/admin/collections', '/admin/invoices', '/fee-print', '/admin/fees', '/admin/commercial', '/admin/policies', '/admin/cancellations']},
     {role: 'academic', acct: by('academic@'), paths: ['/admin/courses', '/admin/commercial', '/admin/question-coverage', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/tutor-reports', '/admin/studio', '/admin/questions',
       '/admin/assessments', '/admin/attendance', '/admin/videos', links.preview || '/admin/studio/preview']},
-    {role: 'admin', acct: by('institute@'), paths: ['/admin', '/admin/leads', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/questions', '/admin/studio', '/admin/fees',
+    {role: 'admin', acct: by('institute@'), paths: ['/admin', '/admin/leads', '/admin/follow-up', '/admin/batches', '/admin/certificates', '/admin/guardians', '/admin/questions', '/admin/studio', '/admin/fees',
       '/admin/tutor-reports', '/admin/recommendations', '/admin/data-requests', '/admin/bulk-accounts', '/admin/ai-usage', '/admin/ask-insights', '/admin/audit', '/admin/corporate-queries', '/admin/assessments', '/admin/attendance', '/admin/videos']},
   ];
 }
