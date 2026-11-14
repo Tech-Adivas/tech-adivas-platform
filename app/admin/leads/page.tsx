@@ -93,6 +93,8 @@ export default function LeadsPage() {
   return (
     <main id="main" className="ds-page">
       <PageHeader eyebrow="Admissions" title="Leads pipeline" subtitle="Everyone who asked for fees, a demo, counselling or a callback. New leads go to the counsellor with the fewest open leads, hot ones first." actions={<><div className="ds-seg" role="group" aria-label="View"><button type="button" className={view === 'board' ? 'on' : ''} aria-pressed={view === 'board'} onClick={() => setView('board')}>Board</button><button type="button" className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button></div><a className="ds-btn" href="/api/exports?op=leads" download>Download CSV</a></>} />
+      <p className="ds-note" role="status"><b>This list is now a read-only intake log.</b> Every website enquiry also appears in the <a href="/admin/follow-up">Follow-up centre</a>, where you work on it: reply deadlines, follow-ups, notes, handoff, applications and imports. Changes made there are not shown here.</p>
+      <fieldset disabled style={{border: 0, padding: 0, margin: 0, minWidth: 0}}>
       <div className="ds-grid cols-4" style={{marginBottom: 20}}>
         <Stat icon={Inbox} label="Open leads" value={open.length} />
         <Stat icon={Flame} tone="danger" label="Hot" value={open.filter(l => l.priority === 'hot').length} />
@@ -122,6 +124,7 @@ export default function LeadsPage() {
           <td><label><span className="sr-only">Next follow-up for {l.name}</span><input type="date" defaultValue={l.next_follow_up ? istDay(l.next_follow_up) : ''} onChange={e => run(() => call('/api/leads', {action: 'update', id: l.id, base: l.version, nextFollowUp: e.target.value ? startOfIstDay(e.target.value) : null}), 'Follow-up saved.')} /></label></td>
         </tr>)}
       </tbody></table></div>}
+      </fieldset>
       {more != null && <p className="st-msg" role="status">Showing the first {leads.length} leads (hot first). <button type="button" className="ds-btn" onClick={loadMore}>Load more leads</button></p>}
     </main>
   );

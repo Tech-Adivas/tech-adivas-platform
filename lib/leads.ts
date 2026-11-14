@@ -9,6 +9,8 @@ import {withVersion, checkVersion, LEAD_FIELDS} from './concurrency';
 import {isTcpsCourse, siteOfSurface, type SiteName} from './sites';
 import {consentVersionFor} from './consent';
 import {isPublicCourse} from './taxonomy';
+import {syncLeadsToCentre} from './crm';
+import {publishLeads} from './crm-link';
 
 export const leadStatuses = ['new', 'contacted', 'qualified', 'demo_scheduled', 'demo_attended', 'admission_offered', 'enrolled', 'lost'] as const;
 export const requestTypes = ['enquiry', 'fee_request', 'demo', 'counselling', 'callback', 'visit'] as const;
@@ -86,7 +88,7 @@ export async function createLead(db: Db, input: LeadInput, opts: {emails?: boole
     await db.prepare("UPDATE leads SET updated=?,message=?,request_type=CASE WHEN request_type='enquiry' THEN ? ELSE request_type END,priority=CASE WHEN ?>(CASE priority WHEN 'hot' THEN 2 WHEN 'warm' THEN 1 ELSE 0 END) THEN ? ELSE priority END,organisation=CASE WHEN organisation='' THEN ? ELSE organisation END,place=CASE WHEN place='' THEN ? ELSE place END,email_verified=CASE WHEN ?::bigint>0 AND email=? THEN ?::bigint ELSE email_verified END WHERE id=?").bind(now, merged, requestType, rankOf[bumped], bumped, organisation, place, emailVerified, email, emailVerified, existing.id).run();
   };
   const existing = await open();
-  if (existing) { await touch(existing); return {ok: true}; }
+  if (existing) { await touch(existing); if (site !== 'tcps') { await syncLeadsToCentre(db, Date.now(), {leadId: existing.id}).catch(() => {}); await publishLeads(db, {leadId: existing.id}).catch(() => {}); } return {ok: true}; }
   const leadId = crypto.randomUUID();
   try {
     await db.prepare('INSERT INTO leads(id,name,email,phone,phone_norm,place,interest_course_id,source,source_detail,status,request_type,contact_pref,message,consent_at,created,updated,priority,organisation,email_verified,callback_window,landing,site,consent_site,consent_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
@@ -99,7 +101,11 @@ export async function createLead(db: Db, input: LeadInput, opts: {emails?: boole
   if (opts.emails !== false) await queueLeadEmails(db, {id: leadId, name, email, phone, requestType, courseTitle: course?.title ?? '', message, contactPref, site: site ?? (courseId && isTcpsCourse(courseId) ? 'tcps' : undefined)}, now).catch(() => {});   // the lead is already saved; mail trouble must not undo it
   // The TCPS service runs as a restricted database role that cannot read staff or learner accounts (gcp/scripts/grant-tcps-role.mjs), so it never routes:
   // its leads are routed by routeTcpsLeads() in the scheduled job (leadReminders), which runs with the full application role.
-  if (site !== 'tcps') await routeLead(db, leadId, name, priorityFor(requestType, courseId, source), course?.title ?? '', now).catch(() => {});                                  // routing problems must never lose a lead
+  if (site !== 'tcps') {
+    await routeLead(db, leadId, name, priorityFor(requestType, courseId, source), course?.title ?? '', now).catch(() => {});                                  // routing problems must never lose a lead
+    await syncLeadsToCentre(db, now, {leadId}).catch(() => {});
+    await publishLeads(db, {leadId, now}).catch(() => {});                                                                                                       // and to the independent CRM when the link is switched on                                                                                                  // one system: the enquiry shows in the Follow-up centre at once (the hourly job covers anything missed)
+  }
   return {ok: true};
 }
 
