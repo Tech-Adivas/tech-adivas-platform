@@ -14,6 +14,7 @@ const PUBLIC = {
   'app/api/e/route.ts': 'anonymous site events: allow-listed names, rate limit',
   'app/api/enrol/route.ts': 'public enrolment start: validation and rate limit',
   'app/api/gateway/webhook/[provider]/route.ts': 'payment provider webhook: signature check',
+  'app/api/crm-link/route.ts': 'independent CRM link: HMAC signature, five minute window, each message once, refuses everything when the secrets are not set',
   'app/api/whatsapp/route.ts': 'WhatsApp Business webhook: verify token on GET, X-Hub-Signature-256 on POST, refuses everything when the secret is not set',
   'app/api/health/route.ts': 'uptime check: no personal data',
   'app/api/notifications/deliver/route.ts': 'scheduler job: shared secret, 404 otherwise',

@@ -69,7 +69,7 @@ export async function captureWhatsApp(db: Db, payload: unknown, now = Date.now()
     if (!fresh.meta.changes) { res.duplicates++; continue; }
     const handle = async () => {
       const phone = cleanPhone(m.from);
-      const open = phone ? await db.prepare("SELECT id,owner_id,name,outcome FROM fc_enquiries WHERE track=? AND phone=? ORDER BY (outcome='') DESC, updated DESC LIMIT 1").bind(track, phone).first<any>() : null;
+      const open = phone ? await db.prepare("SELECT id,owner_id,name,outcome FROM fc_enquiries WHERE merged_into IS NULL AND track=? AND phone=? ORDER BY (outcome='') DESC, updated DESC LIMIT 1").bind(track, phone).first<any>() : null;
       const text = `WhatsApp message: ${m.body}`;
       if (open) {
         await db.prepare('INSERT INTO fc_notes(id,enquiry_id,staff_id,kind,note,created) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(), open.id, null, 'whatsapp', text, now).run();

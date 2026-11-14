@@ -1,6 +1,7 @@
 import {database, sessionActor, limited} from '@/lib/security';
 import {Denied} from '@/lib/rbac';
 import {publicBaseUrl} from '@/lib/origin';
+import {publishApplication} from '@/lib/crm-link';
 import {createApplication, listApplications, getApplication, decideApplication, enrolApplication, withdrawApplication} from '@/lib/admissions';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
@@ -23,10 +24,10 @@ export async function POST(request: Request) {
     if (actor && await limited('admissions-write:' + actor.id, 60, 60_000)) throw new Denied(429, 'Too many requests. Please wait a minute and try again.');
     switch (s(b.action, 20)) {
       case 'create': return json(await createApplication(db, actor, b));
-      case 'approve': return json(await decideApplication(db, actor, s(b.id), true, b));
-      case 'reject': return json(await decideApplication(db, actor, s(b.id), false, b));
-      case 'enrol': return json(await enrolApplication(db, actor, s(b.id), b, publicBaseUrl(request)));
-      case 'withdraw': return json(await withdrawApplication(db, actor, s(b.id), b.reason));
+      case 'approve': { const r = await decideApplication(db, actor, s(b.id), true, b); await publishApplication(db, s(b.id), 'approved').catch(() => {}); return json(r); }
+      case 'reject': { const r = await decideApplication(db, actor, s(b.id), false, b); await publishApplication(db, s(b.id), 'rejected').catch(() => {}); return json(r); }
+      case 'enrol': { const r = await enrolApplication(db, actor, s(b.id), b, publicBaseUrl(request)); await publishApplication(db, s(b.id), 'enrolled').catch(() => {}); return json(r); }
+      case 'withdraw': { const r = await withdrawApplication(db, actor, s(b.id), b.reason); await publishApplication(db, s(b.id), 'withdrawn').catch(() => {}); return json(r); }
       default: return json({error: 'Unknown operation.'}, 400);
     }
   } catch (e) { return fail(e); }
