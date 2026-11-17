@@ -4,6 +4,7 @@ import {Suspense, useEffect, useState} from 'react';
 import {useSearchParams} from 'next/navigation';
 import {CourseContentView} from '../../../course-content-view';
 import {ProgrammeView} from '../programme-tools';
+import {ShareBar} from '../share-bar';
 import '../studio.css';
 import {courseById, levelLabel, programTypeLabel, subjectLabel} from '@/lib/taxonomy';
 import {Skeleton} from '@/app/skeleton';
@@ -21,8 +22,9 @@ function Preview() {
   const meta = sc ? {title: v.course_title, level: levelLabel(sc.level), programType: programTypeLabel(sc.programType), subject: subjectLabel(sc.subject), weeks, hours, hoursPerWeek: weeks ? Math.round(hours / weeks) : 0} : undefined;
   return <main id="main" className="st">
     <p><Link prefetch={false} className="ds-back" href="/admin/studio">← Back to the content studio</Link></p>
-    <header className="studio-preview-head"><p className="eyebrow">Content studio · full preview</p><h1>{v.course_title} <span>· Version {v.version}</span></h1></header>
-    <p role="note"><strong>Preview only.</strong> Version {v.version} is <strong>{String(v.status).replace('_', ' ')}</strong>. Learners and visitors see it only after it is published.</p>
+    <header className="studio-preview-head"><p className="eyebrow">Content studio · full preview</p><h1>{v.course_title} <span>· Version {v.version}</span></h1>
+      <p role="note" className="sp-note"><strong>Preview only.</strong> Version {v.version} is <strong>{String(v.status).replace('_', ' ')}</strong>; learners and visitors see it only after it is published.</p></header>
+    {!v.is_programme && <ShareBar id={id} title={v.course_title} version={v.version} />}
     {v.is_programme ? <ProgrammeView c={v.body} /> : <CourseContentView c={v.body} weeklyPlan meta={meta} />}
   </main>;
 }

@@ -482,7 +482,7 @@ const existingCatalogue = [
   },
   {
     "id": "advanced-excel-power-bi",
-    "title": "Advanced Excel + Power BI",
+    "title": "Advanced Excel, Power BI & Business Reporting",
     "category": "Accounting",
     "duration": "2 months · 96 training hrs",
     "hours": 96,
@@ -864,7 +864,7 @@ const existingCatalogue = [
   },
   {
     "id": "data-analytics-power-bi",
-    "title": "Data Analytics & Power BI",
+    "title": "Applied Data Analytics & Business Intelligence",
     "category": "Other Courses",
     "duration": "3 months · 90 training hrs",
     "hours": 90,
