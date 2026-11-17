@@ -76,7 +76,7 @@ export const contactLd = () => ({'@context': 'https://schema.org', '@type': 'Con
 export const FLAGSHIP_SEO: Record<string, {title: string; description: (months: string) => string; h1: string}> = {
   'python-full-stack-genai': {title: 'Python Full Stack & GenAI Course in Madurai | ADIVAS', h1: 'Python Full Stack Developer & Applied Generative AI Course in Madurai (with portfolio projects)',
     description: m => `Learn Python, Django, React and GenAI features in Madurai, with portfolio projects reviewed by trainers. ${m} for students and career changers.`},
-  'data-analytics-power-bi': {title: 'Data Analytics & Power BI Course in Madurai | ADIVAS', h1: 'Data Analytics, SQL & Power BI Training in Madurai',
+  'data-analytics-power-bi': {title: 'Data Analytics & Business Intelligence Course, Madurai | ADIVAS', h1: 'Data Analytics, SQL & Power BI Training in Madurai',
     description: m => `Learn Excel, SQL, Power Query, DAX and Power BI in Madurai. Build a multi-branch business dashboard and a portfolio project. ${m}.`},
   'cloud-devops': {title: 'AWS Cloud & DevOps Training in Madurai | ADIVAS', h1: 'AWS Cloud & DevOps Training in Madurai: Linux, Docker, Terraform and CI/CD',
     description: m => `Learn Linux, AWS, GitHub Actions, Docker and Terraform in Madurai, finishing with a monitored cloud deployment. ${m} for IT learners.`},

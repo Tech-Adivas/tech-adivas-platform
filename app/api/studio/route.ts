@@ -3,6 +3,8 @@ import {database, sessionActor} from '@/lib/security';
 import {listStudioCourses, listVersions, getVersion, startDraft, saveDraft, submitForReview, reviewVersion, publishVersion, flagForReview, dueForReview, archiveVersion, courseEditors, setCourseEditor, MAX_BODY_BYTES} from '@/lib/studio';
 import {baselineContent, clearContentCache} from '@/lib/content-store';
 import {fail, json, readJson} from '../_http';
+import {buildCurriculumPdf} from '@/lib/curriculum-pdf';
+import {courseById, levelLabel, subjectLabel, durationLabel} from '@/lib/taxonomy';
 export const dynamic = 'force-dynamic';
 
 /** Makes a publish or withdrawal visible straight away on this instance (other instances catch up within the cache window). */
@@ -16,6 +18,12 @@ export async function GET(request: Request) {
     if (op === 'courses') return json({courses: await listStudioCourses(db, actor)});
     if (op === 'versions') return json({versions: await listVersions(db, actor, id)});
     if (op === 'version') return json({version: await getVersion(db, actor, id)});
+    if (op === 'pdf') {   // the curriculum as a shareable PDF; same permission check as viewing the version
+      const v: any = await getVersion(db, actor, id), sc = courseById(v.course_id);
+      const bytes = await buildCurriculumPdf({title: v.course_title, version: v.version, body: v.body, level: sc ? levelLabel(sc.level) : undefined, subject: sc ? subjectLabel(sc.subject) : undefined, duration: durationLabel(v.body?.weeks?.length ?? 0)});
+      const name = String(v.course_title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+      return new Response(bytes as any, {headers: {'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="adivas-${name}-curriculum.pdf"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'}});
+    }
     if (op === 'editors') return json(await courseEditors(db, actor, id));
     if (op === 'due') return json({due: await dueForReview(db, actor)});
     return json({error: 'Unknown operation.'}, 400);
