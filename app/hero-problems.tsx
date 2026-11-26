@@ -1,5 +1,5 @@
 'use client';
-import {useEffect, useState} from 'react';
+import {useState} from 'react';
 
 /**
  * Real problems in Indian daily life that a learner here could help solve with AI. Each is a plain problem statement and the kind of build that
@@ -41,13 +41,7 @@ const SCENES = [
 ];
 export function HeroProblems() {
   const [i, setI] = useState(0);
-  const [hold, setHold] = useState(false);
-  useEffect(() => {
-    if (hold || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setI(n => (n + 1) % ITEMS.length), 6000);
-    return () => clearInterval(t);
-  }, [hold]);
-  return <div className="ui-prob" role="group" aria-label="Real problems AI can help solve" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+  return <div className="ui-prob" role="group" aria-label="Real problems AI can help solve">
     <span className="ui-prob__lead">Real problems</span>
     <div className="ui-prob__stack" aria-live="off">{(() => { const {p, a} = ITEMS[i]; return <div key={i} className="ui-prob__item is-on"><svg className="ui-prob__scene" viewBox="0 0 320 112" aria-hidden="true" focusable="false">{SCENES[i]}</svg><div><b>{p}</b><span>{a}</span></div></div>; })()}</div>
     <div className="ui-prob__dots">{ITEMS.map((_, k) => <button key={k} type="button" aria-label={`Problem ${k + 1}`} aria-current={k === i} className={k === i ? 'is-on' : ''} onClick={() => setI(k)} />)}</div>
