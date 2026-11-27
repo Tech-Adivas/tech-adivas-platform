@@ -74,7 +74,7 @@ export function proxy(request:NextRequest):NextResponse|Promise<NextResponse>{
   if(gone)return NextResponse.redirect(new URL(gone,canonical||request.url),308);
   if(path==='/')return NextResponse.rewrite(new URL('/school',request.url));   // the bare address shows the home page itself (readers that do not follow redirects see content); its canonical address stays /school
   if(path==='/engineering')return redirect(process.env.ENGINEERING_URL,'/');
-  if(path==='/services'||path.startsWith('/services/')||path==='/contact'||path==='/readiness'||path==='/privacy')return redirect(process.env.ENGINEERING_URL,path+request.nextUrl.search);
+  if(path==='/services'||path.startsWith('/services/')||path==='/contact'||path==='/readiness'||path==='/privacy'||path==='/terms')return redirect(process.env.ENGINEERING_URL,path+request.nextUrl.search);
  }
  if(surface!=='engineering'&&surface!=='tcps'&&['GET','HEAD'].includes(request.method)&&VERIFY_PAGE.test(path))return verifyPageGate(request).then(r=>r??NextResponse.next());
  // The YouTube player is allowed on the learner course page and the staff video screen only, and only while the feature is on.

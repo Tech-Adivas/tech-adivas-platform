@@ -68,6 +68,7 @@ export function Footer() {
             <h2>Company</h2>
             <a href="/#approach">Delivery approach</a>
             <a href="/privacy">Privacy notice</a>
+            <a href="/terms">Terms of service</a>
           </div>
           <div>
             <h2>Contact</h2>
@@ -75,7 +76,7 @@ export function Footer() {
             <address className="sg-foot-addr">{OFFICE_ADDRESS.line1},<br />{OFFICE_ADDRESS.line2},<br />{OFFICE_ADDRESS.line3}</address>
           </div>
         </div>
-        <div className="sg-legal"><span>© {new Date().getFullYear()} Tech Adivas Software Solutions Pvt Ltd. All rights reserved.</span><a href="/privacy">Privacy notice</a></div>
+        <div className="sg-legal"><span>© {new Date().getFullYear()} Tech Adivas Software Solutions Pvt Ltd. All rights reserved.</span><a href="/privacy">Privacy notice</a><a href="/terms">Terms of service</a></div>
       </div>
     </footer>
   );

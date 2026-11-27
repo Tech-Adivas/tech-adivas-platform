@@ -31,7 +31,7 @@ async function loadPuppeteer() {
 const puppeteer = await loadPuppeteer();
 
 const SCHOOL_EXTRA = ['/school/courses?audience=college', '/school/courses?audience=professional', '/school/courses?audience=school', '/school/courses/python-full-stack-genai', '/school/courses/generative-ai', '/school/path?interest=ai', '/learn', '/school/this-page-does-not-exist'];
-const CORP_PAGES = ['/', '/services', '/readiness', '/contact', '/privacy'];
+const CORP_PAGES = ['/', '/services', '/readiness', '/contact', '/privacy', '/terms'];
 const CORP_RULES = new Set(['whitespace', 'space', 'align', 'columns', 'cards', 'rhythm', 'status', 'load']);   // the corporate site keeps its own look: only spacing and alignment are enforced (not its decorative marquees and clipped glows)
 const TCPS_PAGES = ['/', '/tcps/courses', '/tcps/contact', '/tcps/privacy', '/tcps/this-page-does-not-exist'];
 

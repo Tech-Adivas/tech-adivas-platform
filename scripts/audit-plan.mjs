@@ -2,7 +2,7 @@
 // A path written as 'from >> prefix' is a page with an id in its address: open `from`, then follow the first link whose address starts with `prefix`
 // (so the check uses real records from the demo data). The certificate check and studio preview use the records the demo
 // seed creates (`links` in .local/test-credentials.json); without them they are visited in their not-found state. Every page in app/ appears here at least once; tests/audit-plan.test.mjs checks that.
-export const PUBLIC = ['/', '/services', '/readiness', '/contact', '/privacy', '/engineering', '/school', '/school/learning-paths', '/school/courses', '/school/courses/python-full-stack-genai', '/school/courses/python-full-stack-genai/curriculum',
+export const PUBLIC = ['/', '/services', '/readiness', '/contact', '/privacy', '/terms', '/engineering', '/school', '/school/learning-paths', '/school/courses', '/school/courses/python-full-stack-genai', '/school/courses/python-full-stack-genai/curriculum',
   '/school/courses/ai-productivity', '/school/how-you-learn', '/school/enrol/python-full-stack-genai', '/school/enrol/result', '/pay/mock', '/school/routes', '/school/routes/software-development', '/school/certificates', '/school/contact', '/school/privacy', '/school/policy', '/school/sample', '/school/challenge', '/school/diagnostic', '/school/proof', '/school/clinic', '/school/admissions', '/school/programmes', '/school/programmes/paise',
   '/school/path', '/school/offers/not-an-offer', '/school/help', '/verify', '/learn', '/learn/reset', '/learn/finance-verify', '/learn/privacy', '/tcps', '/tcps/courses', '/tcps/courses/dca', '/tcps/contact', '/tcps/privacy'];
 
