@@ -45,7 +45,7 @@ test('TCPS: its own pages, sitemap, robots, share card, health check and the enq
 });
 
 test('TCPS: nothing else answers (school, learner, admin, staff and visit-counting APIs)', () => {
-  for (const p of ['/school', '/school/courses', '/learn', '/learn/course/dca', '/admin', '/admin/leads', '/verify/abc', '/api/lms', '/api/commercial', '/api/verify', '/api/e', '/api/ask', '/services', '/contact', '/privacy']) assert.equal(status(run('tcps', p, {method: 'POST'})), 404, p);
+  for (const p of ['/school', '/school/courses', '/learn', '/learn/course/dca', '/admin', '/admin/leads', '/verify/abc', '/api/lms', '/api/commercial', '/api/verify', '/api/e', '/api/ask', '/services', '/contact', '/privacy', '/terms']) assert.equal(status(run('tcps', p, {method: 'POST'})), 404, p);
   for (const p of ['/school', '/learn', '/admin']) assert.equal(status(run('tcps', p)), 404, p);
 });
 
