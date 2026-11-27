@@ -72,7 +72,7 @@ export default function Enrol() {
             <div className="row total"><dt>Total</dt><dd>{inr(d.fee)}</dd></div>
             <div className="row pay"><dt>{plan ? 'Pay today (first instalment)' : 'Pay today'}</dt><dd><b>{inr(pay)}</b></dd></div>
           </dl>
-          <label className="en-check"><input type="checkbox" required checked={f.agree} onChange={e => set('agree', e.target.checked)} /><span>I agree to the <a href="/school/privacy" target="_blank" rel="noopener">privacy notice</a> and that my details are used to create my learner account.</span></label>
+          <label className="en-check"><input type="checkbox" required checked={f.agree} onChange={e => set('agree', e.target.checked)} /><span>I agree to the <a href="/school/privacy" target="_blank" rel="noopener">privacy notice</a> and the <a href="/terms" target="_blank" rel="noopener">terms of service</a>, and that my details are used to create my learner account.</span></label>
           {err && <p className="en-err" role="alert">{err}</p>}
           <button className="en-btn" type="submit" disabled={busy || !f.batchId && d.batches.length > 0}>{busy ? 'Taking you to the payment page…' : `Continue to pay ${inr(pay)}`}</button>
           <p className="en-sub" style={{margin: '12px 0 0', fontSize: '.85rem'}}>We create your learner account and send you a link to set your password once the payment is confirmed.</p>

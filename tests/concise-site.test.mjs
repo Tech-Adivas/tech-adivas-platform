@@ -25,14 +25,14 @@ test('the sitemap lists at most eight top-level school pages, all live', () => {
   assert.ok(m.includes('/school/certificates'), 'Certificates is a sub-page of the site map');
   for (const gone of ['/school/career', '/school/ai-pathways']) assert.ok(!m.includes(gone), gone);
 });
-test('the header has four menu items (one with a Courses and Programmes submenu) and one button; the footer has eleven links in three columns and privacy', () => {
+test('the header has four menu items (one with a Courses and Programmes submenu) and one button; the footer has eleven links in three columns, privacy and terms', () => {
   const header = edu.match(/<nav id="education-nav"[\s\S]*?<\/nav>/)[0];
   const links = [...header.matchAll(/<a href="(\/school\/[^"]+)">/g)].map(x => x[1]);
   assert.deepEqual(links, ['/school/courses', '/school/programmes', '/school/path', '/school/how-you-learn', '/school/help']);
   assert.ok(header.includes('href="/school/learning-paths"'), 'Learning Paths is the parent of the submenu');
   assert.equal((header.match(/nav-cta/g) || []).length, 1);
   const footer = edu.match(/<footer[\s\S]*<\/footer>/)[0], hrefs = [...footer.matchAll(/<a href="([^"]+)">/g), ...edu.matchAll(/\['(\/[^']+)', '[^']+'\]/g)].map(x => x[1]).filter(h => h !== '/school');
-  assert.deepEqual(hrefs.sort(), ['/learn', '/school/certificates', '/school/diagnostic', '/school/contact', '/school/courses', '/school/programmes', '/school/help', '/school/how-you-learn', '/school/path', '/school/privacy', '/school/proof', '/school/admissions'].sort());
+  assert.deepEqual(hrefs.sort(), ['/learn', '/school/certificates', '/school/diagnostic', '/school/contact', '/school/courses', '/school/programmes', '/school/help', '/school/how-you-learn', '/school/path', '/school/privacy', '/terms', '/school/proof', '/school/admissions'].sort());
   assert.ok(!/tcps/i.test(edu));
 });
 test('one fee wording: the published fee note, and "Ask a counsellor for the fee." when no fee is set', () => {
