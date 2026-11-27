@@ -1,3 +1,4 @@
+import {followupMoved} from './cutover';
 import type {Db} from './db-types';
 import {Denied, audit, can, requirePermission, type Actor} from './rbac';
 import {notify} from './notifications';
@@ -56,9 +57,10 @@ export async function scope(db: Db, actor: Actor | null): Promise<Scope> {
   if (!actor) throw new Denied(403, 'Sign in to continue.');
   const all = await can(db, actor, 'leads.read_all');
   if (!all) await requirePermission(db, actor, 'leads.read_assigned');
-  return {all, write: await can(db, actor, 'leads.write'), admin: await can(db, actor, 'leads.assign'), actor};
+  const moved = followupMoved();   // after the move to the CRM this centre is read-only for everyone
+  return {all, write: !moved && await can(db, actor, 'leads.write'), admin: !moved && await can(db, actor, 'leads.assign'), actor};
 }
-export const needWrite = (s: Scope) => { if (!s.write) throw new Denied(403, 'You can view the follow-up centre but not change it.'); };
+export const needWrite = (s: Scope) => { if (!s.write) throw new Denied(403, followupMoved() ? 'The Follow-up centre has moved to the CRM (crm.techadivas.com). This copy is read-only.' : 'You can view the follow-up centre but not change it.'); };
 export const mine = (r: any, id: string) => r.owner_id === id || String(r.co_owner_ids || '').split(',').includes(id);
 export async function load(db: Db, s: Scope, id: string) {
   const r = await db.prepare('SELECT * FROM fc_enquiries WHERE id=?').bind(id).first<any>();
@@ -463,6 +465,7 @@ export async function staffList(db: Db, actor: Actor | null) {
 
 /** Scheduled job: tells each owner about follow-ups that came due in the last hour and about overdue ones once a day. Never throws into the caller's other work. */
 export async function followupReminders(db: Db, now = Date.now()) {
+  if (followupMoved()) return {due: 0, overdueOwners: 0, sent: 0};   // the CRM sends the reminders now
   const due = (await db.prepare(`SELECT f.id,f.due,e.id AS eid,e.name,COALESCE(f.assignee_id,e.owner_id) AS who FROM fc_followups f JOIN fc_enquiries e ON e.id=f.enquiry_id
     WHERE f.done_at IS NULL AND e.outcome='' AND e.merged_into IS NULL AND f.due<=? AND f.due>? LIMIT 500`).bind(now, now - 3_600_000).all()).results as any[];
   let sent = 0;
