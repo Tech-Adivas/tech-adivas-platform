@@ -5,6 +5,7 @@ import * as crm from '@/lib/crm';
 import {can} from '@/lib/rbac';
 import {captureConfigured, captureEnabled, numberTracks} from '@/lib/whatsapp-capture';
 import {fail, json, readJson} from '../_http';
+import {CRM_URL, followupMoved} from '@/lib/cutover';
 export const dynamic = 'force-dynamic';
 
 const s = (v: unknown, n = 100) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
     if (off()) return json({error: 'Not found.'}, 404);
     const db = database(), actor = await sessionActor(), q = new URL(request.url).searchParams, op = q.get('op') || 'list';
     if (actor && await limited('fc-read:' + actor.id, 240, 60_000)) throw new Denied(429, 'Too many requests. Please wait a minute and try again.');
-    if (op === 'list') return json(await fc.listEnquiries(db, actor, {track: q.get('track'), view: q.get('view'), q: q.get('q'), owner: q.get('owner'), tag: q.get('tag'), priority: q.get('priority')}));
+    if (op === 'list') return json({movedTo: followupMoved() ? CRM_URL : null, ...await fc.listEnquiries(db, actor, {track: q.get('track'), view: q.get('view'), q: q.get('q'), owner: q.get('owner'), tag: q.get('tag'), priority: q.get('priority')})});
     if (op === 'one') return json(await fc.getEnquiry(db, actor, s(q.get('id'))));
     if (op === 'dashboard') return json(await fc.dashboard(db, actor, q.get('track')));
     if (op === 'review') return json(await fc.weeklyReview(db, actor, q.get('track')));

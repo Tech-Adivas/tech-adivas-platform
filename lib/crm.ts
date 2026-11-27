@@ -1,3 +1,4 @@
+import {followupMoved} from './cutover';
 import type {Db} from './db-types';
 import {Denied, audit, type Actor} from './rbac';
 import {notify} from './notifications';
@@ -22,6 +23,7 @@ const LOST_OF: Record<string, string> = {price: 'budget_not_available', chose_co
 
 /** Copies website leads that are not in the centre yet and records repeat submissions. Safe to run again and again (hourly, on each new lead, and from the admin button). */
 export async function syncLeadsToCentre(db: Db, now = Date.now(), o: {leadId?: string} = {}) {
+  if (followupMoved()) return {added: 0, linked: 0, repeats: 0};   // new website leads go to the CRM through the link, not into this old centre
   const where = o.leadId ? 'AND l.id=?' : '';
   const fresh = (await db.prepare(`SELECT l.id,l.name,l.email,l.phone,l.source,l.source_detail,l.message,l.status,l.owner_id,l.next_follow_up,l.created,l.priority,l.organisation,l.consent_at,l.landing,l.site,l.contact_pref,l.request_type,
       l.first_contacted_at,l.lost_reason,c.title AS course FROM leads l LEFT JOIN courses c ON c.id=l.interest_course_id

@@ -70,6 +70,7 @@ export default function FollowUpCentre() {
           <button type="button" aria-pressed={track === 'business'} onClick={() => switchTrack('business')}>Business opportunities</button>
         </div>
       </div>
+      {data?.movedTo && <section className="fc-moved" role="status"><div><b>The Follow-up centre has moved to the CRM.</b><span>This copy is read-only and kept for 30 days as a fallback. New enquiries, follow-ups, notes and reminders are handled in the CRM.</span></div><a className="fc-btn primary" href={data.movedTo} target="_blank" rel="noopener noreferrer">Open the CRM</a></section>}
       <PageHeader eyebrow={track === 'school' ? 'Adivas School' : 'Tech Adivas'} title={track === 'school' ? 'Admissions follow-ups' : 'Business opportunity follow-ups'}
         subtitle={track === 'school' ? 'Every learner or parent enquiry, from the website form, WhatsApp-typed notes or a spreadsheet, has an owner, a next action and a date.' : 'Every client enquiry has an owner, a next action and a date, from first message to a won or lost outcome.'}
         actions={data?.canWrite ? <button type="button" className="fc-btn primary" onClick={() => setAdding(a => !a)} aria-expanded={adding}>{adding ? 'Close' : '+ New enquiry'}</button> : undefined} />
