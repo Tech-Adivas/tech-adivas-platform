@@ -1,4 +1,5 @@
 /** Navigation for the signed-in areas, by role. Pure data so it can be tested; hiding a link is never the access control (the server checks every request). */
+import {CRM_URL} from './cutover';
 export type NavLink = {href: string; label: string};
 const learner: NavLink[] = [
   {href: '/learn/home', label: 'Dashboard'}, {href: '/learn/quiz', label: 'Quizzes'}, {href: '/learn/work', label: 'My work'}, {href:'/learn/gradebook',label:'Gradebook'}, {href: '/learn/attendance', label: 'Attendance'}, {href: '/learn/fees', label: 'My fees'}, {href: '/learn/certificates', label: 'Certificates'},
@@ -26,7 +27,7 @@ export const roleLabel: Record<string, string> = {
   admin: 'Administrator', institute_admin: 'Administrator', super_admin: 'Super administrator',
 };
 /** Module videos are a release switch (lib/features.ts): their staff link is offered only when the server says the feature is on. The server refuses the address either way. */
-export type NavExtra = {corporateQueries?: boolean; moduleVideos?: boolean};
+export type NavExtra = {corporateQueries?: boolean; moduleVideos?: boolean; crmMoved?: boolean};
 export function linksFor(role: string | null, extra: {moduleVideos?: boolean} = {}): NavLink[] {
   const all = roleLinks(role);
   return extra.moduleVideos ? all : all.filter(l => l.href !== '/admin/videos');
@@ -92,10 +93,10 @@ const panelTabs = (role: string): StaffItem[] => {
     ...(adminLevel ? [{href: '/admin?tab=audit', label: 'Audit and enquiries', icon: 'scroll'}] : []),
   ];
 };
-const groupOf = (href: string) => (href.startsWith('/admin?tab=') ? (href.endsWith('content') ? 'Teaching' : 'Administration') : where[href]?.group ?? 'Workspace');
+const groupOf = (href: string) => href === CRM_URL ? 'Admissions' : (href.startsWith('/admin?tab=') ? (href.endsWith('content') ? 'Teaching' : 'Administration') : where[href]?.group ?? 'Workspace');
 export function staffGroups(role: string | null, extra: NavExtra = {}): StaffGroup[] {
   if (!role || role === 'learner' || role === 'parent') return [];
-  const items: StaffItem[] = [...linksFor(role, extra).map(l => ({href: l.href, label: where[l.href]?.label ?? l.label, icon: where[l.href]?.icon ?? 'dot'})), ...panelTabs(role),
+  const items: StaffItem[] = [...linksFor(role, extra).map(l => extra.crmMoved && l.href === '/admin/follow-up' ? {href: CRM_URL, label: 'CRM (follow-ups)', icon: 'clipboard'} : {href: l.href, label: where[l.href]?.label ?? l.label, icon: where[l.href]?.icon ?? 'dot'}), ...panelTabs(role),
     ...(extra.corporateQueries && ['admin', 'institute_admin', 'super_admin'].includes(role) ? [{href: '/admin/corporate-queries', label: 'Corporate queries', icon: 'mail'}] : [])];
   const order = ['Workspace', 'Admissions', 'Teaching', 'Records', 'Finance', 'Administration'];
   return order.map(label => ({label, items: items.filter(i => groupOf(i.href) === label)})).filter(g => g.items.length);

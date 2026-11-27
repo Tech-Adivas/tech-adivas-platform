@@ -70,7 +70,8 @@ const priTone: Record<string, Tone> = {hot: 'danger', warm: 'warn', normal: 'neu
 const types: Record<string, string> = {enquiry: 'Question', fee_request: 'Fee request', demo: 'Free demo', counselling: 'Counselling', callback: 'Callback', visit: 'Centre visit'};
 
 export default function LeadsPage() {
-  const [leads, setLeads] = useState<any[] | null>(null);
+  const [leads, setLeads] = useState<any[] | null>(null), [moved, setMoved] = useState(false);
+  useEffect(() => { fetch('/api/portal', {cache: 'no-store'}).then(r => r.json()).then(j => setMoved(!!j?.features?.followupMoved)).catch(() => {}); }, []);
   const [counsellors, setCounsellors] = useState<any[] | null>(null);
   const [msg, setMsg] = useState<{t: 'ok' | 'err'; m: string} | null>(null);
   const [denied, setDenied] = useState(false);
@@ -93,7 +94,7 @@ export default function LeadsPage() {
   return (
     <main id="main" className="ds-page">
       <PageHeader eyebrow="Admissions" title="Leads pipeline" subtitle="Everyone who asked for fees, a demo, counselling or a callback. New leads go to the counsellor with the fewest open leads, hot ones first." actions={<><div className="ds-seg" role="group" aria-label="View"><button type="button" className={view === 'board' ? 'on' : ''} aria-pressed={view === 'board'} onClick={() => setView('board')}>Board</button><button type="button" className={view === 'list' ? 'on' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')}>List</button></div><a className="ds-btn" href="/api/exports?op=leads" download>Download CSV</a></>} />
-      <p className="ds-note" role="status"><b>This list is now a read-only intake log.</b> Every website enquiry also appears in the <a href="/admin/follow-up">Follow-up centre</a>, where you work on it: reply deadlines, follow-ups, notes, handoff, applications and imports. Changes made there are not shown here.</p>
+      <p className="ds-note" role="status"><b>This list is now a read-only intake log.</b> Every website enquiry also appears in the {moved ? <a href="https://crm.techadivas.com" target="_blank" rel="noopener noreferrer">CRM (crm.techadivas.com)</a> : <a href="/admin/follow-up">Follow-up centre</a>}, where you work on it: reply deadlines, follow-ups, notes, handoff, applications and imports. Changes made there are not shown here.</p>
       <fieldset disabled style={{border: 0, padding: 0, margin: 0, minWidth: 0}}>
       <div className="ds-grid cols-4" style={{marginBottom: 20}}>
         <Stat icon={Inbox} label="Open leads" value={open.length} />
