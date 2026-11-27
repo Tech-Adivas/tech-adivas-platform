@@ -2,6 +2,7 @@ import {hasCompanyFinance} from '@/lib/finance-auth-policy';
 import {logFailure} from '@/app/api/_http';
 import {Denied,isAdminRole} from '@/lib/rbac';
 import {moduleVideosEnabled} from '@/lib/features';
+import {followupMoved} from '@/lib/cutover';
 import {setExtraRoles} from '@/lib/roles';
 import {Invalid} from '@/lib/invalid';
 import {saveEnquiry} from '@/lib/enquiry';
@@ -33,7 +34,7 @@ export async function GET(request:Request){try{
  // Legacy clients also receive receipts only. No learner result fields are returned.
  const completed=(await database().prepare('SELECT lesson_id FROM progress WHERE student_id=?').bind(student.id).all<{lesson_id:string}>()).results.map(x=>x.lesson_id);
  const attempts=(await database().prepare('SELECT id,week,created FROM attempts WHERE student_id=? ORDER BY created DESC').bind(student.id).all()).results;
- return json({student,completed,attempts,admin:await isAdmin(),features:{moduleVideos:moduleVideosEnabled()}});
+ return json({student,completed,attempts,admin:await isAdmin(),features:{moduleVideos:moduleVideosEnabled(),followupMoved:followupMoved()}});
  }catch(e){console.error('API error portal:',e instanceof Error?e.message:'unknown');return json({error:'The portal is temporarily unavailable.'},503);}}
 export async function POST(request:Request){try{
  if(!sameOrigin(request))return json({error:'Request origin is not allowed.'},403);
