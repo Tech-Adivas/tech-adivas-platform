@@ -5,6 +5,7 @@ if(target===resolve('.'))throw new Error('Choose a separate export directory');
 await mkdir(target,{recursive:true});
 for(const folder of ['app','lib','public'])await cp(folder,join(target,folder),{recursive:true});
 await cp('gcp',join(target,'gcp'),{recursive:true});
+await cp('docs',join(target,'docs'),{recursive:true});
 await writeFile(join(target,'lib/platform.ts'),await readFile('gcp/postgres-adapter.ts.in','utf8'));
 // The live proxy and config are exported as they are (including the TCPS surface rules); there are no second copies to drift.
 await cp('next.config.mjs',join(target,'next.config.mjs'));

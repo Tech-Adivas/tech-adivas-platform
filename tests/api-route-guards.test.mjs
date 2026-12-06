@@ -20,7 +20,7 @@ const PUBLIC = {
   'app/api/notifications/deliver/route.ts': 'scheduler job: shared secret, 404 otherwise',
   'app/api/verify/route.ts': 'public certificate and contact verification: rate limit, same answer for unknown codes',
 };
-const GUARD = /sessionActor\(|requirePermission|requireAcademicApprover|currentStudent\(|staffIdentity|isAdminRole|currentUser|sessionRecord/;
+const GUARD = /sessionActor\(|requirePermission|requireAcademicApprover|currentStudent\(|staffIdentity|isAdminRole|currentUser|sessionRecord|businessIdentity\(/;
 const routes = [];
 const walk = d => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'route.ts') routes.push(p.split('\\').join('/')); } };
 walk('app/api');

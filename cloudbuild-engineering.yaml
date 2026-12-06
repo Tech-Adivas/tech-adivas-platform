@@ -1,0 +1,75 @@
+# Engineering deployment only. Configure the real SQL connection before running.
+# Trigger: Tech-Adivas/tech-adivas-platform, branch ^master$.
+substitutions:
+  _AR_REPOSITORY: adivas-images
+  _CLOUD_SQL_CONNECTION: CONFIGURE_INSTANCE_CONNECTION_NAME
+  _DB_PASSWORD_VERSION: '1'
+steps:
+  - id: validate-engineering-settings
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    env:
+      - 'ENGINEERING_SQL_CONNECTION=${_CLOUD_SQL_CONNECTION}'
+      - 'ENGINEERING_AR_REPOSITORY=${_AR_REPOSITORY}'
+      - 'ENGINEERING_DB_PASSWORD_VERSION=${_DB_PASSWORD_VERSION}'
+    args:
+      - '-ceu'
+      - |
+        if [[ ! "$$ENGINEERING_SQL_CONNECTION" =~ ^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$$ ]]; then
+          printf '%s\n' 'Set _CLOUD_SQL_CONNECTION to the real project:region:instance connection name.' >&2
+          exit 1
+        fi
+        if [[ "$${ENGINEERING_SQL_CONNECTION%%:*}" != "$PROJECT_ID" ]]; then
+          printf '%s\n' 'Use the Cloud SQL instance in this GCP project.' >&2
+          exit 1
+        fi
+        if [[ ! "$$ENGINEERING_AR_REPOSITORY" =~ ^[a-z][a-z0-9-]*$$ ]]; then
+          printf '%s\n' 'Set _AR_REPOSITORY to an existing Docker repository in asia-south2.' >&2
+          exit 1
+        fi
+        if [[ ! "$$ENGINEERING_DB_PASSWORD_VERSION" =~ ^[1-9][0-9]*$$ ]]; then
+          printf '%s\n' 'Set _DB_PASSWORD_VERSION to an enabled numeric secret version.' >&2
+          exit 1
+        fi
+  - id: build-engineering
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - '-f'
+      - Dockerfile.engineering
+      - '-t'
+      - 'asia-south2-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/tech-adivas-platform:$BUILD_ID'
+      - '.'
+  - id: push-engineering
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - 'asia-south2-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/tech-adivas-platform:$BUILD_ID'
+  - id: deploy-engineering-private
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - tech-adivas-platform
+      - '--project=$PROJECT_ID'
+      - '--region=asia-south2'
+      - '--image=asia-south2-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/tech-adivas-platform:$BUILD_ID'
+      - '--service-account=adivas-engineering@$PROJECT_ID.iam.gserviceaccount.com'
+      - '--execution-environment=gen2'
+      - '--add-cloudsql-instances=${_CLOUD_SQL_CONNECTION}'
+      - '--update-env-vars=APP_SURFACE=engineering,SITE_URL=https://techadivas.com,EDUCATION_URL=https://school.techadivas.com,PGHOST=/cloudsql/${_CLOUD_SQL_CONNECTION},PGUSER=adivas_engineering,PGDATABASE=adivas_business,PG_POOL_SIZE=5'
+      - '--update-secrets=PGPASSWORD=adivas-engineering-db:${_DB_PASSWORD_VERSION}'
+      - '--port=8080'
+      - '--cpu=1'
+      - '--memory=1Gi'
+      - '--concurrency=20'
+      - '--min-instances=0'
+      - '--max-instances=3'
+      - '--no-allow-unauthenticated'
+      - '--quiet'
+images:
+  - 'asia-south2-docker.pkg.dev/$PROJECT_ID/${_AR_REPOSITORY}/tech-adivas-platform:$BUILD_ID'
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 1800s
