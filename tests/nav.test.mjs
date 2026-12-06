@@ -125,3 +125,12 @@ test('assessments are one menu item per workspace, and gradebook entry points re
 test('written assignments are absent from navigation and shortcuts for every portal role',()=>{for(const role of ['learner','trainer','academic_head','admin','institute_admin','super_admin','parent']){const paths=nav.workspaceGroups(role).flatMap(g=>g.items.map(i=>i.href));assert.ok(!paths.includes('/learn/assignments'));assert.ok(!paths.includes('/trainer/assignments'));}});
 
 test('finance sign-in returns to company finance for eligible school roles without expanding learner navigation',()=>{assert.equal(nav.safeNext('/finance','finance_admin'),'/finance');assert.equal(nav.safeNext('/finance','super_admin'),'/finance');assert.equal(nav.safeNext('/finance','learner'),null);});
+
+test('after the follow-up move the sidebar points counsellors at the CRM; before it, at the old centre', () => {
+  const items = (extra) => nav.staffGroups('counsellor', extra).flatMap(g => g.items);
+  assert.ok(items({}).some(i => i.href === '/admin/follow-up'));
+  assert.ok(!items({}).some(i => i.href.startsWith('https://')));
+  const moved = items({crmMoved: true});
+  assert.ok(moved.some(i => i.href === 'https://crm.techadivas.com' && i.label === 'CRM (follow-ups)'));
+  assert.ok(!moved.some(i => i.href === '/admin/follow-up'));
+});

@@ -4,12 +4,12 @@ import {ChevronLeft, ChevronRight, Pause, Play} from 'lucide-react';
 
 /**
  * Featured programmes in the hero. The first slide is readable with no script; the rest are in the page for search engines and screen readers but inert until shown.
- * It turns itself every seven seconds, stops while the pointer or keyboard focus is inside it or the tab is hidden, never starts for people who ask for reduced motion,
+ * It does not turn by itself (the hero is still); the play button starts a seven-second rotation, which stops while the pointer or keyboard focus is inside it or the tab is hidden, never starts for people who ask for reduced motion,
  * and has an always-visible pause button (a moving region must be stoppable). Arrow buttons, dots and a swipe move it by hand.
  */
 export function HeroCarousel({labels, children}: {labels: string[]; children: React.ReactNode}) {
   const slides = Children.toArray(children).filter(Boolean), n = slides.length;
-  const [i, setI] = useState(0), [auto, setAuto] = useState(true), [hold, setHold] = useState(false), touch = useRef<number | null>(null);
+  const [i, setI] = useState(0), [auto, setAuto] = useState(false), [hold, setHold] = useState(false), touch = useRef<number | null>(null);
   const go = (k: number) => setI(((k % n) + n) % n);
   useEffect(() => { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setAuto(false); }, []);
   useEffect(() => {

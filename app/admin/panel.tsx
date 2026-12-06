@@ -13,7 +13,7 @@ import {Insights} from './insights';
 import {PageHeader} from '@/app/ds';
 import {roleDescriptions} from '@/lib/role-descriptions';
 const permissions=roleDescriptions();
-async function call(path:string,body?:unknown):Promise<any>{const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}),j:any=await r.json();if(!r.ok)throw Object.assign(new Error(j.error||'Please try again.'),{fields:j.fields});return j;}
+async function call(path:string,body?:unknown):Promise<any>{const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','x-show-reason':'1'},body:JSON.stringify(body)}:{cache:'no-store'}),j:any=await r.json();if(!r.ok)throw Object.assign(new Error(j.error||'Please try again.'),{fields:j.fields});return j;}
 export function Admin(){
  const[data,setData]=useState<any>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[temporary,setTemporary]=useState<any>(null),[editingAccount,setEditingAccount]=useState<any>(null),[selectedCourse,setSelectedCourse]=useState(''),[paper,setPaper]=useState<any>(null),[reviewed,setReviewed]=useState(false),[dirty,setDirty]=useState(false),[submission,setSubmission]=useState<any>(null),[module,setModule]=useState<any>(null),[progress,setProgress]=useState('');
  async function refresh(){try{setData(await call('/api/lms?op=staff'))}catch(e){setData(null);setSubmission(null);setPaper(null);setTemporary(null);throw e}}

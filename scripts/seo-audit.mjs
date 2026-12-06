@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // SEO crawl: reads a site's sitemap and checks every page the way a search engine sees it (status, speed, title, description, canonical, headings,
 // social tags, structured data, images, links, duplicates). No dependencies; read-only.
-//   node scripts/seo-audit.mjs https://school.techadivas.com            (default: the school site)
+//   node scripts/seo-audit.mjs https://adivas.org.in            (default: the school site)
 //   node scripts/seo-audit.mjs https://www.techadivas.com --json out.json
 import {writeFileSync} from 'node:fs';
-const site = (process.argv[2] || 'https://school.techadivas.com').replace(/\/$/, ''), jsonOut = process.argv.includes('--json') ? process.argv[process.argv.indexOf('--json') + 1] : '';
+const site = (process.argv[2] || 'https://adivas.org.in').replace(/\/$/, ''), jsonOut = process.argv.includes('--json') ? process.argv[process.argv.indexOf('--json') + 1] : '';
 const decode = s => s.replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const attr = (tag, name) => { const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i')); return m ? decode(m[2] ?? m[3]) : ''; };
 const metas = html => [...html.matchAll(/<meta\b[^>]*>/gi)].map(m => m[0]);

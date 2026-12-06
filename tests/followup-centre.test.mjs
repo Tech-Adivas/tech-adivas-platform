@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {loadLib} from './load-ts.mjs';
 import {newDb} from './pg-adapter.mjs';
 
-const load = await loadLib(['rbac', 'mailer', 'notifications', 'followup-centre']);
-const rbac = await load('rbac'), fc = await load('followup-centre');
+const load = await loadLib(['rbac', 'mailer', 'notifications', 'leads', 'followup-centre', 'crm']);
+const rbac = await load('rbac'), fc = await load('followup-centre'), crm = await load('crm');
 const {db, pg} = await newDb();
 const H = 36e5, DAY = 24 * H, NOW = Date.UTC(2031, 5, 10, 6, 0);
 const people = [['a1', 'admin'], ['c1', 'counsellor'], ['c2', 'counsellor'], ['m1', 'manager'], ['l1', 'learner'], ['t1', 'trainer']];
@@ -133,24 +133,24 @@ test('import validates every row, lists problems, keeps legacy flags, and skips 
   const rows = [{Name: 'Kavya', Mobile: '+91 90000 11111', From: 'WhatsApp msg', Interest: 'AI', Stage: 'Contacted', Next: '15/06/2031'}, {Name: '', Mobile: '9000022222'}, {Name: 'Bad phone', Mobile: '123'},
     {Name: 'Kavya again', Mobile: '9000011111'}, {Name: 'Ravi in file', Mobile: '9000033333', Stage: 'Lost'}];
   const mapping = {name: 'Name', phone: 'Mobile', source: 'From', interest: 'Interest', stage: 'Stage', next_action_due: 'Next'};
-  await denied(fc.importRows(db, as('c1'), {track: 'school', rows, mapping}, NOW), 403);
-  await denied(fc.importRows(db, as('a1'), {track: 'school', rows, mapping: {}}, NOW), 400);
-  const p = await fc.importRows(db, as('a1'), {track: 'school', rows, mapping}, NOW);
-  assert.equal(p.committed, false); assert.equal(p.ready, 2); assert.equal(p.skipped.length, 3);
+  await denied(crm.importContacts(db, as('c1'), {track: 'school', rows, mapping}, NOW), 403);
+  await denied(crm.importContacts(db, as('a1'), {track: 'school', rows, mapping: {}}, NOW), 400);
+  const p = await crm.importContacts(db, as('a1'), {track: 'school', rows, mapping}, NOW);
+  assert.equal(p.committed, false); assert.equal(p.willAdd, 2); assert.equal(p.skipped.length, 3);
   assert.equal((await pg.query("SELECT count(*)::int n FROM fc_enquiries WHERE legacy=1")).rows[0].n, 0);   // preview writes nothing
-  const c = await fc.importRows(db, as('a1'), {track: 'school', filename: 'old.csv', rows, mapping, commit: true}, NOW);
+  const c = await crm.importContacts(db, as('a1'), {track: 'school', filename: 'old.csv', rows, mapping, commit: true}, NOW);
   assert.equal(c.committed, true);
   const k = (await pg.query("SELECT * FROM fc_enquiries WHERE name='Kavya'")).rows[0];
   assert.equal(k.legacy, 1); assert.equal(k.source, 'whatsapp'); assert.equal(k.stage, 'contacted'); assert.equal(k.phone, '9000011111');
   assert.equal(Number(k.next_action_due), Date.UTC(2031, 5, 15, 10, 0) - 19800000);
   assert.equal((await pg.query("SELECT outcome FROM fc_enquiries WHERE name='Ravi in file'")).rows[0].outcome, 'lost');
-  const again = await fc.importRows(db, as('a1'), {track: 'school', filename: 'old.csv', rows, mapping, commit: true}, NOW);
-  assert.equal(again.ready, 0);                                       // second import adds nothing
+  const again = await crm.importContacts(db, as('a1'), {track: 'school', filename: 'old.csv', rows, mapping, commit: true}, NOW);
+  assert.equal(again.willAdd, 0);                                       // second import adds nothing
 });
 test('website leads can be copied once, and reminders reach owners once', async () => {
   await pg.exec("INSERT INTO leads(id,name,email,phone,source,status,owner_id,created,updated) VALUES('ld1','Web Lead','w@x.in','9111122222','website','contacted','c1',1,1)");
-  assert.equal((await fc.importFromLeads(db, as('a1'), NOW)).added, 1);
-  assert.equal((await fc.importFromLeads(db, as('a1'), NOW)).added, 0);
+  assert.equal((await crm.syncLeadsToCentre(db, NOW)).added, 1);
+  assert.equal((await crm.syncLeadsToCentre(db, NOW)).added, 0);
   const r = await fc.followupReminders(db, NOW + 4 * H + 10 * 60_000);
   assert.ok(r.due >= 1); assert.equal((await fc.followupReminders(db, NOW + 4 * H + 11 * 60_000)).sent, 0);
 });

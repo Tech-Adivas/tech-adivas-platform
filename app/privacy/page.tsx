@@ -6,7 +6,7 @@ import {CONTACT_EMAIL, OFFICE_ADDRESS} from '@/lib/site';
 
 export const metadata = pageMeta({title: 'Privacy notice', description: 'What Tech Adivas collects when you contact us or use the readiness assessment, why, who can see it, how long it is kept and how to ask for changes.', path: '/privacy'});
 
-const UPDATED = '13 October 2026';
+const UPDATED = '27 November 2026';
 
 /** Privacy notice for the Tech Adivas website. It describes only what this site actually does: two forms, no accounts, no analytics or advertising cookies. */
 export default function Page() {
@@ -21,17 +21,18 @@ export default function Page() {
       </div></section>
       <section className="cp-section"><div className="cp-wrap cp-prose">
         <nav className="cp-toc" aria-label="On this page">
-          <a href="#who">Who we are</a><a href="#collect">What we collect</a><a href="#use">Why we use it</a><a href="#share">Who can see it</a><a href="#cookies">Cookies</a><a href="#keep">How long we keep it</a><a href="#rights">Your choices and rights</a><a href="#other">Other notices</a>
+          <a href="#who">Who we are</a><a href="#collect">What we collect</a><a href="#use">Why we use it</a><a href="#share">Who can see it</a><a href="#school">School site and CRM</a><a href="#whatsapp">WhatsApp</a><a href="#cookies">Cookies</a><a href="#keep">How long we keep it</a><a href="#rights">Your choices and rights</a><a href="#other">Other notices</a>
         </nav>
         <div className="cp-prose-body">
           <h2 id="who">Who we are</h2>
           <p>Tech Adivas Software Solutions Pvt Ltd, {OFFICE_ADDRESS.line1}, {OFFICE_ADDRESS.line2}, {OFFICE_ADDRESS.line3}. We decide why and how the details in this notice are used. You can reach us at <a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>.</p>
 
           <h2 id="collect">What we collect</h2>
-          <p>This website has no accounts, no sign-in for visitors and no tracking tools. We collect details only when you choose to send them.</p>
+          <p>This website has no accounts, no sign-in for visitors and no tracking tools. We collect details only when you choose to send them. (The school portal at adivas.org.in does have learner accounts; see below.)</p>
           <ul>
             <li><strong>Contact form.</strong> Your name, email address, phone number, the topic you pick and the message you write.</li>
             <li><strong>Readiness assessment.</strong> Your answers are worked out in your browser and are not sent to us. If you choose to ask us to follow up, we receive your name, email address, phone number, the summary of your answers that you submit and any message you add.</li>
+            <li><strong>WhatsApp messages.</strong> If you message our WhatsApp Business number: your phone number, profile name and message (see WhatsApp below).</li>
             <li><strong>Technical records.</strong> Our website does not store your network address. The cloud provider that hosts the site keeps ordinary server logs, which can include your network address and the pages requested, for security and to keep the service running.</li>
           </ul>
 
@@ -46,9 +47,16 @@ export default function Page() {
           <h2 id="share">Who can see it</h2>
           <ul>
             <li>Members of the Tech Adivas team who handle enquiries, through our contact mailbox and our internal records.</li>
-            <li>Service providers who help us run the website, under our instructions: Google Cloud, which hosts the website and its database in India, and our email delivery service, which sends the notification to our team and the confirmation to you.</li>
+            <li>Service providers who help us run the website, under our instructions: Google Cloud, which hosts the website and its database in India, our email delivery service, which sends the notification to our team and the confirmation to you, and Meta, if you message us on WhatsApp.</li>
             <li>Anyone else only where the law requires us to disclose it.</li>
           </ul>
+
+          <h2 id="school">Our school site and CRM</h2>
+          <p>Tech Adivas also runs ADIVAS School of Future Technologies at <a href="https://adivas.org.in">adivas.org.in</a>. Learners and parents who use the school portal are covered by the <a href="https://adivas.org.in/school/privacy">learner and parent privacy notice</a>.</p>
+          <p>Enquiries that arrive through our websites, and conversations we have with you afterwards, are kept in our customer relationship system (CRM). It records your name, contact details, what you asked about, the notes our team writes, follow-up dates and the stage of your enquiry. Only Tech Adivas staff who handle enquiries can open it: they sign in with a password, and administrators also use an authenticator code. Their actions are recorded in an audit log. The CRM and its database run on Google Cloud in India.</p>
+
+          <h2 id="whatsapp">WhatsApp</h2>
+          <p>If you send a message to our WhatsApp Business number, the message passes through Meta, which runs WhatsApp, and reaches our team through WhatsApp Business Cloud. We receive your phone number, your WhatsApp profile name and the text of your message (shortened if it is very long). For pictures, voice notes, documents and locations we record only that one was received; we do not download or keep the file itself. We store the message in the CRM as part of your enquiry and use it to reply to you. Meta handles messages under its own terms and privacy policy. You can ask us to delete your messages at any time (see below).</p>
 
           <h2 id="cookies">Cookies</h2>
           <p>This website does not set cookies for visitors and does not use analytics or advertising cookies.</p>

@@ -30,7 +30,7 @@ export default function FeePrint() {
         <div className="idoc-rule" />
         <header className="idoc-head">
           <div><img src="/brand/invoice-logo.png" alt={d.institute.name} className="idoc-logo" />
-            <p className="idoc-addr">{d.institute.addressLines.join(', ')}<br /><span>Ph: {d.institute.phone}  |  school.techadivas.com</span>{d.institute.gstin ? <><br /><b>GSTIN: {d.institute.gstin}</b></> : null}</p></div>
+            <p className="idoc-addr">{d.institute.addressLines.join(', ')}<br /><span>Ph: {d.institute.phone}  |  adivas.org.in</span>{d.institute.gstin ? <><br /><b>GSTIN: {d.institute.gstin}</b></> : null}</p></div>
           <div className="idoc-title"><h1>{title.toUpperCase()}</h1><span className="idoc-kicker">TRAINING &amp; PROGRAMME FEES</span>
             <dl className="idoc-meta">
               {pay ? <><div><dt>RECEIPT NO.</dt><dd>{pay.receipt_no}</dd></div><div><dt>RECEIPT DATE</dt><dd>{day(pay.received_on)}</dd></div><div><dt>INVOICE NO.</dt><dd>{d.invoice_no}</dd></div></>
@@ -70,7 +70,7 @@ export default function FeePrint() {
                 <li>Payments are recorded upon successful confirmation or settlement. Cheques are subject to realisation.</li>
                 {d.balance > 0 && <li>Any outstanding balance is payable according to the agreed instalment schedule.</li>}
                 <li>Please quote the invoice number when making payment or raising a billing query.</li>
-                <li>Cancellation, batch transfer and refunds are governed by the Student Enrolment &amp; Fee Policy applicable to this enrolment, subject to law.{d.policy ? ` Policy version ${d.policy.version}: school.techadivas.com/school/policy.` : ''}</li>
+                <li>Cancellation, batch transfer and refunds are governed by the Student Enrolment &amp; Fee Policy applicable to this enrolment, subject to law.{d.policy ? ` Policy version ${d.policy.version}: adivas.org.in/school/policy.` : ''}</li>
               </ol>
               <p className="idoc-support"><b>Billing support: {d.institute.phone || '7904490016'}</b>{d.voided ? ` · Cancelled: ${d.voided}.` : ''}</p>
               <p className="idoc-small">{d.words}</p></div>
@@ -88,7 +88,7 @@ export default function FeePrint() {
           </div>
         </section>
 
-        <footer className="idoc-foot"><b>{d.institute.name}</b><span>school.techadivas.com</span></footer>
+        <footer className="idoc-foot"><b>{d.institute.name}</b><span>adivas.org.in</span></footer>
       </article>
     </main>
   );
