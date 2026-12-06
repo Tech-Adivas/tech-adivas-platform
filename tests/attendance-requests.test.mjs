@@ -85,7 +85,7 @@ test('a trainer with no classes is told who schedules them and where', async () 
 
 test('scheduling offers one class on a date or a weekly pattern, and staff see the real reason when a save is refused', async () => {
   const {readFileSync} = await import('node:fs');
-  const panel = readFileSync('app/admin/batches/timetable-panel.tsx', 'utf8'), shield = readFileSync('app/error-shield.tsx', 'utf8'), kit = readFileSync('app/portal-kit.tsx', 'utf8');
+  const panel = readFileSync('app/admin/batches/timetable-panel.tsx', 'utf8'), shield = readFileSync('node_modules/@tech-adivas-tass/platform-kit/src/ui/error-shield.tsx', 'utf8'), kit = readFileSync('app/portal-kit.tsx', 'utf8');
   assert.match(panel, />One class<\/button>/); assert.match(panel, />Repeat weekly<\/button>/);
   assert.match(panel, /action: 'schedule'/); assert.match(panel, /For a number of weeks/); assert.match(panel, /const classes = \(n: number\)/);
   assert.doesNotMatch(panel, /\{classes\} classes|created\} classes|classes\.length\} classes/);   // "1 classes" is gone

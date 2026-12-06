@@ -7,7 +7,7 @@ import {ProgrammeView} from '../programme-tools';
 import {ShareBar} from '../share-bar';
 import '../studio.css';
 import {courseById, levelLabel, programTypeLabel, subjectLabel} from '@/lib/taxonomy';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 function Preview() {
   const id = useSearchParams().get('id') || '';

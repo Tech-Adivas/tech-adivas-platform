@@ -1,5 +1,5 @@
 import type {CourseContent} from './course-content';
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import {loadCourseContent} from './course-content-server';
 import {courses} from './taxonomy';
 
@@ -23,7 +23,7 @@ export const clearContentCache = () => { overlay = null; };
 export async function liveOverlay(db?: Db, now = Date.now()): Promise<Map<string, CourseContent>> {
   if (overlay && now - overlay.at < TTL_MS) return overlay.map;
   try {
-    const conn = db ?? (await import('./platform')).database() as unknown as Db;
+    const conn = db ?? (await import('@tech-adivas-tass/platform-kit/lib/platform')).database() as unknown as Db;
     const rows = (await conn.prepare("SELECT course_id,body FROM course_content_versions WHERE status IN ('published','scheduled_review')").all<{course_id: string; body: string}>()).results;
     overlay = {at: now, map: new Map(rows.map(r => [r.course_id, JSON.parse(r.body) as CourseContent]))};
   } catch {

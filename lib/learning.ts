@@ -2,12 +2,12 @@ import {assignmentApplies} from './assessment-policy';
 import {defaultAssignmentRubric} from './assignment-rubric';
 import {randomBytes} from 'node:crypto';
 import {notify, recipientsWith} from './notifications';
-import type {Db} from './db-types';
-import {Denied, audit, can, requirePermission, type Actor, type Permission} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, can, requirePermission, type Actor, type Permission} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {attendanceSummary, studentSchedule} from './ops';
 import {availableQuizzes} from './quiz';
-import * as V from './validate';
-import {assertValid, Invalid} from './invalid';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {assertValid, Invalid} from '@tech-adivas-tass/platform-kit/lib/invalid';
 import {quizCertificateChecks} from './quiz-certification';
 import type {CertificationPolicy} from './course-content';
 

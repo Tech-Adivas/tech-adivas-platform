@@ -1,9 +1,9 @@
-import type {Db} from './db-types';
-import {Denied, audit, can, requirePermission, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, can, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {programmes as allProgrammes, unlisted} from './programmes';
 import {applyProgramme} from './programme-content';
-import {Invalid} from './invalid';
-import {check, integer, line, paragraph, type Result} from './validate';
+import {Invalid} from '@tech-adivas-tass/platform-kit/lib/invalid';
+import {check, integer, line, paragraph, type Result} from '@tech-adivas-tass/platform-kit/lib/validate';
 import {courseById, courseGroups, durationLabel, groupOf, levelLabel, PUBLIC_HIDDEN} from './taxonomy';
 import {isTcpsCourse} from './sites';
 

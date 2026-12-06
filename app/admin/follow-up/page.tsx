@@ -3,7 +3,7 @@ import {useCallback, useEffect, useMemo, useState} from 'react';
 import {Search, ListChecks, Columns3, ChartColumn, CalendarRange, ScrollText, Copy, Upload, SlidersHorizontal, Phone, MessageCircle, Mail, X, Clock, Inbox, Flame, AlertTriangle, Reply} from 'lucide-react';
 import {readTable} from '@/lib/spreadsheet';
 import {Chip, PageHeader} from '@/app/ds';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 import './follow-up.css';
 
 /* Enquiry Follow-up Control Centre: School admissions and Tech Adivas business opportunities in one place, so no enquiry goes quiet. No fee is shown here. */

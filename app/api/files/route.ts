@@ -1,8 +1,8 @@
-import {database, sessionActor, limited} from '@/lib/security';
-import {sameOrigin} from '@/lib/origin';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {sameOrigin} from '@tech-adivas-tass/platform-kit/lib/origin';
 import {storageFromEnv} from '@/lib/storage';
 import {submitWorkWithFiles, uploadCourseAsset, listCourseAssets, replaceCourseAsset, deleteCourseAsset, openFile, allowedExtensions, MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES} from '@/lib/uploads';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {submitWork} from '@/lib/work';
 import {uploadProgrammeBrochure, removeProgrammeBrochure, brochureInfo, brochureBytes} from '@/lib/brochure-store';
 import {readBrochure} from '@/lib/brochure';

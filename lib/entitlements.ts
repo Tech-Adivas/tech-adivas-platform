@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {Denied, audit, requirePermission, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 
 /**
  * Entitlements: why a learner may open a course. Access today still comes from active enrolments (unchanged); this is the

@@ -1,4 +1,4 @@
-import {database} from '@/lib/security';
+import {database} from '@tech-adivas-tass/platform-kit/lib/security';
 import {log} from '@/lib/log';
 export const dynamic = 'force-dynamic';
 

@@ -2,9 +2,9 @@
 import Link from 'next/link';
 import {useEffect, useState} from 'react';
 import {Check, Plus, Save} from 'lucide-react';
-import * as V from '@/lib/validate';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
 import {roleLabel} from '@/lib/nav';
-import {FieldError, aria} from '@/app/fields';
+import {FieldError, aria} from '@tech-adivas-tass/platform-kit/ui/fields';
 
 type Ctx = {data: any; busy: boolean; run: (fn: () => Promise<void>) => Promise<void>; call: (path: string, body?: unknown) => Promise<any>; refresh: () => Promise<void>; setNotice: (m: string) => void;
   temporary: any; setTemporary: (t: any) => void; editing: any; setEditing: (a: any) => void};

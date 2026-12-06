@@ -1,6 +1,6 @@
-import type {Db} from './db-types';
-import {Denied, roleMatrix, type Actor, type Permission, type Role} from './rbac';
-import {sendMail} from './mailer';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, roleMatrix, type Actor, type Permission, type Role} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {sendMail} from '@tech-adivas-tass/platform-kit/lib/mailer';
 
 /**
  * Notifications are a convenience, never a dependency: creating one must not break the action that caused it, so notify() swallows its own errors.

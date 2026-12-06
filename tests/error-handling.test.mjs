@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 test('the fetch wrapper words offline, busy, rate-limit and timeout failures for people', () => {
-  const s = read('app/error-shield.tsx');
+  const s = read('node_modules/@tech-adivas-tass/platform-kit/src/ui/error-shield.tsx');
   for (const m of ['OFFLINE_ERROR', 'BUSY_ERROR', 'SLOW_DOWN_ERROR', 'TIMEOUT_ERROR']) assert.match(s, new RegExp(m));
   assert.match(s, /\[429, 502, 503, 504\]/, 'non-JSON gateway answers are reworded');
   assert.match(s, /AbortError/, 'an aborted request is left alone');

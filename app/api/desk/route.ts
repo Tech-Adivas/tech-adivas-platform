@@ -1,6 +1,6 @@
-import {database, sessionActor, limited} from '@/lib/security';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
 import {counsellorDesk, financeDesk, listInvoicesPage} from '@/lib/desk';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {fail, json} from '../_http';
 export const dynamic = 'force-dynamic';
 

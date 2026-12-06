@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {Denied, audit, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 
 /**
  * Corporate queries: enquiries sent through the Tech Adivas (corporate) website, stored in the separate corporate database.

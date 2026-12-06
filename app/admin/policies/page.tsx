@@ -4,7 +4,7 @@ import {Card, Chip, Empty, PageHeader} from '@/app/ds';
 import {PolicyText} from '@/app/policy-review';
 import '../desk.css';
 import '../finance-ui.css';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 const day = (ms: number | null) => ms ? new Date(ms).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'}) : '—';
 const tone: Record<string, any> = {draft: 'neutral', pending_approval: 'warn', approved: 'info', published: 'ok', archived: 'neutral'};

@@ -1,8 +1,8 @@
-import {Denied} from '@/lib/rbac';
-import {Invalid} from '@/lib/invalid';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {Invalid} from '@tech-adivas-tass/platform-kit/lib/invalid';
 import {cleanStrings, dbProblem} from '@/lib/safe-input';
 export {dbProblem};
-import {sameOrigin} from '@/lib/origin';
+import {sameOrigin} from '@tech-adivas-tass/platform-kit/lib/origin';
 import {log, newRef, trimStack} from '@/lib/log';
 
 /** Failed responses are logged with their exact reason (Cloud Run logs); people only ever see a generic message (app/error-shield.tsx). */

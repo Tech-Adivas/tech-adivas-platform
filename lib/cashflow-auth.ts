@@ -1,4 +1,4 @@
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 /** Consume once, rechecking source MFA, idle expiry, activation and finance grant atomically. */
 export async function consumeLogin(db:Db,codeHash:string,stateHash:string,sessionHash:string,now:number){
  return await db.prepare(`WITH used AS (DELETE FROM finance_login_codes WHERE code_hash=? AND state_hash=? AND expires>? RETURNING source_session),

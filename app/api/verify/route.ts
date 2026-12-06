@@ -1,6 +1,6 @@
-import {database, limited} from '@/lib/security';
-import {networkKey} from '@/lib/platform';
-import {Denied} from '@/lib/rbac';
+import {database, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/platform';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {sendEmailCode, checkEmailCode, phoneVerificationEnabled} from '@/lib/verify';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';

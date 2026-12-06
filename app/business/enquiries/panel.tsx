@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,RefreshCw,Lock} from 'lucide-react';
-import {requestJSON,ApiError} from '@/lib/http-client';
+import {requestJSON,ApiError} from '@tech-adivas-tass/platform-kit/lib/http-client';
 type Enquiry={id:string;name:string;email:string;phone:string;interest:string;message:string;created:number};
 export function BusinessInbox({emailAccount=false}:{emailAccount?:boolean}){
  const [items,setItems]=useState<Enquiry[]|null>(null),[query,setQuery]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[denied,setDenied]=useState(false),lock=useRef(false);

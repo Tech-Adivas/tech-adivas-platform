@@ -1,7 +1,7 @@
 import {financePageSize} from './finance-config';
-import type {Db} from './db-types';
-import type {Actor} from './rbac';
-import {Denied} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import type {Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 export type FinanceRole='md'|'administration'|'accountant';
 export async function financeRole(db:Db,actor:Actor|null,write=false):Promise<FinanceRole>{
  if(!actor)throw new Denied(403,'Sign in to continue.');

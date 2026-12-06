@@ -1,10 +1,10 @@
-import {database, limited} from '@/lib/security';
+import {database, limited} from '@tech-adivas-tass/platform-kit/lib/security';
 import {registerChallenger} from '@/lib/challenge-signup';
 import {gradeChallenge} from '@/lib/challenge';
 import {checkEmailCode, consumeEmailToken} from '@/lib/verify';
 import {contentProvider} from '@/lib/content-store';
-import {networkKey} from '@/lib/platform';
-import {Denied} from '@/lib/rbac';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/platform';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
 

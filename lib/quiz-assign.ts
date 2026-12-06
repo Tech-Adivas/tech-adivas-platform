@@ -1,8 +1,8 @@
-import type {Db} from './db-types';
-import {Denied, audit, can, requirePermission, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, can, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {notify} from './notifications';
-import * as V from './validate';
-import {assertValid} from './invalid';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {assertValid} from '@tech-adivas-tass/platform-kit/lib/invalid';
 
 /**
  * Giving a quiz to a batch. The academic team authors and publishes quizzes (questions, pass mark, attempts, time limit). The batch's own trainer

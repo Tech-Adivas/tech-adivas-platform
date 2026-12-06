@@ -1,11 +1,11 @@
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import {queueLeadEmails} from './enquiry';
 import {consumeEmailToken} from './verify';
-import {moment, check, email as emailRule, mobile, name as nameRule, paragraph, placeName} from './validate';
-import {assertValid} from './invalid';
+import {moment, check, email as emailRule, mobile, name as nameRule, paragraph, placeName} from '@tech-adivas-tass/platform-kit/lib/validate';
+import {assertValid} from '@tech-adivas-tass/platform-kit/lib/invalid';
 import {notify, recipientsWith} from './notifications';
-import {Denied, audit, can, requirePermission, type Actor} from './rbac';
-import {withVersion, checkVersion, LEAD_FIELDS} from './concurrency';
+import {Denied, audit, can, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {withVersion, checkVersion, LEAD_FIELDS} from '@tech-adivas-tass/platform-kit/lib/concurrency';
 import {isTcpsCourse, siteOfSurface, type SiteName} from './sites';
 import {consentVersionFor} from './consent';
 import {isPublicCourse} from './taxonomy';

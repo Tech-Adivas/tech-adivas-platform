@@ -1,8 +1,8 @@
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import {joinState} from './online';
-import {ACADEMIC_APPROVERS, Denied, audit, can, requireAcademicApprover, requirePermission, type Actor} from './rbac';
-import * as V from './validate';
-import {withVersion, checkVersion, BATCH_FIELDS} from './concurrency';
+import {ACADEMIC_APPROVERS, Denied, audit, can, requireAcademicApprover, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {withVersion, checkVersion, BATCH_FIELDS} from '@tech-adivas-tass/platform-kit/lib/concurrency';
 import {notify, recipientsWith} from './notifications';
 import {publicCourses} from './taxonomy';
 

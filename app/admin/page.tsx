@@ -1,5 +1,5 @@
-import {supportsPlatformOwner} from '@/lib/platform';
-import {staffIdentity} from '@/lib/security';
+import {supportsPlatformOwner} from '@tech-adivas-tass/platform-kit/lib/platform';
+import {staffIdentity} from '@tech-adivas-tass/platform-kit/lib/security';
 import {chatGPTSignInPath} from '../chatgpt-auth';
 import {Admin} from './panel';
 export const dynamic='force-dynamic';

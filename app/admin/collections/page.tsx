@@ -5,7 +5,7 @@ import {FileText, Hourglass, ReceiptIndianRupee, UserPlus, Wallet} from 'lucide-
 import {Card, Chip, Empty, PageHeader, Stat} from '@/app/ds';
 import '../desk.css';
 import '../finance-ui.css';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 /* Finance home: what is still owed, invoices raised this month, fee changes waiting for a second person, approved learners not yet billed. */
 const money = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');

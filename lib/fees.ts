@@ -1,7 +1,7 @@
 import {acknowledgementFor, flagIfUnacknowledged} from './policy';
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import {notify, recipientsWith} from './notifications';
-import {Denied, audit, can, requirePermission, type Actor} from './rbac';
+import {Denied, audit, can, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {buildSchedule, checkSchedule, dayStart, type Instalment} from './instalments';
 import {institute, instituteGstin} from './institute';
 import {rupeesInWords} from './money-words';

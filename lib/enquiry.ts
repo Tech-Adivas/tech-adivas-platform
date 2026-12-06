@@ -1,9 +1,9 @@
-import type {Db} from './db-types';
-import {Denied} from './rbac';
-import {queueEmail, flushOutbox} from './outbox';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {queueEmail, flushOutbox} from '@tech-adivas-tass/platform-kit/lib/outbox';
 import {CONTACT_EMAIL, contactInbox} from './site';
-import {check, email as emailRule, line, name as nameRule, paragraph, phone as phoneRule} from './validate';
-import {assertValid} from './invalid';
+import {check, email as emailRule, line, name as nameRule, paragraph, phone as phoneRule} from '@tech-adivas-tass/platform-kit/lib/validate';
+import {assertValid} from '@tech-adivas-tass/platform-kit/lib/invalid';
 import {TCPS_SITE} from './sites';
 
 /**

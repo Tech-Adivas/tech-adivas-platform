@@ -1,8 +1,8 @@
-import {database, sessionActor, limited} from '@/lib/security';
-import {Denied} from '@/lib/rbac';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import * as fc from '@/lib/followup-centre';
 import * as crm from '@/lib/crm';
-import {can} from '@/lib/rbac';
+import {can} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {captureConfigured, captureEnabled, numberTracks} from '@/lib/whatsapp-capture';
 import {fail, json, readJson} from '../_http';
 import {CRM_URL, followupMoved} from '@/lib/cutover';

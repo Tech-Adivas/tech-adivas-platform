@@ -1,8 +1,8 @@
 'use client';
 import {useRef, useState} from 'react';
 import {ArrowRight, Check, Lock} from 'lucide-react';
-import * as V from '@/lib/validate';
-import {FieldError, aria, serverFields} from './fields';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {FieldError, aria, serverFields} from '@tech-adivas-tass/platform-kit/ui/fields';
 import {bands, dims, questions, roles, score, signalFor, summaryFor, timelines, type Answers} from '@/lib/readiness';
 
 export function ReadinessClient() {

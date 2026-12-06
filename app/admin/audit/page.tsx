@@ -2,7 +2,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import {Card, Empty, PageHeader} from '@/app/ds';
 import '../desk.css';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 type Row = {seq: number; actor: string; actor_name: string | null; role: string; action: string; resource: string; created: number; detail: string};
 const when = (ms: number) => new Date(ms).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'medium'});

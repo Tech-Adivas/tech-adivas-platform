@@ -1,4 +1,4 @@
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 
 /**
  * What visitors may be told about payment, instalments, modes, extra charges and offers. Every public read goes through approvedRows below, which keeps only
@@ -27,7 +27,7 @@ const mapOffer = (r: any): PublicOffer => ({id: r.id, kind: r.kind, title: r.tit
 
 export async function publicCommercial(now = Date.now(), db?: Db): Promise<PublicCommercial> {
   try {
-    const d = db ?? (await import('./platform')).database() as unknown as Db;
+    const d = db ?? (await import('@tech-adivas-tass/platform-kit/lib/platform')).database() as unknown as Db;
     const [m, p, t, o] = await Promise.all([approvedRows(d, 'payment_methods', now), approvedRows(d, 'instalment_plans', now), approvedRows(d, 'course_terms', now), approvedRows(d, 'offers', now)]);
     return {
       methods: m.map(r => ({id: r.id, label: r.label, instructions: r.instructions})),
@@ -42,7 +42,7 @@ export async function publicCommercial(now = Date.now(), db?: Db): Promise<Publi
 export async function publicOffer(id: string, now = Date.now(), db?: Db): Promise<PublicOffer | null> {
   try {
     if (!/^[A-Za-z0-9-]{1,100}$/.test(id)) return null;
-    const d = db ?? (await import('./platform')).database() as unknown as Db;
+    const d = db ?? (await import('@tech-adivas-tass/platform-kit/lib/platform')).database() as unknown as Db;
     const rows = await approvedRows(d, 'offers', now, {id});
     return rows[0] ? mapOffer(rows[0]) : null;
   } catch { return null; }

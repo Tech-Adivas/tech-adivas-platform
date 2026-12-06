@@ -1,8 +1,8 @@
 'use client';
 import {track} from './track';
 import {useRef, useState} from 'react';
-import * as V from '@/lib/validate';
-import {FieldError, aria, serverFields} from './fields';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {FieldError, aria, serverFields} from '@tech-adivas-tass/platform-kit/ui/fields';
 
 async function verifyApi(body: unknown) {
   const r = await fetch('/api/verify', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});

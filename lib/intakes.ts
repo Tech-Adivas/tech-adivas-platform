@@ -1,4 +1,4 @@
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import {publicCourseById} from './taxonomy';
 import {listedProgrammes} from './programmes';
 import {modeLabel} from './batch-labels';

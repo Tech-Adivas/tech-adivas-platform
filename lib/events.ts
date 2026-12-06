@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {Denied, requirePermission, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {LANDING_REF} from './landing';
 import {splitRef, UTM_EVENTS} from './cro-events';
 

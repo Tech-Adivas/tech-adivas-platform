@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = ['/school', '/school/learning-paths', '/school/courses', '/school/path', '/school/how-you-learn', '/school/certificates', '/school/diagnostic', '/school/proof', '/school/clinic', '/school/admissions', '/school/help', '/school/contact', '/school/sample', '/school/privacy', '/school/routes'];
   // Last published change per course from the content studio. Pages with no real change date carry no <lastmod>: a date that changes on every request teaches search engines to ignore it.
   const touched = new Map<string, Date>();
-  try { const {database} = await import('@/lib/platform'); for (const r of (await database().prepare("SELECT course_id,max(updated) AS u FROM course_content_versions WHERE status IN ('published','scheduled_review') GROUP BY course_id").all<any>()).results) touched.set(r.course_id, new Date(Number(r.u))); } catch { /* no database: fall back to the build date */ }
+  try { const {database} = await import('@tech-adivas-tass/platform-kit/lib/platform'); for (const r of (await database().prepare("SELECT course_id,max(updated) AS u FROM course_content_versions WHERE status IN ('published','scheduled_review') GROUP BY course_id").all<any>()).results) touched.set(r.course_id, new Date(Number(r.u))); } catch { /* no database: fall back to the build date */ }
   // Offer pages exist only while an offer is approved and in date, so the sitemap lists none until then.
   let offerIds: string[] = [];
   try { offerIds = (await (await import('@/lib/commercial-public')).publicCommercial()).offers.map(o => o.id); } catch { offerIds = []; }

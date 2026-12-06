@@ -1,4 +1,4 @@
-import {database, sessionActor} from '@/lib/security';
+import {database, sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import {usageReport} from '@/lib/ai-usage';
 import {tutorAvailable} from '@/lib/tutor';
 import {fail, json} from '../_http';
