@@ -28,7 +28,7 @@ export default function Page() {
           <p>Tech Adivas Software Solutions Pvt Ltd, {OFFICE_ADDRESS.line1}, {OFFICE_ADDRESS.line2}, {OFFICE_ADDRESS.line3}. We decide why and how the details in this notice are used. You can reach us at <a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>.</p>
 
           <h2 id="collect">What we collect</h2>
-          <p>This website has no accounts, no sign-in for visitors and no tracking tools. We collect details only when you choose to send them. (The school portal at school.techadivas.com does have learner accounts; see below.)</p>
+          <p>This website has no accounts, no sign-in for visitors and no tracking tools. We collect details only when you choose to send them. (The school portal at adivas.org.in does have learner accounts; see below.)</p>
           <ul>
             <li><strong>Contact form.</strong> Your name, email address, phone number, the topic you pick and the message you write.</li>
             <li><strong>Readiness assessment.</strong> Your answers are worked out in your browser and are not sent to us. If you choose to ask us to follow up, we receive your name, email address, phone number, the summary of your answers that you submit and any message you add.</li>
@@ -52,7 +52,7 @@ export default function Page() {
           </ul>
 
           <h2 id="school">Our school site and CRM</h2>
-          <p>Tech Adivas also runs ADIVAS School of Future Technologies at <a href="https://school.techadivas.com">school.techadivas.com</a>. Learners and parents who use the school portal are covered by the <a href="https://school.techadivas.com/school/privacy">learner and parent privacy notice</a>.</p>
+          <p>Tech Adivas also runs ADIVAS School of Future Technologies at <a href="https://adivas.org.in">adivas.org.in</a>. Learners and parents who use the school portal are covered by the <a href="https://adivas.org.in/school/privacy">learner and parent privacy notice</a>.</p>
           <p>Enquiries that arrive through our websites, and conversations we have with you afterwards, are kept in our customer relationship system (CRM). It records your name, contact details, what you asked about, the notes our team writes, follow-up dates and the stage of your enquiry. Only Tech Adivas staff who handle enquiries can open it: they sign in with a password, and administrators also use an authenticator code. Their actions are recorded in an audit log. The CRM and its database run on Google Cloud in India.</p>
 
           <h2 id="whatsapp">WhatsApp</h2>

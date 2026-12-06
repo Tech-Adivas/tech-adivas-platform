@@ -6,7 +6,7 @@ import {expectedOrigin,sameOrigin} from '@/lib/origin';
 import {Denied} from '@/lib/rbac';
 import {fail} from '../_http';
 export const dynamic='force-dynamic';
-function origins(){const school=new URL(process.env.EDUCATION_URL||'https://school.techadivas.com'),finance=new URL(process.env.FINANCE_URL||'');if(school.protocol!=='https:'||finance.protocol!=='https:'||school.origin===finance.origin)throw new Denied(404,'Finance sign-in is not configured.');return {school:school.origin,finance:finance.origin};}
+function origins(){const school=new URL(process.env.EDUCATION_URL||'https://adivas.org.in'),finance=new URL(process.env.FINANCE_URL||'');if(school.protocol!=='https:'||finance.protocol!=='https:'||school.origin===finance.origin)throw new Denied(404,'Finance sign-in is not configured.');return {school:school.origin,finance:finance.origin};}
 function redirect(url:string,cookie?:string){return new Response(null,{status:303,headers:{Location:url,'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer',...(cookie?{'Set-Cookie':cookie}:{})}});}
 export async function GET(request:Request){try{
  const {school,finance}=origins(),q=new URL(request.url).searchParams,op=q.get('op'),origin=expectedOrigin(request),db=database();

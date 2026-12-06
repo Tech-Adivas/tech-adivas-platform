@@ -8,7 +8,7 @@ export const metadata = pageMeta({title: 'Terms of service', description: 'The t
 
 const UPDATED = '27 November 2026';
 
-/** Terms of service for the Tech Adivas websites (techadivas.com and school.techadivas.com). Draft for the owner's review: it describes only what the sites and portal actually do and makes no promise about fees, refunds, recognition or outcomes. */
+/** Terms of service for the Tech Adivas websites (techadivas.com and adivas.org.in). Draft for the owner's review: it describes only what the sites and portal actually do and makes no promise about fees, refunds, recognition or outcomes. */
 export default function Page() {
   return <>
     <JsonLd data={webPageLd('Tech Adivas terms of service', '/terms')} />
@@ -17,7 +17,7 @@ export default function Page() {
       <section className="cp-page-hero"><div className="cp-wrap">
         <span className="cp-eyebrow">Terms of service</span>
         <h1>Plain terms for <em>using our sites.</em></h1>
-        <p>These terms cover the Tech Adivas website (techadivas.com), the ADIVAS School website and learner portal (school.techadivas.com), and the enquiries and messages you send us. Last updated {UPDATED}.</p>
+        <p>These terms cover the Tech Adivas website (techadivas.com), the ADIVAS School website and learner portal (adivas.org.in), and the enquiries and messages you send us. Last updated {UPDATED}.</p>
       </div></section>
       <section className="cp-section"><div className="cp-wrap cp-prose">
         <nav className="cp-toc" aria-label="On this page">
@@ -42,7 +42,7 @@ export default function Page() {
             <li>An account is for one person. Keep your password private and do not let anyone else use your account. Tell us at once if you think someone has.</li>
             <li>You are responsible for what is done through your account.</li>
             <li>We may suspend or close an account that is used to cheat, to harm other people or the service, or that breaks these terms. We will tell you why where we can.</li>
-            <li>You can ask us to remove your personal details from your profile page. How that works is explained in the <a href="https://school.techadivas.com/school/privacy">learner and parent privacy notice</a>.</li>
+            <li>You can ask us to remove your personal details from your profile page. How that works is explained in the <a href="https://adivas.org.in/school/privacy">learner and parent privacy notice</a>.</li>
           </ul>
 
           <h2 id="courses">Courses and certificates</h2>
@@ -58,7 +58,7 @@ export default function Page() {
           <p>We work to keep the sites running and accurate, but they are provided as they are, and they may be unavailable from time to time, for example for maintenance. We do not promise any particular job, income or exam result from a course. Nothing in these terms limits any right you have under law, or any responsibility we cannot exclude by law.</p>
 
           <h2 id="privacy">Your details</h2>
-          <p>How we collect and use your details is explained in the <a href="/privacy">privacy notice</a> and, for learners and parents, the <a href="https://school.techadivas.com/school/privacy">learner and parent privacy notice</a>.</p>
+          <p>How we collect and use your details is explained in the <a href="/privacy">privacy notice</a> and, for learners and parents, the <a href="https://adivas.org.in/school/privacy">learner and parent privacy notice</a>.</p>
 
           <h2 id="changes">Changes and contact</h2>
           <p>We may update these terms. The date at the top shows when they last changed, and using the sites after a change means you accept the new terms. To ask a question about them, write to <a href={'mailto:' + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>.</p>
