@@ -1,4 +1,4 @@
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import {notify} from './notifications';
 import {log} from './log';
 import {queueMessages} from './messaging';

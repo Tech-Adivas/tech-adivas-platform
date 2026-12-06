@@ -1,5 +1,5 @@
 import {joinSession} from '@/lib/online';
-import {database, sessionActor} from '@/lib/security';
+import {database, sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import {myResults} from '@/lib/results';
 import {myCertificateOutlook, dashboard, buildWeeks, availableAssignments, submitWork, markWeekComplete, markLessonComplete, submitSelfCheck, mySelfCheck, lessonsDone, courseProgress, certificateEligibility, studentFeedback, myCertificates} from '@/lib/learning';
 import {studentSchedule, myAttendanceDetail} from '@/lib/ops';
@@ -10,7 +10,7 @@ import {videoSummary} from '@/lib/video';
 import {moduleVideosEnabled} from '@/lib/features';
 import {openUnit, answerItem, viewStep, unitStats} from '@/lib/interactive';
 import {loadUnit, listUnits} from '@/lib/interactive-files';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {requestLeave, withdrawLeave, listLeave, checkIn} from '@/lib/attendance-extras';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';

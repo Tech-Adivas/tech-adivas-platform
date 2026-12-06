@@ -2,8 +2,8 @@
 import {LeadForm} from './lead-form';
 import {QuickContact} from './quick-contact';
 import {OFFICE_ADDRESS, OPENING_HOURS_TEXT} from '@/lib/site';
-import * as V from '@/lib/validate';
-import {FieldError,aria,serverFields} from './fields';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {FieldError,aria,serverFields} from '@tech-adivas-tass/platform-kit/ui/fields';
 import {useState,useEffect,useRef} from 'react';
 import {ArrowUpRight,ArrowRight,Menu,X,Check,Plus,Code2,Sparkles,Cloud,Monitor,BookOpen,ShieldCheck,Layers3,GraduationCap,MapPin,Mail} from 'lucide-react';
 import {EducationHeader,EducationFooter} from './education';

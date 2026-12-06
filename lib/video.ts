@@ -1,7 +1,7 @@
-import * as V from './validate';
-import type {Db} from './db-types';
-import {Denied, audit, requirePermission, type Actor, type Permission} from './rbac';
-import {assertValid, Invalid} from './invalid';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, requirePermission, type Actor, type Permission} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {assertValid, Invalid} from '@tech-adivas-tass/platform-kit/lib/invalid';
 import {reachedWeek} from './learning';
 
 /**

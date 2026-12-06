@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
-import * as V from '@/lib/validate';
-import {FieldError, aria, serverFields} from '@/app/fields';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {FieldError, aria, serverFields} from '@tech-adivas-tass/platform-kit/ui/fields';
 import {Gate, Msg, fmtDateTime, useLoad} from '@/app/portal-kit';
 import {PageHeader} from '@/app/ds';
 

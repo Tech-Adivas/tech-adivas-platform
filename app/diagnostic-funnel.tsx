@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import {QuestionInput} from './question-input';
 import {durationLabel} from '@/lib/taxonomy';
-import * as V from '@/lib/validate';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
 import './styles/ui.css';
 
 type Subj = {id: string; label: string; goal: string};

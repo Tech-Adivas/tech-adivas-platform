@@ -1,6 +1,6 @@
-import {database, sessionActor, limited} from '@/lib/security';
-import {networkKey} from '@/lib/platform';
-import {Denied} from '@/lib/rbac';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/platform';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {KEY_FOLLOWUP, KEY_STATEMENT, ACK_STATEMENT} from '@/lib/policy-content';
 import {publishedPolicyFor, listPolicies, getPolicy, createDraft, editDraft, discardDraft, assignCourses, submitForApproval, approvePolicy, publishPolicy, recordStaffAcknowledgement, openExceptions, myPolicy} from '@/lib/policy';
 import {submitRequest, myRequests, listRequests, reviewRequest, replyToRequest, decideRequest, startRefund, completeRefund, closeRequest, cancelBatchByAdivas} from '@/lib/cancellations';

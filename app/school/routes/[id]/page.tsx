@@ -8,7 +8,7 @@ import {LeadForm} from '@/app/lead-form';
 import {breadcrumbLd, faqLd, pageMeta} from '@/lib/seo';
 import {flagshipRoutes, levelOf, routeById, routeCommitment, routeCourse} from '@/lib/flagship-routes';
 import {loadCourseContent} from '@/lib/course-content-server';
-import {database} from '@/lib/security';
+import {database} from '@tech-adivas-tass/platform-kit/lib/security';
 import {openBatchesFor} from '@/lib/ops';
 import {modeLabel} from '@/lib/batch-labels';
 import {TrackView} from '@/app/track';

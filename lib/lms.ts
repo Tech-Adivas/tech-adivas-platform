@@ -1,5 +1,5 @@
-import {isAdminRole} from './rbac';
-import {database,type Account,type Role} from './security';
+import {isAdminRole} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {database,type Account,type Role} from '@tech-adivas-tass/platform-kit/lib/security';
 import type {Definition} from './lms-bank';
 export type Assessment={id:string;course_id:string;kind:string;audience:string;week:number;title:string;definition:string;state:string;version:number;opens:number;closes:number};
 export type Staff={id:string;name:string;role:Role};

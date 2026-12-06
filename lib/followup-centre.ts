@@ -1,8 +1,8 @@
 import {followupMoved} from './cutover';
-import type {Db} from './db-types';
-import {Denied, audit, can, requirePermission, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, can, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {notify} from './notifications';
-import {moment} from './validate';
+import {moment} from '@tech-adivas-tass/platform-kit/lib/validate';
 
 /**
  * Enquiry Follow-up Control Centre: one working record per enquiry, for two tracks (Adivas School admissions, Tech Adivas business opportunities).

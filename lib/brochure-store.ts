@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {Denied, audit, requireAcademicApprover, requirePermission, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, requireAcademicApprover, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import type {Storage} from './storage';
 import {prepareFiles, type RawFile} from './uploads';
 import {isProgrammeId, programmeByCode} from './programme-content';

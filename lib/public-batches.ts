@@ -5,7 +5,7 @@ import type {OpenBatch} from './fee-explorer';
  */
 export async function publicOpenBatches(now = Date.now()): Promise<OpenBatch[]> {
   try {
-    const {database} = await import('./platform');
+    const {database} = await import('@tech-adivas-tass/platform-kit/lib/platform');
     const {isPublicCourse} = await import('./taxonomy');
     const rows = (await database().prepare("SELECT id,course_id,mode,starts_on FROM batches WHERE status='open' AND starts_on>=? ORDER BY starts_on LIMIT 200").bind(now - 86_400_000).all<{id: string; course_id: string; mode: string; starts_on: unknown}>()).results;
     return rows.filter(r => isPublicCourse(r.course_id) && ['online', 'offline', 'hybrid'].includes(r.mode)).map(r => ({id: r.id, courseId: r.course_id, mode: r.mode, startsOn: Number(r.starts_on)}));

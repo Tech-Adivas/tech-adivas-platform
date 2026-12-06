@@ -1,6 +1,6 @@
-import type {Db} from './db-types';
-import type {Actor} from './rbac';
-import {Denied} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import type {Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {financeRole} from './cashflow';
 import {financeDate,indiaToday,text} from './cashflow-format';
 

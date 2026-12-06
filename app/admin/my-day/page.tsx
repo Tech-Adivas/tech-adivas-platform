@@ -4,7 +4,7 @@ import {useEffect, useState} from 'react';
 import {AlarmClock, Armchair, Flame, PhoneCall, Target} from 'lucide-react';
 import {Card, Chip, Empty, PageHeader, Stat, type Tone} from '@/app/ds';
 import '../desk.css';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 /* Counsellor home: today's calls, new leads against their reply target, the pipeline, seats left, applications and lead sources. */
 const label: Record<string, string> = {new: 'New', contacted: 'Contacted', qualified: 'Qualified', demo_scheduled: 'Demo scheduled', demo_attended: 'Demo attended', admission_offered: 'Admission offered', enrolled: 'Enrolled', lost: 'Lost'};

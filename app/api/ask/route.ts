@@ -1,6 +1,6 @@
-import {database, limited, sessionActor} from '@/lib/security';
-import {networkKey} from '@/lib/platform';
-import {Denied} from '@/lib/rbac';
+import {database, limited, sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/platform';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {askQuestion, askInsights, MAX_QUESTION} from '@/lib/ask';
 import {xrayAdvert, MAX_ADVERT} from '@/lib/xray';
 import {STATIC_FACTS, courseFacts, batchFacts} from '@/lib/ask-facts';

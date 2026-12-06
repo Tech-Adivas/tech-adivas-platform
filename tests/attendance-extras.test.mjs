@@ -88,7 +88,7 @@ test('portal screens show a loading skeleton, not bare text, and the design scal
   const {readFileSync, readdirSync, statSync} = await import('node:fs');
   const kit = readFileSync('app/portal-kit.tsx', 'utf8'), css = readFileSync('app/styles/portal-theme.css', 'utf8');
   assert.match(kit, /if \(state === 'loading'\) return <Skeleton/);
-  assert.match(readFileSync('app/skeleton.tsx', 'utf8'), /aria-busy="true"/);
+  assert.match(readFileSync('node_modules/@tech-adivas-tass/platform-kit/src/ui/skeleton.tsx', 'utf8'), /aria-busy="true"/);
   for (const t of ['--sp-1:', '--sp-5:', '--fs-lg:', '--r-lg:', '--el-3:', '@keyframes sk-shimmer', 'prefers-reduced-motion:reduce){.sk-line']) assert.ok(css.includes(t), t);
   const bare = [], walk = d => { for (const f of readdirSync(d)) { const p = d + '/' + f; if (statSync(p).isDirectory()) { if (!/school|tcps/.test(p)) walk(p); } else if (/\.tsx$/.test(f) && /(admin|trainer|learn|parent)\//.test(p) && /<p role="status">Loading…<\/p>/.test(readFileSync(p, 'utf8'))) bare.push(p); } };
   walk('app'); assert.deepEqual(bare, []);

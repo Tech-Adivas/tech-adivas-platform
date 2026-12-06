@@ -3,7 +3,7 @@ import {useEffect, useMemo, useState} from 'react';
 import {AlertTriangle, CheckCircle2, ListChecks, Tag} from 'lucide-react';
 import {Card, Chip, Empty, PageHeader, Stat} from '@/app/ds';
 import '../desk.css';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 /* Academic head: which outcomes have questions, automatic tags to confirm, thin weeks in the graded bank, and quizzes that still hold public practice items. */
 export default function QuestionCoverage() {

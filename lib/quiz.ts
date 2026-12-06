@@ -1,11 +1,11 @@
 import {preparedQuizPools} from './prepared-quiz-pools';
-import type {Db} from './db-types';
-import {Denied, audit, can, requireAcademicApprover, requirePermission, type Actor, type Permission} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, can, requireAcademicApprover, requirePermission, type Actor, type Permission} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {gradeQuestion, seededOrder} from './grading';
 import {diagramEnglishOnly, mirrorEnglishForNonSchool, validateQuestionShape} from './course-content';
-import * as V from './validate';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
 import {mapJson, mapRows, parseCsv, rowsToObjects, type ImportItem} from './question-import';
-import {Invalid, assertValid} from './invalid';
+import {Invalid, assertValid} from '@tech-adivas-tass/platform-kit/lib/invalid';
 import {sharesFor, sharedWeek} from './shared-questions';
 import {notify} from './notifications';
 

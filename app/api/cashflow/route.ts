@@ -1,8 +1,8 @@
 import {emailReview,emailDismiss} from '@/lib/finance-email';
 import {cashflowStatement,updateStatementSettings} from '@/lib/cashflow-statement';
-import {database,sessionActor,limited} from '@/lib/security';
+import {database,sessionActor,limited} from '@tech-adivas-tass/platform-kit/lib/security';
 import {editRecurrence,editObligation,dashboard,history,postMoney,upcoming,createObligation,reviseObligation,createAccount,recurrences,createRecurrence,generateRecurrences,chartData,requestExport,exportStatus,downloadExport,reconciliation,registerPage,financeAudit} from '@/lib/cashflow';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {json,fail,readJson} from '../_http';
 export const dynamic='force-dynamic';
 async function context(){if(process.env.APP_SURFACE==='engineering'||process.env.APP_SURFACE==='tcps')throw new Denied(404);const actor=await sessionActor();if(!actor)throw new Denied(403,'Sign in to continue.');if(await limited('cashflow:'+actor.id,120,60000))throw new Denied(429,'Please wait a minute.');return {db:database(),actor};}

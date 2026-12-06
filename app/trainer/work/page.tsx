@@ -2,7 +2,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import {ClipboardList} from 'lucide-react';
 import {Card, Chip, Empty, PageHeader, type Tone} from '@/app/ds';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 /* Student work for trainers and the academic head: set work for a course or batch, then mark or return what learners submit. */
 const day = (ms: number) => new Date(ms).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'});

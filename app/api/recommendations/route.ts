@@ -1,6 +1,6 @@
-import {database, sessionActor} from '@/lib/security';
+import {database, sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import {listRules, updateRule} from '@/lib/recommend';
-import {requirePermission} from '@/lib/rbac';
+import {requirePermission} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
 

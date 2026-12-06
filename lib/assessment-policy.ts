@@ -1,4 +1,4 @@
-import type {Actor} from './rbac';
+import type {Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 /** A shared description of the existing academic transitions; API services still enforce every permission. */
 export function assessmentActions(item:{state:string;created_by:string;ready?:boolean},actor:Actor,permissions:{manage:boolean;review:boolean;assign:boolean}) {
  return {submit:permissions.manage&&item.state==='draft'&&item.ready!==false,

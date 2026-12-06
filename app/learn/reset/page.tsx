@@ -1,5 +1,5 @@
 'use client';
-import {PasswordInput} from '../../password-input';
+import {PasswordInput} from '@tech-adivas-tass/platform-kit/ui/password-input';
 import {useEffect, useState} from 'react';
 import {AuthShell} from '../../auth-shell';
 

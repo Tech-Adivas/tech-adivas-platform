@@ -1,4 +1,4 @@
-import {database, sessionActor} from '@/lib/security';
+import {database, sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import {eraseEnquiryData, previewEnquiryErasure, exportMyData, listDataRequests, myProfile, requestErasure, resolveDataRequest, updateMyContact, withdrawErasureRequest} from '@/lib/privacy';
 import {storageFromEnv} from '@/lib/storage';
 import {fail, json, readJson} from '../_http';

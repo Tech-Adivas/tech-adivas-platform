@@ -2,7 +2,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import {ClipboardList} from 'lucide-react';
 import {Card, Chip, Empty, PageHeader, type Tone} from '@/app/ds';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 /* My work: tasks set by trainers (projects, labs, assignments). Submit text, a link or one file; read the score and feedback; try again when work is returned. */
 const day = (ms: number) => new Date(ms).toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric'});

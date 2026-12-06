@@ -1,12 +1,12 @@
-import type {Db} from './db-types';
-import {Denied, audit} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {notify, recipientsWith} from './notifications';
 import {createInvoice, recordPayment} from './fees';
-import {inviteUser} from './invite';
+import {inviteUser} from '@tech-adivas-tass/platform-kit/lib/invite';
 import {addMember} from './ops';
 import {buildSchedule, dayStart} from './instalments';
-import {check, email as emailRule, name as nameRule, oneOf, phone as phoneRule, placeName} from './validate';
-import {assertValid} from './invalid';
+import {check, email as emailRule, name as nameRule, oneOf, phone as phoneRule, placeName} from '@tech-adivas-tass/platform-kit/lib/validate';
+import {assertValid} from '@tech-adivas-tass/platform-kit/lib/invalid';
 import {policyRequired, publishedPolicyFor, recordAcknowledgement} from './policy';
 import {GST_APPLIES} from './fee-format';
 import {PROVIDERS, gatewayMode, isProvider, createProviderOrder, mockEvent, verify, type GatewayEvent, type ProviderId} from './gateway';

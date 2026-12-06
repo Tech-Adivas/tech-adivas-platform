@@ -1,6 +1,6 @@
-import {database, limited, sessionActor} from '@/lib/security';
+import {database, limited, sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import {exportAttendance, exportLeads, exportResults, exportRoster, type CsvFile} from '@/lib/exports';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {attendanceComplianceRows, COMPLIANCE_HEADER} from '@/lib/attendance-extras';
 import {toCsv} from '@/lib/exports';
 import {fail, json} from '../_http';

@@ -1,6 +1,6 @@
-import {database, sessionActor, limited} from '@/lib/security';
-import {verifyAuditChain, listAudit, exportAudit} from '@/lib/audit-chain';
-import {Denied} from '@/lib/rbac';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {verifyAuditChain, listAudit, exportAudit} from '@tech-adivas-tass/platform-kit/lib/audit-chain';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {fail, json} from '../_http';
 export const dynamic = 'force-dynamic';
 

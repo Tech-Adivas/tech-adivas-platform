@@ -3,7 +3,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {Card, Chip, Empty, PageHeader, type Tone} from '@/app/ds';
 import {publicCourses} from '@/lib/taxonomy';
 import '../finance-ui.css';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 type Kind = 'method' | 'plan' | 'offer' | 'terms';
 type Row = Record<string, any>;

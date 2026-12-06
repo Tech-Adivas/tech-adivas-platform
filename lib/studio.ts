@@ -1,7 +1,7 @@
-import * as V from './validate';
-import type {Db} from './db-types';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import {notify, recipientsWith} from './notifications';
-import {Denied, audit, can, requireAcademicApprover, requirePermission, type Actor, type Permission} from './rbac';
+import {Denied, audit, can, requireAcademicApprover, requirePermission, type Actor, type Permission} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {validateCourse, type CourseContent} from './course-content';
 import {baselineProgramme, isProgrammeId, validateProgramme} from './programme-content';
 import {programmes as programmesAll} from './programmes';

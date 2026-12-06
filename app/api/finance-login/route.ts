@@ -1,9 +1,9 @@
 import {consumeLogin} from '@/lib/cashflow-auth';
 import {cookies} from 'next/headers';
-import {database,currentStudent,randomToken,digest,limited} from '@/lib/security';
+import {database,currentStudent,randomToken,digest,limited} from '@tech-adivas-tass/platform-kit/lib/security';
 import {financeRole} from '@/lib/cashflow';
-import {expectedOrigin,sameOrigin} from '@/lib/origin';
-import {Denied} from '@/lib/rbac';
+import {expectedOrigin,sameOrigin} from '@tech-adivas-tass/platform-kit/lib/origin';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {fail} from '../_http';
 export const dynamic='force-dynamic';
 function origins(){const school=new URL(process.env.EDUCATION_URL||'https://adivas.org.in'),finance=new URL(process.env.FINANCE_URL||'');if(school.protocol!=='https:'||finance.protocol!=='https:'||school.origin===finance.origin)throw new Denied(404,'Finance sign-in is not configured.');return {school:school.origin,finance:finance.origin};}

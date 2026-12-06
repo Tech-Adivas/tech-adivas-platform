@@ -12,7 +12,7 @@ const load = await loadLib(['catalogue', 'taxonomy', 'sites', 'network', 'featur
 const T = await load('taxonomy'), S = await load('sites');
 const nextServer = pathToFileURL(createRequire(import.meta.url).resolve('next/server.js')).href;
 const out = ts.transpileModule(readFileSync('proxy.ts', 'utf8'), {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText
-  .replace("from 'next/server'", `from '${nextServer}'`).replace("from './lib/taxonomy'", "from './taxonomy.mjs'").replace("from './lib/network'", "from './network.mjs'").replace("from './lib/features'", "from './features.mjs'").replace("from './lib/bot-filter'", "from './bot-filter.mjs'");
+  .replace("from 'next/server'", `from '${nextServer}'`).replace("from './lib/taxonomy'", "from './taxonomy.mjs'").replace("from './lib/network'", "from './network.mjs'").replace("from '@tech-adivas-tass/platform-kit/lib/network'", "from './network.mjs'").replace("import('@tech-adivas-tass/platform-kit/lib/security')", "import('./security.mjs')").replace("from './lib/features'", "from './features.mjs'").replace("from './lib/bot-filter'", "from './bot-filter.mjs'");
 writeFileSync(join(load.dir, 'proxy.mjs'), out);
 const {proxy, verifyPageGate} = await load('proxy');
 const {NextRequest} = await import(nextServer);

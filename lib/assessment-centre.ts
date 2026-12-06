@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {can,Denied,type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {can,Denied,type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {academicCourses} from './gradebook';
 import {assessmentActions} from './assessment-policy';
 import {preparedQuizPools} from './prepared-quiz-pools';

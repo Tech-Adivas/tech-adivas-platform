@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {Denied, audit, requirePermission, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {IST_MS, istDay} from './ops';
 import {notify} from './notifications';
 

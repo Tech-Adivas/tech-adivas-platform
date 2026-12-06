@@ -3,7 +3,7 @@ import {useEffect, useState} from 'react';
 import {Video} from 'lucide-react';
 import {Card, Chip, Empty, PageHeader, type Tone} from '@/app/ds';
 import './videos.css';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 async function call(url: string, body?: unknown) {
   const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});

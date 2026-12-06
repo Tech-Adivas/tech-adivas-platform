@@ -1,6 +1,6 @@
-import {database, sessionActor, limited} from '@/lib/security';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
 import {storageFromEnv} from '@/lib/storage';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {myWork, getWork, staffWork, createWork, updateWork, submitWork, reviewWork, fileSubmissionsEnabled, WORK_LIMITS} from '@/lib/work';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';

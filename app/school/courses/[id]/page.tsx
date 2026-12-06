@@ -44,7 +44,7 @@ export default async function CoursePage({params}: Props) {
   const content = await getContent(course.id);
   const related = relatedCourses(course).slice(0, 2);
   // Open batches, for CourseInstance data. The database may be absent at build time, so any failure just means no instances.
-  const batches = await (async () => { try { const {database} = await import('@/lib/platform'); return ((await database().prepare("SELECT mode,starts_on,code FROM batches WHERE course_id=? AND status IN ('planned','open') AND starts_on>=? ORDER BY starts_on LIMIT 5").bind(course.id, Date.now()).all<any>()).results).map(b => ({mode: String(b.mode), startsOn: Number(b.starts_on), code: String(b.code)})); } catch { return []; } })();
+  const batches = await (async () => { try { const {database} = await import('@tech-adivas-tass/platform-kit/lib/platform'); return ((await database().prepare("SELECT mode,starts_on,code FROM batches WHERE course_id=? AND status IN ('planned','open') AND starts_on>=? ORDER BY starts_on LIMIT 5").bind(course.id, Date.now()).all<any>()).results).map(b => ({mode: String(b.mode), startsOn: Number(b.starts_on), code: String(b.code)})); } catch { return []; } })();
   // The approved fee (if any) is public: it is shown on the page and published as an offer in the course data.
   const fee = (await publicFees())[course.id];
   const instalmentsOn = typeof fee === 'number' && fee > 10_000, faq = courseFaq({title: course.title, weeks: course.weeks, hoursPerWeek: course.hoursPerWeek, fee, nextBatch: batches[0] ?? null, instalments: instalmentsOn});

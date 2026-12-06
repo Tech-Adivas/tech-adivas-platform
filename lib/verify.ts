@@ -1,7 +1,7 @@
 import {createHash, randomInt, timingSafeEqual} from 'node:crypto';
-import type {Db} from './db-types';
-import {Denied} from './rbac';
-import {queueEmail, flushOutbox} from './outbox';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {queueEmail, flushOutbox} from '@tech-adivas-tass/platform-kit/lib/outbox';
 
 /**
  * Proof that a person controls an e-mail address. A 6-digit code is e-mailed (through the outbox), checked within 10 minutes and 5 tries,

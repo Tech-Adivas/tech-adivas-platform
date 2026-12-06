@@ -1,8 +1,8 @@
 'use client';
 import {useState} from 'react';
 import {defaultAssignmentRubric} from '@/lib/assignment-rubric';
-import * as V from '@/lib/validate';
-import {FieldError, aria, serverFields} from '@/app/fields';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {FieldError, aria, serverFields} from '@tech-adivas-tass/platform-kit/ui/fields';
 
 const areas = [['computer', 'Computer fundamentals'], ['tally', 'TallyPrime and GST'], ['accounting', 'Business accounting'], ['programming', 'Programming'], ['other', 'Other']] as const;
 

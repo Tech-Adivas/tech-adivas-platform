@@ -1,9 +1,9 @@
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import {notify, recipientsWith} from './notifications';
-import {Denied, audit, can, isAdminRole, requirePermission, type Actor} from './rbac';
+import {Denied, audit, can, isAdminRole, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {MAX_FEE} from './fees';
 import {addMember} from './ops';
-import {inviteUser, showLink} from './invite';
+import {inviteUser, showLink} from '@tech-adivas-tass/platform-kit/lib/invite';
 
 /**
  * Admissions: a lead becomes an application (counsellor or administrator), a different administrator decides it (approve with the agreed fee, or reject

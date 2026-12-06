@@ -1,7 +1,7 @@
-import {database, limited} from '@/lib/security';
-import {networkKey} from '@/lib/platform';
+import {database, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/platform';
 import {recordEvent} from '@/lib/events';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {fail, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
 

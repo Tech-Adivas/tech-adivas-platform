@@ -25,7 +25,7 @@ test('only the super administrator and Finance logins are asked for an authentic
 });
 
 test('company cash flow asks for a code only when it is opened, and the shared session no longer drops grant holders elsewhere', () => {
-  assert.match(src('lib/security.ts'), /APP_SURFACE==='finance'&&finance_granted&&!mfa_verified_at/);
+  assert.match(src('node_modules/@tech-adivas-tass/platform-kit/src/lib/security.ts'), /APP_SURFACE==='finance'&&finance_granted&&!mfa_verified_at/);
   const route = src('app/api/finance-login/route.ts');
   assert.match(route, /mfa_verified_at FROM sessions/);
   assert.match(route, /\/learn\/finance-verify\?state=/);

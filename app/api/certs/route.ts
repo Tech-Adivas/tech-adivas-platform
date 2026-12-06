@@ -1,7 +1,7 @@
-import {database, sessionActor, limited} from '@/lib/security';
-import {networkKey} from '@/lib/platform';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/platform';
 import {verifyCertificate, issueCertificate, revokeCertificate, certificateEligibility, listIssuedCertificates} from '@/lib/learning';
-import {Denied, requirePermission} from '@/lib/rbac';
+import {Denied, requirePermission} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {getContent} from '@/lib/content-store';
 import {fail, json, readJson} from '../_http';
 import {buildCertificatePdf} from '@/lib/certificate-pdf';

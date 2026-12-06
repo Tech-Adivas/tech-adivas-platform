@@ -1,4 +1,4 @@
-import {database, sessionActor} from '@/lib/security';
+import {database, sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import {getContent} from '@/lib/content-store';
 import {courseById} from '@/lib/taxonomy';   // the FULL list: learners and staff of a course the school site no longer shows must still reach their syllabus (access is checked below)
 import {CourseContentView} from '@/app/course-content-view';

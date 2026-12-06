@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {requirePermission, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {courses} from './taxonomy';
 import {loadCourseContent} from './course-content-server';
 import {isQuarantined} from './quarantine';

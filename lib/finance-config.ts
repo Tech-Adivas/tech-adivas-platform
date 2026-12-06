@@ -1,4 +1,4 @@
-import {Denied} from './rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 /** Page bounds limit one request's work, never the number of records in the ledger. */
 export function financePageSize(q=new URLSearchParams()){
  const configured=process.env.FINANCE_PAGE_SIZE??'50';

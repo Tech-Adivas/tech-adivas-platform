@@ -8,7 +8,7 @@ import {syllabi} from '@/lib/programme-syllabus';
 import {SectionNav} from '@/app/section-nav';
 import {BrochureButton} from '@/app/brochure-request';
 import {brochureAvailable} from '@/lib/brochure-store';
-import {database} from '@/lib/platform';
+import {database} from '@tech-adivas-tass/platform-kit/lib/platform';
 import '@/app/styles/ui.css';
 import '@/app/styles/course-premium.css';
 

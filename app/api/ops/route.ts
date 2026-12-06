@@ -1,9 +1,9 @@
 import * as EX from '@/lib/attendance-extras';
 import {scheduleMeet, removeMeet, recordingCandidates, attachRecording, sessionJoins} from '@/lib/live-meet';
 import {setSessionOnline, setBatchMeeting, joinSession} from '@/lib/online';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {assignWritten,cancelWritten} from '@/lib/written-delivery';
-import {database, sessionActor} from '@/lib/security';
+import {database, sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import * as ops from '@/lib/ops';
 import * as L from '@/lib/learning';
 import * as TT from '@/lib/timetable';

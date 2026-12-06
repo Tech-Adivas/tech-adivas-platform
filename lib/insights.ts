@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {requirePermission, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {funnel} from './events';
 
 const n = (v: unknown) => Number(v) || 0;

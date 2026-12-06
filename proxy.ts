@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {PUBLIC_HIDDEN} from './lib/taxonomy';
-import {networkKey} from './lib/network';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/network';
 import {automatedAgent,filtersPath,overPageRate} from './lib/bot-filter';
 import {moduleVideosEnabled,isVideoAddress,isVideoPage,videoPolicy} from './lib/features';
 // Pages the school site no longer has, and where each one now goes. Audience pages keep their audience filter on the course list.
@@ -24,7 +24,7 @@ function retiredSchoolPage(path:string):string|null{
 const VERIFY_PAGE=/^\/verify\/[^/]+\/?$/;
 export async function verifyPageGate(request:Request,limitedFn?:(key:string,max:number,windowMs:number)=>Promise<boolean>):Promise<NextResponse|null>{
  try{
-  const limited=limitedFn??(await import('./lib/security')).limited,ip=networkKey(request);
+  const limited=limitedFn??(await import('@tech-adivas-tass/platform-kit/lib/security')).limited,ip=networkKey(request);
   if(await limited('verify:'+ip,ip==='gateway'?600:60,3600000))return new NextResponse('Too many checks. Please try again later.',{status:429,headers:{'Content-Type':'text/plain; charset=utf-8','Retry-After':'3600','Cache-Control':'no-store'}});
  }catch{/* limiter unavailable: the page still answers */}
  return null;

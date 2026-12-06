@@ -1,7 +1,7 @@
 import {createSign} from 'node:crypto';
-import type {Db} from './db-types';
-import {Denied, audit, can, requirePermission, type Actor} from './rbac';
-import {Invalid} from './invalid';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, can, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {Invalid} from '@tech-adivas-tass/platform-kit/lib/invalid';
 
 /**
  * Live sessions, option A: a scheduled class (batch_sessions) gets a Google Meet link created through the Google Calendar API on the institute's Workspace account;

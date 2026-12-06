@@ -1,6 +1,6 @@
 import {getContent} from '@/lib/content-store';
 import {evaluatePolicy} from '@/lib/certification';
-import {database,sessionActor} from '@/lib/security';
+import {database,sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import {academicCourses,readGradebook} from '@/lib/gradebook';
 import {assessmentCentre,assessmentTransition,assessmentPreview} from '@/lib/assessment-centre';
 import {fail,json,readJson} from '../_http';

@@ -4,7 +4,7 @@ import {Mail, MessageCircle, Phone} from 'lucide-react';
 
 import {useEffect,useState} from 'react';
 import {ArrowRight,BookOpen,ClipboardCheck,Compass,LogOut,ShieldCheck,Check,ChevronLeft,User,LayoutDashboard,Save,Lock} from 'lucide-react';
-import {PasswordInput} from '../password-input';
+import {PasswordInput} from '@tech-adivas-tass/platform-kit/ui/password-input';
 import {EducationLogo} from '../education';
 import {MfaStep} from './mfa-step';
 import {AuthShell} from '../auth-shell';
