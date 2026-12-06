@@ -56,3 +56,10 @@ export async function sessionActor():Promise<{id:string;role:Role}|null>{
 }
 export async function isAdmin(){return isAdminRole((await staffIdentity())?.role);}
 export async function limited(key:string,max:number,window=900000){const now=Date.now();await database().prepare('INSERT INTO limits(key,count,until) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN limits.until<? THEN 1 ELSE limits.count+1 END,until=CASE WHEN limits.until<? THEN ? ELSE limits.until END').bind(await digest(key),now+window,now,now,now+window).run();const row=await database().prepare('SELECT count FROM limits WHERE key=?').bind(await digest(key)).first<{count:number}>();return !!row&&row.count>max;}
+
+/** Engineering (company) surface identity: the platform owner, or an administrator signed in to the engineering surface. */
+export async function businessIdentity(){
+ if(await platformOwner())return {id:'sites-owner',name:'Company owner',role:'admin' as const};
+ if(process.env.APP_SURFACE!=='engineering')return null;
+ const user=await currentStudent();return user?.role==='admin'&&!user.must_change?user:null;
+}
