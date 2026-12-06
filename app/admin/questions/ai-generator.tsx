@@ -1,8 +1,8 @@
 'use client';
 import {useState} from 'react';
-import * as V from '@/lib/validate';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
 import {tiers} from '@/lib/course-content';
-import {FieldError, aria, serverFields} from '@/app/fields';
+import {FieldError, aria, serverFields} from '@tech-adivas-tass/platform-kit/ui/fields';
 
 type Cand = {question: any; notes: string[]};
 const types = [['mcq', 'Single answer'], ['multi', 'Several answers'], ['sequence', 'Put in order'], ['match', 'Match the pairs']] as const;

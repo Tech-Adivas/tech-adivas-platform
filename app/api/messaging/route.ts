@@ -1,5 +1,5 @@
-import {database, sessionActor, limited} from '@/lib/security';
-import {Denied} from '@/lib/rbac';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {getPrefs, savePrefs} from '@/lib/messaging';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';

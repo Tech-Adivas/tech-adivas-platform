@@ -1,5 +1,5 @@
 import {revalidatePath} from 'next/cache';
-import {database, sessionActor} from '@/lib/security';
+import {database, sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import {listStudioCourses, listVersions, getVersion, startDraft, saveDraft, submitForReview, reviewVersion, publishVersion, flagForReview, dueForReview, archiveVersion, courseEditors, setCourseEditor, MAX_BODY_BYTES} from '@/lib/studio';
 import {baselineContent, clearContentCache} from '@/lib/content-store';
 import {fail, json, readJson} from '../_http';

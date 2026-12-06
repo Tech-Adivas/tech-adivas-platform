@@ -2,7 +2,7 @@
 import {useEffect, useState} from 'react';
 import {Bars, Card, Chip, Empty, PageHeader, Stat, type Tone} from '@/app/ds';
 import {Flame, Inbox, PhoneCall, UserCheck} from 'lucide-react';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 async function call(url: string, body?: unknown) {
   const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});

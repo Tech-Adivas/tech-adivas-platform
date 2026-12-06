@@ -1,6 +1,6 @@
 import {FormErrorFocus} from './form-focus';
-import {ErrorShield} from './error-shield';
-import {FormMarks} from './form-marks';
+import {ErrorShield} from '@tech-adivas-tass/platform-kit/ui/error-shield';
+import {FormMarks} from '@tech-adivas-tass/platform-kit/ui/form-marks';
 import type { Metadata } from "next";
 // Global styles: one entry so the cascade order is fixed. See docs/adivas/CSS.md before adding a rule.
 import "./styles/index.css";

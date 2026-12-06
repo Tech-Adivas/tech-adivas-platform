@@ -6,7 +6,7 @@ import {Card, Chip, Empty, PageHeader, Stat, type Tone} from '@/app/ds';
 import '../desk.css';
 import '../finance-ui.css';
 import {buildSchedule, dayStart} from '@/lib/instalments';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 /* Finance: every invoice with what was received and what is still owed; record payments (whole or part), refunds and cancellations. */
 const money = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');

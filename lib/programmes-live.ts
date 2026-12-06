@@ -1,4 +1,4 @@
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import {liveOverlay} from './content-store';
 import {applyProgramme} from './programme-content';
 import {listedProgrammes, type Programme} from './programmes';

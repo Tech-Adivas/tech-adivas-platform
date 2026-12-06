@@ -1,4 +1,4 @@
-import {database} from '@/lib/security';
+import {database} from '@tech-adivas-tass/platform-kit/lib/security';
 import {receive} from '@/lib/crm-link';
 import {fail, json} from '../_http';
 export const dynamic = 'force-dynamic';

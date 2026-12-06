@@ -1,7 +1,7 @@
-import {database, limited} from '@/lib/security';
-import {networkKey} from '@/lib/platform';
-import {publicBaseUrl} from '@/lib/origin';
-import {Denied} from '@/lib/rbac';
+import {database, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/platform';
+import {publicBaseUrl} from '@tech-adivas-tass/platform-kit/lib/origin';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {enrolStatus, enrolmentOptions, startEnrolment, getOrder, mockCheckout} from '@/lib/online-enrolment';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';

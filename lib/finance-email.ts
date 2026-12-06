@@ -1,9 +1,9 @@
-import type {Db} from './db-types';
-import type {Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import type {Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {financeRole} from './cashflow';
 import {financePageSize} from './finance-config';
 import {text} from './cashflow-format';
-import {Denied} from './rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 export async function emailReview(db:Db,actor:Actor|null,q=new URLSearchParams()){
  await financeRole(db,actor);const size=financePageSize(q),before=q.get('before');
  const rows=(await db.prepare(`SELECT id,mailbox,message_id,sender,subject,received_at::text,excerpt,suggestion,status,created_at::text FROM finance_email_candidates WHERE status='pending' ${before?'AND (created_at,id)<(?::timestamptz,?)':''} ORDER BY created_at DESC,id DESC LIMIT ?`).bind(...(before?parseCursor(before):[]),size+1).all()).results;

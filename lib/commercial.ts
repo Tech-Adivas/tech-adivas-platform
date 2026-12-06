@@ -1,8 +1,8 @@
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import {notify, recipientsWith} from './notifications';
-import {Denied, audit, can, requirePermission, type Actor} from './rbac';
-import {assertValid} from './invalid';
-import {check, integer, line, oneOf, paragraph, type Result} from './validate';
+import {Denied, audit, can, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {assertValid} from '@tech-adivas-tass/platform-kit/lib/invalid';
+import {check, integer, line, oneOf, paragraph, type Result} from '@tech-adivas-tass/platform-kit/lib/validate';
 
 /**
  * Commercial terms: payment methods, instalment plans, course terms and offers (migration 061).

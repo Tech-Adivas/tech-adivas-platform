@@ -1,6 +1,6 @@
-import {database, sessionActor, limited} from '@/lib/security';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
 import {feeSchedule, staffFeeNotes, quoteFee, proposeFee, decideFee, withdrawFeeProposal, grantQuotePermission, revokeQuotePermission, myInvoices, getInvoice, createInvoice, recordPayment, recordRefund, voidInvoice, replanInvoice, instalmentDues, requestConcession, decideConcession, pendingConcessions, invoiceChoices, decideRefund, pendingRefunds, reviseInvoiceAmount, agreedFee, myFees, pendingClearances, decideClearance, bulkInvoice, collectionReport, batchChoices, invoiceDocument} from '@/lib/fees';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
 

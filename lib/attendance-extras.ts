@@ -1,6 +1,6 @@
 import {randomInt} from 'node:crypto';
-import type {Db} from './db-types';
-import {Denied, audit, can, requirePermission, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, can, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {notify} from './notifications';
 import {ATTENDANCE_MINIMUM, ALERT_MIN_CLASSES} from './ops';
 

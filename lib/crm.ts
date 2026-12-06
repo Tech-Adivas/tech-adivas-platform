@@ -1,6 +1,6 @@
 import {followupMoved} from './cutover';
-import type {Db} from './db-types';
-import {Denied, audit, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {notify} from './notifications';
 import {
   STAGES, SOURCES, SLA_HOURS, PRIORITIES, cleanPhone, cleanTags, cleanCustom, emailOk, scope, needWrite, load, shape, t, activeStaff, moveStage, scheduleFollowup, updateEnquiry, type Track,

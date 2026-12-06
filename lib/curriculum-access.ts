@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {can, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {can, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 export async function mayReadCurriculum(db:Db, actor:Actor|null, courseId:string):Promise<boolean> {
  if(!actor)return false;
  if(await can(db,actor,'content.edit')) {

@@ -1,8 +1,8 @@
 import {timingSafeEqual} from 'node:crypto';
-import {database, limited} from '@/lib/security';
+import {database, limited} from '@tech-adivas-tass/platform-kit/lib/security';
 import {purgeOldConversations} from '@/lib/tutor';
 import {purgeOldInterviews} from '@/lib/interview';
-import {flushOutbox} from '@/lib/outbox';
+import {flushOutbox} from '@tech-adivas-tass/platform-kit/lib/outbox';
 import {leadReminders} from '@/lib/leads';
 import {followupReminders} from '@/lib/followup-centre';
 import {syncLeadsToCentre} from '@/lib/crm';

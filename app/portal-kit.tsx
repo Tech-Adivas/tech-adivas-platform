@@ -44,6 +44,6 @@ export function Msg({m}: {m: {t: 'ok' | 'err'; m: string} | null}) {
 }
 
 import {AppBar} from './app-bar';
-import {Skeleton} from './skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 /** The signed-in frame (top bar and left navigation) now comes from the page layout; this stays so pages need no change. */
 export function PortalNav(_props: {kind: 'learner' | 'trainer' | 'parent'}) { return null; }

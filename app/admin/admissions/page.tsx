@@ -4,7 +4,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {Card, Chip, Empty, PageHeader, Stat, type Tone} from '@/app/ds';
 import {ClipboardCheck, GraduationCap, Hourglass, UserCheck} from 'lucide-react';
 import '../desk.css';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 /* Admissions pipeline: applications raised from leads, decided by a second administrator, then enrolled into a batch. Finance raises the invoice afterwards. */
 const money = (n: number | null | undefined) => (n == null ? 'Not set' : '₹' + Number(n).toLocaleString('en-IN'));

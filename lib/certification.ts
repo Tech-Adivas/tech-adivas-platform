@@ -1,5 +1,5 @@
 import {certificationGradeRows} from './gradebook';
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import type {CertificationPolicy} from './course-content';
 
 /**

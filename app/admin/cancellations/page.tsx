@@ -3,7 +3,7 @@ import {useEffect, useState} from 'react';
 import {Card, Chip, Empty, PageHeader} from '@/app/ds';
 import '../desk.css';
 import '../finance-ui.css';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 const day = (ms: number | null) => ms ? new Date(ms).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '—';
 const inr = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');

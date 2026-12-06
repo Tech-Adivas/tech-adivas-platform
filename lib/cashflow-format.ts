@@ -1,4 +1,4 @@
-import {Denied} from './rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 export const paymentMethods=['unknown','other','net_banking','debit_card','card_settlement','cheque','autodebit','upi','cash','neft','rtgs','imps','bank_transfer','card','gateway','wallet','cleared_cheque','auto_debit'];
 export function text(v:unknown,max=160){if(typeof v!=='string'||!v.trim()||v.length>max)throw new Denied(400,'Complete the required fields.');return v.trim();}
 export function paise(v:unknown){if(typeof v!=='number'||!Number.isSafeInteger(v)||v<=0||v>9000000000000)throw new Denied(400,'Enter an amount above zero with up to two decimal places.');return v;}

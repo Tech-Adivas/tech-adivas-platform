@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {Denied} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import type {CourseContent} from './course-content';
 import {courseProgress} from './learning';
 import {courseContext, providerFromEnv, type TutorProvider} from './tutor';

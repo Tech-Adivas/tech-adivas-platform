@@ -4,7 +4,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {PageHeader} from '@/app/ds';
 import './notifications.css';
 import {notificationStorageKey,publishUnreadCount} from '@/app/notification-state';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 async function api(body?:unknown,all=false){const r=await fetch('/api/notifications'+(all?'?scope=all':''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true}:{cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||'Request failed');return j;}
 type Notice={id:string;title:string;body:string;link:string;created:number;read_at:number|null};
 type Data={items:Notice[];unread:number;emailAvailable:boolean;emailEnabled:boolean};

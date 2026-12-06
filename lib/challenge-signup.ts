@@ -1,10 +1,10 @@
-import type {Db} from './db-types';
-import * as V from './validate';
-import {assertValid} from './invalid';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {assertValid} from '@tech-adivas-tass/platform-kit/lib/invalid';
 import {createLead} from './leads';
 import {readPayload, signPayload} from './challenge';
-import {Denied} from './rbac';
-import {limited} from './security';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {limited} from '@tech-adivas-tass/platform-kit/lib/security';
 
 /** Who is taking the challenge. "working" is the sign-up wording for the professional level. */
 export const AUDIENCES = [

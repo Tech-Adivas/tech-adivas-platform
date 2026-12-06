@@ -1,8 +1,8 @@
 import {feesOf} from './fees';
-import * as V from './validate';
-import type {Db} from './db-types';
-import {PASSWORD_ITERATIONS, passwordHash, randomToken} from './passwords';
-import {Denied, audit, requirePermission, type Actor} from './rbac';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {PASSWORD_ITERATIONS, passwordHash, randomToken} from '@tech-adivas-tass/platform-kit/lib/passwords';
+import {Denied, audit, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {ATTENDANCE_MINIMUM, attendanceSummary, listHolidays, studentSchedule} from './ops';
 import {availableAssignments, courseProgress, myCertificates, studentFeedback} from './learning';
 import {myAttempts} from './quiz';

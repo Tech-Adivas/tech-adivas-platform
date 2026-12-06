@@ -1,5 +1,5 @@
-import {database} from '@/lib/security';
-import {limited} from '@/lib/security';
+import {database} from '@tech-adivas-tass/platform-kit/lib/security';
+import {limited} from '@tech-adivas-tass/platform-kit/lib/security';
 import {captureEnabled, captureConfigured, captureWhatsApp, validSignature, verifyChallenge} from '@/lib/whatsapp-capture';
 import {fail, json} from '../_http';
 export const dynamic = 'force-dynamic';

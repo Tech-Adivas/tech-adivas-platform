@@ -1,7 +1,7 @@
 import {createCipheriv, createDecipheriv, createHmac, randomBytes} from 'node:crypto';
-import type {Db} from './db-types';
-import {digest} from './passwords';
-import {Denied, audit, type Role} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {digest} from '@tech-adivas-tass/platform-kit/lib/passwords';
+import {Denied, audit, type Role} from '@tech-adivas-tass/platform-kit/lib/rbac';
 
 /** Roles that must use multi-factor authentication. Learners, parents and counsellors may enrol but are not forced. */
 export const mfaRequiredRoles: Role[] = ['super_admin', 'institute_admin', 'admin', 'finance_admin', 'academic_head'];

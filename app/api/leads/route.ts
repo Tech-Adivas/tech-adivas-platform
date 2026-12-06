@@ -1,8 +1,8 @@
-import {database, sessionActor, limited} from '@/lib/security';
-import {networkKey} from '@/lib/platform';
-import {can} from '@/lib/rbac';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/platform';
+import {can} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {createLead, listLeadsPage, updateLead, assignLead, listCounsellors, addLeadNote, leadNotes} from '@/lib/leads';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
 

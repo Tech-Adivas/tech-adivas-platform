@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {Denied} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import type {TutorProvider, TutorRequest} from './tutor';
 
 /**
@@ -41,7 +41,7 @@ export async function usageSummary(db: Db, now = Date.now()) {
     pricesSet: costMicro(1, 1) !== null};
 }
 
-import {can, type Actor} from './rbac';
+import {can, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 /** For administrators: this month's AI calls and tokens by feature against the budget. */
 export async function usageReport(db: Db, actor: Actor | null) {
   if (!actor) throw new Denied(403, 'Sign in to continue.');

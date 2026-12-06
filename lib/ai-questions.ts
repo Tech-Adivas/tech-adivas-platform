@@ -1,11 +1,11 @@
-import type {Db} from './db-types';
-import {Denied, audit} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import type {CourseContent} from './course-content';
 import {tiers, validateQuestionShape} from './course-content';
 import {courseContext, type TutorProvider} from './tutor';
 import {scoped} from './quiz';
-import * as V from './validate';
-import {assertValid} from './invalid';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {assertValid} from '@tech-adivas-tass/platform-kit/lib/invalid';
 import type {ImportQuestion} from './question-import';
 
 /**
@@ -58,7 +58,7 @@ export function parseCandidates(reply: string): unknown[] {
 export type Candidate = {question: ImportQuestion & {source: 'ai_assisted_draft'}; notes: string[]};
 export type GenerateInput = {courseId: unknown; week: unknown; topic: unknown; objectives?: unknown; difficulty: unknown; type: unknown; count: unknown; tier: unknown};
 
-export async function generateQuestions(db: Db, actor: import('./rbac').Actor | null, i: GenerateInput, getContent: (id: string) => Promise<CourseContent | null>, provider: TutorProvider | null, now = Date.now()) {
+export async function generateQuestions(db: Db, actor: import('@tech-adivas-tass/platform-kit/lib/rbac').Actor | null, i: GenerateInput, getContent: (id: string) => Promise<CourseContent | null>, provider: TutorProvider | null, now = Date.now()) {
   await scoped(db, actor, 'questions.write', String(i.courseId));
   const course = await db.prepare('SELECT id,title,weeks FROM courses WHERE id=? AND active=1').bind(String(i.courseId)).first<{id: string; title: string; weeks: number}>();
   if (!course) throw new Denied(404, 'Course not found.');

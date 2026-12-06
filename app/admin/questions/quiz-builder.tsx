@@ -4,8 +4,8 @@ import {useState} from 'react';
 import {QuestionReview} from './question-review';
 import {ReleasePanel} from './release-panel';
 import {ResultsPanel} from './results-panel';
-import * as V from '@/lib/validate';
-import {FieldError, aria} from '@/app/fields';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {FieldError, aria} from '@tech-adivas-tass/platform-kit/ui/fields';
 
 const kinds = [['diagnostic', 'Diagnostic (a starting-point check)'], ['daily_practice', 'Daily practice (unlimited tries)'], ['weekly', 'Weekly checkpoint'], ['module_test', 'Module test'], ['mid_course', 'Mid-course test'], ['final', 'Final assessment']] as const;
 const releases = [['after_close', 'After the quiz closes'], ['immediate', 'Immediately after submitting'], ['manual', 'When staff release them']] as const;

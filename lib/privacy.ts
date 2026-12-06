@@ -1,10 +1,10 @@
-import type {Db} from './db-types';
-import {Denied, audit, requirePermission, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, audit, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {notify, recipientsWith} from './notifications';
 import type {Storage} from './storage';
-import * as V from './validate';
-import {assertValid} from './invalid';
-import {randomToken} from './passwords';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {assertValid} from '@tech-adivas-tass/platform-kit/lib/invalid';
+import {randomToken} from '@tech-adivas-tass/platform-kit/lib/passwords';
 import {normPhone} from './leads';
 
 /**

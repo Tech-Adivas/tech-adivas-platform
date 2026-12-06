@@ -1,5 +1,5 @@
-import {database, corporateDatabase} from '@/lib/platform';
-import {sessionActor} from '@/lib/security';
+import {database, corporateDatabase} from '@tech-adivas-tass/platform-kit/lib/platform';
+import {sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import {listCorporateQueries, mayViewCorporateQueries} from '@/lib/corporate-queries';
 import {fail, json} from '../_http';
 export const dynamic = 'force-dynamic';

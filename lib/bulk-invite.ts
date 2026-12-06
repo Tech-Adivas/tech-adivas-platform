@@ -1,9 +1,9 @@
-import type {Db} from './db-types';
-import {Denied, allRoles, type Actor} from './rbac';
-import {inviteUser, mayCreateRole} from './invite';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, allRoles, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {inviteUser, mayCreateRole} from '@tech-adivas-tass/platform-kit/lib/invite';
 import {parseCsv} from './question-import';
-import * as V from './validate';
-import {staffDomains, workEmail} from './validate';
+import * as V from '@tech-adivas-tass/platform-kit/lib/validate';
+import {staffDomains, workEmail} from '@tech-adivas-tass/platform-kit/lib/validate';
 
 /**
  * Invite many people at once from a spreadsheet (CSV, UTF-8): name, email, phone, place, role, audience. The file is checked first and every

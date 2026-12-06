@@ -1,5 +1,5 @@
-import {businessIdentity,currentStudent} from '@/lib/security';
-import {supportsPlatformOwner} from '@/lib/platform';
+import {businessIdentity,currentStudent} from '@tech-adivas-tass/platform-kit/lib/security';
+import {supportsPlatformOwner} from '@tech-adivas-tass/platform-kit/lib/platform';
 import {Header,Footer} from '@/app/components';
 import {chatGPTSignInPath} from '@/app/chatgpt-auth';
 import {BusinessInbox,BusinessAccess} from './panel';

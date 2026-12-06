@@ -11,7 +11,7 @@ import {categories, categoryOf} from '@/lib/course-categories';
 import {Search, LayoutGrid, List as ListIcon, ArrowLeft, ExternalLink, Check, CircleAlert} from 'lucide-react';
 import {CourseEditors} from './course-editors';
 import './studio.css';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 async function api(url: string, body?: unknown) {
   let r: Response;

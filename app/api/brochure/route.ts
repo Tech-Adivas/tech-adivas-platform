@@ -1,6 +1,6 @@
-import {database, limited} from '@/lib/security';
-import {networkKey} from '@/lib/platform';
-import {Denied} from '@/lib/rbac';
+import {database, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/platform';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {createLead} from '@/lib/leads';
 import {signPayload, readPayload} from '@/lib/challenge';
 import {programmeBySlug, unlisted} from '@/lib/programmes';

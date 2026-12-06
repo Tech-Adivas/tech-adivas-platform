@@ -5,7 +5,7 @@ import {courses as catalogue, levelLabel, subjectLabel, subjects} from '@/lib/ta
 import './fees.css';
 import {Card, Chip, Empty, PageHeader, Stat} from '@/app/ds';
 import '../finance-ui.css';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 async function call(url: string, body?: unknown) {
   const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});

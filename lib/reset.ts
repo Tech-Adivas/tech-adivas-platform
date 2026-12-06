@@ -1,6 +1,6 @@
-import type {Db} from './db-types';
-import {PASSWORD_ITERATIONS, digest, passwordHash, passwordProblem, randomToken} from './passwords';
-import {Denied, audit} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {PASSWORD_ITERATIONS, digest, passwordHash, passwordProblem, randomToken} from '@tech-adivas-tass/platform-kit/lib/passwords';
+import {Denied, audit} from '@tech-adivas-tass/platform-kit/lib/rbac';
 
 export const RESET_TTL_MS = 30 * 60 * 1000;
 

@@ -1,8 +1,8 @@
 import {createHash} from 'node:crypto';
-import {database, sessionActor, limited} from '@/lib/security';
-import {networkKey} from '@/lib/network';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/network';
 import {addVideo, updateVideo, reorderVideos, submitForReview, publishVideo, rejectVideo, retireVideo, listForStaff, listForModule, staffCourses, previewLink, recordProgress, viewAudit} from '@/lib/video';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {moduleVideosEnabled} from '@/lib/features';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';

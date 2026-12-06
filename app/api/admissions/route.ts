@@ -1,6 +1,6 @@
-import {database, sessionActor, limited} from '@/lib/security';
-import {Denied} from '@/lib/rbac';
-import {publicBaseUrl} from '@/lib/origin';
+import {database, sessionActor, limited} from '@tech-adivas-tass/platform-kit/lib/security';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
+import {publicBaseUrl} from '@tech-adivas-tass/platform-kit/lib/origin';
 import {publishApplication} from '@/lib/crm-link';
 import {createApplication, listApplications, getApplication, decideApplication, enrolApplication, withdrawApplication} from '@/lib/admissions';
 import {fail, json, readJson} from '../_http';

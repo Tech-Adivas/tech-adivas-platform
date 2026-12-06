@@ -3,7 +3,7 @@ import {generateQuestions} from '@/lib/ai-questions';
 import {metered} from '@/lib/ai-usage';
 import {providerFromEnv, tutorAvailable} from '@/lib/tutor';
 import {getContent} from '@/lib/content-store';
-import {database, sessionActor} from '@/lib/security';
+import {database, sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import * as quiz from '@/lib/quiz';
 import {assignmentOverview, assignQuiz, cancelAssignment, extendAssignment} from '@/lib/quiz-assign';
 import {fail, json, readJson} from '../_http';

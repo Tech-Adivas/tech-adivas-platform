@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {Denied, can, type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied, can, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {keywords, rankPassages} from './course-search';
 import {metered, monthStart} from './ai-usage';
 import {providerFromEnv, type TutorProvider} from './tutor';

@@ -1,4 +1,4 @@
-import {roleMatrix, type Permission, type Role} from './rbac';
+import {roleMatrix, type Permission, type Role} from '@tech-adivas-tass/platform-kit/lib/rbac';
 
 /** One plain-English phrase per permission. The roles screen is generated from roleMatrix through this table, so it cannot drift; tests/admin-platform-fixes.test.mjs checks every permission has a phrase. */
 export const permissionPhrase: Record<Permission, string> = {

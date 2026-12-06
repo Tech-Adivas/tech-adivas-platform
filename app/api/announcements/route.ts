@@ -1,4 +1,4 @@
-import {database, sessionActor} from '@/lib/security';
+import {database, sessionActor} from '@tech-adivas-tass/platform-kit/lib/security';
 import {learnerAnnouncements, editAnnouncement, postAnnouncement, removeAnnouncement, staffAnnouncements} from '@/lib/announcements';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';

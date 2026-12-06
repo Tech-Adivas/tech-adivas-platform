@@ -1,6 +1,6 @@
-import type {Db} from './db-types';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
 import {notify} from './notifications';
-import {Denied, audit, can, requirePermission, type Actor} from './rbac';
+import {Denied, audit, can, requirePermission, type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {prepareFiles, usedBytes, LEARNER_QUOTA_BYTES, MAX_FILE_BYTES, type RawFile} from './uploads';
 import type {Storage} from './storage';
 

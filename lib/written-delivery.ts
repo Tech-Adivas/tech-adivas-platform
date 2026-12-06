@@ -1,5 +1,5 @@
-import type {Db} from './db-types';
-import {Denied,audit,requirePermission,type Actor} from './rbac';
+import type {Db} from '@tech-adivas-tass/platform-kit/lib/db-types';
+import {Denied,audit,requirePermission,type Actor} from '@tech-adivas-tass/platform-kit/lib/rbac';
 
 async function context(db:Db,actor:Actor|null,assignmentId:string,batchId:string){
  await requirePermission(db,actor,'assignments.manage');

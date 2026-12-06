@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {tiers, validateQuestionShape} from '@/lib/course-content';
-import {FieldError, aria} from '@/app/fields';
+import {FieldError, aria} from '@tech-adivas-tass/platform-kit/ui/fields';
 
 type Kind = 'mcq' | 'multi' | 'sequence' | 'match';
 const kinds: {id: Kind; label: string; help: string}[] = [

@@ -1,4 +1,4 @@
-import {businessIdentity,database} from '@/lib/security';
+import {businessIdentity,database} from '@tech-adivas-tass/platform-kit/lib/security';
 import {auditEvent} from '@/lib/lms';
 export const dynamic='force-dynamic';
 export async function GET(){

@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useState} from 'react';
 import {PageHeader} from '@/app/ds';
-import {Skeleton} from '@/app/skeleton';
+import {Skeleton} from '@tech-adivas-tass/platform-kit/ui/skeleton';
 
 type Q = {id: string; name: string; email: string; phone: string; interest: string; message: string; created: number};
 async function call(url: string) {

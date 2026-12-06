@@ -1,14 +1,14 @@
 import {randomUUID} from 'node:crypto';
-import {database, limited} from '@/lib/security';
+import {database, limited} from '@tech-adivas-tass/platform-kit/lib/security';
 import {registerChallenger, readRegistrant} from '@/lib/challenge-signup';
 import {challengeEmail} from '@/lib/challenge-email';
-import {sendMail} from '@/lib/mailer';
+import {sendMail} from '@tech-adivas-tass/platform-kit/lib/mailer';
 import {readTicket} from '@/lib/challenge';
 import {subjectLabel} from '@/lib/taxonomy';
 import {SCHOOL_SITE} from '@/lib/site';
-import {networkKey} from '@/lib/platform';
+import {networkKey} from '@tech-adivas-tass/platform-kit/lib/platform';
 import {startChallenge, gradeChallenge} from '@/lib/challenge';
-import {Denied} from '@/lib/rbac';
+import {Denied} from '@tech-adivas-tass/platform-kit/lib/rbac';
 import {contentProvider} from '@/lib/content-store';
 import {fail, json, readJson} from '../_http';
 export const dynamic = 'force-dynamic';
