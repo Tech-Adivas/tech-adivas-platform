@@ -1,0 +1,9 @@
+{
+  "q5a_sales_per_line": "SELECT ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) / COUNT(*), 2) FROM sales s",
+  "q5a_sales_per_customer": "SELECT ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) / COUNT(DISTINCT s.customer_id), 2) FROM sales s",
+  "q5a_cost_pct": "SELECT ROUND(100.0 * SUM(s.quantity * p.unit_cost) / SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) FROM sales s JOIN products p ON p.product_id = s.product_id",
+  "q5a_avg_line_margin": "SELECT ROUND(AVG(100.0 * ((s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) - s.quantity * p.unit_cost) / NULLIF(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0, 0)), 2) FROM sales s JOIN products p ON p.product_id = s.product_id",
+  "q5a_chennai_share": "SELECT ROUND(100.0 * SUM(CASE WHEN b.branch_name = 'Chennai' THEN s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0 END) / SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) FROM sales s JOIN branches b ON b.branch_id = s.branch_id",
+  "q5a_chennai_order_share": "SELECT ROUND(100.0 * COUNT(DISTINCT CASE WHEN b.branch_name = 'Chennai' THEN s.order_id END) / COUNT(DISTINCT s.order_id), 2) FROM sales s JOIN branches b ON b.branch_id = s.branch_id",
+  "q5a_chennai_line_share": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE b.branch_name = 'Chennai') / COUNT(*), 2) FROM sales s JOIN branches b ON b.branch_id = s.branch_id"
+}

@@ -1,0 +1,881 @@
+[
+ {
+  "id": "M2-L01",
+  "description": "Convert a range into an Excel Table, use structured references, and add a calculated Amount column to the Tamarind Lane Sales table.",
+  "objectives": [
+   "Explain what an Excel Table is and why it is better than a plain range for analysis",
+   "Read and write structured references such as Sales[quantity] and [@quantity]",
+   "Add a calculated column Amount to the Sales table and check its total",
+   "Rename a table and use table totals without writing cell addresses"
+  ],
+  "explain": "An Excel Table is a range that Excel treats as one object with a name, a header row and columns that grow with the data. You create it with Insert, Table (or Ctrl+T). In the retail workbook (DS-02) the five sheets Sales, Products, Customers, Branches and Returns are already Tables named Sales, Products, Customers, Branches and Returns. The Sales table holds {{n:rows.sales}} rows and ten columns from sale_id to payment_method.\n\nTables bring four benefits. Formulas fill down automatically when you add a calculated column. The table expands when you type under it, so totals and charts pick up new rows. Filter buttons and banded rows are built in. And you can refer to columns by name instead of cell addresses.\n\nThat last point is the structured reference. Instead of =SUM(G2:G5001) you write =SUM(Sales[quantity]), which reads as \"the quantity column of the Sales table\". It keeps working when rows are added or deleted. Inside the table, you refer to the current row with the @ sign: [@quantity] means \"the quantity in this row\". Outside the table, Sales[quantity] means the entire column. When you click cells with the mouse while typing a formula, Excel writes the structured reference for you.\n\nThe Sales table has no amount column. The amount of a sales line is quantity x unit_price x (100 - discount_pct) / 100, as defined in Module 1. To add it, type a new header Amount in the first empty cell to the right of payment_method, then in the first row type =[@quantity]*[@unit_price]*(100-[@discount_pct])/100 and press Enter. Excel fills the whole column and marks it as a calculated column. When you total it with =SUM(Sales[Amount]) the result must be {{inr:all.sales}}. That figure is your first checkpoint.\n\nA few rules save trouble: give each table a clear name on the Table Design tab; keep headers unique and in one row; do not leave blank rows or merged cells inside the table; and keep one table per sheet area so tables do not collide when they grow.",
+  "topics": [
+   {
+    "title": "Why use a Table",
+    "points": [
+     "Named object that grows automatically with new rows and keeps formulas consistent.",
+     "Charts, PivotTables and formulas that point to the table expand with it.",
+     "Built-in filter buttons, banded rows and a Total Row option."
+    ]
+   },
+   {
+    "title": "Structured references",
+    "points": [
+     "Sales[quantity] is the whole column; [@quantity] is the value in the current row.",
+     "Sales[[#Headers],[quantity]] points to the header cell; names with spaces use double brackets such as [@[Unit Price]].",
+     "Clicking a column while typing a formula makes Excel write the reference for you."
+    ]
+   },
+   {
+    "title": "Calculated columns",
+    "points": [
+     "One formula typed once fills the whole column and is kept identical in every row.",
+     "The Amount column converts the line price, quantity and discount into rupees.",
+     "Check the column total against the known company total before you rely on it."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane analyst receives the DS-02 workbook with {{n:rows.sales}} sales lines. The owner wants branch totals, but the Sales table has only quantity, price and discount, not an amount. The analyst adds a calculated Amount column once and Excel fills it for every line. She checks =SUM(Sales[Amount]) against the known total of {{inr:all.sales}}. Because the column is part of the table, the same formula stays correct when next month's sales rows are pasted at the bottom.",
+  "steps": [
+   "Open DS-02 (retail_workbook.xlsx) and save a copy with your name; do not work on the original download.",
+   "Go to the Sales sheet and click any cell in the data. On the Table Design tab note the table name, which should read Sales.",
+   "Click the first empty cell to the right of payment_method (K1) and type Amount as the header. The table should expand to include it.",
+   "In K2 type =[@quantity]*[@unit_price]*(100-[@discount_pct])/100. You can build it by clicking the cells, which writes the structured references. Press Enter.",
+   "Confirm Excel filled every row down to the last line, and that the first line shows 8690.4 (4 x 2414 x 90 / 100).",
+   "Format the Amount column as a number with two decimals and the Indian digit grouping your system supports.",
+   "In a cell outside the table type =SUM(Sales[Amount]) and compare with {{inr:all.sales}}.",
+   "Type =ROWS(Sales) in another cell and confirm it gives {{n:rows.sales}} (it counts data rows, not the header)."
+  ],
+  "examples": [
+   {
+    "lang": "excel",
+    "title": "Calculated column inside the table",
+    "code": "=[@quantity]*[@unit_price]*(100-[@discount_pct])/100",
+    "note": "Typed once in the first row of the Amount column; Excel repeats it for every row.",
+    "expected": "Row 1 (sale S000001) shows 8690.40 and row 2 (S000002) shows 3936.00."
+   },
+   {
+    "lang": "excel",
+    "title": "Column total outside the table",
+    "code": "=SUM(Sales[Amount])",
+    "note": "Reads as \"sum of the Amount column of the Sales table\".",
+    "expected": "{{inr:all.sales}}"
+   },
+   {
+    "lang": "excel",
+    "title": "Number of data rows",
+    "code": "=ROWS(Sales)",
+    "expected": "{{n:rows.sales}}"
+   }
+  ],
+  "worked": {
+   "problem": "A learner typed =SUM(K2:K5001) for the Amount total. A week later {{n:rows.sales}} new lines are pasted under the table and the total does not change. Why, and how should the formula be written?",
+   "solution": "A range such as K2:K5001 is fixed. New rows fall outside it, so they are not added. The table itself expands, but the typed range does not. Replace it with =SUM(Sales[Amount]); the structured reference always covers the full column of the table, including rows added later."
+  },
+  "mistakes": [
+   "Leaving a blank row or a total line inside the data. The table then splits or the total is counted as a sale; keep one clean block of data.",
+   "Typing cell addresses instead of structured references, which stop updating when the table grows.",
+   "Overwriting one cell of a calculated column with a typed number. The column becomes inconsistent; use Undo or re-enter the formula so the whole column matches.",
+   "Assuming the Sales table already has an amount. It does not; the Amount column must be added by you."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Excel fills only the first row instead of the whole column.",
+    "fix": "The automatic fill option may be off. Click the Auto Correct options button that appears and choose to fill the formula to all cells, or use File, Options, Proofing, AutoCorrect Options, AutoFormat As You Type and enable \"Fill formulas in tables to create calculated columns\"."
+   },
+   {
+    "problem": "The formula shows #NAME? after you rename a column header.",
+    "fix": "Structured references update when you rename a header inside Excel, but a formula copied from outside may not. Retype the reference using the current column name, or click the column while typing."
+   }
+  ],
+  "practice": [
+   "Add a column Is_Discounted with =IF([@discount_pct]>0,\"Yes\",\"No\") and count the \"Yes\" cells. The count should be {{n:discount_lines_gt0}}.",
+   "Add a total row to the table (Table Design, Total Row) and display the sum of Amount there. It should equal {{inr:all.sales}}.",
+   "Rename the Products table to tblProducts and write one structured reference to its unit_cost column. Rename it back afterwards to keep this course consistent."
+  ],
+  "takeaways": [
+   "An Excel Table is a named, auto-expanding block with a header row.",
+   "Sales[quantity] is a column; [@quantity] is the current row.",
+   "The Amount column is a calculated column you add; its total must be {{inr:all.sales}}.",
+   "Structured references keep formulas correct when rows are added."
+  ],
+  "selfCheck": [
+   {
+    "q": "What does [@discount_pct] mean inside the Sales table?",
+    "a": "The discount_pct value in the same row as the formula."
+   },
+   {
+    "q": "Why is =SUM(Sales[Amount]) safer than =SUM(K2:K5001)?",
+    "a": "The structured reference expands automatically when rows are added; the typed range does not."
+   },
+   {
+    "q": "What must =SUM(Sales[Amount]) equal in the retail workbook?",
+    "a": "{{inr:all.sales}}, the known total sales of the data set."
+   }
+  ],
+  "completion": "The Sales table in your working copy has an Amount column and =SUM(Sales[Amount]) shows the expected company total.",
+  "datasets": [
+   "DS-02"
+  ]
+ },
+ {
+  "id": "M2-L02",
+  "description": "Use relative, absolute and mixed cell references correctly, and write IF and IFS formulas to classify Tamarind Lane sales lines.",
+  "objectives": [
+   "Explain what happens to a reference when a formula is copied, and when it does not change",
+   "Lock a cell with $ and write a mixed reference",
+   "Write IF and nested logical conditions that return labels or numbers",
+   "Write an IFS formula that bands sales amounts and check the counts add up to the row count"
+  ],
+  "explain": "When you copy a formula to another cell, Excel adjusts the cell addresses in it by the same distance you moved. This is a relative reference. If cell D2 holds =B2*C2 and you copy it to D3, it becomes =B3*C3. That is exactly what you want for a column of lines, where each row uses its own values.\n\nSometimes you want one part of the formula to stay put. Suppose a cell F1 holds a markup of 25 percent and you want every price in column C to use it. If you write =B2*(1+F1) and copy down, row 3 becomes =B3*(1+F2), which points to an empty cell, and the result is wrong. Writing =B2*(1+$F$1) locks both the column and the row, so every copy still points to F1. This is an absolute reference. The dollar sign is not about currency; it means \"do not move this part\". F4 on the keyboard cycles through the four forms: F1, $F$1, F$1 and $F1.\n\nA mixed reference locks only one part. In a multiplication grid with numbers down column A and across row 1, =$A2*B$1 keeps the column fixed for the first number and the row fixed for the second, so one formula fills the whole grid.\n\nInside an Excel Table you rarely need dollar signs because structured references name whole columns. You still need to understand them for any formula outside a table, for example a summary block next to a table, and for a lookup cell that holds a rate or threshold.\n\nLogical functions let a formula choose. IF tests a condition and returns one value if it is true and another if not: =IF([@discount_pct]>0,\"Discounted\",\"Full price\"). In the Sales table, {{n:discount_lines_gt0}} of {{n:rows.sales}} lines carry some discount. When you have more than two outcomes you can nest IFs, or use IFS, which tests conditions in order and returns the value of the first true one: =IFS([@Amount]>=10000,\"High\",[@Amount]>=2000,\"Medium\",TRUE,\"Low\"). The final TRUE acts as a catch-all because IFS has no default. IFS is available in newer Excel versions (2019 and Microsoft 365); in older versions use nested IF.\n\nOrder matters in IFS. Put the most demanding condition first, because Excel stops at the first true one. If you tested Amount >= 2000 first, every high amount would also be labelled Medium. Always check that your bands cover every row: the counts of High, Medium and Low must add up to the number of rows.",
+  "topics": [
+   {
+    "title": "Reference types",
+    "points": [
+     "Relative (B2) moves when copied; absolute ($B$2) never moves; mixed (B$2 or $B2) locks one part.",
+     "F4 cycles through the forms while the cursor is on a reference in the formula bar.",
+     "Use absolute references for rates, thresholds and lookup cells that every row shares."
+    ]
+   },
+   {
+    "title": "IF and nested IF",
+    "points": [
+     "IF(test, value_if_true, value_if_false); text results go in double quotes.",
+     "Combine conditions with AND and OR, for example IF(AND(x>0,y>0),...).",
+     "Deep nesting becomes hard to read; IFS is clearer for banding."
+    ]
+   },
+   {
+    "title": "IFS banding",
+    "points": [
+     "Conditions are tested top to bottom; the first true one decides the result.",
+     "End with TRUE as a catch-all so no row returns #N/A.",
+     "Check bands are complete by adding the band counts and comparing with the row count."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane owner wants to flag very large sales lines for a manager's review. The analyst adds a Band column to the Sales table: amounts of ₹10,000 or more are High, ₹2,000 or more are Medium, and the rest are Low. She counts each band: {{sqln:m2_band_high}} High, {{sqln:m2_band_medium}} Medium and {{sqln:m2_band_low}} Low. Together they total {{n:rows.sales}}, the number of lines, which proves that no line was missed. The owner then asks the managers to review the {{sqln:m2_band_high}} High lines first.",
+  "steps": [
+   "In a blank area of a practice sheet, type a markup rate of 25% in F1 and cost prices 80, 120 and 200 in B2:B4.",
+   "In C2 write =B2*(1+F1) and copy down. Notice that C3 now points to F2 and gives the wrong answer.",
+   "Fix it: rewrite C2 as =B2*(1+$F$1), copy down, and confirm that every row uses F1.",
+   "Build a small multiplication grid with =$A2*B$1 and check that one formula fills it.",
+   "In the Sales table add Discount_Flag with =IF([@discount_pct]>0,\"Discounted\",\"Full price\") and count how many rows show Discounted.",
+   "Add Band with =IFS([@Amount]>=10000,\"High\",[@Amount]>=2000,\"Medium\",TRUE,\"Low\").",
+   "Use COUNTIF on the Band column to count High, Medium and Low, and add them together to check against the row count."
+  ],
+  "examples": [
+   {
+    "lang": "excel",
+    "title": "Absolute reference to a rate cell",
+    "code": "=B2*(1+$F$1)",
+    "note": "With F1 = 25% and B2 = 80, the first selling price is 100. $F$1 does not move when copied down.",
+    "expected": "100 in the first row; 150 for a cost of 120; 250 for a cost of 200."
+   },
+   {
+    "lang": "excel",
+    "title": "IF label for discounted lines",
+    "code": "=IF([@discount_pct]>0,\"Discounted\",\"Full price\")",
+    "note": "Typed in the first row of a new column in the Sales table.",
+    "expected": "Row 1 (discount 10) shows Discounted; row 2 (discount 0) shows Full price. COUNTIF of \"Discounted\" gives {{n:discount_lines_gt0}}."
+   },
+   {
+    "lang": "excel",
+    "title": "IFS banding of Amount",
+    "code": "=IFS([@Amount]>=10000,\"High\",[@Amount]>=2000,\"Medium\",TRUE,\"Low\")",
+    "note": "Most demanding condition first; TRUE is the catch-all.",
+    "expected": "High {{sqln:m2_band_high}}, Medium {{sqln:m2_band_medium}} and Low {{sqln:m2_band_low}}; total {{n:rows.sales}}."
+   }
+  ],
+  "worked": {
+   "problem": "A learner wrote =IFS([@Amount]>=2000,\"Medium\",[@Amount]>=10000,\"High\",TRUE,\"Low\") and finds no High lines at all, and a Medium count that is too large. Explain and fix.",
+   "solution": "IFS stops at the first true condition. Every amount of 10,000 or more is also at least 2,000, so it matches the first test and is labelled Medium, and the High condition is never reached. The counts show the mistake: High is 0 and Medium is {{sqln:m2_band_wrong_medium}}, which is the correct Medium count {{sqln:m2_band_medium}} plus the correct High count {{sqln:m2_band_high}}. Put the most demanding test first: =IFS([@Amount]>=10000,\"High\",[@Amount]>=2000,\"Medium\",TRUE,\"Low\"). Then check that High + Medium + Low equals the row count."
+  },
+  "mistakes": [
+   "Forgetting to lock a shared rate cell, so the reference drifts down as the formula is copied and later rows use blank cells.",
+   "Putting the weaker condition first in IFS or nested IF, so stronger cases are swallowed by it.",
+   "Leaving out the TRUE catch-all in IFS; unmatched rows show #N/A.",
+   "Typing numbers in text form, such as \"20000\", inside a condition. Compare with the number 20000 itself, not a quoted string."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Copying a formula down gives zeros or wrong values from row 3 onwards.",
+    "fix": "A reference that should be fixed has moved. Click row 3, look at the formula, find the reference that shifted, and add $ to lock it with F4."
+   },
+   {
+    "problem": "IFS shows #NAME? in an older Excel version.",
+    "fix": "IFS is not available in older versions. Use nested IF: =IF(x>=10000,\"High\",IF(x>=2000,\"Medium\",\"Low\"))."
+   },
+   {
+    "problem": "Some rows show #N/A in an IFS column.",
+    "fix": "No condition matched. Add a final TRUE condition with a default value and re-check the band counts."
+   }
+  ],
+  "practice": [
+   "Create a Gross price column from a cost and a markup cell using $ so that changing the markup in F1 updates every row.",
+   "Write an IF that labels each Sales line \"Cash\" or \"Non-cash\" using [@payment_method]. Check that the Cash count is {{n:payment.Cash}}.",
+   "Write an IFS that classifies discount_pct as \"None\" (0), \"Low\" (1 to 5), \"High\" (more than 5). Check that the three counts add up to {{n:rows.sales}}."
+  ],
+  "takeaways": [
+   "Relative references shift when copied; $ locks them; F4 cycles through the forms.",
+   "Lock shared rates and thresholds; structured references handle row values inside a table.",
+   "IFS returns the first true condition, so order the tests from most to least demanding.",
+   "Always verify that your bands add up to the full row count."
+  ],
+  "selfCheck": [
+   {
+    "q": "What does $F$1 do when copied down?",
+    "a": "It stays pointing at F1, because both column and row are locked."
+   },
+   {
+    "q": "Why end IFS with TRUE and a default value?",
+    "a": "IFS has no else part; the TRUE test catches rows that matched nothing and prevents #N/A."
+   },
+   {
+    "q": "How can you check that your band formula missed no rows?",
+    "a": "Count each band and add them; the sum must equal the row count of {{n:rows.sales}}."
+   }
+  ],
+  "completion": "Your Sales table has Discount_Flag and Band columns, and your band counts add up to the full row count.",
+  "datasets": [
+   "DS-02"
+  ]
+ },
+ {
+  "id": "M2-L03",
+  "description": "Calculate business totals with SUMIF, SUMIFS, COUNTIF and COUNTIFS using text, number and date criteria, and verify each result against known Tamarind Lane totals.",
+  "objectives": [
+   "Write SUMIFS and COUNTIFS formulas with one or several criteria",
+   "Use comparison operators and date criteria inside the criteria argument",
+   "Build a branch summary block that references criteria cells",
+   "Check that the parts of a breakdown add up to the grand total"
+  ],
+  "explain": "SUMIFS adds the values in one column for the rows that meet one or more conditions. COUNTIFS counts the rows that meet them. These two are the workhorses of Excel reporting, because most business questions are \"total of X for Y\" or \"how many Z in W\".\n\nThe argument order of SUMIFS is: sum_range first, then pairs of criteria_range and criteria. For example =SUMIFS(Sales[Amount],Sales[branch_id],\"B03\") reads \"add Amount where branch_id is B03\". B03 is the Madurai branch, so the result is the Madurai sales of {{inr:branch.Madurai.sales}}. The older SUMIF has a different order: range, criteria, then the optional sum_range. To avoid mixing them up, prefer SUMIFS even for a single condition.\n\nCOUNTIFS has no sum range: =COUNTIFS(Sales[branch_id],\"B03\") counts Madurai lines, which is {{n:branch.Madurai.lines}}. Remember that this counts lines, not orders. The Sales table has no direct way to count distinct orders with COUNTIFS; you will do that with PivotTables or later in SQL and DAX.\n\nCriteria can be text, a number, a comparison written as text, or a reference to a cell. A comparison needs quotes: Sales[discount_pct],\">0\". To combine an operator with a cell value, join them with &: \">=\"&H1. Dates work the same way: Sales[order_date],\">=\"&DATE(2025,1,1) selects dates on or after 1 January 2025. Two conditions on the same column give a range: one \">=\" and one \"<=\".\n\nAll ranges in one SUMIFS must have the same number of rows, or you get #VALUE!. Conditions are combined with AND: a row must pass every test. For OR logic, add two SUMIFS together. Text criteria are not case sensitive, and they must match the whole cell, so \"Madurai\" will not match \"Madurai \" with a trailing space. That is one reason the messy sheet needs cleaning before totals are trusted.\n\nFinally, check your work. If you build a summary of five branches, the five SUMIFS results must add up to {{inr:all.sales}}. A breakdown that does not add up to the whole means a missing category, a blank, or a spelling difference.",
+  "topics": [
+   {
+    "title": "SUMIFS and COUNTIFS syntax",
+    "points": [
+     "SUMIFS(sum_range, criteria_range1, criteria1, ...); COUNTIFS(criteria_range1, criteria1, ...).",
+     "All conditions must be true (AND); add two formulas for OR.",
+     "Use SUMIFS even for one condition, as the argument order is clearer than SUMIF."
+    ]
+   },
+   {
+    "title": "Writing criteria",
+    "points": [
+     "Text: \"B03\" or a cell reference such as $H2. Numbers: 5 or \">5\" with quotes for operators.",
+     "Join operator and cell: \">=\"&$J$1. Dates: \">=\"&DATE(2025,1,1).",
+     "Wildcards ? and * work with text criteria, for example \"TL*\" matches names starting with TL."
+    ]
+   },
+   {
+    "title": "Checking totals",
+    "points": [
+     "Parts of a breakdown must add up to the whole.",
+     "Compare with a known total such as =SUM(Sales[Amount]).",
+     "Differences point to blanks, spelling variants or a missing category."
+    ]
+   }
+  ],
+  "realWorld": "The Madurai branch manager asks, \"What did we sell in 2025, and how many lines?\" The analyst writes one SUMIFS with the branch id and a date range, and gets {{inr:branch2025.Madurai.sales}}. A COUNTIFS on the same criteria counts the lines. She also builds a five-row branch summary and checks that the total of the five rows is {{inr:all.sales}}, the same as the sum of the whole Amount column. The check shows that nothing was dropped and nothing was counted twice.",
+  "steps": [
+   "In the working copy from the previous lessons, create a summary area on a new sheet named Summary.",
+   "Type the five branch ids B01 to B05 in A2:A6 and write =SUMIFS(Sales[Amount],Sales[branch_id],$A2) in B2; copy down.",
+   "Add COUNTIFS in C2 to count lines per branch: =COUNTIFS(Sales[branch_id],$A2).",
+   "Add a total row with SUM for both columns and compare with {{inr:all.sales}} and {{n:rows.sales}}.",
+   "Write a SUMIFS with two criteria for Madurai in 2025 using the DATE function; compare the result with {{inr:branch2025.Madurai.sales}}.",
+   "Count lines with a discount using =COUNTIFS(Sales[discount_pct],\">0\") and compare with {{n:discount_lines_gt0}}.",
+   "Find UPI sales for 2025 using payment_method and a date criterion."
+  ],
+  "examples": [
+   {
+    "lang": "excel",
+    "title": "Total for one branch",
+    "code": "=SUMIFS(Sales[Amount],Sales[branch_id],\"B03\")",
+    "note": "B03 is Madurai in the Branches table.",
+    "expected": "{{inr:branch.Madurai.sales}}"
+   },
+   {
+    "lang": "excel",
+    "title": "Count of Madurai lines",
+    "code": "=COUNTIFS(Sales[branch_id],\"B03\")",
+    "expected": "{{n:branch.Madurai.lines}}"
+   },
+   {
+    "lang": "excel",
+    "title": "Two criteria: branch and year",
+    "code": "=SUMIFS(Sales[Amount],Sales[branch_id],\"B03\",Sales[order_date],\">=\"&DATE(2025,1,1),Sales[order_date],\"<=\"&DATE(2025,12,31))",
+    "note": "Two conditions on the same date column define a range.",
+    "expected": "{{inr:branch2025.Madurai.sales}}"
+   },
+   {
+    "lang": "excel",
+    "title": "UPI sales in 2025",
+    "code": "=SUMIFS(Sales[Amount],Sales[payment_method],\"UPI\",Sales[order_date],\">=\"&DATE(2025,1,1))",
+    "expected": "{{sqlinr:m2_upi_2025_sales}}"
+   }
+  ],
+  "worked": {
+   "problem": "A learner writes =SUMIFS(Sales[branch_id],\"B03\",Sales[Amount]) and gets an error. What went wrong?",
+   "solution": "The arguments are in the wrong order. SUMIFS needs the sum range first, then each criteria range followed by its criterion. Here Excel expects a range of cells as the second argument but finds the text \"B03\", so the formula returns #VALUE! (or an error message) instead of a total. The correct formula is =SUMIFS(Sales[Amount],Sales[branch_id],\"B03\"), which returns {{inr:branch.Madurai.sales}}."
+  },
+  "mistakes": [
+   "Mixing up SUMIF and SUMIFS argument order. SUMIFS starts with the sum range; SUMIF puts it last.",
+   "Writing a comparison without quotes, such as Sales[discount_pct],>0. The operator must be inside quotes: \">0\".",
+   "Using ranges of different heights, which gives #VALUE!. Use table columns, which always match.",
+   "Forgetting that SUMIFS combines conditions with AND. A row cannot be both B03 and B04, so a two-branch total needs two formulas added together."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The branch totals do not add up to the grand total.",
+    "fix": "Look for blank or misspelt keys. In the clean workbook this should not occur; on the messy sheet it will. Count rows per distinct value and compare with the row count."
+   },
+   {
+    "problem": "A date criterion returns zero.",
+    "fix": "The column may hold text instead of dates. Test with ISNUMBER on a cell; if it is FALSE, convert the column to real dates first."
+   },
+   {
+    "problem": "COUNTIFS returns a number that looks like orders.",
+    "fix": "COUNTIFS counts rows (lines). Orders are distinct order ids and need a different method, such as a PivotTable distinct count or SQL."
+   }
+  ],
+  "practice": [
+   "Build the five-branch summary and check that the five Amount totals add up to {{inr:all.sales}}.",
+   "Write one COUNTIFS to count Card payments and compare with {{n:payment.Card}}.",
+   "Write a SUMIFS with a date range for the whole of 2024 (all branches) and compare the result with {{inr:y2024.sales}}.",
+   "Explain, in your own words, why \"Madurai \" (with a trailing space) would be missed by a criterion of \"Madurai\"."
+  ],
+  "takeaways": [
+   "SUMIFS starts with the sum range; COUNTIFS has no sum range.",
+   "Operators and dates go inside quotes and are joined to cells with &.",
+   "COUNTIFS counts lines, not orders.",
+   "A breakdown must add back to the total; if it does not, look for blanks and spelling variants."
+  ],
+  "selfCheck": [
+   {
+    "q": "What does =COUNTIFS(Sales[branch_id],\"B03\") return for the full data?",
+    "a": "{{n:branch.Madurai.lines}}, the number of Madurai sales lines."
+   },
+   {
+    "q": "How do you write \"on or after 1 January 2025\" as a criterion?",
+    "a": "\">=\"&DATE(2025,1,1)."
+   },
+   {
+    "q": "Why must the five branch totals add up to {{inr:all.sales}}?",
+    "a": "Every line belongs to exactly one of the five branches, so the parts must sum to the whole."
+   }
+  ],
+  "completion": "Your Summary sheet shows Amount and line counts for five branches, and both totals match {{inr:all.sales}} and {{n:rows.sales}}.",
+  "datasets": [
+   "DS-02"
+  ]
+ },
+ {
+  "id": "M2-L04",
+  "description": "Bring branch, category and refund information into the Sales table with XLOOKUP, and handle missing matches safely with IFERROR and the not-found argument.",
+  "objectives": [
+   "Write an XLOOKUP that returns a value from another table using a key column",
+   "Add Branch, Category and Refund columns to the Sales table using lookups",
+   "Choose between the if_not_found argument and IFERROR, and explain the risk of hiding errors",
+   "Diagnose lookups that fail because of text, number or spacing differences"
+  ],
+  "explain": "A lookup finds a row in one table by a key and returns a value from another column. The Sales table stores branch_id such as B03 and product_id such as P092, but people want to see \"Madurai\" and \"Electronics\". Those names live in the Branches and Products tables. XLOOKUP is the modern function for this job.\n\nXLOOKUP takes three required arguments: what to look for, where to look, and what to return. =XLOOKUP([@branch_id],Branches[branch_id],Branches[branch_name]) reads \"find this row's branch_id in the branch_id column of Branches, and return the branch_name from the same position\". The lookup column and the return column are separate, so the lookup column does not need to be on the left, which was a limit of the older VLOOKUP. By default XLOOKUP finds an exact match, which is what you want for keys. A fourth argument sets the text shown if nothing is found: =XLOOKUP(x,Branches[branch_id],Branches[branch_name],\"Unknown branch\"). XLOOKUP exists in Microsoft 365 and recent Excel versions. If your Excel does not have it, use =INDEX(Branches[branch_name],MATCH([@branch_id],Branches[branch_id],0)), which does the same.\n\nIFERROR wraps any formula and replaces any error with a value you choose: =IFERROR(formula, value_if_error). It is a blunt tool, and for a lookup you should not use it when a missing match is the only thing you expect. The Returns table has one row per returned sale, so most sales lines are not in it. Looking up a refund for every sale gives #N/A for the lines that were not returned. =XLOOKUP([@sale_id],Returns[sale_id],Returns[refund_amount],0) returns 0 for those lines, because the fourth argument, if_not_found, is exactly for an expected missing match. The total of that column is the total refunds, {{inr:returns.refunds}}, across {{n:returns.count}} returned lines.\n\nUse IFERROR carefully. It hides every error, including real mistakes such as a misspelt column name or a type mismatch. If a lookup should always succeed (every sales line must have a product), do not wrap it in IFERROR; let #N/A show so you notice the broken key. Prefer the if_not_found argument of XLOOKUP when you only want to handle a missing match, and reserve IFERROR for cases where you know why errors occur.\n\nThe typical reasons for a failed lookup are: the key is text in one table and a number in the other; there are stray spaces (\"B03 \"); letters differ in a way that matters; or the key really does not exist. When a lookup fails, compare the two keys character by character with LEN and EXACT.",
+  "topics": [
+   {
+    "title": "XLOOKUP basics",
+    "points": [
+     "XLOOKUP(lookup_value, lookup_array, return_array, [if_not_found]) finds an exact match by default.",
+     "Lookup and return columns are separate arrays; the key may be anywhere.",
+     "INDEX with MATCH is the equivalent for Excel versions without XLOOKUP."
+    ]
+   },
+   {
+    "title": "Handling missing matches",
+    "points": [
+     "if_not_found handles only a missing key.",
+     "IFERROR replaces any error, so it can hide real mistakes.",
+     "Use 0 for missing refunds; use a visible label such as \"Unknown\" for missing names."
+    ]
+   },
+   {
+    "title": "Why lookups fail",
+    "points": [
+     "Text versus number mismatch, for example \"101\" versus 101.",
+     "Leading or trailing spaces in one of the keys.",
+     "The key truly does not exist in the other table, which is a data quality finding."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane owner wants sales by branch name and by category, and wants to see how much was refunded. The analyst adds three lookup columns to the Sales table: Branch from the Branches table, Category from the Products table, and Refund from the Returns table. The Refund column totals {{inr:returns.refunds}} across {{n:returns.count}} returned lines, so net sales are {{inr:returns.net_sales}}. A check for Madurai Electronics also becomes simple: {{sqlinr:m2_madurai_electronics_sales}} of sales over {{sqln:m2_madurai_electronics_lines}} lines.",
+  "steps": [
+   "In the Sales table add a column Branch with =XLOOKUP([@branch_id],Branches[branch_id],Branches[branch_name]).",
+   "Add Category with =XLOOKUP([@product_id],Products[product_id],Products[category]).",
+   "Add Refund with =XLOOKUP([@sale_id],Returns[sale_id],Returns[refund_amount],0). For contrast only, try =IFERROR(XLOOKUP([@sale_id],Returns[sale_id],Returns[refund_amount]),0) in a spare column: the total is the same, but IFERROR would also hide real errors.",
+   "Add Returned with =IF([@Refund]>0,\"Yes\",\"No\") and count the Yes values with COUNTIF.",
+   "Check that =SUM(Sales[Refund]) equals {{inr:returns.refunds}}, and that the Returned count equals {{n:returns.count}}.",
+   "Write a SUMIFS on Branch and Category for Madurai and Electronics and compare with the expected figure.",
+   "Break a lookup on purpose: type B09 in a spare cell and look it up with and without the if_not_found argument. Compare the results."
+  ],
+  "examples": [
+   {
+    "lang": "excel",
+    "title": "Branch name from the branch id",
+    "code": "=XLOOKUP([@branch_id],Branches[branch_id],Branches[branch_name])",
+    "note": "Typed in the first row of a new Branch column.",
+    "expected": "Row 1 (branch_id B05) shows Salem; row 2 (B03) shows Madurai."
+   },
+   {
+    "lang": "excel",
+    "title": "Refund amount, 0 when not returned",
+    "code": "=XLOOKUP([@sale_id],Returns[sale_id],Returns[refund_amount],0)",
+    "note": "Most sales lines are not in Returns; without the if_not_found argument (the 0) they would show #N/A.",
+    "expected": "The column total =SUM(Sales[Refund]) is {{inr:returns.refunds}}."
+   },
+   {
+    "lang": "excel",
+    "title": "Two-condition total using the new columns",
+    "code": "=SUMIFS(Sales[Amount],Sales[Branch],\"Madurai\",Sales[Category],\"Electronics\")",
+    "expected": "{{sqlinr:m2_madurai_electronics_sales}} over {{sqln:m2_madurai_electronics_lines}} lines (COUNTIFS with the same two criteria)."
+   },
+   {
+    "lang": "excel",
+    "title": "Visible default instead of hiding errors",
+    "code": "=XLOOKUP(\"B09\",Branches[branch_id],Branches[branch_name],\"Unknown branch\")",
+    "expected": "Unknown branch"
+   }
+  ],
+  "worked": {
+   "problem": "A lookup of \"B03 \" (with a trailing space) in Branches[branch_id] returns #N/A, but B03 is clearly present. Show how to confirm and fix.",
+   "solution": "Compare lengths: =LEN(\"B03 \") is 4 while the key in Branches has length 3, so the strings differ. XLOOKUP compares the whole text, so the trailing space prevents a match. Fix: wrap the lookup value in TRIM, =XLOOKUP(TRIM(\"B03 \"),Branches[branch_id],Branches[branch_name]), which returns Madurai. Better, clean the source column so the key is trimmed everywhere. Do not hide the error with IFERROR, as the underlying data problem would remain."
+  },
+  "mistakes": [
+   "Wrapping every lookup in IFERROR. Real errors, such as a misspelt column or broken key, are then silently replaced by blanks or zeros.",
+   "Using a whole table as the return array and expecting one value. Return exactly one column.",
+   "Relying on approximate match. Keys need exact matches; do not change the match mode for ids.",
+   "Forgetting that the lookup column must contain unique keys. If a key appears twice, XLOOKUP returns only the first match."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "XLOOKUP returns #N/A for keys that look identical.",
+    "fix": "Check for spaces and types. Use LEN to compare lengths, ISTEXT or ISNUMBER to compare types, and TRIM to remove stray spaces. Fix the source data if possible."
+   },
+   {
+    "problem": "Excel says XLOOKUP is not a valid function or shows #NAME?.",
+    "fix": "Your Excel version may not include XLOOKUP. Use INDEX and MATCH: =INDEX(Branches[branch_name],MATCH([@branch_id],Branches[branch_id],0))."
+   },
+   {
+    "problem": "The workbook becomes slow after adding several lookup columns.",
+    "fix": "Lookups on thousands of rows are normally fine. Avoid whole-sheet references such as A:A where tables work, and turn off automatic calculation temporarily if you must edit many formulas."
+   }
+  ],
+  "practice": [
+   "Add a Segment column to Sales by looking up customer_id in the Customers table. Which three values should you see?",
+   "Add a Unit_Cost column from the Products table, then a Cost column =[@quantity]*[@Unit_Cost]. You will use it in the lab; its total should be {{inr:all.cost}}.",
+   "Compare IFERROR with the if_not_found argument for a lookup of product P999. Write one sentence on when each is the better choice."
+  ],
+  "takeaways": [
+   "XLOOKUP returns a value from another table by key and defaults to an exact match.",
+   "Use the if_not_found argument for missing keys; use IFERROR only when you know why errors occur.",
+   "Lookups fail mostly because of spaces, text/number mismatches or genuinely missing keys.",
+   "Total refunds across the Refund column must equal {{inr:returns.refunds}}."
+  ],
+  "selfCheck": [
+   {
+    "q": "Why does the Refund lookup need the if_not_found argument (or IFERROR)?",
+    "a": "Most sales were never returned, so without if_not_found (or IFERROR) the lookup gives #N/A."
+   },
+   {
+    "q": "What is the risk of IFERROR?",
+    "a": "It replaces every error, including genuine mistakes, so problems can go unnoticed."
+   },
+   {
+    "q": "Which function pair replaces XLOOKUP in older Excel?",
+    "a": "INDEX with MATCH (match type 0 for exact)."
+   }
+  ],
+  "completion": "Your Sales table has Branch, Category and Refund columns, the refund total equals {{inr:returns.refunds}}, and your Madurai Electronics total matches the expected value.",
+  "datasets": [
+   "DS-02"
+  ]
+ },
+ {
+  "id": "M2-L05",
+  "description": "Use TEXT, LEFT, MID, TRIM, PROPER, DATE, YEAR, MONTH and WEEKDAY to build clean text keys and date helper columns for analysis.",
+  "objectives": [
+   "Extract and clean text with LEFT, MID, FIND, TRIM, PROPER and UPPER",
+   "Create Year, Month and weekend helper columns from a real date",
+   "Build a date from separate day, month and year parts with DATE",
+   "Use the helper columns in SUMIFS and verify the totals against known figures"
+  ],
+  "explain": "Text and date functions prepare data so it can be grouped and compared. Reports are built on categories, such as month or branch, but raw data often holds only a full date or untidy text.\n\nText functions. LEFT(text, n) and RIGHT(text, n) take characters from the ends; MID(text, start, n) takes from the middle. FIND(search, text) returns the position of a character and lets you cut at a space or separator. TRIM removes extra spaces at both ends and doubles inside, which matters because \"Madurai \" does not equal \"Madurai\" in a lookup or a SUMIFS. PROPER makes \"COIMBATORE\" into \"Coimbatore\"; UPPER and LOWER change the case. SUBSTITUTE replaces text, which is how you remove a ₹ sign or the word \" pcs\". VALUE turns text that looks like a number into a number.\n\nDates. A real Excel date is a number counting days from a start date, formatted to look like a date. That is why dates sort and subtract correctly. YEAR, MONTH and DAY pull parts out of a date. TEXT(date,\"yyyy-mm\") returns a text month key such as 2025-12 that sorts correctly as text. The format codes depend on your Excel language settings; in an English setting yyyy, mm and ddd work as shown. WEEKDAY(date,2) returns 1 for Monday to 7 for Sunday, so a value above 5 is a weekend. EOMONTH(date,0) gives the last day of the month. DATE(year, month, day) builds a date from three numbers, which is the reliable way to convert text such as \"02-03-2025\" (day 02, month 03, year 2025) into a real date: =DATE(VALUE(RIGHT(A2,4)),VALUE(MID(A2,4,2)),VALUE(LEFT(A2,2))).\n\nWhy helper columns? A PivotTable or SUMIFS cannot group by month unless a month column exists (PivotTables can group dates themselves, but a helper column is explicit and also works in formulas). In the Sales table you will add Year, Month_Key and Weekend. Then =SUMIFS(Sales[Amount],Sales[Year],2025) gives {{inr:y2025.sales}} and the Month_Key 2025-12 total gives {{inr:month.2025-12.sales}}.\n\nBe careful with day-month order. The text 02-03-2025 means 2 March in India and the UK but 3 February on a computer set to US format. When a date comes in as text, state which order it uses and build the date explicitly with DATE rather than hoping Excel guesses.",
+  "topics": [
+   {
+    "title": "Cleaning and cutting text",
+    "points": [
+     "TRIM removes stray spaces; PROPER, UPPER and LOWER fix case.",
+     "LEFT, RIGHT, MID and FIND cut a piece out of a code or name.",
+     "SUBSTITUTE removes symbols or words; VALUE turns the cleaned text into a number."
+    ]
+   },
+   {
+    "title": "Date parts and helpers",
+    "points": [
+     "YEAR, MONTH, DAY, WEEKDAY and EOMONTH read parts of a real date.",
+     "TEXT(date,\"yyyy-mm\") gives a month key that sorts correctly as text.",
+     "WEEKDAY(date,2) numbers Monday as 1 and Sunday as 7; above 5 is a weekend."
+    ]
+   },
+   {
+    "title": "Building a date from text",
+    "points": [
+     "DATE(year, month, day) assembles a true date from numbers.",
+     "Extract the parts with RIGHT, MID and LEFT, then convert each with VALUE.",
+     "Always confirm the day-month order of the source before converting."
+    ]
+   }
+  ],
+  "realWorld": "Tamarind Lane's owner asks for sales by year and by month, and for the weekend share. The analyst adds Year, Month_Key and Weekend columns to the Sales table. She checks the helper columns: 2024 plus 2025 must equal {{inr:all.sales}}, 2025 sales are {{inr:y2025.sales}} on {{n:y2025.lines}} lines, and December 2025 is {{inr:month.2025-12.sales}}. Weekend sales, using WEEKDAY, are {{sqlinr:m2_weekend_sales}}. The owner can now plan weekend staffing from the figures instead of from impressions.",
+  "steps": [
+   "In the Sales table add Year with =YEAR([@order_date]).",
+   "Add Month_Key with =TEXT([@order_date],\"yyyy-mm\") and check that the first row shows 2024-01.",
+   "Add Weekend with =IF(WEEKDAY([@order_date],2)>5,\"Yes\",\"No\").",
+   "Write =SUMIFS(Sales[Amount],Sales[Year],2025) and compare with {{inr:y2025.sales}}; do the same for 2024 and add the two to compare with {{inr:all.sales}}.",
+   "Write a SUMIFS on Month_Key \"2025-12\" and compare with {{inr:month.2025-12.sales}}.",
+   "Write a SUMIFS on Weekend \"Yes\" and compare with the expected weekend total.",
+   "On a practice sheet, convert the text \"02-03-2025\" to a date with DATE, MID, LEFT and RIGHT, and format the result as dd-mmm-yyyy.",
+   "Clean \" COIMBATORE \" with =PROPER(TRIM(A2)) and check the result is Coimbatore."
+  ],
+  "examples": [
+   {
+    "lang": "excel",
+    "title": "Year, month key and weekend flag",
+    "code": "=YEAR([@order_date])\n=TEXT([@order_date],\"yyyy-mm\")\n=IF(WEEKDAY([@order_date],2)>5,\"Yes\",\"No\")",
+    "note": "Three separate helper columns in the Sales table. Format codes depend on the Excel language setting.",
+    "expected": "Row 1 (1 January 2024) shows 2024, 2024-01 and No (it was a Monday)."
+   },
+   {
+    "lang": "excel",
+    "title": "Sales for one year and one month",
+    "code": "=SUMIFS(Sales[Amount],Sales[Year],2025)\n=SUMIFS(Sales[Amount],Sales[Month_Key],\"2025-12\")",
+    "expected": "{{inr:y2025.sales}} for the year and {{inr:month.2025-12.sales}} for December 2025."
+   },
+   {
+    "lang": "excel",
+    "title": "Text day-month-year converted to a real date",
+    "code": "=DATE(VALUE(RIGHT(A2,4)),VALUE(MID(A2,4,2)),VALUE(LEFT(A2,2)))",
+    "note": "A2 holds the text 02-03-2025, written day-month-year.",
+    "expected": "The date 2 March 2025; ISNUMBER of the result is TRUE."
+   },
+   {
+    "lang": "excel",
+    "title": "Standardising branch text",
+    "code": "=PROPER(TRIM(\" COIMBATORE \"))",
+    "expected": "Coimbatore"
+   }
+  ],
+  "worked": {
+   "problem": "Cell A2 holds the text \"TL Premium Sunflower Oil 1 kg\". Extract the brand \"TL Premium\" (the first two words) using FIND, and explain each part.",
+   "solution": "FIND(\" \",A2) returns 3, the position of the first space. FIND(\" \",A2,4) starts searching at character 4 and returns 11, the position of the second space (in \"TL Premium \" the space follows the word Premium). So the brand is the text before that second space: =LEFT(A2,FIND(\" \",A2,FIND(\" \",A2)+1)-1). The inner FIND gives 3, plus 1 gives 4 as the search start, the outer FIND gives 11, minus 1 gives 10, and LEFT takes ten characters: \"TL Premium\". The products table already has a brand column; this exercise shows how the same text could be derived if it did not."
+  },
+  "mistakes": [
+   "Applying text functions to numbers or dates without checking the type. TEXT, LEFT and similar functions return text, which will not sum.",
+   "Assuming day-month order. Build text dates with DATE and explicit parts instead of trusting the computer's regional setting.",
+   "Using a month name only (such as \"Jan\") as a key. January 2024 and January 2025 would be merged; include the year.",
+   "Forgetting that TRIM does not change case, and PROPER does not remove spaces. Combine them: PROPER(TRIM(x))."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "TEXT(date,\"yyyy-mm\") shows odd letters or no change.",
+    "fix": "The format codes depend on language settings. Check your Excel language, or build the key with =YEAR([@order_date])&\"-\"&TEXT(MONTH([@order_date]),\"00\")."
+   },
+   {
+    "problem": "A date converted from text appears as a five-digit number.",
+    "fix": "That is the date serial number. Format the cell as a date (Home, Number Format, Short Date or a custom dd-mmm-yyyy)."
+   },
+   {
+    "problem": "YEAR returns #VALUE! on a date.",
+    "fix": "The cell holds text, not a real date. Convert it with DATE and the extracted parts, then test with ISNUMBER."
+   }
+  ],
+  "practice": [
+   "Extract the numeric part of the sale_id \"S000001\" with =VALUE(MID(A2,2,6)); what do you get, and when might that be useful?",
+   "Create a Quarter helper using =ROUNDUP(MONTH([@order_date])/3,0) and count lines in quarter 4 across both years.",
+   "Convert the text \"10 Mar 2025\" to a date in a second cell (hint: DATEVALUE may work with English month names; if not, build it with DATE and a lookup of the month name)."
+  ],
+  "takeaways": [
+   "TRIM, PROPER, SUBSTITUTE and VALUE clean text and numbers stored as text.",
+   "YEAR, TEXT and WEEKDAY create helper columns that make grouping and filtering easy.",
+   "DATE(year, month, day) builds a real date from parts and avoids day-month confusion.",
+   "Verify helper columns by comparing yearly and monthly totals with the known figures."
+  ],
+  "selfCheck": [
+   {
+    "q": "What does WEEKDAY(date,2)>5 test?",
+    "a": "Whether the date is a Saturday or Sunday, since Monday is 1 and Sunday is 7."
+   },
+   {
+    "q": "Why use a Month_Key like 2025-12 instead of \"Dec\"?",
+    "a": "It includes the year so months from different years are not merged, and it sorts in time order."
+   },
+   {
+    "q": "How do you safely convert the text \"02-03-2025\" in day-month-year order?",
+    "a": "Extract the parts with RIGHT, MID and LEFT, convert them with VALUE, and combine them with DATE(year, month, day)."
+   }
+  ],
+  "completion": "The Sales table has Year, Month_Key and Weekend columns, and your 2025 and December 2025 totals match the known figures.",
+  "datasets": [
+   "DS-02"
+  ]
+ },
+ {
+  "id": "M2-L06",
+  "description": "Control what can be typed with data validation, and explore a large table with multi-level sorting and filters, checking the record counts shown by Excel.",
+  "objectives": [
+   "Create list, whole-number, decimal and date validation rules with input and error messages",
+   "Find existing invalid values with Circle Invalid Data",
+   "Sort a table by several columns and filter by text, number and date",
+   "Use the status bar record count to verify a filtered result against a known count"
+  ],
+  "explain": "Data validation limits what a user can type into a cell. It prevents errors at the moment of entry, which is cheaper than cleaning them later. Choose the cells, open Data, Data Validation, and select a rule. A list rule offers a drop-down, for example the five branch names; it blocks misspellings and extra spaces, but a list taken from a cell range ignores capitals, so madurai would still be accepted. A whole number rule can require a quantity between 1 and 100. A decimal rule can require a discount between 0 and 100. A date rule can require dates on or after 1 January 2024. For each rule you can write an input message that appears when the cell is selected and an error alert that appears when the value is rejected. The Stop style blocks bad entries; Warning and Information styles allow the user to continue.\n\nFor a list drawn from a table, define a name that points to the table column: Formulas, Define Name, with the name BranchList referring to =Branches[branch_name]. Then use =BranchList as the list source. The list updates when you add branches. The limits chosen here (1 to 100 units, 0 to 100 percent) are teaching rules; real limits come from the business.\n\nValidation has limits. It checks only what a person types. Values pasted over a cell can replace the rule or bypass it, and data imported from other systems is not checked. To find existing values that break a rule, apply the rule and then use Circle Invalid Data. In the messy Tamarind Lane sheet, {{n:messy.discount_over_100}} discounts above 100 percent and {{n:messy.negative_qty}} negative quantities would be circled by suitable rules.\n\nSorting puts rows in order. A multi-level sort first orders by one column and then, within equal values, by another: branch, then date, then amount descending. Sort the whole table, not one column, or the rows will be scrambled. Dates sort correctly only if they are real dates; text numbers sort as text (\"100\" before \"20\").\n\nFilters show only the rows that meet a condition and hide the rest, without deleting anything. A table has filter buttons in its header. You can filter text (equals, begins with), numbers (greater than, top 10) and dates (this year, between). Filters on several columns combine as AND. The status bar shows how many records match, such as \"{{n:branch.Madurai.lines}} of {{n:rows.sales}} records found\" when you filter branch_id to B03. Compare that figure with a COUNTIFS result to prove both agree. Remember to clear filters before you copy totals: functions such as SUM include hidden rows, while SUBTOTAL(109,...) sums only visible rows.",
+  "topics": [
+   {
+    "title": "Data validation rules",
+    "points": [
+     "List, whole number, decimal, date, text length and custom formula rules.",
+     "Input message guides the user; error alert (Stop, Warning, Information) controls what happens on a bad entry.",
+     "A named range such as BranchList lets the drop-down follow a table column."
+    ]
+   },
+   {
+    "title": "Limits of validation",
+    "points": [
+     "Pasted values and imports can bypass validation.",
+     "Circle Invalid Data finds existing values that break the rule.",
+     "Validation does not prove a value is correct, only that it is allowed."
+    ]
+   },
+   {
+    "title": "Sorting and filtering",
+    "points": [
+     "Multi-level sort: add levels in Data, Sort; always sort the whole table.",
+     "Text filters, number filters and date filters combine across columns with AND.",
+     "The status bar count and SUBTOTAL(109,...) help verify filtered results."
+    ]
+   }
+  ],
+  "realWorld": "A Tamarind Lane branch assistant keys corrections into a copy of the sales sheet by hand. Typing \"Maduari\" in one place and \"Madurai \" with a trailing space in another splits the branch in every report. The analyst adds a drop-down for branch names, which stops spelling and spacing variants, and limits discount to between 0 and 100 percent, so those errors cannot be typed in. To check an existing sheet, she filters branch_id to B03 and the status bar shows {{n:branch.Madurai.lines}} of {{n:rows.sales}} records, which matches the Madurai line count from COUNTIFS. The same sheet would show {{n:messy.discount_over_100}} rows circled if she applied the discount rule to the messy export.",
+  "steps": [
+   "Add a new sheet named Entry and create a small entry form with headers Branch, Quantity, Discount and Date.",
+   "Select the Branch cells, open Data Validation, choose List, and use =BranchList as the source (define BranchList first as =Branches[branch_name]).",
+   "Set Quantity to a whole number between 1 and 100, with an input message and a Stop error alert.",
+   "Set Discount to a decimal between 0 and 100 and Date to a date on or after 1 January 2024.",
+   "Try to enter Madurai with a trailing space (or the misspelling Maduari), a quantity of 0 and a discount of 120, and confirm that each is rejected. Note that madurai in lower case is accepted, because a list taken from a range ignores capitals; you will use TRIM and PROPER later to standardise case.",
+   "Return to the Sales table and filter branch_id to B03; read the record count in the status bar and compare with {{n:branch.Madurai.lines}}.",
+   "Sort the table by branch_id, then order_date oldest to newest, then Amount largest to smallest using Data, Sort with three levels.",
+   "Clear all filters and confirm that the table again shows all {{n:rows.sales}} rows."
+  ],
+  "examples": [
+   {
+    "lang": "excel",
+    "title": "Named list for a drop-down",
+    "code": "Name Manager: BranchList  refers to  =Branches[branch_name]\nData Validation > Allow: List > Source: =BranchList",
+    "note": "Structured references cannot be typed directly into the validation box in some versions, so use a name.",
+    "expected": "The cell shows a drop-down with Chennai, Coimbatore, Madurai, Tiruchirappalli and Salem."
+   },
+   {
+    "lang": "excel",
+    "title": "Total of visible rows only",
+    "code": "=SUBTOTAL(109,Sales[Amount])",
+    "note": "Function 109 sums only the rows that are visible after filtering.",
+    "expected": "With a filter of branch_id = B03, the result is {{inr:branch.Madurai.sales}}; with no filter it is {{inr:all.sales}}."
+   }
+  ],
+  "worked": {
+   "problem": "After filtering to Madurai, a learner uses =SUM(Sales[Amount]) in a cell below the table and gets {{inr:all.sales}}, not the Madurai total. Why, and what should they use?",
+   "solution": "SUM adds all cells in the column, including rows hidden by a filter. The filter hides rows but does not remove them. SUBTOTAL(109, range) ignores rows hidden by a filter, so =SUBTOTAL(109,Sales[Amount]) returns {{inr:branch.Madurai.sales}} while the Madurai filter is on. Alternatively use SUMIFS, which does not depend on what is filtered."
+  },
+  "mistakes": [
+   "Sorting a single column. The other columns stay still and the rows no longer belong together; always sort the whole table.",
+   "Assuming validation protects imported or pasted data. It only controls typing; check imported data separately.",
+   "Forgetting to clear a filter and then reporting totals from a partial view.",
+   "Setting limits without asking the business. A maximum quantity of 100 is a training rule, not a real one."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The drop-down shows an error such as \"The list source must be a delimited list, or a reference to a single row or column\".",
+    "fix": "The list source cannot be written as a structured reference directly in some versions. Define a name (BranchList) that refers to the table column and use =BranchList as the source."
+   },
+   {
+    "problem": "Dates sort in the wrong order.",
+    "fix": "The dates are text. Convert them to real dates, then sort again."
+   },
+   {
+    "problem": "Validation does not stop wrong values that you pasted.",
+    "fix": "Pasting overwrites the rule. Re-apply the rule to the range and run Circle Invalid Data to find offending values."
+   }
+  ],
+  "practice": [
+   "Add a validation rule for payment_method as a list of UPI, Card, Cash and Credit and try a wrong entry.",
+   "Filter the Sales table to branch_id B03 and payment_method UPI, then compare the status bar count with =COUNTIFS(Sales[branch_id],\"B03\",Sales[payment_method],\"UPI\").",
+   "Use Top 10 on Amount to find the ten largest lines and note which branch they belong to."
+  ],
+  "takeaways": [
+   "Validation prevents bad typing; it does not clean data already entered or pasted.",
+   "Use a named range for list sources and Circle Invalid Data to find existing violations.",
+   "Sort the whole table; filters combine as AND and only hide rows.",
+   "Check filtered counts against COUNTIFS and use SUBTOTAL(109,...) for visible totals."
+  ],
+  "selfCheck": [
+   {
+    "q": "What does Circle Invalid Data do?",
+    "a": "It marks existing cells whose values break the validation rule applied to them."
+   },
+   {
+    "q": "Which function sums only visible rows after a filter?",
+    "a": "SUBTOTAL with function number 109 (or 9)."
+   },
+   {
+    "q": "Why can validation not ensure clean data?",
+    "a": "Pasted and imported values can bypass it, and a value can be allowed yet still be wrong."
+   }
+  ],
+  "completion": "You have working validation rules on an Entry sheet and a filtered Sales table whose status bar count matched the expected Madurai line count.",
+  "datasets": [
+   "DS-02",
+   "DS-03"
+  ]
+ },
+ {
+  "id": "M2-L07",
+  "description": "Guided practice for Lab DA-L02: build the Amount, Cost, Profit and lookup columns in the Sales table and a branch performance summary that reproduces the known totals.",
+  "objectives": [
+   "Extend the Sales table with Amount, Cost, Profit, Branch, Category and Refund columns",
+   "Build a branch summary with SUMIFS and calculate margin and net sales",
+   "Verify every figure against the known company and branch totals",
+   "Document the formulas and checks so another person can repeat them"
+  ],
+  "explain": "This session is guided practice for Lab DA-L02, Excel formulas for sales performance. You will use the retail workbook (DS-02) and everything from the earlier lessons in Module 2. The lab asks you to deliver a finished workbook; here you work through the build with checkpoints, so you can recognise a mistake early.\n\nThe plan has four stages. Stage one: the Sales table gets calculated columns. Amount is quantity x unit_price x (100 - discount_pct) / 100. Cost needs the product's unit_cost, which lives in the Products table, so use XLOOKUP inside the formula: quantity x the looked-up unit cost. Profit is Amount minus Cost. Branch, Category and Refund come from lookups, as in the previous lesson. After each column, check the total: Amount must sum to {{inr:all.sales}} and Cost to {{inr:all.cost}}, so Profit is {{inr:all.profit}}.\n\nStage two: the branch summary. On a Summary sheet list the five branch names and calculate, with SUMIFS on the Branch column, sales, cost and profit. Then add margin as profit divided by sales, and lines as a COUNTIFS. The five rows must add to the company totals. If margin is not the same in your summary and in the known list, the likely causes are a failed lookup, a duplicated row or a discount applied twice.\n\nStage three: year and refund analysis. Add Year and use two SUMIFS to compare 2024 with 2025, then calculate growth. Total refunds are {{inr:returns.refunds}}, which gives net sales of {{inr:returns.net_sales}}.\n\nStage four: document and verify. On a Checks sheet write each known value beside your calculated value and a formula that shows OK or CHECK. A reviewer should be able to read your Checks sheet and see that the workbook is correct without recalculating anything.\n\nRemember that the figures in this lab describe the whole 5,000-line data set. Do not mix in the messy sheet; that belongs to the cleaning lab.",
+  "topics": [
+   {
+    "title": "Stage 1: calculated columns",
+    "points": [
+     "Amount, Cost, Profit and the lookup columns Branch, Category, Refund.",
+     "Cost = quantity multiplied by the product unit cost found with XLOOKUP.",
+     "Check each total before moving to the next column."
+    ]
+   },
+   {
+    "title": "Stage 2: branch summary",
+    "points": [
+     "SUMIFS on the Branch column for sales, cost and profit; COUNTIFS for lines.",
+     "Margin = profit / sales, calculated from totals, not averaged.",
+     "Branch totals must add up to the company total."
+    ]
+   },
+   {
+    "title": "Stages 3 and 4: years, refunds and checks",
+    "points": [
+     "Year columns give 2024 versus 2025 and growth.",
+     "Net sales = sales - refunds.",
+     "A Checks sheet places known values beside your results with an OK or CHECK flag."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane owner wants a one-page branch scorecard before the quarterly meeting. The analyst builds it from the workbook and shows that Chennai has the highest sales at {{inr:branch.Chennai.sales}} and a margin of {{pct:branch.Chennai.margin_pct}}, while Salem sells {{inr:branch.Salem.sales}} at a margin of {{pct:branch.Salem.margin_pct}}. Her Checks sheet shows that the five branch sales add to {{inr:all.sales}}, so the owner can rely on the scorecard without asking how it was built.",
+  "steps": [
+   "Open your working copy of DS-02 and confirm the Sales table has Amount and that =SUM(Sales[Amount]) equals {{inr:all.sales}}.",
+   "Add Cost: =[@quantity]*XLOOKUP([@product_id],Products[product_id],Products[unit_cost]). Check =SUM(Sales[Cost]) against {{inr:all.cost}}.",
+   "Add Profit: =[@Amount]-[@Cost]. Check the total against {{inr:all.profit}}.",
+   "Add Branch, Category and Refund with the lookups from the previous lesson, and Year with =YEAR([@order_date]).",
+   "On the Summary sheet list the five branch names and write SUMIFS formulas for Sales, Cost and Profit, with Margin % = Profit / Sales and a Lines column using COUNTIFS.",
+   "Add a total row and confirm it equals the company figures.",
+   "Add a year comparison for 2024 and 2025 and the growth percentage =(sales 2025 / sales 2024) - 1; compare with {{pct:yoy_sales_pct}}.",
+   "Add Net sales = total sales minus =SUM(Sales[Refund]) and compare with {{inr:returns.net_sales}}.",
+   "Create a Checks sheet with known value, calculated value and an =IF(ROUND(calculated-known,2)=0,\"OK\",\"CHECK\") flag for each total.",
+   "Write one sentence of insight about the highest- and lowest-margin branch and one question you would ask the owner."
+  ],
+  "examples": [
+   {
+    "lang": "excel",
+    "title": "Cost with an embedded lookup",
+    "code": "=[@quantity]*XLOOKUP([@product_id],Products[product_id],Products[unit_cost])",
+    "note": "Typed once in the Cost column. The unit cost comes from the Products table.",
+    "expected": "The column total =SUM(Sales[Cost]) is {{inr:all.cost}}; Profit total is {{inr:all.profit}}."
+   },
+   {
+    "lang": "excel",
+    "title": "Branch summary formulas (row for Madurai)",
+    "code": "=SUMIFS(Sales[Amount],Sales[Branch],$A2)\n=SUMIFS(Sales[Profit],Sales[Branch],$A2)\n=C2/B2",
+    "note": "A2 holds the branch name; B2 is sales, C2 is profit; format the third as a percentage.",
+    "expected": "Madurai: sales {{inr:branch.Madurai.sales}}, profit {{inr:branch.Madurai.profit}}, margin {{pct:branch.Madurai.margin_pct}}."
+   },
+   {
+    "lang": "text",
+    "title": "Expected branch scorecard",
+    "code": "Branch            Sales                              Profit                              Margin\nChennai           {{inr:branch.Chennai.sales}}            {{inr:branch.Chennai.profit}}            {{pct:branch.Chennai.margin_pct}}\nCoimbatore        {{inr:branch.Coimbatore.sales}}            {{inr:branch.Coimbatore.profit}}            {{pct:branch.Coimbatore.margin_pct}}\nMadurai           {{inr:branch.Madurai.sales}}            {{inr:branch.Madurai.profit}}            {{pct:branch.Madurai.margin_pct}}\nTiruchirappalli   {{inr:branch.Tiruchirappalli.sales}}            {{inr:branch.Tiruchirappalli.profit}}            {{pct:branch.Tiruchirappalli.margin_pct}}\nSalem             {{inr:branch.Salem.sales}}            {{inr:branch.Salem.profit}}            {{pct:branch.Salem.margin_pct}}\nTotal             {{inr:all.sales}}            {{inr:all.profit}}            {{pct:all.margin_pct}}",
+    "note": "Your workbook should reproduce these figures.",
+    "expected": "Every row and the total equal the values shown."
+   },
+   {
+    "lang": "excel",
+    "title": "Year-over-year growth in the summary",
+    "code": "=B10/B9-1",
+    "note": "B9 holds sales for 2024 and B10 for 2025 (SUMIFS on the Year column); format as a percentage.",
+    "expected": "{{pct:yoy_sales_pct}}"
+   }
+  ],
+  "worked": {
+   "problem": "Your Madurai profit margin shows 100% while the company margin is correct. What is the most likely error and how do you find it?",
+   "solution": "A margin of 100 percent means Profit equals Sales, so Cost is zero for Madurai rows. Probably the Cost lookup failed for those rows, for example because the product id did not match. Filter the Sales table to Madurai and sort Cost ascending; if the smallest values are 0 or errors, inspect the product_id in those rows and the lookup formula. Fix the formula so Cost is calculated for every row, then confirm Cost totals {{inr:all.cost}} and the Madurai margin returns to {{pct:branch.Madurai.margin_pct}}."
+  },
+  "mistakes": [
+   "Averaging branch margins instead of dividing total profit by total sales. The result changes because branches have different sizes.",
+   "Typing the known totals into the sheet as numbers and calling them results. Known values belong only on the Checks sheet beside formulas that calculate the result.",
+   "Leaving a lookup that returns #N/A and then summing around it; errors make SUMIFS return an error or drop rows.",
+   "Calculating the growth as a difference in rupees instead of a ratio. Growth is (new / old) - 1."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Cost total does not equal {{inr:all.cost}}.",
+    "fix": "Check that quantity is inside the formula, that the lookup returns unit_cost (not unit_price), and that every row has a value. Filter Cost for zeros and errors."
+   },
+   {
+    "problem": "Branch sales add up to less than {{inr:all.sales}}.",
+    "fix": "Some Branch lookups probably failed. Filter the Branch column for errors or blanks; check that your summary uses exact branch names."
+   },
+   {
+    "problem": "The workbook is slow after adding the new columns.",
+    "fix": "Switch calculation to Manual while you type formulas (Formulas, Calculation Options), then return to Automatic and recalculate once."
+   }
+  ],
+  "practice": [
+   "Add an Average discount % by branch with AVERAGEIFS on discount_pct and say which branch has the highest value.",
+   "Add a Category summary (six categories) with sales, profit and margin, and check that the sales total {{inr:all.sales}}. Which category has the lowest margin?",
+   "Write the formulas on your Checks sheet that confirm that the five branch totals add to the company total."
+  ],
+  "takeaways": [
+   "Add and verify one calculated column at a time against a known total.",
+   "Build summaries from SUMIFS on lookup columns; compute margin from totals.",
+   "A Checks sheet makes the workbook auditable.",
+   "Reproducing {{inr:all.sales}}, {{inr:all.cost}} and {{inr:all.profit}} proves your columns are correct."
+  ],
+  "selfCheck": [
+   {
+    "q": "Where does the unit cost used for Cost come from?",
+    "a": "The Products table, found with XLOOKUP on product_id, then multiplied by quantity."
+   },
+   {
+    "q": "How should a branch margin be computed?",
+    "a": "Branch profit divided by branch sales, using the branch totals."
+   },
+   {
+    "q": "What does the Checks sheet show?",
+    "a": "Known values beside calculated values with an OK or CHECK flag, so a reviewer can see correctness at a glance."
+   }
+  ],
+  "completion": "Your workbook shows Amount, Cost and Profit totals equal to the known figures, a branch summary that adds to the company total, and a Checks sheet with all flags OK.",
+  "datasets": [
+   "DS-02"
+  ]
+ }
+]

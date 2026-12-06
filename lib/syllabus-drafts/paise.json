@@ -1,0 +1,1404 @@
+{
+ "draft": true,
+ "intro": "This is a build-and-measure programme. Each week you build one working piece of an AI system, measure it honestly, and explain what you found. The pieces fit together: async client, tool server, retrieval, local models, graph, agent, guardrails and deployment. Everything runs on synthetic or consented data, and the capstone is defended live in front of a panel.",
+ "outcomes": [
+  "Build async Python services that stay responsive under load, and report their latency as p50 and p95.",
+  "Build a tool server with typed schemas, error contracts and tests.",
+  "Measure a retrieval pipeline with a test set and improve it one change at a time.",
+  "Serve small models locally and on cloud GPU, and recommend a setup from measurements.",
+  "Build a stateful agent that uses tools, recovers from failure and keeps a trace.",
+  "Add privacy guardrails, containerise a service and explain your design choices to a panel."
+ ],
+ "rhythm": [
+  [
+   "Session 1 of the week",
+   "Concept and demo, then guided first lab"
+  ],
+  [
+   "Session 2",
+   "Build session with trainer questions"
+  ],
+  [
+   "Session 3",
+   "Measure, break and fix"
+  ],
+  [
+   "Session 4",
+   "Finish the deliverable, peer review, short demos"
+  ]
+ ],
+ "rules": [
+  "The trainer guides with questions and does not hand over finished solutions.",
+  "Every claim about speed or quality needs a number from your own measurement.",
+  "AI tools may be used where the task allows, and every use is recorded in your AI audit log.",
+  "Labs use synthetic or consented data only. No real person's data is used.",
+  "Cloud GPU credits are provided for the vLLM labs; shut down resources at the end of each session."
+ ],
+ "cases": [
+  {
+   "week": 1,
+   "case": "Async foundations",
+   "skills": "Event loop, timeouts, load testing",
+   "sessions": "1 to 4"
+  },
+  {
+   "week": 2,
+   "case": "Tool servers (MCP)",
+   "skills": "FastMCP, schemas, contract tests",
+   "sessions": "5 to 8"
+  },
+  {
+   "week": 3,
+   "case": "RAG autopsy",
+   "skills": "Chunking, embeddings, retrieval metrics",
+   "sessions": "9 to 12"
+  },
+  {
+   "week": 4,
+   "case": "Local models",
+   "skills": "Quantisation, Ollama, vLLM, benchmarking",
+   "sessions": "13 to 16"
+  },
+  {
+   "week": 5,
+   "case": "Knowledge graphs",
+   "skills": "Property graphs, Cypher",
+   "sessions": "17 to 20"
+  },
+  {
+   "week": 6,
+   "case": "Hybrid GraphRAG",
+   "skills": "Hybrid retrieval, re-ranking, citations",
+   "sessions": "21 to 24"
+  },
+  {
+   "week": 7,
+   "case": "Stateful agents",
+   "skills": "LangGraph, tools, recovery, tracing",
+   "sessions": "25 to 28"
+  },
+  {
+   "week": 8,
+   "case": "Privacy & guardrails",
+   "skills": "DPDP Act 2023 principles, redaction, audit logs",
+   "sessions": "29 to 32"
+  },
+  {
+   "week": 9,
+   "case": "Productionising",
+   "skills": "Docker, observability, cost, runbook",
+   "sessions": "33 to 36"
+  },
+  {
+   "week": 10,
+   "case": "Capstone + defence",
+   "skills": "Architecture trade-offs, live-change defence",
+   "sessions": "37 to 40"
+  }
+ ],
+ "sessions": [
+  {
+   "n": 1,
+   "week": 1,
+   "title": "Why a blocking client stalls: the event loop",
+   "objectives": [
+    "Explain the event loop, coroutines and await in plain words",
+    "Show a blocking call slowing every other request"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Welcome, programme rules and the synthetic-data rule"
+    ],
+    [
+     "15–60",
+     "Concept: event loop, coroutine, await; what blocks and what does not"
+    ],
+    [
+     "60–95",
+     "Demo: the same 20 calls made one by one and then concurrently"
+    ],
+    [
+     "95–160",
+     "Guided lab: write your first coroutines with asyncio"
+    ],
+    [
+     "160–180",
+     "Reflection: where would blocking hurt in a real service?"
+    ]
+   ],
+   "materials": "Python 3.11, starter repo with a deliberately slow API client, a local mock API",
+   "output": "Your first async script and a short note on what it changed"
+  },
+  {
+   "n": 2,
+   "week": 1,
+   "title": "Tasks, gather and timeouts",
+   "objectives": [
+    "Run many calls together with asyncio.gather and tasks",
+    "Set timeouts and handle cancellation"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap: what the event loop does"
+    ],
+    [
+     "10–50",
+     "Concept: tasks, gather, timeouts, cancellation"
+    ],
+    [
+     "50–125",
+     "Lab: convert the blocking client to async step by step"
+    ],
+    [
+     "125–160",
+     "Fail on purpose: a slow endpoint and a timeout"
+    ],
+    [
+     "160–180",
+     "Notes in your lab log"
+    ]
+   ],
+   "materials": "Starter repo, mock API with a slow endpoint",
+   "output": "An async client that times out cleanly instead of hanging"
+  },
+  {
+   "n": 3,
+   "week": 1,
+   "title": "Back-pressure: semaphores, queues and retries",
+   "objectives": [
+    "Limit concurrency with a semaphore and a queue",
+    "Retry safely with a back-off",
+    "Explain back-pressure to a teammate"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Recap and the problem: 1,000 calls at once"
+    ],
+    [
+     "15–55",
+     "Concept: back-pressure, semaphore, queue, retry with back-off"
+    ],
+    [
+     "55–125",
+     "Lab: add a concurrency limit and retries"
+    ],
+    [
+     "125–160",
+     "Pair review: read each other's code and name one risk"
+    ],
+    [
+     "160–180",
+     "Wrap-up"
+    ]
+   ],
+   "materials": "Starter repo, mock API that returns errors at random",
+   "output": "Client with a concurrency limit and retries, plus a pair-review note"
+  },
+  {
+   "n": 4,
+   "week": 1,
+   "title": "Load test and the p50/p95 report",
+   "objectives": [
+    "Measure latency as p50 and p95, not only the average",
+    "Write a short load-test report with before and after"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: percentiles and why the average hides slow requests"
+    ],
+    [
+     "30–90",
+     "Lab: run a load test on the blocking and the fixed client"
+    ],
+    [
+     "90–120",
+     "Plot the results: one chart, one message"
+    ],
+    [
+     "120–165",
+     "Write the report: setup, results, what you changed, what is still weak"
+    ],
+    [
+     "165–180",
+     "Peer read of reports"
+    ]
+   ],
+   "materials": "Load-test script, plotting notebook, your async client",
+   "output": "Load-test report with p50/p95 (the Week 1 deliverable)"
+  },
+  {
+   "n": 5,
+   "week": 2,
+   "title": "What a tool server is: MCP concepts",
+   "objectives": [
+    "Explain what MCP is for and the parts of a tool server",
+    "Read a tool schema and say what it promises"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Recap of Week 1 and a quick check"
+    ],
+    [
+     "15–60",
+     "Concept: tools, resources, prompts, and why a model needs a contract"
+    ],
+    [
+     "60–100",
+     "Walk through a small FastMCP server line by line"
+    ],
+    [
+     "100–160",
+     "Lab: run it and call it from a test client"
+    ],
+    [
+     "160–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "Python, FastMCP, a sample local knowledge folder (synthetic notes)",
+   "output": "A running sample server and your notes on its schema"
+  },
+  {
+   "n": 6,
+   "week": 2,
+   "title": "Designing tool schemas with Pydantic",
+   "objectives": [
+    "Define typed inputs and outputs with Pydantic",
+    "Choose clear names and descriptions that a model can use"
+   ],
+   "flow": [
+    [
+     "0–35",
+     "Concept: schemas as contracts; good and bad tool descriptions"
+    ],
+    [
+     "35–65",
+     "Design workshop: pick three tools for the knowledge source"
+    ],
+    [
+     "65–145",
+     "Lab: implement the tools with Pydantic models"
+    ],
+    [
+     "145–170",
+     "Peer review of schemas"
+    ],
+    [
+     "170–180",
+     "Wrap-up"
+    ]
+   ],
+   "materials": "Pydantic, FastMCP, the knowledge folder",
+   "output": "Three tools with typed schemas"
+  },
+  {
+   "n": 7,
+   "week": 2,
+   "title": "Error contracts and edge cases",
+   "objectives": [
+    "Return errors a caller can act on",
+    "Handle empty, huge and malformed inputs"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap"
+    ],
+    [
+     "10–50",
+     "Concept: error contracts, validation errors versus tool failures"
+    ],
+    [
+     "50–125",
+     "Lab: add error handling and limits to each tool"
+    ],
+    [
+     "125–165",
+     "Break your own server: a list of nasty inputs"
+    ],
+    [
+     "165–180",
+     "Notes"
+    ]
+   ],
+   "materials": "The server from the earlier sessions, a list of edge-case inputs",
+   "output": "A server that fails clearly and safely"
+  },
+  {
+   "n": 8,
+   "week": 2,
+   "title": "Contract tests and the Week 2 review",
+   "objectives": [
+    "Write pytest contract tests for each tool",
+    "Present the server and its tests"
+   ],
+   "flow": [
+    [
+     "0–25",
+     "Concept: what a contract test checks"
+    ],
+    [
+     "25–105",
+     "Lab: write tests for success, error and edge cases"
+    ],
+    [
+     "105–135",
+     "Run the suite and fix failures"
+    ],
+    [
+     "135–170",
+     "Short demos: 5 minutes per pair"
+    ],
+    [
+     "170–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "pytest, your server",
+   "output": "Working server plus contract tests (the Week 2 deliverable)"
+  },
+  {
+   "n": 9,
+   "week": 3,
+   "title": "How RAG works and where it breaks",
+   "objectives": [
+    "Describe the steps of a RAG pipeline",
+    "List common failure modes"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Recap and introduction to the naive RAG script"
+    ],
+    [
+     "15–60",
+     "Concept: chunking, embeddings, similarity search, prompt assembly"
+    ],
+    [
+     "60–100",
+     "Run the naive script on a small synthetic document set"
+    ],
+    [
+     "100–150",
+     "Spot the problems: a first list of failures"
+    ],
+    [
+     "150–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "Naive RAG script, synthetic documents, Ollama for local generation",
+   "output": "A failure list with example questions"
+  },
+  {
+   "n": 10,
+   "week": 3,
+   "title": "Chunking and embeddings in practice",
+   "objectives": [
+    "Compare chunk sizes and overlap",
+    "Check retrieved text by eye"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: chunk size, overlap, structure-aware splitting"
+    ],
+    [
+     "30–100",
+     "Lab: three chunking strategies on the same documents"
+    ],
+    [
+     "100–150",
+     "Inspect what each retrieves for ten questions"
+    ],
+    [
+     "150–170",
+     "Discuss trade-offs"
+    ],
+    [
+     "170–180",
+     "Notes"
+    ]
+   ],
+   "materials": "Naive RAG script, embedding model run locally",
+   "output": "A table of chunking strategies and what each retrieved"
+  },
+  {
+   "n": 11,
+   "week": 3,
+   "title": "Retrieval metrics and a test set",
+   "objectives": [
+    "Build a small question set with known source passages",
+    "Compute recall@k and mean reciprocal rank"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: recall@k, MRR, why you need a test set"
+    ],
+    [
+     "30–85",
+     "Build a question set: 30 questions with source passages"
+    ],
+    [
+     "85–140",
+     "Lab: write the metric code"
+    ],
+    [
+     "140–170",
+     "Run the metrics on the naive pipeline"
+    ],
+    [
+     "170–180",
+     "Notes"
+    ]
+   ],
+   "materials": "Question-set template, notebook",
+   "output": "An evaluation harness with baseline numbers"
+  },
+  {
+   "n": 12,
+   "week": 3,
+   "title": "Improving retrieval and the before/after report",
+   "objectives": [
+    "Try one change at a time and measure it",
+    "Report what helped and what did not"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap: the baseline"
+    ],
+    [
+     "10–85",
+     "Lab: try two improvements, such as chunk changes and a simple re-rank"
+    ],
+    [
+     "85–120",
+     "Measure and compare with the baseline"
+    ],
+    [
+     "120–165",
+     "Write the before/after report, including changes that did not help"
+    ],
+    [
+     "165–180",
+     "Peer read"
+    ]
+   ],
+   "materials": "Evaluation harness, your pipeline",
+   "output": "Eval harness with before/after results (the Week 3 deliverable)"
+  },
+  {
+   "n": 13,
+   "week": 4,
+   "title": "Quantisation and model sizes",
+   "objectives": [
+    "Explain what quantisation does to size, speed and quality",
+    "Know what a GGUF file is"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Recap and the question: which model fits my laptop?"
+    ],
+    [
+     "15–60",
+     "Concept: parameters, memory, quantisation, GGUF"
+    ],
+    [
+     "60–125",
+     "Lab: install Ollama and run models of different sizes"
+    ],
+    [
+     "125–160",
+     "First impressions: record speed and answers for ten prompts"
+    ],
+    [
+     "160–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "32 GB laptop, Ollama, small GGUF models",
+   "output": "Notes on memory use and speed for each model"
+  },
+  {
+   "n": 14,
+   "week": 4,
+   "title": "Serving with Ollama and measuring it",
+   "objectives": [
+    "Call a local model over its HTTP API",
+    "Measure tokens per second and latency"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: tokens, time to first token, throughput"
+    ],
+    [
+     "30–100",
+     "Lab: write a small client and measure"
+    ],
+    [
+     "100–155",
+     "Quality probe: a fixed set of 20 prompts, marked by you"
+    ],
+    [
+     "155–180",
+     "Compare and discuss"
+    ]
+   ],
+   "materials": "Ollama, your async client from Week 1",
+   "output": "A measurement script and a first result table"
+  },
+  {
+   "n": 15,
+   "week": 4,
+   "title": "vLLM serving and batching on cloud GPU",
+   "objectives": [
+    "Start a vLLM server on the cloud GPU credits provided with the programme",
+    "Explain batching and why it raises throughput"
+   ],
+   "flow": [
+    [
+     "0–35",
+     "Concept: serving versus running, continuous batching in simple form"
+    ],
+    [
+     "35–60",
+     "Set up the cloud GPU environment and its usage limits"
+    ],
+    [
+     "60–140",
+     "Lab: serve a 7–8B model with vLLM and send concurrent requests"
+    ],
+    [
+     "140–170",
+     "Measure throughput as concurrency rises"
+    ],
+    [
+     "170–180",
+     "Shut down resources and note the credit use"
+    ]
+   ],
+   "materials": "Cloud GPU environment (credits provided), vLLM, your load script",
+   "output": "vLLM throughput and latency numbers"
+  },
+  {
+   "n": 16,
+   "week": 4,
+   "title": "Trade-offs and the benchmark recommendation",
+   "objectives": [
+    "Compare Ollama and vLLM, and different quantisation levels",
+    "Write a recommendation for a stated use case"
+   ],
+   "flow": [
+    [
+     "0–35",
+     "Collect all measurements in one table"
+    ],
+    [
+     "35–90",
+     "Lab: fill gaps and repeat any doubtful run"
+    ],
+    [
+     "90–140",
+     "Write the recommendation: which setup, for what load, and why"
+    ],
+    [
+     "140–170",
+     "Present: 5 minutes each with questions"
+    ],
+    [
+     "170–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "Your results, benchmark table template",
+   "output": "Benchmark table and recommendation (the Week 4 deliverable)"
+  },
+  {
+   "n": 17,
+   "week": 5,
+   "title": "Why graphs: property graph modelling",
+   "objectives": [
+    "Explain nodes, relationships and properties",
+    "Choose when a graph fits better than a table"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Recap and an example of a question that needs many joins"
+    ],
+    [
+     "15–55",
+     "Concept: property graph model"
+    ],
+    [
+     "55–110",
+     "Modelling workshop: sketch a domain on paper"
+    ],
+    [
+     "110–155",
+     "Install Neo4j and load a tiny sample"
+    ],
+    [
+     "155–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "Neo4j, a synthetic domain dataset (for example public-service offices and their documents)",
+   "output": "A paper model and a running Neo4j database"
+  },
+  {
+   "n": 18,
+   "week": 5,
+   "title": "Cypher basics: MATCH, CREATE and patterns",
+   "objectives": [
+    "Create nodes and relationships with Cypher",
+    "Read data with MATCH and WHERE"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: Cypher patterns"
+    ],
+    [
+     "30–95",
+     "Guided exercises with MATCH, WHERE, RETURN"
+    ],
+    [
+     "95–155",
+     "Lab: load your model from CSV"
+    ],
+    [
+     "155–180",
+     "Check the data with counts"
+    ]
+   ],
+   "materials": "Neo4j Browser, CSV files",
+   "output": "A loaded graph that matches your model"
+  },
+  {
+   "n": 19,
+   "week": 5,
+   "title": "Multi-hop queries and aggregation",
+   "objectives": [
+    "Write multi-hop queries",
+    "Aggregate and order results"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap"
+    ],
+    [
+     "10–50",
+     "Concept: variable-length paths, aggregation, OPTIONAL MATCH"
+    ],
+    [
+     "50–135",
+     "Lab: answer ten questions that need two or more hops"
+    ],
+    [
+     "135–165",
+     "Compare with how you would do it in SQL"
+    ],
+    [
+     "165–180",
+     "Notes"
+    ]
+   ],
+   "materials": "Your graph, question sheet",
+   "output": "Ten working queries with results"
+  },
+  {
+   "n": 20,
+   "week": 5,
+   "title": "Graph review and the query pack",
+   "objectives": [
+    "Fix modelling mistakes you find",
+    "Package queries with short explanations"
+   ],
+   "flow": [
+    [
+     "0–35",
+     "Peer review of each other's models"
+    ],
+    [
+     "35–85",
+     "Lab: refine the model and reload"
+    ],
+    [
+     "85–145",
+     "Assemble the query pack with a plain-English note for each query"
+    ],
+    [
+     "145–170",
+     "Short demos"
+    ],
+    [
+     "170–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "Your graph, query-pack template",
+   "output": "Graph and query pack (the Week 5 deliverable)"
+  },
+  {
+   "n": 21,
+   "week": 6,
+   "title": "Vector and graph retrieval together",
+   "objectives": [
+    "Say what each retrieval mode is good at",
+    "Sketch a hybrid design"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Recap of Week 3 and Week 5 results"
+    ],
+    [
+     "15–60",
+     "Concept: vector search, graph traversal, hybrid retrieval"
+    ],
+    [
+     "60–100",
+     "Design workshop: how a question moves through your system"
+    ],
+    [
+     "100–160",
+     "Lab: connect the vector index to the graph nodes"
+    ],
+    [
+     "160–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "Your RAG harness, your Neo4j graph",
+   "output": "A design sketch and linked data"
+  },
+  {
+   "n": 22,
+   "week": 6,
+   "title": "Building hybrid retrieval and re-ranking",
+   "objectives": [
+    "Combine results from both modes",
+    "Re-rank candidates and keep the reason for each pick"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: merging candidates, re-ranking, simple scoring"
+    ],
+    [
+     "30–110",
+     "Lab: implement hybrid retrieval"
+    ],
+    [
+     "110–150",
+     "Add a re-ranking step"
+    ],
+    [
+     "150–180",
+     "Check ten answers by eye"
+    ]
+   ],
+   "materials": "Your pipeline, a small cross-encoder run locally",
+   "output": "A hybrid retriever that returns ranked passages"
+  },
+  {
+   "n": 23,
+   "week": 6,
+   "title": "Citations and faithfulness",
+   "objectives": [
+    "Attach a source to every claim in an answer",
+    "Define and measure faithfulness"
+   ],
+   "flow": [
+    [
+     "0–35",
+     "Concept: citations, faithfulness, unsupported claims"
+    ],
+    [
+     "35–95",
+     "Lab: make answers cite their passages"
+    ],
+    [
+     "95–150",
+     "Build a faithfulness check: each claim marked supported or not"
+    ],
+    [
+     "150–180",
+     "Run it on 30 questions"
+    ]
+   ],
+   "materials": "Evaluation harness, answer-checking sheet",
+   "output": "Answers with citations and a faithfulness score"
+  },
+  {
+   "n": 24,
+   "week": 6,
+   "title": "Retrieval evaluation report",
+   "objectives": [
+    "Compare vector, graph and hybrid retrieval fairly",
+    "Report where each fails"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap: the test set"
+    ],
+    [
+     "10–60",
+     "Lab: run all three modes"
+    ],
+    [
+     "60–110",
+     "Error analysis: sort failures into types"
+    ],
+    [
+     "110–160",
+     "Write the report"
+    ],
+    [
+     "160–180",
+     "Peer read"
+    ]
+   ],
+   "materials": "Your harness, report template",
+   "output": "Retrieval eval report (the Week 6 deliverable)"
+  },
+  {
+   "n": 25,
+   "week": 7,
+   "title": "From a single call to an agent",
+   "objectives": [
+    "Explain an agent loop: plan, act, observe",
+    "Know when a plain pipeline is better than an agent"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and discussion: what is an agent?"
+    ],
+    [
+     "20–65",
+     "Concept: LangGraph nodes, edges and state"
+    ],
+    [
+     "65–105",
+     "Walk through a small graph"
+    ],
+    [
+     "105–160",
+     "Lab: build a two-node graph with typed state"
+    ],
+    [
+     "160–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "LangGraph, Pydantic, Ollama",
+   "output": "A minimal LangGraph agent"
+  },
+  {
+   "n": 26,
+   "week": 7,
+   "title": "Tools in an agent",
+   "objectives": [
+    "Connect your MCP tool server to an agent",
+    "Let the agent choose between tools"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: tool calling and tool results in state"
+    ],
+    [
+     "30–110",
+     "Lab: wire up two tools from earlier weeks"
+    ],
+    [
+     "110–150",
+     "Trace what the agent did, step by step"
+    ],
+    [
+     "150–180",
+     "Wrong-tool cases and how to prevent them"
+    ]
+   ],
+   "materials": "Your tool server, your retriever",
+   "output": "An agent that calls tools and logs each step"
+  },
+  {
+   "n": 27,
+   "week": 7,
+   "title": "Recovering from failure and human-in-the-loop",
+   "objectives": [
+    "Retry, fall back and stop safely",
+    "Add a human approval step"
+   ],
+   "flow": [
+    [
+     "0–35",
+     "Concept: retries, fallbacks, limits on steps, interrupts for approval"
+    ],
+    [
+     "35–110",
+     "Lab: make a tool fail on purpose; the agent must recover"
+    ],
+    [
+     "110–150",
+     "Add a human-approval node"
+    ],
+    [
+     "150–180",
+     "Test and fix"
+    ]
+   ],
+   "materials": "Your agent, a tool that can be made to fail",
+   "output": "An agent that recovers or stops with a clear message"
+  },
+  {
+   "n": 28,
+   "week": 7,
+   "title": "Trace logs and the agent review",
+   "objectives": [
+    "Read and explain a trace",
+    "Review each other's agents"
+   ],
+   "flow": [
+    [
+     "0–25",
+     "Concept: what to log, and what not to log"
+    ],
+    [
+     "25–75",
+     "Lab: add structured trace logs"
+    ],
+    [
+     "75–135",
+     "Peer review: break a classmate's agent with a hard question"
+    ],
+    [
+     "135–170",
+     "Write up what you fixed"
+    ],
+    [
+     "170–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "Your agent, trace log viewer",
+   "output": "Agent plus trace logs (the Week 7 deliverable)"
+  },
+  {
+   "n": 29,
+   "week": 8,
+   "title": "Privacy principles for AI systems",
+   "objectives": [
+    "Describe the main principles of the DPDP Act 2023 in plain words",
+    "Map where personal data enters and leaves your pipeline"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Recap and why privacy is a design question"
+    ],
+    [
+     "15–65",
+     "Concept: DPDP Act 2023 principles (consent, purpose, minimisation) in plain words"
+    ],
+    [
+     "65–115",
+     "Exercise: mark personal data on a pipeline diagram"
+    ],
+    [
+     "115–155",
+     "Discussion: what to log and what to leave out"
+    ],
+    [
+     "155–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "Your pipeline diagram, a synthetic document set that contains fake personal data",
+   "output": "A first data-flow diagram"
+  },
+  {
+   "n": 30,
+   "week": 8,
+   "title": "Detecting and redacting personal data",
+   "objectives": [
+    "Detect personal data in text with rules and a model",
+    "Redact before text reaches the model or the logs"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: detection methods and their errors"
+    ],
+    [
+     "30–115",
+     "Lab: build a redaction step"
+    ],
+    [
+     "115–155",
+     "Measure missed and wrongly redacted items"
+    ],
+    [
+     "155–180",
+     "Notes"
+    ]
+   ],
+   "materials": "Synthetic documents with fake personal data, a redaction library of your choice",
+   "output": "A redaction step with measured misses"
+  },
+  {
+   "n": 31,
+   "week": 8,
+   "title": "Purpose limits, consent and audit logging",
+   "objectives": [
+    "Enforce a purpose limit in code",
+    "Keep an audit log that does not leak personal data"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: purpose limitation, consent records, audit logs"
+    ],
+    [
+     "30–110",
+     "Lab: add purpose checks and an audit log"
+    ],
+    [
+     "110–155",
+     "Test: try to make the system break its own rules"
+    ],
+    [
+     "155–180",
+     "Notes"
+    ]
+   ],
+   "materials": "Your pipeline",
+   "output": "A pipeline that refuses requests outside its stated purpose"
+  },
+  {
+   "n": 32,
+   "week": 8,
+   "title": "Guardrail tests and the data-flow diagram",
+   "objectives": [
+    "Write tests that prove the guardrails work",
+    "Finish a data-flow diagram a reviewer could follow"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: testing guardrails, including prompt-injection style inputs"
+    ],
+    [
+     "30–90",
+     "Lab: write guardrail tests"
+    ],
+    [
+     "90–135",
+     "Finish the data-flow diagram"
+    ],
+    [
+     "135–170",
+     "Peer review of diagrams"
+    ],
+    [
+     "170–180",
+     "Reflection"
+    ]
+   ],
+   "materials": "pytest, diagram tool",
+   "output": "Guardrail tests and data-flow diagram (the Week 8 deliverable)"
+  },
+  {
+   "n": 33,
+   "week": 9,
+   "title": "Packaging with Docker and configuration",
+   "objectives": [
+    "Write a Dockerfile for your service",
+    "Keep settings and secrets out of the code"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Recap and the question: will it run on another machine?"
+    ],
+    [
+     "15–55",
+     "Concept: images, containers, environment variables"
+    ],
+    [
+     "55–130",
+     "Lab: containerise the service"
+    ],
+    [
+     "130–165",
+     "Fix what breaks"
+    ],
+    [
+     "165–180",
+     "Notes"
+    ]
+   ],
+   "materials": "Docker, your service",
+   "output": "A container that starts with one command"
+  },
+  {
+   "n": 34,
+   "week": 9,
+   "title": "Observability: logs, metrics and traces",
+   "objectives": [
+    "Add structured logs and basic metrics",
+    "Trace one request through the service"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: logs, metrics, traces"
+    ],
+    [
+     "30–110",
+     "Lab: add tracing to the service"
+    ],
+    [
+     "110–150",
+     "Follow one request through every step"
+    ],
+    [
+     "150–180",
+     "Notes"
+    ]
+   ],
+   "materials": "Your containerised service, a tracing library of your choice",
+   "output": "Traces you can read"
+  },
+  {
+   "n": 35,
+   "week": 9,
+   "title": "Cost, limits and the runbook",
+   "objectives": [
+    "Estimate cost per request and set limits",
+    "Write a runbook another person can follow"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: tokens, GPU time, caching, limits"
+    ],
+    [
+     "30–75",
+     "Lab: measure cost per request"
+    ],
+    [
+     "75–145",
+     "Write the runbook: start, stop, health check, common faults"
+    ],
+    [
+     "145–170",
+     "Another learner follows your runbook"
+    ],
+    [
+     "170–180",
+     "Fix the gaps"
+    ]
+   ],
+   "materials": "Your service, runbook template",
+   "output": "A cost estimate and a draft runbook"
+  },
+  {
+   "n": 36,
+   "week": 9,
+   "title": "Reproducible deploy and review",
+   "objectives": [
+    "Deploy from a clean machine using only the runbook",
+    "Review readiness for the capstone"
+   ],
+   "flow": [
+    [
+     "0–70",
+     "Lab: clean deploy on the cloud GPU credits or a fresh laptop setup"
+    ],
+    [
+     "70–110",
+     "Record issues and fix"
+    ],
+    [
+     "110–155",
+     "Capstone briefing and team plan"
+    ],
+    [
+     "155–180",
+     "Questions"
+    ]
+   ],
+   "materials": "Your repository, runbook",
+   "output": "Reproducible deploy and runbook (the Week 9 deliverable)"
+  },
+  {
+   "n": 37,
+   "week": 10,
+   "title": "Capstone briefing and design",
+   "objectives": [
+    "Read the capstone brief and plan the architecture",
+    "List the trade-offs you are making"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Capstone brief: about 500 mixed documents and 30 held-out questions"
+    ],
+    [
+     "30–80",
+     "Design session: architecture on one page"
+    ],
+    [
+     "80–120",
+     "Trade-offs: write three decisions and their alternatives"
+    ],
+    [
+     "120–170",
+     "Start building"
+    ],
+    [
+     "170–180",
+     "Plan check"
+    ]
+   ],
+   "materials": "Capstone document set (synthetic or consented), design template",
+   "output": "A one-page architecture and a work plan"
+  },
+  {
+   "n": 38,
+   "week": 10,
+   "title": "Capstone build 1: retrieval and agent",
+   "objectives": [
+    "Build the ingestion, retrieval and agent flow",
+    "Run a first evaluation"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Stand-up and plan"
+    ],
+    [
+     "10–130",
+     "Build time with trainer questions"
+    ],
+    [
+     "130–165",
+     "First evaluation on a practice subset"
+    ],
+    [
+     "165–180",
+     "Notes"
+    ]
+   ],
+   "materials": "Your repository",
+   "output": "A working first version"
+  },
+  {
+   "n": 39,
+   "week": 10,
+   "title": "Capstone build 2: privacy, evaluation and audit log",
+   "objectives": [
+    "Add privacy controls and the audit log",
+    "Run the evaluation report"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Stand-up"
+    ],
+    [
+     "10–100",
+     "Build time: guardrails, audit log, container"
+    ],
+    [
+     "100–150",
+     "Evaluation report draft"
+    ],
+    [
+     "150–180",
+     "Rehearsal of changes: swap a data source and see what breaks"
+    ]
+   ],
+   "materials": "Your repository, evaluation harness",
+   "output": "Container, eval report draft, privacy design"
+  },
+  {
+   "n": 40,
+   "week": 10,
+   "title": "Perturbed-variant practice and the 30-minute defence",
+   "objectives": [
+    "Explain your design and its trade-offs",
+    "Handle a live change to a data source or requirement and explain its impact and fix"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Final checks"
+    ],
+    [
+     "15–135",
+     "Defence slots: 30 minutes per learner or team, including a live change"
+    ],
+    [
+     "135–165",
+     "Feedback and reflection"
+    ],
+    [
+     "165–180",
+     "How certificate conditions work (told at admission) and next steps"
+    ]
+   ],
+   "materials": "Defence rubric, panel notes sheet",
+   "output": "Capstone and your defence"
+  }
+ ],
+ "assessment": [
+  {
+   "criterion": "Working system and correctness",
+   "marks": 25,
+   "looksLike": "The service runs from a clean start and answers the held-out questions correctly where it should"
+  },
+  {
+   "criterion": "Measurement and evaluation",
+   "marks": 20,
+   "looksLike": "Test sets, metrics and before/after numbers that you can reproduce"
+  },
+  {
+   "criterion": "Privacy and guardrails",
+   "marks": 15,
+   "looksLike": "Personal data is detected and kept out of logs, and tests show the limits hold"
+  },
+  {
+   "criterion": "Engineering practice",
+   "marks": 15,
+   "looksLike": "Tests, container, configuration and a runbook another person can follow"
+  },
+  {
+   "criterion": "Trade-off reasoning",
+   "marks": 15,
+   "looksLike": "You say what you chose, what you gave up and why"
+  },
+  {
+   "criterion": "Live-change defence",
+   "marks": 10,
+   "looksLike": "When the panel changes a data source or requirement, you explain the impact and fix it"
+  }
+ ],
+ "weighting": "Final mark: weekly deliverables 50% (Weeks 1 to 9), capstone and 30-minute defence 50%. Certificate conditions are told at admission.",
+ "portfolio": "Your portfolio holds the load-test report, the tool server and tests, the retrieval eval harness and reports, the benchmark table, the graph and query pack, the agent and its traces, the guardrail tests and data-flow diagram, the runbook, the capstone, your lab log and your AI audit log."
+}

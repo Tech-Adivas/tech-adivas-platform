@@ -1,0 +1,790 @@
+[
+ {
+  "id": "M3-L08",
+  "description": "Build labels and conditional totals with CASE, handle NULL safely with IS NULL, COALESCE and NULLIF, and calculate with dates using date_trunc, EXTRACT and intervals.",
+  "objectives": [
+   "Write CASE expressions to create bands and conditional measures",
+   "Explain how NULL behaves in comparisons, arithmetic and aggregates, and handle it with IS NULL, COALESCE and NULLIF",
+   "Group sales by month with date_trunc and pick out date parts with EXTRACT",
+   "Use date and interval arithmetic with fixed as-of dates"
+  ],
+  "explain": "CASE is SQL's if-then-else. CASE WHEN condition THEN value WHEN condition THEN value ELSE value END checks the conditions from top to bottom and returns the value of the first one that is true. If nothing is true and there is no ELSE, the result is NULL. CASE is how you create labels (a discount band, a price band) and conditional totals: SUM(CASE WHEN payment_method = 'UPI' THEN amount ELSE 0 END) adds only the UPI lines. PostgreSQL also offers a shorter form for the same idea: SUM(amount) FILTER (WHERE payment_method = 'UPI'). You can group by a CASE expression, which is how a business report puts hundreds of values into three or four bands.\n\nNULL means \"unknown or not applicable\". It is not zero and not an empty string. NULL has three rules that surprise beginners. First, any comparison with NULL is unknown, not true or false: NULL = NULL is unknown, so WHERE refund_amount = NULL returns no rows. Use IS NULL and IS NOT NULL. Second, arithmetic with NULL gives NULL: 100 + NULL is NULL. Third, WHERE keeps a row only when the condition is true, so rows where the condition is unknown are dropped without warning.\n\nAggregates skip NULLs. COUNT(column) counts only non-NULL values, while COUNT(*) counts rows. AVG(column) averages the non-NULL values only, so it can differ greatly from the average over all rows. SUM over no rows (or only NULLs) returns NULL, not 0. COALESCE(a, b, ...) returns the first value that is not NULL, so COALESCE(SUM(x), 0) turns an empty sum into 0. NULLIF(a, b) returns NULL when a equals b; it is the standard guard for division: x / NULLIF(y, 0) gives NULL instead of a \"division by zero\" error.\n\nWhere do NULLs come from in the retail database? All the stored columns are declared NOT NULL, so a plain query on one table never shows a NULL. NULLs appear when a LEFT JOIN finds no match: the refund_amount of a sales line without a return is NULL, and the sale_id of a customer without purchases is NULL. This is exactly where COALESCE and the COUNT(column) versus COUNT(*) difference matter. A real business database is messier, and the same tools apply.\n\nDates in PostgreSQL have their own arithmetic. date_trunc('month', order_date) cuts a date down to the first day of its month; the result is a timestamp, so add ::date for a clean date. EXTRACT(YEAR FROM order_date) and EXTRACT(MONTH FROM order_date) return the number of the part, and EXTRACT(ISODOW FROM order_date) returns the weekday as 1 for Monday to 7 for Sunday (the calendar table's day_of_week uses the same numbering). Subtracting two dates gives a number of days: DATE '2025-12-31' - DATE '2025-12-01' is 30. Adding an INTERVAL moves a date by a period: order_date + INTERVAL '7 days'. The result of date plus interval is a timestamp, so cast it back with ::date when you need a date.\n\nAvoid CURRENT_DATE inside a report that you must be able to reproduce. A query that depends on today's date gives a different answer tomorrow. Write an explicit as-of date such as DATE '2025-12-31' and state it in the report title.",
+  "topics": [
+   {
+    "title": "CASE and conditional totals",
+    "points": [
+     "CASE WHEN ... THEN ... ELSE ... END returns the first true branch; add ELSE or you get NULL.",
+     "Group by a CASE expression to create bands (for example discount bands).",
+     "SUM(CASE WHEN ... THEN amount ELSE 0 END) and SUM(amount) FILTER (WHERE ...) give conditional totals."
+    ]
+   },
+   {
+    "title": "NULL",
+    "points": [
+     "Use IS NULL / IS NOT NULL; never = NULL.",
+     "COUNT(*) counts rows, COUNT(col) counts non-NULL values, AVG(col) ignores NULLs, SUM of nothing is NULL.",
+     "COALESCE(x, 0) replaces NULL; NULLIF(y, 0) prevents division by zero.",
+     "In this database NULLs appear through LEFT JOIN, for example refund_amount on sales lines with no return."
+    ]
+   },
+   {
+    "title": "Dates and intervals",
+    "points": [
+     "date_trunc('month', d)::date is the first day of the month; EXTRACT(part FROM d) gives year, month, quarter or ISO weekday.",
+     "date - date gives days; date + INTERVAL '1 month' gives a timestamp, cast with ::date.",
+     "Use fixed as-of dates, not CURRENT_DATE, in reports you want to reproduce."
+    ]
+   }
+  ],
+  "realWorld": "Finance at Tamarind Lane Retail asks for three things. A discount-band report: how many lines and how much sales were sold at no discount, up to 10% and above 10%. The finance team knows {{n:discount_lines_gt0}} lines carry some discount, and the bands must agree with that. A refund view that does not ignore sales without returns: average refund per returned line is a different number from average refund per sale line. And a monthly summary for the last quarter of 2025, where November must show {{inr:month.2025-11.sales}}. Each request needs CASE, NULL handling or date functions, and each has a figure to verify against.",
+  "steps": [
+   "Run the discount-band query. Add the two discounted bands and compare with {{n:discount_lines_gt0}}; add all three line counts and compare with {{n:rows.sales}}.",
+   "Change the band edges (for example make 10% fall in its own band) and re-run. Check that the three or four bands still add up to {{n:rows.sales}} lines.",
+   "Run the LEFT JOIN NULL query. Write down the three different counts (all lines, returned lines, lines without return) and explain each.",
+   "Compare AVG(r.refund_amount) with AVG(COALESCE(r.refund_amount, 0)). Say in words what question each answers.",
+   "Run the EXTRACT query for the last quarter of 2025 and read the year, month, first and last sale day for each month.",
+   "Run the date_trunc and interval query and check the month_end column by hand for one month.",
+   "Compute the number of distinct orders in the 30 days ending on 2025-12-31 with date arithmetic and compare with {{sql:m3_orders_last30}}."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "CASE: discount bands with lines and sales",
+    "code": "SELECT CASE\n         WHEN discount_pct = 0  THEN '1 No discount'\n         WHEN discount_pct <= 10 THEN '2 Up to 10%'\n         ELSE                         '3 Above 10%'\n       END AS discount_band,\n       COUNT(*) AS lines,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS sales\nFROM sales\nGROUP BY 1\nORDER BY 1;",
+    "note": "GROUP BY 1 means \"group by the first SELECT column\", here the CASE result. The leading numbers keep the bands in order. The two discounted bands together hold {{n:discount_lines_gt0}} lines, and all three hold {{n:rows.sales}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "NULL from a LEFT JOIN: COUNT, COALESCE and AVG",
+    "code": "SELECT COUNT(*)                                   AS all_lines,\n       COUNT(r.return_id)                          AS returned_lines,\n       COUNT(*) - COUNT(r.return_id)               AS lines_without_return,\n       ROUND(COALESCE(SUM(r.refund_amount), 0), 2) AS total_refunds,\n       ROUND(AVG(r.refund_amount), 2)              AS avg_per_returned_line,\n       ROUND(AVG(COALESCE(r.refund_amount, 0)), 2) AS avg_per_sales_line\nFROM sales s\nLEFT JOIN returns r ON r.sale_id = s.sale_id;",
+    "note": "COUNT(r.return_id) skips the NULLs, so it counts the {{n:returns.count}} returns. Total refunds equal {{inr:returns.refunds}}. AVG(r.refund_amount) ignores the NULLs and is much larger than the average over all {{n:rows.sales}} lines.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "EXTRACT: year and month parts, last quarter of 2025",
+    "code": "SELECT EXTRACT(YEAR FROM order_date)::int  AS yr,\n       EXTRACT(MONTH FROM order_date)::int AS mth,\n       COUNT(DISTINCT order_id)            AS orders,\n       MIN(order_date)                     AS first_sale_day,\n       MAX(order_date)                     AS last_sale_day\nFROM sales\nWHERE order_date >= DATE '2025-10-01'\n  AND order_date <  DATE '2026-01-01'\nGROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date)\nORDER BY yr, mth;",
+    "note": "EXTRACT returns a number, so ::int gives a plain integer. November 2025 should show {{n:month.2025-11.orders}} orders.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "date_trunc and intervals: month start and month end",
+    "code": "SELECT date_trunc('month', order_date)::date AS month_start,\n       (date_trunc('month', order_date)::date\n         + INTERVAL '1 month' - INTERVAL '1 day')::date AS month_end,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS sales\nFROM sales\nWHERE order_date >= DATE '2025-10-01'\n  AND order_date <  DATE '2026-01-01'\nGROUP BY date_trunc('month', order_date)\nORDER BY month_start;",
+    "note": "Adding one month to the first day and taking away one day gives the last day of the month. November shows {{inr:month.2025-11.sales}} and December {{inr:month.2025-12.sales}}.",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "Question: how many distinct orders were placed in the 30 days ending on 31 December 2025 (inclusive)? A trainee writes WHERE order_date > CURRENT_DATE - 30. Why is that a poor choice, and what is the reproducible version?",
+   "solution": "CURRENT_DATE changes every day, so the same query gives a different answer next week, and today (the real date) it may fall far outside the data and return 0 rows. State the as-of date: SELECT COUNT(DISTINCT order_id) FROM sales WHERE order_date > DATE '2025-12-31' - 30 AND order_date <= DATE '2025-12-31'. A date minus an integer is a date, so DATE '2025-12-31' - 30 is 1 December 2025, and \"greater than\" it, up to and including 31 December, covers exactly 30 days (2 to 31 December). The result is {{sql:m3_orders_last30}} orders. Always say whether the window includes both end dates; here the lower end is excluded and the upper end is included."
+  },
+  "mistakes": [
+   "Writing WHERE refund_amount = NULL. It never matches; use IS NULL.",
+   "Using AVG on a column with NULLs and not noticing it ignores them. Say clearly whether you want the average of returned lines or of all lines.",
+   "Forgetting ELSE in CASE, so unmatched rows silently become NULL and drop out of totals.",
+   "Putting CASE conditions in the wrong order. The first true condition wins, so WHEN discount_pct <= 10 placed before WHEN discount_pct = 0 swallows the zero-discount lines.",
+   "Using CURRENT_DATE in a report that must be reproducible, or grouping by month name so that two years merge."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "ERROR: division by zero.",
+    "fix": "Some group has a zero denominator. Write numerator / NULLIF(denominator, 0), which returns NULL for those groups, and decide how to show them."
+   },
+   {
+    "problem": "GROUP BY with EXTRACT gives \"column must appear in the GROUP BY clause\".",
+    "fix": "Group by the same expression you select, or use the position (GROUP BY 1, 2)."
+   },
+   {
+    "problem": "A date_trunc result shows a time such as 00:00:00 or a time zone.",
+    "fix": "date_trunc returns a timestamp; add ::date to show only the date."
+   }
+  ],
+  "practice": [
+   "Create price bands on sales.unit_price (under 500, 500 to 1999, 2000 and above) with CASE. Show the line count and sales per band and check that the bands add up to {{inr:all.sales}}.",
+   "For 2025 show, per weekday (EXTRACT(ISODOW ...)), the number of distinct orders. Make the weekday readable with TO_CHAR(order_date, 'FMDay').",
+   "Using SUM(...) FILTER (WHERE payment_method = 'UPI') compute UPI sales and check the UPI line count against the facts ({{n:payment.UPI}} lines).",
+   "Write a query that returns the first and last day of each month of 2024 using date_trunc and an interval."
+  ],
+  "takeaways": [
+   "CASE builds bands and conditional totals; the first true condition wins and a missing ELSE gives NULL.",
+   "NULL is unknown: use IS NULL, COALESCE and NULLIF; remember COUNT(col) and AVG(col) skip NULLs.",
+   "In this database NULLs come from LEFT JOINs.",
+   "date_trunc, EXTRACT and intervals do calendar work; use fixed as-of dates for reproducible reports."
+  ],
+  "selfCheck": [
+   {
+    "q": "Why does WHERE refund_amount = NULL return no rows?",
+    "a": "Comparing anything with NULL gives unknown, never true; the correct test is IS NULL."
+   },
+   {
+    "q": "After a LEFT JOIN from sales to returns, what is COUNT(r.return_id) and why is it different from COUNT(*)?",
+    "a": "It is {{n:returns.count}}, because COUNT(column) skips the NULLs of lines without a return, while COUNT(*) counts all {{n:rows.sales}} lines."
+   },
+   {
+    "q": "What does date_trunc('month', DATE '2025-11-17')::date return?",
+    "a": "2025-11-01, the first day of the month."
+   }
+  ],
+  "completion": "You ran the CASE, NULL and date queries, checked the band line counts against {{n:rows.sales}} lines, and reproduced the 30-day order count with an explicit as-of date.",
+  "datasets": [
+   "DS-06"
+  ]
+ },
+ {
+  "id": "M3-L09",
+  "description": "Use scalar, list and derived-table subqueries and common table expressions to break a hard question into readable steps, and avoid the NOT IN and fan-out traps.",
+  "objectives": [
+   "Write a scalar subquery and an IN or EXISTS subquery",
+   "Rewrite a nested query as one or more CTEs with WITH",
+   "Use a CTE to aggregate before joining so that totals are not inflated",
+   "Explain why NOT IN can return no rows when the list contains NULL"
+  ],
+  "explain": "A subquery is a SELECT inside another query. It lets you answer a question in two steps in one statement. A scalar subquery returns a single value and can be used wherever a value is allowed: WHERE amount > (SELECT AVG(amount) FROM ...). A list subquery returns one column and is used with IN: WHERE customer_id IN (SELECT customer_id FROM sales WHERE ...). An EXISTS subquery returns true if the inner query finds at least one row; it is often the clearest way to say \"customers who have at least one sale\" (EXISTS) or \"none\" (NOT EXISTS). A subquery in the FROM clause is called a derived table; older PostgreSQL versions (15 and earlier) require an alias for it and newer ones allow it, but always add one for readability.\n\nSubqueries can become hard to read when nested three deep. A common table expression, CTE, gives each step a name. You write WITH step_name AS (SELECT ...) and then use step_name like a table in the main query. You can chain several: WITH a AS (...), b AS (SELECT ... FROM a) SELECT ... FROM b. A CTE exists only for the duration of that one statement; it is not stored in the database. Think of CTEs as paragraphs in an explanation: each does one job, and the final SELECT ties them together.\n\nCTEs are the cleanest cure for fan-out. Suppose you want each line next to its order total. Aggregating first, in a CTE (one row per order), and then joining gives you one order total per order, not one per line. The rule is: aggregate to the grain you need, then join. The opposite order, joining first and aggregating later, often counts the same value several times.\n\nThe NOT IN trap deserves its own warning. x NOT IN (list) means x differs from every item. If the list contains a NULL, then x <> NULL is unknown, so the whole condition is never true and the query returns no rows at all. 5 NOT IN (1, NULL) is not true. NOT EXISTS has no such problem, which is why it is the safe choice for \"has no match\". The LEFT JOIN with IS NULL anti-join from Lesson M3-L06 is also safe.\n\nWhich tool do you choose? Use a scalar subquery for a single benchmark number (an average, a company total). Use IN or EXISTS to filter by membership. Use a CTE when the logic has more than one step or when you need the same intermediate result twice. Performance rarely matters at this data size, so choose the version that a colleague can read.",
+  "topics": [
+   {
+    "title": "Subquery types",
+    "points": [
+     "Scalar: returns one value, for example the average line amount, used in a comparison.",
+     "List: one column used with IN; EXISTS tests whether any row matches.",
+     "Derived table: a subquery in FROM; it needs an alias."
+    ]
+   },
+   {
+    "title": "Common table expressions",
+    "points": [
+     "WITH name AS (SELECT ...) defines a named step; chain steps separated by commas.",
+     "A CTE lives only for one statement.",
+     "Aggregate in a CTE first, then join: this prevents fan-out."
+    ]
+   },
+   {
+    "title": "Safe \"no match\" logic",
+    "points": [
+     "NOT EXISTS and LEFT JOIN ... IS NULL are safe.",
+     "NOT IN returns nothing if the list has a NULL; avoid it unless the column is NOT NULL.",
+     "Check the answer against another method, for example the {{n:customers_never_bought}} customers who never bought."
+    ]
+   }
+  ],
+  "realWorld": "The category manager of Tamarind Lane Retail asks: \"Which sales lines are above the average line value?\" and \"What share of company sales does each branch bring?\" The first needs a scalar subquery for the average. The second needs a branch total divided by the company total, which is easiest with a CTE: one step totals sales per branch, the next divides by the company total. The company total must come back as {{inr:all.sales}}, and the average order value in an order-level CTE must match the known {{inr:all.aov}}.",
+  "steps": [
+   "Run the scalar-subquery example, then run the inner SELECT AVG(...) alone and note the average line amount it returns.",
+   "Run the NOT EXISTS example. It must return {{n:customers_never_bought}} customers; compare with the LEFT JOIN result from Lesson M3-L06.",
+   "Run the branch share CTE example. Check that the five shares add up to 100.00 and that the sales add up to {{inr:all.sales}}.",
+   "Run the order-level CTE. Check that the average order value equals {{inr:all.aov}}.",
+   "Rewrite the branch share query with a derived table in FROM instead of a CTE and confirm it gives the same result.",
+   "Break the NOT IN rule on paper: evaluate 5 NOT IN (1, NULL) and say why it is not true."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "Scalar subquery: lines above the average line amount",
+    "code": "SELECT COUNT(*) AS lines_above_average\nFROM sales\nWHERE quantity * unit_price * (100 - discount_pct) / 100.0 >\n      (SELECT AVG(quantity * unit_price * (100 - discount_pct) / 100.0) FROM sales);",
+    "note": "The inner query returns one number, the average line amount over all {{n:rows.sales}} lines. The outer query counts lines above it.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "NOT EXISTS: customers with no sales",
+    "code": "SELECT c.customer_id, c.segment\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM sales s WHERE s.customer_id = c.customer_id\n)\nORDER BY c.customer_id;",
+    "note": "The inner query is correlated: it uses c.customer_id from the outer row. Result: {{n:customers_never_bought}} customers, the same as the LEFT JOIN anti-join.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "CTE: branch sales and share of the company total",
+    "code": "WITH branch_sales AS (\n  SELECT branch_id,\n         SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS sales\n  FROM sales\n  GROUP BY branch_id\n)\nSELECT b.branch_name,\n       ROUND(bs.sales, 2) AS sales,\n       ROUND(100.0 * bs.sales / (SELECT SUM(sales) FROM branch_sales), 2) AS share_pct\nFROM branch_sales bs\nJOIN branches b ON b.branch_id = bs.branch_id\nORDER BY bs.sales DESC;",
+    "note": "Step 1 totals sales per branch; step 2 divides each by the total of step 1. Chennai {{inr:branch.Chennai.sales}}. The share column adds up to 100.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "CTE at order grain: average order value",
+    "code": "WITH order_totals AS (\n  SELECT order_id,\n         SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS order_value\n  FROM sales\n  GROUP BY order_id\n)\nSELECT COUNT(*) AS orders,\n       ROUND(AVG(order_value), 2) AS average_order_value,\n       COUNT(*) FILTER (WHERE order_value > (SELECT AVG(order_value) FROM order_totals)) AS orders_above_average\nFROM order_totals;",
+    "note": "One row per order, so COUNT(*) is the order count ({{n:all.orders}}) and AVG is the average order value ({{inr:all.aov}}).",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "The marketing analyst writes: SELECT customer_id FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM returns_log). Suppose returns_log.customer_id contains one NULL. What does the query return, and what should she use?",
+   "solution": "It returns no rows. For every customer, customer_id NOT IN (..., NULL) requires customer_id <> NULL, which is unknown, so the condition is never true. The result looks like \"everyone has returned something\", which is false. Use NOT EXISTS: WHERE NOT EXISTS (SELECT 1 FROM returns_log l WHERE l.customer_id = customers.customer_id), or a LEFT JOIN with IS NULL. Both treat the NULL row as a non-match for every customer, so the answer is correct. Check by running a second method and comparing the row counts."
+  },
+  "mistakes": [
+   "Using NOT IN with a column that may contain NULL.",
+   "Forgetting the alias on a derived table in FROM; older PostgreSQL versions (15 and earlier) require one and newer ones allow it, but always add one for readability.",
+   "Joining lines to an order-level result and then summing the order-level value, which counts it once per line.",
+   "Nesting subqueries three or four levels deep when a CTE would show the steps clearly.",
+   "Assuming a CTE is saved. It exists only inside the one statement."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "ERROR: more than one row returned by a subquery used as an expression.",
+    "fix": "A scalar subquery must return exactly one row and one column. Add an aggregate such as AVG or MAX, or use IN if you want a list."
+   },
+   {
+    "problem": "ERROR: subquery in FROM must have an alias (PostgreSQL 15 and earlier).",
+    "fix": "Add an alias after the closing bracket, for example ) AS t, or turn the subquery into a CTE."
+   },
+   {
+    "problem": "Your NOT EXISTS query returns every customer.",
+    "fix": "The inner query is missing its link to the outer row. Add WHERE s.customer_id = c.customer_id inside the subquery."
+   }
+  ],
+  "practice": [
+   "Rewrite the NOT EXISTS example with a LEFT JOIN and IS NULL, and confirm both return the same customers.",
+   "Write a CTE that gives the total sales per product_id, then list the five products with the highest total (join to products to show the name).",
+   "Using a scalar subquery, list the branch_id values whose 2025 sales are above the average 2025 branch sales (two CTE steps: total per branch, then compare with the average of those totals)."
+  ],
+  "takeaways": [
+   "A subquery answers a smaller question inside a bigger one; a CTE gives each step a name.",
+   "Aggregate to the grain you need, then join, to avoid fan-out.",
+   "NOT EXISTS is safe for \"no match\"; NOT IN breaks if the list contains NULL.",
+   "Check the result with a second method: the never-bought count is {{n:customers_never_bought}} by either route."
+  ],
+  "selfCheck": [
+   {
+    "q": "What does a scalar subquery return?",
+    "a": "Exactly one value (one row, one column), so it can be used like a number in a comparison."
+   },
+   {
+    "q": "Why is NOT EXISTS safer than NOT IN?",
+    "a": "NOT IN returns no rows if the list contains NULL; NOT EXISTS only checks whether a matching row exists."
+   },
+   {
+    "q": "In the order-level CTE, what must COUNT(*) equal?",
+    "a": "{{n:all.orders}}, because the CTE has one row per order."
+   }
+  ],
+  "completion": "You ran the four examples, rewrote one subquery as a CTE, and confirmed the never-bought customer count and the average order value against the known figures.",
+  "datasets": [
+   "DS-06"
+  ]
+ },
+ {
+  "id": "M3-L10",
+  "description": "Use window functions ROW_NUMBER, RANK, SUM OVER and LAG to rank, accumulate and compare rows without collapsing them, and verify the results against known totals.",
+  "objectives": [
+   "Explain the difference between GROUP BY and a window function",
+   "Use PARTITION BY and ORDER BY inside OVER for ranking and running totals",
+   "Choose between ROW_NUMBER, RANK and DENSE_RANK when values tie",
+   "Use LAG to compare a month with the previous month and verify a running total"
+  ],
+  "explain": "GROUP BY collapses rows: thousands of sales lines become five branch rows. A window function computes a value across a set of related rows but keeps every row. You write it as function(...) OVER (PARTITION BY ... ORDER BY ...). PARTITION BY splits the rows into windows (like groups, but nothing is collapsed). ORDER BY inside OVER sets the order within each window. An empty OVER () means \"all rows in one window\".\n\nRanking functions number rows. ROW_NUMBER() gives 1, 2, 3, ... with no ties: if two rows tie on the ORDER BY value, one of them still gets the lower number, so add a tie-breaker. RANK() gives tied rows the same rank and skips numbers after a tie: 1, 1, 1, 4. DENSE_RANK() gives tied rows the same rank without skipping: 1, 1, 1, 2. Which one is right depends on the question. \"Top 3 products per category\" usually wants ROW_NUMBER (exactly three rows per category). \"Rank of each branch\" usually wants RANK.\n\nAn aggregate used with OVER becomes a running or windowed calculation. SUM(sales) OVER (ORDER BY month_start) gives a running total: each row adds up all rows from the first to the current one. This is how a year-to-date figure is built. SUM(sales) OVER () repeats the grand total on every row, which is handy for percentage of total. LAG(sales) OVER (ORDER BY month_start) gives the previous row's value (the previous month), and LEAD gives the next. The first row has no previous row, so LAG returns NULL there. Month-on-month change is (this month minus previous month) divided by the previous month.\n\nTwo rules matter. Window functions are calculated after WHERE, GROUP BY and HAVING, so you can window over grouped results and you can even write SUM(SUM(x)) OVER (...). But you cannot use a window function directly in WHERE. To filter on a rank, compute it in a CTE or subquery, then filter in the outer query: WHERE rn = 1. And a window with ORDER BY and no frame clause treats rows that tie on the ORDER BY value as peers and includes all of them in the running total, which is another reason to order by a unique column such as the month.\n\nVerify window results like any other. A running total at its last row must equal the plain total. A ranking must give one row per partition when you filter rn = 1. Compare the monthly series with the monthly facts.",
+  "topics": [
+   {
+    "title": "Window versus GROUP BY",
+    "points": [
+     "GROUP BY collapses rows; OVER keeps every row and adds a calculated column.",
+     "PARTITION BY defines the window groups; ORDER BY inside OVER sets the order.",
+     "You cannot filter on a window function in WHERE; use a CTE and filter the result."
+    ]
+   },
+   {
+    "title": "Ranking: ROW_NUMBER, RANK, DENSE_RANK",
+    "points": [
+     "ROW_NUMBER: unique numbers, ties broken arbitrarily unless you add a tie-breaker.",
+     "RANK: ties share a rank and the next rank is skipped (1, 1, 1, 4).",
+     "DENSE_RANK: ties share a rank and no number is skipped (1, 1, 1, 2)."
+    ]
+   },
+   {
+    "title": "Running totals and LAG",
+    "points": [
+     "SUM(x) OVER (ORDER BY month) is a running total; the last row equals the plain total.",
+     "LAG(x) OVER (ORDER BY month) is the previous month; the first month has NULL.",
+     "MoM % = 100.0 * (current - previous) / previous, with the previous month from LAG."
+    ]
+   }
+  ],
+  "realWorld": "The CEO of Tamarind Lane Retail wants three views from the 2025 data: how this month compares with last month, how sales have built up since January, and the best-selling product in each category. December 2025 against November is {{pct:mom_dec_vs_nov_2025_pct}}. The year-to-date figure at the end of November is {{inr:ytd_2025_nov}}, and at the end of December it equals the full-year sales {{inr:y2025.sales}}. The best product overall is {{raw:top_products.0.name}} with {{inr:top_products.0.sales}}. All three are window-function questions, and all three can be verified against these numbers.",
+  "steps": [
+   "Run the LAG example and read the prev_month column. Say why September has a previous month although the result starts in September.",
+   "Check the December mom_pct against {{pct:mom_dec_vs_nov_2025_pct}}.",
+   "Run the running total example. Check that the November row shows {{inr:ytd_2025_nov}} and the December row shows {{inr:y2025.sales}}.",
+   "Run the top-product-per-category query. Check that it returns one row per category and that Electronics shows {{raw:top_products.0.name}}.",
+   "Run the tie example for customers and explain the difference between row_no, rnk and dense_rnk for the customers with the same order count.",
+   "Change PARTITION BY category to PARTITION BY nothing (remove it) and see how the ranking changes."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "LAG: month-on-month change, September to December 2025",
+    "code": "WITH monthly AS (\n  SELECT date_trunc('month', order_date)::date AS month_start,\n         SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS sales\n  FROM sales\n  WHERE order_date >= DATE '2025-08-01'\n    AND order_date <  DATE '2026-01-01'\n  GROUP BY date_trunc('month', order_date)\n), compared AS (\n  SELECT month_start, sales,\n         LAG(sales) OVER (ORDER BY month_start) AS prev_sales\n  FROM monthly\n)\nSELECT month_start,\n       ROUND(sales, 2)      AS sales,\n       ROUND(prev_sales, 2) AS prev_month,\n       ROUND(100.0 * (sales - prev_sales) / prev_sales, 2) AS mom_pct\nFROM compared\nWHERE month_start >= DATE '2025-09-01'\nORDER BY month_start;",
+    "note": "The CTE starts in August so that September has a previous month; the final WHERE hides August. December shows {{pct:mom_dec_vs_nov_2025_pct}} against November.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "SUM OVER: running total for 2025 (year to date)",
+    "code": "WITH monthly AS (\n  SELECT date_trunc('month', order_date)::date AS month_start,\n         SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS sales\n  FROM sales\n  WHERE order_date >= DATE '2025-01-01'\n    AND order_date <  DATE '2026-01-01'\n  GROUP BY date_trunc('month', order_date)\n), running AS (\n  SELECT month_start, sales,\n         SUM(sales) OVER (ORDER BY month_start) AS ytd_sales\n  FROM monthly\n)\nSELECT month_start,\n       ROUND(sales, 2)     AS sales,\n       ROUND(ytd_sales, 2) AS ytd_sales\nFROM running\nWHERE month_start >= DATE '2025-10-01'\nORDER BY month_start;",
+    "note": "Each ytd_sales adds all months from January up to that row. The November row equals {{inr:ytd_2025_nov}}; the December row equals the 2025 total {{inr:y2025.sales}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "ROW_NUMBER with PARTITION BY: best product in each category",
+    "code": "WITH product_sales AS (\n  SELECT p.category, p.product_name,\n         SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) AS sales\n  FROM sales s\n  JOIN products p ON p.product_id = s.product_id\n  GROUP BY p.category, p.product_name\n), ranked AS (\n  SELECT category, product_name, sales,\n         ROW_NUMBER() OVER (PARTITION BY category ORDER BY sales DESC, product_name) AS rn\n  FROM product_sales\n)\nSELECT category, product_name, ROUND(sales, 2) AS sales\nFROM ranked\nWHERE rn = 1\nORDER BY sales DESC;",
+    "note": "The window restarts for each category. Filtering rn = 1 in the outer query keeps one product per category. The first row is {{raw:top_products.0.name}}, {{inr:top_products.0.sales}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "ROW_NUMBER, RANK and DENSE_RANK with ties",
+    "code": "SELECT customer_id,\n       COUNT(DISTINCT order_id) AS orders,\n       ROW_NUMBER() OVER (ORDER BY COUNT(DISTINCT order_id) DESC, customer_id) AS row_no,\n       RANK()       OVER (ORDER BY COUNT(DISTINCT order_id) DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY COUNT(DISTINCT order_id) DESC) AS dense_rnk\nFROM sales\nGROUP BY customer_id\nORDER BY row_no\nLIMIT 7;",
+    "note": "Customers with the same order count get the same RANK and DENSE_RANK, while ROW_NUMBER keeps counting. After a tie RANK skips numbers and DENSE_RANK does not.",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "The merchandising head wants the top 2 products per category, not the top 1. A colleague tries WHERE ROW_NUMBER() OVER (PARTITION BY category ORDER BY sales DESC) <= 2 and gets an error. Explain the error and give the fix in words.",
+   "solution": "Window functions are evaluated after WHERE, so they cannot appear in WHERE. Compute the number in a CTE or subquery (as the \"ranked\" step in the lesson) with the alias rn, then filter in the outer query with WHERE rn <= 2. Use ROW_NUMBER if you need exactly two products per category even when sales tie; use RANK if you want to include every product that ties for second place. Check the result: each category must have two rows (or more with RANK and ties), and the first row of Electronics must be the same product as in the top-1 result."
+  },
+  "mistakes": [
+   "Using a window function in WHERE or HAVING. Put it in a CTE and filter outside.",
+   "Using ROW_NUMBER without a tie-breaker, so the same query can return a different row from tied rows on another run.",
+   "Forgetting that LAG returns NULL on the first row, which makes the first month-on-month change NULL.",
+   "Reading a running total with ORDER BY on a non-unique column; tied rows are added together.",
+   "Mixing up RANK and DENSE_RANK when reporting \"the third best\"."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "ERROR: window functions are not allowed in WHERE.",
+    "fix": "Compute the window function in a CTE or subquery and filter the alias in the outer query."
+   },
+   {
+    "problem": "The running total decreases or jumps oddly.",
+    "fix": "Check the ORDER BY inside OVER. It must order the rows in the sequence you want accumulated (month_start), and the rows must be one per period."
+   },
+   {
+    "problem": "mom_pct is NULL for the first month.",
+    "fix": "This is expected: there is no previous month. Include the extra earlier month in the CTE and filter it out in the final SELECT, as the example does."
+   }
+  ],
+  "practice": [
+   "For 2025, show each branch's monthly sales and its percentage of the month's company total (use SUM(...) OVER (PARTITION BY month_start)).",
+   "Rank the five branches by 2025 sales with RANK(), and show the gap to the first branch.",
+   "List the top 3 products per category in 2025, using ROW_NUMBER and a CTE.",
+   "For Madurai only, show monthly sales for 2025 with the previous month and the difference in rupees."
+  ],
+  "takeaways": [
+   "A window function adds a calculation across related rows without collapsing them.",
+   "ROW_NUMBER is unique, RANK skips after ties, DENSE_RANK does not.",
+   "A running total's last row must equal the plain total: December YTD is {{inr:y2025.sales}}.",
+   "Filter on a window result only through a CTE or subquery."
+  ],
+  "selfCheck": [
+   {
+    "q": "What does LAG(sales) OVER (ORDER BY month_start) return for the earliest month in the data?",
+    "a": "NULL, because there is no previous row."
+   },
+   {
+    "q": "Three customers tie for first place. What are their RANK values and what is the next customer's RANK?",
+    "a": "All three have RANK 1 and the next customer has RANK 4; DENSE_RANK would give 2."
+   },
+   {
+    "q": "How can you verify a running total?",
+    "a": "Its last row must equal the plain SUM for the same period; for 2025 the December row is {{inr:y2025.sales}}."
+   }
+  ],
+  "completion": "You ran the four window examples and confirmed the November year-to-date figure, the December running total and the December month-on-month change against the known values.",
+  "datasets": [
+   "DS-06"
+  ]
+ },
+ {
+  "id": "M3-L11",
+  "description": "Build business reporting queries and verify them with a routine: row counts before and after joins, control totals, parts-add-up checks and fan-out detection.",
+  "objectives": [
+   "Structure a reporting query with a clear grain, filters, measure definitions and readable layout",
+   "Check row counts before and after each join and reconcile a total with a known figure",
+   "Detect and explain a fan-out error that inflates a total",
+   "Apply a written verification checklist to any query, including one produced by an AI tool"
+  ],
+  "explain": "A report query is a promise: \"this number means this, for this period, for these rows\". Before you write it, fix four things in words. The grain: one row per what (branch, month, product)? The measure: how exactly is it calculated? For sales, always quantity * unit_price * (100 - discount_pct) / 100.0, summed and rounded with ROUND(...,2). The scope: which dates and which filters? And the as-of: if you use dates, write them as fixed dates, never CURRENT_DATE. Then write the query in a readable layout: one clause per line, a short comment at the top saying what it reports, meaningful aliases, and an ORDER BY so the output is repeatable.\n\nVerification is not optional. A wrong query rarely fails; it returns a plausible number. Use the verification ladder, in this order. Step 1, row counts: before a join, count the rows you must preserve; after the join, count again. For many-to-one joins (sales to products, sales to branches) the count must not change. Step 2, control total: compute the headline figure in the simplest possible way (one table, no joins) and compare it with the report's total. For Tamarind Lane the control total of all sales is {{inr:all.sales}}, of 2025 it is {{inr:y2025.sales}}. Step 3, parts add up: branch rows, category rows or monthly rows must sum to the total. Be careful with distinct counts. Orders by branch add up to the company's orders because an order belongs to one branch, but customers by branch do not, because a customer can shop at several branches. Step 4, spot check: take one row (one month, one branch) and recompute it by a different route. Step 5, edge cases: the first and last day of the period, a branch with no sales, a product with no sales.\n\nThe most dangerous error is fan-out. It happens when a join repeats a row and you then sum a value that belongs to the repeated row. Suppose you compute each order's total in a CTE (one row per order) and join it back to the sales lines to show it next to each line. Every order total now appears once per line. Summing it gives a number far above the true total, the row count stays at {{n:rows.sales}} here, so row counts alone will not catch it; the control total does, and so does the question: is the column I am summing repeated across rows of the same order ({{n:rows.sales}} rows, {{n:all.orders}} orders)? Fan-out has three signs: a total above the control total, a row count that grew after a one-to-many join, and a SUM of a column that is constant within a group.\n\nThe opposite error is lost rows. An INNER JOIN to a table that does not cover all rows (such as returns) silently removes the rest. A LEFT JOIN on a one-to-many table (a sale with two returns) would repeat the sale. Both are caught by the ladder.\n\nWhen an AI tool drafts a query for you, treat it like a query from a stranger. It may use the wrong amount formula, the wrong join type or a column that does not exist, and it can sound sure about all three. Run it, apply the same ladder, and never paste real customer data or confidential company tables into a public AI tool; describe the schema instead. Finally, write down what you checked. A report with a small \"checks passed\" note is one that a manager can trust.",
+  "topics": [
+   {
+    "title": "Shape of a good report query",
+    "points": [
+     "State the grain, the measure, the scope and the as-of date before writing SQL.",
+     "Header comment, one clause per line, clear aliases, explicit ORDER BY.",
+     "Amount: quantity * unit_price * (100 - discount_pct) / 100.0 inside SUM, wrapped in ROUND(...,2)."
+    ]
+   },
+   {
+    "title": "The verification ladder",
+    "points": [
+     "Row counts before and after each join.",
+     "Control total from the simplest query; parts must add to the whole (watch distinct counts).",
+     "Spot-check one row by another route; test edge dates and empty groups."
+    ]
+   },
+   {
+    "title": "Fan-out and lost rows",
+    "points": [
+     "Fan-out: a join repeats rows, so SUM of a repeated column is inflated.",
+     "Lost rows: INNER JOIN drops unmatched rows; use LEFT JOIN to keep the base table.",
+     "Aggregate to the right grain before joining."
+    ]
+   },
+   {
+    "title": "Checking AI-drafted SQL",
+    "points": [
+     "Run it and apply the same ladder; do not trust it because it ran without error.",
+     "Describe the schema to an AI tool instead of pasting real customer or company data."
+    ]
+   }
+  ],
+  "realWorld": "Tamarind Lane's finance manager receives two versions of \"2025 net sales by branch\" from two analysts and the numbers differ. One analyst joined sales lines to an order-level table and summed the order totals; the other summed line amounts directly. The correct total of all sales is {{inr:all.sales}}. The first analyst's figure comes out at {{sqlinr:m3_fanout_total}}, because every order total was counted once per line. The control-total check would have shown the problem at once: the report total is about double {{inr:all.sales}}. The row count stays at {{n:rows.sales}} because each line matches one order total, so also ask whether the column you sum is repeated within each order ({{n:all.orders}} orders against {{n:rows.sales}} rows). Net sales after refunds must read {{inr:returns.net_sales}}.",
+  "steps": [
+   "Write the four fixed points for your report in one sentence each: grain, measure, scope, as-of.",
+   "Run the control-total query first (the simplest version) and write down the figure.",
+   "Run the three-join query and compare its row count and total with the control total. They must be identical.",
+   "Run the fan-out example. Compare its total with the control total and explain the difference in words.",
+   "Run the category by year report. Add up each year column and compare with {{inr:y2024.sales}} and {{inr:y2025.sales}}.",
+   "Run the refund percentage report and check that the refund column adds up to {{inr:returns.refunds}}.",
+   "Write a five-line verification note (checks run and results) to attach to the report."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "Row count and total before and after three joins",
+    "code": "SELECT (SELECT COUNT(*) FROM sales) AS lines_before,\n       COUNT(*) AS lines_after_joins,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS sales_after_joins\nFROM sales s\nJOIN branches  b ON b.branch_id   = s.branch_id\nJOIN products  p ON p.product_id  = s.product_id\nJOIN customers c ON c.customer_id = s.customer_id;",
+    "note": "All three joins are many-to-one (each line has one branch, one product, one customer), so the count and the total must not change: {{n:rows.sales}} lines and {{inr:all.sales}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Fan-out: a wrong total produced by joining order totals to lines",
+    "code": "WITH order_totals AS (\n  SELECT order_id,\n         SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS order_value\n  FROM sales\n  GROUP BY order_id\n)\nSELECT COUNT(*)                         AS rows_after_join,\n       COUNT(DISTINCT s.order_id)       AS orders,\n       ROUND(SUM(ot.order_value), 2)    AS inflated_total\nFROM sales s\nJOIN order_totals ot ON ot.order_id = s.order_id;",
+    "note": "The join is correct but the SUM is wrong: each order_value is repeated for every line of its order. The inflated total is {{sqlinr:m3_fanout_total}} against the true {{inr:all.sales}}. The fix is to sum line amounts from sales, or to sum order_totals alone.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Category by year with FILTER, and a check that columns add up",
+    "code": "SELECT p.category,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0)\n             FILTER (WHERE s.order_date >= DATE '2024-01-01' AND s.order_date < DATE '2025-01-01'), 2) AS sales_2024,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0)\n             FILTER (WHERE s.order_date >= DATE '2025-01-01' AND s.order_date < DATE '2026-01-01'), 2) AS sales_2025\nFROM sales s\nJOIN products p ON p.product_id = s.product_id\nGROUP BY p.category\nORDER BY p.category;",
+    "note": "FILTER lets one query hold two years side by side. Check: the 2024 column adds up to {{inr:y2024.sales}} and the 2025 column to {{inr:y2025.sales}}.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Refunds as a percentage of sales by branch (LEFT JOIN keeps all lines)",
+    "code": "SELECT b.branch_name,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS sales,\n       ROUND(COALESCE(SUM(r.refund_amount), 0), 2) AS refunds,\n       ROUND(100.0 * COALESCE(SUM(r.refund_amount), 0)\n             / SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS refund_pct\nFROM sales s\nJOIN branches b ON b.branch_id = s.branch_id\nLEFT JOIN returns r ON r.sale_id = s.sale_id\nGROUP BY b.branch_name\nORDER BY refund_pct DESC;",
+    "note": "Refunds across the five branches add up to {{inr:returns.refunds}} and sales to {{inr:all.sales}}. A sale can have at most one return here, so the LEFT JOIN does not repeat any line; the row-count query in Lesson M3-L06 confirmed it.",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "A report shows total sales ₹X by branch, and the five branch rows add up to more than {{inr:all.sales}}. The query joins sales to a table \"campaigns\" that can have two rows for the same branch and month. Which verification step catches this, and what is the fix?",
+   "solution": "Step 1 (row counts) catches it: after the join the row count is higher than the {{n:rows.sales}} lines of sales, so the join repeats lines. Step 2 (control total) confirms it, because the report total is above {{inr:all.sales}}. The cause is a one-to-many relationship between sales and campaigns, so each line matches two campaign rows. Fix: do not join the campaigns table at line grain. Aggregate or filter campaigns to one row per branch and month first (in a CTE), or leave campaigns out of the sales total and report campaign information separately. After the fix, repeat the checks: row count equals {{n:rows.sales}} and the total equals {{inr:all.sales}}."
+  },
+  "mistakes": [
+   "Accepting a total because the query ran without an error. A fan-out or an INNER JOIN error returns a normal-looking number.",
+   "Checking only the grand total and not the parts, or vice versa. Do both.",
+   "Adding up distinct counts across groups, such as customers per branch, and expecting the company figure. A customer can appear in several groups.",
+   "Using CURRENT_DATE in a report so that nobody can reproduce last month's figure.",
+   "Trusting an AI-written query without running the ladder, or pasting real customer data into a public AI tool to get help."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The total after a join is higher than the control total.",
+    "fix": "Compare COUNT(*) before and after the join. If it grew, find which table has several rows per join key and aggregate it to one row per key first."
+   },
+   {
+    "problem": "The total after a join is lower than the control total.",
+    "fix": "An INNER JOIN dropped unmatched rows, or a WHERE condition on the right table of a LEFT JOIN removed them. Use LEFT JOIN and move the condition into ON."
+   },
+   {
+    "problem": "Group totals add up to the control total but one group looks odd.",
+    "fix": "Spot-check that group by recomputing it with a different query (for example directly from sales with a WHERE) and compare."
+   }
+  ],
+  "practice": [
+   "Write the verification note for any query from Lesson M3-L07: list the row count before and after the joins, the control total, and whether parts add to the whole.",
+   "Create your own fan-out: join sales to the order-level CTE and sum order_value by branch. Show that the branch figures add up to more than {{inr:all.sales}}.",
+   "Take a query from a classmate, find its grain and measure, run the ladder and report whether it passes."
+  ],
+  "takeaways": [
+   "Fix grain, measure, scope and as-of date before writing a report query.",
+   "Run the ladder: row counts, control total, parts add up, spot check, edge cases.",
+   "Fan-out inflates totals; lost rows deflate them; both show up in row counts.",
+   "AI-drafted SQL gets the same checks, and real data stays out of public AI tools."
+  ],
+  "selfCheck": [
+   {
+    "q": "You join sales to products, branches and customers and COUNT(*) is still {{n:rows.sales}}. What does that tell you?",
+    "a": "All three joins are many-to-one and neither lost nor repeated lines."
+   },
+   {
+    "q": "Name two signs of fan-out.",
+    "a": "A total above the control total; a SUM over a column that is constant within each group (and, after a one-to-many join, a row count that grew)."
+   },
+   {
+    "q": "Why can customers by branch not be added to get the company customer count?",
+    "a": "A customer can buy at more than one branch, so would be counted in each of those branches."
+   }
+  ],
+  "completion": "You ran the row-count, fan-out, category-by-year and refund reports, found where the inflated total comes from, and wrote a verification note for one query.",
+  "datasets": [
+   "DS-06"
+  ]
+ },
+ {
+  "id": "M3-L12",
+  "description": "Lab DA-L08 part 1: build branch, category and product performance queries with joins, CASE, CTEs and window functions, and verify every figure against the known results.",
+  "objectives": [
+   "Build a branch and category scorecard with sales, cost, profit, margin, orders and average order value",
+   "Rank products overall and within each branch using window functions",
+   "Calculate return rates with a LEFT JOIN and COUNT of a right-table column",
+   "Verify every result with row counts, control totals and parts-add-up checks"
+  ],
+  "explain": "This lab brings together everything in the module. You produce the analytical queries that Tamarind Lane's management reads each quarter: how each branch and each category performs, which products carry the business, and where returns concentrate. In the next lesson you assemble the final branch performance report from these building blocks.\n\nThe measures are the same ones the Power BI report will use later. Sales is the sum of quantity * unit_price * (100 - discount_pct) / 100.0. Cost is the sum of quantity * products.unit_cost, so you need a join to products. Profit is sales minus cost. Margin percentage is profit divided by sales, times 100. Orders is COUNT(DISTINCT order_id). Average order value is sales divided by orders. Define each one once, in words, before you write the query, and use the same definition in every task. Part of what you practise here is consistency: the margin of a branch must come out the same whether you calculate it in a branch query or from a category query summed to the company level.\n\nPlan the joins. A branch scorecard needs sales joined to branches (for the name) and to products (for the cost). Because both joins are many-to-one, the row count must remain {{n:rows.sales}}. Check it. A return rate needs a LEFT JOIN from sales to returns, and the returned-line count is COUNT(r.return_id), not COUNT(*). A top-3-products-per-branch list needs an aggregate first (sales per branch per product), then a window function ROW_NUMBER partitioned by branch, then a filter on the rank; that is two CTE steps.\n\nVerify as you go. Every task below gives figures you must match. If a figure is different, do not adjust the query until the number fits; find the cause. Most mismatches come from one of four things: a missing 100.0, a date range that is not half-open, a join that repeated lines, or COUNT(*) used where COUNT(DISTINCT order_id) was needed.\n\nSave each query as its own file and keep a log of the checks, as in the earlier labs. Treat the product and customer-level results as internal analytics; they are not for public posting. This lesson page gives practice tasks with their own check figures; the formal lab (DA-L08) in the lab list has its own questions, which you submit.",
+  "topics": [
+   {
+    "title": "Measure definitions",
+    "points": [
+     "Sales = SUM(quantity * unit_price * (100 - discount_pct) / 100.0). Cost = SUM(quantity * unit_cost) from products.",
+     "Profit = sales - cost; margin % = 100.0 * profit / sales; AOV = sales / COUNT(DISTINCT order_id).",
+     "Round only at the end, with ROUND(...,2)."
+    ]
+   },
+   {
+    "title": "Ranking inside groups",
+    "points": [
+     "Aggregate first (sales per product per branch), then ROW_NUMBER() OVER (PARTITION BY branch ORDER BY sales DESC, product).",
+     "Filter the rank in an outer query.",
+     "Use a unique tie-breaker so the top-N is repeatable."
+    ]
+   },
+   {
+    "title": "Return rates",
+    "points": [
+     "LEFT JOIN returns to sales so lines without returns stay in the count.",
+     "Return rate % of lines = 100.0 * COUNT(r.return_id) / COUNT(*).",
+     "Total returned lines must be {{n:returns.count}}."
+    ]
+   }
+  ],
+  "realWorld": "Before the annual review, the owner of Tamarind Lane Retail asks the analyst three questions: Which branch earns the best margin, which products carry the business, and where do returns concentrate? Chennai has the largest sales ({{inr:branch.Chennai.sales}}) but the best margin is not necessarily Chennai's ({{pct:branch.Chennai.margin_pct}}); Electronics has high sales ({{inr:category.Electronics.sales}}) but a thin margin of {{pct:category.Electronics.margin_pct}}, while Home & Kitchen earns {{pct:category.Home & Kitchen.margin_pct}}. The analyst needs the queries to confirm these before the owner repeats them in front of the board.",
+  "steps": [
+   "Task 1 (branch scorecard, all years 2024-2025): per branch_name show sales, cost, profit, margin %, orders and AOV, ordered by sales. Verify Chennai: sales {{inr:branch.Chennai.sales}}, cost {{inr0:branch.Chennai.cost}}, profit {{inr:branch.Chennai.profit}}, margin {{pct:branch.Chennai.margin_pct}}, orders {{n:branch.Chennai.orders}}, AOV {{inr:branch.Chennai.aov}}. Check the row count after the joins is {{n:rows.sales}}.",
+   "Task 2 (category scorecard): the same measures per category. Verify Electronics: sales {{inr:category.Electronics.sales}}, margin {{pct:category.Electronics.margin_pct}}; Home & Kitchen margin {{pct:category.Home & Kitchen.margin_pct}}. The six category sales add up to {{inr:all.sales}}.",
+   "Task 3 (company line): compute the same six measures with no grouping and verify them: sales {{inr:all.sales}}, cost {{inr0:all.cost}}, profit {{inr:all.profit}}, margin {{pct:all.margin_pct}}, orders {{n:all.orders}}, AOV {{inr:all.aov}}.",
+   "Task 4 (top 10 products): the ten products with the highest sales, with category and units. Verify the first five against the facts: {{raw:top_products.0.name}} ({{inr:top_products.0.sales}}), {{raw:top_products.1.name}}, {{raw:top_products.2.name}}, {{raw:top_products.3.name}}, {{raw:top_products.4.name}}.",
+   "Task 5 (top 3 per branch): the three highest-selling products in each branch with ROW_NUMBER. Verify: 15 rows, three per branch; the sales of any one row can be re-checked with a direct query on that branch and product.",
+   "Task 6 (return rate by category): lines, returned lines and return rate per category using LEFT JOIN returns. Verify that the returned lines add up to {{n:returns.count}}.",
+   "Task 7 (Madurai 2025 trend): monthly sales for Madurai in 2025 with the previous month (LAG) and the change in percent. Verify the 12 months add up to {{inr:branch2025.Madurai.sales}}.",
+   "Save the seven queries and write the log: for each, the row-count check, the control total and the figure it matched."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "Branch scorecard: sales, cost, profit, margin, orders, AOV",
+    "code": "SELECT b.branch_name,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS sales,\n       SUM(s.quantity * p.unit_cost) AS cost,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0)\n             - SUM(s.quantity * p.unit_cost), 2) AS profit,\n       ROUND(100.0 * (SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0)\n             - SUM(s.quantity * p.unit_cost))\n             / SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS margin_pct,\n       COUNT(DISTINCT s.order_id) AS orders,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0)\n             / COUNT(DISTINCT s.order_id), 2) AS aov\nFROM sales s\nJOIN branches b ON b.branch_id  = s.branch_id\nJOIN products p ON p.product_id = s.product_id\nGROUP BY b.branch_name\nORDER BY sales DESC;",
+    "note": "Chennai should show sales {{inr:branch.Chennai.sales}}, cost {{inr0:branch.Chennai.cost}}, margin {{pct:branch.Chennai.margin_pct}}, {{n:branch.Chennai.orders}} orders and AOV {{inr:branch.Chennai.aov}}. Cost uses the cost price from products, not the price charged.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Top 10 products by sales",
+    "code": "SELECT p.product_name,\n       p.category,\n       SUM(s.quantity) AS units,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS sales\nFROM sales s\nJOIN products p ON p.product_id = s.product_id\nGROUP BY p.product_id, p.product_name, p.category\nORDER BY sales DESC, p.product_name\nLIMIT 10;",
+    "note": "The first row is {{raw:top_products.0.name}} with {{inr:top_products.0.sales}}, then {{raw:top_products.1.name}} with {{inr:top_products.1.sales}}. The result is limited to ten rows, with a tie-breaker.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Top 3 products per branch with ROW_NUMBER",
+    "code": "WITH branch_product AS (\n  SELECT b.branch_name, p.product_name,\n         SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) AS sales\n  FROM sales s\n  JOIN branches b ON b.branch_id  = s.branch_id\n  JOIN products p ON p.product_id = s.product_id\n  GROUP BY b.branch_name, p.product_name\n), ranked AS (\n  SELECT branch_name, product_name, sales,\n         ROW_NUMBER() OVER (PARTITION BY branch_name ORDER BY sales DESC, product_name) AS rn\n  FROM branch_product\n)\nSELECT branch_name, rn AS position, product_name, ROUND(sales, 2) AS sales\nFROM ranked\nWHERE rn <= 3\nORDER BY branch_name, rn;",
+    "note": "Two CTE steps: aggregate per branch and product, then rank within each branch. The result has 15 rows (three per branch).",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Return rate by category",
+    "code": "SELECT p.category,\n       COUNT(*)            AS lines,\n       COUNT(r.return_id)  AS returned_lines,\n       ROUND(100.0 * COUNT(r.return_id) / COUNT(*), 2) AS return_rate_pct\nFROM sales s\nJOIN products p ON p.product_id = s.product_id\nLEFT JOIN returns r ON r.sale_id = s.sale_id\nGROUP BY p.category\nORDER BY return_rate_pct DESC;",
+    "note": "The returned_lines column adds up to {{n:returns.count}} and lines to {{n:rows.sales}}. COUNT(r.return_id) counts only lines that have a return.",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "Your category margin for Electronics comes out near zero or negative instead of {{pct:category.Electronics.margin_pct}}, and the cost column is much higher than expected. The query computes cost as SUM(s.quantity * s.unit_price) after a join to products. What is wrong?",
+   "solution": "The cost has been calculated with the price charged (s.unit_price) instead of the cost price (p.unit_cost). Cost must be SUM(s.quantity * p.unit_cost): the join to products supplies unit_cost, and discounts do not reduce what the goods cost the company. Using the selling price makes the \"cost\" equal to the undiscounted sales, so the profit almost disappears. Fix the formula, then verify against the known figures: Electronics margin {{pct:category.Electronics.margin_pct}} and company cost {{inr0:all.cost}}."
+  },
+  "mistakes": [
+   "Calculating cost from the selling price. Cost uses products.unit_cost and is multiplied by quantity only; discounts do not reduce cost.",
+   "Computing margin % as profit / cost, or averaging branch margins. Margin is total profit divided by total sales, so compute it from the summed measures.",
+   "Ranking products without a unique tie-breaker, so a top-3 list changes between runs.",
+   "Using COUNT(*) for returned lines after a LEFT JOIN; it counts every sales line. Use COUNT(r.return_id).",
+   "Rounding inside intermediate steps and then adding rounded numbers, which drifts from the control total."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The margin percentage of a branch is a little different from the expected figure.",
+    "fix": "Check that sales and cost are summed before the division and that rounding happens only in the final ROUND(...,2)."
+   },
+   {
+    "problem": "Top-3 per branch shows more than three rows for some branch.",
+    "fix": "You used RANK, which keeps ties. Use ROW_NUMBER with a tie-breaker if you need exactly three rows."
+   },
+   {
+    "problem": "The return rate of a category is zero although you know it has returns.",
+    "fix": "A WHERE condition on the returns table turned the LEFT JOIN into an INNER JOIN, or you counted with COUNT(*). Count COUNT(r.return_id) and keep conditions in ON."
+   }
+  ],
+  "practice": [
+   "Add a column to the branch scorecard that shows each branch's share of company sales and check that the five shares add up to 100.",
+   "Show the top 5 categories-by-branch combinations by profit (30 combinations in all) and confirm the profit column adds up to {{inr:all.profit}} before you limit.",
+   "Calculate the return rate by branch (lines basis) and compare the returned-line counts with {{raw:returns.by_branch.Chennai}} for Chennai."
+  ],
+  "takeaways": [
+   "Define each measure once and use it everywhere: sales, cost, profit, margin %, orders, AOV.",
+   "Cost comes from products.unit_cost times quantity; margin is summed profit over summed sales.",
+   "Aggregate first, rank next, filter last: ROW_NUMBER inside a CTE.",
+   "Every task has a figure to match; mismatches are fixed in the query, not in the target."
+  ],
+  "selfCheck": [
+   {
+    "q": "How do you calculate margin % for a branch?",
+    "a": "100.0 * (total sales - total cost) / total sales, with the totals summed over all lines of the branch."
+   },
+   {
+    "q": "Why does the top-3 per branch query use two CTE steps?",
+    "a": "First aggregate sales per branch and product, then rank within each branch; a window function cannot be filtered in the same step it is computed."
+   },
+   {
+    "q": "What should the company line of the scorecard show for sales and orders?",
+    "a": "{{inr:all.sales}} and {{n:all.orders}}."
+   }
+  ],
+  "completion": "You wrote all seven queries, matched the branch, category, company and top-product figures, and saved a log with the checks you ran.",
+  "datasets": [
+   "DS-06"
+  ]
+ },
+ {
+  "id": "M3-L13",
+  "description": "Lab DA-L08 part 2: assemble a verified branch performance report for 2025 with year-on-year change, share and rank, then document the checks and findings.",
+  "objectives": [
+   "Assemble one reproducible report query from CTEs with year-on-year change, share of company and rank by branch",
+   "Run a written verification checklist and record the results",
+   "Write a short findings note that uses only verified figures",
+   "State the limits of the data and the report clearly"
+  ],
+  "explain": "In this session you turn the building blocks of the previous lab into one report that could go to the owner: Branch Performance 2025. The report has one row per branch and shows sales in 2024, sales in 2025, year-on-year change in percent, share of 2025 company sales, and rank by 2025 sales. Below it sits a verification note, and above it a findings note.\n\nBuild the query in three layers. The first layer, a CTE, computes 2024 and 2025 sales per branch. Use SUM(amount) FILTER (WHERE order_date is in the year) twice, so a single scan of the data gives both years side by side. The second layer calculates the derived columns: change in percent is 100.0 * (sales_2025 - sales_2024) / sales_2024, share is 100.0 * sales_2025 / SUM(sales_2025) OVER (), and rank is RANK() OVER (ORDER BY sales_2025 DESC). The third layer is the SELECT that rounds and orders. Put a comment block at the top: the report name, the grain (one row per branch), the measure (sales, calculated from the quantity, price and discount), the periods (calendar years 2024 and 2025) and the date you ran it.\n\nThen verify, in writing. Check 1: the five rows of sales_2024 add up to {{inr:y2024.sales}}. Check 2: the five rows of sales_2025 add up to {{inr:y2025.sales}}. Check 3: the company year-on-year change calculated from those totals equals {{pct:yoy_sales_pct}}. Check 4: the five shares add up to 100. Check 5: pick one branch and recompute its 2025 sales with a plain query that has no CTE; Chennai must be {{inr:branch2025.Chennai.sales}}. Check 6: row counts: sales joined to branches still has {{n:rows.sales}} lines.\n\nThe findings note is where many reports go wrong. Use only figures you verified, say what the data shows and do not invent causes. If a branch's 2025 sales are lower than 2024, write that; do not write \"because of competition\" unless you have evidence in the data. The data is a synthetic teaching dataset for a fictional company, and the sales amounts are before refunds. Say so in one line under the report. A short, accurate note is better than a long one.\n\nFinally, save the query as branch_performance_2025.sql, the results as a CSV or screenshot, and the notes as a text file. Share the files with your trainer through the route they tell you.",
+  "topics": [
+   {
+    "title": "Report layout",
+    "points": [
+     "Header comment: name, grain, measure, periods, date run.",
+     "Layer 1 aggregates (CTE), layer 2 derives (percent, share, rank), layer 3 formats and orders.",
+     "Year-on-year change = 100.0 * (2025 - 2024) / 2024."
+    ]
+   },
+   {
+    "title": "Verification checklist",
+    "points": [
+     "Yearly columns add to {{inr:y2024.sales}} and {{inr:y2025.sales}}; year-on-year change {{pct:yoy_sales_pct}}.",
+     "Shares add to 100; one branch recomputed by a plain query; join row count {{n:rows.sales}}.",
+     "Record each check and its result in a note."
+    ]
+   },
+   {
+    "title": "Writing the findings",
+    "points": [
+     "Use only verified figures and state them exactly.",
+     "Describe what changed, not why, unless the data shows the reason.",
+     "State the limits: synthetic data, sales before refunds."
+    ]
+   }
+  ],
+  "realWorld": "Tamarind Lane's owner reviews branch performance every year. This year she asks for one page: each branch, sales for 2024 and 2025, growth, share and rank. She will use it to decide where to spend the next year's training budget, so she needs to trust it. The company total for 2025 is {{inr:y2025.sales}}, up {{pct:yoy_sales_pct}} on 2024. Madurai made {{inr:branch2025.Madurai.sales}} in 2025, and Tiruchirappalli {{inr:branch2025.Tiruchirappalli.sales}}. If the report rows do not reproduce these figures, the page is not ready.",
+  "steps": [
+   "Create a file branch_performance_2025.sql and write the header comment: name, grain, measure, periods, date run.",
+   "Write layer 1: the CTE with sales_2024 and sales_2025 per branch_name using FILTER and half-open year ranges.",
+   "Add layer 2 and 3: year-on-year change, share of 2025 and RANK, then ROUND(...,2) and ORDER BY rank.",
+   "Run the query. Verify each of the six checks in the explanation and write the results in verification_note.txt.",
+   "Run the company-level check query (second example) and compare the year-on-year figure with {{pct:yoy_sales_pct}}.",
+   "Run the orders and AOV query for 2025 and put the Chennai AOV next to {{inr:branch2025.Chennai.aov}}.",
+   "Write findings_note.txt: three to five sentences using only verified figures, plus one line of limits.",
+   "Review: read your own report as the owner would. Is every column defined? Is any number unexplained? Fix and re-run."
+  ],
+  "examples": [
+   {
+    "lang": "sql",
+    "title": "Branch performance 2025: growth, share and rank",
+    "code": "WITH yearly AS (  -- Branch Performance 2025: one row per branch, sales = quantity * unit_price * (100 - discount_pct) / 100.0\n  SELECT b.branch_name,\n         SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0)\n           FILTER (WHERE s.order_date >= DATE '2024-01-01' AND s.order_date < DATE '2025-01-01') AS sales_2024,\n         SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0)\n           FILTER (WHERE s.order_date >= DATE '2025-01-01' AND s.order_date < DATE '2026-01-01') AS sales_2025\n  FROM sales s\n  JOIN branches b ON b.branch_id = s.branch_id\n  GROUP BY b.branch_name\n)\nSELECT branch_name,\n       ROUND(sales_2024, 2) AS sales_2024,\n       ROUND(sales_2025, 2) AS sales_2025,\n       ROUND(100.0 * (sales_2025 - sales_2024) / sales_2024, 2) AS yoy_pct,\n       ROUND(100.0 * sales_2025 / SUM(sales_2025) OVER (), 2)   AS share_2025_pct,\n       RANK() OVER (ORDER BY sales_2025 DESC)                    AS rank_2025\nFROM yearly\nORDER BY rank_2025;",
+    "note": "Chennai shows {{inr:branch2025.Chennai.sales}} for 2025 and Madurai {{inr:branch2025.Madurai.sales}}. The sales_2025 column adds up to {{inr:y2025.sales}}; share_2025_pct adds up to 100.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Company-level check from the same logic",
+    "code": "WITH yearly AS (\n  SELECT b.branch_name,\n         SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0)\n           FILTER (WHERE s.order_date >= DATE '2024-01-01' AND s.order_date < DATE '2025-01-01') AS sales_2024,\n         SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0)\n           FILTER (WHERE s.order_date >= DATE '2025-01-01' AND s.order_date < DATE '2026-01-01') AS sales_2025\n  FROM sales s\n  JOIN branches b ON b.branch_id = s.branch_id\n  GROUP BY b.branch_name\n)\nSELECT ROUND(SUM(sales_2024), 2) AS company_2024,\n       ROUND(SUM(sales_2025), 2) AS company_2025,\n       ROUND(100.0 * (SUM(sales_2025) - SUM(sales_2024)) / SUM(sales_2024), 2) AS company_yoy_pct\nFROM yearly;",
+    "note": "Must read {{inr:y2024.sales}}, {{inr:y2025.sales}} and a year-on-year change of {{pct:yoy_sales_pct}}. This confirms that the branch rows of the report add up to the company.",
+    "expected": "@run"
+   },
+   {
+    "lang": "sql",
+    "title": "Orders and average order value by branch, 2025",
+    "code": "SELECT b.branch_name,\n       COUNT(DISTINCT s.order_id) AS orders_2025,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0)\n             / COUNT(DISTINCT s.order_id), 2) AS aov_2025\nFROM sales s\nJOIN branches b ON b.branch_id = s.branch_id\nWHERE s.order_date >= DATE '2025-01-01'\n  AND s.order_date <  DATE '2026-01-01'\nGROUP BY b.branch_name\nORDER BY orders_2025 DESC;",
+    "note": "Chennai has {{n:branch2025.Chennai.orders}} orders and an AOV of {{inr:branch2025.Chennai.aov}}. The five order counts add up to {{n:y2025.orders}}, because an order belongs to one branch.",
+    "expected": "@run"
+   }
+  ],
+  "worked": {
+   "problem": "A learner's report has a share_2025_pct column that adds up to 100 and a company total that matches, but a reviewer notices the yoy_pct for one branch is shown as NULL. What are the likely reasons, and how do you handle each in a report?",
+   "solution": "yoy_pct is NULL if sales_2024 is NULL or zero. With FILTER, a branch with no sales in 2024 gets NULL for sales_2024, and the division is NULL; and a zero denominator would raise \"division by zero\". Look at the data: does the branch have lines in 2024? If the branch really had no 2024 sales, the growth is undefined, not 0%, so leave it empty and add a footnote (\"branch opened in 2025\"), or use NULLIF(sales_2024, 0) in the denominator to avoid the error. If the branch did trade in 2024, the date range is wrong; fix the half-open range and re-run the checks. Never replace an undefined growth by 0 without saying so, because 0 reads as \"no change\"."
+  },
+  "mistakes": [
+   "Writing findings that explain causes the data cannot show, such as customer behaviour or competitor action.",
+   "Skipping the recomputation of one branch by a plain query. The checklist exists because a CTE can hide a mistake.",
+   "Reporting growth in rupees and in percent without saying which is which; label every column.",
+   "Leaving out the limits (synthetic data, sales before refunds), so the reader assumes the figure is net of returns."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The yearly columns do not add up to the company totals.",
+    "fix": "Check the FILTER date ranges (half-open, correct years) and that the join to branches did not change the row count from {{n:rows.sales}}."
+   },
+   {
+    "problem": "RANK shows two branches with rank 1.",
+    "fix": "RANK gives ties the same rank. That is correct if their sales are equal to the paisa; otherwise check whether sales_2025 was rounded before ranking and rank on the unrounded value."
+   },
+   {
+    "problem": "Your report runs but shows 2025 for both columns.",
+    "fix": "Both FILTER clauses use the same date range. Edit the first to cover 2024 only."
+   }
+  ],
+  "practice": [
+   "Add a column that shows the difference in rupees between 2025 and 2024 sales per branch, and check that it adds up to the company difference.",
+   "Extend the report with return refunds in 2025 per branch (LEFT JOIN returns on the sale lines of 2025) and a net sales column; check that refunds for all years add up to {{inr:returns.refunds}} when you remove the 2025 filter.",
+   "Write the same findings note for the category level instead of the branch level, using only verified figures."
+  ],
+  "takeaways": [
+   "A good report has a header, one grain, defined measures and a verification note.",
+   "Build in layers: aggregate, derive, format.",
+   "Company totals, year-on-year change {{pct:yoy_sales_pct}} and one branch recomputed by hand are the minimum checks.",
+   "Findings state verified facts and limits, not guessed causes."
+  ],
+  "selfCheck": [
+   {
+    "q": "Which checks show that your branch rows add up to the company?",
+    "a": "The 2024 column sums to {{inr:y2024.sales}}, the 2025 column to {{inr:y2025.sales}}, and the year-on-year change equals {{pct:yoy_sales_pct}}."
+   },
+   {
+    "q": "Why must the findings note avoid explaining causes?",
+    "a": "The dataset records sales, not reasons; a cause that is not shown in the data is a guess presented as a fact."
+   },
+   {
+    "q": "What two limits should the report state?",
+    "a": "The data is synthetic (a fictional company), and the sales figures are before refunds."
+   }
+  ],
+  "completion": "You saved branch_performance_2025.sql, ran the six verification checks with matching results, and wrote a findings note that uses only verified figures and states the limits.",
+  "datasets": [
+   "DS-06"
+  ]
+ }
+]

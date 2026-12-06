@@ -1,0 +1,29 @@
+# Finance workflow and corporate SEO review — 3 November 2026
+
+## Delivered in the isolated finance branch
+
+- Shared school-style CSS remains the single finance entry. Cleaner Overview, compact actions and modal entry forms remove repeated text and the forced-scroll behavior.
+- Money due: create, list/search, edit details/date/amount, cancel unpaid remainder. Version checks reject stale updates. Amounts cannot be reduced below settlements; category/business area cannot be changed after settlement. First due dates and paid history stay intact.
+- Repeat plans: create/list, edit name/amount/end date and stop/resume. Changes affect future generation, not existing due items. Date generation remains dynamic and anchored to first due; no fixed employee, student or date-iteration ceiling was added.
+- Past money: read/search, create and MD-only linked reversal of eligible native entries. Posted money is immutable. Corrections use a reversal plus a new entry; there is no destructive edit/delete. Imported historical payments and linked fee cases require a separate reviewed correction workflow. Account opening balances remain protected; there is no destructive account delete or baseline overwrite.
+- Added Hardware services, network support, printer service/supplies, lab upkeep, exam/certification fees, placement support, accessibility/safety, classroom/lab equipment and power backup equipment. Operating services and equipment purchases stay distinct in the catalogue. Existing stored categories remain unchanged.
+- Gmail worker and review queue; see EMAIL-AUTOMATION.md for exact behavior, configurable mailbox, permissions and remaining setup. This is a review-led automation path, not autonomous AI accounting.
+- Corporate canonical fallback uses https://www.techadivas.com; Organization/WebSite entities have stable IDs. Readiness/privacy pages now have WebPage structured data. Finance has noindex metadata, disallow rules and an empty sitemap on its dedicated surface; school robots also disallow /finance.
+
+## Actual validation
+
+- **985 / 985 tests passed**, including 7 new workflow checks. A focused run of growth, workflows and row rendering passed 14 checks. The first full run caught a repeat-date growth regression; the new migration now extends the latest dynamic generator, and the complete suite was rerun successfully.
+- Final Next.js production build and TypeScript compilation passed. Git diff whitespace check passed.
+- Browser: a synthetic Hardware services bill was created at ₹123.45, found through Money due search, edited to ₹150.00 and cancelled. Database read-back confirmed version 3, cancelled status, zero settled and preserved first due date. A fake ₹75 email payment was reviewed and saved to the selected synthetic bank account, then cancelled with an equal linked reversal. The email remains linked to the original and the original remains in history. A ₹200 synthetic repeat plan was created and then stopped through the browser. The final balance check matched all starting balances and recorded entries. No real Gmail data was read.
+- Modal browser measurements at 1440/768/390/320 px: 0 px scroll change, 0 px underlying-heading movement, no page/dialog horizontal overflow. Native dialog focus containment and explicit close controls are used.
+- The existing real Postgres fixture contains **1,237 employees**, **123,457 students**, 260,523 transactions before this round's payment/reversal pair, and 261,760 obligations including the new test bill. These are synthetic records. The new flows were exercised against this dataset. This round did not rerun the earlier full concurrent-traffic benchmark.
+- Read-only EXPLAIN ANALYZE on that fixture: upcoming-page query used `finance_upcoming_page`, returned 38 rows in **0.133 ms** execution time. A no-match contains search scanned 124,695 open rows in **50.457 ms**. These are single local measurements, not production latency guarantees. Contains search remains a scan; very large or concurrent search workloads may need a dedicated text index/search policy.
+- Live read-only corporate crawl: five public URLs, zero high issues, two missing structured-data warnings and one 1,283 ms contact response. Locally built post-change pages all returned 200 with proper production canonicals and structured data; the sitemap lists the five public www URLs and robots disallows finance. Live performance and Google indexing were not changed by editing local code.
+
+## Rollout limits
+
+This is a tested development delivery, not a declaration that all production issues are eliminated. Migration 075 has only been applied in the disposable local database. No production records, permissions, DNS, Gmail credentials or deployments were changed. The approved local permissions cover only the fake-email review test tables. Financial backups were not committed.
+
+Before production: complete prior IMPLEMENTATION.md staging/cutover and recovery requirements; review identity/account mappings and school payment synchronization; provision Gmail OAuth consent/secrets, exact sender addresses, dedicated worker role and a monitored daily scheduler; agree email evidence retention; test real bank-message samples in private staging; run accessibility/dark-theme and concurrency acceptance checks. Search Console ownership/submission and observed indexing remain operator work. No live Google verification claim is made.
+
+Paid ledger records intentionally do not support hard delete, and the app does not yet offer full CRUD for imported student/person/payroll master data: those belong to the school/payroll system. Creation of plans and opening balances does not have the payment ledger's request-key retry guarantee; reviewers should reload after an uncertain network result before repeating those create operations.

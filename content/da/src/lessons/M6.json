@@ -1,0 +1,1221 @@
+[
+  {
+    "id": "M6-L01",
+    "description": "Choose the right visual for a business question: KPI card, bar, column, line or area chart, and say why the others would mislead.",
+    "objectives": [
+      "Match a business question to a card, bar, column, line or area chart",
+      "Explain why a line suits time and a bar suits ranking",
+      "Spot a chart that exaggerates, hides or confuses a comparison",
+      "Write a one-line purpose statement for each visual on a page"
+    ],
+    "explain": "A visual is a picture that answers one question. Before you choose one, write the question in a sentence: \"Which branch sold most in 2025?\" or \"Are monthly sales rising?\". The question decides the visual, not the other way round. Power BI offers many chart types, and the common mistake is to pick the one that looks interesting.\n\nA card shows one number, such as Total Sales or Profit Margin %. Use it for the few figures a manager checks first. A card has no context, so pair it with a comparison (last year, target) or a small trend nearby.\n\nA bar chart (horizontal bars) and a column chart (vertical columns) compare categories. Use bars when category names are long or there are many of them, such as 250 product names filtered to the top 10. Use columns for a few short categories, such as the five branches. Always start the value axis at zero for bars and columns: the length of the bar is the message, and a cut axis makes a small gap look huge. Sort bars by value unless the categories have a natural order.\n\nA line chart shows change over an ordered axis, almost always time. The eye follows the slope, so a line answers \"rising or falling?\" better than columns do. Use the Calendar[Month Short] sorted by month number, never alphabetically. Keep to a few lines; five branch lines is the practical limit before the chart becomes a tangle.\n\nAn area chart is a line with the space below it filled. It stresses volume and works for one series or for stacked parts of a whole over time. With many overlapping series it hides the ones behind. When in doubt, use a line.\n\nFor Tamarind Lane Retail, {{inr0:all.sales}} of sales across 2024 and 2025 can be shown as one card, as 24 monthly points on a line, or as five branch bars. These are three different questions, so they are three different visuals. Do not put all three answers into one overloaded chart.",
+    "topics": [
+      {
+        "title": "Question first, visual second",
+        "points": [
+          "Write the question the visual answers before adding it to the page.",
+          "If you cannot state the question in one sentence, the visual is probably decoration.",
+          "One visual answers one question; split a crowded chart into two."
+        ]
+      },
+      {
+        "title": "Cards and comparisons",
+        "points": [
+          "Use cards for the three to six numbers a manager checks first.",
+          "A number alone is hard to judge; add last year, a change percentage or a small trend.",
+          "Format values for the audience: whole rupees for totals, one or two decimals for percentages."
+        ]
+      },
+      {
+        "title": "Bar, column, line and area",
+        "points": [
+          "Bars and columns compare categories and should start at zero.",
+          "Lines show change over time and need a properly ordered date axis.",
+          "Area charts emphasise volume; avoid many overlapping areas.",
+          "Sort categories by value unless there is a natural order such as month."
+        ]
+      }
+    ],
+    "realWorld": "The owner of Tamarind Lane Retail asks, in the Monday meeting, which branch needs attention. A first draft shows all five branches as five lines over 24 months and nobody can read it. The analyst replaces it with a sorted bar of 2025 sales (Chennai first at {{inr0:branch2025.Chennai.sales}}, Salem last at {{inr0:branch2025.Salem.sales}}) and a separate monthly line for the selected branch. The second version answers the question in seconds.",
+    "steps": [
+      "Write down the business question in one sentence.",
+      "Decide whether it is about one number, a comparison of categories, a change over time or a part of a whole.",
+      "Pick the matching visual using the selection table in the example.",
+      "Check the axis: zero baseline for bars and columns, ordered dates for lines.",
+      "Sort bars by value and give the visual a plain-English title that states what it shows.",
+      "Ask a colleague what the visual says in five seconds; if the answer is wrong, simplify."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "Visual selection table",
+        "code": "Question                               | Visual            | Notes\nOne headline figure                    | Card              | add YoY % or trend nearby\nRank branches or products              | Bar chart         | sorted high to low, zero baseline\nCompare 5-6 short categories           | Column chart      | e.g. five branches, six categories\nChange over months                     | Line chart        | Calendar[Month Short], sorted by month number\nVolume over time, one series           | Area chart        | else prefer a line\nExact values for lookup                | Table             | see Lesson M6-L02",
+        "note": "Keep this table beside you when you build the dashboards later in this module."
+      },
+      {
+        "lang": "text",
+        "title": "Purpose statements for the executive page",
+        "code": "Card: Total Sales            -> How much did we sell in the selected period?\nCard: Profit Margin %        -> How much of each rupee do we keep as gross profit?\nLine: Total Sales by month   -> Is the trend rising or falling?\nBar : Total Sales by branch  -> Which branches lead and which lag?",
+        "note": "If a visual has no purpose line, it is a candidate for removal."
+      }
+    ],
+    "worked": {
+      "problem": "A manager wants to see the sales of the six product categories and also how total sales moved through 2025. A junior analyst proposes one stacked area chart with six categories over 12 months. Is this a good choice?",
+      "solution": "There are two questions, so use two visuals. Question 1, which categories sell most: a sorted bar chart of Total Sales by Products[Category], with Electronics at the top ({{inr0:category2025.Electronics.sales}} in 2025). Question 2, how did sales move: a line chart of Total Sales by month for 2025. The stacked area chart would force the reader to estimate the thickness of layers that do not start at zero, which makes comparisons between categories unreliable."
+    },
+    "mistakes": [
+      "Choosing a visual because it looks impressive instead of because it answers the question.",
+      "Starting a bar chart value axis above zero, which makes small differences look large.",
+      "Letting a line chart sort months alphabetically (Apr, Aug, Dec ...) so the trend is meaningless.",
+      "Plotting five or more lines or many stacked areas so the reader cannot follow any one of them."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "My line chart shows months in the order Apr, Aug, Dec, Feb.",
+        "fix": "Sort the month text column by the month number column (Sort by column in the Model view), then sort the axis by month."
+      },
+      {
+        "problem": "A card shows a long number such as 9039981.35 and is hard to read.",
+        "fix": "Set the measure's format to currency with Indian rupee symbol and zero decimals, or use display units, and keep the rule the same on every page."
+      }
+    ],
+    "practice": [
+      "Take three questions from the Tamarind Lane context (best branch, monthly trend, grocery share) and name the visual for each, with a reason.",
+      "Find any dashboard screenshot you can use legally (your own work) and write one purpose statement for each visual; mark any visual with no purpose.",
+      "Explain in two sentences why a bar chart axis must start at zero but a line chart axis does not have to."
+    ],
+    "takeaways": [
+      "Start from the question, then pick the visual.",
+      "Bars compare categories, lines show time, cards show headline numbers.",
+      "Zero baselines protect bar and column charts from exaggeration.",
+      "Fewer, clearer visuals beat many crowded ones."
+    ],
+    "selfCheck": [
+      {
+        "q": "Which visual is best for ranking 250 products by sales?",
+        "a": "A bar chart limited to the top N and sorted, because long names fit horizontally and length is easy to compare."
+      },
+      {
+        "q": "Why can a line chart's axis skip zero while a bar chart's cannot?",
+        "a": "A line is read by its slope and position; a bar is read by its length, so a cut axis distorts the length."
+      },
+      {
+        "q": "What should every card have beside it?",
+        "a": "Some context such as a comparison with last year or a trend, because a single number is hard to judge."
+      }
+    ],
+    "completion": "You have written a purpose statement and chosen a visual type for at least six business questions, and can explain each choice.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M6-L02",
+    "description": "Use tables, matrices, scatter plots, waterfall charts and maps correctly, and know when each one helps or confuses the reader.",
+    "objectives": [
+      "Choose between a table and a matrix for exact values",
+      "Read and build a scatter plot that compares two measures",
+      "Explain what a waterfall chart shows and when it adds up",
+      "Judge when a map adds value and when a bar chart is better"
+    ],
+    "explain": "Tables and matrices are for exact values. A table lists rows with columns of measures: for example a product name with Total Sales and Profit Margin %. A matrix is a table with a second dimension across the top, like a PivotTable: branches down the side, years across the top, Total Sales in the cells. Use them when the reader needs to look up a figure, and keep them short. A table with 250 rows is a data dump; filter to a top N.\n\nA scatter plot places each item as a dot using two measures: one on the horizontal axis, one on the vertical. It answers \"is there a relationship?\" and \"which items stand out?\". For Tamarind Lane, put each product category as a dot with Total Sales on one axis and Profit Margin % on the other. Electronics sits at high sales and low margin ({{pct:category.Electronics.margin_pct}}), Apparel at lower sales but high margin ({{pct:category.Apparel.margin_pct}}). The size of a dot can show a third measure, but use this sparingly.\n\nA waterfall chart shows how a starting value is changed by a series of increases and decreases to reach an end value. Typical uses are profit bridges: sales minus cost minus refunds leaves net profit, or the contribution of each category to total gross profit. Each bar floats from where the previous one ended, and the final bar is the total. It works only when the pieces really add up, so check the total against a card.\n\nA map plots locations. Maps are attractive but weak for comparison: the human eye cannot judge dot sizes well. Tamarind Lane has only five branches, so a sorted bar chart communicates better than a map. Use a map when location itself is the question, for example delivery areas. Map visuals need location data in the model (a City column) and may be restricted by the organisation that runs the Power BI Service, so check before promising one in a report.\n\nTable, matrix, scatter, waterfall and map are each good at one thing. Decide what the reader must do with the visual (look up, compare, find outliers, follow a bridge, see where) and pick from that.",
+    "topics": [
+      {
+        "title": "Tables and matrices",
+        "points": [
+          "Use a table for lists of exact values and a matrix for two-way breakdowns.",
+          "Limit rows with a Top N filter; avoid hundreds of rows on a dashboard.",
+          "Turn off subtotals you do not need, and align numbers to the right."
+        ]
+      },
+      {
+        "title": "Scatter plots",
+        "points": [
+          "One dot per item; two measures decide the position.",
+          "Good for spotting outliers such as high-sales, low-margin categories.",
+          "Label the dots that matter and keep axes titled in plain words."
+        ]
+      },
+      {
+        "title": "Waterfall charts",
+        "points": [
+          "Show how contributions add up to a total, for example gross profit by category.",
+          "Verify the final total equals the corresponding card.",
+          "Colour increases and decreases differently, but also keep labels so colour is not the only cue."
+        ]
+      },
+      {
+        "title": "Maps",
+        "points": [
+          "Use maps only when place is the point.",
+          "With five branches, a sorted bar chart is clearer.",
+          "Map visuals need location columns and may be switched off by administrators."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane board asks why Electronics, the largest category with {{inr0:category.Electronics.sales}} of sales, adds so little profit. The analyst builds a scatter plot of the six categories with Total Sales on one axis and Profit Margin % on the other. Electronics sits far right and low ({{pct:category.Electronics.margin_pct}} margin) while Apparel ({{pct:category.Apparel.margin_pct}}) sits higher up, and the story is visible without a table.",
+    "steps": [
+      "Decide what the reader must do: look up a figure, compare, find outliers, follow a bridge or see a place.",
+      "Use a table or matrix only for lookups, and limit rows with Top N.",
+      "For a scatter plot, drag one measure to the X axis, another to the Y axis and the category field to Values or Details.",
+      "For a waterfall, put the category in Category and one measure in Y axis, then compare the total bar with a card.",
+      "Before adding a map, count the locations; if there are fewer than about ten, test whether a bar chart says it better.",
+      "Add a short title that states the point, for example 'Electronics: highest sales, lowest margin'."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "Visual choice for a profitability question",
+        "code": "Question                                  | Best visual | Fields\nWhich categories earn the most profit?   | Waterfall   | Category: Products[Category]; Y: [Gross Profit]\nSales vs margin by category               | Scatter     | X: [Total Sales]; Y: [Profit Margin %]; Details: Products[Category]\nLook up one product's margin              | Table       | Products[Product Name], [Total Sales], [Profit Margin %]\nSales by branch and year                  | Matrix      | Rows: Branches[Branch Name]; Columns: Calendar[Year]; Values: [Total Sales]\nWhere are the branches?                   | Map or bar  | only five locations, a bar is usually enough",
+        "note": "These are the visuals you will use on the Product & Branch Profitability page."
+      }
+    ],
+    "worked": {
+      "problem": "A waterfall chart of Gross Profit by category shows bars for the six categories and a total bar. How do you check that it is right?",
+      "solution": "Add a card with [Gross Profit] and clear all filters. The card must equal the waterfall's final total bar, which is {{inr0:all.profit}} for the full two years. Then add the six category values by hand from a table visual: they must also sum to that total. If they do not, a filter on the page or visual is removing rows, or a category has a blank, which appears as its own bar."
+    },
+    "mistakes": [
+      "Using a map for five locations when a sorted bar chart would be clearer.",
+      "Putting hundreds of rows in a table on a dashboard page.",
+      "Building a waterfall whose pieces do not add up to the total because of a hidden filter.",
+      "Reading a scatter plot as proof of cause: it shows that two measures move together, not why."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "The scatter plot shows a single dot.",
+        "fix": "Add the category field to Details (or Values) so that Power BI plots one dot per category instead of one dot for the whole model."
+      },
+      {
+        "problem": "The map shows nothing or asks for location data.",
+        "fix": "Check that a City column exists and is set to a City data category, and ask the trainer whether map visuals are allowed in your environment."
+      }
+    ],
+    "practice": [
+      "List which visual (table, matrix, scatter, waterfall, map) you would use for four different questions about Tamarind Lane, and justify each in one line.",
+      "Sketch on paper a scatter plot of the six categories using the Sales and Margin figures you computed in Module 5; mark Electronics and Apparel.",
+      "Write the check you would perform before showing a waterfall chart to a manager."
+    ],
+    "takeaways": [
+      "Tables and matrices are for lookup, not for storytelling.",
+      "Scatter plots reveal outliers using two measures.",
+      "A waterfall must add up to a verified total.",
+      "Maps are for location questions; with five branches, prefer a bar chart."
+    ],
+    "selfCheck": [
+      {
+        "q": "What is the difference between a table and a matrix?",
+        "a": "A matrix has a second dimension across the columns, like a PivotTable; a table only lists rows."
+      },
+      {
+        "q": "What does a waterfall chart need to be trustworthy?",
+        "a": "Its parts must add up to the end total, which you confirm against a card."
+      },
+      {
+        "q": "Why is a map a poor choice for five branches?",
+        "a": "People compare dot sizes badly, and a sorted bar chart shows the same ranking more precisely."
+      }
+    ],
+    "completion": "You have chosen and justified a visual from table, matrix, scatter, waterfall or map for four different questions.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M6-L03",
+    "description": "Build the KPI cards and monthly trend visuals for the first page of the Tamarind Lane dashboard and verify every value against known totals.",
+    "objectives": [
+      "Add cards for Total Sales, Gross Profit and Profit Margin % and format them",
+      "Build a line chart of monthly sales with an ordered month axis",
+      "Add a Year slicer and confirm card values change correctly",
+      "Verify visual values against the expected checkpoints"
+    ],
+    "explain": "This is the first of four hands-on parts of lab DA-L15, the interactive dashboard. You start small: a row of KPI cards and one trend line. The goal is not decoration; it is to learn the habit of checking every visual against a number you already trust.\n\nOpen your Power BI Desktop file from Module 5, with the star schema and the measures already built. Power BI Desktop runs on Windows only. If you work on a Mac, use the institute's Windows lab PC or another Windows machine. Everything in this lesson works on the free Desktop version; you do not need to publish anything.\n\nAdd a card visual and drag the measure [Total Sales] onto it. With no filters it must show {{inr0:all.sales}}. If it does not, stop and fix the model before building more visuals: all dashboard problems start in the model, not in the visual.\n\nAdd cards for [Gross Profit] ({{inr0:all.profit}}) and [Profit Margin %] ({{pct:all.margin_pct}}). Format each card consistently: the same font size, the same number of decimals and the same label style. Consistent formatting is what makes a dashboard look professional.\n\nNext add a line chart. Put Calendar[Month Short] on the X axis and [Total Sales] on the Y axis. Make sure months are sorted by Calendar[Month Number] and not alphabetically. Without a Year filter the line mixes 2024 and 2025 into twelve points, each the sum of two years; this is valid but rarely what you want. Add a slicer on Calendar[Year] and choose 2025: the card now shows {{inr0:y2025.sales}} and the line shows the twelve months of 2025, with December at {{inr0:month.2025-12.sales}}.\n\nFinally compare each visual with the checkpoint list in this lesson. Writing down \"matches\" or \"does not match\" for each value is the core of the lab.",
+    "topics": [
+      {
+        "title": "Cards",
+        "points": [
+          "Cards show one measure each; use consistent size, decimals and currency format.",
+          "Rename the card label to a plain business term, not the technical measure name if they differ."
+        ]
+      },
+      {
+        "title": "Trend line",
+        "points": [
+          "Month Short on the axis, sorted by Month Number.",
+          "Add the Year slicer so the line shows one year at a time or compare years with a legend."
+        ]
+      },
+      {
+        "title": "Checkpoints",
+        "points": [
+          "Check the cards with no filters first, then with Year = 2025.",
+          "Never move on while a visual disagrees with a trusted total."
+        ]
+      }
+    ],
+    "realWorld": "The finance head of Tamarind Lane wants a one-page view she can read in under a minute. The analyst starts with three cards and a line. When the Year slicer is set to 2025, the cards must show {{inr0:y2025.sales}} of sales and {{pct:y2025.margin_pct}} margin, the same figures the SQL report produced in Module 3. Because they match, the finance head trusts the page.",
+    "steps": [
+      "Open your Module 5 Power BI Desktop file and confirm the measures [Total Sales], [Gross Profit] and [Profit Margin %] exist.",
+      "Insert a card and add [Total Sales]. With no filters it must read the all-years total in the checkpoint list.",
+      "Insert two more cards for [Gross Profit] and [Profit Margin %]; format all cards the same way.",
+      "Insert a line chart: Calendar[Month Short] on the X axis, [Total Sales] on the Y axis; sort the axis by month number.",
+      "Insert a slicer with Calendar[Year]; select 2025 and observe the cards and the line change.",
+      "Compare each value with the checkpoints, and note any difference.",
+      "Save the file as your dashboard working file; keep the Year slicer set to 2025 for the next lesson."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Dynamic title for the trend line",
+        "code": "Trend Title =\nVAR _year =\n        IF ( HASONEVALUE ( Calendar[Year] ), FORMAT ( MAX ( Calendar[Year] ), \"0\" ), \"2024 and 2025\" )\nRETURN\n    \"Monthly sales, \" & _year",
+        "note": "Use it in the line chart title through the conditional (fx) option in the title formatting. VAR/RETURN keeps the logic readable.",
+        "expected": "With the Year slicer on 2025 the title reads \"Monthly sales, 2025\". With no selection it reads \"Monthly sales, 2024 and 2025\"."
+      },
+      {
+        "lang": "text",
+        "title": "Checkpoint values for this lesson",
+        "code": "No filters:\n  Total Sales       = {{inr0:all.sales}}\n  Gross Profit      = {{inr0:all.profit}}\n  Profit Margin %   = {{pct:all.margin_pct}}\n\nYear slicer = 2025:\n  Total Sales       = {{inr0:y2025.sales}}\n  Gross Profit      = {{inr0:y2025.profit}}\n  Profit Margin %   = {{pct:y2025.margin_pct}}\n  Line chart, Dec   = {{inr0:month.2025-12.sales}}\n  Line chart, Nov   = {{inr0:month.2025-11.sales}}",
+        "note": "Cards may show rounded display values; the underlying measure is exact. Digit grouping follows your Desktop language and regional settings: ₹9,039,981 and ₹90,39,981 are the same value."
+      }
+    ],
+    "worked": {
+      "problem": "Your Total Sales card shows a figure lower than the checkpoint, even with no slicer selected. List what to check, in order.",
+      "solution": "First clear all filters: page-level, report-level and visual-level filters in the Filters pane can silently remove rows. Second check the measure: [Total Sales] must be SUMX over Sales using Quantity, Unit Price and the discount, not SUM of a single column. Third check the relationship Sales to Calendar and the number of rows in Sales: the model should hold 5,000 rows. Fourth check whether a slicer on the page still has a selection, for example a leftover Year choice. Fix the first cause you find, then compare again."
+    },
+    "mistakes": [
+      "Formatting each card differently, which makes the page look careless.",
+      "Leaving the month axis sorted alphabetically, so December appears before February.",
+      "Trusting a visual without comparing it to a known total.",
+      "Forgetting that a page-level or report-level filter is active and then blaming the measure."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "The card shows (Blank).",
+        "fix": "Check that the measure is in a measures table or the Sales table and that relationships exist; a missing relationship to Calendar can also produce blanks in time visuals."
+      },
+      {
+        "problem": "The line chart shows a single point or jumps oddly.",
+        "fix": "Use Calendar[Month Short] on the axis, not Calendar[Date], and set the axis type to categorical sorted by month number."
+      }
+    ],
+    "practice": [
+      "Add a fourth card for [Total Orders] and check it against {{n:all.orders}} with no filters.",
+      "Add a second line to the chart using a legend of Calendar[Year] so both years are visible; name one month where 2025 is lower than 2024, or state that you found none.",
+      "Change the cards' number format to show lakhs-style display units if your colleagues prefer, and apply the same to every card."
+    ],
+    "takeaways": [
+      "Always compare a new visual with a number you already trust.",
+      "Consistent formatting builds confidence in a page.",
+      "Sort the month axis by month number.",
+      "Filters in the pane can silently change a visual; check them first."
+    ],
+    "selfCheck": [
+      {
+        "q": "Why do you check the card with no filters before checking with Year = 2025?",
+        "a": "It confirms the model and measure are right before any slicer is involved, so a later difference can be traced to the slicer."
+      },
+      {
+        "q": "Which column should sort Calendar[Month Short]?",
+        "a": "Calendar[Month Number], so months appear in calendar order."
+      },
+      {
+        "q": "What does the Year slicer set to 2025 do to the Total Sales card?",
+        "a": "It filters the model to 2025, so the card shows the 2025 total."
+      }
+    ],
+    "completion": "Your file has three KPI cards, a Year slicer and a monthly line chart, and every value matches the checkpoint list for no filters and for Year = 2025.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M6-L04",
+    "description": "Add slicers, control visual interactions, and use drill-down and drill-through so one report answers questions at several levels of detail.",
+    "objectives": [
+      "Add and sync slicers for Year and Branch and choose a suitable slicer style",
+      "Change how one visual filters another using Edit interactions",
+      "Use a Category > Subcategory hierarchy for drill-down on a chart",
+      "Build a drill-through page that opens for a selected branch"
+    ],
+    "explain": "A slicer is an on-page filter that the reader controls. Use slicers for the choices people really make: Year, Branch, Category. Too many slicers make a page look like a form. Place them together, usually along the top or left, and label them. A Year slicer in a list or dropdown style saves space. Slicers can be synchronised across pages so that a choice made on page one still applies on page two; use the Sync slicers pane for that, and be sure the reader can see which filters are active.\n\nVisual interactions: by default, clicking a bar in one visual cross-filters or cross-highlights the other visuals on the page. Sometimes this is wrong. A card showing company-wide Total Sales should perhaps not change when the reader clicks a branch bar. Select the source visual, turn on Edit interactions from the Format tab, and choose for each target visual whether the source filters it, highlights it or does nothing. Decide this deliberately; do not leave surprises for the reader.\n\nDrill-down moves within one visual through a hierarchy. If Products has Category and Subcategory levels, a bar chart can show categories first, and the reader uses the drill arrows to move to subcategories. Drill-down changes the same visual; it does not change the other visuals unless you drill and then select. It needs a hierarchy, which you built in Module 5, or fields placed in order on the axis.\n\nDrill-through moves to another page. You build a detail page, say \"Branch Detail\", and put the field Branches[Branch Name] in the drill-through filters area of that page. Then a reader can right-click a branch in any visual on another page and choose Drill through to open the detail page filtered to that branch. Add a back button so the reader can return. Drill-through is the right tool when the detail needs a whole page of space.\n\nTogether: slicers choose the broad scope, interactions control what reacts, drill-down goes deeper in one place, drill-through opens a full detail page. A good report uses each for a clear reason.",
+    "topics": [
+      {
+        "title": "Slicers",
+        "points": [
+          "Use slicers for real reader choices: Year, Branch, Category.",
+          "Choose list, dropdown or between style to match the field.",
+          "Use Sync slicers when a choice should follow the reader across pages."
+        ]
+      },
+      {
+        "title": "Visual interactions",
+        "points": [
+          "Clicking a visual cross-filters or highlights others by default.",
+          "Use Edit interactions to stop a headline card reacting to a branch click.",
+          "Test every click path before sharing."
+        ]
+      },
+      {
+        "title": "Drill-down and drill-through",
+        "points": [
+          "Drill-down moves up and down a hierarchy within one visual.",
+          "Drill-through opens a separate detail page filtered by the selected item.",
+          "Always give the detail page a clear title and a back button."
+        ]
+      }
+    ],
+    "realWorld": "Madurai's branch manager asks why her 2025 sales ({{inr0:branch2025.Madurai.sales}}) look strong but her order count ({{n:branch2025.Madurai.orders}}) is low next to Chennai ({{n:branch2025.Chennai.orders}}). The analyst builds a Branch Detail page. From the overview bar chart anyone can right-click Madurai, choose Drill through, and see Madurai's monthly trend and top products without a new report.",
+    "steps": [
+      "Add a Year slicer and a Branch slicer (Branches[Branch Name]) to the page; set Year to a dropdown to save space.",
+      "Click one branch bar in a chart and watch which visuals change; note any that should not.",
+      "Select the source visual, use Edit interactions, and set the headline cards to ignore the branch bar.",
+      "Create a Products hierarchy (Category > Subcategory) if you do not already have one, and put it on a bar chart axis; test the drill arrows.",
+      "Add a new page named Branch Detail; add Branches[Branch Name] to the drill-through area and build a trend line and a top-5 products bar.",
+      "Return to the overview, right-click a branch bar, choose Drill through, and confirm the detail page shows that branch only.",
+      "Add a back button on the detail page."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Label that follows the branch selection",
+        "code": "Selected Branch Label =\nSELECTEDVALUE ( Branches[Branch Name], \"All branches\" )",
+        "note": "Use it in a page title or a card so the reader always knows what the page is filtered to.",
+        "expected": "With no branch selected: All branches. After drilling through for Madurai: Madurai, and Total Sales on that page shows {{inr0:branch.Madurai.sales}} when no Year is selected."
+      },
+      {
+        "lang": "text",
+        "title": "Interaction plan for the overview page",
+        "code": "Source visual        | Target visual          | Behaviour\nBranch bar chart     | KPI cards              | None (cards stay company-wide)\nBranch bar chart     | Monthly line chart     | Filter\nBranch bar chart     | Category column chart  | Filter\nYear slicer          | everything             | Filter (default)",
+        "note": "Writing the plan first prevents accidental behaviours."
+      }
+    ],
+    "worked": {
+      "problem": "The reader drills through for Salem, but the detail page shows Total Sales for all branches. What is the most likely cause?",
+      "solution": "The drill-through field is probably missing or wrong. On the detail page the field Branches[Branch Name] must be in the drill-through filters, and the right-clicked visual must contain the same field. If the source visual shows Branches[City] instead, the fields do not match and no filter passes. Fix by adding Branches[Branch Name] to the drill-through area and confirm that Keep all filters is set as you intend. With Salem selected the card should show {{inr0:branch.Salem.sales}} when no Year is selected."
+    },
+    "mistakes": [
+      "Adding six slicers so the page looks like an input form.",
+      "Leaving the headline KPI cards reacting to every click, so the totals appear to change for no reason.",
+      "Mixing up drill-down (same visual, deeper level) and drill-through (new page).",
+      "Forgetting a back button on the drill-through page."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Right-click does not show Drill through.",
+        "fix": "Check that the visual contains the same field used on the drill-through page and that the detail page really has a drill-through field set."
+      },
+      {
+        "problem": "Drill arrows are greyed out.",
+        "fix": "The axis has only one field; add a second field or use a hierarchy so there is a level to drill to."
+      }
+    ],
+    "practice": [
+      "Add a Category slicer and sync it to a second page; test that the choice carries over.",
+      "Edit interactions so that a click on the line chart does not change the branch bar chart, and explain why that may be useful.",
+      "Build the Branch Detail page and test drill-through for all five branches, writing down one headline number for each."
+    ],
+    "takeaways": [
+      "Use few, clearly labelled slicers.",
+      "Edit interactions deliberately.",
+      "Drill-down goes deeper in a visual; drill-through opens a detail page.",
+      "Test every click path before sharing."
+    ],
+    "selfCheck": [
+      {
+        "q": "What is the difference between drill-down and drill-through?",
+        "a": "Drill-down moves through a hierarchy inside one visual; drill-through opens another page filtered to the selected item."
+      },
+      {
+        "q": "Why use Edit interactions?",
+        "a": "To stop visuals reacting when a click should not change them, such as company-wide headline cards."
+      },
+      {
+        "q": "What must a drill-through page contain to work?",
+        "a": "A field in its drill-through area that also exists in the visual the reader right-clicks."
+      }
+    ],
+    "completion": "Your report has Year and Branch slicers, edited interactions, a working drill-down chart and a Branch Detail drill-through page tested for all five branches.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M6-L05",
+    "description": "Create report-page tooltips, bookmarks, buttons and page navigation so a report guides the reader instead of leaving them to hunt for answers.",
+    "objectives": [
+      "Build a tooltip page that shows extra measures on hover",
+      "Save a bookmark that captures a view and use it from a button",
+      "Add navigation buttons between report pages",
+      "Use the Selection pane to name objects and set their order"
+    ],
+    "explain": "A tooltip is the small box that appears when the reader hovers over a data point. By default it shows the value you are looking at. A report-page tooltip replaces it with a small page you design: hovering over a branch bar might show Gross Profit, Profit Margin % and Total Orders for that branch. You make a new page, shrink its size to a tooltip size in the page settings, build one or two visuals on it, and then tell the target visual to use that page as its tooltip. Tooltips add detail without adding clutter.\n\nA bookmark saves the current state of a page: the filters, slicer selections, which visuals are visible. A bookmark does not save the data, it saves the view. A reader can then jump straight to \"2025 only, Madurai\" or toggle between a chart and a table of the same data. Bookmarks need a stable setup: name them clearly and decide what each one captures (data, display, current page).\n\nA button is a shape the reader can click. Buttons can navigate to a page, go back, apply a bookmark or open a web link. For page navigation, add a button and set its action type to page navigation with a destination page. Put the same navigation bar in the same position on every page, so the reader learns it once. Use the Selection pane to give every button and visual a sensible name, and to control which objects are visible in a bookmark.\n\nUse these tools to reduce effort for the reader, not to impress. Each added feature is something to test and to keep working after future edits. A three-page executive report with a navigation bar and one tooltip is better than a report full of hidden toggles that only the author understands.\n\nRemember also that buttons that rely on hover colour or icon alone fail for readers who use a keyboard or screen reader. Give buttons text labels and meaningful names; Lesson M6-L07 returns to accessibility.",
+    "topics": [
+      {
+        "title": "Report-page tooltips",
+        "points": [
+          "A tooltip page is a small page set up as a tooltip and attached to a visual.",
+          "Show two or three extra measures, such as Gross Profit and Profit Margin %.",
+          "Test that hover shows the right value for each data point."
+        ]
+      },
+      {
+        "title": "Bookmarks",
+        "points": [
+          "A bookmark saves a view: filters, slicers and visibility, not the data itself.",
+          "Name bookmarks clearly, and decide what each one captures.",
+          "Combine bookmarks with buttons to let readers switch views."
+        ]
+      },
+      {
+        "title": "Buttons and page navigation",
+        "points": [
+          "Buttons can navigate to a page, go back or apply a bookmark.",
+          "Keep the navigation bar in the same position on every page.",
+          "Use the Selection pane to name objects and manage visibility."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane owner uses the dashboard on a laptop in meetings. She needs to move from the executive page to the branch page in one click and see branch margin when hovering over a bar. The analyst adds a navigation bar of three page buttons and a tooltip showing [Gross Profit] and [Profit Margin %]; hovering over Coimbatore shows a margin of {{pct:branch.Coimbatore.margin_pct}} across the full period.",
+    "steps": [
+      "Create a new page, name it Branch Tooltip, and in its page settings make it a tooltip page with a small page size.",
+      "On that page add two cards: [Gross Profit] and [Profit Margin %], and hide the page from normal navigation.",
+      "Select the branch bar chart on the overview page, open its tooltip settings in the Format pane and choose the Branch Tooltip page.",
+      "Hover over each branch bar and confirm the tooltip changes with the branch.",
+      "Set a useful view (for example Year = 2025), open the Bookmarks pane, add a bookmark and name it '2025 view'.",
+      "Insert a button, set its text to '2025 view' and its action to the bookmark; test it.",
+      "Add page-navigation buttons for each report page, copy them to every page in the same position, and name every object in the Selection pane."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Measure for the tooltip",
+        "code": "Orders per Customer =\nDIVIDE ( [Total Orders], [Distinct Customers] )",
+        "note": "A useful tooltip measure: how many orders each buying customer placed on average.",
+        "expected": "With no filters: {{n:all.orders}} orders divided by {{n:all.customers}} customers, about 4.98."
+      },
+      {
+        "lang": "text",
+        "title": "Navigation bar specification",
+        "code": "Position: top right of every page, same size, same order\nButtons : Executive | Sales & Customers | Products & Branches\nAction  : Page navigation -> destination page\nState   : current page button uses the accent colour\nNames   : btn_nav_exec, btn_nav_sales, btn_nav_products (Selection pane)",
+        "note": "Consistency is the feature: the reader should not have to find the menu on each page."
+      }
+    ],
+    "worked": {
+      "problem": "A reader clicks the '2025 view' bookmark button, but Year still shows both years. What happened?",
+      "solution": "The bookmark most likely was saved before the slicer was set, or it was saved with the Data option switched off, so it does not apply filter selections. Select the Year = 2025 view first, then use Update on the bookmark in the Bookmarks pane, and check that Data is enabled for it. Click the button again: Total Sales should show {{inr0:y2025.sales}}."
+    },
+    "mistakes": [
+      "Building a tooltip page but forgetting to hide it from the page tabs, so readers land on it.",
+      "Saving a bookmark with the wrong slicer state and not updating it after changes.",
+      "Placing navigation buttons in different positions on different pages.",
+      "Leaving objects named 'Button 7' so nobody can maintain the report."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "The tooltip shows the default box, not my page.",
+        "fix": "In the visual's tooltip settings, set the type to Report page and choose the tooltip page; also confirm the page itself is switched on as a tooltip page."
+      },
+      {
+        "problem": "A button does nothing in Desktop.",
+        "fix": "In Desktop, button actions often need Ctrl+click; in reading view or the Service a normal click works. Also check that an action and destination are set."
+      }
+    ],
+    "practice": [
+      "Create the Branch Tooltip page and compare the hover values for two branches with the card values you get by filtering the branch slicer.",
+      "Add a bookmark pair that toggles between a chart and a table of the same data, and explain what each captures.",
+      "Write a naming convention for buttons and visuals and apply it to every object on one page."
+    ],
+    "takeaways": [
+      "Tooltip pages add detail without clutter.",
+      "Bookmarks save views, not data.",
+      "Keep the navigation bar identical on every page.",
+      "Name objects in the Selection pane so the report can be maintained."
+    ],
+    "selfCheck": [
+      {
+        "q": "What does a bookmark save?",
+        "a": "The state of a page: filters, slicer selections and visibility, not the underlying data."
+      },
+      {
+        "q": "Why keep navigation buttons in the same place on every page?",
+        "a": "Readers learn the position once and do not hunt for it on each page."
+      },
+      {
+        "q": "What makes a page a tooltip page?",
+        "a": "A page setting marks it as a tooltip page, and a visual's tooltip settings point to it."
+      }
+    ],
+    "completion": "Your report has one working report-page tooltip, one bookmark triggered by a button, and a navigation bar that works on every page.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M6-L06",
+    "description": "Apply conditional formatting, a theme and a consistent colour scheme so colour carries meaning and the dashboard looks like one product.",
+    "objectives": [
+      "Apply rule-based conditional formatting to a table or card",
+      "Use a measure that returns a colour for field-value formatting",
+      "Create and import a report theme with a fixed colour palette",
+      "Define a colour rule that is used the same way on every page"
+    ],
+    "explain": "Colour has a job: to draw attention to something that matters. Used everywhere, it draws attention to nothing. Decide the job of each colour before you start. For example: one accent colour for the main measure, grey for context, red only for \"needs attention\", and a single green for \"good\". Then use these meanings on every page. If blue means Sales on page one and Profit on page two, the reader has to relearn the report.\n\nConditional formatting changes the colour of a cell, bar, font or card based on a value. In the Format pane you can set a background colour, font colour or data bars from a rule (for example, margin below 15% is red, between 15% and 22% amber, above 22% green), from a gradient, or from a field value. The field-value option reads a colour from a measure, which gives you the most control and lets you document the rule in DAX.\n\nA theme is a saved set of colours and formatting defaults that you apply to the whole report from the View tab. Themes let you set the data colour palette once, instead of colouring each visual. A theme is a JSON file; the main parts you will use are a name and a list of data colours. Change the file, import it again, and the whole report updates. Check what a theme controls in Microsoft's current documentation, because the options grow with versions.\n\nNever let colour be the only signal. Some readers have a colour-vision deficiency, and red and green are the pair most often confused, so they are risky alone. Pair colour with a symbol, an icon, a text label or a position. That also helps in black and white printouts.\n\nKeep the palette small: one accent, two neutrals, and a short list of status colours. For Tamarind Lane, Electronics at {{pct:category.Electronics.margin_pct}} margin would be red under the rule above, Grocery at {{pct:category.Grocery.margin_pct}} amber, and Apparel at {{pct:category.Apparel.margin_pct}} green.",
+    "topics": [
+      {
+        "title": "Meaningful colour",
+        "points": [
+          "Give each colour one meaning and keep it on every page.",
+          "Use grey for context so the accent colour stands out.",
+          "Limit the palette to one accent, neutrals and a few status colours."
+        ]
+      },
+      {
+        "title": "Conditional formatting",
+        "points": [
+          "Rules, gradients and field values can all drive background, font, data bars and icons.",
+          "A DAX measure that returns a colour documents the rule and is reusable.",
+          "Test every threshold with known values."
+        ]
+      },
+      {
+        "title": "Themes",
+        "points": [
+          "A theme is a JSON file with a name and a data-colour list.",
+          "Import it from the View tab; change the file to update the whole report.",
+          "Set theme colours first, then format individual visuals only when needed."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane category table lists six categories with margin. The owner wants to see at once which ones are weak. The analyst colours the margin column by rule: red below 15%, amber from 15% to 22%, green above, and also adds an arrow icon. Electronics ({{pct:category.Electronics.margin_pct}}) is red, Grocery ({{pct:category.Grocery.margin_pct}}) amber, Home & Kitchen ({{pct:category.Home & Kitchen.margin_pct}}) green. A colleague who cannot tell red from green still sees the arrows.",
+    "steps": [
+      "Decide the colour meanings on paper: accent, neutral, good, caution, bad.",
+      "Create the DAX colour measure shown below in the Sales or a Measures table.",
+      "Select the table visual, open the margin column's conditional formatting for Font colour or Background colour, and choose the field-value option with your measure.",
+      "Add an icon rule or a text marker so colour is not the only signal.",
+      "Create a theme file with your data colours, name it, and import it from the View tab.",
+      "Apply the theme and check that every page uses the same colours.",
+      "Test thresholds with known values: Electronics must be red, Apparel green."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Margin colour measure",
+        "code": "Margin Colour =\nVAR _m = [Profit Margin %]\nRETURN\n    SWITCH (\n        TRUE (),\n        ISBLANK ( _m ), BLANK (),\n        _m < 0.15, \"#B42318\",\n        _m < 0.22, \"#B7791F\",\n        \"#1E7B4F\"\n    )",
+        "note": "Use as the field value for conditional formatting. Thresholds 15% and 22% are this lesson's rule; set your own with the business.",
+        "expected": "Electronics (margin {{pct:category.Electronics.margin_pct}}) returns #B42318; Grocery ({{pct:category.Grocery.margin_pct}}) returns #B7791F; Apparel ({{pct:category.Apparel.margin_pct}}) returns #1E7B4F."
+      },
+      {
+        "lang": "text",
+        "title": "Small theme file",
+        "code": "{\n  \"name\": \"Tamarind Lane\",\n  \"dataColors\": [\"#1F4E79\", \"#7F8C8D\", \"#B7791F\", \"#1E7B4F\", \"#B42318\", \"#5B7FA6\"]\n}",
+        "note": "A minimal theme with a name and a data-colour list. Check Microsoft's current documentation for the other settings a theme can hold."
+      }
+    ],
+    "worked": {
+      "problem": "A table uses green for margin above 22% and red below 15%. A colleague with red-green colour blindness cannot read it. How do you fix it without removing the colours?",
+      "solution": "Add a second cue that does not depend on colour: an icon or arrow set driven by the same thresholds, or a text column returning Strong, Watch or Weak. Keep the colours too, but choose shades that differ in brightness (a dark red and a lighter green) so they differ even in greyscale. Test by printing the page in black and white; if the status is still obvious, the fix works."
+    },
+    "mistakes": [
+      "Using red for 'branch Chennai' on one page and for 'low margin' on another.",
+      "Colouring every visual with a different palette instead of using one theme.",
+      "Using red and green as the only signal of good and bad.",
+      "Setting thresholds without checking them against known values."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "My colour measure does not appear in the conditional formatting dialog.",
+        "fix": "Choose the Field value format style, and make sure the measure returns text colour codes such as #1E7B4F, not numbers."
+      },
+      {
+        "problem": "The theme import does not change some visuals.",
+        "fix": "Colours set manually on a visual override the theme; reset the visual's colour to default so it picks the theme colour."
+      }
+    ],
+    "practice": [
+      "Apply the margin colour rule to a table of the six categories and list which categories are red, amber and green.",
+      "Add an icon or text status column to the same table so it reads correctly in greyscale.",
+      "Write the one-line meaning of each colour in your palette and check that every page obeys it."
+    ],
+    "takeaways": [
+      "Give every colour one meaning across the report.",
+      "Use a theme for the palette and conditional formatting for status.",
+      "Never rely on colour alone.",
+      "Test colour rules with known values."
+    ],
+    "selfCheck": [
+      {
+        "q": "Why define colour meanings before building pages?",
+        "a": "So the same colour means the same thing everywhere and readers do not need to relearn it on each page."
+      },
+      {
+        "q": "What does a field-value conditional format read?",
+        "a": "A colour code returned by a measure or column."
+      },
+      {
+        "q": "Why add an icon next to a red/green status?",
+        "a": "Colour-blind readers and black-and-white printouts lose the colour signal; the icon keeps the meaning."
+      }
+    ],
+    "completion": "You have a colour measure driving conditional formatting on a category table, an imported theme, and a written list of what each colour means.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M6-L07",
+    "description": "Make reports usable for everyone: contrast, alt text, tab order, not relying on colour alone, and a phone layout for the most important visuals.",
+    "objectives": [
+      "Check text and chart contrast against recommended ratios",
+      "Write useful alternative text for a visual",
+      "Set a sensible reading and tab order",
+      "Design a mobile layout with the key visuals only"
+    ],
+    "explain": "Accessibility means that people with different abilities, devices and conditions can still use the report. It benefits everyone: a clear report in bright sunlight or on a small phone screen is accessible too.\n\nContrast. Text must stand out from its background. A widely used guideline, WCAG, recommends a contrast ratio of at least 4.5:1 for normal text and 3:1 for large text and for important graphics. Light grey text on white fails. Free contrast checkers on the web or in design tools give the ratio from two colour codes. Check your title, axis labels, card values and the colours used in the chart.\n\nNot relying on colour alone. Use labels, patterns, icons or position as well, as you did with the status icons in the previous lesson. Add data labels on important bars so the value is readable without hovering.\n\nAlt text is a short description of a visual for screen-reader users. In the Format pane of a visual, there is usually an Alt text box under General. Write what the visual shows and the main point: \"Bar chart of 2025 sales by branch; Chennai highest, Salem lowest\". Do not write \"chart\". Decorative shapes can be left without alt text.\n\nTab order and reading order. Keyboard and screen-reader users move through a page in a set order. The Selection pane lets you reorder objects and set the tab order; the order should follow how a sighted reader scans: title, filters, headline cards, main chart, detail. Check your version's Selection pane for the exact controls.\n\nMobile layout. Power BI Desktop has a Mobile layout view (check the View tab) where you arrange the visuals of a page in a tall, narrow canvas for phones. Include only the key cards and one or two charts; do not squeeze the whole desktop page. Phone readers want the answer, not the whole report. Test touch targets: buttons must be big enough to tap.\n\nAccessibility is also credibility: a report that cannot be read by one of your managers has not communicated.",
+    "topics": [
+      {
+        "title": "Contrast and colour",
+        "points": [
+          "Aim for 4.5:1 contrast for normal text and 3:1 for large text and chart elements.",
+          "Never use colour as the only way to show meaning; add labels or icons.",
+          "Check the page in greyscale to test it."
+        ]
+      },
+      {
+        "title": "Alt text, titles and order",
+        "points": [
+          "Write alt text that states what the visual shows and its main point.",
+          "Give every visual a title that states its subject.",
+          "Set the reading and tab order to follow how a person scans the page."
+        ]
+      },
+      {
+        "title": "Mobile layouts",
+        "points": [
+          "Use the Mobile layout view to arrange a tall layout for phones.",
+          "Show only the key cards and one or two simple charts.",
+          "Make buttons and slicers large enough to tap."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane owner checks sales on her phone while visiting the Madurai branch. The desktop page with 10 visuals is unreadable on the small screen. The analyst creates a mobile layout with three cards (Total Sales, Profit Margin %, Total Orders) and the monthly line. A branch manager who relies on a screen reader gets alt text on each visual, such as 'Cards: sales {{inr0:y2025.sales}} in 2025'.",
+    "steps": [
+      "List the text and chart colours in use and check each pair's contrast ratio with a contrast checker.",
+      "Replace any combination below 4.5:1 for text or 3:1 for large text and graphics.",
+      "Add alt text to each meaningful visual, stating what it shows and the main point.",
+      "Open the Selection pane and set the order to follow the scanning path: title, slicers, cards, charts.",
+      "Check that status colours also have text or icon cues.",
+      "Open Mobile layout, place the key cards and one chart, and check the layout in a phone-size preview.",
+      "Write a short accessibility checklist for the report and tick each item."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "Accessibility checklist",
+        "code": "[ ] Text contrast >= 4.5:1 (large text and graphics >= 3:1)\n[ ] Colour never the only signal (icons, labels, patterns)\n[ ] Every visual has a title and useful alt text\n[ ] Reading and tab order follow the page scan\n[ ] Data labels on key values; no hover-only information\n[ ] Buttons have text labels and clear names\n[ ] Mobile layout shows only key visuals\n[ ] Tested at 100% zoom and in greyscale",
+        "note": "Use this on every report before sharing."
+      },
+      {
+        "lang": "text",
+        "title": "Good and weak alt text",
+        "code": "Weak : \"Chart\"\nWeak : \"Bar chart\"\nGood : \"Bar chart of 2025 sales by branch, sorted high to low. Chennai is highest and Salem lowest.\"\nGood : \"Card: Profit Margin % for the selected period.\"",
+        "note": "Alt text should carry the point of the visual, not repeat the visual's type only."
+      }
+    ],
+    "worked": {
+      "problem": "A card uses light grey text (#AAAAAA) on a white background for its title. Is this acceptable, and what do you do?",
+      "solution": "#AAAAAA on white has a contrast ratio of roughly 2.3:1, below the 4.5:1 guideline for normal text, so it is not acceptable. Use a darker grey such as #595959, which has a ratio of about 7:1, or the theme's dark text colour. Confirm with a contrast checker rather than by eye, because screens and lighting vary."
+    },
+    "mistakes": [
+      "Choosing light grey for axis labels so the report looks soft but cannot be read.",
+      "Writing alt text such as 'Chart' that tells a screen-reader user nothing.",
+      "Shrinking the desktop page into the mobile layout instead of choosing the key visuals.",
+      "Putting important numbers only in hover tooltips, which many readers never see."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "The tab order jumps around the page.",
+        "fix": "Open the Selection pane and reorder the objects so they follow the page scan; check the options in your version for the tab-order controls."
+      },
+      {
+        "problem": "The mobile layout looks empty.",
+        "fix": "In Mobile layout view the visuals must be dragged from the visuals list onto the phone canvas; they are not placed automatically."
+      }
+    ],
+    "practice": [
+      "Choose three text/background colour pairs from your theme and check their contrast ratios with a free checker; record the result.",
+      "Write alt text for the three most important visuals in your report.",
+      "Create the mobile layout for page one with only the key visuals, and explain why you left the others out."
+    ],
+    "takeaways": [
+      "Check contrast: 4.5:1 for normal text, 3:1 for large text and graphics.",
+      "Never rely on colour alone.",
+      "Alt text should state what the visual shows and its point.",
+      "Design the phone layout separately and keep it minimal."
+    ],
+    "selfCheck": [
+      {
+        "q": "Why is colour alone not enough to show good and bad?",
+        "a": "Some readers cannot tell the colours apart and printouts may be black and white; use icons or labels too."
+      },
+      {
+        "q": "What should alt text contain?",
+        "a": "What the visual shows and its main point, not only the word chart."
+      },
+      {
+        "q": "Should the mobile layout be the desktop page made smaller?",
+        "a": "No; choose only the key cards and one or two charts arranged for a tall screen."
+      }
+    ],
+    "completion": "You have checked contrast on your report, added alt text to key visuals, set a reading order, and designed a mobile layout for the executive page.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M6-L08",
+    "description": "Turn dashboard figures into a clear message for executives: lead with the answer, support it with evidence, and end with a recommendation.",
+    "objectives": [
+      "Structure a page as headline, evidence and action",
+      "Write a dynamic headline that adapts to the filter selection",
+      "Distinguish a dashboard that explores from a report that explains",
+      "Write a short executive summary with only verified figures"
+    ],
+    "explain": "Data storytelling means presenting data so that the reader understands what happened, why it matters and what to do. A dashboard full of correct charts can still fail if the reader has to decide for themselves what the point is.\n\nUse a simple structure: headline, evidence, action. The headline is the answer in one sentence: \"2025 sales grew {{pct:yoy_sales_pct}} on 2024 and margin improved\". The evidence is two or three visuals that support it: a monthly line, a branch comparison. The action is what you recommend: \"Review pricing on Electronics, where margin is {{pct:category2025.Electronics.margin_pct}}.\" Executives read from the top left, so put the headline and the main KPI cards there.\n\nExecutive reporting is short. A senior manager typically spends a minute on a page. Aim for three to six KPI cards, one trend, one comparison, and a clear label for the period and filters. Remove anything that does not support the headline. Put detailed tables on later pages or in drill-through pages.\n\nExplaining and exploring are different jobs. An exploration dashboard has many slicers so analysts can look around. An explanation report has a fixed story and a few controls. Know which one you are making. Most executive pages should explain.\n\nBe honest in the story. Do not cut axes, choose a favourable period, or hide a bad month. State the period, the definition of each measure (what is included, how margin is calculated) and any known limitation. If something is uncertain, say so. Every figure in the headline must be tied to a measure you validated.\n\nDynamic headlines use a DAX measure so the text updates with filters; but a headline that changes can be wrong in an unfiltered state, so test it in each state.",
+    "topics": [
+      {
+        "title": "Headline, evidence, action",
+        "points": [
+          "Lead with the answer in one sentence.",
+          "Support it with two or three visuals, not ten.",
+          "End with a clear recommendation or next question."
+        ]
+      },
+      {
+        "title": "Executive reporting",
+        "points": [
+          "Three to six KPI cards, one trend and one comparison per page.",
+          "State the period and key definitions on the page.",
+          "Move detail to drill-through pages."
+        ]
+      },
+      {
+        "title": "Honesty in storytelling",
+        "points": [
+          "Keep axes honest and periods fair.",
+          "Tie every headline figure to a validated measure.",
+          "Say what the data cannot tell you."
+        ]
+      }
+    ],
+    "realWorld": "At the January review of Tamarind Lane Retail, the owner has two minutes per page. A page headline reads: 'Sales grew {{pct:yoy_sales_pct}} in 2025 to {{inr0:y2025.sales}}; margin rose from {{pct:y2024.margin_pct}} to {{pct:y2025.margin_pct}}.' Below are a monthly line and a branch bar, and a note: 'Electronics is {{pct:category2025.Electronics.margin_pct}} margin; review pricing.' Each figure is traceable to a validated measure.",
+    "steps": [
+      "Write the single sentence you want the reader to remember.",
+      "List the two or three pieces of evidence that support it, and choose a visual for each.",
+      "Write the recommended action or the question for the meeting.",
+      "Place the headline and cards top-left, evidence below, action at the bottom or right.",
+      "Create a headline measure that updates with filters, and test it with each Year selection.",
+      "Add a footer with period, definitions and data source (the retail dataset, not private data).",
+      "Read the page aloud in under a minute; cut anything that you skip."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Headline that follows the filter",
+        "code": "Sales Headline =\nVAR _yoy = [Sales YoY %]\nRETURN\n    IF (\n        NOT HASONEVALUE ( Calendar[Year] ) || ISBLANK ( _yoy ),\n        \"Sales for the selected period\",\n        \"Sales \" & IF ( _yoy >= 0, \"rose \", \"fell \" ) & FORMAT ( ABS ( _yoy ), \"0.0%\" ) & \" compared with last year\"\n    )",
+        "note": "Uses the existing [Sales YoY %] measure. A year-on-year sentence only makes sense for one year, so the generic text is used when no year or several years are selected, or when there is no prior year (blank).",
+        "expected": "With Year = 2025: \"Sales rose 9.2% compared with last year\" ({{pct:yoy_sales_pct}} to two decimals). With Year = 2024: the generic text, because there is no earlier year. With no Year selected, or both years selected, the generic text appears, because a year-on-year comparison only makes sense for one year."
+      },
+      {
+        "lang": "text",
+        "title": "Executive page template",
+        "code": "[ Headline sentence (dynamic)                              ]\n[ Card: Total Sales ][ Card: Gross Profit ][ Card: Margin % ]\n[ Line: monthly sales        ][ Bar: sales by branch        ]\n[ Action / recommendation (text box)                       ]\n[ Footer: period, definitions, data source                 ]",
+        "note": "Reading order is top to bottom, left to right."
+      }
+    ],
+    "worked": {
+      "problem": "A draft page has 12 visuals and no text. The owner asks, 'So what?' How do you restructure it?",
+      "solution": "Pick the main message from the data, for example margin improved from {{pct:y2024.margin_pct}} to {{pct:y2025.margin_pct}} while sales grew {{pct:yoy_sales_pct}}. Keep the cards for sales, profit and margin, one line of monthly sales and one branch bar. Move the other visuals to a detail page. Add the headline sentence on top and one action line below. The page now answers 'So what?' at once."
+    },
+    "mistakes": [
+      "Showing every possible chart and leaving the reader to find the message.",
+      "Choosing a start date or axis that flatters the result.",
+      "Writing a headline figure by hand instead of linking it to a validated measure.",
+      "Using jargon such as 'DAX' or measure names that executives do not use."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "The dynamic headline shows an error or odd text with no Year selected.",
+        "fix": "Test every Year state; with no Year selected, [Sales YoY %] compares the whole range with a shifted range and gives a misleading figure, so test HASONEVALUE ( Calendar[Year] ) as in the example."
+      },
+      {
+        "problem": "Executives say the page is still too busy.",
+        "fix": "Remove visuals until each remaining one supports the headline; move the rest to drill-through pages."
+      }
+    ],
+    "practice": [
+      "Write the headline, three evidence points and one action for the 2025 branch comparison, using the checkpoint figures from earlier labs.",
+      "Take an existing dashboard page and cut it down to six visuals or fewer; list what you moved and why.",
+      "Write the footer text: period, definitions of Total Sales and Profit Margin %, and data source."
+    ],
+    "takeaways": [
+      "Structure pages as headline, evidence, action.",
+      "Executive pages are short and explain rather than explore.",
+      "Be honest with axes and periods.",
+      "Tie every figure to a validated measure."
+    ],
+    "selfCheck": [
+      {
+        "q": "What are the three parts of a simple story structure?",
+        "a": "Headline (the answer), evidence (supporting visuals) and action (recommendation)."
+      },
+      {
+        "q": "Where should the headline and main cards go?",
+        "a": "Top left, where readers look first."
+      },
+      {
+        "q": "Why validate the figures in a headline?",
+        "a": "A wrong number in the headline destroys trust in the whole page."
+      }
+    ],
+    "completion": "You have written a headline, evidence list and action for one page and created a dynamic headline measure tested in at least two filter states.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M6-L09",
+    "description": "Build page 1 of the DA-L15 dashboard, the Executive Performance Dashboard, using named measures and visuals, and verify it against checkpoint values.",
+    "objectives": [
+      "Assemble a one-page executive view from cards, a trend line and a branch bar",
+      "Apply slicers for Year and Branch without breaking the headline cards",
+      "Use Sales YoY %, Sales MoM % and Sales Rolling 3M correctly in visuals",
+      "Verify every visual against the checkpoint values"
+    ],
+    "explain": "Page 1 of the DA-L15 dashboard is the Executive Performance Dashboard. It answers one question: how is Tamarind Lane Retail performing, and is it improving? It is for the owner and finance head, who spend about a minute on it. The page must therefore be sparse, accurate and consistent.\n\nUse the measures from Module 5 exactly as named: [Total Sales], [Gross Profit], [Profit Margin %], [Total Orders], [Average Order Value], [Sales YoY %], [Sales MoM %], [Sales YTD] and [Sales Rolling 3M]. Do not create new measures for these; if a figure is wrong, fix the original measure.\n\nThe layout has four zones. At the top: a title with the selected period and a Year slicer plus a Branch slicer. Below: a row of six cards. In the middle: a line chart of monthly sales. At the bottom: a bar chart of sales by branch, sorted high to low, and a small table for the months. The cards for company-level numbers should respond to the Year slicer but a click on a branch bar should not hide the other branches, so edit interactions as you learned in Lesson M6-L04.\n\nVerification is part of the build. Set Year to 2025 and compare each card with the checkpoint list. Then clear the Year slicer and compare again with the all-years values. The line chart must show twelve points for 2025 with December at {{inr0:month.2025-12.sales}}. If any value differs, trace it to a filter, a relationship or a measure before continuing.\n\nTell the story on the page. Add a text box with the headline for 2025: sales and margin both improved. The reader should get the message even if they never touch a slicer.",
+    "topics": [
+      {
+        "title": "Page layout",
+        "points": [
+          "Top: title, period and the Year and Branch slicers.",
+          "Row of six KPI cards below the title.",
+          "Middle: monthly trend line; bottom: branch bar chart and a small monthly table."
+        ]
+      },
+      {
+        "title": "Measures and visuals to use",
+        "points": [
+          "Cards: Total Sales, Gross Profit, Profit Margin %, Total Orders, Average Order Value, Sales YoY %.",
+          "Line chart: Calendar[Month Short] against Total Sales, with Sales Rolling 3M as a second line.",
+          "Bar chart: Branches[Branch Name] against Total Sales, sorted descending."
+        ]
+      },
+      {
+        "title": "Verification",
+        "points": [
+          "Check cards first with no filter, then Year = 2025, then Year = 2024.",
+          "Check the line chart's December point and the branch bar values.",
+          "Record any difference and trace it to its cause."
+        ]
+      }
+    ],
+    "realWorld": "The owner opens the dashboard on Monday. With Year set to 2025 she sees {{inr0:y2025.sales}} in sales, {{n:y2025.orders}} orders and a margin of {{pct:y2025.margin_pct}}, up {{pct:yoy_sales_pct}} in sales on last year. She sees Chennai leading at {{inr0:branch2025.Chennai.sales}}, and she asks the manager of Tiruchirappalli ({{inr0:branch2025.Tiruchirappalli.sales}}) a question. The page did its job in under a minute.",
+    "steps": [
+      "Create a page named Executive Performance and apply your theme from Lesson M6-L06.",
+      "Add slicers: Calendar[Year] (dropdown) and Branches[Branch Name] (list).",
+      "Add six cards: [Total Sales], [Gross Profit], [Profit Margin %], [Total Orders], [Average Order Value], [Sales YoY %]; format them identically.",
+      "Add a line chart: Calendar[Month Short] on the axis, [Total Sales] and [Sales Rolling 3M] as values, sorted by month number.",
+      "Add a bar chart: Branches[Branch Name] on the axis, [Total Sales] as the value, sorted descending.",
+      "Add a table of Calendar[Month Short] with [Total Sales] and [Sales MoM %].",
+      "Use Edit interactions so the branch bar does not filter the six cards.",
+      "Add the headline text box and a footer with period and definitions.",
+      "Check every value in the checkpoint list below and note matches."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "Layout sketch: page 1",
+        "code": "+----------------------------------------------------------+\n| Executive Performance            [Year v] [Branch list]  |\n+----------------------------------------------------------+\n| Headline (text box): sales and margin up in 2025          |\n+---------+---------+---------+---------+---------+--------+\n| Total   | Gross   | Profit  | Total   | Average | Sales  |\n| Sales   | Profit  | Margin% | Orders  | Order V | YoY %  |\n+---------+---------+---------+---------+---------+--------+\n| Line: Total Sales + Sales Rolling 3M by Month Short      |\n+-----------------------------+----------------------------+\n| Bar: Total Sales by Branch  | Table: month, sales, MoM % |\n+-----------------------------+----------------------------+\n| Footer: period, definitions, data source                 |\n+----------------------------------------------------------+",
+        "note": "Keep identical card sizes and spacing; align everything to a grid."
+      },
+      {
+        "lang": "text",
+        "title": "Checkpoint values: page 1",
+        "code": "Year = 2025 (Branch not selected):\n  Total Sales          = {{inr0:y2025.sales}}\n  Gross Profit         = {{inr0:y2025.profit}}\n  Profit Margin %      = {{pct:y2025.margin_pct}}\n  Total Orders         = {{n:y2025.orders}}\n  Average Order Value  = {{inr:y2025.aov}}\n  Sales YoY %          = {{pct:yoy_sales_pct}}\n  Line chart December  = {{inr0:month.2025-12.sales}}\n  Sales Rolling 3M (Dec 2025) = {{inr0:rolling3_dec_2025}}\n  Sales MoM % (Dec vs Nov)    = {{pct:mom_dec_vs_nov_2025_pct}}\n  Bar chart: Chennai   = {{inr0:branch2025.Chennai.sales}}\n  Bar chart: Salem     = {{inr0:branch2025.Salem.sales}}\n\nNo Year selected:\n  Total Sales          = {{inr0:all.sales}}\n  Total Orders         = {{n:all.orders}}\n  Sales YoY % card     = not meaningful (it compares the whole range with a shifted range); show it only when one year is selected",
+        "note": "Each value should match exactly; cards may round their display."
+      }
+    ],
+    "worked": {
+      "problem": "With Year = 2025 your Sales YoY % card is blank, but Total Sales is correct. What do you check?",
+      "solution": "[Sales YoY %] depends on [Sales PY], which uses time intelligence on the Calendar table. Check that Calendar[Date] is marked as the date table, that the relationship from Sales to Calendar on the order date is active, and that the Calendar covers 2024 so a previous year exists. Then check that the card is not also filtered by a selection that has no 2024 rows. When the model is right the card shows {{pct:yoy_sales_pct}} for 2025."
+    },
+    "mistakes": [
+      "Rebuilding measures inside the page instead of using the validated ones.",
+      "Letting the branch bar cross-filter the cards so the headline numbers change unexpectedly.",
+      "Sorting the branch bar alphabetically instead of by value.",
+      "Skipping the checkpoint comparison because the page looks right."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Sales Rolling 3M looks too low for January 2024.",
+        "fix": "That is expected when there are no earlier months in the data; the 3-month window has less to add. Verify with December 2025 instead."
+      },
+      {
+        "problem": "The month axis is out of order.",
+        "fix": "Sort Calendar[Month Short] by Calendar[Month Number] and confirm the axis uses the sorted column."
+      }
+    ],
+    "practice": [
+      "Select Chennai in the Branch slicer and record Total Sales and Profit Margin %, then compare with the 2025 Chennai sales of {{inr0:branch2025.Chennai.sales}}, and with the full-period figures when Year is cleared.",
+      "Switch Year to 2024 and record the cards; confirm Sales YoY % behaves as you expect and explain it.",
+      "Write the one-sentence headline for this page using only checkpoint figures."
+    ],
+    "takeaways": [
+      "Page 1 answers one question for executives in about a minute.",
+      "Use the existing validated measures, never new copies.",
+      "Verify with Year = 2025, Year cleared and Year = 2024.",
+      "Edit interactions so headline cards stay stable."
+    ],
+    "selfCheck": [
+      {
+        "q": "Why must Calendar[Date] be marked as the date table for page 1?",
+        "a": "Time-intelligence measures such as Sales YoY % and Rolling 3M rely on a proper date table."
+      },
+      {
+        "q": "Which visual should show branch ranking, and how is it sorted?",
+        "a": "A bar chart of Total Sales by Branches[Branch Name], sorted high to low."
+      },
+      {
+        "q": "What should the December 2025 line point equal?",
+        "a": "The December 2025 sales total in the checkpoint list."
+      }
+    ],
+    "completion": "Page 1 is built with six cards, a trend line, a branch bar and slicers, and all checkpoint values for Year = 2025 and no Year match.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M6-L10",
+    "description": "Build page 2 of the DA-L15 dashboard, Sales & Customer Analytics, covering customer segments, payment methods and order behaviour, and verify its checkpoints.",
+    "objectives": [
+      "Build a segment comparison with Customers[Segment] and Total Sales",
+      "Show customer counts with Distinct Customers and order behaviour with Total Orders",
+      "Build a Branch by Segment matrix and a payment-method column chart",
+      "Verify segment totals add up to Total Sales"
+    ],
+    "explain": "Page 2 of the DA-L15 dashboard is Sales & Customer Analytics. Page 1 told the owner how the company is doing. Page 2 explains who buys and how. It uses the same theme, the same navigation bar and the same Year and Branch slicers (synchronised from page 1).\n\nCustomers have a Segment: Retail, Wholesale or Corporate. A segment comparison shows where sales come from. Place Customers[Segment] on a bar chart with [Total Sales]. Add a card for [Distinct Customers] (the number of different customers who bought) and for [Average Order Value]. Average order value is useful because wholesale and corporate customers might place larger orders; the data will show whether that is true here.\n\nA matrix with Branches[Branch Name] on rows and Customers[Segment] on columns, with [Total Sales] as the value, shows which branches depend on which customers. Include totals so you can check the matrix: the grand total must equal the Total Sales card.\n\nPayment method is a column of the Sales table: UPI, Card, Cash or Credit. A column chart of the number of sales lines by payment method uses a small measure, [Sales Lines], which counts rows of Sales. This is the one extra measure for this page. Count lines, not rupees, because the question is how customers pay, not how much.\n\nAll the figures come from the same model. Verify the page the way you verified page 1: with no filters, then with Year = 2025. The segment totals must add up to {{inr0:all.sales}}, because every sale belongs to exactly one customer and each customer to one segment. If they do not add up, a customer with a blank segment or a broken relationship is the usual cause.\n\nThe story for this page might be: \"Which customer segment is worth most, and does it buy differently?\" State the answer from your own numbers in a headline.",
+    "topics": [
+      {
+        "title": "Segment analysis",
+        "points": [
+          "Bar chart of Total Sales by Customers[Segment].",
+          "Cards for Distinct Customers and Average Order Value.",
+          "Segment totals must add up to the overall Total Sales."
+        ]
+      },
+      {
+        "title": "Branch by segment matrix",
+        "points": [
+          "Rows: Branches[Branch Name]; columns: Customers[Segment]; values: Total Sales.",
+          "Switch on totals and compare them with the cards.",
+          "Use conditional formatting sparingly, only to flag a branch that depends heavily on one segment."
+        ]
+      },
+      {
+        "title": "Payment methods",
+        "points": [
+          "Create [Sales Lines] = COUNTROWS ( Sales ).",
+          "Column chart of Sales Lines by Sales[Payment Method].",
+          "Compare the counts with the payment counts in the checkpoint list."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane owner suspects wholesale customers drive the business. Page 2 shows the full-period sales by segment: Retail {{sqlinr:m6_retail_sales_all}}, Wholesale {{sqlinr:m6_wholesale_sales_all}} and Corporate {{sqlinr:m6_corporate_sales_all}}. Together they equal {{inr:all.sales}}. The numbers tell her which segment matters most, and the payment chart shows {{n:payment.UPI}} of the 5,000 lines were paid by UPI.",
+    "steps": [
+      "Create a page named Sales & Customers, apply the theme, add the navigation bar and sync the Year and Branch slicers.",
+      "Add cards: [Distinct Customers], [Total Orders] and [Average Order Value].",
+      "Add a bar chart: Customers[Segment] on the axis and [Total Sales] as the value, sorted descending.",
+      "Add a matrix: Branches[Branch Name] on rows, Customers[Segment] on columns, [Total Sales] as values; turn totals on.",
+      "Create the measure [Sales Lines] and add a column chart: Sales[Payment Method] on the axis and [Sales Lines] as the value.",
+      "Add a table of the top 10 customers by Total Sales using a Top N filter on Customers[Customer Name].",
+      "Check the segment bar total against the card, and record the matches against the checkpoint list.",
+      "Write the page headline from the segment figures."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Sales Lines measure",
+        "code": "Sales Lines =\nCOUNTROWS ( Sales )",
+        "note": "Counts the rows (lines) of the fact table in the current filter context, for example one payment method.",
+        "expected": "With no filters, a card of [Sales Lines] shows 5,000; the UPI column shows {{n:payment.UPI}} and Card shows {{n:payment.Card}}."
+      },
+      {
+        "lang": "text",
+        "title": "Checkpoint values: page 2 (no Year selected)",
+        "code": "Distinct Customers           = {{n:all.customers}}\nTotal Orders                 = {{n:all.orders}}\nAverage Order Value          = {{inr:all.aov}}\nSales by segment:\n  Retail                     = {{sqlinr:m6_retail_sales_all}}\n  Wholesale                  = {{sqlinr:m6_wholesale_sales_all}}\n  Corporate                  = {{sqlinr:m6_corporate_sales_all}}\n  Sum of the three           = {{inr:all.sales}}\nDistinct customers by segment: Retail {{sqln:m6_retail_customers_all}}, Wholesale {{sqln:m6_wholesale_customers_all}}, Corporate {{sqln:m6_corporate_customers_all}}\nPayment lines: UPI {{n:payment.UPI}}, Card {{n:payment.Card}}, Cash {{n:payment.Cash}}, Credit {{n:payment.Credit}}\nYear = 2025: Distinct Customers = {{n:y2025.customers}}, Orders = {{n:y2025.orders}}",
+        "note": "The three segment sales must add up to the all-years Total Sales. Segment customer counts add up to {{n:all.customers}}."
+      }
+    ],
+    "worked": {
+      "problem": "Your segment bars add up to a total that is a few rupees lower than the Total Sales card. What is likely wrong, and how do you find it?",
+      "solution": "Some sales are not reaching a segment. Likely causes: a customer with no segment, or a sale whose customer is missing from the Customers table so the relationship drops the row from the bar chart. Add Customers[Segment] and [Total Sales] to a table and look for a (Blank) row. Compare the count of Sales[Customer ID] values with the Customers table. Fix the data or the relationship, then check that the three segments again sum to {{inr:all.sales}}."
+    },
+    "mistakes": [
+      "Counting rupees when the question is about number of payments, or the reverse.",
+      "Adding a pie or donut for three segments instead of a clear bar chart.",
+      "Letting the Branch slicer on page 2 differ from page 1 because slicers are not synchronised.",
+      "Not checking that the segment totals add up to the grand total."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "The matrix grand total does not equal the Total Sales card.",
+        "fix": "Look for a filter on the matrix visual or a (Blank) row; clear visual-level filters and check the relationships from Customers and Branches to Sales."
+      },
+      {
+        "problem": "Payment methods appear in an odd order.",
+        "fix": "Sort the column chart by the count (descending), or create a sort column if you want a fixed business order."
+      }
+    ],
+    "practice": [
+      "Select Year = 2025 and record sales by segment; compare with the full-period shares and write one sentence about any change.",
+      "Add a tooltip to the segment bar showing [Distinct Customers] and [Average Order Value] and confirm the values for each segment.",
+      "Use the matrix to find which branch has the highest Corporate sales and note the value."
+    ],
+    "takeaways": [
+      "Page 2 explains who buys and how.",
+      "Segment totals must add up to the overall total.",
+      "[Sales Lines] counts fact rows for payment-method analysis.",
+      "Keep theme, navigation and slicers consistent with page 1."
+    ],
+    "selfCheck": [
+      {
+        "q": "What check proves the segment breakdown is complete?",
+        "a": "The three segment totals add up to the overall Total Sales with no (Blank) row."
+      },
+      {
+        "q": "Which function counts sales lines for each payment method?",
+        "a": "COUNTROWS ( Sales ) in a measure, evaluated in the payment method's filter context."
+      },
+      {
+        "q": "Why synchronise slicers across pages?",
+        "a": "So a Year or Branch choice on page 1 still applies on page 2."
+      }
+    ],
+    "completion": "Page 2 is built with segment, branch-by-segment and payment visuals, and segment totals add up to Total Sales with all checkpoint values matched.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M6-L11",
+    "description": "Build page 3 of the DA-L15 dashboard, Product & Branch Profitability, using scatter, waterfall, table and card visuals, and verify the profitability checkpoints.",
+    "objectives": [
+      "Build a category scatter plot of Total Sales against Profit Margin %",
+      "Build a waterfall of Gross Profit by category that ends at the total",
+      "Create a top-5 products table and a branch margin comparison",
+      "Show Total Refunds and Net Sales and verify them against the Returns data"
+    ],
+    "explain": "Page 3 of the DA-L15 dashboard is Product & Branch Profitability. Sales tell you how much is sold; profitability tells you how much is kept. The page must answer two questions: which products and categories earn the profit, and which branches lag.\n\nStart with a scatter plot of the six categories. Put [Total Sales] on the X axis, [Profit Margin %] on the Y axis and Products[Category] in Details, so each category is one dot. Electronics will sit far to the right and low: it sells {{inr0:category.Electronics.sales}} at a margin of {{pct:category.Electronics.margin_pct}}. Apparel sits higher: {{pct:category.Apparel.margin_pct}} margin. This one visual carries the main story of the page.\n\nNext add a waterfall chart with Products[Category] as the category and [Gross Profit] as the value. Its final total must equal the Gross Profit card, {{inr0:all.profit}} with no filters. The waterfall shows how much each category adds to profit.\n\nA table shows the top 5 products by [Total Sales] using a Top N filter on Products[Product Name], with [Profit Margin %] beside it. The best seller is {{raw:top_products.0.name}} with {{inr:top_products.0.sales}}. Add a branch comparison: a bar chart of [Profit Margin %] by Branches[Branch Name], so the owner can compare margin and not only sales.\n\nFinally, add cards for [Total Refunds] and [Net Sales]. Total Refunds comes from the Returns table through Sales and is {{inr0:returns.refunds}} across the dataset, from {{n:returns.count}} returns. Net Sales is Total Sales minus Total Refunds, {{inr:returns.net_sales}}. Refunds belong on a profitability page because they reduce what the company keeps.\n\nVerify each visual. Then stand back and write the headline: which category should the owner review first and why?",
+    "topics": [
+      {
+        "title": "Category profitability",
+        "points": [
+          "Scatter: X [Total Sales], Y [Profit Margin %], Details Products[Category].",
+          "Waterfall: Products[Category] against [Gross Profit]; total equals the Gross Profit card.",
+          "Highlight the outlier category with colour and a label."
+        ]
+      },
+      {
+        "title": "Products and branches",
+        "points": [
+          "Top-5 products table with [Total Sales] and [Profit Margin %] using a Top N filter.",
+          "Bar chart of [Profit Margin %] by Branches[Branch Name].",
+          "Compare branch margin with branch sales before drawing a conclusion."
+        ]
+      },
+      {
+        "title": "Returns",
+        "points": [
+          "Cards for [Total Refunds] and [Net Sales].",
+          "Check Net Sales = Total Sales minus Total Refunds.",
+          "Returns by branch can use a small measure COUNTROWS ( Returns )."
+        ]
+      }
+    ],
+    "realWorld": "The owner asks, 'Where do we actually make money?' Page 3 shows Electronics with the largest sales ({{inr0:category.Electronics.sales}}) but only {{inr0:category.Electronics.profit}} of gross profit, while Home & Kitchen earns {{inr0:category.Home & Kitchen.profit}} on lower sales. Among branches, Coimbatore has the highest margin ({{pct:branch.Coimbatore.margin_pct}}) and Salem the lowest ({{pct:branch.Salem.margin_pct}}). Refunds of {{inr0:returns.refunds}} reduce net sales to {{inr:returns.net_sales}}.",
+    "steps": [
+      "Create a page named Products & Branches, apply the theme, add the navigation bar and sync the slicers.",
+      "Add a scatter plot: X [Total Sales], Y [Profit Margin %], Details Products[Category]; label the dots.",
+      "Add a waterfall chart: Category Products[Category], Y [Gross Profit]; compare its total with a Gross Profit card.",
+      "Add a table with Products[Product Name], [Total Sales] and [Profit Margin %]; apply a Top N filter of 5 by [Total Sales].",
+      "Add a bar chart of [Profit Margin %] by Branches[Branch Name], sorted descending.",
+      "Add cards for [Total Refunds] and [Net Sales]; create [Returns Count] = COUNTROWS ( Returns ) and show it by branch in a small bar chart.",
+      "Check every value in the checkpoint list below.",
+      "Write the page headline and one recommended action using only verified figures."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Returns Count measure",
+        "code": "Returns Count =\nCOUNTROWS ( Returns )",
+        "note": "Counts return rows in the current filter context. Returns is filtered through Sales, so a branch filter works.",
+        "expected": "With no filters, {{n:returns.count}}; for Chennai, {{raw:returns.by_branch.Chennai}}; for Salem, {{raw:returns.by_branch.Salem}}."
+      },
+      {
+        "lang": "text",
+        "title": "Checkpoint values: page 3 (no Year selected)",
+        "code": "Gross Profit (card and waterfall total) = {{inr0:all.profit}}\nProfit Margin %                         = {{pct:all.margin_pct}}\nElectronics: sales {{inr0:category.Electronics.sales}}, profit {{inr0:category.Electronics.profit}}, margin {{pct:category.Electronics.margin_pct}}\nApparel:     sales {{inr0:category.Apparel.sales}}, profit {{inr0:category.Apparel.profit}}, margin {{pct:category.Apparel.margin_pct}}\nHome & Kitchen profit                   = {{inr0:category.Home & Kitchen.profit}}\nTop product (table, row 1)              = {{raw:top_products.0.name}} at {{inr:top_products.0.sales}}\nBranch margin: Coimbatore {{pct:branch.Coimbatore.margin_pct}}, Salem {{pct:branch.Salem.margin_pct}}\nTotal Refunds                           = {{inr0:returns.refunds}}\nNet Sales                               = {{inr:returns.net_sales}}\nReturns Count                           = {{n:returns.count}}",
+        "note": "Percentages show to two decimals if you format them that way."
+      }
+    ],
+    "worked": {
+      "problem": "Your waterfall total is lower than the Gross Profit card. What do you investigate?",
+      "solution": "The waterfall is dropping rows or has an extra filter. Check that the waterfall has no visual-level filter, that the category field is Products[Category] and that no product has a blank category (a (Blank) bar would be visible). Make sure the Year or Branch slicer is not selected differently on the two visuals, since a slicer affects both but a visual filter affects only one. With the filters equal, the waterfall total must equal the card, {{inr0:all.profit}} with no filters."
+    },
+    "mistakes": [
+      "Reading a scatter plot as proof that a category causes low margin; it shows association only.",
+      "Showing sales and not margin, which hides the Electronics story.",
+      "Forgetting that Returns relate to Sales, so a Product filter reaches Returns only through Sales.",
+      "Using a Top N filter without checking the ranking measure; the table then shows the wrong 'top 5'."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Total Refunds shows blank for a branch.",
+        "fix": "That branch may have no returns in the selected period; also confirm the relationship Returns[Sale ID] to Sales[Sale ID] is active and filters flow from Sales to Returns."
+      },
+      {
+        "problem": "The top-5 table shows more than five rows.",
+        "fix": "Apply the Top N filter in the Filters pane with the value [Total Sales] and ensure you press Apply filter."
+      }
+    ],
+    "practice": [
+      "Select Year = 2025 and note which category is lowest on margin; compare with {{pct:category2025.Electronics.margin_pct}} for Electronics.",
+      "Use the branch margin chart to identify the lowest-margin branch and write one sentence on a possible cause you would investigate (not a conclusion).",
+      "Check Net Sales by hand: Total Sales minus Total Refunds, and compare with the card."
+    ],
+    "takeaways": [
+      "Profitability pages must show margin as well as sales.",
+      "A waterfall must end at the verified total.",
+      "Refunds reduce what the company keeps.",
+      "Scatter plots show association, not cause."
+    ],
+    "selfCheck": [
+      {
+        "q": "Why does Electronics look worse on a margin view than on a sales view?",
+        "a": "It has the highest sales but the lowest margin, so it adds little profit relative to its size."
+      },
+      {
+        "q": "What must the waterfall's total equal?",
+        "a": "The Gross Profit card with the same filters."
+      },
+      {
+        "q": "How do Returns reach a Product or Branch filter?",
+        "a": "Through Sales: filters flow to Sales, then to Returns by Sale ID."
+      }
+    ],
+    "completion": "Page 3 is built with scatter, waterfall, top-5 table, branch margin, refund cards and a returns chart, with all checkpoint values matched and a headline written.",
+    "datasets": [
+      "DS-01"
+    ]
+  }
+]

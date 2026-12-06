@@ -1,0 +1,818 @@
+{
+ "intro": "In this programme you build one small SaaS product end to end, in strict TypeScript. Each week adds a part a real product needs: types, routes, a streaming assistant, tenant isolation, usage metering, test-mode billing and a delivery pipeline. Every week begins with a case where something can go wrong, and you prove with tests that you have dealt with it. All data is synthetic and Razorpay is used in test mode only.",
+ "outcomes": [
+  "Write strict TypeScript with no any, using types to design your code.",
+  "Build an App Router application with clear server and client boundaries and route tests.",
+  "Stream an assistant with tools to the browser using the Vercel AI SDK.",
+  "Isolate tenants with row-level security and prove it with tests.",
+  "Meter usage idempotently and handle duplicate or out-of-order Razorpay test webhooks.",
+  "Ship through a GitHub Actions pipeline with a rollback plan, and defend your design."
+ ],
+ "rhythm": [
+  [
+   "First session of the week",
+   "Case briefing, concept clinic and a first guided lab"
+  ],
+  [
+   "Second session",
+   "Build session: the main lab with trainer questions"
+  ],
+  [
+   "Third session",
+   "Finish, test, write the deliverable and review it with peers"
+  ],
+  [
+   "Independent practice",
+   "1 hour a week of practice on your own project; it is not scheduled as a session"
+  ]
+ ],
+ "rules": [
+  "The trainer guides with questions and does not hand out finished solutions.",
+  "Every claim needs evidence: a test, a number or a log.",
+  "AI tools may be used where the task allows it, and every use is recorded in an AI audit log.",
+  "All data is synthetic, and payments run in Razorpay test mode only."
+ ],
+ "assessment": [
+  {
+   "criterion": "Type safety and code quality",
+   "marks": 15,
+   "looksLike": "Strict build with zero any and clear types"
+  },
+  {
+   "criterion": "Working, tested features",
+   "marks": 25,
+   "looksLike": "App Router, assistant and metering work and tests catch a break"
+  },
+  {
+   "criterion": "Tenant isolation",
+   "marks": 20,
+   "looksLike": "Tests show one tenant cannot read or change another's data"
+  },
+  {
+   "criterion": "Billing and webhook handling",
+   "marks": 15,
+   "looksLike": "Signatures are checked; duplicates and late events are handled"
+  },
+  {
+   "criterion": "Delivery pipeline",
+   "marks": 10,
+   "looksLike": "Tests gate changes and you can roll back"
+  },
+  {
+   "criterion": "Defence and clarity",
+   "marks": 15,
+   "looksLike": "You explain trade-offs and handle the live change calmly"
+  }
+ ],
+ "weighting": "Final mark: weekly deliverables 40%, capstone build 35%, defence and live change 25%. Every assessment uses the same 100-mark rubric. Certificate conditions are told at admission.",
+ "portfolio": "Your case portfolio holds the strict-build module, route map and tests, streaming feature, isolation tests, usage ledger and tests, webhook suite, pipeline and runbook, your capstone with its two defence demos, and your AI audit log.",
+ "cases": [
+  {
+   "week": 1,
+   "case": "Strict TypeScript: the module that trusts everything",
+   "skills": "Types as design, narrowing, generics where needed",
+   "sessions": "1 to 3"
+  },
+  {
+   "week": 2,
+   "case": "App Router: the skeleton every later week stands on",
+   "skills": "Server and client components, caching, server actions, route map",
+   "sessions": "4 to 6"
+  },
+  {
+   "week": 3,
+   "case": "Streaming AI: an assistant that answers as it thinks",
+   "skills": "AI SDK streaming, tools, real-time UI",
+   "sessions": "7 to 9"
+  },
+  {
+   "week": 4,
+   "case": "Multi-tenancy: one customer must never see another",
+   "skills": "Tenant isolation, row-level security in PostgreSQL, isolation tests",
+   "sessions": "10 to 12"
+  },
+  {
+   "week": 5,
+   "case": "Metering: counting usage you can trust",
+   "skills": "Token accounting, quotas, idempotent usage events",
+   "sessions": "13 to 15"
+  },
+  {
+   "week": 6,
+   "case": "Billing: the webhook that arrives twice, or late",
+   "skills": "Razorpay subscriptions and webhooks in test mode, signature verification",
+   "sessions": "16 to 18"
+  },
+  {
+   "week": 7,
+   "case": "CI/CD: shipping without fear",
+   "skills": "GitHub Actions, preview deploys, secrets, rollback",
+   "sessions": "19 to 21"
+  },
+  {
+   "week": 8,
+   "case": "Capstone: multi-tenant agentic SaaS and defence",
+   "skills": "Integration, trade-off discussion, live change",
+   "sessions": "22 to 24"
+  }
+ ],
+ "sessions": [
+  {
+   "n": 1,
+   "week": 1,
+   "title": "Types as design",
+   "objectives": [
+    "Explain what strict mode checks",
+    "Describe data with precise types"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Welcome, programme rules and how the 8 weeks fit together"
+    ],
+    [
+     "20–80",
+     "Concept clinic: types, unions, strict mode, why any hides bugs"
+    ],
+    [
+     "80–150",
+     "Guided lab: turn on strict mode and read the errors"
+    ],
+    [
+     "150–180",
+     "List every place the starter module uses any"
+    ]
+   ],
+   "materials": "TypeScript with strict mode, a loosely typed starter module, an editor",
+   "output": "A list of unsafe spots in the starter module"
+  },
+  {
+   "n": 2,
+   "week": 1,
+   "title": "Narrowing and generics where needed",
+   "objectives": [
+    "Narrow unknown values safely",
+    "Use a generic only when it removes repetition"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the list"
+    ],
+    [
+     "20–80",
+     "Concept clinic: narrowing, type guards, discriminated unions, simple generics"
+    ],
+    [
+     "80–150",
+     "Lab: replace any with real types in half the module"
+    ],
+    [
+     "150–180",
+     "Review: where would a generic help and where would it only confuse?"
+    ]
+   ],
+   "materials": "TypeScript with strict mode, a loosely typed starter module, an editor",
+   "output": "Half the module converted"
+  },
+  {
+   "n": 3,
+   "week": 1,
+   "title": "Zero any and the strict build",
+   "objectives": [
+    "Finish the conversion",
+    "Make the strict build pass"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of progress"
+    ],
+    [
+     "20–80",
+     "Lab: finish the module; add tests that fail on wrong types"
+    ],
+    [
+     "80–150",
+     "Run the strict build and fix remaining errors"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "TypeScript with strict mode, a loosely typed starter module, an editor",
+   "output": "Strict build with zero any"
+  },
+  {
+   "n": 4,
+   "week": 2,
+   "title": "Routes, layouts and server components",
+   "objectives": [
+    "Create routes and layouts with the App Router",
+    "Say when code runs on the server"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and skeleton case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: file-based routes, layouts, server versus client components"
+    ],
+    [
+     "80–150",
+     "Lab: create the route map for the app"
+    ],
+    [
+     "150–180",
+     "Draw which parts are server and which are client"
+    ]
+   ],
+   "materials": "Next.js 15, TypeScript strict, Playwright, a design brief for a small SaaS",
+   "output": "A route map and empty pages"
+  },
+  {
+   "n": 5,
+   "week": 2,
+   "title": "Data, caching and server actions",
+   "objectives": [
+    "Fetch data on the server",
+    "Handle a form with a server action"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the route map"
+    ],
+    [
+     "20–80",
+     "Concept clinic: fetching in components, caching behaviour, server actions"
+    ],
+    [
+     "80–150",
+     "Lab: a list page and a create form using a server action"
+    ],
+    [
+     "150–180",
+     "Check what is cached and what is not"
+    ]
+   ],
+   "materials": "Next.js 15, TypeScript strict, Playwright, a design brief for a small SaaS",
+   "output": "Pages that read and write data"
+  },
+  {
+   "n": 6,
+   "week": 2,
+   "title": "Route tests and the skeleton",
+   "objectives": [
+    "Test routes with Playwright",
+    "Finish the app skeleton"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what to test first"
+    ],
+    [
+     "20–80",
+     "Lab: Playwright tests for each route and the form"
+    ],
+    [
+     "80–150",
+     "Fix failures; tidy the route map"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "Next.js 15, TypeScript strict, Playwright, a design brief for a small SaaS",
+   "output": "Route map plus tests"
+  },
+  {
+   "n": 7,
+   "week": 3,
+   "title": "Streaming text with the AI SDK",
+   "objectives": [
+    "Stream a model response to the browser",
+    "Explain how streaming differs from waiting"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and assistant case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: AI SDK, streaming responses, message state"
+    ],
+    [
+     "80–150",
+     "Lab: a chat route and a basic chat UI"
+    ],
+    [
+     "150–180",
+     "Test with long and short answers"
+    ]
+   ],
+   "materials": "Vercel AI SDK, a model of your choice (a free tier or a locally run model), your skeleton app, synthetic data only",
+   "output": "A chat that streams"
+  },
+  {
+   "n": 8,
+   "week": 3,
+   "title": "Tools",
+   "objectives": [
+    "Let the assistant call a function in your app",
+    "Show tool activity in the UI"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the chat"
+    ],
+    [
+     "20–80",
+     "Concept clinic: tool definitions, typed inputs, results"
+    ],
+    [
+     "80–150",
+     "Lab: add a tool that reads data from your app"
+    ],
+    [
+     "150–180",
+     "Check that a bad tool input is rejected"
+    ]
+   ],
+   "materials": "Vercel AI SDK, a model of your choice (a free tier or a locally run model), your skeleton app, synthetic data only",
+   "output": "An assistant with one working tool"
+  },
+  {
+   "n": 9,
+   "week": 3,
+   "title": "Real-time UI and the streaming feature",
+   "objectives": [
+    "Handle errors and stops in the UI",
+    "Review the feature"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of tool use"
+    ],
+    [
+     "20–80",
+     "Lab: loading, error and stop states in the chat"
+    ],
+    [
+     "80–150",
+     "Playwright test of the happy path and one failure"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "Vercel AI SDK, a model of your choice (a free tier or a locally run model), your skeleton app, synthetic data only",
+   "output": "Streaming feature"
+  },
+  {
+   "n": 10,
+   "week": 4,
+   "title": "What a tenant is and how data leaks",
+   "objectives": [
+    "Explain tenant isolation",
+    "Spot a leaking query"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and isolation case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: tenants, tenant IDs, where leaks come from"
+    ],
+    [
+     "80–150",
+     "Lab: a deliberately leaky query; read another tenant's data"
+    ],
+    [
+     "150–180",
+     "Write down every path where data could leak"
+    ]
+   ],
+   "materials": "PostgreSQL with row-level security, two synthetic tenants, your app",
+   "output": "A leak demonstration and a list of leak paths"
+  },
+  {
+   "n": 11,
+   "week": 4,
+   "title": "Row-level security",
+   "objectives": [
+    "Write row-level security policies",
+    "Set the tenant for each request safely"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of leak paths"
+    ],
+    [
+     "20–80",
+     "Concept clinic: policies, roles, session settings"
+    ],
+    [
+     "80–150",
+     "Lab: add policies and pass tenant context from the app"
+    ],
+    [
+     "150–180",
+     "Retry the leak and see what changes"
+    ]
+   ],
+   "materials": "PostgreSQL with row-level security, two synthetic tenants, your app",
+   "output": "Policies that block cross-tenant reads"
+  },
+  {
+   "n": 12,
+   "week": 4,
+   "title": "Proving isolation",
+   "objectives": [
+    "Write tests for read, write and delete across tenants",
+    "Report what the tests prove"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what a negative test is"
+    ],
+    [
+     "20–80",
+     "Lab: isolation tests, including a request with no tenant"
+    ],
+    [
+     "80–150",
+     "Fix gaps and re-run"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "PostgreSQL with row-level security, two synthetic tenants, your app",
+   "output": "Isolation tests"
+  },
+  {
+   "n": 13,
+   "week": 5,
+   "title": "Counting usage",
+   "objectives": [
+    "Define what a unit of usage is",
+    "Record token usage per tenant"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and metering case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: usage events, token counts, ledgers"
+    ],
+    [
+     "80–150",
+     "Lab: record usage for each assistant call"
+    ],
+    [
+     "150–180",
+     "Compare totals with a hand count"
+    ]
+   ],
+   "materials": "Your app and database, a usage table template, synthetic usage",
+   "output": "A usage ledger with first records"
+  },
+  {
+   "n": 14,
+   "week": 5,
+   "title": "Quotas and caps",
+   "objectives": [
+    "Block use when a quota is reached",
+    "Show remaining usage in the UI"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the ledger"
+    ],
+    [
+     "20–80",
+     "Concept clinic: quotas, soft versus hard limits, races at the limit"
+    ],
+    [
+     "80–150",
+     "Lab: add caps and a message when the cap is hit"
+    ],
+    [
+     "150–180",
+     "Test two requests at the limit at once"
+    ]
+   ],
+   "materials": "Your app and database, a usage table template, synthetic usage",
+   "output": "Usage capped per tenant"
+  },
+  {
+   "n": 15,
+   "week": 5,
+   "title": "Idempotent usage events",
+   "objectives": [
+    "Make a repeated event count once",
+    "Test ledger totals"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of races"
+    ],
+    [
+     "20–80",
+     "Lab: add an idempotency key and test duplicates"
+    ],
+    [
+     "80–150",
+     "Write ledger tests"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "Your app and database, a usage table template, synthetic usage",
+   "output": "Usage ledger plus tests"
+  },
+  {
+   "n": 16,
+   "week": 6,
+   "title": "Subscriptions in test mode",
+   "objectives": [
+    "Explain the subscription lifecycle",
+    "Create a test subscription"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and billing case briefing; test mode only, no real payments"
+    ],
+    [
+     "20–80",
+     "Concept clinic: plans, subscriptions, webhooks, events"
+    ],
+    [
+     "80–150",
+     "Lab: create a test plan and subscription with test keys"
+    ],
+    [
+     "150–180",
+     "Receive a first webhook"
+    ]
+   ],
+   "materials": "Razorpay test-mode account and test keys only, your app, a webhook forwarding tool from the course starter",
+   "output": "A test subscription and a received webhook"
+  },
+  {
+   "n": 17,
+   "week": 6,
+   "title": "Signature verification",
+   "objectives": [
+    "Verify the webhook signature",
+    "Reject a forged request"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the first webhook"
+    ],
+    [
+     "20–80",
+     "Concept clinic: shared secrets, signatures, why verification matters"
+    ],
+    [
+     "80–150",
+     "Lab: verify signatures and reject a tampered body"
+    ],
+    [
+     "150–180",
+     "Keep secrets out of the repository"
+    ]
+   ],
+   "materials": "Razorpay test-mode account and test keys only, your app, a webhook forwarding tool from the course starter",
+   "output": "A webhook endpoint that checks signatures"
+  },
+  {
+   "n": 18,
+   "week": 6,
+   "title": "Duplicate and out-of-order webhooks",
+   "objectives": [
+    "Process each event once",
+    "Handle events in the wrong order"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of failure types"
+    ],
+    [
+     "20–80",
+     "Lab: replay a duplicate and an out-of-order event"
+    ],
+    [
+     "80–150",
+     "Write the webhook test suite"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "Razorpay test-mode account and test keys only, your app, a webhook forwarding tool from the course starter",
+   "output": "Webhook suite"
+  },
+  {
+   "n": 19,
+   "week": 7,
+   "title": "A pipeline that runs your tests",
+   "objectives": [
+    "Write a GitHub Actions workflow",
+    "Run type checks and Playwright in the pipeline"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and release case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: workflows, jobs, caching, failing fast"
+    ],
+    [
+     "80–150",
+     "Lab: pipeline that builds and tests on each push"
+    ],
+    [
+     "150–180",
+     "Break a test on purpose and watch the pipeline fail"
+    ]
+   ],
+   "materials": "A GitHub repository, GitHub Actions, Docker, your app and tests",
+   "output": "A pipeline that gates changes"
+  },
+  {
+   "n": 20,
+   "week": 7,
+   "title": "Preview deploys and secrets",
+   "objectives": [
+    "Build a Docker image in the pipeline",
+    "Keep secrets out of code"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the pipeline"
+    ],
+    [
+     "20–80",
+     "Concept clinic: preview environments, secrets, environment settings"
+    ],
+    [
+     "80–150",
+     "Lab: image build and a preview deployment for a branch"
+    ],
+    [
+     "150–180",
+     "Check that no secret appears in logs"
+    ]
+   ],
+   "materials": "A GitHub repository, GitHub Actions, Docker, your app and tests",
+   "output": "A preview for each change"
+  },
+  {
+   "n": 21,
+   "week": 7,
+   "title": "Rollback and the runbook",
+   "objectives": [
+    "Roll back a bad release",
+    "Write the runbook"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of releases"
+    ],
+    [
+     "20–80",
+     "Lab: ship a bad change on purpose, then roll back"
+    ],
+    [
+     "80–150",
+     "Runbook format: release, check, rollback, who to tell"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "A GitHub repository, GitHub Actions, Docker, your app and tests",
+   "output": "Pipeline plus runbook"
+  },
+  {
+   "n": 22,
+   "week": 8,
+   "title": "Capstone build",
+   "objectives": [
+    "Combine assistant, tenancy, metering and billing",
+    "Plan the remaining work"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Capstone briefing and rubric walkthrough"
+    ],
+    [
+     "20–80",
+     "Integration work with trainer check-ins"
+    ],
+    [
+     "80–150",
+     "Write missing tests and fix integration faults"
+    ],
+    [
+     "150–180",
+     "Plan for the next two sessions"
+    ]
+   ],
+   "materials": "Your full project, defence rubric, Razorpay test mode only",
+   "output": "An integrated SaaS in test mode"
+  },
+  {
+   "n": 23,
+   "week": 8,
+   "title": "Defence demonstrations and documentation",
+   "objectives": [
+    "Prepare a tenant-isolation demo",
+    "Prepare a webhook-failure recovery demo"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of what the defence asks"
+    ],
+    [
+     "20–80",
+     "Lab: script both demos and rehearse them"
+    ],
+    [
+     "80–150",
+     "Finish README and runbook"
+    ],
+    [
+     "150–180",
+     "Defence rehearsal in pairs"
+    ]
+   ],
+   "materials": "Your full project, defence rubric, Razorpay test mode only",
+   "output": "Two rehearsed demos and the documents"
+  },
+  {
+   "n": 24,
+   "week": 8,
+   "title": "Defence and live change",
+   "objectives": [
+    "Explain trade-offs under questioning",
+    "Make an unplanned change to your code"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Final preparation"
+    ],
+    [
+     "20–80",
+     "25-minute defence: demo, questions, trade-offs"
+    ],
+    [
+     "80–150",
+     "Live change on your own code"
+    ],
+    [
+     "150–180",
+     "Reflection and how certificate conditions work (told at admission)"
+    ]
+   ],
+   "materials": "Your full project, defence rubric, Razorpay test mode only",
+   "output": "Capstone plus 25-minute defence"
+  }
+ ],
+ "draft": false
+}

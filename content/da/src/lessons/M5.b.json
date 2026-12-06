@@ -1,0 +1,776 @@
+[
+  {
+    "id": "M5-L07",
+    "description": "Write DAX measures with SUM, AVERAGE, COUNTROWS, DISTINCTCOUNT, SUMX and DIVIDE, and avoid averaging averages.",
+    "objectives": [
+      "Write SUM, AVERAGE, COUNTROWS and DISTINCTCOUNT measures on the Tamarind Lane model",
+      "Use SUMX and AVERAGEX when each row needs a calculation before aggregation",
+      "Use DIVIDE instead of the / operator and give the alternate result when needed",
+      "Explain why an average of averages differs from a correct weighted average"
+    ],
+    "explain": "Aggregation means turning many rows into one number. DAX has a family of simple aggregation functions that take one column: SUM adds the values, AVERAGE gives the mean, MIN and MAX give the smallest and largest, COUNT counts numeric values, and DISTINCTCOUNT counts the different values. COUNTROWS is different: it takes a table and counts its rows.\n\nThe choice between counting rows and counting distinct values is where beginners slip. COUNTROWS ( Sales ) counts sales lines, which is {{n:rows.sales}} here. DISTINCTCOUNT ( Sales[Order ID] ) counts different orders, which is {{n:all.orders}}. DISTINCTCOUNT ( Sales[Customer ID] ) counts customers who bought, {{n:all.customers}}, which is less than COUNTROWS ( Customers ), {{n:rows.customers}}, because {{n:customers_never_bought}} customers never bought anything. Each number answers a different question, so each gets its own measure and name.\n\nSimple aggregations can only act on a stored column. Total Sales cannot be SUM ( Sales[Something] ) because Sales has no amount column. The amount is quantity times price after discount, so each row needs a small calculation before the rows are added. For that use an iterator: SUMX ( table, expression ). It goes through the table row by row, evaluates the expression for each row, and adds the results. AVERAGEX, MINX and MAXX work the same way. An iterator creates a row context, which Lesson M5-L10 explains in detail. For now remember the pattern: SUMX ( Sales, Sales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 ) ).\n\nFor ratios use DIVIDE ( numerator, denominator ). The plain / operator fails when the denominator is zero or blank. DIVIDE returns BLANK in that case, or an alternate result that you supply as the third argument. A report that shows blanks is much better than one that shows Infinity or an error. Average Order Value = DIVIDE ( [Total Sales], [Total Orders] ) gives {{inr:all.aov}}.\n\nAn average must never be built from averages. Take the Average Order Value of each branch and average those five numbers and you get {{sqlinr:m5_avg_branch_aov}}. The true figure is {{inr:all.aov}}. They differ because branches have different numbers of orders; Chennai has {{n:branch.Chennai.orders}} orders and Salem has {{n:branch.Salem.orders}}, but a plain average gives each branch the same weight. Always divide total by total.\n\nThe same rule explains why Distinct Customers is not additive. Each branch has its own count, but the five counts add up to {{sqln:m5_sum_branch_customers}}, because the same customer can buy at several branches, while the distinct count over all branches is {{n:all.customers}}. A total row in a table is not the sum of the rows above it; DAX re-evaluates the measure for the whole group.\n\nReturns follow the same pattern. Total Refunds = SUM ( Returns[Refund Amount] ) gives {{inr:returns.refunds}}. Net Sales = [Total Sales] - [Total Refunds] gives {{inr:returns.net_sales}}.",
+    "topics": [
+      {
+        "title": "Column aggregations",
+        "points": [
+          "SUM, AVERAGE, MIN, MAX take one column. SUM ( Returns[Refund Amount] ) is {{inr:returns.refunds}}.",
+          "COUNTROWS ( Sales ) counts lines. DISTINCTCOUNT ( Sales[Order ID] ) counts orders.",
+          "COUNT counts non-blank numbers in a column, which is rarely what you want for IDs. Use COUNTROWS or DISTINCTCOUNT."
+        ]
+      },
+      {
+        "title": "Iterators",
+        "points": [
+          "SUMX, AVERAGEX, MINX and MAXX evaluate an expression for each row and then aggregate.",
+          "Use an iterator when the value to add is a calculation, like Quantity * Unit Price * discount factor.",
+          "RELATED fetches a value from the one side of a relationship inside the row calculation."
+        ]
+      },
+      {
+        "title": "Safe division and weighted averages",
+        "points": [
+          "DIVIDE ( a, b ) returns BLANK when b is zero or blank. DIVIDE ( a, b, 0 ) returns 0 instead.",
+          "A ratio of totals is correct. An average of ratios gives every group equal weight.",
+          "Distinct counts do not add up across groups, so never add them by hand."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane operations manager wants one Average Order Value for the company. A colleague averages the five branch AOV figures from a table and reports {{sqlinr:m5_avg_branch_aov}}. The accounts team's figure is {{inr:all.aov}}, which equals {{inr:all.sales}} divided by {{n:all.orders}} orders. The measure Average Order Value = DIVIDE ( [Total Sales], [Total Orders] ) reproduces the accounts figure, and the colleague learns why branches with more orders must carry more weight.",
+    "steps": [
+      "Create Units Sold = SUM ( Sales[Quantity] ) and check it against {{n:all.units}}.",
+      "Create Sales Lines = COUNTROWS ( Sales ) and Total Orders = DISTINCTCOUNT ( Sales[Order ID] ). Compare with {{n:rows.sales}} and {{n:all.orders}}.",
+      "Create Distinct Customers = DISTINCTCOUNT ( Sales[Customer ID] ) and compare with COUNTROWS ( Customers ).",
+      "Create Total Sales with SUMX over Sales. Compare with {{inr:all.sales}}.",
+      "Create Average Order Value with DIVIDE. Check {{inr:all.aov}}.",
+      "Put Branches[Branch Name], Distinct Customers and Average Order Value in a table. Add the five distinct customer counts by hand and compare with the total row.",
+      "Create Total Refunds and Net Sales. Compare with {{inr:returns.refunds}} and {{inr:returns.net_sales}}.",
+      "Replace DIVIDE with the / operator in a copy, Instead, create a test measure Division Test = [Total Sales] / 0 and compare it with DIVIDE ( [Total Sales], 0 ). The / version returns Infinity, the DIVIDE version returns blank. Then delete the test measure and keep DIVIDE."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Basic aggregations",
+        "code": "Units Sold = SUM ( Sales[Quantity] )\nSales Lines = COUNTROWS ( Sales )\nTotal Orders = DISTINCTCOUNT ( Sales[Order ID] )\nDistinct Customers = DISTINCTCOUNT ( Sales[Customer ID] )\nTotal Refunds = SUM ( Returns[Refund Amount] )",
+        "expected": "Units Sold {{n:all.units}}; Sales Lines {{n:rows.sales}}; Total Orders {{n:all.orders}}; Distinct Customers {{n:all.customers}}; Total Refunds {{inr:returns.refunds}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Iterator and safe division",
+        "code": "Total Sales =\nSUMX (\n    Sales,\n    Sales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 )\n)\n\nAverage Order Value =\nDIVIDE ( [Total Sales], [Total Orders] )\n\nNet Sales = [Total Sales] - [Total Refunds]",
+        "expected": "Total Sales {{inr:all.sales}}; Average Order Value {{inr:all.aov}}; Net Sales {{inr:returns.net_sales}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Simple average and iterator average",
+        "code": "Average Discount Pct = AVERAGE ( Sales[Discount Pct] )\n\nAverage Line Sales =\nAVERAGEX (\n    Sales,\n    Sales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 )\n)",
+        "note": "The first averages a stored column. The second calculates each line's value first and then averages the {{n:rows.sales}} results.",
+        "expected": "Average Discount Pct = {{sql:m5_avg_discount_pct}} (percentage points). Average Line Sales = {{sqlinr:m5_avg_line_sales}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Average of averages, shown as a mistake",
+        "code": "Average Of Branch AOV =\nAVERAGEX (\n    VALUES ( Branches[Branch Name] ),\n    [Average Order Value]\n)",
+        "note": "This gives each of the five branches the same weight, regardless of order count.",
+        "expected": "{{sqlinr:m5_avg_branch_aov}}, not the correct company-wide {{inr:all.aov}}."
+      }
+    ],
+    "worked": {
+      "problem": "Two branches in a tiny example: Branch A has 1 order of ₹1,000. Branch B has 9 orders of ₹100 each. Compute the company AOV correctly and with an average of branch averages. Which is right?",
+      "solution": "Branch A AOV is 1,000 / 1 = ₹1,000. Branch B AOV is 900 / 9 = ₹100. The average of the two averages is (1,000 + 100) / 2 = ₹550. The company total sales are 1,000 + 900 = ₹1,900 across 1 + 9 = 10 orders, so the correct AOV is 1,900 / 10 = ₹190. The average of averages (₹550) is wrong because it treats the single big order as heavy as nine small orders. Total divided by total (₹190) is right. The same logic explains the gap between {{sqlinr:m5_avg_branch_aov}} and {{inr:all.aov}} in the real data."
+    },
+    "mistakes": [
+      "Using the / operator for ratios. When the denominator is zero or blank you get an error or Infinity. DIVIDE returns BLANK or your alternate result.",
+      "Averaging branch or month averages to get a company average. Always divide the total by the total.",
+      "Using COUNTROWS ( Sales ) when you need the number of orders. Sales has {{n:rows.sales}} lines but {{n:all.orders}} orders.",
+      "Adding the Distinct Customers of each branch by hand. A customer who bought at two branches is counted twice."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "SUM complains that the column contains text.",
+        "fix": "SUM needs a numeric column. Fix the data type in Power Query or Table view, or use an iterator with a conversion when the text is a known number."
+      },
+      {
+        "problem": "Distinct Customers in the total row is smaller than the sum of the rows.",
+        "fix": "This is correct. A distinct count re-evaluates the whole group, so shared customers are counted once."
+      },
+      {
+        "problem": "A measure that uses SUM ( Sales[Line Sales] ) shows an error.",
+        "fix": "Sales[Line Sales] is a calculated column you must create first. If you do not have it, use SUMX with the row-level formula."
+      }
+    ],
+    "practice": [
+      "Write DISTINCTCOUNT and COUNTROWS measures for orders and lines and explain in one sentence why they differ.",
+      "Write Units Per Order = DIVIDE ( [Units Sold], [Total Orders] ) and check the result, {{sql:m5_units_per_order}}.",
+      "Build a table of Branches[Branch Name], Total Orders and Average Order Value. Calculate by hand the average of the five AOVs and compare it with the total row."
+    ],
+    "takeaways": [
+      "SUM and AVERAGE work on a column. SUMX and AVERAGEX calculate row by row first.",
+      "Count lines with COUNTROWS and distinct things with DISTINCTCOUNT.",
+      "Use DIVIDE, never /, so that an empty denominator gives blank rather than an error.",
+      "Never average averages. Divide total by total."
+    ],
+    "selfCheck": [
+      {
+        "q": "Which function gives the number of orders, and what is the result?",
+        "a": "DISTINCTCOUNT ( Sales[Order ID] ), which returns {{n:all.orders}}."
+      },
+      {
+        "q": "Why is Total Sales written with SUMX and not SUM?",
+        "a": "Sales has no amount column. Each line needs Quantity times price after discount before adding, so an iterator is required."
+      },
+      {
+        "q": "What does DIVIDE ( [Total Sales], 0 ) return?",
+        "a": "BLANK, because the denominator is zero and no alternate result was given."
+      }
+    ],
+    "completion": "Your model has Units Sold, Sales Lines, Total Orders, Distinct Customers, Total Sales, Average Order Value, Total Refunds and Net Sales, and each matches its expected figure.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L08",
+    "description": "Use VAR and RETURN to build readable measures, make decisions with IF and SWITCH, and handle BLANK values deliberately.",
+    "objectives": [
+      "Write measures with VAR and RETURN and explain that variables are evaluated once",
+      "Use IF and SWITCH ( TRUE (), ... ) to classify results",
+      "Distinguish BLANK from zero and test for it with ISBLANK",
+      "Choose between showing blank, showing zero and showing a message"
+    ],
+    "explain": "A variable stores the result of an expression under a name so you can use it later in the same measure. You declare it with VAR and finish with RETURN, which gives the final result. Variables do three jobs. They make long formulas easy to read, because each step has a name. They avoid repeating the same calculation. And they are evaluated once, at the place where they are defined, so the value does not change if you use it several times. Here is the Profit Margin % measure written with variables: VAR SalesAmount = [Total Sales], VAR ProfitAmount = [Gross Profit], RETURN DIVIDE ( ProfitAmount, SalesAmount ).\n\nIF tests a condition. IF ( condition, result if true, result if false ). If you leave out the false part, DAX returns BLANK when the condition is false. When you have more than two outcomes, nested IFs become hard to read. SWITCH ( TRUE (), condition1, result1, condition2, result2, ..., default ) checks the conditions in order and returns the first match. The pattern SWITCH ( TRUE (), ... ) is the standard way to write banded logic. Always put the narrowest condition first and add a default result at the end.\n\nA measure that returns text can be useful for a card or a conditional format. Margin Status uses the thresholds below. At the company level the margin is {{pct:all.margin_pct}}, which falls in Healthy. Electronics has a margin of only {{pct:category.Electronics.margin_pct}}, so its status is Watch. Apparel at {{pct:category.Apparel.margin_pct}} is Strong. Thresholds are business decisions: they should be agreed with the finance team and written in the measure description.\n\nBLANK needs special care. In DAX, BLANK means no value. It is not the text \"\" and not zero, though it behaves like zero in arithmetic: BLANK() + 5 is 5. In a comparison, BLANK() = 0 is TRUE. That means IF ( [Total Sales] = 0, ... ) also fires when there are no sales at all. If you want to treat the two cases differently, test with ISBLANK first.\n\nPower BI visuals hide rows where every measure is blank. {{n:customers_never_bought}} customers never bought, so a table of Customers[Customer Name] and [Total Sales] shows {{n:all.customers}} rows, not {{n:rows.customers}}. If management needs to see customers with no sales, use COALESCE ( [Total Sales], 0 ) to turn the blank into zero, or a text measure such as a Has Sales flag. Be careful: showing zero for every combination of fields can create thousands of useless rows, so use it only where a zero is meaningful.\n\nDecide on a policy for each measure. Totals and counts are usually better blank than zero when there is nothing to show. Ratios are blank when the denominator is zero. Where a business rule needs zero, say so in the measure description.",
+    "topics": [
+      {
+        "title": "Variables",
+        "points": [
+          "VAR name = expression, then RETURN result. Variable values are fixed where they are defined.",
+          "Use variables to name steps, avoid repeating calculations and make formulas easier to debug.",
+          "Variables can hold values or tables. Do not give them the same name as an existing column or table."
+        ]
+      },
+      {
+        "title": "IF and SWITCH",
+        "points": [
+          "IF ( test, then, else ). Without the else part, DAX returns BLANK.",
+          "SWITCH ( TRUE (), test1, result1, test2, result2, default ) checks tests in order.",
+          "Put the strictest condition first, and always give a default result."
+        ]
+      },
+      {
+        "title": "BLANK handling",
+        "points": [
+          "BLANK is not zero, but BLANK() = 0 returns TRUE. Use ISBLANK when the difference matters.",
+          "COALESCE ( value, 0 ) returns the first non-blank argument. It is the short way to turn blank into zero.",
+          "Visuals hide rows where all measures are blank. Use a zero or text measure to show them."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane CFO wants a traffic-light on the category page: Strong, Healthy or Watch. The rule: margin of 25% or more is Strong, 15% to under 25% is Healthy, and under 15% is Watch. Electronics sells more than any other category ({{inr:category.Electronics.sales}}) but its margin is {{pct:category.Electronics.margin_pct}}, so it is flagged Watch while smaller categories such as Stationery ({{pct:category.Stationery.margin_pct}}) are Strong. A simple SWITCH measure turns the numbers into a decision signal.",
+    "steps": [
+      "Rewrite Profit Margin % with two variables, SalesAmount and ProfitAmount, and a RETURN line that uses DIVIDE. Confirm it still gives {{pct:all.margin_pct}}.",
+      "Create Margin Status with SWITCH ( TRUE (), ... ). Put the blank test first, then Strong at 25% or above, then Healthy at 15% or above, and Watch as the default.",
+      "Build a table of Products[Category], Total Sales, Profit Margin % and Margin Status. Compare each status with the margins in the expected result.",
+      "Create Total Sales (Zero Shown) = COALESCE ( [Total Sales], 0 ).",
+      "Create a table of Customers[Customer Name] with [Total Sales]. Count the rows. Then replace the measure with the zero-shown version and count again.",
+      "Create Has Sales = IF ( ISBLANK ( [Total Sales] ), \"No sales\", \"Has sales\" ). Filter the table to rows that say No sales.",
+      "Test the pitfall: create Zero Test = IF ( [Total Sales] = 0, \"zero or blank\", \"has value\" ) and show it for a customer with no purchases."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Variables make a ratio readable",
+        "code": "Profit Margin % =\nVAR SalesAmount = [Total Sales]\nVAR ProfitAmount = [Gross Profit]\nRETURN\n    DIVIDE ( ProfitAmount, SalesAmount )",
+        "note": "SalesAmount is evaluated once and reused. If the line used the measure twice, a variable would avoid repeating the work.",
+        "expected": "{{pct:all.margin_pct}} for the whole company. Format the measure as a percentage with 2 decimals."
+      },
+      {
+        "lang": "dax",
+        "title": "Banded text with SWITCH ( TRUE (), ... )",
+        "code": "Margin Status =\nVAR Margin = [Profit Margin %]\nRETURN\n    SWITCH (\n        TRUE (),\n        ISBLANK ( Margin ), BLANK (),\n        Margin >= 0.25, \"Strong\",\n        Margin >= 0.15, \"Healthy\",\n        \"Watch\"\n    )",
+        "expected": "Whole company ({{pct:all.margin_pct}}): Healthy. Electronics ({{pct:category.Electronics.margin_pct}}): Watch. Apparel ({{pct:category.Apparel.margin_pct}}): Strong. Grocery ({{pct:category.Grocery.margin_pct}}): Healthy."
+      },
+      {
+        "lang": "dax",
+        "title": "Choosing how to show 'no sales'",
+        "code": "Total Sales (Zero Shown) =\nCOALESCE ( [Total Sales], 0 )\n\nHas Sales =\nIF ( ISBLANK ( [Total Sales] ), \"No sales\", \"Has sales\" )",
+        "note": "[Total Sales] is blank for a customer with no purchases. COALESCE turns that into 0. The Has Sales text works even when you do not want a number.",
+        "expected": "A table of Customers[Customer Name] with [Total Sales] shows {{n:all.customers}} rows. With the zero-shown or Has Sales measure it shows all {{n:rows.customers}} rows, and {{n:customers_never_bought}} rows read 0 or No sales."
+      },
+      {
+        "lang": "dax",
+        "title": "The BLANK() = 0 trap",
+        "code": "Zero Test =\nIF ( [Total Sales] = 0, \"zero or blank\", \"has value\" )\n\nZero Test Safe =\nSWITCH (\n    TRUE (),\n    ISBLANK ( [Total Sales] ), \"blank\",\n    [Total Sales] = 0, \"zero\",\n    \"has value\"\n)",
+        "expected": "For a customer who never bought: Zero Test returns the text \"zero or blank\", because BLANK() = 0 is TRUE. Zero Test Safe returns the text \"blank\". For any customer with purchases both return has value."
+      }
+    ],
+    "worked": {
+      "problem": "Write a measure Sales Size Band that returns High when [Total Sales] is above ₹5,00,000, Medium when above ₹2,00,000, and Low otherwise. Explain the order of the conditions and what happens when there are no sales.",
+      "solution": "Sales Size Band =\nSWITCH (\n    TRUE (),\n    ISBLANK ( [Total Sales] ), BLANK (),\n    [Total Sales] > 500000, \"High\",\n    [Total Sales] > 200000, \"Medium\",\n    \"Low\"\n)\nThe conditions are checked from top to bottom. The High test comes before Medium, because a value above 5,00,000 is also above 2,00,000 and would otherwise be called Medium. The ISBLANK test comes first, so a branch-month with no sales returns BLANK rather than Low. Branch sales for the whole period are {{inr:branch.Chennai.sales}} (Chennai), so Chennai is High."
+    },
+    "mistakes": [
+      "Putting conditions in the wrong order in SWITCH ( TRUE (), ... ). The first TRUE wins, so a broad condition early hides narrower ones.",
+      "Forgetting the default result at the end of SWITCH. Without it, unmatched rows return BLANK, which hides them.",
+      "Testing IF ( [Measure] = 0 ) to find 'no data'. Because BLANK() = 0 is TRUE, blank and zero are mixed. Use ISBLANK.",
+      "Wrapping every measure in COALESCE ( ..., 0 ). It floods visuals with zero rows and hides the difference between 'no data' and 'zero'."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "A variable name gives an error or an unexpected result.",
+        "fix": "Do not reuse a table or column name. Choose a descriptive name such as SalesAmount and write the RETURN keyword after the last VAR."
+      },
+      {
+        "problem": "SWITCH returns the wrong band for a value.",
+        "fix": "Check the order of conditions. The first condition that is true wins. Reorder from the strictest to the loosest."
+      },
+      {
+        "problem": "A table hides rows I expected to see.",
+        "fix": "Visuals drop rows where all measures are blank. Add a measure that is not blank for those rows, such as COALESCE or a text flag."
+      }
+    ],
+    "practice": [
+      "Write Sales Size Band as in the worked example and test it on Branches[Branch Name]. Record the band of each branch.",
+      "Rewrite Average Order Value with two variables, SalesAmount and OrderCount, and RETURN DIVIDE. Confirm {{inr:all.aov}}.",
+      "Create a measure that returns the text 'Review' when Profit Margin % is under 15% and 'OK' otherwise, using IF. List the categories that return Review."
+    ],
+    "takeaways": [
+      "VAR and RETURN name the steps of a calculation and evaluate each once.",
+      "Use SWITCH ( TRUE (), ... ) for banded logic, strictest test first, with a default result.",
+      "BLANK is not zero, but BLANK() = 0 is TRUE, so test with ISBLANK.",
+      "Decide deliberately whether blank, zero or a message is the right display."
+    ],
+    "selfCheck": [
+      {
+        "q": "What does IF ( [Total Sales] > 1000, \"High\" ) return when the condition is false?",
+        "a": "BLANK, because there is no false result."
+      },
+      {
+        "q": "Which margin status does Electronics receive and why?",
+        "a": "Watch, because its margin of {{pct:category.Electronics.margin_pct}} is below 15%."
+      },
+      {
+        "q": "Why does a table of customers and Total Sales show {{n:all.customers}} rows and not {{n:rows.customers}}?",
+        "a": "{{n:customers_never_bought}} customers have a blank Total Sales, and visuals hide rows where every measure is blank."
+      }
+    ],
+    "completion": "Profit Margin % uses variables, Margin Status returns the correct band for each category, and you have shown the difference between blank and zero in a customer table.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L09",
+    "description": "Lab DA-L12: build the core Tamarind Lane business measures in a Measures table and verify every one against the known totals.",
+    "objectives": [
+      "Create a Measures table and organise measures in display folders",
+      "Write Total Sales, Total Cost, Gross Profit, Profit Margin %, Total Orders, Average Order Value, Distinct Customers, Units Sold, Total Refunds and Net Sales",
+      "Format each measure correctly (currency, whole number, percentage)",
+      "Verify every measure against a SQL control query and the case facts"
+    ],
+    "explain": "This lab produces the first reusable set of business measures for Tamarind Lane. Every later report in the course will use them. The names and definitions must match exactly, because later lessons and labs refer to them by name.\n\nStart by creating a table that only holds measures. In Power BI Desktop use Enter data to create a one-column table named Measures, then hide its column. Putting all measures in one table keeps them easy to find and avoids searching through fact and dimension tables. Create display folders such as Sales, Orders and Returns to group them.\n\nWrite the measures in layers. Total Sales and Total Cost use iterators because Sales has no amount or cost column. Total Cost uses RELATED to read Products[Unit Cost] for each sales row. Gross Profit and Profit Margin % build on them, so you reference measures rather than repeat formulas. The order matters for clarity, not for the engine: DAX works out dependencies itself.\n\nFormat as you go. Currency measures use the rupee symbol and two decimals, counts use a whole number with thousands separators, and ratios use percentage format. A measure with the right value and the wrong format looks wrong to a user.\n\nThen test, which is the most important part. First check each measure on a card against the figures in the expected output. Next put the measures in a table by Branches[Branch Name] and check each branch. Finally, run the SQL control query given below in the SQL environment from Module 4. The SQL result and the DAX result are computed in different tools from the same data; when they agree you have independent proof.\n\nCommon failures are predictable. A Total Cost far too high usually means a column in the wrong table was used (Sales[Unit Price] instead of Products[Unit Cost]), or SUM was applied to a product column. A Total Orders equal to the row count means COUNTROWS was used instead of DISTINCTCOUNT. A margin shown as 0.22 instead of 22.42% means the format was not set.\n\nSave the finished file as ADV-DA-L12-measures.pbix.",
+    "topics": [
+      {
+        "title": "Organise",
+        "points": [
+          "Create a Measures table with Enter data and hide its single column.",
+          "Use display folders (Sales, Orders, Returns) to keep measures grouped.",
+          "Add a short description to each measure with its business meaning."
+        ]
+      },
+      {
+        "title": "Write",
+        "points": [
+          "Total Sales and Total Cost with SUMX. Total Cost uses RELATED ( Products[Unit Cost] ).",
+          "Gross Profit, Profit Margin % and Average Order Value reference other measures and use DIVIDE.",
+          "Total Orders is a DISTINCTCOUNT, not a row count."
+        ]
+      },
+      {
+        "title": "Verify",
+        "points": [
+          "Cards against the control figures from the case facts.",
+          "A branch table to check that each row matches its own total.",
+          "A SQL control query run independently of Power BI."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane regional head receives the first dashboard of the quarter and asks one thing: do the numbers agree with the books? The analyst answers with a one-page check: Total Sales {{inr:all.sales}}, Total Cost {{inr:all.cost}}, Gross Profit {{inr:all.profit}} and a margin of {{pct:all.margin_pct}}, all matching the SQL control query. Because the measures are tested before the report is built, the discussion moves from 'is this right?' to 'what should we do?'.",
+    "steps": [
+      "Open ADV-DA-L11-model.pbix and save it as ADV-DA-L12-measures.pbix.",
+      "Use Enter data to create a table named Measures with one column. Load it and hide the column.",
+      "Create Total Sales, Total Cost, Gross Profit and Profit Margin % exactly as defined in the course. Format sales, cost and profit as rupees with 2 decimals, and the margin as a percentage with 2 decimals. Cards may group digits in the Western way (a comma every three digits) depending on your computer's regional settings; the course prints Indian grouping, so compare the digits, not the commas.",
+      "Create Total Orders as DISTINCTCOUNT of Sales[Order ID] and Average Order Value with DIVIDE.",
+      "Create Distinct Customers and Units Sold.",
+      "Create Total Refunds as the sum of Returns[Refund Amount] and Net Sales as Total Sales minus Total Refunds.",
+      "Place each measure on a card and compare it with the expected output.",
+      "Build a table of Branches[Branch Name] with all ten measures. Compare Chennai and Salem with the verification values.",
+      "Run the SQL control query and record the figures next to the DAX results.",
+      "Add a description to every measure and organise the measures in display folders. Save the file."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Financial measures",
+        "code": "Total Sales =\nSUMX (\n    Sales,\n    Sales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 )\n)\n\nTotal Cost =\nSUMX ( Sales, Sales[Quantity] * RELATED ( Products[Unit Cost] ) )\n\nGross Profit = [Total Sales] - [Total Cost]\n\nProfit Margin % = DIVIDE ( [Gross Profit], [Total Sales] )",
+        "expected": "Total Sales {{inr:all.sales}}; Total Cost {{inr:all.cost}}; Gross Profit {{inr:all.profit}}; Profit Margin % {{pct:all.margin_pct}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Order, customer, unit and return measures",
+        "code": "Total Orders = DISTINCTCOUNT ( Sales[Order ID] )\n\nAverage Order Value = DIVIDE ( [Total Sales], [Total Orders] )\n\nDistinct Customers = DISTINCTCOUNT ( Sales[Customer ID] )\n\nUnits Sold = SUM ( Sales[Quantity] )\n\nTotal Refunds = SUM ( Returns[Refund Amount] )\n\nNet Sales = [Total Sales] - [Total Refunds]",
+        "expected": "Total Orders {{n:all.orders}}; Average Order Value {{inr:all.aov}}; Distinct Customers {{n:all.customers}}; Units Sold {{n:all.units}}; Total Refunds {{inr:returns.refunds}}; Net Sales {{inr:returns.net_sales}}."
+      },
+      {
+        "lang": "text",
+        "title": "Branch check table (expected values)",
+        "code": "Branch        Total Sales               Gross Profit             Margin\nChennai       {{inr:branch.Chennai.sales}}   {{inr:branch.Chennai.profit}}   {{pct:branch.Chennai.margin_pct}}\nCoimbatore    {{inr:branch.Coimbatore.sales}}   {{inr:branch.Coimbatore.profit}}   {{pct:branch.Coimbatore.margin_pct}}\nMadurai       {{inr:branch.Madurai.sales}}   {{inr:branch.Madurai.profit}}   {{pct:branch.Madurai.margin_pct}}\nTiruchirappalli {{inr:branch.Tiruchirappalli.sales}}   {{inr:branch.Tiruchirappalli.profit}}   {{pct:branch.Tiruchirappalli.margin_pct}}\nSalem         {{inr:branch.Salem.sales}}   {{inr:branch.Salem.profit}}   {{pct:branch.Salem.margin_pct}}",
+        "expected": "Your table by Branches[Branch Name] shows these five rows, and the Total row shows {{inr:all.sales}}, {{inr:all.profit}} and {{pct:all.margin_pct}}."
+      },
+      {
+        "lang": "sql",
+        "title": "Independent control query",
+        "code": "SELECT ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS total_sales,\n       SUM(s.quantity * p.unit_cost) AS total_cost,\n       COUNT(DISTINCT s.order_id) AS total_orders,\n       COUNT(DISTINCT s.customer_id) AS distinct_customers,\n       SUM(s.quantity) AS units_sold\nFROM sales s\nJOIN products p ON p.product_id = s.product_id",
+        "note": "Compare each column with the matching card in Power BI.",
+        "expected": "@run"
+      }
+    ],
+    "worked": {
+      "problem": "Your Total Cost card shows {{sqlinr:m5_gross_value}} instead of {{inr:all.cost}}. The measure is Total Cost = SUMX ( Sales, Sales[Quantity] * Sales[Unit Price] ). Find the mistake and correct it.",
+      "solution": "The measure multiplies quantity by the price charged to the customer (Sales[Unit Price]) and ignores the discount, so it is a gross value and not a cost. Cost per unit lives in Products[Unit Cost]. The correct formula is Total Cost = SUMX ( Sales, Sales[Quantity] * RELATED ( Products[Unit Cost] ) ). RELATED fetches the unit cost of the product on each sales row through the Products-to-Sales relationship. After the fix the card shows {{inr:all.cost}}. A quick way to spot the problem: cost cannot be close to sales when the margin is {{pct:all.margin_pct}}. The wrong figure is the undiscounted value of all sales lines at the price charged, not a cost at all."
+    },
+    "mistakes": [
+      "Writing Gross Profit again with SUMX instead of [Total Sales] - [Total Cost]. Reuse measures so a change in one place updates everything.",
+      "Using the Unit Price in Sales instead of Unit Cost in Products for cost. Sales[Unit Price] is the price charged, not the cost of the product.",
+      "Leaving Profit Margin % unformatted so it shows 0.22. Set the format to percentage with 2 decimals.",
+      "Putting measures into the Sales table, which mixes calculations with data. Keep them in the Measures table."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "RELATED shows an error that it cannot find a relationship.",
+        "fix": "RELATED works from the many side to the one side. Check the Products-to-Sales relationship exists and is active in Model view."
+      },
+      {
+        "problem": "Total Orders equals {{n:rows.sales}}.",
+        "fix": "COUNTROWS was used. Replace it with DISTINCTCOUNT ( Sales[Order ID] ) to count unique orders."
+      },
+      {
+        "problem": "The branch rows are right but the total row does not match the card.",
+        "fix": "Check that all measures are evaluated at the whole-table level. Also check that no filter is applied to the page or visual."
+      }
+    ],
+    "practice": [
+      "Add Units Per Order = DIVIDE ( [Units Sold], [Total Orders] ) and verify it against {{sql:m5_units_per_order}}.",
+      "Add Cost Per Unit = DIVIDE ( [Total Cost], [Units Sold] ) and compute the expected value by hand using {{inr:all.cost}} and {{n:all.units}}.",
+      "Filter your branch table to 2025 and compare Chennai's Total Sales with {{inr:branch2025.Chennai.sales}}."
+    ],
+    "takeaways": [
+      "Keep all measures in one Measures table, formatted and described.",
+      "Build gross profit, margin and AOV from other measures, not by repeating formulas.",
+      "Verify with cards, a branch table and an independent SQL query.",
+      "The measure names are fixed for the rest of the course."
+    ],
+    "selfCheck": [
+      {
+        "q": "Which function lets Total Cost read Products[Unit Cost] while iterating over Sales?",
+        "a": "RELATED, because it follows the many-to-one relationship from Sales to Products."
+      },
+      {
+        "q": "What is Profit Margin % at company level?",
+        "a": "{{pct:all.margin_pct}}, calculated as Gross Profit divided by Total Sales."
+      },
+      {
+        "q": "Why compare the DAX results with a SQL query?",
+        "a": "They are computed independently from the same data, so agreement is strong evidence the model and measures are correct."
+      }
+    ],
+    "completion": "ADV-DA-L12-measures.pbix has all ten measures, formatted, and every card and the branch table match the expected figures.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L10",
+    "description": "Explain filter context and row context, identify where each comes from, and predict what a measure returns in a given visual cell.",
+    "objectives": [
+      "Define filter context and name the four places it comes from",
+      "Define row context and name the places it appears",
+      "Predict the value of a measure in a matrix cell by listing the filters on that cell",
+      "Use RELATED and RELATEDTABLE correctly inside a row context"
+    ],
+    "explain": "Every DAX result depends on its context, the set of filters and rows the formula sees at the moment it runs. If you do not understand context, DAX seems to give random answers. If you do, it becomes predictable. There are two kinds of context.\n\nFilter context is a set of filters on columns. It decides which rows of each table are visible to a calculation. When you place Branches[Branch Name] on the rows of a matrix and Calendar[Year] on its columns, each cell is calculated with its own filter context. The cell for Chennai and 2025 has two filters: Branch Name is Chennai and Year is 2025. These filters flow along the relationships to Sales, so only Sales rows for Chennai in 2025 are visible, {{n:branch2025.Chennai.lines}} lines. Then Total Sales adds those lines and gives {{inr:branch2025.Chennai.sales}}. The cell for Salem and 2025 gets {{inr:branch2025.Salem.sales}}. The total row has no branch filter, so it sees all lines of 2025 and shows {{inr:y2025.sales}}.\n\nFilter context comes from four places: row and column fields in a visual, slicers, filters in the Filters pane (visual, page or report), and the CALCULATE function, which changes filters inside a formula (Lesson M5-L11). The measure itself does not change. The same [Total Sales] returns a different number in every cell because each cell has a different filter context.\n\nRow context means 'the current row'. It does not filter anything. It lets a formula refer to the columns of one row. It exists in two places. A calculated column is evaluated once for each row of its table, so Sales[Quantity] * Sales[Unit Price] works: it means the quantity and price of this row. An iterator such as SUMX, AVERAGEX or FILTER also creates a row context, one row at a time, for the table it iterates.\n\nThis is why SUMX ( Sales, Sales[Quantity] * Sales[Unit Price] ) works, while a measure Sales[Quantity] * Sales[Unit Price] on its own gives an error: a measure has filter context but no row context. Without an iterator DAX does not know which row's quantity you mean.\n\nRow context does not follow relationships by itself. Inside the row of Sales you can read the cost of that product with RELATED ( Products[Unit Cost] ), because each sale has exactly one product (many to one). This is why Total Cost uses RELATED. In the opposite direction a product row has many sales rows, so you cannot use RELATED. Use RELATEDTABLE ( Sales ) to get the sales rows of this product, for example COUNTROWS ( RELATEDTABLE ( Sales ) ).\n\nRemember the hierarchy: filter context first decides which rows are visible, then iterators loop over those visible rows and create row context. Both contexts can exist together. The next lesson shows how to control filter context and the lesson after that how a row context can become a filter context.",
+    "topics": [
+      {
+        "title": "Filter context",
+        "points": [
+          "A set of column filters that decides which rows are visible to a calculation.",
+          "Sources: visual rows and columns, slicers, the Filters pane and CALCULATE.",
+          "Filters flow from the one side to the many side, so Branches, Products, Customers and Calendar filter Sales."
+        ]
+      },
+      {
+        "title": "Row context",
+        "points": [
+          "It means 'the current row' and does not filter other tables.",
+          "Created by calculated columns and by iterators such as SUMX, AVERAGEX, MAXX and FILTER.",
+          "A measure alone has no row context. Column references need an iterator around them."
+        ]
+      },
+      {
+        "title": "Crossing relationships in row context",
+        "points": [
+          "RELATED reads a column from the one side (a product's cost, from a sales row).",
+          "RELATEDTABLE returns the many-side rows for the current one-side row.",
+          "Row context does not become a filter on other tables unless you use CALCULATE."
+        ]
+      }
+    ],
+    "realWorld": "A Madurai store supervisor looks at a matrix of branches by year and asks why the same measure, Total Sales, shows different numbers in different cells. The answer is filter context. Madurai 2025 is {{inr:branch2025.Madurai.sales}}, Madurai across both years is {{inr:branch.Madurai.sales}}, and the grand total is {{inr:all.sales}}. The formula is the same; only the filters differ. Once the supervisor can read each cell as a list of filters, the report becomes self-explanatory.",
+    "steps": [
+      "Create a matrix with Branches[Branch Name] on rows, Calendar[Year] on columns and [Total Sales] as the value.",
+      "Pick the Chennai and 2025 cell. Write down the filters that apply to it: Branch Name is Chennai and Year is 2025.",
+      "Say which Sales rows are visible. Chennai in 2025 has {{n:branch2025.Chennai.lines}} lines.",
+      "Check the cell value against {{inr:branch2025.Chennai.sales}}.",
+      "Add a slicer for Products[Category] and select Electronics. Describe how the filters of the Chennai 2025 cell changed.",
+      "Create the calculated column Products[Lines Sold] = COUNTROWS ( RELATEDTABLE ( Sales ) ). Check that its values add up to {{n:rows.sales}}.",
+      "Create a measure Bad Line Value = Sales[Quantity] * Sales[Unit Price] and drop it on a card. Read the error message and explain it using the words row context."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "Reading a matrix cell as filters",
+        "code": "Cell                         Filters in its filter context\nChennai, 2025                Branches[Branch Name] = Chennai, Calendar[Year] = 2025\nChennai, Total               Branches[Branch Name] = Chennai\nTotal, 2025                  Calendar[Year] = 2025\nGrand total                  (no filters)",
+        "note": "[Total Sales] is the same formula in all four cells.",
+        "expected": "Chennai 2025: {{inr:branch2025.Chennai.sales}}. Chennai total: {{inr:branch.Chennai.sales}}. Total 2025: {{inr:y2025.sales}}. Grand total: {{inr:all.sales}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Row context in a calculated column, with RELATED",
+        "code": "Sales[Line Cost] =\nSales[Quantity] * RELATED ( Products[Unit Cost] )",
+        "note": "Evaluated once per Sales row. RELATED crosses the relationship from the Sales row to its one product.",
+        "expected": "A new column on Sales. The sum of the column over all rows is {{inr:all.cost}}."
+      },
+      {
+        "lang": "dax",
+        "title": "RELATEDTABLE goes the other way",
+        "code": "Products[Lines Sold] =\nCOUNTROWS ( RELATEDTABLE ( Sales ) )",
+        "note": "A product row has many sales rows, so RELATED cannot be used. RELATEDTABLE returns the sales rows of the current product.",
+        "expected": "Each product shows the number of sales lines that sold it. The column adds up to {{n:rows.sales}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Row context created by an iterator",
+        "code": "Total Sales =\nSUMX (\n    Sales,\n    Sales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 )\n)",
+        "note": "The matrix cell gives the filter context (which rows are visible). SUMX then visits each visible row in turn (row context).",
+        "expected": "In the Chennai and 2025 cell, SUMX visits {{n:branch2025.Chennai.lines}} rows and returns {{inr:branch2025.Chennai.sales}}."
+      }
+    ],
+    "worked": {
+      "problem": "A table shows Branches[Branch Name] and [Total Sales]. A slicer selects Calendar[Year] = 2025. What is the filter context of the Salem row, and what value appears?",
+      "solution": "The Salem row has two filters: Branches[Branch Name] = Salem (from the row) and Calendar[Year] = 2025 (from the slicer). Both flow to Sales along their relationships, so only Salem's 2025 lines are visible, {{n:branch2025.Salem.lines}} lines. SUMX adds the amounts of those lines, so the row shows {{inr:branch2025.Salem.sales}}. The total row of the same table has only the Year filter, so it shows {{inr:y2025.sales}}, the sum of all five branches in 2025."
+    },
+    "mistakes": [
+      "Thinking a measure 'knows' the row it is on. A measure sees filter context only. To work row by row it needs an iterator.",
+      "Believing that a measure changes between cells. The formula is the same everywhere; the filter context changes.",
+      "Using RELATED from the one side towards the many side. RELATED goes many to one. Use RELATEDTABLE for one to many.",
+      "Expecting row context to filter another table. A row context does not filter anything by itself; only filter context filters."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "A formula says it cannot determine a single value for a column.",
+        "fix": "You referenced a column in a measure without an iterator or aggregation, so no row is current. Wrap it in SUMX, MAXX or an aggregation such as SUM."
+      },
+      {
+        "problem": "RELATED returns an error or blank.",
+        "fix": "Check you are in a row context on the many side, that a relationship exists and is active, and that the key on the one side has a matching value."
+      },
+      {
+        "problem": "My matrix cell shows a different value from my manual calculation.",
+        "fix": "List every filter on the cell, including slicers and page filters. A hidden filter in the Filters pane is a frequent cause."
+      }
+    ],
+    "practice": [
+      "For the Madurai 2025 cell, list the filters in its filter context and give its value, {{inr:branch2025.Madurai.sales}}.",
+      "Create Sales[Line Sales] as a calculated column. Explain why Quantity can be read directly in the column but not in a measure.",
+      "Add Products[Lines Sold] and sort it descending. Name the product that has sold on the most lines, then check it with a SQL query."
+    ],
+    "takeaways": [
+      "Filter context decides which rows are visible. It comes from visuals, slicers, filters and CALCULATE.",
+      "Row context is 'the current row', created by calculated columns and iterators.",
+      "RELATED goes many to one. RELATEDTABLE goes one to many.",
+      "The same measure gives different numbers because each cell has a different filter context."
+    ],
+    "selfCheck": [
+      {
+        "q": "What filters apply to the Salem cell in a 2025 column of a branch matrix?",
+        "a": "Branches[Branch Name] = Salem and Calendar[Year] = 2025. The value is {{inr:branch2025.Salem.sales}}."
+      },
+      {
+        "q": "Why does the measure Sales[Quantity] * Sales[Unit Price] give an error?",
+        "a": "A measure has filter context but no row context, so DAX does not know which row's values to multiply. Use SUMX."
+      },
+      {
+        "q": "Which function reads a product's cost from a sales row?",
+        "a": "RELATED ( Products[Unit Cost] ), because Sales to Products is many to one."
+      }
+    ],
+    "completion": "You can describe the filter context of any matrix cell, and you have created Products[Lines Sold] and Sales[Line Cost] using RELATEDTABLE and RELATED.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L11",
+    "description": "Use CALCULATE to change filter context, and combine it with FILTER, ALL and REMOVEFILTERS to build share-of-total and fixed-segment measures.",
+    "objectives": [
+      "Write CALCULATE with a column filter and predict how it overrides existing filters",
+      "Use REMOVEFILTERS and ALL to compute a denominator for a share of total",
+      "Choose between a Boolean column filter and FILTER for a condition",
+      "Explain why FILTER over a whole table is slower and when it is still needed"
+    ],
+    "explain": "CALCULATE is the most important function in DAX. It evaluates an expression in a modified filter context. Its pattern is CALCULATE ( expression, filter1, filter2, ... ). The expression is usually a measure, and each filter changes what the measure can see.\n\nThe simplest filter is a Boolean test on one column: CALCULATE ( [Total Sales], Products[Category] = \"Electronics\" ). The result is the sales of Electronics, {{inr:category.Electronics.sales}}, no matter which category the row of a visual belongs to. The rule is that a filter on a column replaces any existing filter on the same column and keeps filters on other columns. In the Grocery row of a category table, the measure still returns Electronics. In the 2025 column, the year filter stays, so it returns Electronics sales of 2025, {{inr:category2025.Electronics.sales}}.\n\nSometimes you want to remove filters rather than set them. REMOVEFILTERS ( Branches ) clears all filters on the Branches table, ALL ( Branches ) does nearly the same inside CALCULATE, and you can clear one column: REMOVEFILTERS ( Branches[Branch Name] ). The common use is the denominator of a percentage. Branch Sales Share % = DIVIDE ( [Total Sales], CALCULATE ( [Total Sales], REMOVEFILTERS ( Branches ) ) ). The numerator keeps the branch of the row. The denominator forgets the branch but keeps every other filter, such as the year. Chennai gets {{sql:m5_chennai_share_all_pct}}% over both years and Salem {{sql:m5_salem_share_all_pct}}%. The five shares add up to 100% because they share the same denominator.\n\nUse ALL as a table function and REMOVEFILTERS as a modifier. ALL ( Table[Column] ) returns the distinct values of a column ignoring filters, useful inside iterators and ranking. REMOVEFILTERS only removes filters, and it is clearer to read inside CALCULATE. Prefer REMOVEFILTERS for clearing and ALL for producing a list.\n\nFILTER is a function that returns a table of rows that meet a condition: FILTER ( table, condition ). The condition may use measures or several columns. When a Boolean filter such as Sales[Discount Pct] >= 10 would do, the shorter form is better. DAX treats it as FILTER ( ALL ( Sales[Discount Pct] ), Sales[Discount Pct] >= 10 ), which scans only the distinct values of one column. If you write FILTER ( Sales, Sales[Discount Pct] >= 10 ) the filter runs over the rows of the whole Sales table and applies to every column of Sales. It returns the same figure here, {{sqlinr:m5_sales_disc_ge10}}, but on a large fact table it can be slower, and it can behave differently when other filters exist. Use FILTER over the whole table only when you need a condition on a measure or on more than one column.\n\nBoolean filters cannot contain measures. CALCULATE ( [Total Sales], [Total Orders] > 5 ) is invalid. A condition on a measure needs FILTER with an iterator, which Lesson M5-L12 builds.\n\nFinally, filters inside one CALCULATE combine with AND. Two filters on different columns both apply. Two filters on the same column also both apply. To say OR on one column, write one filter with || or use IN: Products[Category] IN { \"Electronics\", \"Apparel\" }.",
+    "topics": [
+      {
+        "title": "CALCULATE",
+        "points": [
+          "CALCULATE ( expression, filters ) evaluates the expression with its filters applied to the current context.",
+          "A Boolean filter on a column replaces existing filters on that column and keeps other filters.",
+          "Multiple filter arguments combine with AND. Use IN or || for OR on one column."
+        ]
+      },
+      {
+        "title": "Removing filters",
+        "points": [
+          "REMOVEFILTERS ( Branches ) clears filters on the table. REMOVEFILTERS ( Branches[Branch Name] ) clears one column.",
+          "Use it in a denominator: share of total = DIVIDE ( [Total Sales], CALCULATE ( [Total Sales], REMOVEFILTERS ( Branches ) ) ).",
+          "ALL ( Table[Column] ) returns all distinct values ignoring filters. Use ALL when you need the list."
+        ]
+      },
+      {
+        "title": "FILTER",
+        "points": [
+          "FILTER ( table, condition ) returns the rows where the condition is true. It is an iterator.",
+          "Prefer the Boolean column filter. FILTER ( Sales, ... ) over a whole table can be slower on a large table and filters every column.",
+          "Use FILTER when the condition involves a measure or several columns."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane CEO wants to see how much of the company's sales each branch contributes, and how big the Electronics category is. A matrix by branch shows Branch Sales Share %. Chennai holds {{sql:m5_chennai_share_all_pct}}% of all sales and Salem {{sql:m5_salem_share_all_pct}}%. A second card shows Electronics Sales of {{inr:category.Electronics.sales}}, which is {{sql:m5_electronics_share_pct}}% of total sales. Both numbers rely on CALCULATE changing the filter context, and both reconcile to {{inr:all.sales}}.",
+    "steps": [
+      "Create Electronics Sales = CALCULATE ( [Total Sales], Products[Category] = \"Electronics\" ). Put it in a table by Products[Category] and see that every row repeats the same figure.",
+      "Create All Branch Sales = CALCULATE ( [Total Sales], REMOVEFILTERS ( Branches ) ). Show it by Branches[Branch Name] and see {{inr:all.sales}} on every row.",
+      "Create Branch Sales Share % = DIVIDE ( [Total Sales], [All Branch Sales] ) and format it as a percentage.",
+      "Add Calendar[Year] to the table columns and notice that the share is calculated within each year: the denominator keeps the year filter.",
+      "Create High Discount Sales = CALCULATE ( [Total Sales], Sales[Discount Pct] >= 10 ). Compare with {{sqlinr:m5_sales_disc_ge10}}.",
+      "Rewrite it with FILTER ( Sales, Sales[Discount Pct] >= 10 ) and confirm the same value, then note that the Boolean form is shorter and clearer.",
+      "Try to write CALCULATE ( [Total Sales], [Total Orders] > 5 ). Read the error and explain why a measure cannot be used in a Boolean filter."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Set a filter with CALCULATE",
+        "code": "Electronics Sales =\nCALCULATE (\n    [Total Sales],\n    Products[Category] = \"Electronics\"\n)",
+        "note": "In a category table, every row shows Electronics because the Boolean filter replaces the row's category filter.",
+        "expected": "{{inr:category.Electronics.sales}} in the whole-period total. In the 2025 column it is {{inr:category2025.Electronics.sales}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Share of total with REMOVEFILTERS",
+        "code": "All Branch Sales =\nCALCULATE ( [Total Sales], REMOVEFILTERS ( Branches ) )\n\nBranch Sales Share % =\nDIVIDE ( [Total Sales], [All Branch Sales] )",
+        "expected": "Over both years: Chennai {{sql:m5_chennai_share_all_pct}}%, Salem {{sql:m5_salem_share_all_pct}}%; the five shares add to 100%. In 2025 Chennai is {{sql:m5_chennai_share_2025_pct}}%."
+      },
+      {
+        "lang": "dax",
+        "title": "Boolean filter versus FILTER over the whole table",
+        "code": "High Discount Sales =\nCALCULATE ( [Total Sales], Sales[Discount Pct] >= 10 )\n\nHigh Discount Sales (FILTER version) =\nCALCULATE (\n    [Total Sales],\n    FILTER ( Sales, Sales[Discount Pct] >= 10 )\n)",
+        "note": "Same value here. The Boolean form is shorter and clearer; the FILTER over the whole table can be slower on a large fact table and is needed only when the condition involves a measure or several columns.",
+        "expected": "Both return {{sqlinr:m5_sales_disc_ge10}}, which comes from {{sqln:m5_lines_disc_ge10}} lines that carry a discount of 10% or more."
+      },
+      {
+        "lang": "dax",
+        "title": "OR on one column",
+        "code": "Electronics And Apparel Sales =\nCALCULATE (\n    [Total Sales],\n    Products[Category] IN { \"Electronics\", \"Apparel\" }\n)",
+        "expected": "{{inr:category.Electronics.sales}} plus {{inr:category.Apparel.sales}}, which is the combined sales of the two categories."
+      }
+    ],
+    "worked": {
+      "problem": "In a table by Branches[Branch Name] with a Year slicer set to 2025, Branch Sales Share % shows Chennai at {{sql:m5_chennai_share_2025_pct}}%. Explain how that number is built and why it differs from the {{sql:m5_chennai_share_all_pct}}% over both years.",
+      "solution": "The numerator is [Total Sales] for the Chennai row with the 2025 filter: {{inr:branch2025.Chennai.sales}}. The denominator is CALCULATE ( [Total Sales], REMOVEFILTERS ( Branches ) ). It clears the branch filter but keeps the year filter, so it is the sales of all five branches in 2025: {{inr:y2025.sales}}. The ratio gives {{sql:m5_chennai_share_2025_pct}}%. Over both years the denominator is {{inr:all.sales}} and the numerator is {{inr:branch.Chennai.sales}}, so the share is {{sql:m5_chennai_share_all_pct}}%. The shares differ because Chennai's weight in 2025 is not the same as its weight across both years."
+    },
+    "mistakes": [
+      "Assuming CALCULATE adds a filter to the existing one on the same column. A filter on a column replaces the old filter on that column, so the result ignores the row's own value.",
+      "Using ALL ( Sales ) to clear filters for a share of total. It clears only filters on the Sales table, so the Branch filter coming from Branches stays and the share shows 100%. Using REMOVEFILTERS () with no argument clears everything, including the year. Clear only the dimension table or column you want to compare against, for example REMOVEFILTERS ( Branches ).",
+      "Writing FILTER ( Sales, ... ) for a simple column condition. It is longer, can be slower on a large table and filters every column of Sales. Use the Boolean filter.",
+      "Putting a measure inside a Boolean filter argument. It is not allowed. Use FILTER over a dimension column with an iterator."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "My share-of-total measure shows 100% on every row.",
+        "fix": "The denominator is not removing the filter, or the numerator and denominator are using the same filtered measure. Check that REMOVEFILTERS names the table that is on the rows of the visual."
+      },
+      {
+        "problem": "CALCULATE returns the same number on every row.",
+        "fix": "That is what a replaced filter does: the row's filter on that column is overridden. If you wanted the row's own value, use a different column in the filter or use KEEPFILTERS."
+      },
+      {
+        "problem": "Error: a function that takes a column expects a table or a Boolean expression.",
+        "fix": "The filter argument of CALCULATE must be a Boolean test on a single column, or a table expression such as FILTER or ALL. Check the argument."
+      }
+    ],
+    "practice": [
+      "Write Chennai Sales = CALCULATE ( [Total Sales], Branches[Branch Name] = \"Chennai\" ) and show it in a matrix by branch. Explain what you see in the Madurai row.",
+      "Create Category Share % with REMOVEFILTERS ( Products ) and check that Electronics is {{sql:m5_electronics_share_pct}}% of total sales.",
+      "Write a measure for Wholesale or Corporate sales using Customers[Segment]. Check your Corporate figure against {{sqlinr:m5_corporate_sales}}."
+    ],
+    "takeaways": [
+      "CALCULATE changes the filter context: a column filter replaces earlier filters on that column.",
+      "Share of total = this group divided by CALCULATE with REMOVEFILTERS on the grouping table.",
+      "Prefer Boolean column filters. Use FILTER only when you need a measure or several columns.",
+      "Filters in one CALCULATE combine with AND. Use IN for OR on one column."
+    ],
+    "selfCheck": [
+      {
+        "q": "In the Madurai row, what does Chennai Sales = CALCULATE ( [Total Sales], Branches[Branch Name] = \"Chennai\" ) return?",
+        "a": "Chennai's sales, because the Boolean filter replaces the row's branch filter."
+      },
+      {
+        "q": "What does REMOVEFILTERS ( Branches ) keep in the denominator of Branch Sales Share %?",
+        "a": "All filters on other tables, such as the year filter. It removes only the branch filters."
+      },
+      {
+        "q": "Why is Sales[Discount Pct] >= 10 preferred to FILTER ( Sales, ... )?",
+        "a": "It filters one column's distinct values instead of scanning every row of the fact table, so it is clearer and replaces only that column's filter."
+      }
+    ],
+    "completion": "You have created Electronics Sales, All Branch Sales, Branch Sales Share % and High Discount Sales, and the branch shares add up to 100%.",
+    "datasets": [
+      "DS-01"
+    ]
+  },
+  {
+    "id": "M5-L12",
+    "description": "Explain context transition: how CALCULATE turns a row context into a filter context, and use it in iterators such as AVERAGEX and FILTER over a dimension.",
+    "objectives": [
+      "Explain how a measure reference inside a row context becomes a filter context",
+      "Predict the result of a calculated column that uses a measure or an aggregation",
+      "Write an iterator over a dimension that calls a measure for each row",
+      "Spot the cost and risks of context transition on large tables"
+    ],
+    "explain": "The last two lessons described two contexts. Filter context decides which rows are visible. Row context points to the current row of a table. Context transition is what happens when you ask for a measure while a row context exists: DAX converts the current row into a filter context. This is the idea that makes the whole language work, and it is the cause of most beginners' surprises.\n\nConsider a calculated column on Customers: Customers[Lifetime Sales] = [Total Sales]. A calculated column has a row context: the current customer. A measure reference such as [Total Sales] is secretly written as CALCULATE ( SUMX ( ... ) ). Because CALCULATE sits inside a row context, it turns that row into filters. Every column of the current customer row becomes a filter on Customers, and that filter flows along the relationship to Sales. So each customer shows the sales of that customer. This is context transition.\n\nCompare Customers[Total Units All] = SUM ( Sales[Quantity] ). SUM is a plain aggregation, with no CALCULATE around it, so no transition happens. The column returns the same figure on every row: {{n:all.units}}, the units of all customers. The correct version is Customers[Units Bought] = CALCULATE ( SUM ( Sales[Quantity] ) ). The extra CALCULATE forces the transition and gives each customer's own units.\n\nThe same idea powers iterators over a dimension. AVERAGEX ( Customers, [Total Sales] ) goes through the customers, and for each one [Total Sales] sees only that customer's lines. The result is the average sales per customer. AVERAGEX ignores blanks, so the {{n:customers_never_bought}} customers with no sales are left out and the average is over {{n:all.customers}} customers: {{sqlinr:m5_avg_sales_per_buying_customer}}. If you write DIVIDE ( [Total Sales], COUNTROWS ( Customers ) ) instead, the divisor is {{n:rows.customers}} and the figure is {{sqlinr:m5_sales_per_all_customers}}. Both are valid answers to different questions, so name the measure after the question it answers.\n\nA condition on a measure needs transition too. Sales of products that individually sold more than ₹1,00,000: SUMX ( FILTER ( Products, [Total Sales] > 100000 ), [Total Sales] ). For each product row, [Total Sales] is evaluated for that product, FILTER keeps the products above the limit, and SUMX adds their sales. This is why the Boolean filters of the last lesson cannot do the job: they cannot hold a measure.\n\nTransition has costs. When a table has no unique key, rows that are identical are merged by the transition, so the result can be unexpected. On a large fact table, a measure inside an iterator can mean thousands of evaluations, so use the iterator over a small dimension (such as Branches) rather than over Sales when you can. Remember that a row context in the fact table is already specific to one line.",
+    "topics": [
+      {
+        "title": "What transition does",
+        "points": [
+          "When CALCULATE (or a measure) is evaluated inside a row context, each column of the current row becomes a filter.",
+          "That filter flows along relationships, so a customer row filters its sales lines.",
+          "A plain SUM inside a calculated column does not do this and returns the grand total."
+        ]
+      },
+      {
+        "title": "Iterators over dimensions",
+        "points": [
+          "AVERAGEX, MAXX and SUMX over Customers, Products or Branches call a measure once per row.",
+          "AVERAGEX ignores blank results, which can change the number of items averaged.",
+          "FILTER over a dimension lets you filter on a measure."
+        ]
+      },
+      {
+        "title": "Cost and risks",
+        "points": [
+          "Iterate over small dimension tables, not the large fact table, where possible.",
+          "Transition on a table without a unique key merges identical rows.",
+          "Calculated columns that call measures slow down refresh and use memory."
+        ]
+      }
+    ],
+    "realWorld": "The Tamarind Lane marketing head wants 'average sales per customer' on a card. One analyst divides Total Sales by the number of rows in Customers and gets {{sqlinr:m5_sales_per_all_customers}}. Another uses AVERAGEX over Customers and gets {{sqlinr:m5_avg_sales_per_buying_customer}}. Neither is a bug. The first averages over all {{n:rows.customers}} registered customers, including {{n:customers_never_bought}} who never bought. The second averages over the {{n:all.customers}} who did. The team agrees on a definition, writes it in the measure description and names the measure accordingly.",
+    "steps": [
+      "Create a calculated column Customers[Lifetime Sales] = [Total Sales]. Sort it descending and note the largest and smallest non-blank values.",
+      "Create Customers[Total Units All] = SUM ( Sales[Quantity] ). Look at the column: every row has the same number, {{n:all.units}}.",
+      "Create Customers[Units Bought] = CALCULATE ( SUM ( Sales[Quantity] ) ). Now each customer has their own units. Check that the {{n:customers_never_bought}} customers who never bought are blank.",
+      "Create the measure Average Sales Per Buying Customer = AVERAGEX ( Customers, [Total Sales] ). Compare with {{sqlinr:m5_avg_sales_per_buying_customer}}.",
+      "Create the measure Average Sales Per Registered Customer = DIVIDE ( [Total Sales], COUNTROWS ( Customers ) ) and compare with {{sqlinr:m5_sales_per_all_customers}}.",
+      "Create Sales Of Big Products = SUMX ( FILTER ( Products, [Total Sales] > 100000 ), [Total Sales] ). Check the value, {{sqlinr:m5_sales_of_products_over_1l}}.",
+      "Create Best Branch Sales = MAXX ( VALUES ( Branches[Branch Name] ), [Total Sales] ). It equals Chennai's sales, {{inr:branch.Chennai.sales}}.",
+      "Delete the demonstration calculated columns when you finish, keeping the measures."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Transition makes each customer see its own sales",
+        "code": "Customers[Lifetime Sales] = [Total Sales]\n\nCustomers[Total Units All] = SUM ( Sales[Quantity] )\n\nCustomers[Units Bought] = CALCULATE ( SUM ( Sales[Quantity] ) )",
+        "note": "Lifetime Sales and Units Bought use CALCULATE (explicit or inside the measure), so the row context becomes a filter. Total Units All has no CALCULATE, so no transition happens.",
+        "expected": "Lifetime Sales and Units Bought differ on every row. Total Units All shows {{n:all.units}} on every one of the {{n:rows.customers}} rows."
+      },
+      {
+        "lang": "dax",
+        "title": "Iterating a measure over a dimension",
+        "code": "Average Sales Per Buying Customer =\nAVERAGEX ( Customers, [Total Sales] )\n\nAverage Sales Per Registered Customer =\nDIVIDE ( [Total Sales], COUNTROWS ( Customers ) )",
+        "expected": "{{sqlinr:m5_avg_sales_per_buying_customer}} (averaged over {{n:all.customers}} customers) and {{sqlinr:m5_sales_per_all_customers}} (divided by {{n:rows.customers}} registered customers)."
+      },
+      {
+        "lang": "dax",
+        "title": "Filtering on a measure",
+        "code": "Sales Of Big Products =\nSUMX (\n    FILTER ( Products, [Total Sales] > 100000 ),\n    [Total Sales]\n)",
+        "note": "Inside FILTER, [Total Sales] is evaluated once per product row, which is context transition.",
+        "expected": "{{sqlinr:m5_sales_of_products_over_1l}}, the combined sales of the {{sqln:m5_products_over_1l}} products whose own sales exceed ₹1,00,000."
+      },
+      {
+        "lang": "dax",
+        "title": "Best and average branch",
+        "code": "Best Branch Sales =\nMAXX ( VALUES ( Branches[Branch Name] ), [Total Sales] )\n\nAverage Branch Sales =\nAVERAGEX ( VALUES ( Branches[Branch Name] ), [Total Sales] )",
+        "expected": "Best Branch Sales is {{inr:branch.Chennai.sales}} (Chennai). Average Branch Sales is {{sqlinr:m5_avg_branch_sales}}, the total {{inr:all.sales}} divided by five branches."
+      }
+    ],
+    "worked": {
+      "problem": "Explain why Customers[Total Units All] = SUM ( Sales[Quantity] ) shows the same value for every customer but Customers[Units Bought] = CALCULATE ( SUM ( Sales[Quantity] ) ) does not.",
+      "solution": "A calculated column is evaluated once per row of Customers, so a row context exists: the current customer. SUM ( Sales[Quantity] ) is a plain aggregation. It looks only at filter context, and a row context on Customers does not filter anything. With no filters in effect, SUM adds the quantity of the entire Sales table, {{n:all.units}} units, and writes that on every customer row. CALCULATE changes this. When CALCULATE is evaluated inside a row context, it converts the current Customers row into a filter on the Customers table. That filter flows to Sales through the relationship, so SUM adds only that customer's units. The customers who never bought have no rows, so the column is blank for them."
+    },
+    "mistakes": [
+      "Using a plain SUM or another aggregation in a calculated column and expecting a per-row result. Without CALCULATE the row context does not filter and every row gets the grand total.",
+      "Averaging over Customers with AVERAGEX and forgetting that blanks are ignored. The divisor becomes the number of customers with sales, not all customers.",
+      "Using context transition on a table without a unique key. Identical rows are merged and rows can seem to repeat values.",
+      "Iterating a measure over the Sales fact table when a small dimension would do. It can make a report slow."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "A calculated column that uses a measure is blank for some rows.",
+        "fix": "That is normal when the measure has nothing to return for that row, such as customers with no sales. Use COALESCE if you need zero."
+      },
+      {
+        "problem": "A calculated column shows the same value on every row.",
+        "fix": "There is no context transition. Wrap the aggregation in CALCULATE, or reference a measure, so the row context becomes a filter."
+      },
+      {
+        "problem": "AVERAGEX gives a different result from DIVIDE with COUNTROWS.",
+        "fix": "AVERAGEX ignores rows where the expression is blank. COUNTROWS counts all rows. Decide which definition the business needs and name the measure."
+      }
+    ],
+    "practice": [
+      "Create Customers[Lifetime Sales] and find the customer with the highest value and the segment (Retail, Wholesale or Corporate) that customer belongs to.",
+      "Create Products[Product Sales] = [Total Sales] and Products[Units Sold Col] = CALCULATE ( SUM ( Sales[Quantity] ) ). Explain why both work without extra filters.",
+      "Write Average Sales Per Product Sold = AVERAGEX ( Products, [Total Sales] ) and explain whether it divides by {{n:rows.products}} or by a smaller number."
+    ],
+    "takeaways": [
+      "Context transition turns the current row into filters when CALCULATE or a measure runs inside a row context.",
+      "A plain aggregation in a calculated column does not transition and returns the grand total on every row.",
+      "AVERAGEX, MAXX and SUMX over a dimension call a measure once per row.",
+      "Iterate over small dimensions, name the denominators, and mind blanks."
+    ],
+    "selfCheck": [
+      {
+        "q": "What does Customers[Lifetime Sales] = [Total Sales] return for a customer who never bought?",
+        "a": "BLANK, because the transition filters Sales to that customer's rows and there are none."
+      },
+      {
+        "q": "Why is AVERAGEX ( Customers, [Total Sales] ) based on {{n:all.customers}} customers rather than {{n:rows.customers}}?",
+        "a": "AVERAGEX ignores blank results, and {{n:customers_never_bought}} customers have a blank Total Sales."
+      },
+      {
+        "q": "Why can't a Boolean filter such as [Total Sales] > 100000 be used in CALCULATE?",
+        "a": "Boolean filters must test a column. A condition on a measure needs FILTER with an iterator so that the measure is evaluated per row."
+      }
+    ],
+    "completion": "You have built the customer columns with and without transition, the two average-per-customer measures and Sales Of Big Products, and explained each result.",
+    "datasets": [
+      "DS-01"
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "q_m1_sales_plus_cost": "SELECT ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0 + s.quantity * p.unit_cost), 2) FROM sales s JOIN products p ON p.product_id = s.product_id",
+  "q_m1_profit_no_discount": "SELECT SUM(s.quantity * s.unit_price - s.quantity * p.unit_cost) FROM sales s JOIN products p ON p.product_id = s.product_id",
+  "q_m7_madurai_share": "SELECT ROUND(100.0 * SUM(CASE WHEN b.branch_name = 'Madurai' THEN s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0 END) / SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) FROM sales s JOIN branches b ON b.branch_id = s.branch_id"
+}

@@ -1,0 +1,2430 @@
+{
+  "id": "c-c-foundation-advanced-combined-programme",
+  "version": "0.3-curriculum-2026",
+  "status": "draft",
+  "oneLineOutcome": "Write, test and debug C and C++ from first programs to pointers, linked lists, STL and unique_ptr, and deliver one tested C++ application.",
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "You can write, compile and run C programs with types, decisions, loops, functions, arrays, strings and structs, and debug them."
+    },
+    {
+      "id": "O2",
+      "text": "You can use pointers, pointer parameters and C file handling safely, and build programs split across several source files."
+    },
+    {
+      "id": "O3",
+      "text": "You can design C++ classes with encapsulation, inheritance and virtual functions, and read and write files with streams."
+    },
+    {
+      "id": "O4",
+      "text": "You can trace sorting algorithms, manage heap memory without leaks, and find memory faults with GDB and sanitizers."
+    },
+    {
+      "id": "O5",
+      "text": "You can build linked lists, stacks, queues and binary search, reason about their cost, and guard them with tests and Git."
+    },
+    {
+      "id": "O6",
+      "text": "You can use templates, STL containers and unique_ptr to design, test, document and demonstrate a C++ application."
+    }
+  ],
+  "audiences": [
+    {
+      "tier": "school",
+      "fit": "Strong Class 11-12 students who want one continuous path from first program to data structures."
+    },
+    {
+      "tier": "college",
+      "fit": "College students who want a complete C/C++ programme for course work and later study."
+    },
+    {
+      "tier": "professional",
+      "fit": "Career changers and working professionals building C/C++ skills from the start."
+    }
+  ],
+  "prerequisites": [
+    "You can use a computer, save files in folders and type at a basic speed; no earlier programming is needed.",
+    "School learners should be comfortable with arithmetic, remainders and simple algebra such as solving x + 5 = 12.",
+    "A short diagnostic in week 1 checks typing, file handling and logical reading, so the trainer can pair learners who need extra help."
+  ],
+  "tools": [
+    "GCC or Clang (MinGW-w64 on Windows) to compile C and C++ from the terminal, or an equivalent",
+    "Visual Studio Code with a C/C++ extension, or Code::Blocks, as the editor, or an equivalent",
+    "GDB, or the editor's debugger, to set breakpoints, step through code and read a backtrace",
+    "AddressSanitizer and UndefinedBehaviorSanitizer (compiler flags), or Valgrind on Linux or WSL, to find memory errors",
+    "make and plain assert checks, or a small test framework such as Catch2 or GoogleTest, to run tests",
+    "Git to save every working stage of the project, or an equivalent",
+    "A free AI assistant used only to explain compiler or sanitizer messages and review code, with every answer compiled and tested before use"
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "C foundations and debugging",
+      "objective": "Write, compile and run C programs that read input, make decisions and are split into tested functions, from a clear algorithm.",
+      "weeks": [
+        1,
+        2,
+        3
+      ],
+      "hours": 21.3,
+      "theory": 8.52,
+      "practical": 12.78
+    },
+    {
+      "id": "M2",
+      "title": "Pointers, data structures and file handling",
+      "objective": "Process data with loops, arrays, strings and structs, use pointer parameters, and read and write text files with every open checked.",
+      "weeks": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "hours": 27.4,
+      "theory": 10.96,
+      "practical": 16.44
+    },
+    {
+      "id": "M3",
+      "title": "C++ OOP and STL",
+      "objective": "Move from C to C++ and design classes with private data, constructors, inheritance and virtual functions, using streams and basic STL containers.",
+      "weeks": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "hours": 27.4,
+      "theory": 10.96,
+      "practical": 16.44
+    },
+    {
+      "id": "M4",
+      "title": "Algorithms and memory management",
+      "objective": "Trace simple algorithms, explain addresses and lifetimes, manage heap memory without leaks, and find faults with GDB and sanitizers.",
+      "weeks": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "hours": 27.4,
+      "theory": 10.96,
+      "practical": 16.44
+    },
+    {
+      "id": "M5",
+      "title": "Unit tests, sanitizers and Git",
+      "objective": "Build linked lists, stacks, queues and binary search, compare their cost, and guard them with unit tests, sanitizer builds and Git history.",
+      "weeks": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "hours": 24.3,
+      "theory": 9.72,
+      "practical": 14.58
+    },
+    {
+      "id": "M6",
+      "title": "Integrated C/C++ project",
+      "objective": "Use templates, STL containers and unique_ptr to design, build, test, document and demonstrate one integrated C++ application.",
+      "weeks": [
+        16,
+        17,
+        18
+      ],
+      "hours": 24.2,
+      "theory": 9.68,
+      "practical": 14.52
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "module": "M1",
+      "title": "Algorithms, first C programs and data types",
+      "theory": [
+        "Order the steps of an algorithm: finding the largest of three numbers with a flowchart and pseudocode",
+        "The structure of a C program: #include, main, statements, semicolons and return 0",
+        "Compiling with gcc and -Wall, running the executable and reading a first error message",
+        "Types int, float, double and char, constants, and printf specifiers %d, %f and %c",
+        "Arithmetic operators, precedence and reading input with scanf"
+      ],
+      "lab": "Install the compiler and editor, build hello.c, then draw a flowchart and write a C program for a temperature and unit converter with formatted output; take the short diagnostic.",
+      "deliverable": "A project folder with hello.c and converter.c, a flowchart sheet, and a terminal screenshot of compile and run with a one-line note.",
+      "checkpoint": "A 10-question quiz on types and format specifiers, plus an exercise to order the shuffled steps of an algorithm, with each wrong answer re-run in the editor.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "Write a flowchart and a C program that converts a given number of minutes into hours and minutes."
+    },
+    {
+      "n": 2,
+      "module": "M1",
+      "title": "Variables, integer division and decisions",
+      "theory": [
+        "Idea of a variable: a named place in memory, assignment and what changes on reassignment",
+        "Predict integer division: 7 / 2, 7 % 2, mixing int and float, and when to use a cast",
+        "if, else if and else, nested decisions and comparison and logical operators",
+        "The switch statement with break and a default case for a menu",
+        "Checking the value returned by scanf and rejecting bad input"
+      ],
+      "lab": "Write a canteen menu program using switch and if with checked scanf input, and predict then check five integer-division expressions in a short test file.",
+      "deliverable": "canteen.c compiled without -Wall warnings, a table of five predicted against actual division results, and a sample-run text file.",
+      "checkpoint": "A 10-question check on variables and integer division, plus a 20-minute task: write if-else code that returns a ticket price by age band.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "Write a program that classifies a triangle from three side lengths and test it on five inputs."
+    },
+    {
+      "n": 3,
+      "module": "M1",
+      "title": "Functions, the = bug, boundary tests and first arrays",
+      "theory": [
+        "Debug = versus ==: why if (x = 5) compiles, what -Wall reports and how to fix it",
+        "Functions: prototypes, parameters, return values and scope of local variables",
+        "Design boundary test cases: first, last, zero, negative and just-over-the-limit values",
+        "One-dimensional arrays: declaration, initialiser lists and sizeof for the length",
+        "Zero-based indexing and printing an array element by element"
+      ],
+      "lab": "Move the canteen line total and discount into functions, write a boundary test table for them, then store five item prices in an array and print them with their index.",
+      "deliverable": "canteen.c with functions, a boundary-test table with expected and actual results, and prices.c printing an array.",
+      "checkpoint": "A timed 25-minute task: find and fix a planted = versus == bug in a function and list five boundary cases for a discount rule.",
+      "outcomes": [
+        "O1",
+        "O2"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 264,
+          "theory": 106
+        },
+        {
+          "module": "M2",
+          "minutes": 243,
+          "theory": 97
+        }
+      ],
+      "homework": "Write a function that returns whether a year is a leap year and test it on five years including 1900 and 2000."
+    },
+    {
+      "n": 4,
+      "module": "M2",
+      "title": "Loops, trace tables and 2D arrays",
+      "theory": [
+        "Idea of a loop: initialise, test, update, and counting how many times the body runs",
+        "Trace a for loop line by line with columns for i, sum and the condition",
+        "Nested loops and trace tables for a number triangle, and finding an infinite loop",
+        "Array algorithms with loops: sum, maximum and linear search",
+        "Two-dimensional arrays as rows and columns, such as a marks table for 5 students"
+      ],
+      "lab": "Complete trace tables on paper for three loops, then code and run them to confirm; build the marks analyser with totals, subject averages and top scorer.",
+      "deliverable": "Three completed trace tables with the program output beside each, and marks.c computing totals, averages and the top scorer.",
+      "checkpoint": "A 10-question trace-the-loop quiz, plus a viva: trace a given nested loop on the board and say how many times the body runs.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "Trace and then code a loop that prints the first ten terms of the Fibonacci series."
+    },
+    {
+      "n": 5,
+      "module": "M2",
+      "title": "Strings, pass by value and pointer parameters",
+      "theory": [
+        "C strings: char arrays ending in a null byte, fgets, strlen and strcmp",
+        "Safe string handling: buffer sizes, snprintf, and why an unchecked strcpy overflows",
+        "Pass by value: why a function that swaps two ints does nothing to the caller",
+        "The address-of operator & and %p, and pointer parameters that change a caller's variable",
+        "Why scanf needs &x for a number but not for a string name"
+      ],
+      "lab": "Write swap_by_value and swap_by_pointer to compare, read names with fgets and search them with strcmp, and format a full name safely with snprintf.",
+      "deliverable": "swap.c, strings.c, and a note on one overflow risk found and fixed with the buffer size involved.",
+      "checkpoint": "A 10-question check on pass by value and string handling, plus a 5-minute viva tracing the swap with a memory diagram.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "Write a function that reverses a C string in place and test it on an empty string and a one-letter string."
+    },
+    {
+      "n": 6,
+      "module": "M2",
+      "title": "Out-of-bounds bugs, structs, C files and the jump to C++",
+      "theory": [
+        "Array index starts at zero: why an array of 5 has no a[5], and how a loop with <= goes wrong",
+        "Spot an out-of-bounds loop in code, and what -fsanitize=address reports for it",
+        "Structs, arrays of structs and passing a struct by pointer with the arrow operator",
+        "Text files in C: fopen, fprintf, fgets, fclose, and checking fopen for NULL with perror",
+        "From C to C++: iostream, cin and cout, references and compiling with g++"
+      ],
+      "lab": "Save and load student structs from a text file with a handled missing file, fix a planted out-of-bounds loop, then rewrite one small program in C++ with cin and cout.",
+      "deliverable": "records.c with save and load, a run showing the missing-file message, a note on the out-of-bounds fix, and hello.cpp plus a C++ version of one program.",
+      "checkpoint": "A timed 25-minute task: make a given program survive a missing file with a clear message, shown by two handled runs.",
+      "outcomes": [
+        "O2",
+        "O3"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 387,
+          "theory": 155
+        },
+        {
+          "module": "M3",
+          "minutes": 120,
+          "theory": 48
+        }
+      ],
+      "homework": "Add a delete-record function to records.c and test it on the first and last entries."
+    },
+    {
+      "n": 7,
+      "module": "M3",
+      "title": "C++ classes, pointer notation and object lifetime",
+      "theory": [
+        "Pointer notation with objects: p->name versus (*p).name, and a pointer to a struct or class",
+        "Classes and objects: private data, public member functions and const member functions",
+        "Constructors, default arguments and destructors, and when each runs in an object's life",
+        "The this pointer, new and delete for objects, and why delete[] is used for arrays",
+        "References against pointers: when a function should take const T& instead"
+      ],
+      "lab": "Write a Student class with private fields, a constructor, a destructor message and const getters, then create objects on the stack and with new and print through p->.",
+      "deliverable": "student.h, student.cpp and main.cpp, a run showing constructor and destructor order, and a half-page note on stack against heap objects.",
+      "checkpoint": "A 10-question check on pointer notation and constructors, plus a viva: say when each destructor message prints in a given main.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "Add a copy of the Student class that uses a reference parameter and explain the difference from a pointer parameter."
+    },
+    {
+      "n": 8,
+      "module": "M3",
+      "title": "C++ file streams, vector, string and map",
+      "theory": [
+        "File streams ifstream and ofstream: check file open result with is_open and fail",
+        "Reading CSV-like lines with getline, and rejecting a malformed line with a message",
+        "std::string and std::vector: push_back, size, at versus [], range-based for and auto",
+        "std::map counting: a word-frequency count and iterating over key and value pairs",
+        "Comparing the C fopen NULL check with the C++ stream check"
+      ],
+      "lab": "Read a CSV of 10 fictional student records with ifstream into a vector of Student objects, report bad lines, and count grades with a map.",
+      "deliverable": "records.cpp, an input CSV with two bad lines, the output with a message naming the rejected lines, and the grade counts.",
+      "checkpoint": "A 10-question check on stream failure checks and vector against raw arrays, plus a 5-minute demo of the bad-line messages.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "Count how often each word appears in a short paragraph with a map and print the three most frequent."
+    },
+    {
+      "n": 9,
+      "module": "M3",
+      "title": "Encapsulation, inheritance and virtual functions",
+      "theory": [
+        "Benefits of encapsulation: hiding data, validating setters and keeping invariants true",
+        "Inheritance: base and derived classes, protected members and constructor and destructor order",
+        "Virtual functions and polymorphism through a base-class pointer or reference",
+        "Why a base destructor must be virtual, and what slicing does to a derived object",
+        "Overloading functions and a simple operator such as operator<<"
+      ],
+      "lab": "Build the bank Account class with a validating deposit and withdraw, derive SavingsAccount with a virtual describe function, and call both through base pointers stored in a vector.",
+      "deliverable": "account.h, account.cpp and main.cpp, a class sketch, and a run showing a rejected negative deposit and virtual dispatch for two account types.",
+      "checkpoint": "A timed 30-minute task: write a class from a written description, then a viva on what happens if describe is not virtual.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "Add a CurrentAccount class with an overdraft limit and test it through a base pointer."
+    },
+    {
+      "n": 10,
+      "module": "M4",
+      "title": "Systematic debugging with GDB, and sorting by hand",
+      "theory": [
+        "Systematic debugging: reproduce, read the message, shrink the failing case and change one thing at a time",
+        "GDB: compile with -g, break, run, next, step, print, backtrace and watch",
+        "Selection sort and insertion sort traced on 6 numbers, counting comparisons and swaps",
+        "Writing a test that fails first, then fixing the code so the test passes",
+        "Using an AI assistant to explain an error, without private data, and compiling and testing its answer"
+      ],
+      "lab": "Debug three planted logic bugs in a sort program using GDB breakpoints and a bug log, then implement selection and insertion sort and print comparison counts for 10 and 100 numbers.",
+      "deliverable": "A bug log with symptom, cause, tool and fix for three bugs, sorts.c, a comparison-count table and one AI explanation note with your verdict.",
+      "checkpoint": "A timed 30-minute task: debug an unseen program with GDB, assessed on method as well as the final fix.",
+      "outcomes": [
+        "O3",
+        "O4"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 3,
+          "theory": 1
+        },
+        {
+          "module": "M4",
+          "minutes": 504,
+          "theory": 202
+        }
+      ],
+      "homework": "Trace insertion sort on a reversed list of 5 numbers and compare your count with the program's."
+    },
+    {
+      "n": 11,
+      "module": "M4",
+      "title": "Addresses, pointer arithmetic and stack lifetimes",
+      "theory": [
+        "Idea of an address / pointer: memory as numbered bytes, & and *, and printing with %p",
+        "Predict pointer write: tracing what *p = 5 changes, with a memory diagram on paper",
+        "Pointer arithmetic, arrays as pointers, and why sizeof of a decayed array is the pointer size",
+        "Stack frames and automatic lifetime: a function that returns the address of a local variable",
+        "Function pointers and qsort with a comparison function"
+      ],
+      "lab": "Trace ten short pointer programs on paper before running them, then fix a function that returns a pointer to a local and sort an int array with qsort.",
+      "deliverable": "A trace sheet with predicted and actual outputs for ten programs, dangling.c with fixed version, and qsort.c with a comparison function.",
+      "checkpoint": "A 10-question check where you predict the output of pointer programs, then run each one to verify.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "Write a function that swaps two integers through pointers and draw the memory diagram before and after the call."
+    },
+    {
+      "n": 12,
+      "module": "M4",
+      "title": "Heap memory, leaks, use-after-free and sanitizers",
+      "theory": [
+        "Dynamic memory and leak-free code: malloc, calloc, free and a free on every path",
+        "Spot use-after-free and double free by reading code, and why setting a freed pointer to NULL helps",
+        "What AddressSanitizer finds: heap overflow, use-after-free and leaks, and how to read its report",
+        "UndefinedBehaviorSanitizer and Valgrind memcheck: definitely lost against still reachable",
+        "realloc growth, the lost original pointer and checking every allocation result"
+      ],
+      "lab": "Compile a faulty program with -fsanitize=address, read each report and fix a leak, an overflow and a use-after-free; then write a dynamic int array that grows with realloc.",
+      "deliverable": "The faulty and fixed program with the sanitizer reports before and after, and dyn_array.c with a test growing from 2 to 16 elements.",
+      "checkpoint": "A 10-question check that includes five snippets where you spot the use-after-free or leak and name the line.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "Predict the sanitizer report for three given faulty snippets, then run them and compare."
+    },
+    {
+      "n": 13,
+      "module": "M5",
+      "title": "C++ dynamic memory and linked lists, step by step",
+      "theory": [
+        "new, delete and delete[] in C++, and the rule that every new has one matching delete",
+        "Linked lists step by step: node struct, malloc for each node and the head pointer",
+        "Insert at head of a linked list, tail insert, search and traversal",
+        "Deleting a node, the empty list, one-node case and freeing the whole list without losing next",
+        "Checking a list with assert-based tests and an AddressSanitizer build"
+      ],
+      "lab": "Implement a singly linked list of student records in C with insert at head, tail insert, search, delete and free-all, then run the test driver under AddressSanitizer.",
+      "deliverable": "list.c, a test driver, and a table of empty, single-node and duplicate cases with expected and actual results and a clean sanitizer run.",
+      "checkpoint": "A timed 30-minute task: write delete-by-roll-number for the list and trace it on a three-node example.",
+      "outcomes": [
+        "O4",
+        "O5"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 126,
+          "theory": 50
+        },
+        {
+          "module": "M5",
+          "minutes": 381,
+          "theory": 152
+        }
+      ],
+      "homework": "Add a function that reverses the list in place and draw the pointers after each step."
+    },
+    {
+      "n": 14,
+      "module": "M5",
+      "title": "Stacks, queues, unit tests and Git",
+      "theory": [
+        "Stack idea (LIFO): push, pop and peek on an array and on a list, with overflow and underflow checks",
+        "Queue idea (FIFO): enqueue and dequeue on a circular array and a list with a tail pointer",
+        "Unit tests with assert or a framework: normal, boundary, empty and invalid cases",
+        "A regression test for every fixed bug, run from a make test target",
+        "Git: init, add, commit with a clear message, reading git log and undoing a mistake with restore"
+      ],
+      "lab": "Build an int stack and a queue in C with checks, use the stack for bracket matching, write tests in a Makefile target and commit each working stage.",
+      "deliverable": "stack_queue.c, brackets.c, a tests file with at least eight tests, a Makefile and a Git log of at least three commits.",
+      "checkpoint": "A 10-question check on LIFO and FIFO, plus a 5-minute demo of the bracket checker and the passing test run.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "Write four more tests for empty and full cases and commit them with a message that says what they guard."
+    },
+    {
+      "n": 15,
+      "module": "M5",
+      "title": "Binary search, cost of algorithms and Git branches",
+      "theory": [
+        "Binary search idea on a sorted array, with the off-by-one traps in low, high and mid",
+        "Match complexity to algorithm: linear scan, binary search, sort then search, and nested loops",
+        "Reading O(1), O(log n), O(n) and O(n squared) from a loop, and counting comparisons",
+        "Branches and merges in Git for a small feature, and resolving one conflict",
+        "A Makefile with -Wall -Wextra, -g and a sanitizer target"
+      ],
+      "lab": "Write binary search, count comparisons against linear search for 1,000 and 1,000,000 sorted numbers, and add a sanitizer target to the Makefile and a Git branch for the feature.",
+      "deliverable": "bsearch.c, a table of comparison counts, the Makefile with a sanitizer target, and a Git log showing one branch merged.",
+      "checkpoint": "A 10-question check matching complexity to an algorithm, plus a trainer viva on one binary search trace.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "State the complexity of five given code fragments and justify each in one sentence."
+    },
+    {
+      "n": 16,
+      "module": "M6",
+      "title": "Templates, STL containers and the project design",
+      "theory": [
+        "Read a function template: spot the type parameter, the deduced type and the failing line in an error",
+        "Class templates: writing Stack<T> and testing with int and std::string",
+        "Choose an STL container: a decision table on lookup, insertion, order and memory layout",
+        "std::sort with a lambda, find_if, count_if and accumulate",
+        "The portfolio project brief: requirements, class list, test plan and the first Git commit of the project"
+      ],
+      "lab": "Write Stack<T> with tests, build a decision table that picks a container for five tasks, then write the library desk requirements, class list and test plan.",
+      "deliverable": "stack.hpp with tests for int and std::string, a container decision table, and a one-page project plan with a class list.",
+      "checkpoint": "A 10-question check on templates and containers, plus a viva: explain which container you chose for the book index and why.",
+      "outcomes": [
+        "O5",
+        "O6"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 63,
+          "theory": 25
+        },
+        {
+          "module": "M6",
+          "minutes": 444,
+          "theory": 178
+        }
+      ],
+      "homework": "Add a templated max_of function and explain the compiler error you get when you pass two different types."
+    },
+    {
+      "n": 17,
+      "module": "M6",
+      "title": "Ownership, unique_ptr and building the library desk",
+      "theory": [
+        "Understand unique_ptr ownership: make_unique, std::move and a moved-from pointer being null",
+        "RAII: a class whose destructor releases the file or memory, even when an exception is thrown",
+        "A hand-written waiting-list queue whose nodes are owned by unique_ptr",
+        "Building tests first for a working version, then adding features in small commits",
+        "Keeping the build warning-free and sanitizer-clean while the code grows"
+      ],
+      "lab": "Build the library desk core: Book and Library classes, vector storage with an unordered_map index, and a unique_ptr waiting-list queue, with tests and a sanitizer build at every commit.",
+      "deliverable": "Project source for add, search, issue and return, a waiting-list queue, a tests file and a Git log of at least five commits.",
+      "checkpoint": "A 10-question check on unique_ptr ownership, plus a viva on who owns each node in the waiting list.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 8.45,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 507,
+          "theory": 203
+        }
+      ],
+      "homework": "Add CSV save and load to the library desk, checking every stream."
+    },
+    {
+      "n": 18,
+      "module": "M6",
+      "title": "Debugging a crash with tools, README and demonstration",
+      "theory": [
+        "Debug a crash with tools: reproduce, run under a sanitizer, take a GDB backtrace and isolate the cause",
+        "Writing a regression test for the crash before fixing it",
+        "A technical README: purpose, build and run steps, sample session, tests and limits",
+        "Checking AI suggestions: compile, test and read the change before accepting any of it",
+        "A five-minute demo and viva on design, memory safety and testing"
+      ],
+      "lab": "Fix a planted crash in the library desk using the sanitizer and GDB, finish features and tests, write the README, make the final commits and rehearse the demo with a partner.",
+      "deliverable": "The final project folder with source, Makefile, sample data, tests, bug log, README and Git log, and a live or recorded five-minute demo.",
+      "checkpoint": "Portfolio project demo and viva: build, run the tests, show a sanitizer-clean run, and explain one ownership choice and one bug you fixed.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 8.35,
+      "theoryHours": 3.38,
+      "labHours": 5.07,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 501,
+          "theory": 200
+        }
+      ],
+      "homework": "Write a short reflection on one limit of the project and how you would add that feature."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Campus library desk",
+      "problem": "A fictional school library tracks books on paper and wants a console program to add and search books, issue and return them, keep a waiting list and save data between runs. Build a tested C++ application with a README that a new user can build and run from a terminal.",
+      "tasks": [
+        "Write requirements, a class list, a container choice and a test plan before coding",
+        "Build Book and Library classes with private data, validated operations and a vector with an id index",
+        "Add a menu with add, search, issue, return and list, and a waiting-list queue with unique_ptr nodes",
+        "Save and load books in a CSV file, checking every stream and rejecting malformed lines with a message",
+        "Write at least ten tests covering normal, boundary, empty and invalid cases, and run a sanitizer build",
+        "Fix one planted crash using a sanitizer and GDB, keep a bug log and add a regression test",
+        "Write a README, make at least eight Git commits and demonstrate the program"
+      ],
+      "sampleInput": "A books.csv with fields id, title, author and status, including two bad lines (a missing id and a non-numeric id), plus menu choices typed in a session.",
+      "expectedOutput": "A menu that works repeatedly, a list showing issued and available books, a message naming the two rejected lines, a test table with results and a clean AddressSanitizer run.",
+      "rubric": [
+        {
+          "criterion": "Working features and correct output",
+          "weight": 30
+        },
+        {
+          "criterion": "Tests, test-case choice and sanitizer-clean run",
+          "weight": 20
+        },
+        {
+          "criterion": "Code quality, encapsulation, ownership and memory safety",
+          "weight": 20
+        },
+        {
+          "criterion": "README, bug log and Git history",
+          "weight": 15
+        },
+        {
+          "criterion": "Demonstration and viva answers",
+          "weight": 15
+        }
+      ],
+      "extension": "Add a due-date field with an overdue report sorted with a lambda, or compare map and unordered_map lookup timings."
+    }
+  ],
+  "lessons": [
+    {
+      "week": 4,
+      "title": "Loops and trace tables",
+      "explain": "A loop repeats a block of code while a condition is true. Before running a loop on the computer, you can run it on paper with a trace table: one row per repetition, one column per variable. Tracing is the fastest way to understand a loop and to find off-by-one mistakes, such as running one time too many or too few.",
+      "steps": [
+        "Write the loop and list its variables: start value, condition, update.",
+        "Draw a table with a column for each variable and for the output.",
+        "Fill one row per repetition, updating the variables exactly as the code does.",
+        "Stop when the condition becomes false and note the final values.",
+        "Run the program and compare its output with your table."
+      ],
+      "realWorld": "A shop assistant adds the prices of 5 items on a bill one by one. A loop does the same: it repeats \"add next price\" until all 5 items are done.",
+      "worked": {
+        "problem": "Trace: int sum = 0; for (int i = 1; i <= 4; i++) { sum = sum + i; } What is sum at the end?",
+        "solution": "i=1: sum=1; i=2: sum=3; i=3: sum=6; i=4: sum=10; then i=5 fails the condition i <= 4. Final sum is 10."
+      },
+      "mistakes": [
+        "Using <= when < is needed (or the reverse), giving one repetition too many or too few.",
+        "Forgetting to update the loop variable, which creates an infinite loop.",
+        "Changing the loop variable inside the body without meaning to."
+      ],
+      "practice": [
+        "Trace for (int i = 10; i > 0; i -= 3) and list the values of i.",
+        "Write a loop that prints the table of 7 up to 10 times, then trace the first three rows.",
+        "Find the bug: for (int i = 1; i <= 5; i--) { printf(\"%d\", i); }"
+      ],
+      "diagram": {
+        "kind": "cycle",
+        "nodes": [
+          {
+            "en": "Check the condition",
+            "ta": "நிபந்தனையைச் சரிபார்"
+          },
+          {
+            "en": "Run the loop body",
+            "ta": "சுழற்சி உடலை இயக்கு"
+          },
+          {
+            "en": "Update the variable",
+            "ta": "மாறியைப் புதுப்பி"
+          },
+          {
+            "en": "Repeat or exit",
+            "ta": "மீண்டும் செய் அல்லது வெளியேறு"
+          }
+        ],
+        "alt": {
+          "en": "A loop checks, runs, updates and repeats.",
+          "ta": "சுழற்சி சரிபார்த்து, இயக்கி, புதுப்பித்து, மீண்டும் செய்யும்."
+        }
+      }
+    },
+    {
+      "week": 7,
+      "title": "Pointers: addresses and values",
+      "explain": "Every variable lives at an address in memory. A pointer is a variable that stores such an address. The & operator gives the address of a variable and the * operator reads or writes the value at an address. Pointers let a function change the caller's variables and are the basis of arrays, strings and dynamic data structures in C.",
+      "steps": [
+        "Declare int x = 5; and print x and &x.",
+        "Declare int *p = &x; and print p and *p.",
+        "Change the value with *p = 9; and print x again.",
+        "Write void swap(int *a, int *b) and call it as swap(&m, &n).",
+        "Draw boxes for x and p with an arrow from p to x."
+      ],
+      "realWorld": "A courier needs a delivery address, not the house itself. A pointer is that address; following it (dereferencing) reaches the real house.",
+      "worked": {
+        "problem": "int a = 4, b = 9; swap(&a, &b); What are a and b if swap exchanges the values through pointers?",
+        "solution": "swap receives the addresses of a and b and exchanges the values stored there, so a becomes 9 and b becomes 4."
+      },
+      "mistakes": [
+        "Using a pointer before it points to valid memory (uninitialised pointer).",
+        "Confusing p (the address) with *p (the value at the address).",
+        "Passing x instead of &x to a function that expects a pointer."
+      ],
+      "practice": [
+        "Predict the output: int x = 3; int *p = &x; *p = *p + 2; printf(\"%d\", x);",
+        "Write a function that doubles a number in place using a pointer.",
+        "Draw the memory picture for int arr[3] and a pointer to arr[1]."
+      ],
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "Variable x holds 5",
+            "ta": "மாறி x-ல் 5 உள்ளது"
+          },
+          {
+            "en": "Address of x, for example 0x7ffe10",
+            "ta": "x-ன் முகவரி, எ.கா. 0x7ffe10"
+          },
+          {
+            "en": "Pointer p holds that address",
+            "ta": "சுட்டி p அந்த முகவரியைக் கொண்டுள்ளது"
+          },
+          {
+            "en": "*p reads or writes x",
+            "ta": "*p, x-ஐப் படிக்கும் அல்லது எழுதும்"
+          }
+        ],
+        "alt": {
+          "en": "A pointer stores the address of a variable.",
+          "ta": "சுட்டி ஒரு மாறியின் முகவரியைச் சேமிக்கும்."
+        }
+      }
+    },
+    {
+      "week": 12,
+      "title": "Dynamic memory and leak-free code",
+      "explain": "Local variables disappear when a function ends, but sometimes the size of data is known only at run time, such as the number of students typed by the user. malloc asks the system for a block on the heap and returns its address. You must release it with free exactly once. Forgetting free leaks memory; using it after free or freeing twice causes undefined behaviour. Tools such as AddressSanitizer and Valgrind find these errors.",
+      "steps": [
+        "Read n from the user and allocate int *marks = malloc(n * sizeof(int)).",
+        "Check that marks is not NULL before using it.",
+        "Fill and print the values using marks[i].",
+        "Call free(marks) and set marks = NULL.",
+        "Compile with -fsanitize=address -g and run to confirm there are no errors or leaks."
+      ],
+      "realWorld": "Renting a hall for a function: you book the size you need, use it and must hand it back. If nobody returns the keys, the hall stays blocked for everyone.",
+      "worked": {
+        "problem": "You allocate int *a = malloc(10 * sizeof(int)); then write a[10] = 1;. What is wrong?",
+        "solution": "The valid indexes are 0 to 9, so a[10] writes outside the block (heap buffer overflow). Fix the index or allocate 11 ints; AddressSanitizer reports this exactly."
+      },
+      "mistakes": [
+        "Not checking malloc for NULL.",
+        "Calling free twice on the same pointer.",
+        "Losing the only pointer to a block before freeing it, which leaks it."
+      ],
+      "practice": [
+        "Write a program that allocates an array for n marks, finds the average and frees the memory.",
+        "Use realloc to grow the array when the user adds more marks and explain what happens if realloc fails.",
+        "Intentionally leak memory, then find it with Valgrind or LeakSanitizer."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "malloc requests a block",
+            "ta": "malloc ஒரு தொகுதியைக் கோருகிறது"
+          },
+          {
+            "en": "Check for NULL",
+            "ta": "NULL-ஆ எனச் சரிபார்"
+          },
+          {
+            "en": "Use the block",
+            "ta": "தொகுதியைப் பயன்படுத்து"
+          },
+          {
+            "en": "free returns it",
+            "ta": "free திருப்பி வழங்குகிறது"
+          },
+          {
+            "en": "Set pointer to NULL",
+            "ta": "சுட்டியை NULL ஆக்கு"
+          }
+        ],
+        "alt": {
+          "en": "Life cycle of a heap block.",
+          "ta": "heap தொகுதியின் வாழ்க்கைச் சுழற்சி."
+        }
+      }
+    },
+    {
+      "week": 13,
+      "title": "Linked lists step by step",
+      "explain": "A linked list stores items in separate nodes. Each node holds data and a pointer to the next node, and a head pointer remembers the first node. Unlike an array, inserting at the front does not move other items, but reaching the n-th item means following n links. Most list bugs come from changing pointers in the wrong order or forgetting the empty-list case.",
+      "steps": [
+        "Define struct Node { int data; struct Node *next; };",
+        "Write insertAtHead: allocate a node, set node->next = head, then head = node.",
+        "Write printList that walks from head until the pointer is NULL.",
+        "Write deleteValue that finds the node, links its previous node to the next one and frees it.",
+        "Test with an empty list, one node and several nodes."
+      ],
+      "realWorld": "A treasure hunt where each clue tells where the next clue is hidden: you can only reach clue 4 by following clues 1, 2 and 3.",
+      "worked": {
+        "problem": "The list is 3 -> 5 -> NULL. After insertAtHead(1), what is the list?",
+        "solution": "The new node points to the old head (3) and becomes the head: 1 -> 3 -> 5 -> NULL."
+      },
+      "mistakes": [
+        "Setting head = new node before linking new->next, losing the old list.",
+        "Dereferencing NULL when the list is empty.",
+        "Freeing a node before reading its next pointer."
+      ],
+      "practice": [
+        "Write a function that counts nodes.",
+        "Write reverseList that reverses the list in place and draw the pointers after each step.",
+        "List three test cases for deleteValue."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "head",
+            "ta": "head சுட்டி"
+          },
+          {
+            "en": "3 | next",
+            "ta": "மதிப்பு 3 | next"
+          },
+          {
+            "en": "5 | next",
+            "ta": "மதிப்பு 5 | next"
+          },
+          {
+            "en": "8 | next",
+            "ta": "மதிப்பு 8 | next"
+          },
+          {
+            "en": "NULL",
+            "ta": "NULL (முடிவு)"
+          }
+        ],
+        "alt": {
+          "en": "A singly linked list from head to NULL.",
+          "ta": "head-ல் இருந்து NULL வரை ஒருவழி இணைப்புப் பட்டியல்."
+        }
+      }
+    }
+  ],
+  "assessmentBlueprint": {
+    "weeklyFormat": "Suggested weighting: weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
+    "practical": "Portfolio project output: Working tested software application with source code and technical README. Suggested passing criteria: 70% suggested (60% for entry foundation / short interventions); practical evidence mandatory. Rubric focus: Code quality, security, testing and demonstration. Institute certificate only; external/vendor certification separate.",
+    "rubric": [
+      {
+        "criterion": "Weekly labs",
+        "weight": 25
+      },
+      {
+        "criterion": "Knowledge checks",
+        "weight": 20
+      },
+      {
+        "criterion": "Assignments",
+        "weight": 25
+      },
+      {
+        "criterion": "Portfolio project",
+        "weight": 30
+      }
+    ]
+  },
+  "careerOutcomes": [
+    "Supports later study in programming, data structures and operating-system subjects that need C or C++.",
+    "Builds a foundation for data-structure and algorithm study, operating-system subjects, Core Java and the Software Engineering diplomas.",
+    "Lets you show a tested C++ project with a sanitizer-clean run, a README and a Git history to a trainer or interviewer.",
+    "Helps you read, debug and fix memory-related crashes in existing C and C++ code."
+  ],
+  "questions": [
+    {
+      "id": "cca-s1",
+      "week": 1,
+      "tier": "school",
+      "type": "sequence",
+      "skill": "Order the steps of an algorithm",
+      "difficulty": 1,
+      "marks": 2,
+      "en": {
+        "q": "Put the steps of making tea in a sensible order. A clear list of steps like this is called an algorithm.",
+        "items": [
+          "Boil the water",
+          "Add tea powder and milk",
+          "Add sugar",
+          "Strain the tea into a cup",
+          "Serve hot"
+        ],
+        "explain": "An algorithm is a clear list of steps in the right order. If you add sugar after serving, the result is wrong."
+      },
+      "ta": {
+        "q": "தேநீர் தயாரிக்கும் படிகளைச் சரியான வரிசையில் அடுக்குங்கள். இது போன்ற தெளிவான படிகளின் பட்டியலுக்கு அல்காரிதம் என்று பெயர்.",
+        "items": [
+          "தண்ணீரைக் கொதிக்க வைப்பது",
+          "தேயிலைத் தூளையும் பாலையும் சேர்ப்பது",
+          "சர்க்கரை சேர்ப்பது",
+          "தேநீரை வடிகட்டிக் கோப்பையில் ஊற்றுவது",
+          "சூடாகப் பரிமாறுவது"
+        ],
+        "explain": "அல்காரிதம் என்பது சரியான வரிசையில் உள்ள தெளிவான படிகள். பரிமாறிய பிறகு சர்க்கரை போட்டால் முடிவு தவறாகிவிடும்."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Understand the problem",
+            "ta": "சிக்கலைப் புரிந்துகொள்ளுதல்"
+          },
+          {
+            "en": "Write the steps (algorithm)",
+            "ta": "படிகளை எழுதுதல் (அல்காரிதம்)"
+          },
+          {
+            "en": "Write the code",
+            "ta": "நிரல் எழுதுதல்"
+          },
+          {
+            "en": "Test and fix",
+            "ta": "சோதித்துத் திருத்துதல்"
+          }
+        ],
+        "alt": {
+          "en": "From problem to algorithm to code to testing.",
+          "ta": "சிக்கல், அல்காரிதம், நிரல், சோதனை என்ற வரிசை."
+        }
+      },
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-s2",
+      "week": 2,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Idea of a variable",
+      "difficulty": 1,
+      "marks": 1,
+      "en": {
+        "q": "In a class register, each student has a labelled box where marks are written and can be changed later. In programming, a labelled place that stores a value is called a…",
+        "options": [
+          "Variable",
+          "Loop",
+          "Printer"
+        ],
+        "explain": "A variable has a name and holds a value that can change, just like the labelled marks box.",
+        "hint": "The value inside can vary."
+      },
+      "ta": {
+        "q": "வகுப்புப் பதிவேட்டில் ஒவ்வொரு மாணவருக்கும் பெயரிட்ட ஒரு கட்டத்தில் மதிப்பெண் எழுதப்பட்டு, பின்னர் மாற்றவும் முடியும். நிரலாக்கத்தில் ஒரு மதிப்பைச் சேமிக்கும் பெயரிட்ட இடத்தை என்னவென்று சொல்வோம்?",
+        "options": [
+          "மாறி (variable)",
+          "சுழற்சி (loop)",
+          "அச்சுப்பொறி"
+        ],
+        "explain": "மாறிக்குப் பெயர் உண்டு; அதில் உள்ள மதிப்பு மாறக்கூடும். மதிப்பெண் கட்டம் போலவே.",
+        "hint": "உள்ளே இருக்கும் மதிப்பு மாறலாம்."
+      },
+      "answer": 0,
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-s3",
+      "week": 4,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Idea of a loop",
+      "difficulty": 1,
+      "marks": 1,
+      "en": {
+        "q": "A teacher asks you to write \"I will be on time\" 10 times. Which programming idea lets a computer do this without 10 separate lines?",
+        "options": [
+          "A comment",
+          "A loop",
+          "A file name"
+        ],
+        "explain": "A loop repeats the same step many times, so the instruction is written once."
+      },
+      "ta": {
+        "q": "\"நான் நேரத்திற்கு வருவேன்\" என்பதை 10 முறை எழுதச் சொல்கிறார் ஆசிரியர். 10 தனித்தனி வரிகள் இல்லாமல் கணினி இதைச் செய்ய எந்த நிரலாக்கக் கருத்து உதவும்?",
+        "options": [
+          "கருத்துரை (comment)",
+          "சுழற்சி (loop)",
+          "கோப்புப் பெயர்"
+        ],
+        "explain": "சுழற்சி ஒரே படியைப் பலமுறை திரும்பச் செய்யும்; அதனால் கட்டளையை ஒருமுறை எழுதினால் போதும்."
+      },
+      "answer": 1,
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-s4",
+      "week": 6,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Array index starts at zero",
+      "difficulty": 1,
+      "marks": 1,
+      "en": {
+        "q": "A row of 5 lockers is numbered starting from 0. What is the number of the last locker?",
+        "options": [
+          "Number 5",
+          "Number 4",
+          "Number 6"
+        ],
+        "explain": "Numbers 0, 1, 2, 3, 4 give five lockers, so the last one is 4. Arrays in C also count from 0.",
+        "hint": "Count 0, 1, 2..."
+      },
+      "ta": {
+        "q": "5 பூட்டுப்பெட்டிகள் கொண்ட வரிசைக்கு எண்கள் 0-வில் இருந்து தொடங்குகின்றன. கடைசிப் பெட்டியின் எண் என்ன?",
+        "options": [
+          "எண் 5",
+          "எண் 4",
+          "எண் 6"
+        ],
+        "explain": "0, 1, 2, 3, 4 என்றால் ஐந்து பெட்டிகள்; கடைசி எண் 4. C மொழியிலும் அணிகள் 0-வில் இருந்தே எண்ணப்படும்.",
+        "hint": "0, 1, 2 என்று எண்ணிப் பாருங்கள்."
+      },
+      "answer": 1,
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-c1",
+      "week": 2,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Predict integer division",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "What does this program print?",
+        "scenario": "int a = 7, b = 2;\nprintf(\"%d\", a / b);",
+        "options": [
+          "3.5 (a decimal)",
+          "3 (a whole number)",
+          "4 (rounded up)"
+        ],
+        "explain": "Both operands are int, so C performs integer division and drops the fractional part: 7 / 2 gives 3.",
+        "hint": "Look at the data types of a and b."
+      },
+      "ta": {
+        "q": "இந்த நிரல் என்ன அச்சிடும்?",
+        "scenario": "நிரல்:\nint a = 7, b = 2;\nprintf(\"%d\", a / b);",
+        "options": [
+          "3.5 (தசமம்)",
+          "3 (முழு எண்)",
+          "4 (மேலே முழுமையாக்கியது)"
+        ],
+        "explain": "இரண்டும் int என்பதால் C முழு எண் வகுத்தலைச் செய்து தசமப் பகுதியை நீக்கும்: 7 / 2 = 3.",
+        "hint": "a, b ஆகியவற்றின் தரவு வகையைப் பாருங்கள்."
+      },
+      "answer": 1,
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-c2",
+      "week": 3,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Debug = versus ==",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "A student expects \"Fail\" because marks is 35. What does the program actually print, and why?",
+        "scenario": "int marks = 35;\nif (marks = 40) {\n    printf(\"Pass\");\n} else {\n    printf(\"Fail\");\n}",
+        "options": [
+          "Fail, because 35 is less than 40",
+          "Pass, because = assigns 40 to marks and 40 is true",
+          "It never compiles"
+        ],
+        "explain": "The single = assigns 40 to marks, and a non-zero value counts as true. Use == to compare. Turning on compiler warnings (-Wall) points this out.",
+        "hint": "Is = a comparison or an assignment?"
+      },
+      "ta": {
+        "q": "marks 35 என்பதால் \"Fail\" வரும் என்று மாணவர் எதிர்பார்க்கிறார். நிரல் உண்மையில் என்ன அச்சிடும், ஏன்?",
+        "scenario": "நிரல்:\nint marks = 35;\nif (marks = 40) {\n    printf(\"Pass\");\n} else {\n    printf(\"Fail\");\n}",
+        "options": [
+          "Fail, ஏனெனில் 35 என்பது 40-ஐ விடக் குறைவு",
+          "Pass, ஏனெனில் = என்பது 40-ஐ marks-ல் இடும்; 40 உண்மை எனக் கொள்ளப்படும்",
+          "இது compile ஆகவே ஆகாது"
+        ],
+        "explain": "ஒற்றை = மதிப்பை இடுகிறது (assignment); பூஜ்யமற்ற மதிப்பு உண்மை எனக் கருதப்படும். ஒப்பிட == பயன்படுத்த வேண்டும். compiler எச்சரிக்கையை (-Wall) இயக்கினால் இது தெரியும்.",
+        "hint": "= என்பது ஒப்பீடா, மதிப்பிடலா?"
+      },
+      "answer": 1,
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-c3",
+      "week": 7,
+      "tier": "college",
+      "type": "match",
+      "skill": "Pointer notation",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each C pointer expression with its meaning. Assume int x = 5; int *p = &x;",
+        "pairs": [
+          {
+            "l": "&x",
+            "r": "The address of x"
+          },
+          {
+            "l": "*p",
+            "r": "The value stored at the address in p"
+          },
+          {
+            "l": "int *p",
+            "r": "Declares p as a pointer to an int"
+          },
+          {
+            "l": "p = NULL",
+            "r": "Makes p point to nothing"
+          }
+        ],
+        "explain": "& gets an address, * reads the value at an address, and NULL means \"no valid address\"."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு C சுட்டி (pointer) கூற்றையும் அதன் பொருளுடன் பொருத்துங்கள். int x = 5; int *p = &x; என்று கொள்ளுங்கள்.",
+        "pairs": [
+          {
+            "l": "&x",
+            "r": "x-ன் முகவரி"
+          },
+          {
+            "l": "*p",
+            "r": "p-ல் உள்ள முகவரியில் சேமிக்கப்பட்ட மதிப்பு"
+          },
+          {
+            "l": "int *p",
+            "r": "p-ஐ int-க்கான சுட்டியாக அறிவிக்கிறது"
+          },
+          {
+            "l": "p = NULL",
+            "r": "p எதையும் சுட்டாமல் இருக்கச் செய்கிறது"
+          }
+        ],
+        "explain": "& முகவரியைத் தரும்; * அந்த முகவரியில் உள்ள மதிப்பைப் படிக்கும்; NULL என்றால் செல்லுபடியாகும் முகவரி இல்லை."
+      },
+      "scope": "course",
+      "outcome": "O3",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-c4",
+      "week": 4,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Trace a for loop",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "What is printed by this loop?",
+        "scenario": "for (int i = 0; i < 3; i++) {\n    printf(\"%d \", i * i);\n}",
+        "options": [
+          "0 1 4",
+          "1 4 9",
+          "0 1 2"
+        ],
+        "explain": "i takes the values 0, 1, 2 (the loop stops when i is 3). The squares are 0, 1, 4.",
+        "hint": "Write a trace table with i and i*i."
+      },
+      "ta": {
+        "q": "இந்தச் சுழற்சி என்ன அச்சிடும்?",
+        "scenario": "நிரல்:\nfor (int i = 0; i < 3; i++) {\n    printf(\"%d \", i * i);\n}",
+        "options": [
+          "0 1 4",
+          "1 4 9",
+          "0 1 2"
+        ],
+        "explain": "i-ன் மதிப்புகள் 0, 1, 2 (i 3 ஆனதும் சுழற்சி நிற்கும்). அவற்றின் வர்க்கங்கள் 0, 1, 4.",
+        "hint": "i, i*i என்று ஒரு trace அட்டவணை எழுதுங்கள்."
+      },
+      "answer": 0,
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "i",
+          "i < 3 ?",
+          "prints i*i"
+        ],
+        "rows": [
+          [
+            "0",
+            "yes",
+            "0"
+          ],
+          [
+            "1",
+            "yes",
+            "1"
+          ],
+          [
+            "2",
+            "yes",
+            "4"
+          ],
+          [
+            "3",
+            "no",
+            "loop ends"
+          ]
+        ],
+        "alt": {
+          "en": "Trace table of the loop for i = 0 to 3.",
+          "ta": "i = 0 முதல் 3 வரை சுழற்சியின் trace அட்டவணை."
+        }
+      },
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-c5",
+      "week": 5,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Pass by value",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "What does this program print?",
+        "scenario": "void addFive(int x) {\n    x = x + 5;\n}\nint main() {\n    int n = 10;\n    addFive(n);\n    printf(\"%d\", n);\n    return 0;\n}",
+        "options": [
+          "10",
+          "15",
+          "Compile error"
+        ],
+        "explain": "C passes a copy of n to the function, so changing x does not change n. To change n you must pass its address (a pointer).",
+        "hint": "Does the function get n or a copy of n?"
+      },
+      "ta": {
+        "q": "இந்த நிரல் என்ன அச்சிடும்?",
+        "scenario": "நிரல்:\nvoid addFive(int x) {\n    x = x + 5;\n}\nint main() {\n    int n = 10;\n    addFive(n);\n    printf(\"%d\", n);\n    return 0;\n}",
+        "options": [
+          "10",
+          "15",
+          "Compile பிழை"
+        ],
+        "explain": "C, n-ன் நகலையே செயல்கூறுக்கு அனுப்பும்; அதனால் x-ஐ மாற்றினால் n மாறாது. n-ஐ மாற்ற அதன் முகவரியை (pointer) அனுப்ப வேண்டும்.",
+        "hint": "செயல்கூறுக்கு n கிடைக்கிறதா, n-ன் நகலா?"
+      },
+      "answer": 0,
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-p1",
+      "week": 6,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Check file open result",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "A shop billing program saves daily sales to sales.txt. It crashes on a machine where the folder is read-only. What is the best fix?",
+        "scenario": "FILE *f = fopen(\"sales.txt\", \"w\");\nfprintf(f, \"%d\\n\", total);\nfclose(f);",
+        "options": [
+          "Remove fclose so nothing is closed",
+          "Check whether f is NULL after fopen and show a clear error message",
+          "Use a bigger int for total"
+        ],
+        "explain": "fopen returns NULL when it cannot open the file. Always check it before using the file pointer; then report the problem instead of crashing.",
+        "hint": "What does fopen return on failure?"
+      },
+      "ta": {
+        "q": "ஒரு கடை பில் நிரல் தினசரி விற்பனையை sales.txt-ல் சேமிக்கிறது. கோப்புறை படிக்க மட்டும் (read-only) உள்ள கணினியில் அது செயலிழக்கிறது. சிறந்த தீர்வு எது?",
+        "scenario": "நிரல்:\nFILE *f = fopen(\"sales.txt\", \"w\");\nfprintf(f, \"%d\\n\", total);\nfclose(f);",
+        "options": [
+          "fclose-ஐ நீக்கிவிடுவது",
+          "fopen-க்குப் பின் f NULL-ஆ எனச் சரிபார்த்து, தெளிவான பிழைச் செய்தியைக் காட்டுவது",
+          "total-க்கு பெரிய int பயன்படுத்துவது"
+        ],
+        "explain": "கோப்பைத் திறக்க முடியாவிட்டால் fopen NULL தரும். கோப்புச் சுட்டியைப் பயன்படுத்தும் முன் அதைச் சரிபார்த்து, செயலிழக்காமல் பிழையைத் தெரிவிக்க வேண்டும்.",
+        "hint": "தோல்வியில் fopen என்ன தரும்?"
+      },
+      "answer": 1,
+      "scope": "course",
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-p2",
+      "week": 9,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "Benefits of encapsulation",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "A C++ class Account keeps balance private and allows changes only through deposit() and withdraw(). Which are real benefits?",
+        "options": [
+          "Rules such as \"no negative balance\" can be enforced in one place",
+          "The program runs faster on every machine",
+          "Other code cannot put the object into an invalid state directly",
+          "The class no longer needs any tests"
+        ],
+        "explain": "Encapsulation protects data and keeps rules in one place. It does not make code faster and it does not remove the need for tests."
+      },
+      "ta": {
+        "q": "C++ வகுப்பு Account தனது balance-ஐ private ஆக வைத்து, deposit(), withdraw() மூலமே மாற்ற அனுமதிக்கிறது. இதன் உண்மையான நன்மைகள் எவை?",
+        "options": [
+          "\"எதிர்மறை இருப்பு கூடாது\" போன்ற விதிகளை ஒரே இடத்தில் நடைமுறைப்படுத்தலாம்",
+          "நிரல் எல்லாக் கணினியிலும் வேகமாக ஓடும்",
+          "மற்ற நிரல் பகுதிகள் பொருளைத் தவறான நிலைக்கு நேரடியாக மாற்ற முடியாது",
+          "இனி அந்த வகுப்புக்குச் சோதனைகளே தேவையில்லை"
+        ],
+        "explain": "Encapsulation தரவைப் பாதுகாத்து விதிகளை ஒரே இடத்தில் வைக்கும். அது நிரலை வேகமாக்காது; சோதனைகளின் தேவையையும் நீக்காது."
+      },
+      "answer": [
+        0,
+        2
+      ],
+      "outcome": "O3",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-p3",
+      "week": 10,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Systematic debugging",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "A function returns a wrong GST total for some invoices. Order a sensible debugging approach.",
+        "items": [
+          "Reproduce the problem with one failing input",
+          "Read the compiler warnings and add print statements or use a debugger",
+          "Find the line where the value first goes wrong",
+          "Fix the cause and re-run the failing input",
+          "Re-run all earlier test cases"
+        ],
+        "explain": "Reproduce first, locate the first wrong value, fix the cause, then re-run everything so the fix did not break something else."
+      },
+      "ta": {
+        "q": "சில விலைப்பட்டியல்களுக்கு ஒரு செயல்கூறு தவறான GST மொத்தம் தருகிறது. பிழை திருத்தும் முறையைச் சரியான வரிசையில் அடுக்குங்கள்.",
+        "items": [
+          "தோல்வியடையும் ஒரு உள்ளீட்டுடன் பிழையை மீண்டும் உருவாக்குவது",
+          "compiler எச்சரிக்கைகளைப் படித்து print கட்டளைகளைச் சேர்ப்பது அல்லது debugger பயன்படுத்துவது",
+          "மதிப்பு முதலில் தவறாகும் வரியைக் கண்டுபிடிப்பது",
+          "காரணத்தைத் திருத்தி, தோல்வியடைந்த உள்ளீட்டை மீண்டும் இயக்குவது",
+          "முந்தைய எல்லாச் சோதனை உள்ளீடுகளையும் மீண்டும் இயக்குவது"
+        ],
+        "explain": "முதலில் பிழையை மீண்டும் உருவாக்கி, முதல் தவறான மதிப்பைக் கண்டறிந்து, காரணத்தைத் திருத்தி, பின் எல்லாவற்றையும் மீண்டும் சோதிக்க வேண்டும்."
+      },
+      "diagram": {
+        "kind": "cycle",
+        "nodes": [
+          {
+            "en": "Reproduce",
+            "ta": "மீண்டும் உருவாக்கு"
+          },
+          {
+            "en": "Locate the cause",
+            "ta": "காரணத்தைக் கண்டறி"
+          },
+          {
+            "en": "Fix",
+            "ta": "திருத்து"
+          },
+          {
+            "en": "Re-test everything",
+            "ta": "அனைத்தையும் மீண்டும் சோதி"
+          }
+        ],
+        "alt": {
+          "en": "Debugging cycle: reproduce, locate, fix, re-test.",
+          "ta": "பிழை திருத்தும் சுழற்சி: மீண்டும் உருவாக்கு, கண்டறி, திருத்து, மீண்டும் சோதி."
+        }
+      },
+      "outcome": "O3",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-p4",
+      "week": 6,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Spot an out-of-bounds loop",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "A payroll helper adds three monthly values but sometimes prints odd totals. What is the bug?",
+        "scenario": "int pay[3] = {20000, 21000, 19500};\nint sum = 0;\nfor (int i = 0; i <= 3; i++) {\n    sum += pay[i];\n}",
+        "options": [
+          "sum should be a float",
+          "The loop reads pay[3], which is outside the array; it should be i < 3",
+          "pay needs 4 values in the braces"
+        ],
+        "explain": "Valid indexes are 0, 1 and 2. pay[3] reads memory that is not part of the array (undefined behaviour), so the total is unpredictable.",
+        "hint": "List the valid index numbers of an array of size 3."
+      },
+      "ta": {
+        "q": "ஒரு சம்பள உதவி நிரல் மூன்று மாத மதிப்புகளைக் கூட்டுகிறது; ஆனால் சில நேரம் விசித்திரமான மொத்தம் வருகிறது. பிழை என்ன?",
+        "scenario": "நிரல்:\nint pay[3] = {20000, 21000, 19500};\nint sum = 0;\nfor (int i = 0; i <= 3; i++) {\n    sum += pay[i];\n}",
+        "options": [
+          "sum float ஆக இருக்க வேண்டும்",
+          "சுழற்சி அணிக்கு வெளியே உள்ள pay[3]-ஐப் படிக்கிறது; i < 3 என்று இருக்க வேண்டும்",
+          "அடைப்புக்குள் 4 மதிப்புகள் வேண்டும்"
+        ],
+        "explain": "செல்லுபடியாகும் குறியீடுகள் 0, 1, 2 மட்டுமே. pay[3] அணியின் பகுதி அல்லாத நினைவகத்தைப் படிக்கிறது (undefined behaviour); அதனால் மொத்தம் கணிக்க முடியாததாகிறது.",
+        "hint": "3 அளவுள்ள அணியின் சரியான குறியீடுகளை எழுதுங்கள்."
+      },
+      "answer": 1,
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-p5",
+      "week": 3,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Design boundary test cases",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "You must test a leap-year function. Which set of inputs is the strongest?",
+        "options": [
+          "1900, 2000, 2023, 2024",
+          "2021, 2022, 2023, 2025",
+          "2024 only, repeated four times"
+        ],
+        "explain": "Good test sets include normal years and the special rules: 1900 (divisible by 100, not a leap year), 2000 (divisible by 400, leap), 2023 (normal) and 2024 (divisible by 4, leap).",
+        "hint": "Which inputs exercise the exceptions to the rule?"
+      },
+      "ta": {
+        "q": "ஒரு leap-year செயல்கூறைச் சோதிக்க வேண்டும். எந்த உள்ளீட்டுத் தொகுப்பு மிகவும் வலிமையானது?",
+        "options": [
+          "1900, 2000, 2023, 2024",
+          "2021, 2022, 2023, 2025",
+          "2024-ஐ மட்டும் நான்கு முறை"
+        ],
+        "explain": "நல்ல சோதனைத் தொகுப்பில் சாதாரண ஆண்டுகளும் சிறப்பு விதிகளும் இருக்கும்: 1900 (100-ஆல் வகுபடும், leap இல்லை), 2000 (400-ஆல் வகுபடும், leap), 2023 (சாதாரணம்), 2024 (4-ஆல் வகுபடும், leap).",
+        "hint": "விதிவிலக்குகளைச் சோதிக்கும் உள்ளீடுகள் எவை?"
+      },
+      "answer": 0,
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-s1",
+      "week": 11,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Idea of an address / pointer",
+      "difficulty": 1,
+      "marks": 1,
+      "en": {
+        "q": "A postman finds a house using its house number. In programming, a pointer stores…",
+        "options": [
+          "The address (location) of a value in memory",
+          "The colour of the screen",
+          "A copy of the whole program"
+        ],
+        "explain": "Just as a house number tells where a house is, a pointer holds the memory address where a value lives."
+      },
+      "ta": {
+        "q": "தபால்காரர் வீட்டு எண்ணைக் கொண்டு வீட்டைக் கண்டுபிடிக்கிறார். நிரலாக்கத்தில் ஒரு சுட்டி (pointer) எதைச் சேமிக்கிறது?",
+        "options": [
+          "நினைவகத்தில் ஒரு மதிப்பு இருக்கும் முகவரியை",
+          "திரையின் நிறத்தை",
+          "முழு நிரலின் நகலை"
+        ],
+        "explain": "வீட்டு எண் வீடு எங்கே உள்ளது எனக் காட்டுவது போல, சுட்டி ஒரு மதிப்பு இருக்கும் நினைவக முகவரியைக் கொண்டிருக்கும்."
+      },
+      "answer": 0,
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-s2",
+      "week": 14,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Stack idea (LIFO)",
+      "difficulty": 1,
+      "marks": 1,
+      "en": {
+        "q": "In a stack of plates you always take the plate that was put on last. Which rule is this?",
+        "options": [
+          "Last in, first out (stack)",
+          "First in, first out (queue)",
+          "Random choice"
+        ],
+        "explain": "A stack removes the most recently added item first: last in, first out."
+      },
+      "ta": {
+        "q": "தட்டுகளை அடுக்கி வைக்கும்போது கடைசியாக வைத்த தட்டையே முதலில் எடுப்போம். இது எந்த விதி?",
+        "options": [
+          "கடைசியில் வந்தது முதலில் வெளியே (stack)",
+          "முதலில் வந்தது முதலில் வெளியே (queue)",
+          "தற்செயலான தேர்வு"
+        ],
+        "explain": "Stack, கடைசியாகச் சேர்த்த உருப்படியை முதலில் அகற்றும்: last in, first out."
+      },
+      "answer": 0,
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "Top plate: taken first",
+            "ta": "மேல் தட்டு: முதலில் எடுக்கப்படும்"
+          },
+          {
+            "en": "Middle plates",
+            "ta": "நடுத் தட்டுகள்"
+          },
+          {
+            "en": "Bottom plate: taken last",
+            "ta": "கீழ்த் தட்டு: கடைசியில் எடுக்கப்படும்"
+          }
+        ],
+        "alt": {
+          "en": "A stack of plates with the top plate removed first.",
+          "ta": "மேல் தட்டு முதலில் எடுக்கப்படும் தட்டு அடுக்கு."
+        }
+      },
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-s3",
+      "week": 14,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Queue idea (FIFO)",
+      "difficulty": 1,
+      "marks": 1,
+      "en": {
+        "q": "At a bank token counter, the person who came first is served first. This is the idea of a…",
+        "options": [
+          "Stack",
+          "Queue",
+          "Pointer"
+        ],
+        "explain": "A queue serves items in the order they arrived: first in, first out."
+      },
+      "ta": {
+        "q": "வங்கி டோக்கன் கவுண்டரில் முதலில் வந்தவருக்கு முதலில் சேவை கிடைக்கிறது. இது எந்தக் கருத்து?",
+        "options": [
+          "Stack",
+          "Queue",
+          "Pointer"
+        ],
+        "explain": "Queue, வந்த வரிசைப்படியே சேவை செய்யும்: first in, first out."
+      },
+      "answer": 1,
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-s4",
+      "week": 15,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Binary search idea",
+      "difficulty": 1,
+      "marks": 1,
+      "en": {
+        "q": "You must guess a number between 1 and 100. After each guess a friend says \"higher\" or \"lower\". Which first guess removes the most possibilities?",
+        "options": [
+          "1",
+          "50",
+          "100"
+        ],
+        "explain": "Guessing the middle removes half the numbers every time. Binary search works the same way on a sorted list."
+      },
+      "ta": {
+        "q": "1 முதல் 100 வரை ஒரு எண்ணை ஊகிக்க வேண்டும். ஒவ்வொரு ஊகத்துக்கும் நண்பர் \"அதிகம்\" அல்லது \"குறைவு\" என்கிறார். முதல் ஊகமாக எது அதிக வாய்ப்புகளை நீக்கும்?",
+        "options": [
+          "1",
+          "50",
+          "100"
+        ],
+        "explain": "நடு எண்ணை ஊகித்தால் ஒவ்வொரு முறையும் பாதி எண்கள் நீங்கும். வரிசைப்படுத்தப்பட்ட பட்டியலில் binary search இப்படித்தான் வேலை செய்யும்."
+      },
+      "answer": 1,
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-c1",
+      "week": 11,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Predict pointer write",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "What does this program print?",
+        "scenario": "int x = 10;\nint *p = &x;\n*p = 20;\nprintf(\"%d\", x);",
+        "options": [
+          "10",
+          "20",
+          "The address of x"
+        ],
+        "explain": "p points to x, so *p = 20 writes 20 into x itself.",
+        "hint": "Who owns the memory that *p refers to?"
+      },
+      "ta": {
+        "q": "இந்த நிரல் என்ன அச்சிடும்?",
+        "scenario": "நிரல்:\nint x = 10;\nint *p = &x;\n*p = 20;\nprintf(\"%d\", x);",
+        "options": [
+          "10",
+          "20",
+          "x-ன் முகவரி"
+        ],
+        "explain": "p, x-ஐச் சுட்டுகிறது; எனவே *p = 20 என்பது x-ல் நேரடியாக 20-ஐ எழுதுகிறது.",
+        "hint": "*p குறிக்கும் நினைவகம் யாருடையது?"
+      },
+      "answer": 1,
+      "scope": "course",
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-c2",
+      "week": 12,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Spot use-after-free",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "What is the problem in this code?",
+        "scenario": "int *p = malloc(5 * sizeof(int));\np[0] = 1;\nfree(p);\nprintf(\"%d\", p[0]);",
+        "options": [
+          "No problem; it prints 1 safely",
+          "Use after free: the memory was returned, so reading it is undefined behaviour",
+          "A memory leak because free was called"
+        ],
+        "explain": "After free(p) the block no longer belongs to the program. Reading it may print 1, garbage or crash. Setting p = NULL after free helps catch this.",
+        "hint": "What does free do to the block?"
+      },
+      "ta": {
+        "q": "இந்த நிரலில் உள்ள சிக்கல் என்ன?",
+        "scenario": "நிரல்:\nint *p = malloc(5 * sizeof(int));\np[0] = 1;\nfree(p);\nprintf(\"%d\", p[0]);",
+        "options": [
+          "சிக்கல் இல்லை; பாதுகாப்பாக 1 அச்சிடும்",
+          "Use after free: நினைவகம் திருப்பி வழங்கப்பட்டுவிட்டது; அதைப் படிப்பது undefined behaviour",
+          "free அழைக்கப்பட்டதால் memory leak ஏற்படும்"
+        ],
+        "explain": "free(p)-க்குப் பிறகு அந்தத் தொகுதி நிரலுக்குச் சொந்தமில்லை. படித்தால் 1, குப்பை மதிப்பு அல்லது செயலிழப்பு வரலாம். free-க்குப் பின் p = NULL என்று வைத்தால் இதைக் கண்டுபிடிக்க உதவும்.",
+        "hint": "free அந்தத் தொகுதிக்கு என்ன செய்கிறது?"
+      },
+      "answer": 1,
+      "scope": "course",
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-c3",
+      "week": 15,
+      "tier": "college",
+      "type": "match",
+      "skill": "Match complexity to algorithm",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each operation to its typical time complexity for n items.",
+        "pairs": [
+          {
+            "l": "Reading arr[i] by index",
+            "r": "O(1)"
+          },
+          {
+            "l": "Binary search in a sorted array",
+            "r": "O(log n)"
+          },
+          {
+            "l": "Linear search in an unsorted array",
+            "r": "O(n)"
+          },
+          {
+            "l": "Bubble sort",
+            "r": "O(n^2)"
+          }
+        ],
+        "explain": "Index access is constant time, binary search halves the range each step, linear search may look at every item, and bubble sort compares pairs repeatedly."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு செயலையும் n உருப்படிகளுக்கான அதன் வழக்கமான நேரச் சிக்கலுடன் (time complexity) பொருத்துங்கள்.",
+        "pairs": [
+          {
+            "l": "குறியீட்டால் arr[i]-ஐப் படித்தல்",
+            "r": "O(1)"
+          },
+          {
+            "l": "வரிசைப்படுத்திய அணியில் binary search",
+            "r": "O(log n)"
+          },
+          {
+            "l": "வரிசைப்படுத்தாத அணியில் linear search",
+            "r": "O(n)"
+          },
+          {
+            "l": "Bubble sort",
+            "r": "O(n^2)"
+          }
+        ],
+        "explain": "குறியீட்டு அணுகல் நிலையான நேரம்; binary search ஒவ்வொரு படியிலும் வரம்பைப் பாதியாக்கும்; linear search எல்லா உருப்படிகளையும் பார்க்கக்கூடும்; bubble sort இணைகளை மீண்டும் மீண்டும் ஒப்பிடும்."
+      },
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Items n",
+          "Linear search steps (worst)",
+          "Binary search steps (worst)"
+        ],
+        "rows": [
+          [
+            "16",
+            "16",
+            "4"
+          ],
+          [
+            "1,024",
+            "1,024",
+            "10"
+          ],
+          [
+            "1,048,576",
+            "1,048,576",
+            "20"
+          ]
+        ],
+        "alt": {
+          "en": "Worst-case steps for linear versus binary search.",
+          "ta": "linear மற்றும் binary search-க்கான மோசமான நிலைப் படிகள்."
+        }
+      },
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-c4",
+      "week": 16,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Read a function template",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "What does this program print?",
+        "scenario": "template <typename T>\nT biggest(T a, T b) {\n    return (a > b) ? a : b;\n}\nint main() {\n    std::cout << biggest(3, 7) << \" \" << biggest(2.5, 1.5);\n}",
+        "options": [
+          "3 1.5",
+          "7 2.5",
+          "Compile error: two different types"
+        ],
+        "explain": "Each call deduces its own T: int for (3, 7) and double for (2.5, 1.5). The larger values are 7 and 2.5."
+      },
+      "ta": {
+        "q": "இந்த நிரல் என்ன அச்சிடும்?",
+        "scenario": "நிரல்:\ntemplate <typename T>\nT biggest(T a, T b) {\n    return (a > b) ? a : b;\n}\nint main() {\n    std::cout << biggest(3, 7) << \" \" << biggest(2.5, 1.5);\n}",
+        "options": [
+          "3 1.5",
+          "7 2.5",
+          "Compile பிழை: இரண்டு வெவ்வேறு வகைகள்"
+        ],
+        "explain": "ஒவ்வொரு அழைப்பிலும் T தானாகத் தீர்மானிக்கப்படும்: (3, 7)-க்கு int, (2.5, 1.5)-க்கு double. பெரிய மதிப்புகள் 7, 2.5."
+      },
+      "answer": 1,
+      "scope": "course",
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-p1",
+      "week": 17,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Understand unique_ptr ownership",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "A teammate's build fails on the second line. What is the correct explanation and fix?",
+        "scenario": "auto a = std::make_unique<Report>();\nauto b = a;",
+        "options": [
+          "make_unique is not available; use new",
+          "unique_ptr has a single owner and cannot be copied; use std::move(a) to transfer ownership, or shared_ptr if sharing is really needed",
+          "Declare b as a raw pointer to avoid the error"
+        ],
+        "explain": "unique_ptr models exclusive ownership, so copying is deleted. Transfer with std::move, and choose shared_ptr only when several owners are genuinely required.",
+        "hint": "The name says \"unique\"."
+      },
+      "ta": {
+        "q": "உங்கள் குழு நண்பரின் build இரண்டாவது வரியில் தோல்வியடைகிறது. சரியான விளக்கமும் தீர்வும் எது?",
+        "scenario": "நிரல்:\nauto a = std::make_unique<Report>();\nauto b = a;",
+        "options": [
+          "make_unique கிடைக்காது; new பயன்படுத்த வேண்டும்",
+          "unique_ptr-க்கு ஒரே உரிமையாளர்தான்; அதை நகலெடுக்க முடியாது. உரிமையை மாற்ற std::move(a) அல்லது உண்மையிலேயே பகிர வேண்டுமெனில் shared_ptr",
+          "பிழையைத் தவிர்க்க b-ஐ raw pointer ஆக அறிவிப்பது"
+        ],
+        "explain": "unique_ptr தனி உரிமையைக் குறிக்கிறது; அதனால் நகலெடுப்பது தடை. std::move மூலம் மாற்றலாம்; பல உரிமையாளர்கள் தேவைப்படும்போது மட்டும் shared_ptr தேர்ந்தெடுக்கலாம்.",
+        "hint": "பெயரிலேயே \"unique\" உள்ளது."
+      },
+      "answer": 1,
+      "scope": "course",
+      "outcome": "O6",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-p2",
+      "week": 18,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Debug a crash with tools",
+      "difficulty": 3,
+      "marks": 3,
+      "en": {
+        "q": "A billing program crashes (segmentation fault) only with a large input file. Order a sound investigation.",
+        "items": [
+          "Reduce the crashing input to the smallest file that still fails",
+          "Rebuild with -g and AddressSanitizer enabled",
+          "Run it and read the sanitizer report for the exact line and kind of error",
+          "Fix the cause and add a test using the small input",
+          "Re-run all tests and the original large file"
+        ],
+        "explain": "Shrink the input, add debug info and sanitizers, read the report, fix with a regression test and then confirm on the original file."
+      },
+      "ta": {
+        "q": "ஒரு பில்லிங் நிரல் பெரிய உள்ளீட்டுக் கோப்புடன் மட்டும் செயலிழக்கிறது (segmentation fault). சரியான ஆய்வு வரிசையை அடுக்குங்கள்.",
+        "items": [
+          "செயலிழக்கச் செய்யும் உள்ளீட்டை இன்னும் தோல்வியடையும் மிகச் சிறிய கோப்பாகக் குறைப்பது",
+          "-g மற்றும் AddressSanitizer இயக்கி மீண்டும் build செய்வது",
+          "இயக்கி, sanitizer அறிக்கையில் சரியான வரியையும் பிழை வகையையும் படிப்பது",
+          "காரணத்தைத் திருத்தி, சிறிய உள்ளீட்டுடன் ஒரு சோதனையைச் சேர்ப்பது",
+          "எல்லாச் சோதனைகளையும் மூல பெரிய கோப்பையும் மீண்டும் இயக்குவது"
+        ],
+        "explain": "உள்ளீட்டைச் சுருக்கி, debug தகவலும் sanitizer-உம் சேர்த்து, அறிக்கையைப் படித்து, regression சோதனையுடன் திருத்தி, மூலக் கோப்பில் உறுதிசெய்ய வேண்டும்."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Shrink the input",
+            "ta": "உள்ளீட்டைச் சுருக்கு"
+          },
+          {
+            "en": "Build with -g and sanitizer",
+            "ta": "-g, sanitizer உடன் build"
+          },
+          {
+            "en": "Read the report",
+            "ta": "அறிக்கையைப் படி"
+          },
+          {
+            "en": "Fix and add a test",
+            "ta": "திருத்தி, சோதனை சேர்"
+          },
+          {
+            "en": "Re-run everything",
+            "ta": "அனைத்தையும் மீண்டும் இயக்கு"
+          }
+        ],
+        "alt": {
+          "en": "Steps to investigate a crash.",
+          "ta": "செயலிழப்பை ஆய்வு செய்யும் படிகள்."
+        }
+      },
+      "outcome": "O6",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-p3",
+      "week": 12,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "What AddressSanitizer finds",
+      "difficulty": 3,
+      "marks": 3,
+      "en": {
+        "q": "You build with -fsanitize=address (plus leak detection on Linux). Which problems can it report?",
+        "options": [
+          "Heap buffer overflow",
+          "Use after free",
+          "Using 12% instead of 18% GST in a formula",
+          "Memory leaks reported at program exit"
+        ],
+        "explain": "Sanitizers find memory errors at run time. They cannot know that a business rule such as the GST rate is wrong; that needs tests."
+      },
+      "ta": {
+        "q": "நீங்கள் -fsanitize=address உடன் (Linux-ல் leak கண்டறிதலுடன்) build செய்கிறீர்கள். இது எந்தச் சிக்கல்களைத் தெரிவிக்கும்?",
+        "options": [
+          "Heap buffer overflow",
+          "Use after free",
+          "சூத்திரத்தில் 18% GST-க்குப் பதில் 12% பயன்படுத்தியது",
+          "நிரல் முடியும்போது கண்டறியப்படும் memory leak"
+        ],
+        "explain": "Sanitizer-கள் இயக்க நேர நினைவகப் பிழைகளைக் கண்டறியும். GST விகிதம் போன்ற வணிக விதி தவறு என்பது அவற்றுக்குத் தெரியாது; அதற்குச் சோதனைகள் தேவை."
+      },
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "scope": "course",
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-p4",
+      "week": 13,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Insert at head of a linked list",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Order the steps to insert a new node at the head of a singly linked list.",
+        "items": [
+          "Allocate the new node and store the data",
+          "Set new->next to the current head",
+          "Set head to the new node",
+          "Increase the size counter"
+        ],
+        "explain": "Point the new node at the old head first. If you change head first, you lose the rest of the list."
+      },
+      "ta": {
+        "q": "ஒருவழி இணைப்புப் பட்டியலின் (singly linked list) தொடக்கத்தில் புதிய node-ஐச் சேர்க்கும் படிகளை வரிசைப்படுத்துங்கள்.",
+        "items": [
+          "புதிய node-ஐ ஒதுக்கி தரவைச் சேமிப்பது",
+          "new->next-ஐ தற்போதைய head-க்கு அமைப்பது",
+          "head-ஐ புதிய node-க்கு மாற்றுவது",
+          "அளவு எண்ணிக்கையை அதிகரிப்பது"
+        ],
+        "explain": "முதலில் புதிய node-ஐப் பழைய head-ஐச் சுட்டச் செய்ய வேண்டும். head-ஐ முதலில் மாற்றினால் மீதிப் பட்டியலை இழந்துவிடுவோம்."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "New node",
+            "ta": "புதிய node"
+          },
+          {
+            "en": "new->next = head",
+            "ta": "new->next = head என அமை"
+          },
+          {
+            "en": "head = new",
+            "ta": "head = new என அமை"
+          }
+        ],
+        "alt": {
+          "en": "Insert at head in three steps.",
+          "ta": "தொடக்கத்தில் சேர்க்கும் மூன்று படிகள்."
+        }
+      },
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cca-adv-p5",
+      "week": 16,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Choose an STL container",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "A billing screen must find a customer instantly by phone number among 50,000 customers. Which container fits best?",
+        "options": [
+          "std::vector with a loop searching one by one",
+          "std::unordered_map keyed by phone number",
+          "std::list searched from the front"
+        ],
+        "explain": "A hash map gives average constant-time lookup by key. Scanning a vector or list checks customers one by one.",
+        "hint": "Think \"look up by key\"."
+      },
+      "ta": {
+        "q": "பில்லிங் திரை 50,000 வாடிக்கையாளர்களில் தொலைபேசி எண்ணால் ஒருவரை உடனே கண்டுபிடிக்க வேண்டும். எந்த container பொருத்தமானது?",
+        "options": [
+          "ஒவ்வொன்றாகத் தேடும் சுழற்சியுடன் std::vector",
+          "தொலைபேசி எண்ணை key ஆகக் கொண்ட std::unordered_map",
+          "முன்பிருந்து தேடப்படும் std::list"
+        ],
+        "explain": "Hash map, key மூலம் சராசரியாக நிலையான நேரத்தில் தேடும். vector அல்லது list-ல் வாடிக்கையாளர்களை ஒவ்வொன்றாகப் பார்க்க வேண்டும்.",
+        "hint": "\"key மூலம் தேடுதல்\" என்று நினைத்துப் பாருங்கள்."
+      },
+      "answer": 1,
+      "scope": "course",
+      "outcome": "O5",
+      "outcomeAuto": true
+    }
+  ],
+  "syllabus": {
+    "source": "ADIVAS_2026_2027_All_55_Course_Curriculum_Syllabus.xlsx",
+    "reviewed": "2026-10-13",
+    "status": "Academic review draft; independent delivery validation pending",
+    "courseCode": "ADV26-036",
+    "subjectArea": "Programming & Software Development",
+    "level": "Intermediate",
+    "positioning": "Hands-on assessed training with project evidence",
+    "contentStatus": "Existing website listing; detailed syllabus newly proposed",
+    "modules": [
+      {
+        "id": "ADV26-036-M01",
+        "seq": 1,
+        "title": "C foundations and debugging",
+        "units": [
+          "Unit 1.1: Algorithms as ordered steps, flowcharts, pseudocode and the structure of a C program",
+          "Unit 1.2: Compiling with gcc and -Wall, reading a compiler error and running the executable",
+          "Unit 1.3: Types int, float, double and char, variables, constants and printf and scanf format specifiers",
+          "Unit 1.4: Operators and precedence, integer division and %, and the = versus == mistake",
+          "Unit 1.5: Decisions with if, else if and switch, and checking the value returned by scanf",
+          "Unit 1.6: Functions: prototypes, parameters, return values, scope and pass by value",
+          "Unit 1.7: Designing boundary test cases for a function and writing them as a test table"
+        ],
+        "hours": 21.3,
+        "theory": 8.52,
+        "lab": 12.78,
+        "outcome": "You can write, compile and run C programs with types, decisions, loops, functions, arrays, strings and structs, and debug them.",
+        "labBrief": "Build a fictional canteen bill program: draw a flowchart, read item code and quantity with scanf and check its result, use switch for the menu, and put the line total and discount in functions with a boundary test table.",
+        "labId": "ADV26-036-L01",
+        "evidence": "canteen.c compiled with -Wall without warnings, a flowchart sheet, a table of five predicted against actual integer-division results and a boundary test table.",
+        "assessment": "10-question check on types, operators and integer division (40%); trainer inspection of canteen.c for a clean build, correct output and function design (60%)."
+      },
+      {
+        "id": "ADV26-036-M02",
+        "seq": 2,
+        "title": "Pointers, data structures and file handling",
+        "units": [
+          "Unit 2.1: One-dimensional arrays, zero-based indexes and sizeof for length",
+          "Unit 2.2: Loops with trace tables: for, while, do-while, nested loops and finding an infinite loop",
+          "Unit 2.3: Array algorithms: sum, maximum, linear search and the off-by-one bug",
+          "Unit 2.4: Two-dimensional arrays as rows and columns, such as a marks table",
+          "Unit 2.5: C strings, fgets, strlen, strcmp and safe copying with snprintf",
+          "Unit 2.6: Address-of, pointer parameters and swapping through pointers",
+          "Unit 2.7: Structs, arrays of structs and passing a struct by pointer",
+          "Unit 2.8: Text files with fopen, fprintf, fgets and fclose, and checking fopen for NULL"
+        ],
+        "hours": 27.4,
+        "theory": 10.96,
+        "lab": 16.44,
+        "outcome": "You can use pointers, pointer parameters and C file handling safely, and build programs split across several source files.",
+        "labBrief": "Write a marks analyser for 5 fictional students and 4 subjects in a 2D array, add fgets name search, a pointer swap function, and save and load the records with a text file, handling a missing file.",
+        "labId": "ADV26-036-L02",
+        "evidence": "marks.c, strings.c and records.c files, three trace tables, a boundary-case table (empty name, full buffer, all equal marks) and a run showing the missing-file message.",
+        "assessment": "Timed task: write an array function from a written problem in 30 minutes (50%); trainer viva tracing a pointer swap, a loop and a string copy (50%)."
+      },
+      {
+        "id": "ADV26-036-M03",
+        "seq": 3,
+        "title": "C++ OOP and STL",
+        "units": [
+          "Unit 3.1: From C to C++: iostream, references, bool, compiling with g++ and the build steps",
+          "Unit 3.2: Pointer notation with objects: p->name, *p, this and new and delete",
+          "Unit 3.3: Classes, access specifiers, constructors, destructors and const member functions",
+          "Unit 3.4: Encapsulation: validating setters, protected invariants and changing internals safely",
+          "Unit 3.5: File streams ifstream and ofstream, is_open and fail checks, and getline for CSV-like lines",
+          "Unit 3.6: std::string, std::vector and std::map used to hold and count records",
+          "Unit 3.7: Inheritance, protected members, constructor order, virtual functions and polymorphism"
+        ],
+        "hours": 27.4,
+        "theory": 10.96,
+        "lab": 16.44,
+        "outcome": "You can design C++ classes with encapsulation, inheritance and virtual functions, and read and write files with streams.",
+        "labBrief": "Model a fictional bank: an Account class with private balance and validated deposit and withdraw, a SavingsAccount with a virtual describe function, and a vector of account pointers loaded from a CSV file with checked streams.",
+        "labId": "ADV26-036-L03",
+        "evidence": "account.h, account.cpp and main.cpp, a class sketch, a CSV with two bad lines, and a run showing a rejected deposit, a failed file open and virtual dispatch.",
+        "assessment": "Timed task: write a class from a written description in 30 minutes (50%); trainer viva on encapsulation, constructor order and virtual functions (50%)."
+      },
+      {
+        "id": "ADV26-036-M04",
+        "seq": 4,
+        "title": "Algorithms and memory management",
+        "units": [
+          "Unit 4.1: A method for debugging: reproduce, read the message, isolate and change one thing",
+          "Unit 4.2: GDB: compile with -g, break, run, next, step, print, backtrace and watch",
+          "Unit 4.3: Sorting by hand: selection and insertion sort, counting comparisons and tracing swaps",
+          "Unit 4.4: Memory as numbered bytes: addresses, pointer arithmetic, array decay and predicting pointer writes",
+          "Unit 4.5: Stack frames and the dangling pointer to a local variable",
+          "Unit 4.6: Heap memory: malloc, calloc, realloc, free, and new, delete and delete[]",
+          "Unit 4.7: Memory bugs: leak, double free, use-after-free, overflow and uninitialised reads",
+          "Unit 4.8: AddressSanitizer, UndefinedBehaviorSanitizer and Valgrind reports"
+        ],
+        "hours": 27.4,
+        "theory": 10.96,
+        "lab": 16.44,
+        "outcome": "You can trace sorting algorithms, manage heap memory without leaks, and find memory faults with GDB and sanitizers.",
+        "labBrief": "Take a provided C program with a dangling pointer, a leak and a use-after-free. Trace pointer writes on paper, find each fault with GDB and a sanitizer, fix it, and write a growing dynamic int array with realloc.",
+        "labId": "ADV26-036-L04",
+        "evidence": "A pointer trace sheet, a bug log with symptom, tool, cause and fix for three faults, sanitizer reports before and after, and dyn_array.c with a growth test.",
+        "assessment": "10-question pointer-prediction check (40%); timed debugging task on an unseen program (40%); quality of the bug log and tool use (20%)."
+      },
+      {
+        "id": "ADV26-036-M05",
+        "seq": 5,
+        "title": "Unit tests, sanitizers and Git",
+        "units": [
+          "Unit 5.1: Singly linked list: node struct, insert at head, tail insert, search and traversal",
+          "Unit 5.2: Deleting a node, the empty list and one-node cases, and freeing the whole list",
+          "Unit 5.3: Stack as array and list, queue as array and list, with overflow and underflow checks",
+          "Unit 5.4: Unit tests with assert or a framework, using normal, boundary, empty and invalid cases",
+          "Unit 5.5: Binary search on a sorted array and its off-by-one traps",
+          "Unit 5.6: Reasoning about cost: O(1), O(log n), O(n) and O(n squared), and matching complexity to an algorithm",
+          "Unit 5.7: A Makefile with warning, sanitizer and test targets",
+          "Unit 5.8: Git: init, add, commit, branch, merge and reading the log"
+        ],
+        "hours": 24.3,
+        "theory": 9.72,
+        "lab": 14.58,
+        "outcome": "You can build linked lists, stacks, queues and binary search, reason about their cost, and guard them with tests and Git.",
+        "labBrief": "Implement a linked list of student records with insert, search and delete, a stack and a queue, and binary search with comparison counts. Run a test file under AddressSanitizer through a Makefile and commit each stage to Git.",
+        "labId": "ADV26-036-L05",
+        "evidence": "list.c, stack_queue.c and bsearch.c with a test file, a table of empty, single-node and duplicate cases, a comparison-count table and a Git log with at least five commits.",
+        "assessment": "Timed task: write and trace a list deletion in 30 minutes (50%); trainer inspection of tests, sanitizer-clean run and Git history (50%)."
+      },
+      {
+        "id": "ADV26-036-M06",
+        "seq": 6,
+        "title": "Integrated C/C++ project",
+        "units": [
+          "Unit 6.1: Reading and writing function templates and class templates, and reading template error messages",
+          "Unit 6.2: Choosing an STL container: vector, deque, map, unordered_map and set, by lookup, insertion and order",
+          "Unit 6.3: Algorithms and lambdas: sort, find_if, count_if and accumulate",
+          "Unit 6.4: Ownership with std::unique_ptr, make_unique, std::move and RAII",
+          "Unit 6.5: Turning a written brief into requirements, classes, a test plan and a build file",
+          "Unit 6.6: Building tests first for a working version, then adding features in small Git commits",
+          "Unit 6.7: Debugging a crash with tools: sanitizer report, GDB backtrace and a regression test",
+          "Unit 6.8: Technical README, a five-minute demo and viva, and checked use of an AI assistant"
+        ],
+        "hours": 24.2,
+        "theory": 9.68,
+        "lab": 14.52,
+        "outcome": "You can use templates, STL containers and unique_ptr to design, test, document and demonstrate a C++ application.",
+        "labBrief": "Build the campus library desk: Book and Library classes, a vector and unordered_map index, a hand-written waiting-list queue with unique_ptr nodes, a templated helper, CSV file storage, tests and a sanitizer-clean build.",
+        "labId": "ADV26-036-L06",
+        "evidence": "A project folder with source, Makefile, sample data, tests, a bug log for one crash fixed with tools, a README and a Git log of at least eight commits.",
+        "assessment": "Application checked against requirements (50%); tests, sanitizer run and code quality (30%); five-minute demo and viva (20%)."
+      }
+    ],
+    "labs": [
+      {
+        "id": "ADV26-036-L01",
+        "module": 1,
+        "title": "Canteen bill program",
+        "brief": "Draw a flowchart first, then write a C program that reads item code and quantity with scanf, checks scanf's result, uses a switch menu, and puts line total and discount in functions with a boundary test table.",
+        "evidence": "canteen.c compiled with -Wall without warnings, a flowchart sheet, a predicted against actual division table and a boundary test table.",
+        "tools": "GCC or Clang, a code editor and a terminal for compiling and running the program, or equivalents.",
+        "rubric": "Correct output 35%; clean build and layout 20%; function design 20%; boundary tests 15%; explanation 10%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-036-L02",
+        "module": 2,
+        "title": "Marks analyser, strings and record files",
+        "brief": "Store marks for 5 students and 4 subjects in a 2D array, compute totals and averages, read names with fgets, swap values through pointers and save and load records with a checked fopen.",
+        "evidence": "marks.c, strings.c, records.c, trace tables, a boundary-case table and a run showing the missing-file message.",
+        "tools": "GCC or Clang with -Wall, a code editor and a terminal; the marks are fictional and supplied by the trainer.",
+        "rubric": "Correct results 30%; trace tables and boundary tests 25%; safe string, pointer and file use 30%; explanation 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-036-L03",
+        "module": 3,
+        "title": "Bank accounts with classes and streams",
+        "brief": "Write an Account class with private balance, validating deposit and withdraw, a derived SavingsAccount with a virtual describe function, and load accounts from a CSV with checked streams.",
+        "evidence": "account.h, account.cpp and main.cpp, a class sketch, a CSV with two bad lines and a run showing rejected input and virtual dispatch.",
+        "tools": "g++ or Clang++, a code editor and a terminal; account data is fictional.",
+        "rubric": "Correct class behaviour 30%; encapsulation and validation 25%; inheritance and virtual functions 25%; stream checks 10%; explanation 10%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-036-L04",
+        "module": 4,
+        "title": "Debugging and memory faults",
+        "brief": "Trace pointer writes by hand, then find a dangling pointer, a leak and a use-after-free in a provided C program with GDB and AddressSanitizer, fix each and write a growing dynamic array.",
+        "evidence": "A trace sheet, a bug log, sanitizer reports before and after, and dyn_array.c with a growth test.",
+        "tools": "GCC or Clang with -fsanitize=address, GDB, an editor and a terminal on Linux or WSL, and a free AI assistant with no private data.",
+        "rubric": "Faults found and fixed 35%; pointer traces 20%; allocation checks and tests 20%; bug log quality 15%; checked AI note 10%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-036-L05",
+        "module": 5,
+        "title": "Linked list, stack, queue and search",
+        "brief": "Implement a linked list of student records, a stack, a queue and binary search, test empty, single-node and duplicate cases under a sanitizer through a Makefile, and commit each stage to Git.",
+        "evidence": "list.c, stack_queue.c, bsearch.c, a test file, a comparison-count table and a Git log with at least five commits.",
+        "tools": "GCC or Clang, make, AddressSanitizer, GDB, Git, an editor and a terminal; the student data is synthetic.",
+        "rubric": "Correct operations 35%; edge-case tests 25%; no leaks or invalid access 20%; Git history 10%; explanation 10%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-036-L06",
+        "module": 6,
+        "title": "Library desk core with STL and ownership",
+        "brief": "Build the library desk core with Book and Library classes, a vector and unordered_map index, a unique_ptr waiting-list queue and a templated helper, keeping tests green and the build sanitizer-clean.",
+        "evidence": "Project source, a tests file, a container-choice note, an ownership sketch and a Git log of at least five commits.",
+        "tools": "A current C++ compiler, AddressSanitizer, Git, make, an editor and a terminal.",
+        "rubric": "Correct features 35%; container and template choices 20%; ownership and memory safety 25%; tests and Git 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-036-CAPSTONE",
+        "module": 7,
+        "title": "Campus library desk portfolio project",
+        "brief": "Deliver the library desk as one tested C++ application: add, search, issue and return books, a waiting-list queue, CSV storage, validation, tests, a sanitizer-clean build, a README, Git history and a demonstration.",
+        "evidence": "The final project folder, a test table with results, a sanitizer run, a bug log for one crash, a README with a sample session, the Git log and a five-minute demo.",
+        "tools": "g++ or Clang++, AddressSanitizer, GDB, make, Git, a code editor, a terminal and optionally an AI assistant used only for checked review.",
+        "rubric": "Working features 30%; tests and sanitizer-clean run 20%; code quality and ownership 20%; README and Git 15%; demo and viva 15%",
+        "submission": "Project artefacts + viva + trainer sign-off",
+        "status": "Proposed; trainer to prepare rubric and sample data",
+        "capstone": true
+      }
+    ],
+    "framework": {
+      "weeklyLabsPct": 25,
+      "knowledgePct": 20,
+      "assignmentsPct": 25,
+      "capstonePct": 30,
+      "passing": "70% suggested (60% for entry foundation / short interventions); practical evidence mandatory",
+      "capstoneOutput": "Working tested software application with source code and technical README",
+      "rubricFocus": "Code quality, security, testing and demonstration",
+      "trainer": "Industry software engineer",
+      "certification": "Institute certificate only; external/vendor certification separate"
+    },
+    "reviewActions": [
+      {
+        "action": "Validate lesson scope, trainer capacity, software licences and original assessments before publication.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm the module-to-week order: the fixed skeleton puts C++ classes and encapsulation in weeks 7 to 9, linked lists, stacks, queues and binary search in weeks 13 to 15 under module 5, and templates and unique_ptr in weeks 16 and 17.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Check scope against the separate Foundation and Advanced courses: this programme omits hash tables, binary search trees, shared_ptr and weak_ptr, move constructors and profiling; decide whether these should be added or left to Advanced C & C++.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm which compiler, C++ standard mode, editor, GDB and sanitizer or Valgrind setup the lab machines have; the text avoids version numbers.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Decide the test framework (assert, Catch2 or GoogleTest) and whether learners may install it offline, and whether Git is acceptable for learners without a personal account.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Validate that 8.45 hours a week is enough for weeks 13 to 15 (linked lists, stacks, queues, tests, Git) and the portfolio project, and confirm the AI assistant policy including minors and parental consent for school learners.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "NEEDS-EXPERT: choose the C and C++ language standards to teach and put an explicit -std= flag in every compile line and the Makefile. GCC 15 changes the default C dialect to C23, so the same lab can behave differently on a trainer machine with an older GCC.",
+        "status": "NEEDS-EXPERT",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "Owner decision: this programme does not teach everything in Foundation plus Advanced (no hash tables, binary search trees, shared_ptr, weak_ptr, move semantics, profiling or performance project). Either rename it as a shorter programme or add the missing content. Do not claim it covers both courses.",
+        "status": "Owner decision pending",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "Owner decision: pointers (week 11) come after C++ classes that already use new (week 7). Consider moving pointers and the heap before the class weeks.",
+        "status": "Owner decision pending",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "Fix gaps: no week-8 questions; the week-7 lesson \"Pointers: addresses and values\" belongs to Foundation week 7, not this file; the assessment blueprint has no independent final check.",
+        "status": "Owner decision pending",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "GCC Instrumentation Options (AddressSanitizer and UndefinedBehaviorSanitizer)",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "Get Started with C++ (Standard C++ Foundation)",
+      "url": "https://isocpp.org/get-started",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "std::unique_ptr (cppreference)",
+      "url": "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+      "checked": "2026-10-14"
+    }
+  ]
+}

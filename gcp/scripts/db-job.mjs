@@ -20,7 +20,14 @@ try{
   const r=await pool.query("INSERT INTO students(id,name,email,phone,place,password_hash,salt,role,audience,hash_iterations,must_change,active,created) VALUES($1,$2,$3,$4,$5,$6,$7,'admin','professional',600000,1,1,$8) ON CONFLICT(email) DO NOTHING",[randomUUID(),process.env.ADMIN_NAME||'Institute administrator',email,process.env.ADMIN_PHONE||'Not supplied',process.env.ADMIN_PLACE||'Madurai',hash,salt,Date.now()]);
   console.log(r.rowCount?'Administrator created; password replacement required':'Account already exists; no credentials were changed');
  }else if(command==='cleanup'){
-  await pool.query('DELETE FROM sessions WHERE expires < $1',[Date.now()]);await pool.query('DELETE FROM limits WHERE until < $1',[Date.now()-86400000]);
+  await pool.query('DELETE FROM sessions WHERE expires < $1',[Date.now()]);await pool.query('DELETE FROM limits WHERE until < $1',[Date.now()-86400000]);await pool.query('DELETE FROM password_resets WHERE expires < $1',[Date.now()-86400000]);
   console.log('Expired sessions and old rate-limit records removed. Learner data was not deleted.');
+ }else if(command==='reset-mfa'){
+  // Break-glass: clears a user's authenticator and recovery codes and signs them out. They must enrol again at next sign-in.
+  const email=process.env.TARGET_EMAIL?.trim().toLowerCase();if(!email)throw new Error('Set TARGET_EMAIL');
+  const u=(await pool.query('SELECT id FROM students WHERE email=$1',[email])).rows[0];if(!u)throw new Error('No such account');
+  await pool.query('DELETE FROM mfa_recovery WHERE user_id=$1',[u.id]);await pool.query('DELETE FROM mfa_secrets WHERE user_id=$1',[u.id]);await pool.query('DELETE FROM sessions WHERE student_id=$1',[u.id]);
+  await pool.query('INSERT INTO audit(id,actor,role,action,resource,created) VALUES($1,$2,$3,$4,$5,$6)',[randomUUID(),'db-job','operator','mfa-reset',u.id,Date.now()]);
+  console.log('Authenticator reset. The user must set up MFA again at next sign-in.');
  }else throw new Error('Use migrate, bootstrap-admin or cleanup');
 }catch(e){console.error('Database job failed:',e instanceof Error?e.message:'Unknown error');process.exitCode=1}finally{await pool.end()}

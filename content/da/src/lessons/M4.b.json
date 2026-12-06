@@ -1,0 +1,783 @@
+[
+ {
+  "id": "M4-L08",
+  "description": "Reshape data in Power Query with Pivot Column, Unpivot Columns and Group By, and know which shape suits reporting.",
+  "objectives": [
+   "Unpivot a wide table of months into a tall table with one value per row",
+   "Pivot a tall table back to a wide layout and name the aggregation used",
+   "Summarise rows with Group By using Sum and Count Rows",
+   "Explain why tall, tidy tables work better in a Power BI model than wide ones"
+  ],
+  "explain": "Data comes in different shapes. A wide table has one column per period, for example columns Jan, Feb and Mar. A tall table has one row per product and per month, with a column that says which month and a column for the value. Power BI visuals and DAX work best with tall tables, because a new month adds rows, not a new column.\n\nUnpivot turns columns into rows. Select the columns that stay as they are (such as Product), then use Unpivot Other Columns on the Transform tab. Power Query creates two new columns called Attribute and Value, which you rename to something meaningful like Month and Units. The advantage of 'Unpivot Other Columns' over plain 'Unpivot Columns' is that new month columns added later are also unpivoted automatically.\n\nPivot Column does the opposite: it turns the values of one column into new column headers. You choose the column whose values become headers, and a values column, and an aggregation such as Sum, because several rows may fall into the same cell. Pivot is mainly for building a summary layout for a one-off use. In a Power BI model you normally keep data tall and let a matrix visual do the pivoting.\n\nGroup By collapses many rows into one row per group. On the Transform tab choose Group By, select the column to group on, and add one or more aggregations such as Sum of a column or Count Rows. It is like GROUP BY in SQL (Module 3) or a PivotTable summary in Excel. When should you Group By in Power Query rather than in DAX? Usually keep detail rows and summarise in DAX measures, because measures respond to slicers. Use Group By in Power Query when you really need a smaller table, for instance one row per customer for a customer analysis table, or to remove duplicates while keeping the largest value.\n\nThe sales line amount in the retail data is quantity x unit price x (100 minus discount percent) / 100. You can compute it as a new column in Power Query before grouping. Always check a grouped total against the sum of the rows before grouping.",
+  "topics": [
+   {
+    "title": "Unpivot",
+    "points": [
+     "Select the columns to keep, then choose Unpivot Other Columns.",
+     "Rename the Attribute and Value columns.",
+     "Gives a tall table that is easier for DAX and visuals."
+    ]
+   },
+   {
+    "title": "Pivot",
+    "points": [
+     "Choose the column whose values become headers, then the values column and an aggregation.",
+     "Good for a summary layout; use a matrix visual in reports instead where possible.",
+     "Duplicates in a cell are combined by the chosen aggregation."
+    ]
+   },
+   {
+    "title": "Group By",
+    "points": [
+     "Choose the grouping column(s) and add aggregations such as Sum and Count Rows.",
+     "Compare the grouped total with the total before grouping.",
+     "Prefer measures in DAX when the numbers must respond to slicers."
+    ]
+   }
+  ],
+  "realWorld": "A store supervisor at Tamarind Lane keeps a monthly stock sheet with one column per month. The analyst unpivots it so one row holds one product in one month. For branch comparisons, she groups the sales lines by branch. The overall sales are {{inr:all.sales}}, and the five branch totals, for example Chennai at {{inr:branch.Chennai.sales}}, must add up to that figure.",
+  "steps": [
+   "Create the small practice table from the first example by using Enter Data on the Home tab, or paste the M from the example into a blank query in the Advanced Editor.",
+   "Select the Product column and choose Unpivot Other Columns from the Transform tab.",
+   "Rename the Attribute column to Month and the Value column to Units; check that you have 4 rows.",
+   "Pivot the Month column back, using Units as the values column and Sum as the aggregation, and compare with the original table.",
+   "Open the merged Sales, Products and Branches query from Lesson M4-L07 (or rebuild it) and add a column Line Sales = quantity x unit_price x (100 - discount_pct) / 100.",
+   "Use Group By on branch_name with a Sum of Line Sales and a Count Rows.",
+   "Compare the five branch totals with the facts in your notes, and add them up."
+  ],
+  "examples": [
+   {
+    "lang": "m",
+    "title": "Unpivot a wide table and pivot it back",
+    "code": "let\n    Wide = #table(type table [Product = text, Jan = number, Feb = number], {{\"Rice 5 kg\", 10, 12}, {\"Oil 1 L\", 8, 9}}),\n    Tall = Table.UnpivotOtherColumns(Wide, {\"Product\"}, \"Month\", \"Units\"),\n    Wide2 = Table.Pivot(Tall, List.Distinct(Tall[Month]), \"Month\", \"Units\", List.Sum)\nin\n    Wide2",
+    "expected": "Tall has 4 rows: (Rice 5 kg, Jan, 10), (Rice 5 kg, Feb, 12), (Oil 1 L, Jan, 8), (Oil 1 L, Feb, 9). Wide2 is the same as the original wide table: 2 rows, with Jan and Feb columns.",
+    "note": "The query returns Wide2; to see Tall, click the Tall step in Applied Steps."
+   },
+   {
+    "lang": "m",
+    "title": "Group sales by branch",
+    "code": "let\n    WithAmount = Table.AddColumn(SalesWithBranch, \"Line Sales\", each [quantity] * [unit_price] * (100 - [discount_pct]) / 100, type number),\n    ByBranch = Table.Group(WithAmount, {\"branch_name\"}, {{\"Total Sales\", each List.Sum([Line Sales]), type number}, {\"Lines\", each Table.RowCount(_), Int64.Type}})\nin\n    ByBranch",
+    "expected": "A table with 5 rows, one per branch, and Lines adding up to {{n:rows.sales}}. For example Chennai shows Total Sales of {{inr:branch.Chennai.sales}} and Coimbatore {{inr:branch.Coimbatore.sales}}; all five add up to {{inr:all.sales}}.",
+    "note": "SalesWithBranch is your Sales query merged with Branches, with branch_name expanded (see Lesson M4-L07)."
+   }
+  ],
+  "worked": {
+   "problem": "A tiny table has orders O1 (Chennai, 200), O2 (Chennai, 350) and O3 (Madurai, 450). Group by branch and sum the amount. What does the result look like and how do you check it?",
+   "solution": "Chennai: 200 + 350 = 550. Madurai: 450. The grouped table has 2 rows: Chennai 550 and Madurai 450. Check: the sum of the grouped totals is 550 + 450 = 1,000, which equals 200 + 350 + 450 before grouping. If the two totals differ, a row was lost (for example a null in the group column was grouped separately or filtered)."
+  },
+  "mistakes": [
+   "Using Unpivot Columns on selected month columns, so next month's new column is not unpivoted. Use Unpivot Other Columns.",
+   "Pivoting data and then trying to build charts from the wide table. Keep the model tall.",
+   "Grouping in Power Query and then being unable to answer a question that needs the detail rows.",
+   "Forgetting to compare totals after Group By."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "After Pivot a message says there were too many elements in the enumeration or errors appear in cells.",
+    "fix": "More than one row falls into the same cell and Don't Aggregate was used. In the Pivot dialog open Advanced options and choose an aggregation such as Sum."
+   },
+   {
+    "problem": "Group By total does not equal the original total.",
+    "fix": "Check whether the group column has nulls or blanks; they form their own group. Also check that no filter step comes between the two totals."
+   }
+  ],
+  "practice": [
+   "Unpivot a table with columns Product, Jan, Feb, Mar and a few values you invent; check the number of rows is the number of products times 3.",
+   "Group the DS-01 sales table by payment_method and count rows; verify the counts add up to {{n:rows.sales}}.",
+   "Group the sales lines by order_id and write what each row now represents."
+  ],
+  "takeaways": [
+   "Tall tables suit DAX and visuals; use Unpivot Other Columns to get there.",
+   "Pivot makes headers from values and needs an aggregation.",
+   "Group By summarises rows; check totals before and after.",
+   "Prefer measures in DAX when numbers must respond to slicers."
+  ],
+  "selfCheck": [
+   {
+    "q": "Which Unpivot choice also handles month columns added later?",
+    "a": "Unpivot Other Columns, because it unpivots everything except the columns you selected."
+   },
+   {
+    "q": "A table of 3 products with 4 month columns is unpivoted. How many rows result?",
+    "a": "12 rows: 3 products x 4 months."
+   },
+   {
+    "q": "Why compare totals after a Group By?",
+    "a": "To make sure no rows were lost or double counted in the grouping."
+   }
+  ],
+  "completion": "You have unpivoted and pivoted the practice table and produced a Group By table of sales by branch whose totals add up to the overall sales figure.",
+  "datasets": [
+   "DS-01"
+  ]
+ },
+ {
+  "id": "M4-L09",
+  "description": "Create query parameters and read basic Power Query M: let/in, step names, simple functions, custom functions and the most common syntax rules.",
+  "objectives": [
+   "Create a text parameter for a folder path and use it in a query",
+   "Read a let/in query and explain what each step does",
+   "Write simple M using List.Sum, Number.Round and Text functions with correct syntax",
+   "Write a small custom function and call it",
+   "Open the Advanced Editor and spot common M syntax errors"
+  ],
+  "explain": "Every step you create in the Power Query interface is written for you as code in a language called M. You do not need to be a programmer to use Power Query, but reading M makes you much more effective, especially when something goes wrong.\n\nThe basic shape of an M query is let ... in. Between let and in you write steps, one per line, each in the form StepName = expression, separated by commas (no comma after the last step). After in you write the name of the step whose result the query returns. A step can use the result of any earlier step by its name. This is exactly what the Applied Steps list shows. Step names that contain spaces are written as #\"Changed Type\". M is case-sensitive: Table.RowCount is correct, table.rowcount is an error.\n\nFunctions have a family prefix: Table. for tables, List. for lists, Text. for text, Number. for numbers, Date. for dates. A list is written in braces, such as {200, 350, 450}. A table can be built by hand with #table. The keyword each creates a short function, and an underscore _ stands for the current item; in a table row context [quantity] means the value of the quantity column in that row.\n\nA query parameter is a named, editable value such as a folder path. You create one with Manage Parameters on the Home tab of Power Query Editor, then New Parameter. Give it a name (for example FolderPath), a type (Text) and a current value (the path). Then you use it in a source step: Folder.Files(FolderPath). When the files move to another computer, you change the parameter in one place instead of editing M. Parameters are also useful for a start date or a branch name filter.\n\nA custom function is a reusable recipe. It is written as (inputs) => expression. A function that takes a file and returns a cleaned table is the idea behind combining many files, which you build in the lab in Lesson M4-L11. For now, practise with arithmetic functions so you understand the syntax.\n\nIf a query breaks, open the Advanced Editor (Home tab, Query group) to read the full M. Typical syntax errors are a missing comma between steps, a comma after the last step, mismatched brackets or quotes, and a wrong capital letter. The editor shows a message with the line number.",
+  "topics": [
+   {
+    "title": "Structure of an M query",
+    "points": [
+     "let ... in; each step is Name = expression, separated by commas.",
+     "The value after in is the result of the query.",
+     "Names with spaces are written #\"Name with spaces\"; M is case-sensitive."
+    ]
+   },
+   {
+    "title": "Common building blocks",
+    "points": [
+     "Lists use braces; tables can be built with #table.",
+     "Functions have family prefixes such as Table., List., Text. and Number.",
+     "each and _ create short inline functions; [column] reads a column value in a row."
+    ]
+   },
+   {
+    "title": "Parameters",
+    "points": [
+     "Created in Manage Parameters on the Home tab.",
+     "Have a name, a type and a current value.",
+     "Make paths and filters easy to change in one place."
+    ]
+   },
+   {
+    "title": "Custom functions",
+    "points": [
+     "Written as (inputs) => expression.",
+     "Called by name with arguments.",
+     "Used to apply the same cleaning to many files."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane IT team stores the monthly sales exports in a shared folder that differs between the analyst's laptop and the lab PC. After the analyst sets up a FolderPath parameter, the same .pbix file works on both machines by changing one value. When a refresh fails, she opens the Advanced Editor and reads the M instead of guessing. The year she works on has {{n:y2025.orders}} orders and {{n:y2025.lines}} lines.",
+  "steps": [
+   "In Power Query Editor choose Manage Parameters, then New Parameter on the Home tab.",
+   "Name it FolderPath, choose type Text and enter the folder path of the DS-05 files as the current value; click OK.",
+   "Create a new blank query (New Source, Blank Query) and open the Advanced Editor.",
+   "Replace the text with the first example below, click Done and check the result.",
+   "Create a second blank query with the custom function example, then call it with 1000 and 18.",
+   "Change one line on purpose (remove a comma) and read the error message; then fix it.",
+   "Edit your folder query so its source step uses the parameter FolderPath instead of the typed path."
+  ],
+  "examples": [
+   {
+    "lang": "m",
+    "title": "A simple let/in query with a list",
+    "code": "let\n    Prices = {200, 350, 450},\n    Total = List.Sum(Prices),\n    Average = Total / List.Count(Prices),\n    Rounded = Number.Round(Average, 2)\nin\n    Rounded",
+    "expected": "333.33. Total is 1000, count is 3, and 1000 / 3 = 333.333... rounded to 2 decimals.",
+    "note": "Each step uses the one above it; the query returns the step named after in."
+   },
+   {
+    "lang": "m",
+    "title": "A custom function: add GST",
+    "code": "let\n    AddGST = (amount as number, ratePct as number) as number => amount * (1 + ratePct / 100),\n    Result = AddGST(1000, 18)\nin\n    Result",
+    "expected": "1180. The function multiplies 1000 by 1.18.",
+    "note": "GST here is only a teaching rate; the function itself works for any amount and percentage."
+   },
+   {
+    "lang": "m",
+    "title": "A text parameter and its use",
+    "code": "// Query named FolderPath (a parameter):\n\"C:\\ADIVAS\\DS-05\" meta [IsParameterQuery = true, Type = \"Text\", IsParameterQueryRequired = true]\n\n// In another query:\nSource = Folder.Files(FolderPath)",
+    "expected": "The first line is how the Advanced Editor shows a text parameter whose query name is FolderPath (you create it through the dialog). The second line, inside a query, returns a table with one row per file in that folder: 12 rows for DS-05.",
+    "note": "The text above is shown as two separate pieces; do not type them into one query. The path is an example."
+   }
+  ],
+  "worked": {
+   "problem": "Find the error in this M and fix it:\nlet\n    Amounts = {200, 350, 450},\n    Total = list.sum(Amounts),\nin\n    Total",
+   "solution": "There are two problems. First, M is case-sensitive, so list.sum must be List.Sum. Second, there is a comma after the last step (Total = ...,) before the in keyword; the last step must not end with a comma. The corrected query returns 1000 (200 + 350 + 450)."
+  },
+  "mistakes": [
+   "Leaving a comma after the last step before in, which gives a syntax error.",
+   "Writing function names in the wrong case. M is case-sensitive.",
+   "Hard-typing a file path in many queries instead of creating one parameter.",
+   "Editing M in the Advanced Editor without understanding it and breaking the Applied Steps list."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Expression.SyntaxError: Token Comma expected, Token Identifier expected or Token Eof expected.",
+    "fix": "Token Comma expected: a comma is missing between two steps, or a bracket or quote is not closed. Token Identifier expected: an extra comma remains after the last step, just before in. The wording varies by version, so read the line number and look there."
+   },
+   {
+    "problem": "Expression.Error: The name 'FolderPath' wasn't recognized.",
+    "fix": "The parameter does not exist or is spelled differently. Open Manage Parameters and check the exact name, including capital letters."
+   }
+  ],
+  "practice": [
+   "Write an M query that returns the list {5, 10, 15} multiplied by 2: use List.Transform with each _ * 2 and say the result.",
+   "Create a parameter named MonthName with the text value August and a query that returns Text.Upper(MonthName); the result should be AUGUST.",
+   "Create a custom function that returns the line sales for a quantity, a price and a discount percent, and test it with 4, 500 and 10: the answer is 1800."
+  ],
+  "takeaways": [
+   "M is the language behind every Applied Step; read it in the Advanced Editor.",
+   "A query is let steps in result; steps are separated by commas and M is case-sensitive.",
+   "Parameters hold values like paths in one place.",
+   "Custom functions let you reuse a recipe, the idea behind combining many files."
+  ],
+  "selfCheck": [
+   {
+    "q": "What does the keyword after 'in' represent in an M query?",
+    "a": "The name of the step whose result the query returns."
+   },
+   {
+    "q": "Why use a FolderPath parameter?",
+    "a": "It lets you change the folder in one place instead of editing every query."
+   },
+   {
+    "q": "What is the result of List.Sum({2, 3, 5})?",
+    "a": "10, because 2 + 3 + 5 = 10."
+   }
+  ],
+  "completion": "You have created a FolderPath parameter, written and run two small M queries (a list calculation and a custom function), and fixed a deliberate syntax error.",
+  "datasets": [
+   "DS-05"
+  ]
+ },
+ {
+  "id": "M4-L10",
+  "description": "Explain query folding, recognise when it is likely to stop working, and describe how refresh works in Power BI Desktop and in the service, with the limits of what you can know.",
+  "objectives": [
+   "Define query folding and explain why it matters for database sources",
+   "Recognise signs that a step may have broken folding, using View Native Query where available",
+   "Explain that folding does not apply to CSV and Excel sources",
+   "Describe how refresh re-runs all steps and why privacy levels and credentials matter",
+   "List the first things to check when a refresh fails"
+  ],
+  "explain": "Query folding means that Power Query translates your steps into a single request in the source system's own language (for PostgreSQL, SQL) so that the database does the work. Instead of downloading five thousand rows and then filtering them in Power BI, Power Query asks the database for only the rows it needs. For large database tables this makes refresh faster and keeps less data moving across the network.\n\nFolding applies only to sources that can answer queries, such as a database. CSV files, Excel workbooks and a folder of files are read in full, and the steps run inside Power Query, so folding does not apply to them. That includes the DS-05 monthly files. For our small data it makes little difference, but you should understand the idea because it matters in real projects with large tables.\n\nHow can you tell? In Power Query Editor, right-click a step in Applied Steps. If View Native Query is available, that step is being folded and you can read the SQL. If it is greyed out, the step is not folded (or the source does not support it). When you look at the steps in order, the first step that is greyed out is where folding stopped, and everything after it also runs in Power Query. Treat this as a helpful sign, not a certainty: the exact behaviour depends on the connector, the step and the version, so check Microsoft's current documentation.\n\nWhat tends to break folding? Steps that the source cannot express in its own language. Typical examples are custom M functions applied to each row, some functions the connector cannot translate, merging data from two different sources, buffering a table with Table.Buffer, and adding an index column. Steps that often still fold are filtering rows, choosing columns, renaming, sorting and basic grouping. A practical rule: do the filtering and column selection first, and do the non-folding steps later.\n\nRefresh is a separate idea. In Import mode, refresh re-runs every query from the source and replaces the stored data. In Desktop you press Refresh on the Home tab. In the Power BI service, a scheduled refresh does the same thing without you; for files on a local computer or a database behind a firewall it normally needs a gateway, which Module 7 explains. Refresh uses the credentials saved for each data source and the privacy levels set for them. Privacy levels (Public, Organizational, Private) tell Power Query whether it may mix data from different sources in one request. When a query combines two sources, Power BI may display a message asking about privacy levels. Choose the level that matches the real sensitivity of the data; do not choose 'ignore privacy levels' just to make the message go away without understanding what it does.\n\nWhen a refresh fails, read the message, then check in this order: can the source be reached (path, server, credentials), did the structure change (a column renamed or removed) and did the data break a type step.",
+  "topics": [
+   {
+    "title": "What folding is",
+    "points": [
+     "Power Query turns steps into one SQL request so the database does the work.",
+     "Matters mainly for large database tables.",
+     "Does not apply to CSV, Excel or folders."
+    ]
+   },
+   {
+    "title": "Recognising folding",
+    "points": [
+     "Right-click a step: View Native Query available means it folds; greyed out means it does not.",
+     "The first greyed-out step is where folding stopped.",
+     "Behaviour varies; treat as a guide and read Microsoft's current documentation."
+    ]
+   },
+   {
+    "title": "What often breaks folding",
+    "points": [
+     "Custom functions, merging across different sources, Table.Buffer and adding an index column.",
+     "Do filtering and column choice first, risky steps later.",
+     "Test, do not assume."
+    ]
+   },
+   {
+    "title": "Refresh fundamentals",
+    "points": [
+     "Refresh re-runs all queries and replaces the stored data in Import mode.",
+     "Needs reachable sources and valid credentials.",
+     "Privacy levels control whether different sources may be combined; scheduled refresh in the service may need a gateway."
+    ]
+   }
+  ],
+  "realWorld": "Tamarind Lane's billing database keeps growing. The report pulls the 2025 rows from PostgreSQL, which hold {{n:y2025.lines}} lines. The analyst puts the date filter as the first step so the database sends only those rows. A teammate added a custom function early in the query, and View Native Query stopped working at that step: the refresh was slower. Moving the function after the filter fixed the speed. For the monthly CSV files, none of this applies, but refresh still fails if the folder path changes.",
+  "steps": [
+   "Connect to the PostgreSQL sales table with Import mode and open Power Query Editor.",
+   "Add a filter on order_date for 2025 and right-click the filter step; check whether View Native Query is available and read the SQL if so.",
+   "Add a step that is known to stop folding, such as wrapping the table in Table.Buffer in the Advanced Editor, and check View Native Query again; note that it is greyed out at that step and after it. Some text functions fold on some connector versions, so do not use them as the test.",
+   "Move the filter before the risky step if you can, and compare.",
+   "Connect to the DS-05 folder and right-click a step; note that the option is not available for file sources.",
+   "In Desktop, press Refresh on the Home tab and confirm that the data updates without error.",
+   "Find Data source settings (under File, Options and settings) and note the credentials and privacy level stored for each source."
+  ],
+  "examples": [
+   {
+    "lang": "m",
+    "title": "A filter on a PostgreSQL table (likely to fold)",
+    "code": "let\n    Source = PostgreSQL.Database(\"localhost\", \"retail\"),\n    SalesTable = Source{[Schema = \"public\", Item = \"sales\"]}[Data],\n    Only2025 = Table.SelectRows(SalesTable, each [order_date] >= #date(2025, 1, 1))\nin\n    Only2025",
+    "expected": "{{n:y2025.lines}} rows. Right-clicking the Only2025 step would normally offer View Native Query, showing a SQL query with a WHERE condition on order_date.",
+    "note": "Replace localhost and retail with your own server and database names. Whether the option is available can depend on your connector version."
+   },
+   {
+    "lang": "m",
+    "title": "Table.Buffer in the middle (folding usually stops here)",
+    "code": "let\n    Source = PostgreSQL.Database(\"localhost\", \"retail\"),\n    SalesTable = Source{[Schema = \"public\", Item = \"sales\"]}[Data],\n    Buffered = Table.Buffer(SalesTable),\n    Only2025 = Table.SelectRows(Buffered, each [order_date] >= #date(2025, 1, 1))\nin\n    Only2025",
+    "expected": "The same {{n:y2025.lines}} rows, but the whole table is loaded into memory first and the filter runs in Power Query. View Native Query is expected to be unavailable at and after the Buffered step.",
+    "note": "Table.Buffer is documented to hold a table in memory; use it only when you have a reason."
+   }
+  ],
+  "worked": {
+   "problem": "A query has these steps against a database: Source, Navigation, Removed Columns, Filtered Rows, Custom Function Applied, Sorted Rows. View Native Query is available on Filtered Rows and greyed out on Custom Function Applied and Sorted Rows. What does this tell you and what could you try?",
+   "solution": "Folding worked up to Filtered Rows, so the database does the column removal and filtering. It stopped at Custom Function Applied, and later steps (even a simple sort) then run inside Power Query on the rows already downloaded. To improve it, try to do the sort before the custom function, or replace the custom function with built-in steps that the source can translate. Then check View Native Query again. If the data is small, the difference may not matter, so measure the refresh time before spending effort."
+  },
+  "mistakes": [
+   "Expecting folding with CSV or Excel files. The files are always read in full.",
+   "Putting a non-folding step early in the query, which forces every later step to run in Power Query.",
+   "Using 'ignore privacy levels' without understanding the risk of combining sensitive and public data in one request.",
+   "Assuming that a successful Desktop refresh means a scheduled refresh in the service will also succeed; credentials, gateways and file locations can differ."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "View Native Query is greyed out on every step.",
+    "fix": "The source may not support folding (a file source) or a step early in the list already stopped it. Check the first greyed-out step."
+   },
+   {
+    "problem": "A message appears: Information is required about data privacy.",
+    "fix": "Power Query is about to combine two data sources. Set each source's privacy level in the dialog to the real sensitivity, or in Data source settings. Ask your trainer before changing the privacy options to ignore them."
+   },
+   {
+    "problem": "Refresh fails with a message about credentials.",
+    "fix": "Open Data source settings, choose the source and edit the permissions to enter valid credentials, then refresh again."
+   }
+  ],
+  "practice": [
+   "List three steps that normally fold and three that often break folding, and say which ones you used in this module.",
+   "Explain to a colleague in three sentences why a CSV query does not fold.",
+   "Draw a four-box flow of what happens when you press Refresh in Import mode."
+  ],
+  "takeaways": [
+   "Query folding lets the database do the work; it applies to database sources, not to files.",
+   "View Native Query helps you see whether a step folds; the first greyed-out step is where it stopped.",
+   "Put filtering and column selection early; leave non-folding steps for later.",
+   "Refresh needs reachable sources, valid credentials and consistent structure; privacy levels may prompt when sources are combined."
+  ],
+  "selfCheck": [
+   {
+    "q": "What is query folding?",
+    "a": "Power Query translates steps into one query in the source's own language so the source does the work."
+   },
+   {
+    "q": "Does folding apply to the twelve DS-05 CSV files?",
+    "a": "No. File sources are read in full and the steps run in Power Query."
+   },
+   {
+    "q": "What is the first thing to check when a refresh fails?",
+    "a": "Whether the source can be reached with valid credentials (path, server, sign-in); then check for structure and data changes."
+   }
+  ],
+  "completion": "You have checked View Native Query on a database filter step, noted that it is not available for the folder source, refreshed in Desktop, and listed the data source settings for your queries.",
+  "datasets": [
+   "DS-05",
+   "DS-06"
+  ],
+  "diagram": {
+   "kind": "flow",
+   "nodes": [
+    {
+     "en": "Source (database or files)",
+     "ta": "மூலம் (database அல்லது files)"
+    },
+    {
+     "en": "Power Query steps",
+     "ta": "Power Query படிகள்"
+    },
+    {
+     "en": "Data model (Import)",
+     "ta": "தரவு மாதிரி (Import)"
+    },
+    {
+     "en": "Report visuals",
+     "ta": "அறிக்கை visuals"
+    }
+   ],
+   "alt": {
+    "en": "On refresh, queries re-run from the source into the model that feeds the visuals.",
+    "ta": "Refresh செய்யும்போது queries மூலத்திலிருந்து மீண்டும் இயங்கி, visuals-க்கான model-ஐ நிரப்புகின்றன."
+   },
+   "caption": {
+    "en": "What Refresh does in Import mode.",
+    "ta": "Import mode-ல் Refresh செய்வது என்ன."
+   }
+  }
+ },
+ {
+  "id": "M4-L11",
+  "description": "Lab DA-L10 part 1: combine the twelve DS-05 monthly files into one clean reusable query that handles the three known quirks and proves its result with row count and total sales.",
+  "objectives": [
+   "Connect to the DS-05 folder through a parameter and keep only the monthly CSV files",
+   "Write a per-file function that finds the real header row, standardises the column names and drops the extra column and Total row",
+   "Combine all twelve results and apply the correct data types",
+   "Add a Line Sales column and rename the columns in Title Case for the model",
+   "Prove the result: the combined 2025 table has {{n:monthly_clean_rows_2025}} rows and total sales {{inr:y2025.sales}}"
+  ],
+  "explain": "In this lab you build one reusable query that turns the twelve monthly exports of 2025 (pack DS-05) into one clean table. The same query should keep working next January if a new file is dropped into the folder, as long as the files follow the same pattern.\n\nThe files are not identical. They have three deliberate quirks, which are typical of real exports. August has three lines above the header: a title, a period line and a blank line. October spells the date header Order_Date instead of order_date. December has an extra column called remarks and a final Total row whose sale_id is the word Total. If you combine the files carelessly, you get header text as data, a separate Order_Date column that holds only October's dates while order_date is null for those rows, a remarks column and an extra row (the Total row) that adds one wrong line and extra units. Remember from Lesson M4-L10 that CSV files do not fold, so all of this runs inside Power Query.\n\nThe recommended design has three parts. First, a parameter FolderPath so the path can change. Second, a function, which we call ParseMonth, that takes one file and returns one clean table: it reads the file as CSV, finds the row where the first column equals sale_id, drops everything above it, promotes that row to headers, renames Order_Date to order_date if present, keeps only the ten standard columns and removes the Total row. Third, a main query that lists the files in the folder, keeps only .csv files, applies ParseMonth to each file and combines the results with Table.Combine.\n\nWhy a function instead of the automatic Combine button? The Combine & Transform Data button in the folder preview builds a sample-file query and a function for you, and you can customise it. Either way works. Writing the function yourself makes it clear what each part does and shows where each quirk is handled. If you prefer the automatic route, put the same quirk-handling steps in its Transform Sample File query.\n\nAfter combining, set data types, add the Line Sales column (quantity x unit_price x (100 minus discount_pct) / 100) and rename the columns to the Title Case names used from Module 5: Sale ID, Order ID, Order Date, Branch ID, Customer ID, Product ID, Quantity, Unit Price, Discount Pct and Payment Method. Finally, prove it. The clean result must have {{n:monthly_clean_rows_2025}} rows, and the total of Line Sales must be {{inr:y2025.sales}}. Lesson M4-L12 turns these checks into a documented validation.",
+  "topics": [
+   {
+    "title": "Plan the build",
+    "points": [
+     "One parameter for the path, one function for a single file, one query that combines.",
+     "Handle the three quirks inside the function so every file arrives in the same shape.",
+     "Keep step names meaningful."
+    ]
+   },
+   {
+    "title": "The three quirks",
+    "points": [
+     "August: lines above the header; find the real header by looking for sale_id.",
+     "October: header spelled Order_Date; rename if present.",
+     "December: extra remarks column and a Total row; keep the standard columns and remove the Total row."
+    ]
+   },
+   {
+    "title": "After combining",
+    "points": [
+     "Set types: dates as Date, numbers as Whole Number, keys as Text.",
+     "Add Line Sales as a decimal column.",
+     "Rename columns to Title Case."
+    ]
+   },
+   {
+    "title": "Proof",
+    "points": [
+     "Row count equals the known clean count; sum of Line Sales equals the known total.",
+     "Check the three quirk months separately.",
+     "Record the result in the validation sheet."
+    ]
+   }
+  ],
+  "realWorld": "The Tamarind Lane finance team wants a combined 2025 sales table without the pasting and fixing they do every month. They know the right answer: {{n:monthly_clean_rows_2025}} sales lines worth {{inr:y2025.sales}}. The analyst must produce those figures from the raw exports, with August's header lines, October's spelling and December's remarks and Total row all handled by the query, not by hand.",
+  "steps": [
+   "Create the FolderPath parameter (Manage Parameters) with the folder that holds the twelve DS-05 files, and a new query that uses Folder.Files(FolderPath).",
+   "Keep only the rows whose Extension is .csv and note that you should now see 12 files.",
+   "Open one normal month (for example January) and one quirk month (August) as separate test queries or in the preview, and note the position of the header row in each.",
+   "Create the ParseMonth function from the first example below (use Create Function, or paste the M into a blank query in the Advanced Editor) and test it on August, October and December separately.",
+   "In the main query add a column that calls ParseMonth on each file's Content, then combine the tables with Table.Combine.",
+   "Convert the data types: order_date to Date, quantity, unit_price and discount_pct to Whole Number, other columns Text.",
+   "Add a Line Sales column as quantity x unit_price x (100 - discount_pct) / 100 with type number.",
+   "Rename the columns to Sale ID, Order ID, Order Date, Branch ID, Customer ID, Product ID, Quantity, Unit Price, Discount Pct and Payment Method, and name the query Sales2025. (The lab DA-L10 may use its own names such as fnCleanMonth, Sales 2025 Combined and Amount; use the lab names when you submit that lab.)",
+   "Check the row count and the total of Line Sales against the known figures, and fix the query until both match."
+  ],
+  "examples": [
+   {
+    "lang": "m",
+    "title": "ParseMonth: one function that handles all three quirks",
+    "code": "(file as binary) as table =>\nlet\n    Raw = Csv.Document(file, [Delimiter = \",\", Encoding = 65001, Columns = 11, QuoteStyle = QuoteStyle.None]),\n    HeaderPos = List.PositionOf(List.Transform(Raw[Column1], each Text.Lower(Text.Trim(_))), \"sale_id\"),\n    Checked = if HeaderPos = -1 then error \"sale_id header not found\" else HeaderPos,\n    BelowTitles = Table.Skip(Raw, Checked),\n    Promoted = Table.PromoteHeaders(BelowTitles, [PromoteAllScalars = true]),\n    Renamed = Table.RenameColumns(Promoted, {{\"Order_Date\", \"order_date\"}}, MissingField.Ignore),\n    Standard = Table.SelectColumns(Renamed, {\"sale_id\", \"order_id\", \"order_date\", \"branch_id\", \"customer_id\", \"product_id\", \"quantity\", \"unit_price\", \"discount_pct\", \"payment_method\"}),\n    NoTotalRow = Table.SelectRows(Standard, each [sale_id] <> \"Total\")\nin\n    NoTotalRow",
+    "expected": "For each month the function returns a table with the same ten columns and no header text, no remarks column and no Total row. August returns {{n:month.2025-08.lines}} rows, October {{n:month.2025-10.lines}} and December {{n:month.2025-12.lines}}.",
+    "note": "Columns = 11 is the widest row in the twelve files (December, with remarks). Shorter rows, such as the August title lines and the ten-column files, are padded with null, and the Standard step keeps only the ten required columns. Table.SelectColumns has no missing-field option on purpose, so a missing required column fails loudly; only the Order_Date rename uses MissingField.Ignore."
+   },
+   {
+    "lang": "m",
+    "title": "Main query: list files, apply the function, combine",
+    "code": "let\n    Source = Folder.Files(FolderPath),\n    CsvOnly = Table.SelectRows(Source, each Text.Lower([Extension]) = \".csv\"),\n    Parsed = Table.AddColumn(CsvOnly, \"Data\", each ParseMonth([Content])),\n    Combined = Table.Combine(Parsed[Data])\nin\n    Combined",
+    "expected": "A single table with ten text columns and {{n:monthly_clean_rows_2025}} rows. The data types, Line Sales and the renaming are still to be added in later steps.",
+    "note": "Table.Combine takes a list of tables; Parsed[Data] is the list of the twelve tables."
+   }
+  ],
+  "worked": {
+   "problem": "Before adding ParseMonth to the main query, you test it on the August file and the result still has the title text as the first row of data and the column names are Column1, Column2 and so on. What is the likely cause?",
+   "solution": "The header row was not found or the skip count was wrong. Check what HeaderPos returns: it should be the position (counting from 0) of the row whose first value is sale_id. If it returns -1, the first column is not named Column1 or the value 'sale_id' is not in the first column (for instance because the file is read with a different delimiter or encoding). If it returns a number but the headers are still wrong, check that Table.Skip uses HeaderPos and that PromoteHeaders follows it. Test the function on one file at a time and inspect each step."
+  },
+  "mistakes": [
+   "Skipping a fixed number of rows for every file. Only August has lines above the header, so a fixed skip destroys the other months.",
+   "Removing the Total row by position (remove the last row). Only December has it, so other months lose a real row.",
+   "Renaming Order_Date without MissingField.Ignore, so the other eleven files fail with a 'column not found' error.",
+   "Changing the type of order_date before the combine is finished, which produces errors in the preview for the quirky files.",
+   "Using MissingField.UseNull when selecting the ten standard columns. A renamed required column such as unit_price then becomes an empty column, the totals are wrong and no error warns you."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The combined table has 2,613 or more rows.",
+    "fix": "The Total row was not removed or a title line survived. Check the December file result and the August file result."
+   },
+   {
+    "problem": "The combined table has an extra column named Order_Date with nulls.",
+    "fix": "The rename for October is not applied. Check the Renamed step and that the old name is spelled with capital O and D."
+   },
+   {
+    "problem": "Error: column not found in some files.",
+    "fix": "A column you select is missing in those files. Fix the rename step (use MissingField.Ignore only on renames for columns that are optional) rather than hiding the missing column with MissingField.UseNull on the selection."
+   }
+  ],
+  "practice": [
+   "Run ParseMonth on each of the twelve files individually and list, for each, the number of rows returned.",
+   "In the Parsed step keep the file name with each table, for example Parsed = Table.AddColumn(CsvOnly, \"Data\", each let n = [Name] in Table.AddColumn(ParseMonth([Content]), \"Source File\", each n, type text)); then explain how the Source File column helps you trace one row to its file.",
+   "Add a filter step that checks that Order Date falls within 2025 and write what you expect to see."
+  ],
+  "takeaways": [
+   "Handle each quirk once, inside a per-file function.",
+   "Detect the header row by its content (sale_id), not by a fixed number.",
+   "Use MissingField.Ignore only on optional renames, so a missing required column fails loudly instead of turning into nulls.",
+   "Prove the result with the row count and the total, not with how it looks."
+  ],
+  "selfCheck": [
+   {
+    "q": "How many rows must the clean combined 2025 table have?",
+    "a": "{{n:monthly_clean_rows_2025}}."
+   },
+   {
+    "q": "What should the total of Line Sales be?",
+    "a": "{{inr:y2025.sales}}."
+   },
+   {
+    "q": "Why is a fixed 'skip 3 rows' step wrong for the combined query?",
+    "a": "Only August has lines above the header, so the other months would lose real data."
+   }
+  ],
+  "completion": "You have a Sales2025 query that combines the twelve DS-05 files with the three quirks handled and shows {{n:monthly_clean_rows_2025}} rows and total Line Sales of {{inr:y2025.sales}}.",
+  "datasets": [
+   "DS-05"
+  ]
+ },
+ {
+  "id": "M4-L12",
+  "description": "Lab DA-L10 part 2: validate the combined 2025 query with a checks table, compare it with DS-01, and document the query so another analyst can maintain it.",
+  "objectives": [
+   "Build a checks table that reports row count, total sales and distinct sale ids",
+   "Compare the combined result with the 2025 rows of the DS-01 sales table",
+   "Check each month separately and explain any difference",
+   "Document the query with step names, a description and a short maintenance note",
+   "Decide whether the transformation is accepted using stated criteria"
+  ],
+  "explain": "A transformation is finished only when you can show that it is right and another person can understand it. This lesson gives you two skills: validation and documentation.\n\nValidation means comparing your result with something independent. For the Sales2025 query from Lesson M4-L11 there are several comparisons. The first is the row count. The clean result must have {{n:monthly_clean_rows_2025}} rows. The second is the total of Line Sales, which must equal {{inr:y2025.sales}}. The third is uniqueness: the number of distinct Sale ID values must equal the row count, because every sale appears once. The fourth is the date range: the earliest Order Date should be 1 January 2025 and the latest 31 December 2025. The fifth is a month-by-month check. The monthly line counts are known, for example August has {{n:month.2025-08.lines}} lines, October {{n:month.2025-10.lines}} and December {{n:month.2025-12.lines}}. Group the result by month and compare each count. The sixth is an independent source: the DS-01 sales table filtered to 2025 should have the same row count and total. If any check fails, find out why before accepting the result.\n\nA good way to keep these checks visible is a checks query: a small table built with M that computes each check, so you can refresh it and see the numbers every time. Tolerance matters for money. Because amounts have decimals, round to two decimals before comparing and never compare floating point values with exact equality without rounding.\n\nDocumentation has three levels. At step level, give every Applied Step a name that says what it does. At query level, open the Properties of the query (in Query Settings, the Properties link) and write a description: what the query returns, which source folder, who owns it and what quirks it handles. At project level, keep a short maintenance note, for example a table listing each query, its source, its purpose, and the known quirks. Write it so a colleague can maintain the file next year without you.\n\nFinally, decide acceptance. The transformation is accepted if all checks pass and the documentation exists. If one check fails but you can explain it, record the explanation and who agreed to it.",
+  "topics": [
+   {
+    "title": "What to check",
+    "points": [
+     "Row count, total sales, distinct sale ids, date range and month-by-month counts.",
+     "Compare with DS-01's 2025 rows as an independent source.",
+     "Round money before comparing."
+    ]
+   },
+   {
+    "title": "A checks query",
+    "points": [
+     "Use #table to build a small table of check names and results.",
+     "Refresh it whenever the data changes.",
+     "Add an expected value and a pass/fail column if you like."
+    ]
+   },
+   {
+    "title": "Documentation",
+    "points": [
+     "Step names that describe the action.",
+     "Query Properties description with source, purpose and quirks.",
+     "A maintenance note listing queries and risks."
+    ]
+   },
+   {
+    "title": "Acceptance decision",
+    "points": [
+     "All checks pass and documents are complete.",
+     "Record any difference and the explanation.",
+     "Keep the evidence in the lab submission."
+    ]
+   }
+  ],
+  "realWorld": "Before the finance manager uses the combined table, the audit lead asks: 'How do we know this is right and who can maintain it?' The analyst shows the checks query: {{n:monthly_clean_rows_2025}} rows, {{inr:y2025.sales}} total sales, one row per sale, dates only in 2025, and every month matching its known line count. She also shows the query description that names the three quirks, so a new colleague can maintain the query next year.",
+  "steps": [
+   "Open the Sales2025 query (from Lesson M4-L11) and confirm that the columns are the Title Case names.",
+   "Create a blank query named Checks and paste in the checks M from the example; adjust column names if yours differ.",
+   "Refresh and compare the row count, total Line Sales and distinct Sale ID count with the known values.",
+   "Add a month-by-month check: group Sales2025 by month of Order Date, count the rows, and compare August, October and December with their known counts.",
+   "Load the DS-01 sales table, filter it to 2025, and compare its row count and total with Sales2025.",
+   "Rename every step in Sales2025 and ParseMonth to a clear verb phrase.",
+   "Open the Properties of Sales2025 and write a description naming the source, purpose, owner and the three quirks.",
+   "Write a maintenance note (a text file or a table) with: where the files live, how to change the folder, what to do if a new quirk appears, and the checks to run after every refresh."
+  ],
+  "examples": [
+   {
+    "lang": "m",
+    "title": "A checks query",
+    "code": "let\n    Rows = Table.RowCount(Sales2025),\n    TotalSales = Number.Round(List.Sum(Sales2025[Line Sales]), 2),\n    DistinctIds = List.Count(List.Distinct(Sales2025[Sale ID])),\n    Checks = #table(type table [Check = text, Result = any], {{\"Row count\", Rows}, {\"Total sales\", TotalSales}, {\"Distinct sale ids\", DistinctIds}})\nin\n    Checks",
+    "expected": "A table with three rows: Row count {{n:monthly_clean_rows_2025}}; Total sales equal to {{inr:y2025.sales}} (Power Query shows the number without the rupee sign); Distinct sale ids {{n:monthly_clean_rows_2025}}.",
+    "note": "Result is typed as any because the checks mix counts and money; this is fine for a checks table."
+   },
+   {
+    "lang": "text",
+    "title": "Maintenance note for Sales2025 (structure)",
+    "code": "Query: Sales2025\nSource: folder set in parameter FolderPath (twelve monthly CSV exports, one per month)\nPurpose: one clean table of 2025 sales lines with Line Sales\nKnown quirks: August has three lines above the header; October spells the date header Order_Date; December has a remarks column and a Total row\nChecks after refresh: row count, total Line Sales, distinct Sale ID, date range, month counts\nOwner: (name) / Last reviewed: (date)",
+    "expected": "A one-page note whose Known quirks line names the three quirks and whose Checks line lists the five checks."
+   }
+  ],
+  "worked": {
+   "problem": "Your checks show a row count of 2,612 and a total that is a few rupees different from the expected total. The month counts all match. What would you investigate?",
+   "solution": "Row counts and month counts match, so the rows are right and the difference is in the amounts. Check how Line Sales is calculated: the formula must be quantity x unit_price x (100 - discount_pct) / 100. A change such as rounding each line before summing, or using discount_pct as a fraction by mistake, would shift the total. Also check that unit_price and discount_pct have the right types (a Whole Number type would not change the value here, but Text would give errors). Compare the sum of Line Sales for one month with the known month total. When one month is wrong, inspect its rows first."
+  },
+  "mistakes": [
+   "Checking only the row count. The count can be right while amounts are wrong.",
+   "Comparing money values without rounding and then deciding there is a problem because of the tiny differences in the decimals.",
+   "Leaving default step names and no description, so only the author understands the query.",
+   "Fixing a failed check by deleting the check instead of finding the cause."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "The checks query shows an error in the Total sales row.",
+    "fix": "One or more Line Sales values are errors. Open Sales2025, keep errors in the Line Sales column and find the rows; usually a type step is missing for quantity, unit_price or discount_pct."
+   },
+   {
+    "problem": "The distinct count is lower than the row count.",
+    "fix": "Duplicate sale ids exist, perhaps from a file listed twice in the folder. Check the Folder.Files list for repeated file names or copies."
+   },
+   {
+    "problem": "The DS-01 comparison has a different row count.",
+    "fix": "Check that you filtered DS-01 to dates from 1 January 2025 to 31 December 2025 and that the Order Date type is Date in both queries."
+   }
+  ],
+  "practice": [
+   "Add a pass/fail column to the Checks query that compares each result with its expected value.",
+   "Write a query description of fewer than five sentences that a new colleague could understand without help.",
+   "Add a month-by-month check query and list the month that has the most lines."
+  ],
+  "takeaways": [
+   "Validation compares your result with independent known values.",
+   "Check count, total, uniqueness, dates and each month; round money before comparing.",
+   "Document at three levels: steps, query description and maintenance note.",
+   "Accept the transformation only when the checks pass and the documentation exists."
+  ],
+  "selfCheck": [
+   {
+    "q": "Name three checks you would run on the combined 2025 query.",
+    "a": "Row count against {{n:monthly_clean_rows_2025}}, total Line Sales against {{inr:y2025.sales}}, and distinct Sale ID equal to the row count (also date range and month counts)."
+   },
+   {
+    "q": "Why round money before comparing totals?",
+    "a": "Decimal amounts can differ in tiny fractions; rounding to two decimals compares the figures that matter."
+   },
+   {
+    "q": "What belongs in a query description?",
+    "a": "Source, purpose, owner and the known quirks of the data, so a colleague can maintain it."
+   }
+  ],
+  "completion": "You have a Checks query with row count, total sales and distinct ids that match the known figures, a DS-01 comparison, a month-by-month check, query descriptions and a maintenance note.",
+  "datasets": [
+   "DS-01",
+   "DS-05"
+  ]
+ },
+ {
+  "id": "M4-L13",
+  "description": "Lab DA-L10 part 3: diagnose and fix typical Power Query errors: type conversion failures, column not found after renames, folder combine mismatches, privacy prompts and refresh failures.",
+  "objectives": [
+   "Read a Power Query error message and find the step and column it refers to",
+   "Fix a DataFormat.Error type conversion safely without hiding bad data",
+   "Repair a column not found error caused by a rename or a missing column",
+   "Explain and fix a folder combine mismatch, such as one file with different headers",
+   "Resolve privacy-level prompts and refresh failures using a systematic checklist"
+  ],
+  "explain": "Errors are normal in Power Query. The skill is to read the message, find the step, find the cause and fix it without hiding the problem. In this lesson you diagnose five typical groups of errors, using the DS-05 monthly files. The exact wording of messages can vary between versions, so look for the pattern and the names of the step and the column.\n\nDataFormat.Error: We couldn't convert to Number (or Date). This appears in a cell, not as a whole-query failure, when a type conversion meets a value that does not fit, such as the text 'two' or 'N/A' in a quantity or price column. Do not delete the step. Find the offending rows with Keep Errors, decide what the right value is, and fix the cause. Options include replacing the text with null deliberately, correcting the value if the source shows what it should be, or converting with a safe expression such as try ... otherwise. Some problems give no error at all. The December Total row does not cause an error: it silently adds one extra row and extra units, which is why you check the row count and the distinct Sale ID count (Lesson M4-L12).\n\nExpression.Error: The column 'X' of the table wasn't found. A later step refers to a column by name, and that name no longer exists. Causes: the column was renamed (October's Order_Date), a source file changed, or an earlier step was deleted or reordered. Look at the step named in the error, then at the step before it, and compare the column names. Fix the name. Use MissingField.Ignore only on a rename for a column that really exists in some files only (such as Order_Date). MissingField.UseNull on a column selection would create an empty column and hide the problem, so a required column should be allowed to fail loudly.\n\nFolder combine mismatches: when the files do not have the same columns, Table.Combine joins by column name, so a differently named column creates an extra column filled with null and the correct one is half empty. A file with extra lines above the header causes the headers to be read as data. The fix is to standardise inside the per-file function, as you did in Lesson M4-L11.\n\nPrivacy-level prompts: a message such as 'Information is required about data privacy' appears when a query combines data from two sources (for example a file and a database) and Power Query needs to know whether data may flow from one to the other. Set the privacy levels (Public, Organizational or Private) to match the real sensitivity. Choosing to ignore privacy levels is possible in the options, but it removes a protection, so ask your trainer or data owner first.\n\nRefresh failures: typical causes are a changed path or deleted file (DataSource.Error with a message about not finding the file or path), expired or wrong credentials, a source column renamed or removed (Expression.Error as above), a type conversion error from new data, and, in the Power BI service, a missing gateway for a local file. Work through the checklist: source reachable, credentials valid, structure unchanged, data fits the types.",
+  "topics": [
+   {
+    "title": "Reading error messages",
+    "points": [
+     "Note the error type, the step name and the column name.",
+     "Click the steps in order; the first step that shows the error is the cause.",
+     "Wording varies by version; focus on the pattern."
+    ]
+   },
+   {
+    "title": "Type conversion errors",
+    "points": [
+     "Keep Errors to see the rows with errors.",
+     "Fix the cause: correct or remove wrong values, replace them deliberately, or convert with try ... otherwise. Rows that convert without error, such as the December Total row, are found by the row count and distinct checks.",
+     "Never hide errors without recording what you did."
+    ]
+   },
+   {
+    "title": "Column not found",
+    "points": [
+     "Compare column names before and after the step named in the error.",
+     "Use MissingField.Ignore only for columns that are genuinely optional; let a missing required column fail so you notice it.",
+     "Check for renamed columns such as Order_Date."
+    ]
+   },
+   {
+    "title": "Combine and refresh problems",
+    "points": [
+     "Mismatched headers in one file create extra null columns.",
+     "Privacy-level prompts need a sensible setting, not just a click to make them disappear.",
+     "For refresh failures, check path, credentials, structure and data in that order."
+    ]
+   }
+  ],
+  "realWorld": "On the first working day of January the finance manager drops the new export into the 2025 folder and presses Refresh. The report shows an error. The analyst checks the message: a column name changed in the new file, one text value broke a number conversion, and the file path parameter points to an old laptop. Fixing each cause, and knowing the order to check, takes ten minutes instead of a lost afternoon. The clean 2025 dataset she compares against still has {{n:monthly_clean_rows_2025}} rows and {{inr:y2025.sales}}.",
+  "steps": [
+   "Make a copy of the DS-05 folder (do not break your original files) and set your FolderPath parameter to the copy.",
+   "Case 1: in the January copy, replace one quantity with the word 'two'. Refresh and find the DataFormat.Error.",
+   "Fix case 1 by finding the row with Keep Errors and either correcting the copy or handling it in the query, and record what you chose.",
+   "Case 2: in the February copy rename the header unit_price to price. Refresh and read the message: Expression.Error saying the column unit_price of the table wasn't found, in the Standard step. Fix it by adding {\"price\", \"unit_price\"} to the Table.RenameColumns list, keeping MissingField.Ignore on that rename only. If your select step used MissingField.UseNull there is no error at all: look at the Checks query and the null prices instead.",
+   "Case 3: add a copy of one file twice to the folder and see the effect on the distinct Sale ID check; remove the extra file.",
+   "Case 4: temporarily change FolderPath to a folder that does not exist, refresh and read the DataSource error; restore the correct path.",
+   "Case 5: open Data source settings and find the privacy and credentials information for your sources; describe what each level means.",
+   "Write a one-page clinic log: for each case the symptom, cause, fix and the check that proves it is fixed."
+  ],
+  "examples": [
+   {
+    "lang": "m",
+    "title": "Safe conversion that keeps bad values visible",
+    "code": "let\n    Source = #table(type table [sale_id = text, quantity = text], {{\"S1\", \"2\"}, {\"S2\", \"two\"}, {\"S3\", \"4\"}}),\n    Converted = Table.TransformColumns(Source, {{\"quantity\", each try Number.From(_) otherwise null, type nullable number}}),\n    BadRows = Table.SelectRows(Converted, each [quantity] = null)\nin\n    BadRows",
+    "expected": "BadRows contains one row: S2 with quantity null. The rows S1 and S3 convert to 2 and 4. Using try ... otherwise null stops the query from showing an Error, but BadRows keeps the problem visible for review.",
+    "note": "This is a teaching example with invented rows; always investigate bad rows before deciding what to do."
+   },
+   {
+    "lang": "m",
+    "title": "Make a rename tolerant of missing columns",
+    "code": "let\n    Source = #table(type table [sale_id = text, Order_Date = text], {{\"S1\", \"2025-10-01\"}}),\n    Renamed = Table.RenameColumns(Source, {{\"Order_Date\", \"order_date\"}, {\"quantity\", \"qty\"}}, MissingField.Ignore)\nin\n    Renamed",
+    "expected": "A table with columns sale_id and order_date. The rename of quantity is ignored because that column does not exist; without MissingField.Ignore the query would fail with a column not found error.",
+    "note": "MissingField.Ignore hides absent columns, so use it only where absence is expected, and keep a check that the columns you need are present."
+   },
+   {
+    "lang": "text",
+    "title": "Clinic checklist: where to look first",
+    "code": "1. Read the message: error type, step, column.\n2. Click the Applied Steps one by one to find the first bad step.\n3. Source problems: path, parameter, credentials, privacy level.\n4. Structure problems: column names, header position, extra or missing columns.\n5. Data problems: values that do not fit the type (Keep Errors).\n6. After the fix: refresh, then run the Checks query from Lesson M4-L12.",
+    "expected": "Six ordered questions that lead from the message to a verified fix."
+   }
+  ],
+  "worked": {
+   "problem": "After combining the twelve files the table has {{sqln:pqfix_rows_with_total}} rows instead of {{n:monthly_clean_rows_2025}}, one sale_id is the word Total, and the quantity total is too high. No error is shown anywhere. Where does the extra row come from and what is the correct fix?",
+   "solution": "The December export adds a summary row under the data: sale_id is Total, quantity is {{n:month.2025-12.units}} (the sum of December units) and every other field is empty. It converts without any error (empty cells become null and the word Total sits in sale_id, a text column), so nothing warns you. It adds one wrong row, and it adds another {{n:month.2025-12.units}} units, so December shows {{sqln:pqfix_dec_units_doubled}} units instead of {{n:month.2025-12.units}}. Line Sales for that row is null, so the rupee total does not change, which makes it even easier to miss. Only the row count, the distinct Sale ID check and the unit total reveal it. The correct fix is to filter out rows where sale_id equals Total inside the per-file function. Do not delete the last row by position and do not ignore it. After the fix the row count is back to {{n:monthly_clean_rows_2025}} and the checks pass."
+  },
+  "mistakes": [
+   "Replacing errors with zero or null everywhere so the report looks fine. This hides real data problems.",
+   "Using MissingField.Ignore on every step so mistakes in column names are never noticed.",
+   "Choosing to ignore privacy levels as the first reaction to the prompt.",
+   "Fixing the problem in the loaded model or in Excel by hand rather than in the query, so the problem returns at the next refresh."
+  ],
+  "troubleshooting": [
+   {
+    "problem": "Refresh fails with DataSource.Error saying the file or path cannot be found.",
+    "fix": "Check FolderPath and that the folder exists on this computer. If the file was moved or renamed, update the parameter or the source step."
+   },
+   {
+    "problem": "A query shows 'Formula.Firewall' or a privacy-related message when combining a file and a database.",
+    "fix": "This is related to privacy levels and combining sources in one step. Set the privacy levels in Data source settings, or load each source in its own query and combine them in a later query; ask your trainer if unsure."
+   },
+   {
+    "problem": "The report refreshes in Desktop but a scheduled refresh in the service fails.",
+    "fix": "The service cannot reach a local file or has no credentials for it. Module 7 covers gateways; check the data source credentials and whether the files are in a place the service can reach."
+   }
+  ],
+  "practice": [
+   "Create your own fault in a copy of a monthly file (a text value in unit_price) and write the steps you would take to find it.",
+   "Write three sentences explaining why using MissingField.Ignore everywhere is risky.",
+   "Prepare a short troubleshooting card with five symptoms, their likely causes and the first check for each."
+  ],
+  "takeaways": [
+   "Read the error type, step and column; find the first bad step.",
+   "Fix the cause of conversion errors and keep bad values visible instead of hiding them.",
+   "Column not found usually means a rename, a missing column or a reordered step.",
+   "Privacy and refresh problems follow a checklist: path, credentials, structure, data."
+  ],
+  "selfCheck": [
+   {
+    "q": "What does 'The column X of the table wasn't found' mean?",
+    "a": "A step refers to a column name that does not exist in the table at that point, often because of a rename or a differently named column in one file."
+   },
+   {
+    "q": "Why is replacing all errors with zero a bad fix?",
+    "a": "It hides real data problems and can change totals without anyone noticing."
+   },
+   {
+    "q": "Name the order of the checks when a refresh fails.",
+    "a": "Source reachable, credentials valid, structure unchanged, data fits the types."
+   }
+  ],
+  "completion": "You have reproduced and fixed five fault cases on a copy of the DS-05 folder and written a clinic log that gives the symptom, cause, fix and proof for each, ending with the Checks query passing on the original files.",
+  "datasets": [
+   "DS-05"
+  ]
+ }
+]

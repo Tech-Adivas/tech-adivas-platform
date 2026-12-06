@@ -10,22 +10,47 @@
   "scripts": {
     "build": "next build --webpack",
     "start": "next start -H 0.0.0.0 -p 8080",
+    "test": "node --test 'tests/*.test.mjs'",
+    "typecheck": "tsc --noEmit",
+    "validate-content": "node scripts/validate-content.mjs",
+    "import-questions": "node scripts/import-questions.mjs",
+    "e2e": "bash scripts/e2e-local.sh",
     "migrate": "node gcp/scripts/db-job.mjs migrate",
     "bootstrap": "node gcp/scripts/db-job.mjs bootstrap-admin",
-    "cleanup": "node gcp/scripts/db-job.mjs cleanup"
+    "cleanup": "node gcp/scripts/db-job.mjs cleanup",
+    "reset-mfa": "node gcp/scripts/db-job.mjs reset-mfa",
+    "demo": "bash scripts/demo-local.sh",
+    "totp": "node scripts/totp.mjs",
+    "ui-audit": "node scripts/ui-audit.mjs",
+    "da:datasets": "node scripts/da/build-datasets.mjs",
+    "da:validate": "node scripts/da/validate-src.mjs all",
+    "da:assemble": "node scripts/da/assemble.mjs",
+    "import-syllabus": "node scripts/import-syllabus.mjs"
   },
   "dependencies": {
-    "next": "16.3.4",
+    "@pdf-lib/fontkit": "1.1.1",
+    "bootstrap": "5.3.8",
+    "lucide-react": "1.31.0",
+    "next": "16.4.6",
+    "nodemailer": "^10.3.1",
+    "pdf-lib": "1.17.1",
+    "pg": "8.23.1",
+    "qrcode": "^1.5.4",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "lucide-react": "1.31.0",
-    "pg": "8.23.1"
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
+    "@electric-sql/pglite": "^0.5.8",
+    "@electric-sql/pglite-socket": "^0.2.11",
     "@types/node": "22.19.19",
+    "@types/pg": "8.23.1",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "@types/pg": "8.23.1"
+    "mailparser": "^3.9.36",
+    "puppeteer-core": "^25.12.0",
+    "smtp-server": "^3.19.17",
+    "typescript": "5.9.3"
   }
 }

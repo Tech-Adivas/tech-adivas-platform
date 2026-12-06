@@ -1,0 +1,1802 @@
+{
+  "id": "ai-business-data-analysis",
+  "version": "2026.10-review",
+  "status": "draft",
+  "oneLineOutcome": "Deliver reproducible analysis with independently checked formulas, SQL and evidence-linked conclusions.",
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "Deliver reproducible analysis with independently checked formulas, SQL and evidence-linked conclusions."
+    },
+    {
+      "id": "O2",
+      "text": "Verify outputs against source evidence and document limitations."
+    },
+    {
+      "id": "O3",
+      "text": "Demonstrate a changed input, diagnose an error and explain the correction."
+    },
+    {
+      "id": "O4",
+      "text": "Present a reviewed portfolio with source inputs, changed-input results and a clear explanation of limitations."
+    }
+  ],
+  "audiences": [
+    {
+      "tier": "college",
+      "fit": "Students comfortable with Excel tables and percentages who want a first checked data-analysis portfolio; no prior SQL needed."
+    },
+    {
+      "tier": "professional",
+      "fit": "Shop, school and office staff who prepare reports and want to check AI-drafted formulas and SQL before sharing numbers."
+    }
+  ],
+  "prerequisites": [
+    "Filling an Excel table, sorting and filtering, and percentages. You do not need SQL: week 4 teaches SELECT, WHERE, GROUP BY and JOIN from the beginning. A short entry check is used.",
+    "Your trainer supplies the AI tool account and made-up practice data."
+  ],
+  "tools": [
+    "Institution-approved AI and document tools with access confirmed before the batch",
+    "Excel 365/2021 or LibreOffice Calc (free) for the spreadsheet and evidence log. XLOOKUP is in Excel 365/2021 but older LibreOffice versions lack it (it arrived in version 24.8, to our knowledge), so the trainer confirms the version on lab machines and learners use INDEX with MATCH where XLOOKUP is missing",
+    "SQLite with DB Browser for SQLite (free) for the SQL weeks, on a supervised practice workspace; no production credentials required. The trainer installs the same DB Browser for SQLite version on every lab machine"
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "Decision and KPI framing, then checking data quality",
+      "objective": "Define a business decision and four KPIs, then build a data dictionary and quality log for a sample sales file.",
+      "weeks": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "AI-drafted formulas and SQL, checked by you",
+      "objective": "Check AI-written spreadsheet formulas and SQL queries against hand calculations and pivot totals.",
+      "weeks": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Repeatable workbooks and spotting misleading claims",
+      "objective": "Build a raw, clean and results workbook that reruns on new data, and test a claim for misleading averages, charts and false causes.",
+      "weeks": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "Report evidence, disclosure and the portfolio project",
+      "objective": "Trace each report claim to its source, disclose AI use and present a full stationery shop analysis with a live changed-input review.",
+      "weeks": [
+        7,
+        8
+      ]
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "module": "M1",
+      "title": "Turning a shop owner's worry into a decision and KPIs",
+      "theory": [
+        "A decision is a choice someone must make by a date, such as 'order 500 extra notebooks before school reopens or not'. Analysis without a decision is just a pile of numbers.",
+        "A KPI (key performance indicator) is one number that tells you if the decision is working. Write its formula in words first: for example, gross margin % = (sales - cost of goods) / sales x 100.",
+        "Every KPI needs a unit, a time period and a data source. 'Sales' is vague; 'invoice value in rupees per month, from the billing register' is usable.",
+        "An approved AI assistant can suggest KPIs, but it does not know the shop. A human must confirm each KPI can be calculated from data the shop really has."
+      ],
+      "lab": "Read a one-page brief from a made-up stationery shop in Madurai (Sri Murugan Stationers, owner worried that notebook stock ran out last June). Write the decision in one sentence, then choose 4 KPIs. Ask an approved AI assistant to suggest 8 KPIs, and mark each as keep, change or reject. For each KPI you keep, write the formula in words, the unit, the period and the exact column of the sample sales table it needs (order_date, invoice_no, item_code, category, qty, unit_price, discount, payment_mode). A correct result: 4 KPIs, each calculable from the listed columns, and at least 2 AI suggestions rejected with a reason (for example 'needs footfall data the shop does not record'). The trainer checks the KPI sheet before Week 2.",
+      "deliverable": "A one-page decision and KPI sheet: decision sentence, 4 KPI definitions with formula, unit, period and source column, and a table of the 8 AI suggestions with keep, change or reject.",
+      "outcomes": [
+        "O1"
+      ],
+      "checkpoint": "Given a new brief (a clinic wants to reduce missed appointments), write one decision sentence and one KPI with formula, unit, period and source column.",
+      "hours": 8
+    },
+    {
+      "n": 2,
+      "module": "M1",
+      "title": "Data dictionary and checking data quality",
+      "theory": [
+        "A data dictionary lists every column: name, meaning, data type (number, text, date), allowed values and an example. Without it, two people read the same column differently.",
+        "Common quality faults: blank cells, duplicate rows, numbers stored as text, dates in mixed formats (05/06/2025 can be 5 June or 6 May), and spelling variants such as 'Note book' and 'Notebook'.",
+        "Profile first, clean second: count rows, blanks, distinct values and minimum and maximum before changing anything. Keep the original file untouched.",
+        "AI can describe a column but cannot see mistakes it was not shown. Never paste real customer names or phone numbers into an AI tool; use the synthetic file."
+      ],
+      "lab": "Open the synthetic file sales_sample.csv (60 rows, columns order_date, invoice_no, item_code, category, qty, unit_price, discount, payment_mode). Write a data dictionary with one row per column. Then profile the file: count blanks per column, distinct values of category and payment_mode, minimum and maximum of qty and unit_price. The file has errors a trainer added (duplicate invoices, a qty of -3, a date typed as text, 'Cash' and 'cash'). Find at least five faults and list each with its row number. Save a cleaned copy as a second sheet and keep the original sheet unchanged. A correct result: dictionary with 8 rows, a fault list with row numbers, and a cleaned sheet whose row count you can explain.",
+      "deliverable": "A data dictionary (8 rows) and a quality log listing each fault, its row number, the fix chosen and the row count before and after cleaning.",
+      "outcomes": [
+        "O1",
+        "O2"
+      ],
+      "checkpoint": "Given 10 rows of an unseen sheet, find the duplicate invoice number and the text-formatted date, and say how you confirmed each.",
+      "hours": 8
+    },
+    {
+      "n": 3,
+      "module": "M2",
+      "title": "Checking spreadsheet formulas drafted by AI",
+      "theory": [
+        "Useful formulas for business tables: SUMIFS (sum with conditions), COUNTIFS, AVERAGEIFS and a lookup such as XLOOKUP to bring in a price or category from another table. XLOOKUP is not in Excel 2016 or 2019; use VLOOKUP or INDEX-MATCH there (same result).",
+        "AI often writes a formula that runs without an error but answers a different question: wrong range, a missing condition, or a text match that misses 'Cash ' with a trailing space.",
+        "Check a formula three ways: calculate a small case by hand, test with a filter or pivot, and test an edge case (an empty month, a zero quantity).",
+        "Absolute references ($B$2) stay fixed when copied; relative ones (B2) move. A formula copied down the wrong way gives plausible but wrong numbers."
+      ],
+      "lab": "Use the cleaned 60-row sales sheet from Week 2 and add a column line_total = qty x unit_price - discount (discount is in rupees). Ask an approved AI assistant for formulas that give (a) total sales per category, (b) number of invoices paid by UPI, (c) average bill value. Paste the formulas into a new sheet. For each, check the result by hand on the first 10 rows and with a pivot table. Two of the AI formulas will have a fault in the sample brief the trainer gives (for example the range stops before the last row of the data, or it counts duplicate rows). Find them, fix them, and write what was wrong. A correct result: three formulas whose results match the pivot table to the rupee, and a note of every difference found. If your Excel has no XLOOKUP (Excel 2016 or 2019), use VLOOKUP or INDEX-MATCH for any lookup column; the result should be the same.",
+      "deliverable": "A workbook with line_total, three checked formulas, a pivot table for comparison, and a formula check log (formula, AI version, your fix, result match yes or no).",
+      "outcomes": [
+        "O2",
+        "O3"
+      ],
+      "checkpoint": "Given a SUMIFS whose range is one row short, find the fault and show the corrected total.",
+      "hours": 8
+    },
+    {
+      "n": 4,
+      "module": "M2",
+      "title": "Asking AI for SQL and checking the result",
+      "theory": [
+        "SQL is a language to ask a database questions. SELECT chooses columns, WHERE filters rows, GROUP BY makes one row per group, and JOIN combines two tables using a shared key such as item_code.",
+        "The biggest silent fault is a join that repeats rows: if item_code appears twice in the items table, every sale for it is counted twice and totals grow.",
+        "COUNT(*) counts rows, COUNT(column) skips blanks, and COUNT(DISTINCT column) counts different values. Choosing the wrong one changes the answer.",
+        "Check a query result against a total you already know. If the query says 6,10,000 rupees and the spreadsheet says 5,80,000, find out why before using either.",
+        "Run AI-written SQL only on the practice copy of the data, never on a live shop database."
+      ],
+      "lab": "In the practice workspace, load two synthetic tables: sales (200 rows) and items (25 rows with item_code, item_name, category, cost_price). Ask an approved AI assistant to write three queries: sales by category, the 5 items with the highest margin in rupees, and the number of invoices per payment_mode. Before running, write what each result should roughly look like. Run them, then check: total of query 1 must equal the spreadsheet total, and the row count after the join must equal the row count of sales. One query will return inflated totals because items has a repeated item_code; find the duplicate and fix the data or query. A correct result: three queries that reconcile to the spreadsheet, plus a note on the join fault.",
+      "deliverable": "A query sheet with three SQL queries, the expected result written beforehand, the actual result, a reconciliation line to the spreadsheet total, and the fixed version of the faulty query.",
+      "outcomes": [
+        "O2",
+        "O3"
+      ],
+      "checkpoint": "Given a query and a result with inflated totals, state the likely cause (duplicated join key) and how to confirm it with a row count.",
+      "hours": 8
+    },
+    {
+      "n": 5,
+      "module": "M3",
+      "title": "Making your analysis repeatable with raw, clean and result sheets",
+      "theory": [
+        "Reproducible means another person can start from the raw file and get your numbers again, without asking you. Keep three layers: Raw (never edited), Clean (formulas or steps applied), Results.",
+        "Write every cleaning step in a change log: what was changed, how many rows were affected, why. 'Fixed some dates' is not a log entry; 'Converted 6 text dates in rows 12-17 to dates' is.",
+        "Prefer formulas or recorded steps over hand edits. A hand-typed correction vanishes when next month's data arrives.",
+        "Test by rerunning: paste a new month of data and check that totals update correctly and nothing breaks.",
+        "Use named assumptions in one place (for example GST rate in a single cell) instead of typing numbers inside formulas."
+      ],
+      "lab": "Build the 3-sheet workbook from the 200-row Week 4 sales data: Raw (paste only), Clean (formulas that trim spaces, standardise 'cash' and 'Cash', convert text dates, remove duplicate rows, where a duplicate means the same invoice_no and the same item_code, because one invoice can have two item lines) and Results (monthly sales, sales by category, top 5 items). Write a change log with at least 6 entries including row counts. Then paste the trainer's second file (50 new rows for the next month) into Raw and rerun. The new file has two new problems (a new category name and a blank qty). Note what broke and update the Clean sheet. A correct result: Results update to include the new month, the totals reconcile to the Raw sheet minus the removed duplicates, and the log lists the two new fixes.",
+      "deliverable": "A 3-sheet workbook (Raw, Clean, Results) with a change log of at least 8 entries, and a one-paragraph note on what broke when new data arrived.",
+      "outcomes": [
+        "O1",
+        "O3"
+      ],
+      "checkpoint": "Given a workbook where a Clean value was typed by hand, explain why it will fail next month and replace it with a formula.",
+      "hours": 8
+    },
+    {
+      "n": 6,
+      "module": "M3",
+      "title": "Spotting misleading charts, averages and false causes",
+      "theory": [
+        "Correlation means two things move together; causation means one makes the other happen. Sales rose in the week of a festival offer, but Pongal or school reopening may be the real reason.",
+        "The average can hide the truth. If 9 customers spend ₹100 and one spends ₹10,000, the average is ₹1,090 but a typical customer spends ₹100. Show the median too.",
+        "Chart tricks: an axis that starts at 90 instead of 0 makes small gaps look large; a percentage from a tiny base (2 to 4 sales is +100%) sounds big but means little.",
+        "Small samples and cherry-picked periods mislead. Ask: how many records, which dates, and what was left out?",
+        "To test a cause, compare like with like: the same weeks last year, or shops with and without the offer. AI will happily write a confident cause; you must test it."
+      ],
+      "lab": "Use 12 months of synthetic monthly sales for the stationery shop (12 rows: month, sales, offer_running yes or no, school_open yes or no). The owner says 'my 10 percent festival offer raised sales by 30 percent'. Ask an approved AI assistant to explain the rise, then test its explanation yourself: compare offer months with non-offer months that had the same school_open value, and compute average and median. Redraw the owner's chart with the axis starting at zero. Then find the two other explanations the data supports. A correct result: a short note saying whether the data supports the owner's claim, with the like-for-like numbers, plus a corrected chart and one sentence on what extra data would prove it.",
+      "deliverable": "A one-page myth check: the owner's claim, like-for-like comparison table, average versus median, a redrawn chart with a zero axis, and a verdict of supported, not supported or cannot tell, with a reason.",
+      "outcomes": [
+        "O2"
+      ],
+      "checkpoint": "Given a chart with a truncated axis and a claim of +100 percent from 2 to 4 sales, explain in three lines why the claim is misleading.",
+      "hours": 8
+    },
+    {
+      "n": 7,
+      "module": "M4",
+      "title": "Verifying a report claim by claim and disclosing AI use",
+      "theory": [
+        "A report is a list of claims. Before it goes to the owner, each claim needs a number, a source (sheet, cell or query) and a person who rechecked it.",
+        "A claim-to-evidence table has columns: claim, number, source location, checked by, status. Anything without evidence is deleted or marked as an assumption.",
+        "State limits honestly: period covered, rows excluded, data not available, and what the analysis cannot say.",
+        "Disclose AI use: which steps an approved AI assistant helped with (for example drafting formulas or wording) and which numbers a human checked. Do not hide it and do not give the AI credit for checking.",
+        "Never include customer names, phone numbers or any real personal data in a report that will be shared."
+      ],
+      "lab": "Take the Results sheet from Week 5 and write a one-page report for the shop owner with 6 claims (for example 'Notebooks gave 41 percent of sales in June'). Ask an approved AI assistant to improve the wording only. Then build the claim-to-evidence table: for each claim write the number, the exact sheet and cell or query, and recheck it from the Raw sheet. The trainer will have changed one number in the AI-polished text; find it by comparing the report to your table. Add a limitations paragraph (at least 3 limits) and a disclosure line. A correct result: all 6 claims traced to source, the changed number found and restored, and a disclosure line naming what AI did and what a person checked.",
+      "deliverable": "A one-page owner report plus a claim-to-evidence table (6 rows), a limitations paragraph and an AI-use disclosure line.",
+      "outcomes": [
+        "O1",
+        "O2"
+      ],
+      "checkpoint": "Given a report paragraph and a source table, find which claim does not match its source and write the corrected sentence.",
+      "hours": 8
+    },
+    {
+      "n": 8,
+      "module": "M4",
+      "title": "Portfolio project: stationery shop sales analysis",
+      "theory": [
+        "A portfolio piece shows your thinking, not only your result. Include the decision, data dictionary, checks, results, limits and what you would do next.",
+        "Plan the project backwards from the decision: which KPIs, which data, which checks, which charts. Do not start by making charts.",
+        "Treat feedback as part of the work. When the reviewer changes one input (for example a new month of data), your workbook must update and you must explain each change.",
+        "Keep a failure log. Showing an error you found and fixed is stronger evidence of skill than a perfect-looking file.",
+        "Present in plain words a shop owner in Madurai would follow: short sentences, rupee amounts, no unexplained terms."
+      ],
+      "lab": "Deliver the full analysis for the synthetic stationery shop: scope and decision, 4 KPIs, data dictionary, quality log, workbook with Raw, Clean and Results sheets, two checked SQL queries, one misleading-claim check, and a one-page owner report with claim-to-evidence table and AI-use disclosure. At the review, the trainer gives a changed input (a new month with a duplicated invoice and a new category). Rerun your workbook live, explain what changed and fix what broke. A correct result: all KPI values reconcile to Raw, the changed input is handled without hand edits, and you can answer questions on every number.",
+      "deliverable": "A portfolio pack: decision and KPI sheet, data dictionary, quality log, 3-sheet workbook, query sheet, myth check, owner report with claim-to-evidence table, and a failure and correction log.",
+      "outcomes": [
+        "O1",
+        "O2",
+        "O3",
+        "O4"
+      ],
+      "checkpoint": "In a live review, handle a changed input and trace any one number in your report back to its raw rows within five minutes.",
+      "hours": 8
+    }
+  ],
+  "lessons": [
+    {
+      "week": 1,
+      "title": "Turning a shop owner's worry into a decision and KPIs",
+      "explain": "Analysis starts with a decision, not with data. A shop owner worried about running out of notebooks needs to decide how many to order and when. A KPI is the single number that shows whether that decision is working, and it must be calculable from data the shop has.",
+      "steps": [
+        "Write the decision in one sentence with a date",
+        "List 8 possible KPIs, using an approved AI assistant if you wish",
+        "Keep the 4 that can be calculated from the sales table columns",
+        "Write each KPI as: formula in words, unit, period, source column",
+        "Mark each rejected idea with the reason"
+      ],
+      "realWorld": "A Madurai tuition centre owner decides each April whether to rent a second room, using one KPI: enrolled students per month, from the admission register.",
+      "worked": {
+        "problem": "Owner: 'I want to know if notebooks are selling well.' Turn this into a decision and one KPI.",
+        "solution": "Decision: 'By 20 May, decide whether to order 500 extra notebooks for June school reopening.' KPI: notebook units sold per week = sum of qty where category is Notebook, per calendar week, from the sales table. 'Selling well' was vague; the KPI now has a unit, a period and a source."
+      },
+      "mistakes": [
+        "Choosing a KPI the shop has no data for, such as footfall",
+        "Writing 'sales' without saying rupees, period and whether GST is included"
+      ],
+      "practice": [
+        "Write a decision sentence and one KPI for a clinic that wants fewer missed appointments",
+        "Take 3 KPIs suggested by an AI assistant and say which source column each needs"
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "The owner's worry",
+            "ta": "உரிமையாளரின் கவலை"
+          },
+          {
+            "en": "Write the decision: what and by when",
+            "ta": "முடிவை எழுது: என்ன, எப்போதுக்குள்"
+          },
+          {
+            "en": "Choose 4 KPIs with unit, period and source",
+            "ta": "அலகு, காலம், மூலத்துடன் 4 KPI-களைத் தேர்ந்தெடு"
+          },
+          {
+            "en": "Confirm each KPI with the owner",
+            "ta": "ஒவ்வொரு KPI-யையும் உரிமையாளருடன் உறுதிசெய்"
+          },
+          {
+            "en": "Check the data can supply them",
+            "ta": "தரவு அவற்றை வழங்கும் என்று சரிபார்"
+          }
+        ],
+        "alt": {
+          "en": "From an owner's worry to a decision and checked KPIs",
+          "ta": "உரிமையாளரின் கவலையிலிருந்து முடிவு மற்றும் சரிபார்க்கப்பட்ட KPI-கள் வரை"
+        }
+      }
+    },
+    {
+      "week": 2,
+      "title": "Data dictionary and checking data quality",
+      "explain": "A data dictionary says what each column means, so everyone reads the data the same way. Profiling counts blanks, duplicates and odd values before you change anything. Fix a copy, never the original, and record every change.",
+      "steps": [
+        "Copy the file; keep the original sheet untouched",
+        "Write one dictionary row per column: name, meaning, type, allowed values, example",
+        "Count blanks and distinct values per column; find minimum and maximum of numbers",
+        "List each fault with its row number",
+        "Fix the copy and note rows before and after"
+      ],
+      "realWorld": "A school office checks a fee collection sheet for duplicate receipt numbers before sending the monthly report to the principal.",
+      "worked": {
+        "problem": "A column qty has values 2, 5, -3, 4 and a blank. Which are faults and what do you do?",
+        "solution": "-3 is not a valid quantity for a sale (a return would belong in a separate column or sheet) and the blank is missing data. Do not guess. Check the paper bill or ask the shop; if it cannot be checked, exclude both rows from quantity totals and record the exclusion and reason in the quality log."
+      },
+      "mistakes": [
+        "Deleting faulty rows without recording them",
+        "Assuming 05/06/2025 means the same date in every file"
+      ],
+      "practice": [
+        "Write a 5-row data dictionary for a clinic appointment sheet",
+        "Find three different spellings of the same category in a list and write one rule to unify them"
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Column",
+          "Type",
+          "Allowed values",
+          "Fault found"
+        ],
+        "rows": [
+          [
+            "qty",
+            "Number",
+            "1 to 500",
+            "Blank and -3"
+          ],
+          [
+            "order_date",
+            "Date",
+            "dd/mm/yyyy",
+            "Dates stored as text"
+          ],
+          [
+            "payment_mode",
+            "Text",
+            "Cash, UPI, Card",
+            "cash and Cash"
+          ]
+        ],
+        "alt": {
+          "en": "A data dictionary row for each column with the faults found when profiling",
+          "ta": "ஒவ்வொரு நெடுவரிசைக்கும் தரவு அகராதி வரிசை மற்றும் கண்டறிந்த தவறுகள்"
+        }
+      }
+    },
+    {
+      "week": 3,
+      "title": "Checking spreadsheet formulas drafted by AI",
+      "explain": "AI assistants can draft spreadsheet formulas quickly, but a formula that runs is not always right. It may use a short range, miss a condition or double count. Always test with a small case by hand and a pivot table before trusting it.",
+      "steps": [
+        "State the question in words and the expected rough answer",
+        "Ask the AI assistant for a formula and name the columns exactly",
+        "Paste it and compare with a hand calculation on the first 10 rows",
+        "Compare with a pivot table total",
+        "Fix any difference and log it",
+        "If XLOOKUP is missing in your Excel (2016 or 2019), use VLOOKUP or INDEX-MATCH instead"
+      ],
+      "realWorld": "A stationery shop uses a SUMIFS sheet to see weekly sales by category, and the owner's nephew checks the totals against the billing register each Sunday.",
+      "worked": {
+        "problem": "AI gave =SUMIFS(H2:H50,D2:D50,\"Notebook\") but the data in a larger practice sheet runs to row 200. Total shows ₹18,400; the pivot shows ₹61,250. What is wrong?",
+        "solution": "The ranges stop at row 50, so 150 rows are ignored. Change both ranges to row 200 (or use whole table columns). The corrected formula should return ₹61,250; confirm it matches the pivot."
+      },
+      "mistakes": [
+        "Trusting a formula because it shows a number instead of an error",
+        "Using a relative reference where the cell should stay fixed, then copying down"
+      ],
+      "practice": [
+        "Write a COUNTIFS to count UPI invoices and verify it with a filter",
+        "Make AI write a formula, then change one input row and predict how the result should move"
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "AI drafts the formula",
+            "ta": "AI சூத்திரத்தை வரைகிறது"
+          },
+          {
+            "en": "Calculate the first 10 rows by hand",
+            "ta": "முதல் 10 வரிசைகளைக் கையால் கணக்கிடு"
+          },
+          {
+            "en": "Compare with a pivot table",
+            "ta": "pivot அட்டவணையுடன் ஒப்பிடு"
+          },
+          {
+            "en": "Find the short range or counted duplicates",
+            "ta": "குறுகிய வரம்பு அல்லது எண்ணிய நகல்களைக் கண்டுபிடி"
+          },
+          {
+            "en": "Fix it and write the formula check log",
+            "ta": "சரிசெய்து சூத்திர சரிபார்ப்புப் பதிவை எழுது"
+          }
+        ],
+        "alt": {
+          "en": "A formula from AI is checked three ways before it is trusted",
+          "ta": "AI தந்த சூத்திரம் நம்புவதற்கு முன் மூன்று வழிகளில் சரிபார்க்கப்படும்"
+        }
+      }
+    },
+    {
+      "week": 4,
+      "title": "Asking AI for SQL and checking the result",
+      "explain": "SQL asks questions of tables. AI can draft queries, but a join on a repeated key quietly inflates totals. Write what the answer should look like before running, then reconcile the result with a number you already trust.",
+      "steps": [
+        "Write the question and the expected rough answer",
+        "Ask the AI assistant for the query and read it line by line",
+        "Run it on the practice copy only",
+        "Compare the total with the spreadsheet and the row count before and after the join",
+        "If different, look for duplicate keys and fix the data or query"
+      ],
+      "realWorld": "A small retailer's accountant runs approved queries on a copy of the billing data each month and reconciles the totals to the ledger before sharing them.",
+      "worked": {
+        "problem": "Query joining sales (200 rows) to items returns 207 rows and a total 4% higher than the spreadsheet. Why?",
+        "solution": "Seven extra rows mean some sales matched two item rows. Run SELECT item_code, COUNT(*) FROM items GROUP BY item_code HAVING COUNT(*) > 1 to find the repeated code. Remove the duplicate item row, rerun, and expect 200 rows and the spreadsheet total."
+      },
+      "mistakes": [
+        "Running AI-written SQL on a live database",
+        "Not checking the row count after a join"
+      ],
+      "practice": [
+        "Write in words what SELECT category, SUM(qty) FROM sales GROUP BY category returns",
+        "Find out why COUNT(*) and COUNT(DISTINCT invoice_no) differ on the sample data"
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Write what the result should look like",
+            "ta": "முடிவு எப்படி இருக்க வேண்டும் என்று எழுது"
+          },
+          {
+            "en": "Run the join query",
+            "ta": "join query-ஐ இயக்கு"
+          },
+          {
+            "en": "Reconcile row count and total to the spreadsheet",
+            "ta": "வரிசை எண்ணிக்கை, மொத்தத்தை spreadsheet-உடன் ஒப்பிடு"
+          },
+          {
+            "en": "If totals are higher, look for a repeated item_code",
+            "ta": "மொத்தம் அதிகமாக இருந்தால் மீண்டும் வந்த item_code-ஐத் தேடு"
+          },
+          {
+            "en": "Fix the data or the query and rerun",
+            "ta": "தரவையோ query-யையோ சரிசெய்து மீண்டும் இயக்கு"
+          }
+        ],
+        "alt": {
+          "en": "An AI-written SQL query is reconciled to the spreadsheet before it is trusted",
+          "ta": "AI எழுதிய SQL query நம்புவதற்கு முன் spreadsheet-உடன் ஒப்பிடப்படும்"
+        }
+      }
+    },
+    {
+      "week": 5,
+      "title": "Making your analysis repeatable with raw, clean and result sheets",
+      "explain": "Reproducible analysis lets someone else repeat your steps from the raw file. Keep raw data unedited, do cleaning with formulas or recorded steps, and log each change. Then test by loading a new month and seeing what breaks.",
+      "steps": [
+        "Create sheets Raw, Clean and Results",
+        "Paste raw data into Raw and never edit it",
+        "Build Clean with formulas and write each step in a change log",
+        "Build Results from Clean only",
+        "Paste a new month into Raw and fix anything that breaks"
+      ],
+      "realWorld": "A school accounts clerk prepares the monthly fee report from the same three-sheet workbook so the next clerk can repeat it.",
+      "worked": {
+        "problem": "Next month's file has a category 'Note books' and your Results show no value for it. What do you do?",
+        "solution": "Add a rule in Clean that maps 'Note books' to 'Notebook', record it in the change log with the number of rows affected, and check that the total of Results equals the total of Raw minus rows deliberately removed."
+      },
+      "mistakes": [
+        "Typing corrections by hand into the Clean sheet",
+        "Leaving the GST rate typed inside many formulas"
+      ],
+      "practice": [
+        "Write six change log entries for the Week 4 data",
+        "Rerun your workbook on a file with one blank qty and list what changed"
+      ],
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "Results sheet: totals and charts",
+            "ta": "Results தாள்: மொத்தங்கள், விளக்கப்படங்கள்"
+          },
+          {
+            "en": "Clean sheet: formulas that trim, standardise and remove duplicates",
+            "ta": "Clean தாள்: ஒழுங்குபடுத்தி, தரப்படுத்தி, நகல்களை நீக்கும் சூத்திரங்கள்"
+          },
+          {
+            "en": "Raw sheet: pasted data, never edited",
+            "ta": "Raw தாள்: ஒட்டிய தரவு, திருத்தப்படாது"
+          },
+          {
+            "en": "Change log: every step with row counts",
+            "ta": "Change log: ஒவ்வொரு படியும் வரிசை எண்ணிக்கையுடன்"
+          }
+        ],
+        "alt": {
+          "en": "Three sheets and a change log that let another person repeat the analysis",
+          "ta": "மற்றொருவர் பகுப்பாய்வை மீண்டும் செய்ய உதவும் மூன்று தாள்களும் மாற்றப் பதிவும்"
+        }
+      }
+    },
+    {
+      "week": 6,
+      "title": "Spotting misleading charts, averages and false causes",
+      "explain": "Numbers can mislead even when the arithmetic is right. Averages hide outliers, charts can exaggerate gaps, and two things moving together do not prove that one caused the other. Test a claim by comparing like with like.",
+      "steps": [
+        "State the claim exactly",
+        "Check how many records and which period it covers",
+        "Compare average and median",
+        "Compare like with like, for example same school-open months",
+        "Redraw the chart from zero and write a verdict"
+      ],
+      "realWorld": "A clinic manager checks whether a drop in visits is due to a new fee or to the rainy season before changing the fee.",
+      "worked": {
+        "problem": "Owner: 'Sales were ₹80,000 in non-offer months and ₹1,04,000 in offer months, so the offer raised sales by 30 percent.' Is that proven?",
+        "solution": "The rise is 24,000 / 80,000 = 30 percent, so the arithmetic is right. But if three of four offer months were also school-open months, the rise may come from school reopening. Compare offer and non-offer months with the same school_open value before claiming a cause."
+      },
+      "mistakes": [
+        "Saying 'because' when the data only shows two things moving together",
+        "Reporting a percentage rise from a very small base"
+      ],
+      "practice": [
+        "Compute the average and median of ten bills where one bill is ₹9,000",
+        "Find two other explanations for a sales rise during Diwali week"
+      ],
+      "diagram": {
+        "kind": "compare",
+        "left": {
+          "title": {
+            "en": "The owner's chart",
+            "ta": "உரிமையாளரின் விளக்கப்படம்"
+          },
+          "items": [
+            {
+              "en": "Axis starts at 90",
+              "ta": "அச்சு 90-இல் தொடங்குகிறது"
+            },
+            {
+              "en": "One big month lifts the average",
+              "ta": "ஒரு பெரிய மாதம் சராசரியை உயர்த்துகிறது"
+            }
+          ]
+        },
+        "right": {
+          "title": {
+            "en": "A fair check",
+            "ta": "நியாயமான சரிபார்ப்பு"
+          },
+          "items": [
+            {
+              "en": "Axis starts at zero",
+              "ta": "அச்சு பூஜ்யத்தில் தொடங்குகிறது"
+            },
+            {
+              "en": "Offer and non-offer months with the same school_open, average and median",
+              "ta": "school_open ஒன்றாக உள்ள சலுகை, சலுகையற்ற மாதங்கள்; சராசரி மற்றும் இடைநிலை"
+            }
+          ]
+        },
+        "alt": {
+          "en": "Comparing a misleading chart with a like-for-like check",
+          "ta": "தவறாக வழிநடத்தும் விளக்கப்படத்தை ஒத்த நிலை ஒப்பீட்டுடன் ஒப்பிடுதல்"
+        }
+      }
+    },
+    {
+      "week": 7,
+      "title": "Verifying a report claim by claim and disclosing AI use",
+      "explain": "A report is a set of claims, and each claim needs evidence. Build a table that links every number to a sheet and cell or a query, recheck from the raw data, and state limits. Say which steps AI helped with and which numbers a person checked.",
+      "steps": [
+        "List each claim in the report",
+        "For each, write the number and its exact source location",
+        "Recheck the number from the Raw sheet",
+        "Compare the final text to the table for changed numbers",
+        "Write limitations and an AI-use disclosure line"
+      ],
+      "realWorld": "A shop owner's accountant will not sign off a monthly summary until each figure is traced to the billing register.",
+      "worked": {
+        "problem": "The report says 'UPI payments were 38 percent of invoices.' Your count shows 76 of 200 invoices. Check it.",
+        "solution": "76 / 200 = 38 percent, so the claim is correct. Record 'Results!C7, COUNTIFS on Clean, rechecked by pivot, checked by Priya' in the table. If the text had said 48 percent, correct it to 38 and log the change."
+      },
+      "mistakes": [
+        "Letting the AI rewrite the wording and not rechecking the numbers afterwards",
+        "Leaving out limits such as the period or excluded rows"
+      ],
+      "practice": [
+        "Write a limitations paragraph with three limits for the sample report",
+        "Draft an AI-use disclosure line for a report where AI only polished wording"
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Claim",
+          "Number",
+          "Source",
+          "Status"
+        ],
+        "rows": [
+          [
+            "UPI was 38 percent of invoices",
+            "76 of 200",
+            "Results sheet, row 7",
+            "Checked"
+          ],
+          [
+            "Notebooks gave 41 percent of June sales",
+            "41 percent",
+            "Results sheet, row 3",
+            "Checked"
+          ],
+          [
+            "The offer raised sales by 30 percent",
+            "Not shown",
+            "No like-for-like data",
+            "Removed"
+          ]
+        ],
+        "alt": {
+          "en": "A claim-to-evidence table where each claim has a number, a source and a status",
+          "ta": "ஒவ்வொரு கூற்றுக்கும் எண், மூலம், நிலை கொண்ட கூற்று-சான்று அட்டவணை"
+        }
+      }
+    },
+    {
+      "week": 8,
+      "title": "Portfolio project: stationery shop sales analysis",
+      "explain": "The portfolio project brings together decision, data, checks and communication. A reviewer will change an input and watch you rerun the work. Your workbook and notes must show what you did, what failed and how you fixed it.",
+      "steps": [
+        "Write the scope, decision and KPIs first",
+        "Build the data dictionary, quality log and 3-sheet workbook",
+        "Add two checked queries and one myth check",
+        "Write the owner report with claim-to-evidence table and disclosure",
+        "Prepare for a changed input and rehearse the live rerun"
+      ],
+      "realWorld": "A fresher presents this pack in an interview for a data assistant role at a local retail chain.",
+      "worked": {
+        "problem": "At review the trainer adds a new month with one duplicate invoice and a new category. How do you respond?",
+        "solution": "Paste the data into Raw, see that Results count one invoice twice, add or confirm the duplicate rule in Clean, add the new category to the mapping, and log both changes with row counts. Then state the changed totals and why they moved."
+      },
+      "mistakes": [
+        "Making charts before defining the decision",
+        "Hiding an error you found instead of logging it"
+      ],
+      "practice": [
+        "Rehearse a five-minute walk-through of your project for a shop owner",
+        "Ask a classmate to change one input and predict the effect before rerunning"
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Deliver the full pack",
+            "ta": "முழுத் தொகுப்பை வழங்கு"
+          },
+          {
+            "en": "Reviewer adds a month with a duplicate and a new category",
+            "ta": "மீளாய்வாளர் நகலும் புதிய பிரிவும் உள்ள மாதத்தைச் சேர்க்கிறார்"
+          },
+          {
+            "en": "Rerun the workbook with no hand edits",
+            "ta": "கை திருத்தம் இல்லாமல் workbook-ஐ மீண்டும் இயக்கு"
+          },
+          {
+            "en": "Explain what changed and fix what broke",
+            "ta": "என்ன மாறியது என்று விளக்கி உடைந்ததைச் சரிசெய்"
+          },
+          {
+            "en": "Record the failure and the correction",
+            "ta": "தோல்வியையும் திருத்தத்தையும் பதிவு செய்"
+          }
+        ],
+        "alt": {
+          "en": "The live changed-input rerun at the portfolio review",
+          "ta": "portfolio மீளாய்வில் மாற்றிய உள்ளீட்டுடன் நேரடி மீள்இயக்கம்"
+        }
+      }
+    }
+  ],
+  "projects": [
+    {
+      "title": "Checked sales analysis for a Madurai stationery shop",
+      "problem": "Using a synthetic dataset for a made-up stationery shop in Madurai (a 200-row sales file over 4 months and a 25-item price table, with no real customer data), deliver a checked analysis that helps the owner decide how much stock to order before school reopening.",
+      "tasks": [
+        "Write the decision, four KPIs with formulas, and the data dictionary",
+        "Clean the data in a Raw, Clean and Results workbook and log every change",
+        "Check AI-drafted formulas and two SQL queries against hand totals and a pivot table",
+        "Test the owner's festival-offer claim, write a one-page report with a claim-to-evidence table and AI-use disclosure, then rerun on a changed input in front of a reviewer"
+      ],
+      "sampleInput": "Synthetic sales table (order_date, invoice_no, item_code, category, qty, unit_price, discount in rupees, payment_mode) and items table (item_code, item_name, category, cost_price), with trainer-added faults such as duplicate invoices, text dates and one repeated item code.",
+      "expectedOutput": "A portfolio pack: KPI sheet, data dictionary, quality log, three-sheet workbook, checked queries, myth check, owner report with evidence table, and a failure and correction log, plus a successful rerun on a changed input.",
+      "rubric": [
+        {
+          "criterion": "Correctness and evidence",
+          "weight": 35
+        },
+        {
+          "criterion": "Practical implementation",
+          "weight": 30
+        },
+        {
+          "criterion": "Privacy permission and reliability checks",
+          "weight": 20
+        },
+        {
+          "criterion": "Demonstration and explanation",
+          "weight": 15
+        }
+      ]
+    }
+  ],
+  "assessmentBlueprint": {
+    "weeklyFormat": "Weighting: practical work 40%, checked knowledge tasks 20%, observed Portfolio Project 40%.",
+    "practical": "Pass marks: 70% overall and 70% Portfolio Project. Correct critical evidence, privacy or permission failures and complete an observed reassessment. Shared responsible-use questions supplement, rather than replace, course-specific practical assessment.",
+    "rubric": [
+      {
+        "criterion": "Practical work",
+        "weight": 40
+      },
+      {
+        "criterion": "Knowledge checks",
+        "weight": 20
+      },
+      {
+        "criterion": "Observed Portfolio Project",
+        "weight": 40
+      }
+    ]
+  },
+  "careerOutcomes": [
+    "Prepares you to apply for roles such as Business Analyst or MIS Executive.",
+    "Demonstrate a checked business analysis report for supervised tasks.",
+    "Progression depends on meeting the next course’s entry requirements; completion is not a job or vendor-certification promise."
+  ],
+  "questions": [
+    {
+      "id": "college-1",
+      "week": 1,
+      "tier": "college",
+      "skill": "Decision and KPI definition",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "The owner of Sri Murugan Stationers says, \"I want to know if notebooks are selling well.\" Which KPI is usable with the sales table?",
+        "options": [
+          "Notebook sales, as a general feeling",
+          "Notebook units sold per week = sum of qty where category is Notebook, per calendar week",
+          "Number of customers who walk past the shop each day",
+          "How happy customers are with notebooks"
+        ],
+        "explain": "A usable KPI has a formula, a unit, a period and a source column. Option 2 uses qty and category from the sales table, per week. 'Selling well' has no unit or period, and footfall or happiness are not recorded in the table."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O1",
+      "ta": {
+        "q": "The owner of Sri Murugan Stationers says, \"I want to know if notebooks are selling well.\" Which KPI is usable with the sales table?",
+        "options": [
+          "Notebook sales, as a general feeling",
+          "Notebook units sold per week = sum of qty where category is Notebook, per calendar week",
+          "Number of customers who walk past the shop each day",
+          "How happy customers are with notebooks"
+        ],
+        "explain": "A usable KPI has a formula, a unit, a period and a source column. Option 2 uses qty and category from the sales table, per week. 'Selling well' has no unit or period, and footfall or happiness are not recorded in the table."
+      }
+    },
+    {
+      "id": "college-2",
+      "week": 2,
+      "tier": "college",
+      "skill": "Data dictionary and data quality",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "multi",
+      "answer": [
+        0,
+        2
+      ],
+      "en": {
+        "q": "The qty column of the sales sheet holds 2, 5, -3, 4 and one blank cell. Which TWO actions are correct?",
+        "options": [
+          "Check the paper bills or ask the shop about the -3 and the blank",
+          "Delete both rows quietly so the sheet looks clean",
+          "If they cannot be checked, leave both out of quantity totals and record this in the quality log",
+          "Replace the blank with the average of the other quantities"
+        ],
+        "explain": "-3 is not a valid sale quantity and a blank is missing data. Verify at source first; if that is impossible, exclude the rows and log the reason. Deleting quietly leaves no trail, and filling the blank with an average invents data."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O2",
+      "ta": {
+        "q": "The qty column of the sales sheet holds 2, 5, -3, 4 and one blank cell. Which TWO actions are correct?",
+        "options": [
+          "Check the paper bills or ask the shop about the -3 and the blank",
+          "Delete both rows quietly so the sheet looks clean",
+          "If they cannot be checked, leave both out of quantity totals and record this in the quality log",
+          "Replace the blank with the average of the other quantities"
+        ],
+        "explain": "-3 is not a valid sale quantity and a blank is missing data. Verify at source first; if that is impossible, exclude the rows and log the reason. Deleting quietly leaves no trail, and filling the blank with an average invents data."
+      }
+    },
+    {
+      "id": "college-3",
+      "week": 3,
+      "tier": "college",
+      "skill": "Checking AI-drafted formulas",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 0,
+      "en": {
+        "q": "AI wrote =SUMIFS(H2:H50,D2:D50,\"Notebook\") but the data in a larger practice sheet runs to row 200. The formula shows ₹18,400 and the pivot table shows ₹61,250. If the pivot is right, how much Notebook sales sit in rows 51 to 200?",
+        "options": [
+          "₹42,850",
+          "₹79,650",
+          "₹36,800",
+          "₹18,400"
+        ],
+        "explain": "The ranges stop at row 50, so rows 51 to 200 are ignored. Missing amount = 61,250 - 18,400 = 42,850. Adding the two (79,650) or doubling 18,400 would be wrong. Extend both ranges to row 200 and the formula should match the pivot."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Input",
+            "ta": "உள்ளீடு"
+          },
+          {
+            "en": "Check",
+            "ta": "சரிபார்"
+          },
+          {
+            "en": "Review",
+            "ta": "மீளாய்வு"
+          }
+        ],
+        "alt": {
+          "en": "Input is checked before review",
+          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+        }
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O3",
+      "ta": {
+        "q": "AI wrote =SUMIFS(H2:H50,D2:D50,\"Notebook\") but the data in a larger practice sheet runs to row 200. The formula shows ₹18,400 and the pivot table shows ₹61,250. If the pivot is right, how much Notebook sales sit in rows 51 to 200?",
+        "options": [
+          "₹42,850",
+          "₹79,650",
+          "₹36,800",
+          "₹18,400"
+        ],
+        "explain": "The ranges stop at row 50, so rows 51 to 200 are ignored. Missing amount = 61,250 - 18,400 = 42,850. Adding the two (79,650) or doubling 18,400 would be wrong. Extend both ranges to row 200 and the formula should match the pivot."
+      }
+    },
+    {
+      "id": "college-4",
+      "week": 4,
+      "tier": "college",
+      "skill": "SQL checks and joins",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 2,
+      "en": {
+        "q": "Table sales: invoice 101 Notebook 120; 102 Pen 40; 103 Notebook 80; 104 Pen 60; 105 Pencil 30 (line_total in rupees). The query is SELECT category, SUM(line_total) FROM sales GROUP BY category. Which result is correct?",
+        "options": [
+          "Notebook 2, Pen 2, Pencil 1",
+          "One row: 330",
+          "Notebook 200, Pen 100, Pencil 30",
+          "Notebook 120, Pen 60, Pencil 30"
+        ],
+        "explain": "GROUP BY gives one row per category and SUM adds line_total. Notebook 120 + 80 = 200, Pen 40 + 60 = 100, Pencil 30. Option 1 shows COUNT instead of SUM; option 2 forgets the grouping; option 4 shows only one invoice per category. Check: 200 + 100 + 30 = 330, the spreadsheet total."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O1",
+      "ta": {
+        "q": "Table sales: invoice 101 Notebook 120; 102 Pen 40; 103 Notebook 80; 104 Pen 60; 105 Pencil 30 (line_total in rupees). The query is SELECT category, SUM(line_total) FROM sales GROUP BY category. Which result is correct?",
+        "options": [
+          "Notebook 2, Pen 2, Pencil 1",
+          "One row: 330",
+          "Notebook 200, Pen 100, Pencil 30",
+          "Notebook 120, Pen 60, Pencil 30"
+        ],
+        "explain": "GROUP BY gives one row per category and SUM adds line_total. Notebook 120 + 80 = 200, Pen 40 + 60 = 100, Pencil 30. Option 1 shows COUNT instead of SUM; option 2 forgets the grouping; option 4 shows only one invoice per category. Check: 200 + 100 + 30 = 330, the spreadsheet total."
+      }
+    },
+    {
+      "id": "college-5",
+      "week": 5,
+      "tier": "college",
+      "skill": "Reproducible workbooks",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "sequence",
+      "en": {
+        "q": "Next month's file arrives with a new category name and a blank qty. Put the steps in order.",
+        "items": [
+          "Paste the new month into the Raw sheet without editing it",
+          "See what broke in Clean and Results (the new category, the blank qty)",
+          "Add the mapping rule or fix in Clean and log it with the number of rows affected",
+          "Check that the Results total equals Raw minus the rows deliberately removed"
+        ],
+        "explain": "Raw is only pasted, never edited. Then find what broke, fix it with a rule (not a hand edit) and log it, and finally reconcile Results to Raw."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Input",
+            "ta": "உள்ளீடு"
+          },
+          {
+            "en": "Check",
+            "ta": "சரிபார்"
+          },
+          {
+            "en": "Review",
+            "ta": "மீளாய்வு"
+          }
+        ],
+        "alt": {
+          "en": "Input is checked before review",
+          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+        }
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O3",
+      "ta": {
+        "q": "Next month's file arrives with a new category name and a blank qty. Put the steps in order.",
+        "items": [
+          "Paste the new month into the Raw sheet without editing it",
+          "See what broke in Clean and Results (the new category, the blank qty)",
+          "Add the mapping rule or fix in Clean and log it with the number of rows affected",
+          "Check that the Results total equals Raw minus the rows deliberately removed"
+        ],
+        "explain": "Raw is only pasted, never edited. Then find what broke, fix it with a rule (not a hand edit) and log it, and finally reconcile Results to Raw."
+      }
+    },
+    {
+      "id": "college-6",
+      "week": 6,
+      "tier": "college",
+      "skill": "Misleading charts, averages and causes",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 0,
+      "en": {
+        "q": "Ten customers spend: nine spend ₹100 each and one spends ₹10,000. What are the average and the median, and which better shows a typical customer?",
+        "options": [
+          "Average ₹1,090; median ₹100; the median is more typical",
+          "Average ₹1,090; the average is more typical",
+          "Average ₹100; median ₹1,090",
+          "Average ₹10,900; median ₹100"
+        ],
+        "explain": "Total = 9 x 100 + 10,000 = 10,900, and 10,900 / 10 = 1,090. Sorted, the 5th and 6th values are both 100, so the median is 100. One very large bill pulls the average up, so show the median too."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O2",
+      "ta": {
+        "q": "Ten customers spend: nine spend ₹100 each and one spends ₹10,000. What are the average and the median, and which better shows a typical customer?",
+        "options": [
+          "Average ₹1,090; median ₹100; the median is more typical",
+          "Average ₹1,090; the average is more typical",
+          "Average ₹100; median ₹1,090",
+          "Average ₹10,900; median ₹100"
+        ],
+        "explain": "Total = 9 x 100 + 10,000 = 10,900, and 10,900 / 10 = 1,090. Sorted, the 5th and 6th values are both 100, so the median is 100. One very large bill pulls the average up, so show the median too."
+      }
+    },
+    {
+      "id": "college-7",
+      "week": 7,
+      "tier": "college",
+      "skill": "Claim-to-evidence reporting",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "Your evidence table shows 54 UPI invoices out of 180 invoices. After the AI polishes the wording, the report says \"UPI was 35 percent of invoices.\" What do you do?",
+        "options": [
+          "Keep it, since the AI improved the wording",
+          "Change it to 30 percent and log the correction",
+          "Change it to 54 percent",
+          "Keep it, since 35 is close to 30"
+        ],
+        "explain": "54 / 180 = 0.30, so 30 percent. The AI was asked to improve wording only, so any changed number must be restored from the evidence table and logged. Close is not correct."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O2",
+      "ta": {
+        "q": "Your evidence table shows 54 UPI invoices out of 180 invoices. After the AI polishes the wording, the report says \"UPI was 35 percent of invoices.\" What do you do?",
+        "options": [
+          "Keep it, since the AI improved the wording",
+          "Change it to 30 percent and log the correction",
+          "Change it to 54 percent",
+          "Keep it, since 35 is close to 30"
+        ],
+        "explain": "54 / 180 = 0.30, so 30 percent. The AI was asked to improve wording only, so any changed number must be restored from the evidence table and logged. Close is not correct."
+      }
+    },
+    {
+      "id": "college-8",
+      "week": 8,
+      "tier": "college",
+      "skill": "Portfolio and live review",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "multi",
+      "answer": [
+        1,
+        3
+      ],
+      "en": {
+        "q": "At the review the trainer adds a new month with one duplicate invoice and a new category. Which TWO responses show good practice?",
+        "options": [
+          "Type the corrected totals straight into the Results sheet",
+          "Add the new category to the mapping in Clean and log the change with row counts",
+          "Delete the duplicate row from the Raw sheet",
+          "Confirm the duplicate rule removes the invoice and that totals reconcile to Raw minus removed rows"
+        ],
+        "explain": "Changes must be handled by rules in Clean and logged, with totals reconciled to Raw. Hand-typed Results vanish on the next rerun, and Raw must never be edited."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Input",
+            "ta": "உள்ளீடு"
+          },
+          {
+            "en": "Check",
+            "ta": "சரிபார்"
+          },
+          {
+            "en": "Review",
+            "ta": "மீளாய்வு"
+          }
+        ],
+        "alt": {
+          "en": "Input is checked before review",
+          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+        }
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O4",
+      "ta": {
+        "q": "At the review the trainer adds a new month with one duplicate invoice and a new category. Which TWO responses show good practice?",
+        "options": [
+          "Type the corrected totals straight into the Results sheet",
+          "Add the new category to the mapping in Clean and log the change with row counts",
+          "Delete the duplicate row from the Raw sheet",
+          "Confirm the duplicate rule removes the invoice and that totals reconcile to Raw minus removed rows"
+        ],
+        "explain": "Changes must be handled by rules in Clean and logged, with totals reconciled to Raw. Hand-typed Results vanish on the next rerun, and Raw must never be edited."
+      }
+    },
+    {
+      "id": "college-9",
+      "week": 2,
+      "tier": "college",
+      "skill": "Data dictionary and data quality",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 3,
+      "en": {
+        "q": "A date column shows 05/06/2025 and you do not know whether it is 5 June or 6 May. What is the safest step?",
+        "options": [
+          "Assume day first",
+          "Assume month first",
+          "Delete the date column",
+          "Check the data dictionary or source, and look for dates like 25/06/2025 in the column that reveal the format"
+        ],
+        "explain": "A value like 25/06/2025 can only be day first, which shows the file's format. Guessing can silently swap months and days; deleting loses data."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O2",
+      "ta": {
+        "q": "A date column shows 05/06/2025 and you do not know whether it is 5 June or 6 May. What is the safest step?",
+        "options": [
+          "Assume day first",
+          "Assume month first",
+          "Delete the date column",
+          "Check the data dictionary or source, and look for dates like 25/06/2025 in the column that reveal the format"
+        ],
+        "explain": "A value like 25/06/2025 can only be day first, which shows the file's format. Guessing can silently swap months and days; deleting loses data."
+      }
+    },
+    {
+      "id": "college-10",
+      "week": 1,
+      "tier": "college",
+      "skill": "Decision and KPI definition",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 0,
+      "en": {
+        "q": "One month's sales are ₹50,000 and the cost of goods is ₹35,000. Using gross margin % = (sales - cost of goods) / sales x 100, what is the margin?",
+        "options": [
+          "30 percent",
+          "70 percent",
+          "42.9 percent",
+          "15 percent"
+        ],
+        "explain": "(50,000 - 35,000) / 50,000 = 15,000 / 50,000 = 0.30, so 30 percent. 70 percent is cost as a share of sales; 42.9 percent divides by cost instead of sales."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O1",
+      "ta": {
+        "q": "One month's sales are ₹50,000 and the cost of goods is ₹35,000. Using gross margin % = (sales - cost of goods) / sales x 100, what is the margin?",
+        "options": [
+          "30 percent",
+          "70 percent",
+          "42.9 percent",
+          "15 percent"
+        ],
+        "explain": "(50,000 - 35,000) / 50,000 = 15,000 / 50,000 = 0.30, so 30 percent. 70 percent is cost as a share of sales; 42.9 percent divides by cost instead of sales."
+      }
+    },
+    {
+      "id": "professional-1",
+      "week": 1,
+      "tier": "professional",
+      "skill": "Decision and KPI definition",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 2,
+      "en": {
+        "q": "Asked for 8 KPIs for Sri Murugan Stationers, the AI lists these. Which one should you reject, given the sales table columns?",
+        "options": [
+          "Notebook units sold per week",
+          "Invoices per payment_mode per month",
+          "Walk-in footfall per hour",
+          "Gross margin % from unit_price and cost_price"
+        ],
+        "explain": "Each KPI must be calculable from data the shop really has. Footfall is not in the sales table. The other three use qty, payment_mode, unit_price and cost_price, which exist."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O2",
+      "ta": {
+        "q": "Asked for 8 KPIs for Sri Murugan Stationers, the AI lists these. Which one should you reject, given the sales table columns?",
+        "options": [
+          "Notebook units sold per week",
+          "Invoices per payment_mode per month",
+          "Walk-in footfall per hour",
+          "Gross margin % from unit_price and cost_price"
+        ],
+        "explain": "Each KPI must be calculable from data the shop really has. Footfall is not in the sales table. The other three use qty, payment_mode, unit_price and cost_price, which exist."
+      }
+    },
+    {
+      "id": "professional-2",
+      "week": 2,
+      "tier": "professional",
+      "skill": "Data dictionary and data quality",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "Profiling 60 rows of payment_mode gives: Cash 20, cash 6, UPI 24, Card 10. After standardising 'cash' to 'Cash', how many distinct values and how many Cash rows?",
+        "options": [
+          "4 distinct values; Cash 20",
+          "3 distinct values; Cash 26",
+          "3 distinct values; Cash 20",
+          "4 distinct values; Cash 26"
+        ],
+        "explain": "Cash and cash are one value, so 4 become 3 distinct values and Cash = 20 + 6 = 26. Check: 26 + 24 + 10 = 60 rows, so none were lost."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O3",
+      "ta": {
+        "q": "Profiling 60 rows of payment_mode gives: Cash 20, cash 6, UPI 24, Card 10. After standardising 'cash' to 'Cash', how many distinct values and how many Cash rows?",
+        "options": [
+          "4 distinct values; Cash 20",
+          "3 distinct values; Cash 26",
+          "3 distinct values; Cash 20",
+          "4 distinct values; Cash 26"
+        ],
+        "explain": "Cash and cash are one value, so 4 become 3 distinct values and Cash = 20 + 6 = 26. Check: 26 + 24 + 10 = 60 rows, so none were lost."
+      }
+    },
+    {
+      "id": "professional-3",
+      "week": 3,
+      "tier": "professional",
+      "skill": "Checking AI-drafted formulas",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 3,
+      "en": {
+        "q": "line_total = qty x unit_price - discount. Rows (category, qty, unit_price, discount): Notebook 3, 40, 10; Notebook 2, 40, 0; Pen 10, 5, 5; Pen 4, 5, 0. What should total Notebook sales be?",
+        "options": [
+          "₹80",
+          "₹255",
+          "₹200",
+          "₹190"
+        ],
+        "explain": "Row 1: 3 x 40 - 10 = 110. Row 2: 2 x 40 - 0 = 80. Total 190. ₹200 forgets the discount; ₹255 adds the Pen rows (65) as well; ₹80 is only the second row."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O1",
+      "ta": {
+        "q": "line_total = qty x unit_price - discount. Rows (category, qty, unit_price, discount): Notebook 3, 40, 10; Notebook 2, 40, 0; Pen 10, 5, 5; Pen 4, 5, 0. What should total Notebook sales be?",
+        "options": [
+          "₹80",
+          "₹255",
+          "₹200",
+          "₹190"
+        ],
+        "explain": "Row 1: 3 x 40 - 10 = 110. Row 2: 2 x 40 - 0 = 80. Total 190. ₹200 forgets the discount; ₹255 adds the Pen rows (65) as well; ₹80 is only the second row."
+      }
+    },
+    {
+      "id": "professional-4",
+      "week": 4,
+      "tier": "professional",
+      "skill": "SQL checks and joins",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "sales has 3 rows (invoice 1, N1, 100; invoice 2, N1, 50; invoice 3, P1, 40). items has 3 rows: N1, N1 (repeated by mistake) and P1. A query joins them on item_code and sums line_total. What does it return and which check catches the fault?",
+        "options": [
+          "190; it matches the sales total, so the join is safe",
+          "340; each N1 sale matches two item rows, and the row count after the join is 5, not 3",
+          "340; SUM adds the discount twice, and COUNT(DISTINCT) fixes it",
+          "150; the join drops the repeated row"
+        ],
+        "explain": "Each N1 sale appears twice: 100 + 100 + 50 + 50 + 40 = 340, against the true 190. The join returns 5 rows from 3 sales. Compare row counts and totals after a join, then find the repeated key with GROUP BY item_code HAVING COUNT(*) > 1."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Input",
+            "ta": "உள்ளீடு"
+          },
+          {
+            "en": "Check",
+            "ta": "சரிபார்"
+          },
+          {
+            "en": "Review",
+            "ta": "மீளாய்வு"
+          }
+        ],
+        "alt": {
+          "en": "Input is checked before review",
+          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+        }
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O3",
+      "ta": {
+        "q": "sales has 3 rows (invoice 1, N1, 100; invoice 2, N1, 50; invoice 3, P1, 40). items has 3 rows: N1, N1 (repeated by mistake) and P1. A query joins them on item_code and sums line_total. What does it return and which check catches the fault?",
+        "options": [
+          "190; it matches the sales total, so the join is safe",
+          "340; each N1 sale matches two item rows, and the row count after the join is 5, not 3",
+          "340; SUM adds the discount twice, and COUNT(DISTINCT) fixes it",
+          "150; the join drops the repeated row"
+        ],
+        "explain": "Each N1 sale appears twice: 100 + 100 + 50 + 50 + 40 = 340, against the true 190. The join returns 5 rows from 3 sales. Compare row counts and totals after a join, then find the repeated key with GROUP BY item_code HAVING COUNT(*) > 1."
+      }
+    },
+    {
+      "id": "professional-5",
+      "week": 4,
+      "tier": "professional",
+      "skill": "SQL checks and joins",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "Rows (invoice_no, payment_mode): 101 UPI; 101 UPI; 102 Cash; 103 UPI; 104 blank; 105 Cash. Invoice 101 has two item lines. How many UPI invoices are there?",
+        "options": [
+          "3",
+          "2",
+          "5",
+          "6"
+        ],
+        "explain": "Invoices 101 and 103 paid by UPI, so 2. COUNT(*) with the UPI filter gives 3 because invoice 101 has two rows. COUNT(payment_mode) gives 5 and COUNT(*) overall gives 6. Use COUNT(DISTINCT invoice_no) for invoices."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O1",
+      "ta": {
+        "q": "Rows (invoice_no, payment_mode): 101 UPI; 101 UPI; 102 Cash; 103 UPI; 104 blank; 105 Cash. Invoice 101 has two item lines. How many UPI invoices are there?",
+        "options": [
+          "3",
+          "2",
+          "5",
+          "6"
+        ],
+        "explain": "Invoices 101 and 103 paid by UPI, so 2. COUNT(*) with the UPI filter gives 3 because invoice 101 has two rows. COUNT(payment_mode) gives 5 and COUNT(*) overall gives 6. Use COUNT(DISTINCT invoice_no) for invoices."
+      }
+    },
+    {
+      "id": "professional-6",
+      "week": 5,
+      "tier": "professional",
+      "skill": "Reproducible workbooks",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "multi",
+      "answer": [
+        0,
+        2
+      ],
+      "en": {
+        "q": "A Clean cell holds a hand-typed fix for 'Note books', and the GST rate is typed inside 40 formulas. Which TWO changes make the workbook reproducible?",
+        "options": [
+          "Replace the hand-typed fix with a mapping rule and log the rows affected",
+          "Retype the fix each month when new data arrives",
+          "Keep the GST rate in one named assumption cell and refer to it",
+          "Overwrite the Raw sheet with the corrected values"
+        ],
+        "explain": "A rule survives next month's data; a typed value vanishes. One assumption cell means one place to change. Raw must never be edited."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O3",
+      "ta": {
+        "q": "A Clean cell holds a hand-typed fix for 'Note books', and the GST rate is typed inside 40 formulas. Which TWO changes make the workbook reproducible?",
+        "options": [
+          "Replace the hand-typed fix with a mapping rule and log the rows affected",
+          "Retype the fix each month when new data arrives",
+          "Keep the GST rate in one named assumption cell and refer to it",
+          "Overwrite the Raw sheet with the corrected values"
+        ],
+        "explain": "A rule survives next month's data; a typed value vanishes. One assumption cell means one place to change. Raw must never be edited."
+      }
+    },
+    {
+      "id": "professional-7",
+      "week": 6,
+      "tier": "professional",
+      "skill": "Misleading charts, averages and causes",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 0,
+      "en": {
+        "q": "Owner: \"My offer raised sales 30 percent.\" Which statement is supported by the monthly figures given?",
+        "options": [
+          "Offer months averaged ₹1,04,000 against ₹80,000 for non-offer months (30 percent higher), but only 4 percent higher than the non-offer months with school open (₹1,04,000 vs ₹1,00,000); four offer months cannot show the offer caused the rise",
+          "The offer raised sales by 30 percent, so the offer is proven to work",
+          "The offer had no effect, because school reopening explains all of the difference",
+          "Offer months were 4 percent higher than every other month, so the offer caused a 4 percent rise"
+        ],
+        "explain": "Offer months (Aug, Sep, Oct, Feb) total ₹4,16,000, average ₹1,04,000. The 8 non-offer months total ₹6,40,000, average ₹80,000, so offer months are 30 percent higher. Non-offer months with school open (Jun, Jul, Nov, Jan) average ₹1,00,000, so the like-for-like gap is 4 percent. The data cannot prove the offer caused it, or that it had no effect.",
+        "scenario": "Monthly sales (offer Y/N, school open or closed): Apr ₹58,000 (N, closed); May ₹62,000 (N, closed); Jun ₹1,00,000 (N, open); Jul ₹1,02,000 (N, open); Aug ₹1,02,000 (Y, open); Sep ₹1,04,000 (Y, open); Oct ₹1,06,000 (Y, open); Nov ₹1,00,000 (N, open); Dec ₹60,000 (N, closed); Jan ₹98,000 (N, open); Feb ₹1,04,000 (Y, open); Mar ₹60,000 (N, closed)."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O2",
+      "ta": {
+        "q": "Owner: \"My offer raised sales 30 percent.\" Which statement is supported by the monthly figures given?",
+        "options": [
+          "Offer months averaged ₹1,04,000 against ₹80,000 for non-offer months (30 percent higher), but only 4 percent higher than the non-offer months with school open (₹1,04,000 vs ₹1,00,000); four offer months cannot show the offer caused the rise",
+          "The offer raised sales by 30 percent, so the offer is proven to work",
+          "The offer had no effect, because school reopening explains all of the difference",
+          "Offer months were 4 percent higher than every other month, so the offer caused a 4 percent rise"
+        ],
+        "explain": "Offer months (Aug, Sep, Oct, Feb) total ₹4,16,000, average ₹1,04,000. The 8 non-offer months total ₹6,40,000, average ₹80,000, so offer months are 30 percent higher. Non-offer months with school open (Jun, Jul, Nov, Jan) average ₹1,00,000, so the like-for-like gap is 4 percent. The data cannot prove the offer caused it, or that it had no effect.",
+        "scenario": "Monthly sales (offer Y/N, school open or closed): Apr ₹58,000 (N, closed); May ₹62,000 (N, closed); Jun ₹1,00,000 (N, open); Jul ₹1,02,000 (N, open); Aug ₹1,02,000 (Y, open); Sep ₹1,04,000 (Y, open); Oct ₹1,06,000 (Y, open); Nov ₹1,00,000 (N, open); Dec ₹60,000 (N, closed); Jan ₹98,000 (N, open); Feb ₹1,04,000 (Y, open); Mar ₹60,000 (N, closed)."
+      }
+    },
+    {
+      "id": "professional-8",
+      "week": 7,
+      "tier": "professional",
+      "skill": "Claim-to-evidence reporting",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "sequence",
+      "en": {
+        "q": "Put the steps in order for checking a shop report that an AI assistant helped word.",
+        "items": [
+          "List each claim with its number and source location from the Results sheet",
+          "Ask the AI to improve the wording only",
+          "Compare the polished text with the evidence table and restore any changed number",
+          "Add the limitations paragraph and the AI-use disclosure line",
+          "Give the report to the owner"
+        ],
+        "explain": "Evidence comes first, then AI for wording, then a check that no number changed. Limits and disclosure are added before the report is shared."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Input",
+            "ta": "உள்ளீடு"
+          },
+          {
+            "en": "Check",
+            "ta": "சரிபார்"
+          },
+          {
+            "en": "Review",
+            "ta": "மீளாய்வு"
+          }
+        ],
+        "alt": {
+          "en": "Input is checked before review",
+          "ta": "மீளாய்வுக்கு முன் உள்ளீடு சரிபார்க்கப்படும்"
+        }
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O2",
+      "ta": {
+        "q": "Put the steps in order for checking a shop report that an AI assistant helped word.",
+        "items": [
+          "List each claim with its number and source location from the Results sheet",
+          "Ask the AI to improve the wording only",
+          "Compare the polished text with the evidence table and restore any changed number",
+          "Add the limitations paragraph and the AI-use disclosure line",
+          "Give the report to the owner"
+        ],
+        "explain": "Evidence comes first, then AI for wording, then a check that no number changed. Limits and disclosure are added before the report is shared."
+      }
+    },
+    {
+      "id": "professional-9",
+      "week": 7,
+      "tier": "professional",
+      "skill": "Claim-to-evidence reporting",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 0,
+      "en": {
+        "q": "June sales by category: Notebook ₹20,500; Pen ₹14,000; Pencil ₹9,500; Other ₹6,000. The AI-polished report says \"Notebook sales were more than double Pen sales.\" What is the verdict?",
+        "options": [
+          "Not supported: 20,500 / 14,000 is about 1.5, so correct the sentence and log it",
+          "Supported, because notebooks are higher than pens",
+          "Supported, because notebooks were 41 percent of sales",
+          "Not supported, because pens were higher than notebooks"
+        ],
+        "explain": "Total = 50,000, so Notebook is 41 percent and Pen 28 percent, and 20,500 / 14,000 is about 1.46, not 2. Higher is not the same as double."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O2",
+      "ta": {
+        "q": "June sales by category: Notebook ₹20,500; Pen ₹14,000; Pencil ₹9,500; Other ₹6,000. The AI-polished report says \"Notebook sales were more than double Pen sales.\" What is the verdict?",
+        "options": [
+          "Not supported: 20,500 / 14,000 is about 1.5, so correct the sentence and log it",
+          "Supported, because notebooks are higher than pens",
+          "Supported, because notebooks were 41 percent of sales",
+          "Not supported, because pens were higher than notebooks"
+        ],
+        "explain": "Total = 50,000, so Notebook is 41 percent and Pen 28 percent, and 20,500 / 14,000 is about 1.46, not 2. Higher is not the same as double."
+      }
+    },
+    {
+      "id": "professional-10",
+      "week": 8,
+      "tier": "professional",
+      "skill": "Portfolio and live review",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "At review, Raw holds 250 rows including 4 duplicate invoice rows, so Clean should hold 246 rows. Your Clean sheet shows 247 and Results counts 247 invoices. What do you do?",
+        "options": [
+          "Subtract 1 from the Results count by hand",
+          "Find the duplicate your rule missed, fix the rule in Clean and log it",
+          "Delete one row from Raw",
+          "Report 247 and mention it in the limits"
+        ],
+        "explain": "Expected 250 - 4 = 246, so one duplicate got through. The rule must be fixed so the next rerun works, and the change logged. Hand edits and editing Raw break reproducibility."
+      },
+      "reviewNote": "Written 2026-10-22 for this course's rewritten weeks; facts and calculations awaiting academic head review",
+      "outcome": "O3",
+      "ta": {
+        "q": "At review, Raw holds 250 rows including 4 duplicate invoice rows, so Clean should hold 246 rows. Your Clean sheet shows 247 and Results counts 247 invoices. What do you do?",
+        "options": [
+          "Subtract 1 from the Results count by hand",
+          "Find the duplicate your rule missed, fix the rule in Clean and log it",
+          "Delete one row from Raw",
+          "Report 247 and mention it in the limits"
+        ],
+        "explain": "Expected 250 - 4 = 246, so one duplicate got through. The rule must be fixed so the next rerun works, and the change logged. Hand edits and editing Raw break reproducibility."
+      }
+    },
+    {
+      "id": "college-11",
+      "week": 3,
+      "tier": "college",
+      "skill": "Spot a short range",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 3,
+      "en": {
+        "q": "An AI formula =SUMIFS(H2:H50,D2:D50,\"Notebook\") is used on data that runs to row 200. What is the fault?",
+        "options": [
+          "SUMIFS cannot take two ranges",
+          "\"Notebook\" must be in capitals",
+          "The formula needs a pivot table",
+          "The ranges stop at row 50, so later rows are left out"
+        ],
+        "explain": "The formula runs without an error but answers a smaller question. Extend the ranges (or use a table) and check against a pivot."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "An AI formula =SUMIFS(H2:H50,D2:D50,\"Notebook\") is used on data that runs to row 200. What is the fault?",
+        "options": [
+          "SUMIFS cannot take two ranges",
+          "\"Notebook\" must be in capitals",
+          "The formula needs a pivot table",
+          "The ranges stop at row 50, so later rows are left out"
+        ],
+        "explain": "The formula runs without an error but answers a smaller question. Extend the ranges (or use a table) and check against a pivot."
+      }
+    },
+    {
+      "id": "professional-11",
+      "week": 3,
+      "tier": "professional",
+      "skill": "Absolute references",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "Cell D2 holds =C2*B1, where B1 is the tax rate, and you copy it down. Row 3 becomes =C3*B2. What is the fix?",
+        "options": [
+          "Retype each row by hand",
+          "Write =C2*$B$1 so the rate cell stays fixed when copied",
+          "Move the tax rate to column C",
+          "Delete the formula"
+        ],
+        "explain": "A relative reference moves when copied. $B$1 stays fixed, so every row uses the same tax rate cell."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Cell D2 holds =C2*B1, where B1 is the tax rate, and you copy it down. Row 3 becomes =C3*B2. What is the fix?",
+        "options": [
+          "Retype each row by hand",
+          "Write =C2*$B$1 so the rate cell stays fixed when copied",
+          "Move the tax rate to column C",
+          "Delete the formula"
+        ],
+        "explain": "A relative reference moves when copied. $B$1 stays fixed, so every row uses the same tax rate cell."
+      }
+    },
+    {
+      "id": "college-12",
+      "week": 5,
+      "tier": "college",
+      "skill": "Define a duplicate",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 3,
+      "en": {
+        "q": "Invoice 1042 has two lines, one for item N-01 and one for item P-02. Your rule says a duplicate has the same invoice_no and the same item_code. Is this a duplicate?",
+        "options": [
+          "Yes, because the invoice number repeats",
+          "Yes, because the date is the same",
+          "It cannot be decided",
+          "No, the item codes differ, so these are two real lines"
+        ],
+        "explain": "One invoice can have many item lines. Only a row that repeats both the invoice number and the item code is a duplicate."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Invoice 1042 has two lines, one for item N-01 and one for item P-02. Your rule says a duplicate has the same invoice_no and the same item_code. Is this a duplicate?",
+        "options": [
+          "Yes, because the invoice number repeats",
+          "Yes, because the date is the same",
+          "It cannot be decided",
+          "No, the item codes differ, so these are two real lines"
+        ],
+        "explain": "One invoice can have many item lines. Only a row that repeats both the invoice number and the item code is a duplicate."
+      }
+    },
+    {
+      "id": "professional-12",
+      "week": 5,
+      "tier": "professional",
+      "skill": "Write a change log entry",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 2,
+      "en": {
+        "q": "Which change-log entry is the most useful?",
+        "options": [
+          "Cleaned the data",
+          "Fixed some duplicates",
+          "Removed 6 duplicate rows (same invoice_no and item_code), 200 rows down to 194, because the file was imported twice",
+          "Data is better now"
+        ],
+        "explain": "A good entry says what changed, how many rows, and why, so another person can repeat and check the step."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Which change-log entry is the most useful?",
+        "options": [
+          "Cleaned the data",
+          "Fixed some duplicates",
+          "Removed 6 duplicate rows (same invoice_no and item_code), 200 rows down to 194, because the file was imported twice",
+          "Data is better now"
+        ],
+        "explain": "A good entry says what changed, how many rows, and why, so another person can repeat and check the step."
+      }
+    },
+    {
+      "id": "college-13",
+      "week": 6,
+      "tier": "college",
+      "skill": "Chart axis",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "A bar chart compares ₹92,000 and ₹95,000 but its axis starts at 90,000, so the second bar looks twice as tall. What is the fix?",
+        "options": [
+          "Make the chart larger",
+          "Start the axis at zero",
+          "Remove the labels",
+          "Add more colours"
+        ],
+        "explain": "A truncated axis exaggerates small gaps. Bars should start at zero so their heights match their values."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "A bar chart compares ₹92,000 and ₹95,000 but its axis starts at 90,000, so the second bar looks twice as tall. What is the fix?",
+        "options": [
+          "Make the chart larger",
+          "Start the axis at zero",
+          "Remove the labels",
+          "Add more colours"
+        ],
+        "explain": "A truncated axis exaggerates small gaps. Bars should start at zero so their heights match their values."
+      }
+    },
+    {
+      "id": "professional-13",
+      "week": 6,
+      "tier": "professional",
+      "skill": "Average or median",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 3,
+      "en": {
+        "q": "Nine customers spend ₹100 each and one spends ₹10,000. Which number better describes a typical customer?",
+        "options": [
+          "The average, ₹1,090",
+          "The total, ₹10,900",
+          "The highest, ₹10,000",
+          "The median, ₹100"
+        ],
+        "explain": "One big spender pulls the average up. The median shows what a typical customer spends, and you show both."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Nine customers spend ₹100 each and one spends ₹10,000. Which number better describes a typical customer?",
+        "options": [
+          "The average, ₹1,090",
+          "The total, ₹10,900",
+          "The highest, ₹10,000",
+          "The median, ₹100"
+        ],
+        "explain": "One big spender pulls the average up. The median shows what a typical customer spends, and you show both."
+      }
+    },
+    {
+      "id": "college-14",
+      "week": 8,
+      "tier": "college",
+      "skill": "Handle a new category",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 0,
+      "en": {
+        "q": "At review the trainer adds a month with a new category \"Gift items\", and your Results sheet misses it. What is the best response?",
+        "options": [
+          "Update the category handling in the Clean sheet so it flows through, record it in the change log and rerun",
+          "Type the missing numbers into Results by hand",
+          "Delete the new rows",
+          "Tell the reviewer the data is wrong"
+        ],
+        "explain": "A repeatable workbook handles new data through formulas or recorded steps. Hand edits vanish next month and hide the problem."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "At review the trainer adds a month with a new category \"Gift items\", and your Results sheet misses it. What is the best response?",
+        "options": [
+          "Update the category handling in the Clean sheet so it flows through, record it in the change log and rerun",
+          "Type the missing numbers into Results by hand",
+          "Delete the new rows",
+          "Tell the reviewer the data is wrong"
+        ],
+        "explain": "A repeatable workbook handles new data through formulas or recorded steps. Hand edits vanish next month and hide the problem."
+      }
+    },
+    {
+      "id": "professional-14",
+      "week": 8,
+      "tier": "professional",
+      "skill": "Disclose AI use",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "answer": 1,
+      "en": {
+        "q": "Which AI-use disclosure is best in the owner report?",
+        "options": [
+          "AI was used",
+          "AI drafted two formulas and the wording of the summary; I checked the formulas against a pivot table and verified every number against the sheet",
+          "No AI was used",
+          "The AI is always correct"
+        ],
+        "explain": "A disclosure names which steps AI helped with and how you checked them, so the owner knows what was verified."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-24; English copy in the Tamil slot by design for this tier",
+      "ta": {
+        "q": "Which AI-use disclosure is best in the owner report?",
+        "options": [
+          "AI was used",
+          "AI drafted two formulas and the wording of the summary; I checked the formulas against a pivot table and verified every number against the sheet",
+          "No AI was used",
+          "The AI is always correct"
+        ],
+        "explain": "A disclosure names which steps AI helped with and how you checked them, so the owner knows what was verified."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "XLOOKUP function (Microsoft Support)",
+      "url": "https://support.microsoft.com/en-us/office/xlookup-function-b7fd680e-6d10-43e6-84f9-88eae8bf5929",
+      "checked": "2026-10-22"
+    },
+    {
+      "title": "SELECT statement syntax (SQLite documentation)",
+      "url": "https://www.sqlite.org/lang_select.html",
+      "checked": "2026-10-22"
+    }
+  ],
+  "reviewActions": [
+    {
+      "action": "Owner decision: the trainer must build the synthetic files (sales_sample.csv 60 rows, sales_200.csv about 200 rows with some invoices on 2 or 3 lines, items.csv 25 rows with one repeated item_code, a month-5 file, a review file, monthly_12.csv and an answer key). The 12-month series in week 6 does not match a 4-month sales file; confirm the monthly file is a separate summary.",
+      "status": "Expert review pending",
+      "priority": "Medium",
+      "responsible": "Owner / Academic Lead"
+    },
+    {
+      "action": "Owner decision: keep SQLite only (DB Browser) or add one real database tool, and say plainly that SQLite is for learning. Decide whether the course stays spreadsheet and SQL only (no Python or Power BI).",
+      "status": "Expert review pending",
+      "priority": "Medium",
+      "responsible": "Owner / Academic Lead"
+    },
+    {
+      "action": "Owner decision: the entry check named in the prerequisites does not exist yet; build it, and let learners who already know SUMIFS and SQL skip to week 5.",
+      "status": "Expert review pending",
+      "priority": "Medium",
+      "responsible": "Owner / Academic Lead"
+    },
+    {
+      "action": "NEEDS-EXPERT: any GST or tax treatment; only a typed rate cell appears in professional-6. Only 2 sources, both tool docs; add a source for the data-quality and misleading-chart claims.",
+      "status": "Expert review pending",
+      "priority": "Medium",
+      "responsible": "Owner / Academic Lead"
+    },
+    {
+      "action": "Week 4 jumps from no SQL to SELECT, WHERE, GROUP BY and JOIN in 8 hours; consider splitting SELECT, WHERE and GROUP BY first, then JOIN.",
+      "status": "Expert review pending",
+      "priority": "Medium",
+      "responsible": "Owner / Academic Lead"
+    }
+  ]
+}

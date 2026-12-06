@@ -1,5 +1,7 @@
+import {proposedAICourses} from './proposed-ai-courses';
+// PUBLIC course data. Contains NO fee fields: fees are internal and live in lib/course-fees.seed.ts (server-only) and the course_fees table.
 // Source: TCPS_Programme_Fees.xlsx, version 6, 7 October 2026. Proposed week counts use 4 teaching weeks/month and 48/year; staff must approve the calendar.
-export const catalogue = [
+const existingCatalogue = [
   {
     "id": "dca",
     "title": "DCA - Diploma in Computer Applications",
@@ -97,7 +99,7 @@ export const catalogue = [
   },
   {
     "id": "doas",
-    "title": "DOAS - Diploma in Accounting Software",
+    "title": "DOAS - Diploma in Office Automation & Accounting Software",
     "category": "Diploma Courses",
     "duration": "6 months · 240 training hrs",
     "hours": 240,
@@ -466,8 +468,8 @@ export const catalogue = [
     "id": "tally-prime-gst",
     "title": "Tally Prime + GST",
     "category": "Accounting",
-    "duration": "2 months · 96 training hrs",
-    "hours": 96,
+    "duration": "2 months · 100 training hrs",
+    "hours": 100,
     "weeks": 8,
     "summary": "Accounting fundamentals, TallyPrime vouchers, GST examples, inventory and reconciliation.",
     "topics": [
@@ -480,7 +482,7 @@ export const catalogue = [
   },
   {
     "id": "advanced-excel-power-bi",
-    "title": "Advanced Excel + Power BI",
+    "title": "Advanced Excel, Power BI & Business Reporting",
     "category": "Accounting",
     "duration": "2 months · 96 training hrs",
     "hours": 96,
@@ -498,15 +500,15 @@ export const catalogue = [
     "id": "business-accounting",
     "title": "Business Accounting",
     "category": "Accounting",
-    "duration": "4 months · 192 training hrs",
-    "hours": 192,
-    "weeks": 16,
-    "summary": "Accounting concepts, TallyPrime, GST, TDS/TCS examples, receivables/payables, bank reconciliation and financial reporting.",
+    "duration": "4.5 months · 180 training hrs",
+    "hours": 180,
+    "weeks": 18,
+    "summary": "Accounting concepts, TallyPrime, GST, TDS examples, receivables/payables, bank reconciliation and financial reporting.",
     "topics": [
       "Accounting concepts",
       "TallyPrime",
       "GST",
-      "TDS/TCS examples",
+      "TDS examples",
       "receivables/payables",
       "bank reconciliation",
       "financial reporting"
@@ -514,9 +516,9 @@ export const catalogue = [
   },
   {
     "id": "core-java-foundation",
-    "title": "Core Java Foundation",
+    "title": "Core Java — Beginner",
     "category": "Programming",
-    "duration": "10 weeks · 72 training hrs",
+    "duration": "2.5 months · 72 training hrs",
     "hours": 72,
     "weeks": 10,
     "summary": "Programming logic, Java syntax, OOP, arrays, strings, exceptions, collections, file handling, debugging and a mini-project.",
@@ -535,9 +537,9 @@ export const catalogue = [
   },
   {
     "id": "c-c-foundation",
-    "title": "C & C++ Foundation",
+    "title": "C & C++ — Beginner",
     "category": "Programming",
-    "duration": "10 weeks · 72 training hrs",
+    "duration": "2.5 months · 72 training hrs",
     "hours": 72,
     "weeks": 10,
     "summary": "Programming logic, C fundamentals, functions, arrays and pointers; C++ OOP, file basics, debugging and a mini-project.",
@@ -554,9 +556,9 @@ export const catalogue = [
   },
   {
     "id": "python-foundation-programming-foundation-with-python",
-    "title": "Python foundation - Programming Foundation with Python",
+    "title": "Python — Beginner",
     "category": "Programming",
-    "duration": "8 weeks · 48 training hrs",
+    "duration": "2 months · 48 training hrs",
     "hours": 48,
     "weeks": 8,
     "summary": "Programming logic, Python variables, conditions, loops, functions, debugging and small projects.",
@@ -574,7 +576,7 @@ export const catalogue = [
     "id": "advanced-java-backend-development",
     "title": "Advanced Java - Backend Development",
     "category": "Programming",
-    "duration": "12 weeks · 120 training hrs",
+    "duration": "3 months · 120 training hrs",
     "hours": 120,
     "weeks": 12,
     "summary": "Requires Core Java: JDBC/SQL, Servlet/JSP basics, Spring Boot, REST APIs, JPA/Hibernate, Git/Maven, testing and a backend project.",
@@ -593,7 +595,7 @@ export const catalogue = [
     "id": "advanced-c-c",
     "title": "Advanced C & C++",
     "category": "Programming",
-    "duration": "8 weeks · 80 training hrs",
+    "duration": "2 months · 80 training hrs",
     "hours": 80,
     "weeks": 8,
     "summary": "Requires C/C++ basics: pointers/memory, data structures, algorithms, modern C++ STL/templates, smart pointers, debugging and a project.",
@@ -611,7 +613,7 @@ export const catalogue = [
     "id": "core-advanced-java-combined-programme",
     "title": "Core + Advanced Java (Combined Programme)",
     "category": "Programming",
-    "duration": "22 weeks · 192 training hrs",
+    "duration": "5.5 months · 192 training hrs",
     "hours": 192,
     "weeks": 22,
     "summary": "Core Java fundamentals and OOP, then SQL, Spring Boot, REST APIs, JPA/Hibernate, testing and a backend project.",
@@ -628,17 +630,17 @@ export const catalogue = [
   },
   {
     "id": "java-full-stack-ai",
-    "title": "Java Full Stack + AI",
+    "title": "Java Full Stack Development with AI",
     "category": "Programming",
     "duration": "6 months · 312 training hrs",
     "hours": 312,
     "weeks": 24,
-    "summary": "Java, Spring Boot, SQL, React or Angular, REST APIs, testing, deployment and reviewed AI-assisted coding.",
+    "summary": "Java, Spring Boot, SQL, React (with an Angular orientation), REST APIs, testing, deployment and reviewed AI-assisted coding.",
     "topics": [
       "Java",
       "Spring Boot",
       "SQL",
-      "React or Angular",
+      "React (with an Angular orientation)",
       "REST APIs",
       "testing",
       "deployment",
@@ -647,9 +649,9 @@ export const catalogue = [
   },
   {
     "id": "c-c-foundation-advanced-combined-programme",
-    "title": "C & C++ Foundation + Advanced (Combined Programme)",
+    "title": "C & C++ — Beginner to Advanced (Combined Programme)",
     "category": "Programming",
-    "duration": "18 weeks · 152 training hrs",
+    "duration": "4.5 months · 152 training hrs",
     "hours": 152,
     "weeks": 18,
     "summary": "C/C++ fundamentals and OOP, then memory management, data structures, algorithms, STL/templates, debugging and a project.",
@@ -666,7 +668,7 @@ export const catalogue = [
   },
   {
     "id": "python-full-stack-genai",
-    "title": "Python Full Stack + GenAI",
+    "title": "Python Full Stack Development with AI",
     "category": "Programming",
     "duration": "6 months · 312 training hrs",
     "hours": 312,
@@ -724,11 +726,11 @@ export const catalogue = [
   },
   {
     "id": "computer-basics",
-    "title": "Basics - Computer Basics & Digital Confidence",
+    "title": "Computer Basics & Digital Confidence",
     "category": "Other Courses",
-    "duration": "4 weeks · 30 training hrs",
-    "hours": 30,
-    "weeks": 4,
+    "duration": "1.5 months · 60 training hrs",
+    "hours": 60,
+    "weeks": 6,
     "summary": "Computer use, files and folders, typing, internet, email, PDFs and digital safety.",
     "topics": [
       "Computer use",
@@ -743,36 +745,18 @@ export const catalogue = [
   },
   {
     "id": "office-office-skills-word-excel-powerpoint",
-    "title": "Office - Office Skills: Word, Excel & PowerPoint",
+    "title": "Office Productivity: Word, Excel & PowerPoint",
     "category": "Other Courses",
-    "duration": "8 weeks · 48 training hrs",
+    "duration": "2 months · 48 training hrs",
     "hours": 48,
     "weeks": 8,
-    "summary": "Word documents, Excel formulas and worksheets, PowerPoint presentations and checked AI assistance.",
+    "summary": "Create professional Word documents, Excel worksheets and PowerPoint presentations. A beginner bridge covers computer, file and email basics before the eight-week programme.",
     "topics": [
       "Word documents",
       "Excel formulas",
       "worksheets",
       "PowerPoint presentations",
       "checked AI assistance"
-    ]
-  },
-  {
-    "id": "complete-beginner-complete-beginner-office-programme",
-    "title": "Complete beginner - Complete Beginner Office Programme",
-    "category": "Other Courses",
-    "duration": "12 weeks · 78 training hrs",
-    "hours": 78,
-    "weeks": 12,
-    "summary": "Computer basics, internet and email, Word, Excel, PowerPoint and a practical office project.",
-    "topics": [
-      "Computer basics",
-      "internet",
-      "email",
-      "Word",
-      "Excel",
-      "PowerPoint",
-      "a practical office project"
     ]
   },
   {
@@ -795,18 +779,19 @@ export const catalogue = [
   },
   {
     "id": "generative-ai",
-    "title": "Generative AI",
+    "title": "Applied Generative AI with Python",
     "category": "Other Courses",
-    "duration": "2 months · 96 training hrs",
-    "hours": 96,
-    "weeks": 8,
-    "summary": "AI prompting, workflow automation, output evaluation, privacy, API integration and a practical AI project.",
+    "duration": "2.5 months · 120 training hrs",
+    "hours": 120,
+    "weeks": 10,
+    "summary": "Prompting, model APIs with validated output, retrieval over your own documents, evaluation, tools with human approval, AI safety and a practical AI project.",
     "topics": [
-      "AI prompting",
-      "workflow automation",
+      "prompting",
+      "model APIs",
+      "retrieval",
       "output evaluation",
-      "privacy",
-      "API integration",
+      "tools with human approval",
+      "AI safety and privacy",
       "a practical AI project"
     ]
   },
@@ -866,42 +851,44 @@ export const catalogue = [
     "duration": "5 months · 240 training hrs",
     "hours": 240,
     "weeks": 20,
-    "summary": "Python, statistics, data preparation, machine-learning models, evaluation and practical projects.",
+    "summary": "For learners who already know Python and basic statistics: the machine-learning workflow, neural networks, computer vision, language models, forecasting, and deploying a tested model behind an API. Data Science first, or the same grounding, is the best preparation.",
     "topics": [
-      "Python",
-      "statistics",
-      "data preparation",
-      "machine-learning models",
-      "evaluation",
-      "practical projects"
+      "machine-learning workflow",
+      "neural networks",
+      "computer vision",
+      "language models",
+      "forecasting",
+      "model deployment and monitoring",
+      "portfolio project"
     ]
   },
   {
     "id": "data-analytics-power-bi",
-    "title": "Data Analytics + Power BI",
+    "title": "Applied Data Analytics & Business Intelligence",
     "category": "Other Courses",
-    "duration": "4 months · 192 training hrs",
-    "hours": 192,
-    "weeks": 16,
-    "summary": "Excel, SQL, data cleaning, Power BI, dashboards, visualisation and business reporting.",
+    "duration": "3 months · 90 training hrs",
+    "hours": 90,
+    "weeks": 12,
+    "summary": "Excel, SQL, Power Query, Power BI, DAX, interactive dashboards and AI-assisted business reporting, finishing with a portfolio project.",
     "topics": [
       "Excel",
       "SQL",
-      "data cleaning",
+      "Power Query",
       "Power BI",
+      "DAX",
       "dashboards",
-      "visualisation",
+      "data storytelling",
       "business reporting"
     ]
   },
   {
     "id": "data-science",
-    "title": "Data Science",
+    "title": "Applied Data Science & Machine Learning Systems",
     "category": "Other Courses",
     "duration": "6 months · 312 training hrs",
     "hours": 312,
     "weeks": 24,
-    "summary": "Python, SQL, statistics, data analysis, machine learning, evaluation and a reproducible capstone.",
+    "summary": "Python, SQL, statistics, data analysis, machine learning, evaluation and a reproducible portfolio project.",
     "topics": [
       "Python",
       "SQL",
@@ -909,7 +896,7 @@ export const catalogue = [
       "data analysis",
       "machine learning",
       "evaluation",
-      "a reproducible capstone"
+      "a reproducible portfolio project"
     ]
   },
   {
@@ -938,7 +925,7 @@ export const catalogue = [
     "id": "soft-skills-career-development",
     "title": "Soft Skills & Career Development",
     "category": "Other Courses",
-    "duration": "8 weeks · 60 training hrs",
+    "duration": "2 months · 60 training hrs",
     "hours": 60,
     "weeks": 8,
     "summary": "Communication, confidence and personality development, presentations, group discussion, teamwork, professional email and workplace etiquette.",
@@ -957,7 +944,7 @@ export const catalogue = [
     "id": "resume-building",
     "title": "Resume Building",
     "category": "Other Courses",
-    "duration": "6 hrs total · 4 guided + 2 practice",
+    "duration": "1 week",
     "hours": 6,
     "weeks": 1,
     "summary": "Resume structure, relevant achievements, ATS-friendly formatting and personal resume review.",
@@ -972,7 +959,7 @@ export const catalogue = [
     "id": "software-job-readiness-interview-training",
     "title": "Software Job Readiness & Interview Training",
     "category": "Other Courses",
-    "duration": "12 weeks · 144 training hrs",
+    "duration": "3 months · 144 training hrs",
     "hours": 144,
     "weeks": 12,
     "summary": "Basic coding required. Skill-gap assessment, one Java/Python/MERN track, coding/SQL practice, a reviewed software project, testing/deployment, communication, soft skills, resume and six mock interviews.",
@@ -990,16 +977,18 @@ export const catalogue = [
   },
   {
     "id": "ai-mock-interview",
-    "title": "AI Mock Interview",
+    "title": "AI Mock Interview Workshop",
     "category": "Other Courses",
-    "duration": "2 sessions · 2 hrs total",
+    "duration": "1 week",
     "hours": 2,
     "weeks": 1,
-    "summary": "Two AI-supported mock interview sessions, response review and human feedback.",
+    "summary": "A single 2-hour workshop: two AI-supported mock interviews, response review and human feedback.",
     "topics": [
-      "Two AI-supported mock interview sessions",
+      "Two AI-supported mock interviews in one workshop",
       "response review",
       "human feedback"
     ]
   }
 ] as const;
+
+export const catalogue = [...existingCatalogue, ...proposedAICourses] as const;

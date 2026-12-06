@@ -1,0 +1,693 @@
+[
+ {
+  "lessonRef": "M3-L08",
+  "style": "sql_analysis",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Read a CASE banding query",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "How many sales lines does the query place in the 'High' band?",
+   "scenario": "SELECT band, COUNT(*) AS lines\nFROM (\n  SELECT CASE\n           WHEN discount_pct >= 10 THEN 'High'\n           WHEN discount_pct >= 5 THEN 'Medium'\n           WHEN discount_pct > 0 THEN 'Low'\n           ELSE 'None'\n         END AS band\n  FROM sales\n) t\nGROUP BY band;",
+   "options": [
+    "{{sqln:q3b_ge5_lines}}",
+    "{{sqln:q3b_high_disc_lines}}",
+    "{{sqln:q3b_eq10_lines}}",
+    "{{sqln:q3b_lines_ge15}}"
+   ],
+   "explain": "'High' means discount_pct of 10 or more, so lines with 10% and 15% discounts both fall in it. The result is {{sqln:q3b_high_disc_lines}}. {{sqln:q3b_ge5_lines}} is every line with 5% or more (High and Medium together). {{sqln:q3b_eq10_lines}} counts only exactly 10%, forgetting the 15% lines. {{sqln:q3b_lines_ge15}} counts only the 15% lines.",
+   "hint": "Check which discount values satisfy the first WHEN."
+  },
+  "ta": {
+   "q": "இந்த query எத்தனை sales lines-ஐ 'High' band-இல் வைக்கிறது?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT band, COUNT(*) AS lines\nFROM (\n  SELECT CASE\n           WHEN discount_pct >= 10 THEN 'High'\n           WHEN discount_pct >= 5 THEN 'Medium'\n           WHEN discount_pct > 0 THEN 'Low'\n           ELSE 'None'\n         END AS band\n  FROM sales\n) t\nGROUP BY band;",
+   "options": [
+    "{{sqln:q3b_ge5_lines}}",
+    "{{sqln:q3b_high_disc_lines}}",
+    "{{sqln:q3b_eq10_lines}}",
+    "{{sqln:q3b_lines_ge15}}"
+   ],
+   "explain": "'High' என்றால் discount_pct 10 அல்லது அதற்கு மேல்; எனவே 10% மற்றும் 15% discount lines இரண்டும் இதில் வரும். விடை {{sqln:q3b_high_disc_lines}}. {{sqln:q3b_ge5_lines}} என்பது 5% அல்லது அதற்கு மேல் உள்ள எல்லா lines (High + Medium). {{sqln:q3b_eq10_lines}} சரியாக 10% மட்டும் எண்ணுகிறது; 15% lines விடுபடுகின்றன. {{sqln:q3b_lines_ge15}} 15% lines மட்டும்.",
+   "hint": "முதல் WHEN-ஐ எந்த discount மதிப்புகள் பூர்த்தி செய்கின்றன என்று பாருங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M3-L08",
+  "style": "concept",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Find the CASE ordering bug",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "The analyst expected a 'High' row, but the output has only 'Low' and 'None'. What is the cause?",
+   "scenario": "SELECT CASE\n         WHEN discount_pct > 0 THEN 'Low'\n         WHEN discount_pct >= 10 THEN 'High'\n         ELSE 'None'\n       END AS band,\n       COUNT(*) AS lines\nFROM sales\nGROUP BY 1;",
+   "options": [
+    "ELSE must be written before the WHEN branches, otherwise CASE ignores the later conditions.",
+    "GROUP BY 1 cannot refer to a CASE expression, so the High group is dropped.",
+    "CASE checks the WHEN branches from top to bottom and stops at the first true one, so every discount of 10 or more already matched > 0.",
+    "CASE compares only text, so the numeric tests in the second WHEN never become true."
+   ],
+   "explain": "A CASE expression returns the result of the first WHEN that is true. A 15% discount satisfies discount_pct > 0, so it becomes 'Low' and the High test is never reached. Put the strictest condition first (>= 10, then > 0). GROUP BY 1 on an expression is valid, ELSE always goes last, and CASE works with numbers.",
+   "hint": "Think about which WHEN a line with discount 15 reaches first."
+  },
+  "ta": {
+   "q": "Analyst 'High' row எதிர்பார்த்தார்; ஆனால் output-இல் 'Low' மற்றும் 'None' மட்டுமே உள்ளன. காரணம் என்ன?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT CASE\n         WHEN discount_pct > 0 THEN 'Low'\n         WHEN discount_pct >= 10 THEN 'High'\n         ELSE 'None'\n       END AS band,\n       COUNT(*) AS lines\nFROM sales\nGROUP BY 1;",
+   "options": [
+    "ELSE-ஐ WHEN-களுக்கு முன்னால் எழுத வேண்டும்; இல்லையெனில் CASE பின்னால் உள்ள conditions-ஐ புறக்கணிக்கும்.",
+    "GROUP BY 1 என்று CASE expression-ஐக் குறிக்க முடியாது; அதனால் High group விடுபடுகிறது.",
+    "CASE, WHEN-களை மேலிருந்து கீழாகச் சோதித்து முதல் true-இலேயே நின்றுவிடும்; discount 10 அல்லது அதற்கு மேல் உள்ள எல்லாம் ஏற்கெனவே > 0 என்பதில் பொருந்திவிடுகின்றன.",
+    "CASE text-ஐ மட்டுமே ஒப்பிடும்; அதனால் இரண்டாவது WHEN-இல் உள்ள எண் சோதனை ஒருபோதும் true ஆகாது."
+   ],
+   "explain": "CASE expression முதலில் true ஆகும் WHEN-இன் முடிவைத் தரும். 15% discount, discount_pct > 0 என்பதைப் பூர்த்தி செய்வதால் அது 'Low' ஆகிவிடுகிறது; High சோதனைக்கு வரவே இல்லை. கடுமையான condition-ஐ முதலில் வையுங்கள் (>= 10, பிறகு > 0). Expression-க்கு GROUP BY 1 பயன்படுத்தலாம்; ELSE எப்போதும் கடைசியில்; CASE எண்களிலும் வேலை செய்யும்.",
+   "hint": "discount 15 உள்ள line முதலில் எந்த WHEN-ஐ அடையும் என்று யோசியுங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M3-L08",
+  "style": "sql_analysis",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Debug COUNT over a CASE with ELSE 0",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 3,
+  "en": {
+   "q": "The analyst wants the number of Electronics lines. What does this query actually return?",
+   "scenario": "SELECT COUNT(CASE WHEN p.category = 'Electronics' THEN 1 ELSE 0 END) AS electronics_lines\nFROM sales s\nJOIN products p ON p.product_id = s.product_id;",
+   "options": [
+    "{{sqln:q3b_elec_lines}}",
+    "{{sqln:q3b_nonelec_lines}}",
+    "{{sqln:q3b_elec_distinct_products_sold}}",
+    "{{sqln:q3b_count_case_else0}}"
+   ],
+   "explain": "COUNT counts every non-NULL value. The CASE returns 1 or 0, never NULL, so every one of the {{sqln:q3b_count_case_else0}} lines is counted. The Electronics figure {{sqln:q3b_elec_lines}} would need either SUM(CASE ... THEN 1 ELSE 0 END) or COUNT(CASE ... THEN 1 END) with no ELSE. {{sqln:q3b_nonelec_lines}} is the non-Electronics lines and {{sqln:q3b_elec_distinct_products_sold}} is the number of different Electronics products sold.",
+   "hint": "Does COUNT skip zeros, or only NULLs?"
+  },
+  "ta": {
+   "q": "Analyst-க்கு Electronics lines எண்ணிக்கை வேண்டும். இந்த query உண்மையில் என்ன தருகிறது?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT COUNT(CASE WHEN p.category = 'Electronics' THEN 1 ELSE 0 END) AS electronics_lines\nFROM sales s\nJOIN products p ON p.product_id = s.product_id;",
+   "options": [
+    "{{sqln:q3b_elec_lines}}",
+    "{{sqln:q3b_nonelec_lines}}",
+    "{{sqln:q3b_elec_distinct_products_sold}}",
+    "{{sqln:q3b_count_case_else0}}"
+   ],
+   "explain": "COUNT, NULL அல்லாத ஒவ்வொரு மதிப்பையும் எண்ணும். இங்கே CASE 1 அல்லது 0 தருகிறது; NULL வருவதே இல்லை; எனவே {{sqln:q3b_count_case_else0}} lines அனைத்தும் எண்ணப்படுகின்றன. Electronics எண்ணிக்கை {{sqln:q3b_elec_lines}} பெற SUM(CASE ... THEN 1 ELSE 0 END) அல்லது ELSE இல்லாத COUNT(CASE ... THEN 1 END) வேண்டும். {{sqln:q3b_nonelec_lines}} என்பது Electronics அல்லாத lines; {{sqln:q3b_elec_distinct_products_sold}} என்பது விற்ற வெவ்வேறு Electronics products.",
+   "hint": "COUNT பூஜ்யத்தைத் தவிர்க்குமா, NULL-ஐ மட்டுமா?"
+  }
+ },
+ {
+  "lessonRef": "M3-L08",
+  "style": "sql_analysis",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Spot the = NULL comparison",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 0,
+  "en": {
+   "q": "The manager wants sales lines that were never returned. What does this query return?",
+   "scenario": "SELECT COUNT(*) AS lines_without_return\nFROM sales s\nLEFT JOIN returns r ON r.sale_id = s.sale_id\nWHERE r.refund_amount = NULL;",
+   "options": [
+    "{{sqln:q3b_eq_null_lines}}",
+    "{{sqln:q3b_is_null_lines}}",
+    "{{sqln:q3b_return_rows}}",
+    "{{n:rows.sales}}"
+   ],
+   "explain": "Any comparison with NULL using = gives unknown, never true, so WHERE removes every row and the count is {{sqln:q3b_eq_null_lines}}. The correct test is r.refund_amount IS NULL, which returns {{sqln:q3b_is_null_lines}} (all lines minus the {{sqln:q3b_return_rows}} returned ones). {{n:rows.sales}} would be all lines with no filter.",
+   "hint": "Can NULL be equal to anything, even NULL?"
+  },
+  "ta": {
+   "q": "Manager-க்கு ஒருபோதும் return ஆகாத sales lines வேண்டும். இந்த query என்ன தருகிறது?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT COUNT(*) AS lines_without_return\nFROM sales s\nLEFT JOIN returns r ON r.sale_id = s.sale_id\nWHERE r.refund_amount = NULL;",
+   "options": [
+    "{{sqln:q3b_eq_null_lines}}",
+    "{{sqln:q3b_is_null_lines}}",
+    "{{sqln:q3b_return_rows}}",
+    "{{n:rows.sales}}"
+   ],
+   "explain": "NULL-உடன் = பயன்படுத்தினால் முடிவு unknown; ஒருபோதும் true ஆகாது; எனவே WHERE எல்லா rows-ஐயும் நீக்கி count {{sqln:q3b_eq_null_lines}} ஆகும். சரியான சோதனை r.refund_amount IS NULL; அது {{sqln:q3b_is_null_lines}} தரும் (மொத்த lines - return ஆன {{sqln:q3b_return_rows}}). {{n:rows.sales}} என்பது filter இல்லாத மொத்த lines.",
+   "hint": "NULL எதற்காவது சமமாக இருக்க முடியுமா, NULL-க்கே கூட?"
+  }
+ },
+ {
+  "lessonRef": "M3-L08",
+  "style": "calculation",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "AVG with NULLs versus COALESCE",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "What does a2 show, the average refund per sales line across all {{n:rows.sales}} lines?",
+   "scenario": "SELECT AVG(r.refund_amount) AS a1,\n       AVG(COALESCE(r.refund_amount, 0)) AS a2\nFROM sales s\nLEFT JOIN returns r ON r.sale_id = s.sale_id;",
+   "options": [
+    "{{sqlinr:q3b_avg_refund_returned}}",
+    "{{sqlinr:q3b_refund_per_order}}",
+    "{{sqlinr:q3b_avg_refund_all_lines}}",
+    "{{sqlinr:q3b_refund_per_noreturn}}"
+   ],
+   "explain": "COALESCE turns the NULL refunds of unreturned lines into 0, so AVG divides the total refunds by all {{n:rows.sales}} lines and gives {{sqlinr:q3b_avg_refund_all_lines}}. a1 skips the NULLs and averages only the {{n:returns.count}} returned lines: {{sqlinr:q3b_avg_refund_returned}}. {{sqlinr:q3b_refund_per_order}} divides total refunds by the number of orders, and {{sqlinr:q3b_refund_per_noreturn}} wrongly divides by the lines that were not returned.",
+   "hint": "Which rows does AVG count once the NULLs are replaced by 0?"
+  },
+  "ta": {
+   "q": "a2 என்ன காட்டுகிறது, அதாவது மொத்தம் {{n:rows.sales}} sales lines முழுவதிலும் ஒரு line-க்கான சராசரி refund?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT AVG(r.refund_amount) AS a1,\n       AVG(COALESCE(r.refund_amount, 0)) AS a2\nFROM sales s\nLEFT JOIN returns r ON r.sale_id = s.sale_id;",
+   "options": [
+    "{{sqlinr:q3b_avg_refund_returned}}",
+    "{{sqlinr:q3b_refund_per_order}}",
+    "{{sqlinr:q3b_avg_refund_all_lines}}",
+    "{{sqlinr:q3b_refund_per_noreturn}}"
+   ],
+   "explain": "COALESCE, return ஆகாத lines-இன் NULL refund-ஐ 0 ஆக்குவதால், AVG மொத்த refund-ஐ எல்லா {{n:rows.sales}} lines-ஆல் வகுத்து {{sqlinr:q3b_avg_refund_all_lines}} தருகிறது. a1 NULL-ஐத் தவிர்த்து return ஆன {{n:returns.count}} lines-இன் சராசரியை மட்டும் தருகிறது: {{sqlinr:q3b_avg_refund_returned}}. {{sqlinr:q3b_refund_per_order}} என்பது orders எண்ணிக்கையால் வகுத்தது; {{sqlinr:q3b_refund_per_noreturn}} தவறாக return ஆகாத lines-ஆல் வகுத்தது.",
+   "hint": "NULL-கள் 0 ஆனபின் AVG எந்த rows-ஐ எண்ணுகிறது?"
+  }
+ },
+ {
+  "lessonRef": "M3-L11",
+  "style": "data_interpretation",
+  "tier": "college",
+  "type": "multi",
+  "skill": "Choose checks that verify a report",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": [
+   0,
+   2,
+   3
+  ],
+  "en": {
+   "q": "A branch performance query has run without errors. Select all that apply: which checks help verify it before it goes to the manager?",
+   "options": [
+    "Add the branch rows and compare the sum with the known company total, {{inr:all.sales}}.",
+    "Confirm the rows are sorted from highest to lowest sales, which proves the totals are right.",
+    "Count the rows: five branches should give exactly five rows.",
+    "Recompute one branch with a separate simple query and compare, for example Chennai should show {{inr:branch.Chennai.sales}}.",
+    "Accept the result because the query ran without any error message."
+   ],
+   "explain": "Verification compares the result with something already known: the grand total, the expected row count, and an independent recomputation of one branch. Sorting only changes the display order and cannot prove the sums are right, and a query can run without error and still be wrong (for example a join that multiplies rows).",
+   "hint": "A good check compares against an independent, known figure."
+  },
+  "ta": {
+   "q": "ஒரு branch performance query error இல்லாமல் ஓடியது. பொருந்துவன அனைத்தையும் தேர்ந்தெடுக்கவும்: manager-க்கு அனுப்பும் முன் அதைச் சரிபார்க்க உதவும் சோதனைகள் எவை?",
+   "options": [
+    "Branch rows-ஐக் கூட்டி, அறிந்த மொத்த company sales {{inr:all.sales}} உடன் ஒப்பிடுவது.",
+    "Rows அதிகத்திலிருந்து குறைவாக sort ஆகியிருப்பது totals சரி என்பதை நிரூபிக்கும்.",
+    "Rows எண்ணிக்கையைச் சோதிப்பது: ஐந்து branches என்றால் சரியாக ஐந்து rows.",
+    "ஒரு branch-ஐத் தனியான எளிய query-யில் மீண்டும் கணக்கிட்டு ஒப்பிடுவது; உதாரணமாக Chennai {{inr:branch.Chennai.sales}} காட்ட வேண்டும்.",
+    "Error செய்தி வராததால் முடிவை ஏற்றுக்கொள்வது."
+   ],
+   "explain": "சரிபார்ப்பு என்பது ஏற்கெனவே தெரிந்த ஒன்றுடன் ஒப்பிடுவது: மொத்தத் தொகை, எதிர்பார்க்கும் rows எண்ணிக்கை, ஒரு branch-ஐ சுயாதீனமாக மறுகணக்கிடுவது. Sort செய்வது காட்சி வரிசையை மட்டுமே மாற்றும்; அது கூட்டுத்தொகை சரி என்று நிரூபிக்காது. Error இல்லாமலும் query தவறாக இருக்கலாம் (உதா: rows-ஐப் பெருக்கும் join).",
+   "hint": "நல்ல சோதனை, தெரிந்த சுயாதீன எண்ணுடன் ஒப்பிடும்."
+  }
+ },
+ {
+  "lessonRef": "M3-L08",
+  "style": "sql_analysis",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Integer division in a ratio query",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 3,
+  "en": {
+   "q": "The analyst expected the share of orders paid by UPI. What value does upi_share show?",
+   "scenario": "SELECT COUNT(DISTINCT CASE WHEN payment_method = 'UPI' THEN order_id END)\n       / COUNT(DISTINCT order_id) AS upi_share\nFROM sales;",
+   "options": [
+    "{{sql:q3b_upi_share_pct}}",
+    "{{sql:q3b_upi_share_frac}}",
+    "{{sqln:q3b_upi_orders}}",
+    "{{sql:q3b_upi_int_ratio}}"
+   ],
+   "explain": "Both COUNT results are integers (bigint), and PostgreSQL divides two integers with integer division, discarding the fraction: {{sqln:q3b_upi_orders}} divided by {{n:all.orders}} is below 1, so the result is {{sql:q3b_upi_int_ratio}}. To get the real fraction {{sql:q3b_upi_share_frac}} multiply by 1.0 first; for the percentage {{sql:q3b_upi_share_pct}} use 100.0 * ... / .... {{sqln:q3b_upi_orders}} is only the numerator.",
+   "hint": "What does 3 / 4 give in PostgreSQL when both are integers?"
+  },
+  "ta": {
+   "q": "Analyst UPI மூலம் பணம் செலுத்திய orders-இன் பங்கை எதிர்பார்த்தார். upi_share என்ன மதிப்பைக் காட்டும்?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT COUNT(DISTINCT CASE WHEN payment_method = 'UPI' THEN order_id END)\n       / COUNT(DISTINCT order_id) AS upi_share\nFROM sales;",
+   "options": [
+    "{{sql:q3b_upi_share_pct}}",
+    "{{sql:q3b_upi_share_frac}}",
+    "{{sqln:q3b_upi_orders}}",
+    "{{sql:q3b_upi_int_ratio}}"
+   ],
+   "explain": "இரண்டு COUNT முடிவுகளும் integers (bigint); PostgreSQL இரண்டு integers-ஐ integer division மூலம் வகுத்து, தசமப் பகுதியை நீக்கிவிடும்: {{sqln:q3b_upi_orders}} / {{n:all.orders}} என்பது 1-க்குக் குறைவு; எனவே முடிவு {{sql:q3b_upi_int_ratio}}. உண்மையான பின்னம் {{sql:q3b_upi_share_frac}} பெற முதலில் 1.0-ஆல் பெருக்குங்கள்; சதவீதம் {{sql:q3b_upi_share_pct}} பெற 100.0 * ... / ... பயன்படுத்துங்கள். {{sqln:q3b_upi_orders}} என்பது பகுதி (numerator) மட்டுமே.",
+   "hint": "இரண்டும் integers ஆக இருக்கும்போது 3 / 4 PostgreSQL-இல் என்ன தரும்?"
+  }
+ },
+ {
+  "lessonRef": "M3-L08",
+  "style": "sql_analysis",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "EXTRACT(MONTH) without a year filter",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "A trainee says this query counts the orders of November 2025. What does it actually return?",
+   "scenario": "SELECT COUNT(DISTINCT order_id) AS nov_orders\nFROM sales\nWHERE EXTRACT(MONTH FROM order_date) = 11;",
+   "options": [
+    "{{n:month.2025-11.orders}}",
+    "{{sqln:q3b_nov_any_year_orders}}",
+    "{{n:month.2024-11.orders}}",
+    "{{n:all.orders}}"
+   ],
+   "explain": "EXTRACT(MONTH ...) = 11 keeps November of every year in the data, so November 2024 ({{n:month.2024-11.orders}}) and November 2025 ({{n:month.2025-11.orders}}) are counted together: {{sqln:q3b_nov_any_year_orders}}. Add a year condition (EXTRACT(YEAR ...) = 2025, or a date range) to isolate one month. {{n:all.orders}} is the count for all orders with no month filter.",
+   "hint": "The data covers two Novembers."
+  },
+  "ta": {
+   "q": "இந்த query November 2025 orders-ஐ எண்ணுகிறது என்று ஒரு trainee சொல்கிறார். உண்மையில் இது என்ன தருகிறது?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT COUNT(DISTINCT order_id) AS nov_orders\nFROM sales\nWHERE EXTRACT(MONTH FROM order_date) = 11;",
+   "options": [
+    "{{n:month.2025-11.orders}}",
+    "{{sqln:q3b_nov_any_year_orders}}",
+    "{{n:month.2024-11.orders}}",
+    "{{n:all.orders}}"
+   ],
+   "explain": "EXTRACT(MONTH ...) = 11, data-வில் உள்ள எல்லா ஆண்டுகளின் November-ஐயும் வைத்திருக்கும்; எனவே November 2024 ({{n:month.2024-11.orders}}) மற்றும் November 2025 ({{n:month.2025-11.orders}}) சேர்த்து {{sqln:q3b_nov_any_year_orders}} வரும். ஒரு மாதத்தை மட்டும் பெற year நிபந்தனை (EXTRACT(YEAR ...) = 2025 அல்லது date range) சேர்க்க வேண்டும். {{n:all.orders}} என்பது மாத filter இல்லாத எல்லா orders.",
+   "hint": "Data-வில் இரண்டு November உள்ளன."
+  }
+ },
+ {
+  "lessonRef": "M3-L08",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Row count of a month-number GROUP BY",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "The sales data runs from January 2024 to December 2025. How many rows does this query return?",
+   "scenario": "SELECT EXTRACT(MONTH FROM order_date) AS m,\n       SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS sales\nFROM sales\nGROUP BY 1\nORDER BY 1;",
+   "options": [
+    "{{sql:q3b_groups_trunc_month}}",
+    "{{sql:q3b_groups_year}}",
+    "{{sql:q3b_groups_extract_month}}",
+    "{{sqln:q3b_groups_day}}"
+   ],
+   "explain": "EXTRACT(MONTH ...) gives only the month number 1 to 12, so the same month of 2024 and 2025 fall into one group: {{sql:q3b_groups_extract_month}} rows. Grouping by date_trunc('month', order_date) or by year_month would give {{sql:q3b_groups_trunc_month}} rows. {{sql:q3b_groups_year}} is the number of years, and {{sqln:q3b_groups_day}} is the number of distinct order dates.",
+   "hint": "Does the month number remember the year?"
+  },
+  "ta": {
+   "q": "Sales data 2024 ஜனவரி முதல் 2025 டிசம்பர் வரை உள்ளது. இந்த query எத்தனை rows தரும்?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT EXTRACT(MONTH FROM order_date) AS m,\n       SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS sales\nFROM sales\nGROUP BY 1\nORDER BY 1;",
+   "options": [
+    "{{sql:q3b_groups_trunc_month}}",
+    "{{sql:q3b_groups_year}}",
+    "{{sql:q3b_groups_extract_month}}",
+    "{{sqln:q3b_groups_day}}"
+   ],
+   "explain": "EXTRACT(MONTH ...) 1 முதல் 12 வரையிலான மாத எண்ணை மட்டுமே தருவதால், 2024 மற்றும் 2025-இன் ஒரே மாதம் ஒரே group-இல் சேரும்: {{sql:q3b_groups_extract_month}} rows. date_trunc('month', order_date) அல்லது year_month மூலம் group செய்தால் {{sql:q3b_groups_trunc_month}} rows கிடைக்கும். {{sql:q3b_groups_year}} என்பது ஆண்டுகளின் எண்ணிக்கை; {{sqln:q3b_groups_day}} என்பது வெவ்வேறு order dates எண்ணிக்கை.",
+   "hint": "மாத எண் ஆண்டை நினைவில் வைத்திருக்குமா?"
+  }
+ },
+ {
+  "lessonRef": "M3-L08",
+  "style": "calculation",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Date subtraction to measure days to return",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "In PostgreSQL, subtracting one date from another gives a whole number of days. What does avg_days show?",
+   "scenario": "SELECT ROUND(AVG(r.return_date - s.order_date), 1) AS avg_days\nFROM returns r\nJOIN sales s ON s.sale_id = r.sale_id;",
+   "options": [
+    "{{n:returns.count}}",
+    "{{sql:q3b_avg_days_return}}",
+    "{{sql:q3b_max_days_return}}",
+    "{{sql:q3b_min_days_return}}"
+   ],
+   "explain": "Each of the {{n:returns.count}} returns is joined to its original sale, return_date - order_date gives the days between them, and AVG averages those days: {{sql:q3b_avg_days_return}} days. {{sql:q3b_max_days_return}} is the slowest return (MAX), {{sql:q3b_min_days_return}} is the fastest (MIN), and {{n:returns.count}} is just how many returns there are.",
+   "hint": "AVG is neither the largest nor the smallest value."
+  },
+  "ta": {
+   "q": "PostgreSQL-இல் ஒரு date-ஐ மற்றொன்றிலிருந்து கழித்தால் நாட்களின் முழு எண் கிடைக்கும். avg_days என்ன காட்டுகிறது?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT ROUND(AVG(r.return_date - s.order_date), 1) AS avg_days\nFROM returns r\nJOIN sales s ON s.sale_id = r.sale_id;",
+   "options": [
+    "{{n:returns.count}}",
+    "{{sql:q3b_avg_days_return}}",
+    "{{sql:q3b_max_days_return}}",
+    "{{sql:q3b_min_days_return}}"
+   ],
+   "explain": "{{n:returns.count}} returns ஒவ்வொன்றும் அதன் அசல் sale-உடன் join செய்யப்படுகிறது; return_date - order_date இடைப்பட்ட நாட்களைத் தரும்; AVG அவற்றின் சராசரியைத் தரும்: {{sql:q3b_avg_days_return}} நாட்கள். {{sql:q3b_max_days_return}} என்பது மிகத் தாமதமான return (MAX); {{sql:q3b_min_days_return}} மிக விரைவானது (MIN); {{n:returns.count}} என்பது returns-இன் எண்ணிக்கை மட்டுமே.",
+   "hint": "AVG என்பது மிகப் பெரியதும் அல்ல, மிகச் சிறியதும் அல்ல."
+  }
+ },
+ {
+  "lessonRef": "M3-L09",
+  "style": "sql_analysis",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Read a non-correlated scalar subquery",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "How many sales lines have an amount above the overall average line amount?",
+   "scenario": "SELECT COUNT(*) AS big_lines\nFROM sales\nWHERE quantity * unit_price * (100 - discount_pct) / 100.0 >\n      (SELECT AVG(quantity * unit_price * (100 - discount_pct) / 100.0)\n       FROM sales);",
+   "options": [
+    "{{sqln:q3b_below_avg_lines}}",
+    "{{sqln:q3b_above_cat_avg_lines}}",
+    "{{sqln:q3b_above_avg_lines}}"
+   ],
+   "explain": "The inner query runs once and returns one number, the average amount of all lines. The outer query keeps lines above it: {{sqln:q3b_above_avg_lines}}. {{sqln:q3b_below_avg_lines}} counts the lines below the average (the average is pulled up by a few large lines, so most lines fall below it). {{sqln:q3b_above_cat_avg_lines}} would need a correlated subquery that compares each line with the average of its own category.",
+   "hint": "The subquery has no link to the outer row, so it runs once."
+  },
+  "ta": {
+   "q": "Overall சராசரி line amount-ஐ விட அதிகமான amount உள்ள sales lines எத்தனை?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT COUNT(*) AS big_lines\nFROM sales\nWHERE quantity * unit_price * (100 - discount_pct) / 100.0 >\n      (SELECT AVG(quantity * unit_price * (100 - discount_pct) / 100.0)\n       FROM sales);",
+   "options": [
+    "{{sqln:q3b_below_avg_lines}}",
+    "{{sqln:q3b_above_cat_avg_lines}}",
+    "{{sqln:q3b_above_avg_lines}}"
+   ],
+   "explain": "உள் query ஒரே ஒரு முறை ஓடி எல்லா lines-இன் சராசரி amount என்ற ஒரு எண்ணைத் தரும். வெளி query அதை விட அதிகமான lines-ஐ வைத்திருக்கும்: {{sqln:q3b_above_avg_lines}}. {{sqln:q3b_below_avg_lines}} என்பது சராசரிக்குக் கீழுள்ள lines (சில பெரிய lines சராசரியை உயர்த்துவதால் பெரும்பாலான lines கீழே வரும்). {{sqln:q3b_above_cat_avg_lines}} பெற ஒவ்வொரு line-ஐயும் அதன் category சராசரியுடன் ஒப்பிடும் correlated subquery வேண்டும்.",
+   "hint": "Subquery-க்கு வெளி row-உடன் தொடர்பு இல்லை; அதனால் ஒரு முறைதான் ஓடும்."
+  }
+ },
+ {
+  "lessonRef": "M3-L09",
+  "style": "concept",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Identify a correlated subquery",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "Which WHERE condition contains a correlated subquery, one that must be re-evaluated for each row of the outer query?",
+   "options": [
+    "WHERE s.unit_price > (SELECT AVG(unit_price) FROM sales)",
+    "WHERE s.unit_price > (SELECT AVG(s2.unit_price) FROM sales s2 WHERE s2.branch_id = s.branch_id)",
+    "WHERE s.product_id IN (SELECT product_id FROM products WHERE category = 'Electronics')",
+    "WHERE s.order_date >= (SELECT MIN(order_date) FROM sales WHERE branch_id = 'B01')"
+   ],
+   "explain": "A subquery is correlated when it refers to a column of the outer query. In the second option s2.branch_id = s.branch_id uses the outer alias s, so the average is worked out per branch for each outer row. The other three subqueries are self-contained: they can be run alone and give the same answer for every outer row.",
+   "hint": "Look for the outer table's alias inside the subquery."
+  },
+  "ta": {
+   "q": "எந்த WHERE நிபந்தனையில் correlated subquery உள்ளது, அதாவது வெளி query-யின் ஒவ்வொரு row-க்கும் மீண்டும் மதிப்பிடப்பட வேண்டியது?",
+   "options": [
+    "WHERE s.unit_price > (SELECT AVG(unit_price) FROM sales)",
+    "WHERE s.unit_price > (SELECT AVG(s2.unit_price) FROM sales s2 WHERE s2.branch_id = s.branch_id)",
+    "WHERE s.product_id IN (SELECT product_id FROM products WHERE category = 'Electronics')",
+    "WHERE s.order_date >= (SELECT MIN(order_date) FROM sales WHERE branch_id = 'B01')"
+   ],
+   "explain": "வெளி query-யின் column-ஐ subquery குறிப்பிட்டால் அது correlated. இரண்டாவது option-இல் s2.branch_id = s.branch_id என்பது வெளி alias s-ஐப் பயன்படுத்துவதால், வெளி row ஒவ்வொன்றுக்கும் அந்தந்த branch-இன் சராசரி கணக்கிடப்படுகிறது. மற்ற மூன்று subqueries தனித்து இயங்குபவை; அவற்றைத் தனியாக ஓட்டலாம்; ஒவ்வொரு வெளி row-க்கும் ஒரே விடை தரும்.",
+   "hint": "Subquery-க்குள் வெளி table-இன் alias உள்ளதா என்று பாருங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M3-L09",
+  "style": "sql_analysis",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "NOT IN with NULLs in the subquery",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 0,
+  "en": {
+   "q": "{{n:customers_never_bought}} customers have never bought anything, yet this query returns {{sqln:q3b_notin_null_rows}} rows. Why?",
+   "scenario": "SELECT customer_id\nFROM customers\nWHERE customer_id NOT IN (\n  SELECT s.customer_id\n  FROM customers c\n  LEFT JOIN sales s ON s.customer_id = c.customer_id\n);",
+   "options": [
+    "The LEFT JOIN makes the subquery return NULL for customers with no sales, and NOT IN against a list that contains NULL is never true.",
+    "NOT IN works only with numeric columns, and customer_id is text.",
+    "The LEFT JOIN removes customers without sales, so the subquery list is empty and nothing is excluded.",
+    "The subquery must first be written as a CTE before NOT IN can use it."
+   ],
+   "explain": "For a customer without sales the LEFT JOIN yields s.customer_id = NULL, so the list contains NULL. x NOT IN (..., NULL) evaluates to unknown for every x, so no row passes WHERE: {{sqln:q3b_notin_null_rows}} rows. A LEFT JOIN keeps unmatched rows, it does not remove them. Use NOT EXISTS (or filter NULLs out of the subquery); NOT EXISTS returns the correct {{sqln:q3b_notexists_rows}} customers.",
+   "hint": "What does the LEFT JOIN put in s.customer_id for a non-buyer?"
+  },
+  "ta": {
+   "q": "{{n:customers_never_bought}} customers எதுவும் வாங்கவில்லை; ஆனால் இந்த query {{sqln:q3b_notin_null_rows}} rows மட்டுமே தருகிறது. ஏன்?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT customer_id\nFROM customers\nWHERE customer_id NOT IN (\n  SELECT s.customer_id\n  FROM customers c\n  LEFT JOIN sales s ON s.customer_id = c.customer_id\n);",
+   "options": [
+    "LEFT JOIN, sales இல்லாத customers-க்கு subquery-யில் NULL தருகிறது; NULL உள்ள list-உடன் NOT IN ஒருபோதும் true ஆகாது.",
+    "NOT IN எண் columns-உடன் மட்டுமே வேலை செய்யும்; customer_id text.",
+    "LEFT JOIN, sales இல்லாத customers-ஐ நீக்கிவிடுவதால் subquery list காலியாகி எதுவும் விலக்கப்படுவதில்லை.",
+    "NOT IN பயன்படுத்தும் முன் subquery-ஐ CTE ஆக எழுத வேண்டும்."
+   ],
+   "explain": "Sales இல்லாத customer-க்கு LEFT JOIN s.customer_id = NULL தருவதால் list-இல் NULL இருக்கும். x NOT IN (..., NULL) எல்லா x-க்கும் unknown ஆவதால் எந்த row-உம் WHERE-ஐத் தாண்டாது: {{sqln:q3b_notin_null_rows}} rows. LEFT JOIN பொருந்தாத rows-ஐ வைத்திருக்கும்; நீக்காது. NOT EXISTS பயன்படுத்துங்கள் (அல்லது subquery-யில் NULL-ஐ வடிகட்டுங்கள்); NOT EXISTS சரியான {{sqln:q3b_notexists_rows}} customers தரும்.",
+   "hint": "Non-buyer-க்கு LEFT JOIN, s.customer_id-இல் எதை வைக்கும்?"
+  }
+ },
+ {
+  "lessonRef": "M3-L12",
+  "style": "calculation",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Branch share with a CTE used twice",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 3,
+  "en": {
+   "q": "The CTE b is used twice: in FROM and inside the subquery. What share_pct does Madurai get?",
+   "scenario": "WITH b AS (\n  SELECT branch_id,\n         SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS amt\n  FROM sales\n  GROUP BY branch_id\n)\nSELECT br.branch_name,\n       ROUND(100 * b.amt / (SELECT SUM(amt) FROM b), 2) AS share_pct\nFROM b\nJOIN branches br ON br.branch_id = b.branch_id;",
+   "options": [
+    "{{sql:q3b_chennai_share_pct}}",
+    "{{sql:q3b_madurai_share_2025_pct}}",
+    "{{inr:branch.Madurai.sales}}",
+    "{{sql:q3b_madurai_share_pct}}"
+   ],
+   "explain": "b holds the all-time sales per branch. Madurai's {{inr:branch.Madurai.sales}} divided by the total of all branches, {{inr:all.sales}}, and multiplied by 100 gives {{sql:q3b_madurai_share_pct}}. {{sql:q3b_chennai_share_pct}} is Chennai's share, {{sql:q3b_madurai_share_2025_pct}} is Madurai's share if only 2025 were included, and {{inr:branch.Madurai.sales}} is the rupee numerator, not a percentage.",
+   "hint": "The numerator is Madurai's all-time sales, the denominator is all branches."
+  },
+  "ta": {
+   "q": "CTE b இரண்டு முறை பயன்படுகிறது: FROM-இலும் subquery-யிலும். Madurai-க்கு share_pct என்ன?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nWITH b AS (\n  SELECT branch_id,\n         SUM(quantity * unit_price * (100 - discount_pct) / 100.0) AS amt\n  FROM sales\n  GROUP BY branch_id\n)\nSELECT br.branch_name,\n       ROUND(100 * b.amt / (SELECT SUM(amt) FROM b), 2) AS share_pct\nFROM b\nJOIN branches br ON br.branch_id = b.branch_id;",
+   "options": [
+    "{{sql:q3b_chennai_share_pct}}",
+    "{{sql:q3b_madurai_share_2025_pct}}",
+    "{{inr:branch.Madurai.sales}}",
+    "{{sql:q3b_madurai_share_pct}}"
+   ],
+   "explain": "b ஒவ்வொரு branch-இன் மொத்த (எல்லா காலத்தின்) sales-ஐ வைத்திருக்கிறது. Madurai-இன் {{inr:branch.Madurai.sales}} ஐ எல்லா branches-இன் மொத்தம் {{inr:all.sales}} ஆல் வகுத்து 100-ஆல் பெருக்கினால் {{sql:q3b_madurai_share_pct}} கிடைக்கும். {{sql:q3b_chennai_share_pct}} என்பது Chennai-யின் பங்கு; {{sql:q3b_madurai_share_2025_pct}} என்பது 2025 மட்டும் எடுத்தால் Madurai-இன் பங்கு; {{inr:branch.Madurai.sales}} என்பது ரூபாய் தொகை (numerator), சதவீதம் அல்ல.",
+   "hint": "Numerator Madurai-இன் மொத்த sales; denominator எல்லா branches."
+  }
+ },
+ {
+  "lessonRef": "M3-L09",
+  "style": "concept",
+  "tier": "college",
+  "type": "multi",
+  "skill": "What a CTE is and is not",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": [
+   0,
+   2,
+   4
+  ],
+  "en": {
+   "q": "Select all that apply: which statements about a common table expression (WITH ... AS) are true?",
+   "options": [
+    "It gives an intermediate result a name, so a long query reads as a few short steps.",
+    "It is saved in the database, so tomorrow's queries can use it without repeating WITH.",
+    "It can be referenced more than once inside the same statement.",
+    "It always runs faster than the same logic written as a subquery.",
+    "It exists only for the one statement that contains the WITH clause."
+   ],
+   "explain": "A CTE is a named, temporary result for a single statement: it improves readability, can be used several times in that statement, and disappears when the statement ends. It is not stored (a view or table is stored), and it is not always faster than an equivalent subquery.",
+   "hint": "Think of a CTE as a nickname that lasts for one query."
+  },
+  "ta": {
+   "q": "பொருந்துவன அனைத்தையும் தேர்ந்தெடுக்கவும்: common table expression (WITH ... AS) பற்றிய எந்தக் கூற்றுகள் சரி?",
+   "options": [
+    "இடைநிலை முடிவுக்குப் பெயர் தருகிறது; அதனால் நீண்ட query சில சிறிய படிகளாகப் படிக்க எளிதாகிறது.",
+    "இது database-இல் சேமிக்கப்படும்; அதனால் நாளைய queries WITH-ஐ மீண்டும் எழுதாமல் பயன்படுத்தலாம்.",
+    "ஒரே statement-க்குள் இதை ஒன்றுக்கு மேற்பட்ட முறை குறிப்பிடலாம்.",
+    "அதே logic-ஐ subquery-ஆக எழுதுவதைவிட இது எப்போதும் வேகமாக ஓடும்.",
+    "WITH உள்ள அந்த ஒரே statement-க்கு மட்டுமே இது இருக்கும்."
+   ],
+   "explain": "CTE என்பது ஒரே statement-க்கான பெயரிடப்பட்ட தற்காலிக முடிவு: படிக்க எளிமை தரும்; அந்த statement-இல் பலமுறை பயன்படுத்தலாம்; statement முடிந்ததும் மறைந்துவிடும். இது சேமிக்கப்படுவதில்லை (view அல்லது table தான் சேமிக்கப்படும்); subquery-ஐ விட எப்போதும் வேகம் என்றும் சொல்ல முடியாது.",
+   "hint": "CTE-ஐ ஒரு query-க்கு மட்டுமே நீடிக்கும் புனைபெயராக நினையுங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M3-L10",
+  "style": "data_interpretation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Window function versus GROUP BY row count",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "How many rows does this query return, and what does branch_total hold?",
+   "scenario": "SELECT branch_id, order_id,\n       SUM(quantity * unit_price * (100 - discount_pct) / 100.0)\n         OVER (PARTITION BY branch_id) AS branch_total\nFROM sales;",
+   "options": [
+    "5 rows, one total per branch, because SUM collapses each branch to one row.",
+    "{{n:all.orders}} rows, one per order, with each order's own total.",
+    "{{n:rows.sales}} rows, one per sales line; every line shows the total of its own branch, so lines of one branch repeat the same value.",
+    "{{n:rows.sales}} rows, with branch_total growing line by line as a running total."
+   ],
+   "explain": "A window function keeps every input row, so the result has one row for each of the {{n:rows.sales}} sales lines. PARTITION BY branch_id makes SUM add up the lines of that branch and repeats the total on each of them. A GROUP BY version would collapse to 5 rows. A running total needs an ORDER BY inside OVER, which this query does not have.",
+   "hint": "Does OVER (...) remove any rows?"
+  },
+  "ta": {
+   "q": "இந்த query எத்தனை rows தரும்? branch_total என்ன மதிப்பைக் கொண்டிருக்கும்?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT branch_id, order_id,\n       SUM(quantity * unit_price * (100 - discount_pct) / 100.0)\n         OVER (PARTITION BY branch_id) AS branch_total\nFROM sales;",
+   "options": [
+    "5 rows; ஒவ்வொரு branch-க்கும் ஒரு total; SUM ஒவ்வொரு branch-ஐயும் ஒரே row ஆகச் சுருக்கும்.",
+    "{{n:all.orders}} rows; ஒரு order-க்கு ஒரு row; ஒவ்வொரு order-இன் சொந்த total.",
+    "{{n:rows.sales}} rows; ஒரு sales line-க்கு ஒரு row; ஒவ்வொரு line-உம் தன் branch-இன் total-ஐக் காட்டும்; ஒரே branch-இன் lines-இல் அதே மதிப்பு திரும்பத் திரும்ப வரும்.",
+    "{{n:rows.sales}} rows; branch_total ஒவ்வொரு line-ஆக வளரும் running total."
+   ],
+   "explain": "Window function எந்த input row-ஐயும் நீக்காது; எனவே {{n:rows.sales}} sales lines-க்கும் ஒரு row கிடைக்கும். PARTITION BY branch_id, அந்த branch-இன் lines-ஐக் கூட்டி மொத்தத்தை ஒவ்வொரு line-இலும் திரும்பக் காட்டும். GROUP BY பயன்படுத்தினால் 5 rows ஆகச் சுருங்கும். Running total-க்கு OVER-க்குள் ORDER BY வேண்டும்; இந்த query-யில் அது இல்லை.",
+   "hint": "OVER (...) ஏதேனும் rows-ஐ நீக்குமா?"
+  }
+ },
+ {
+  "lessonRef": "M3-L10",
+  "style": "sql_analysis",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "RANK ties and a top-N filter",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 0,
+  "en": {
+   "q": "The manager asks for the top 4 customers by number of orders. How many customers does this query return?",
+   "scenario": "SELECT customer_id, orders\nFROM (\n  SELECT customer_id,\n         COUNT(DISTINCT order_id) AS orders,\n         RANK() OVER (ORDER BY COUNT(DISTINCT order_id) DESC) AS rk\n  FROM sales\n  GROUP BY customer_id\n) t\nWHERE rk <= 4;",
+   "options": [
+    "{{sqln:q3b_top_cust_rank4}}",
+    "{{sqln:q3b_top_cust_rn4}}",
+    "{{sqln:q3b_top_cust_dense4}}",
+    "{{sqln:q3b_buyers}}"
+   ],
+   "explain": "RANK gives tied customers the same rank and then skips numbers. Three customers tie for rank 1, the next two tie at rank 4, so rk <= 4 keeps {{sqln:q3b_top_cust_rank4}} rows. ROW_NUMBER would return exactly {{sqln:q3b_top_cust_rn4}} rows and hide ties arbitrarily. DENSE_RANK does not skip numbers, so ranks 1 to 4 would include {{sqln:q3b_top_cust_dense4}} customers. {{sqln:q3b_buyers}} is the number of customers who bought anything.",
+   "hint": "Count how many customers share each of the top order counts."
+  },
+  "ta": {
+   "q": "Manager, orders எண்ணிக்கையில் முதல் 4 customers-ஐக் கேட்கிறார். இந்த query எத்தனை customers-ஐத் தரும்?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT customer_id, orders\nFROM (\n  SELECT customer_id,\n         COUNT(DISTINCT order_id) AS orders,\n         RANK() OVER (ORDER BY COUNT(DISTINCT order_id) DESC) AS rk\n  FROM sales\n  GROUP BY customer_id\n) t\nWHERE rk <= 4;",
+   "options": [
+    "{{sqln:q3b_top_cust_rank4}}",
+    "{{sqln:q3b_top_cust_rn4}}",
+    "{{sqln:q3b_top_cust_dense4}}",
+    "{{sqln:q3b_buyers}}"
+   ],
+   "explain": "RANK, சமமான மதிப்புள்ள customers-க்கு ஒரே rank தந்து பிறகு எண்களைத் தாவும். மூன்று customers rank 1-ஐப் பகிர்கிறார்கள்; அடுத்த இருவர் rank 4-ஐப் பகிர்கிறார்கள்; எனவே rk <= 4 என்பது {{sqln:q3b_top_cust_rank4}} rows-ஐ வைத்திருக்கும். ROW_NUMBER சரியாக {{sqln:q3b_top_cust_rn4}} rows தந்து ties-ஐ தன்னிச்சையாக மறைக்கும். DENSE_RANK எண்களைத் தாவாது; அதனால் rank 1 முதல் 4 வரை {{sqln:q3b_top_cust_dense4}} customers வரும். {{sqln:q3b_buyers}} என்பது ஏதேனும் வாங்கிய customers எண்ணிக்கை.",
+   "hint": "முதல் order எண்ணிக்கைகளை எத்தனை customers பகிர்கிறார்கள் என்று எண்ணுங்கள்."
+  }
+ },
+ {
+  "lessonRef": "M3-L10",
+  "style": "concept",
+  "tier": "college",
+  "type": "multi",
+  "skill": "RANK, DENSE_RANK and ROW_NUMBER on ties",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": [
+   1,
+   3,
+   4
+  ],
+  "en": {
+   "q": "Select all that apply: which statements about the result are true? B and C have the same value.",
+   "scenario": "Scores (value DESC):\nA 500, B 400, C 400, D 300\n\nSELECT p,\n  ROW_NUMBER() OVER (ORDER BY v DESC) AS rn,\n  RANK()       OVER (ORDER BY v DESC) AS rk,\n  DENSE_RANK() OVER (ORDER BY v DESC) AS dr\nFROM scores;",
+   "options": [
+    "ROW_NUMBER gives B and C the same number.",
+    "RANK gives D the rank {{sql:q3b_tiny_rank_d}}.",
+    "DENSE_RANK gives D the rank {{sql:q3b_tiny_rank_d}}.",
+    "DENSE_RANK gives D the rank {{sql:q3b_tiny_dense_d}}.",
+    "RANK gives B and C the same rank, 2."
+   ],
+   "explain": "RANK: A 1, B 2, C 2, D 4 (it skips 3 after the tie). DENSE_RANK: A 1, B 2, C 2, D 3 (no gap). ROW_NUMBER always gives different numbers (1, 2, 3, 4), so B and C never share one. Hence D is {{sql:q3b_tiny_rank_d}} under RANK and {{sql:q3b_tiny_dense_d}} under DENSE_RANK.",
+   "hint": "One function skips a number after a tie, one does not, one ignores ties."
+  },
+  "ta": {
+   "q": "பொருந்துவன அனைத்தையும் தேர்ந்தெடுக்கவும்: முடிவு பற்றிய எந்தக் கூற்றுகள் சரி? B மற்றும் C-க்கு ஒரே மதிப்பு.",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nScores (value DESC):\nA 500, B 400, C 400, D 300\n\nSELECT p,\n  ROW_NUMBER() OVER (ORDER BY v DESC) AS rn,\n  RANK()       OVER (ORDER BY v DESC) AS rk,\n  DENSE_RANK() OVER (ORDER BY v DESC) AS dr\nFROM scores;",
+   "options": [
+    "ROW_NUMBER, B மற்றும் C-க்கு ஒரே எண்ணைத் தரும்.",
+    "RANK, D-க்கு rank {{sql:q3b_tiny_rank_d}} தரும்.",
+    "DENSE_RANK, D-க்கு rank {{sql:q3b_tiny_rank_d}} தரும்.",
+    "DENSE_RANK, D-க்கு rank {{sql:q3b_tiny_dense_d}} தரும்.",
+    "RANK, B மற்றும் C-க்கு ஒரே rank, 2, தரும்."
+   ],
+   "explain": "RANK: A 1, B 2, C 2, D 4 (tie-க்குப் பிறகு 3-ஐத் தாவும்). DENSE_RANK: A 1, B 2, C 2, D 3 (இடைவெளி இல்லை). ROW_NUMBER எப்போதும் வெவ்வேறு எண்களைத் தரும் (1, 2, 3, 4); எனவே B, C ஒரே எண்ணைப் பெறாது. ஆகவே D-க்கு RANK-இல் {{sql:q3b_tiny_rank_d}}, DENSE_RANK-இல் {{sql:q3b_tiny_dense_d}}.",
+   "hint": "ஒன்று tie-க்குப் பிறகு எண்ணைத் தாவும்; ஒன்று தாவாது; ஒன்று ties-ஐ கவனிக்காது."
+  }
+ },
+ {
+  "lessonRef": "M3-L11",
+  "style": "ordering",
+  "tier": "college",
+  "type": "sequence",
+  "skill": "Logical order of SQL clause evaluation",
+  "difficulty": 2,
+  "marks": 1,
+  "en": {
+   "q": "Put the parts of a SELECT query in the order in which PostgreSQL logically evaluates them.",
+   "items": [
+    "FROM (and JOINs)",
+    "WHERE",
+    "GROUP BY",
+    "HAVING",
+    "SELECT",
+    "ORDER BY, then LIMIT"
+   ],
+   "explain": "The logical order is: FROM and JOIN build the rows, WHERE filters rows, GROUP BY forms groups, HAVING filters groups, SELECT computes the output columns and aliases, then ORDER BY sorts and LIMIT cuts the result. This is why a WHERE cannot use an aggregate (groups do not exist yet) and why HAVING can, and why a SELECT alias is usable in ORDER BY but not in WHERE.",
+   "hint": "Rows are filtered before they are grouped, and groups before they are displayed."
+  },
+  "ta": {
+   "q": "ஒரு SELECT query-யின் பகுதிகளை PostgreSQL தர்க்க ரீதியாக மதிப்பிடும் வரிசையில் அடுக்குங்கள்.",
+   "items": [
+    "FROM (மற்றும் JOINs)",
+    "WHERE",
+    "GROUP BY",
+    "HAVING",
+    "SELECT",
+    "ORDER BY, பிறகு LIMIT"
+   ],
+   "explain": "தர்க்க வரிசை: FROM மற்றும் JOIN rows-ஐ உருவாக்கும்; WHERE rows-ஐ வடிகட்டும்; GROUP BY groups-ஐ உருவாக்கும்; HAVING groups-ஐ வடிகட்டும்; SELECT output columns மற்றும் aliases-ஐக் கணக்கிடும்; பிறகு ORDER BY sort செய்து LIMIT முடிவை வெட்டும். அதனால்தான் WHERE-இல் aggregate பயன்படுத்த முடியாது (groups இன்னும் இல்லை); HAVING-இல் முடியும்; SELECT alias ORDER BY-இல் வேலை செய்யும், WHERE-இல் செய்யாது.",
+   "hint": "Rows முதலில் வடிகட்டப்பட்டு, பிறகு group ஆகி, பிறகே காட்டப்படும்."
+  }
+ },
+ {
+  "lessonRef": "M3-L13",
+  "style": "data_interpretation",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Diagnose a report total that fails verification",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 3,
+  "en": {
+   "q": "The five branch totals add up to {{sqlinr:q3b_fanout_total}}, but the known company total is {{inr:all.sales}}. What is wrong?",
+   "scenario": "SELECT b.branch_name,\n       SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) AS sales\nFROM sales s\nJOIN branches b ON b.branch_id = s.branch_id\nJOIN calendar c ON c.year_month = to_char(s.order_date, 'YYYY-MM')\nGROUP BY b.branch_name;",
+   "options": [
+    "GROUP BY branch_name instead of branch_id counts every branch twice.",
+    "The inner JOIN to branches drops some sales lines and should be a LEFT JOIN.",
+    "to_char returns text, so SUM adds the sales amounts as text.",
+    "calendar is joined on year_month, which is not unique there, so each sale matches every day of its month and rows multiply (about {{sql:q3b_fanout_ratio}} times)."
+   ],
+   "explain": "year_month repeats for every day of the month in calendar, so each sales line joins to about 30 calendar rows: {{sqln:q3b_fanout_rows}} joined rows instead of {{n:rows.sales}}, and the total is about {{sql:q3b_fanout_ratio}} times the true {{inr:all.sales}}. Join calendar on the unique date column (c.date = s.order_date) or skip the join and use to_char directly. The grand-total check caught this bug. The other options do not multiply the total this much.",
+   "hint": "Compare the joined row count with the number of sales lines."
+  },
+  "ta": {
+   "q": "ஐந்து branch totals-இன் கூட்டுத்தொகை {{sqlinr:q3b_fanout_total}}; ஆனால் அறிந்த company மொத்தம் {{inr:all.sales}}. என்ன தவறு?",
+   "scenario": "-- கீழே உள்ளதைப் படியுங்கள்\nSELECT b.branch_name,\n       SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) AS sales\nFROM sales s\nJOIN branches b ON b.branch_id = s.branch_id\nJOIN calendar c ON c.year_month = to_char(s.order_date, 'YYYY-MM')\nGROUP BY b.branch_name;",
+   "options": [
+    "branch_id-க்குப் பதிலாக branch_name-ஆல் GROUP BY செய்வதால் ஒவ்வொரு branch-உம் இருமுறை எண்ணப்படுகிறது.",
+    "Branches-உடனான inner JOIN சில sales lines-ஐ நீக்குகிறது; அது LEFT JOIN ஆக இருக்க வேண்டும்.",
+    "to_char text தருவதால் SUM, sales amounts-ஐ text ஆகக் கூட்டுகிறது.",
+    "calendar-இல் year_month தனித்துவமானது அல்ல; அதனால் ஒவ்வொரு sale-உம் அந்த மாதத்தின் ஒவ்வொரு நாளுடனும் பொருந்தி rows பெருகுகின்றன (சுமார் {{sql:q3b_fanout_ratio}} மடங்கு)."
+   ],
+   "explain": "calendar-இல் year_month மாதத்தின் ஒவ்வொரு நாளுக்கும் திரும்ப வருவதால், ஒவ்வொரு sales line-உம் சுமார் 30 calendar rows-உடன் join ஆகிறது: {{n:rows.sales}}-க்குப் பதிலாக {{sqln:q3b_fanout_rows}} joined rows; மொத்தம் உண்மையான {{inr:all.sales}}-இன் சுமார் {{sql:q3b_fanout_ratio}} மடங்கு. தனித்துவமான date column-இல் join செய்யுங்கள் (c.date = s.order_date) அல்லது join-ஐ விட்டுவிட்டு to_char-ஐ நேரடியாகப் பயன்படுத்துங்கள். மொத்தத் தொகைச் சோதனை இந்தப் பிழையைப் பிடித்தது. மற்ற options மொத்தத்தை இவ்வளவு பெருக்காது.",
+   "hint": "Join செய்த rows எண்ணிக்கையை sales lines எண்ணிக்கையுடன் ஒப்பிடுங்கள்."
+  }
+ }
+]

@@ -1,0 +1,1187 @@
+[
+ {
+  "code": "DA-L01",
+  "title": "Retail data-quality audit and six KPIs",
+  "difficulty": "Beginner",
+  "objective": "Audit the untidy Tamarind Lane sales export without changing it, record every data-quality problem with its count, an example row and a proposed treatment, then define six business KPIs precisely enough that two analysts would calculate the same number.",
+  "prerequisites": [
+   "Lessons M1-L01 to M1-L09 completed",
+   "Can open a CSV file in Excel and use Filter and Sort"
+  ],
+  "software": [
+   {
+    "name": "Microsoft Excel (desktop)",
+    "note": "Used to open and filter the CSV. A Windows or Mac lab PC at the institute has it; any spreadsheet program that can filter columns also works for this lab."
+   },
+   {
+    "name": "A text or word processor",
+    "note": "For the written KPI definitions, or put them on a second sheet of the workbook. Any free editor is fine."
+   }
+  ],
+  "datasets": [
+   "DS-04",
+   "DS-03",
+   "DS-02"
+  ],
+  "scenario": "Tamarind Lane Retail wants to trust its sales numbers before anyone builds a report. A junior MIS executive has exported part of the 2025 sales as a CSV (DS-04; the same rows are in DS-03 as an Excel sheet). You are asked to audit the file the way a careful analyst would: find the problems, count them, say what you would do about each, and do not fix anything yet. The owner also asks for six KPIs that the management will track, each defined in writing so that nobody argues about the meaning later. DS-02 (the clean retail workbook) is your reference for what the clean figures look like.",
+  "steps": [
+   {
+    "title": "Keep the original safe",
+    "detail": "Copy DS-03 (sales_messy.xlsx, sheet Sales export) to your lab folder and open the copy. Save it as a workbook named DA-L01_audit.xlsx. Use the CSV (DS-04) only to see the raw text, for example in a plain text editor, because Excel converts dates and prices when it opens a CSV and the type checks would give different counts. Never edit the original download. Do not delete or change any value in this lab: you are auditing, not cleaning."
+   },
+   {
+    "title": "Describe the file",
+    "detail": "Note the number of data rows (excluding the header), the ten column names, and what one row represents (one sales line). Write these three facts at the top of a new sheet named Audit. A row count is the first control total you will reuse later."
+   },
+   {
+    "title": "Test for duplicate Sale IDs",
+    "detail": "Sale ID should be unique. Add a helper column with a COUNTIF formula over the Sale ID column and filter for values above 1. Count the extra copies (every repeated row after the first). Record the count, one example Sale ID, and the treatment: remove the repeats and keep one copy."
+   },
+   {
+    "title": "Test for blanks",
+    "detail": "Filter each of Branch, Customer ID and Unit Price for (Blanks). Record one count per column, an example Sale ID for each, and a treatment. For each blank say whether it can be recovered from another source or must be flagged as unknown."
+   },
+   {
+    "title": "Test for inconsistent spelling and spaces",
+    "detail": "Filter the Branch column and read the list of values. Excel treats Chennai and CHENNAI as the same in a filter list, so also use a LEN comparison: compare LEN of the cell with LEN of TRIM of the cell to find hidden leading or trailing spaces. LEN and TRIM find spaces only; for capitals use =EXACT([@Branch],PROPER(TRIM([@Branch]))), where FALSE marks a case or space problem. Count branch cells that are spelled with different capitals or padded with spaces (expect 18 branch cells in total), and do the same for the Product column (trailing spaces only)."
+   },
+   {
+    "title": "Test dates and numbers stored as text",
+    "detail": "Check Order Date in DS-03: real dates are right-aligned and accept a date format; text dates are left-aligned. Use ISNUMBER on the Order Date column to count text dates. Repeat for Qty and Unit Price (text such as \"4 pcs\" or a price typed with the rupee sign). Record each count with an example."
+   },
+   {
+    "title": "Test for impossible values",
+    "detail": "Sort Qty ascending and note negative quantities. Sort Discount % descending and note values above 100. Decide in writing whether each value is a typing error or a genuine event (a return belongs in the returns table, not as a negative sale) and propose a treatment."
+   },
+   {
+    "title": "Build the audit register",
+    "detail": "On the Audit sheet make a table with columns: Problem, Column, Rows affected, Example Sale ID, Business risk, Proposed treatment, Fixable from the file alone (Yes/No). One row per problem found. Add a final row with the total number of rows in the file and the number of rows after the duplicate repeats are removed."
+   },
+   {
+    "title": "Define six KPIs",
+    "detail": "On a second sheet named KPIs write six definitions. Use exactly these KPIs: Total Sales, Gross Profit, Profit Margin %, Total Orders, Average Order Value, Distinct Customers. For each give: the business question it answers, the formula in words, the grain (per line, per order or per customer), the source columns, and the caveats. Remember that the sales data has no amount column: line sales = quantity x unit price x (100 - discount %) / 100, and cost comes from the product cost list."
+   },
+   {
+    "title": "Check your definitions against the clean workbook",
+    "detail": "Open DS-02 (retail_workbook.xlsx). Calculate Total Sales with a helper column or SUMPRODUCT for the whole file and confirm your Total Sales definition gives the figure in Verification below. Note any KPI whose figure you could not reproduce and why."
+   },
+   {
+    "title": "Write the audit summary",
+    "detail": "Add a short summary (five to eight lines) at the top of the Audit sheet: which problems would change a KPI most, which are cosmetic, and what you recommend doing first. Save and name the file as given under Submission."
+   }
+  ],
+  "expectedOutput": "An audit register with one row for each problem class in the messy file, with counts that match the verification list: {{n:messy.duplicate_rows}} repeated rows, {{n:messy.blank_branch}} blank branches, {{n:messy.blank_customer}} blank customers, {{n:messy.blank_price}} blank prices, {{n:messy.text_dates}} text dates, and the other classes listed below. Six written KPI definitions. Reconciliation of Total Sales against the clean workbook: {{inr:all.sales}} for the whole of 2024 and 2025.",
+  "verification": [
+   "The file holds {{n:messy.rows_after_duplicates_added}} data rows; {{n:messy.duplicate_rows}} of them are repeats of an earlier Sale ID, so there are {{n:messy.rows_before}} unique sales lines.",
+   "Blank counts: Branch {{n:messy.blank_branch}}, Customer ID {{n:messy.blank_customer}}, Unit Price {{n:messy.blank_price}}.",
+   "Branch cells spelled in the wrong case or padded with spaces: {{n:messy.branch_spelling}}. Product names with trailing spaces: {{n:messy.trailing_spaces_product}}.",
+   "Order Date stored as text: {{n:messy.text_dates}} rows. Qty written with a unit such as \"pcs\": {{n:messy.qty_as_text_unit}} rows. Negative Qty: {{n:messy.negative_qty}} rows.",
+   "Unit Price typed as text with the rupee sign: {{n:messy.price_as_currency_text}} rows. Discount % above 100: {{n:messy.discount_over_100}} rows.",
+   "Your Total Sales definition, applied to the clean workbook DS-02, gives {{inr:all.sales}} for all dates and {{inr:y2025.sales}} for 2025 only.",
+   "Gross Profit is {{inr:all.profit}} and Profit Margin % is {{pct:all.margin_pct}} for all dates.",
+   "Total Orders is {{n:all.orders}} (distinct Order IDs, not {{n:rows.sales}} lines) and Distinct Customers is {{n:all.customers}} in the clean workbook.",
+   "Average Order Value is {{inr:all.aov}}, which is Total Sales divided by Total Orders, not by the number of lines."
+  ],
+  "submission": {
+   "files": [
+    "DA-L01_audit.xlsx (Audit and KPIs sheets)",
+    "DA-L01_summary.pdf (optional: the same summary exported as PDF)"
+   ],
+   "notes": "Submit your own workbook, not the original download. Each audit row must show a count and an example Sale ID. Names of files must begin with the lab code. Up to 5 files of 10 MB each are accepted."
+  },
+  "rubric": [
+   {
+    "criterion": "Problem detection and counts",
+    "weight": 35,
+    "descriptor": "Finds every problem class and the counts agree with the verification list. Deduct for each class missed or counted wrongly."
+   },
+   {
+    "criterion": "Evidence and traceability",
+    "weight": 15,
+    "descriptor": "Each problem has an example Sale ID and the helper formula or filter used can be seen in the workbook."
+   },
+   {
+    "criterion": "Treatment and business risk",
+    "weight": 15,
+    "descriptor": "Each treatment is sensible and the risk to a KPI is stated, including what cannot be fixed from the file alone."
+   },
+   {
+    "criterion": "KPI definitions",
+    "weight": 25,
+    "descriptor": "Six KPIs each have question, formula in words, grain, source columns and caveats; grain for Total Orders and Average Order Value is correct."
+   },
+   {
+    "criterion": "Reconciliation and presentation",
+    "weight": 10,
+    "descriptor": "Total Sales reconciled with DS-02, original data left untouched, clear layout and short summary."
+   }
+  ],
+  "competencies": [
+   "Audits a dataset without altering the source",
+   "Counts and documents data-quality problems with evidence",
+   "Writes an unambiguous KPI definition with grain and caveats",
+   "Reconciles a calculated total against a trusted source"
+  ],
+  "commonProblems": [
+   {
+    "problem": "My duplicate count is one more than expected.",
+    "fix": "Count the extra copies only. If a Sale ID appears twice, one row is the original and one is the repeat, so it counts as 1, not 2."
+   },
+   {
+    "problem": "Filter does not show the different spellings of Chennai.",
+    "fix": "Excel filter lists ignore capitalisation. Compare LEN of the cell with LEN of TRIM of the cell, or use EXACT against the correct spelling in a helper column."
+   },
+   {
+    "problem": "My Total Sales is far too high.",
+    "fix": "The sales table has no amount column. Multiply quantity by unit price and by (100 - discount %) / 100 for each line before adding. Adding Unit Price alone gives a wrong answer."
+   }
+  ],
+  "trainerNote": "Counts are cumulative over all columns, so a row can carry more than one problem; the facts count each problem class once. Accept a different treatment if it is justified."
+ },
+ {
+  "code": "DA-L02",
+  "title": "Excel formulas for sales performance",
+  "difficulty": "Beginner",
+  "objective": "Use Excel Table calculated columns, XLOOKUP, SUMIFS, IF/IFS and IFERROR on the retail workbook to calculate sales, cost, profit and margin by branch and year, and to flag each branch against a performance rule.",
+  "prerequisites": [
+   "Lessons M2-L01 to M2-L06 completed",
+   "Knows relative and absolute cell references"
+  ],
+  "software": [
+   {
+    "name": "Microsoft Excel (desktop)",
+    "note": "Desktop Excel with Tables and XLOOKUP is needed. Use the institute lab PC if your own copy is older; check Microsoft's current documentation for XLOOKUP availability in your version."
+   }
+  ],
+  "datasets": [
+   "DS-02"
+  ],
+  "scenario": "The Tamarind Lane owner asks for a one-page sales performance sheet: for each branch, sales, cost, profit and margin for 2024 and 2025, plus a simple flag that tells the area manager which branches need a review. The workbook has the raw tables only; the Sales table has no amount column, so the numbers must be built with formulas that survive new rows being added.",
+  "steps": [
+   {
+    "title": "Open and save",
+    "detail": "Open DS-02 (retail_workbook.xlsx) and save a copy as DA-L02_formulas.xlsx. Click inside each of the Sales, Products, Branches and Returns sheets and confirm on the Table Design tab that the table names are Sales, Products, Branches and Returns. Sales has {{n:rows.sales}} data rows."
+   },
+   {
+    "title": "Add the line amount",
+    "detail": "In the Sales table type a new header amount. In the first cell enter =[@quantity]*[@unit_price]*(100-[@discount_pct])/100 and press Enter. Excel fills the whole column because it is a Table. This is the line sales amount in rupees."
+   },
+   {
+    "title": "Look up the product cost",
+    "detail": "Add a column cost with =[@quantity]*XLOOKUP([@product_id],Products[product_id],Products[unit_cost]). It multiplies the quantity by the unit cost found for that product. Add profit =[@amount]-[@cost]."
+   },
+   {
+    "title": "Look up names and the year",
+    "detail": "Add branch_name =XLOOKUP([@branch_id],Branches[branch_id],Branches[branch_name],\"Unknown\"), category =XLOOKUP([@product_id],Products[product_id],Products[category],\"Unknown\") and order_year =YEAR([@order_date]). The text \"Unknown\" is shown instead of an error when no match exists."
+   },
+   {
+    "title": "Create the Summary sheet",
+    "detail": "Add a sheet named Summary. In A2:A5 write Total Sales, Total Cost, Gross Profit, Profit Margin %. In B2 put =SUM(Sales[amount]), in B3 =SUM(Sales[cost]), in B4 =B2-B3 and in B5 =IF(B2=0,\"\",B4/B2). Format money with the rupee symbol and B5 as a percentage with two decimals."
+   },
+   {
+    "title": "Branch table by year",
+    "detail": "Starting at A8 write headers Branch, Sales 2024, Sales 2025, Cost 2025, Profit 2025, Margin 2025. List the five branch names (type them or copy from Branches). In B9 use =SUMIFS(Sales[amount],Sales[branch_name],$A9,Sales[order_year],2024) and in C9 the same with 2025. Fill down. In D9 use the same SUMIFS pattern on Sales[cost] for 2025, in E9 enter =C9-D9 for profit, and in F9 enter =IF(C9=0,\"\",E9/C9) for margin."
+   },
+   {
+    "title": "Add a total row",
+    "detail": "Under the branches add a Total row with SUM formulas. The Total of the Sales 2024 and Sales 2025 columns must equal the year totals; if it does not, a branch name is mistyped, so check it with a quick COUNTIFS."
+   },
+   {
+    "title": "Flag branches with IFS",
+    "detail": "In G9 enter =IFS(F9>=0.24,\"Strong\",F9>=0.23,\"Watch\",TRUE,\"Review\"). The rule is: 24% margin or more is Strong, 23% or more is Watch, anything lower is Review. Fill down and add one more column H with a simple IF that shows \"Up\" when Sales 2025 is above Sales 2024, otherwise \"Down\"."
+   },
+   {
+    "title": "Category and returns checks",
+    "detail": "Add a small table for category sales for 2025 using SUMIFS on category and order_year. Then add Total Refunds =SUM(Returns[refund_amount]) and Net Sales =Total Sales - Total Refunds beside the main block."
+   },
+   {
+    "title": "Protect against errors",
+    "detail": "Test divisions for zero explicitly (done for margin) instead of hiding errors with IFERROR, because a zero margin would silently hide a missing total. Scan the sheet for any #N/A or #DIV/0! values and fix the cause rather than hiding it. Format the sheet clearly and save."
+   }
+  ],
+  "expectedOutput": "A Summary sheet whose Total Sales is {{inr:all.sales}}, Total Cost {{inr0:all.cost}}, Gross Profit {{inr:all.profit}} and Profit Margin {{pct:all.margin_pct}}. The branch table shows Sales 2025 for Chennai of {{inr:branch2025.Chennai.sales}} and margin flags of Strong, Watch or Review according to the rule. Refunds total {{inr0:returns.refunds}}.",
+  "verification": [
+   "Total Sales for all dates equals {{inr:all.sales}}; Total Cost equals {{inr0:all.cost}}; Gross Profit equals {{inr:all.profit}}.",
+   "Profit Margin % equals {{pct:all.margin_pct}}.",
+   "Total of the Sales 2024 column equals {{inr:y2024.sales}} and of the Sales 2025 column equals {{inr:y2025.sales}}.",
+   "Chennai is the top branch for 2025 with {{inr:branch2025.Chennai.sales}}; Salem is the smallest with {{inr:branch2025.Salem.sales}}.",
+   "Coimbatore margin for 2025 is {{pct:branch2025.Coimbatore.margin_pct}} and is flagged Strong; Madurai, at {{pct:branch2025.Madurai.margin_pct}}, is flagged Review.",
+   "Electronics sales for 2025 equal {{inr:category2025.Electronics.sales}} in the category table.",
+   "Total Refunds equals {{inr0:returns.refunds}} and Net Sales equals {{inr:returns.net_sales}}.",
+   "No cell on the Summary sheet shows #N/A, #DIV/0! or #REF!, and the Sales table has {{n:rows.sales}} rows with no blank amount cells."
+  ],
+  "submission": {
+   "files": [
+    "DA-L02_formulas.xlsx"
+   ],
+   "notes": "Submit the workbook with formulas visible (do not paste values). The Sales table must show the calculated columns amount, cost, profit, branch_name, category and order_year."
+  },
+  "rubric": [
+   {
+    "criterion": "Calculated columns in the Sales table",
+    "weight": 25,
+    "descriptor": "amount, cost, profit and lookup columns use structured references and give correct results for every row."
+   },
+   {
+    "criterion": "Summary totals",
+    "weight": 20,
+    "descriptor": "Total Sales, Cost, Profit and Margin match the verification values."
+   },
+   {
+    "criterion": "SUMIFS branch and year table",
+    "weight": 25,
+    "descriptor": "SUMIFS criteria are correct, absolute and relative references are right, and the totals reconcile."
+   },
+   {
+    "criterion": "IF/IFS flags and IFERROR",
+    "weight": 15,
+    "descriptor": "The performance rule is applied exactly as specified and errors are handled properly."
+   },
+   {
+    "criterion": "Layout and formatting",
+    "weight": 15,
+    "descriptor": "Rupee and percentage formats, clear headings, no error cells, no pasted values in place of formulas."
+   }
+  ],
+  "competencies": [
+   "Adds calculated columns to an Excel Table",
+   "Uses XLOOKUP with a not-found value",
+   "Calculates conditional totals with SUMIFS",
+   "Applies a business rule with IFS",
+   "Reconciles formula totals to control figures"
+  ],
+  "commonProblems": [
+   {
+    "problem": "XLOOKUP is not recognised.",
+    "fix": "Your Excel version may not include it. Use the lab PC, or check Microsoft's current documentation for equivalent lookup options in your version."
+   },
+   {
+    "problem": "SUMIFS returns 0 for every branch.",
+    "fix": "The branch_name column may be empty because the lookup failed, or the criteria cell has an extra space. Check one row of branch_name first, then TRIM the criteria cells."
+   },
+   {
+    "problem": "Total of branches does not equal Total Sales.",
+    "fix": "A branch name is mistyped or a year is missing. Add a check cell that subtracts the branch total from the SUM of the amount column; it must be zero."
+   }
+  ]
+ },
+ {
+  "code": "DA-L03",
+  "title": "Cleaning a messy sales sheet",
+  "difficulty": "Beginner",
+  "objective": "Clean the messy sales sheet with Excel tools and formulas: remove repeats, fix spelling, spaces, text dates and text numbers, flag impossible values, and prove with control totals that every injected problem was found and handled.",
+  "prerequisites": [
+   "Lessons M2-L01 to M2-L09 completed",
+   "Completed DA-L01 (audit counts for the same file)"
+  ],
+  "software": [
+   {
+    "name": "Microsoft Excel (desktop)",
+    "note": "Desktop Excel with Remove Duplicates, TRIM, SUBSTITUTE and VALUE. Lab PC available at the institute."
+   }
+  ],
+  "datasets": [
+   "DS-03"
+  ],
+  "scenario": "Before the sales export goes to the reporting team, the owner wants it cleaned and the cleaning documented. You receive the 2025 export (DS-03). Your job is to produce a clean sheet that a pivot or Power BI report can use, keep the raw data on a separate sheet, and write a cleaning log that says what was found, how many rows were touched, and what decision you took for the values that cannot be fixed from the file alone.",
+  "steps": [
+   {
+    "title": "Preserve the raw data",
+    "detail": "Open DS-03 (sales_messy.xlsx) and save as DA-L03_clean.xlsx. Rename the original sheet Raw and do not edit it again. Copy the whole sheet to a new sheet named Clean and convert the range to an Excel Table named Sales_Clean. Create a third sheet named Log."
+   },
+   {
+    "title": "Remove the repeated rows",
+    "detail": "On the Clean sheet use Remove Duplicates (Data tab) with only the Sale ID column selected. Excel reports how many duplicate values were removed and how many unique remain. Write both numbers in the Log. The remaining row count must equal the number of unique sales lines."
+   },
+   {
+    "title": "Fix spaces and case in text columns",
+    "detail": "Add helper columns with =TRIM([@Branch]) and =TRIM([@Product]). Then apply =PROPER(TRIM([@Branch])) for the branch name. Check with a filter that only the five branch names remain, plus blanks. Copy the helper columns and Paste Special as Values over the originals, then delete the helpers."
+   },
+   {
+    "title": "Treat blank branches and customers",
+    "detail": "The branch of a sale cannot be guessed from this file. Fill blank Branch cells with the text Unassigned and blank Customer ID with the text Unknown. Do not invent a branch. Unassigned and Unknown are labels, not real branches or customers; exclude Unknown when counting distinct customers. Record the counts in the Log and note that reports must show these rows separately."
+   },
+   {
+    "title": "Convert text dates",
+    "detail": "Add a helper column order_date_fixed. For dates written like 05-03-2025 use =DATE(VALUE(RIGHT([@[Order Date]],4)),VALUE(MID([@[Order Date]],4,2)),VALUE(LEFT([@[Order Date]],2))). For dates written with a month name, such as 05 Mar 2025, use DATEVALUE and check the result against the weekday. Use IF and ISNUMBER so that real dates are kept unchanged. Format the result as a date and confirm no left-aligned dates remain."
+   },
+   {
+    "title": "Convert text quantities and prices",
+    "detail": "For Qty use =VALUE(SUBSTITUTE([@Qty],\" pcs\",\"\")) wrapped so that numeric cells pass through unchanged. For Unit Price remove the rupee sign and commas with SUBSTITUTE, then VALUE. Negative quantities (5) cannot be confirmed from the file: they may be sign typos or genuine returns. Do not change them; add Row Status = \"Negative qty\" and exclude these rows from amount totals until the owner confirms. Explain this decision in the Log."
+   },
+   {
+    "title": "Flag blank prices and impossible discounts",
+    "detail": "Do not guess prices. Add a column Row Status and set it to \"Price missing\" for blank Unit Price and \"Discount invalid\" when Discount % is above 100 (the negative-quantity rows were marked \"Negative qty\" in the previous step). Do not overwrite the values: keep the original Unit Price (blank) and Discount %, set Row Status as above and keep the rows. Report that these rows must be excluded from amount calculations until the source is checked."
+   },
+   {
+    "title": "Replace the original columns",
+    "detail": "Paste the fixed helper columns as values over the originals, delete the helpers, and set clear data types: dates as dates, Qty, Unit Price and Discount % as numbers. Re-sort by Sale ID. Add a column Line Amount =IF(OR([@[Unit Price]]=\"\",[@[Discount %]]>100,[@Qty]<0),\"\",[@Qty]*[@[Unit Price]]*(100-[@[Discount %]])/100)."
+   },
+   {
+    "title": "Control checks",
+    "detail": "On the Log sheet add live checks: COUNTA of Sale ID (rows), SUMPRODUCT of 1/COUNTIF to confirm Sale IDs are unique, the sum of Qty, COUNTIFS for each Branch label, and a COUNT of date cells in the date column against the row count. All must pass."
+   },
+   {
+    "title": "Write the cleaning log",
+    "detail": "In the Log sheet make a table with columns: Problem, Rows affected, Method, Decision, Check. One row for each problem class you found in DA-L01 (repeats, blank branch, blank customer, blank price, branch spelling, text dates, qty with text, negative qty, price with rupee sign, discount above 100, trailing spaces). The Rows affected counts must match the counts in the facts."
+   },
+   {
+    "title": "Final review",
+    "detail": "Filter every column and confirm no unexpected text, spaces or blanks remain other than the flagged ones. Save the file with the name given under Submission."
+   }
+  ],
+  "expectedOutput": "A Clean sheet with {{n:messy.rows_before}} unique sales lines (down from {{n:messy.rows_after_duplicates_added}}), correct data types in every column, five branch names plus Unassigned, and a Log whose counts match the problems injected in the file. Total Qty after cleaning with the negative quantities left unchanged is 787; it is {{sqln:l03_clean_qty_total}} only if the owner confirms the negatives are sign typos and ABS is applied.",
+  "verification": [
+   "After Remove Duplicates the table has {{n:messy.rows_before}} rows; Excel reported {{n:messy.duplicate_rows}} duplicate values removed.",
+   "{{n:messy.blank_branch}} rows have Branch = Unassigned and {{n:messy.blank_customer}} rows have Customer ID = Unknown.",
+   "{{n:messy.branch_spelling}} branch cells had wrong case or padding and are corrected; {{n:messy.trailing_spaces_product}} product names had trailing spaces and are trimmed.",
+   "No text dates remain: {{n:messy.text_dates}} dates were converted and all {{n:messy.rows_before}} dates are numbers formatted as dates.",
+   "{{n:messy.qty_as_text_unit}} Qty values had a unit word and {{n:messy.price_as_currency_text}} Unit Prices had a rupee sign; all are now numeric.",
+   "{{n:messy.negative_qty}} negative quantities are left unchanged and marked Row Status \"Negative qty\"; the total Qty of the cleaned sheet is 787 ({{sqln:l03_clean_qty_total}} if the owner confirms sign typos and ABS is applied).",
+   "{{n:messy.blank_price}} rows show Price missing, {{n:messy.discount_over_100}} rows show Discount invalid and {{n:messy.negative_qty}} rows show Negative qty; none of these rows has a Line Amount.",
+   "The Sale ID uniqueness check on the Log sheet returns {{n:messy.rows_before}} unique values for {{n:messy.rows_before}} rows."
+  ],
+  "submission": {
+   "files": [
+    "DA-L03_clean.xlsx (Raw, Clean and Log sheets)",
+    "DA-L03_log.pdf (optional printout of the Log sheet)"
+   ],
+   "notes": "Keep the Raw sheet unchanged. The Log must list every problem class with a count, method and decision. Maximum 5 files of 10 MB each."
+  },
+  "rubric": [
+   {
+    "criterion": "Completeness: every problem found and fixed",
+    "weight": 35,
+    "descriptor": "All problem classes handled and the verification counts match. Deduct for each class missed or still present."
+   },
+   {
+    "criterion": "Correct method and data types",
+    "weight": 20,
+    "descriptor": "Dates, Qty and Unit Price are true numbers or dates; text columns are trimmed and consistent; formulas are correct."
+   },
+   {
+    "criterion": "Sensible decisions on unfixable values",
+    "weight": 15,
+    "descriptor": "Blank prices, blank branches and invalid discounts are flagged rather than invented; negative Qty decision is explained."
+   },
+   {
+    "criterion": "Control checks",
+    "weight": 15,
+    "descriptor": "Row count, unique IDs and totals are checked with live formulas on the Log sheet."
+   },
+   {
+    "criterion": "Documentation and raw data preserved",
+    "weight": 15,
+    "descriptor": "Raw sheet untouched, Log is clear and complete, final file is tidy."
+   }
+  ],
+  "competencies": [
+   "Removes duplicates on the correct key",
+   "Cleans text with TRIM, PROPER and SUBSTITUTE",
+   "Converts text dates and numbers to real types",
+   "Flags values that cannot be fixed instead of guessing",
+   "Documents cleaning steps with control checks"
+  ],
+  "commonProblems": [
+   {
+    "problem": "Remove Duplicates removed far more rows than expected.",
+    "fix": "You probably ticked only one non-key column such as Branch. Untick all and tick Sale ID, because a repeated sale is the same Sale ID. In this file the repeats are exact copies, so ticking every column also gives the same count."
+   },
+   {
+    "problem": "DATEVALUE returns an error or a wrong month.",
+    "fix": "DATEVALUE depends on your regional settings. Build the date with DATE, LEFT, MID and RIGHT instead for the numeric form and compare the weekday for a few rows."
+   },
+   {
+    "problem": "Cleaned values turn back into formulas that break after deleting helpers.",
+    "fix": "Copy the helper column and use Paste Special > Values over the original column before deleting the helper."
+   }
+  ],
+  "trainerNote": "Counts of each problem class are in the dataset facts. Accept equivalent log wording. The treatment for negative Qty is a documented assumption; reward a clear justification."
+ },
+ {
+  "code": "DA-L04",
+  "title": "PivotTable sales analysis",
+  "difficulty": "Beginner",
+  "objective": "Build PivotTables and slicers on the retail Sales table to answer business questions about branch, category, month and product performance, and verify each pivot total against known control figures.",
+  "prerequisites": [
+   "Lessons M2-L01 to M2-L11 completed",
+   "Completed DA-L02 (amount column in the Sales table)"
+  ],
+  "software": [
+   {
+    "name": "Microsoft Excel (desktop)",
+    "note": "PivotTables and slicers need desktop Excel. Use the institute lab PC if your copy lacks slicers; check Microsoft's current documentation for feature differences between versions."
+   }
+  ],
+  "datasets": [
+   "DS-02"
+  ],
+  "scenario": "The regional manager has five questions: which branch sells most, which categories carry the sales, how the months moved in 2025, which products lead, and how one branch compares with the rest in the latest year. You answer them with PivotTables built on one Sales table, filtered with slicers, and you prove each pivot is correct by reconciling it to a known total.",
+  "steps": [
+   {
+    "title": "Prepare the source",
+    "detail": "Open DS-02 and save as DA-L04_pivots.xlsx. In the Sales table add the columns amount, branch_name, category and order_year as in DA-L02 (amount =[@quantity]*[@unit_price]*(100-[@discount_pct])/100; use XLOOKUP for the names; order_year =YEAR([@order_date])). Add order_month =TEXT([@order_date],\"yyyy-mm\") for monthly grouping."
+   },
+   {
+    "title": "Create the first PivotTable",
+    "detail": "Click inside the Sales table, choose Insert > PivotTable, select the table as the source and place it on a new sheet named P1_Branch. Put branch_name in Rows and Sum of amount in Values. Rename the value field Total Sales and format it with the thousands separator and two decimals. Sort largest to smallest."
+   },
+   {
+    "title": "Add share and line count",
+    "detail": "Drag amount to Values a second time and use Show Values As > % of Grand Total to show the branch share. Drag sale_id to Values and set it to Count to show the number of sales lines. Label the three columns clearly."
+   },
+   {
+    "title": "Category pivot",
+    "detail": "Create a second PivotTable on a sheet named P2_Category with category in Rows and Sum of amount in Values. Add order_year in Columns so that 2024 and 2025 appear side by side. Add a PivotChart (clustered column) to the right."
+   },
+   {
+    "title": "Monthly trend pivot",
+    "detail": "Create a PivotTable on a sheet named P3_Month with order_month in Rows and Sum of amount in Values, filtered to 2025 through an order_year filter or slicer. Insert a line PivotChart. Check that the months are in calendar order."
+   },
+   {
+    "title": "Top products pivot",
+    "detail": "Create a PivotTable on P4_Products with product name in Rows (add product_name to the Sales table using XLOOKUP) and Sum of amount in Values. Apply a Top 10 value filter by Sum of amount. Note the top product name and value."
+   },
+   {
+    "title": "Add slicers",
+    "detail": "On the branch pivot insert slicers for order_year and category (PivotTable Analyze tab > Insert Slicer). Select 2025 only and check the total. Then clear the slicer. Use Report Connections to connect the order_year slicer to the category and monthly pivots as well."
+   },
+   {
+    "title": "Branch comparison",
+    "detail": "On P1_Branch with the 2025 slicer active, note the sales of Madurai and the branch ranking. Compare the ranking with the all-years ranking and write one sentence about what changed."
+   },
+   {
+    "title": "Reconcile every pivot",
+    "detail": "Create a sheet named Checks. For each pivot write its grand total, the control figure from the verification list, and a difference cell that must be zero. Use GETPIVOTDATA or direct cell links; do not retype the pivot totals."
+   },
+   {
+    "title": "Write findings",
+    "detail": "In a sheet named Findings write five short business sentences, one per question, each quoting a number from your pivots. Save the file."
+   }
+  ],
+  "expectedOutput": "Four PivotTables (branch, category by year, month for 2025, top products), at least two PivotCharts, slicers for year and category connected to more than one pivot, a Checks sheet with zero differences, and a Findings sheet. The branch pivot totals {{inr:all.sales}} with no slicer.",
+  "verification": [
+   "With no slicer active, the Grand Total of the branch pivot equals {{inr:all.sales}} and the Count of sale_id equals {{n:rows.sales}}.",
+   "Chennai is the largest branch at {{inr:branch.Chennai.sales}}; Salem is the smallest at {{inr:branch.Salem.sales}}.",
+   "In the category pivot Electronics is the largest category at {{inr:category.Electronics.sales}} and Personal Care the smallest at {{inr:category.Personal Care.sales}}.",
+   "With the 2025 slicer selected, the grand total equals {{inr:y2025.sales}}; with 2024 selected it equals {{inr:y2024.sales}}.",
+   "With 2025 selected, Madurai shows {{inr:branch2025.Madurai.sales}} and ranks second, ahead of Coimbatore at {{inr:branch2025.Coimbatore.sales}}.",
+   "The monthly pivot for 2025 shows November at {{inr:month.2025-11.sales}}.",
+   "The top product in the Top 10 pivot is {{raw:top_products.0.name}} with {{inr:top_products.0.sales}}.",
+   "Every difference on the Checks sheet is zero and the slicers visibly change more than one pivot."
+  ],
+  "submission": {
+   "files": [
+    "DA-L04_pivots.xlsx",
+    "DA-L04_slicers.png (screenshot with the 2025 slicer selected)"
+   ],
+   "notes": "Submit the workbook with the pivots refreshed. The screenshot must show the slicer selection and the pivot total. Up to 5 files of 10 MB each."
+  },
+  "rubric": [
+   {
+    "criterion": "PivotTable construction",
+    "weight": 30,
+    "descriptor": "Four pivots with the right fields in Rows, Columns and Values, correct summary types and clear labels."
+   },
+   {
+    "criterion": "Numbers correct and reconciled",
+    "weight": 25,
+    "descriptor": "Totals match the verification values and the Checks sheet reconciles every pivot to zero difference."
+   },
+   {
+    "criterion": "Slicers and charts",
+    "weight": 20,
+    "descriptor": "Slicers work across several pivots; charts suit the data and are labelled."
+   },
+   {
+    "criterion": "Business findings",
+    "weight": 15,
+    "descriptor": "Five findings, each answering the stated question with a figure and no overclaiming."
+   },
+   {
+    "criterion": "Presentation",
+    "weight": 10,
+    "descriptor": "Sheets named, formats consistent, no stray fields or blank rows shown."
+   }
+  ],
+  "competencies": [
+   "Builds a PivotTable from an Excel Table",
+   "Uses Show Values As and value filters",
+   "Connects slicers to several PivotTables",
+   "Reconciles pivot totals to control figures"
+  ],
+  "commonProblems": [
+   {
+    "problem": "The pivot shows Count of amount instead of Sum.",
+    "fix": "Excel counts a field when it has text or blanks. Make sure every amount cell is numeric and set the value field to Sum with Value Field Settings."
+   },
+   {
+    "problem": "New values do not appear after changing the data.",
+    "fix": "Right-click the pivot and choose Refresh. Pivots do not update automatically when the table changes."
+   },
+   {
+    "problem": "The slicer changes only one pivot.",
+    "fix": "Right-click the slicer, open Report Connections and tick every PivotTable that should respond."
+   }
+  ]
+ },
+ {
+  "code": "DA-L05",
+  "title": "Excel sales dashboard",
+  "difficulty": "Intermediate",
+  "objective": "Assemble a one-page Excel sales dashboard with KPI cards that respond to slicers, three PivotCharts and a clear layout, then test it against known figures in every slicer state.",
+  "prerequisites": [
+   "Lessons M2-L11 to M2-L13 completed",
+   "Completed DA-L04 or the same PivotTables rebuilt"
+  ],
+  "software": [
+   {
+    "name": "Microsoft Excel (desktop)",
+    "note": "Desktop Excel with PivotCharts and slicers. If your own copy lacks them, use an institute lab PC; check Microsoft's current documentation for version differences."
+   }
+  ],
+  "datasets": [
+   "DS-02"
+  ],
+  "scenario": "The Tamarind Lane owner wants a single page to open on Monday mornings: four KPI cards, a branch chart, a category chart and a monthly trend, with slicers for year, branch and category. Anyone must be able to click a slicer and see every card and chart change together. A dashboard that shows a wrong number is worse than none, so you test each state before you hand it over.",
+  "steps": [
+   {
+    "title": "Start from your pivot workbook",
+    "detail": "Open your DA-L04 workbook and save as DA-L05_dashboard.xlsx. Confirm the Sales table has amount, cost, profit, branch_name, category, order_year and order_month columns. If cost or profit is missing, add cost with =[@quantity]*XLOOKUP([@product_id],Products[product_id],Products[unit_cost]) and profit =[@amount]-[@cost]."
+   },
+   {
+    "title": "Create the calculation pivots",
+    "detail": "On a sheet named Calc create PivotTables for: totals (no row fields; Sum of amount, Sum of cost, Sum of profit, Sum of quantity), sales by branch, sales by category, and sales by month. All must use the same Sales table as the source so that one slicer can control them all."
+   },
+   {
+    "title": "Design the grid",
+    "detail": "Add a sheet named Dashboard. Hide gridlines (View tab). Leave a title band at the top with the title and the data period. Sketch the layout on paper first: KPI cards in a row, the monthly trend wide, branch and category charts below, slicers at the left."
+   },
+   {
+    "title": "Build KPI cards from the pivot",
+    "detail": "Create four cells on the Dashboard that read from the totals pivot with GETPIVOTDATA. Let Excel write the formula by typing = and clicking the pivot cell; if you type it, the data field name must match the pivot's field exactly, for example =GETPIVOTDATA(\"Sum of amount\",Calc!$A$3) when the pivot shows Sum of amount. Show Total Sales, Gross Profit, Units Sold and Profit Margin % (=IFERROR(profit/sales,0)). Format each as a large number in a bordered cell with a label above."
+   },
+   {
+    "title": "Insert charts",
+    "detail": "Select the branch pivot and insert a clustered bar PivotChart, the category pivot as a column chart and the month pivot as a line chart. Cut each chart and paste it onto the Dashboard. Remove chart titles that repeat the labels; keep axes readable and add data labels only where they help."
+   },
+   {
+    "title": "Add slicers",
+    "detail": "Insert slicers for order_year, branch_name and category. Use Report Connections for each slicer and connect it to all PivotTables on Calc, including the totals pivot. Place them at the left side with equal widths."
+   },
+   {
+    "title": "Test and fix interactions",
+    "detail": "Click through the slicer states listed in Verification. If a card does not change, the slicer is not connected to the totals pivot, or the GETPIVOTDATA cell points to the wrong place. Check that clearing a slicer returns the full figures."
+   },
+   {
+    "title": "Polish for readers",
+    "detail": "Use a limited palette (the brand red for emphasis only), consistent number formats, a short note on how to use the slicers and a footnote naming the data source DS-02 and the amount definition. Set the print area to one landscape page."
+   },
+   {
+    "title": "Write a short insight box",
+    "detail": "Add a text box with three plain-language insights taken from the dashboard, each with a figure. Do not state anything the dashboard cannot support."
+   },
+   {
+    "title": "Save and capture",
+    "detail": "Reset the slicers to the all-years state, save the workbook and export a PNG screenshot of the Dashboard sheet with the 2025 slicer selected."
+   }
+  ],
+  "expectedOutput": "A Dashboard sheet with four KPI cards, three charts and three slicers that update everything together. In the all-years state Total Sales shows {{inr:all.sales}}, Gross Profit {{inr:all.profit}}, Units Sold {{n:all.units}} and Profit Margin {{pct:all.margin_pct}}.",
+  "verification": [
+   "All-years state: Total Sales is {{inr:all.sales}}, Gross Profit {{inr:all.profit}}, Units Sold {{n:all.units}}, Profit Margin {{pct:all.margin_pct}}.",
+   "Year slicer = 2025: Total Sales is {{inr:y2025.sales}} and Profit Margin is {{pct:y2025.margin_pct}}.",
+   "Year slicer = 2024: Total Sales is {{inr:y2024.sales}} and Units Sold is {{n:y2024.units}}.",
+   "Year = 2025 and branch = Madurai: Total Sales is {{inr:branch2025.Madurai.sales}} and Gross Profit {{inr:branch2025.Madurai.profit}}.",
+   "All years and category = Electronics: Total Sales is {{inr:category.Electronics.sales}} and Profit Margin {{pct:category.Electronics.margin_pct}}, the lowest of the six categories.",
+   "Year = 2025: the monthly chart shows November at {{inr:month.2025-11.sales}} and the branch chart ranks Chennai first at {{inr:branch2025.Chennai.sales}}.",
+   "Every slicer changes the KPI cards and all three charts; clearing the slicers restores the all-years figures.",
+   "The dashboard fits one landscape page and shows the data source and amount definition in a footnote."
+  ],
+  "submission": {
+   "files": [
+    "DA-L05_dashboard.xlsx",
+    "DA-L05_dashboard_2025.png (screenshot of the Dashboard with 2025 selected)"
+   ],
+   "notes": "Submit the workbook with slicers in the all-years state. The PNG proves the layout. Up to 5 files of 10 MB each."
+  },
+  "rubric": [
+   {
+    "criterion": "KPI cards correct and linked",
+    "weight": 25,
+    "descriptor": "Four cards read from a pivot with GETPIVOTDATA and give the verification values in every slicer state."
+   },
+   {
+    "criterion": "Charts and slicers working together",
+    "weight": 25,
+    "descriptor": "Three suitable charts and three connected slicers; every state updates all elements."
+   },
+   {
+    "criterion": "Layout and readability",
+    "weight": 20,
+    "descriptor": "Clear grid, limited colours, aligned objects, readable labels, one-page print area."
+   },
+   {
+    "criterion": "Accuracy testing",
+    "weight": 15,
+    "descriptor": "Figures match known controls in all tested states; the learner can explain how to check."
+   },
+   {
+    "criterion": "Insights and honesty",
+    "weight": 15,
+    "descriptor": "Three supported insights, data source and definition stated, no unsupported claims."
+   }
+  ],
+  "competencies": [
+   "Builds KPI cards driven by a PivotTable",
+   "Connects one slicer to several pivots",
+   "Chooses a chart type to suit the question",
+   "Tests a dashboard in each filter state"
+  ],
+  "commonProblems": [
+   {
+    "problem": "GETPIVOTDATA gives #REF!.",
+    "fix": "The field name or cell reference does not match the pivot. Let Excel write GETPIVOTDATA by clicking the pivot value cell while typing the formula; if you type it, the data field name must match the pivot's field exactly (for example \"Sum of amount\" as shown in the pivot)."
+   },
+   {
+    "problem": "A slicer changes the charts but not the KPI cards.",
+    "fix": "The totals pivot is not connected. Right-click the slicer, open Report Connections and tick the totals pivot."
+   },
+   {
+    "problem": "Charts disappear or change size when pivots refresh.",
+    "fix": "Set the chart size and properties to not move with cells, and keep the pivots on the Calc sheet where autofit column widths cannot disturb them."
+   }
+  ]
+ },
+ {
+  "code": "DA-L06",
+  "title": "SQL filtering and aggregation",
+  "difficulty": "Beginner",
+  "objective": "Write PostgreSQL queries on the Tamarind Lane retail database that filter rows with WHERE, summarise with COUNT, SUM and AVG, group with GROUP BY, filter groups with HAVING and sort results, and check each result against a known figure.",
+  "prerequisites": [
+   "Lessons M3-L01 to M3-L04 completed",
+   "The retail database is installed from DS-06 and a query tool is connected"
+  ],
+  "software": [
+   {
+    "name": "PostgreSQL with a query tool",
+    "note": "PostgreSQL and its tools are free and open source. Use the database set up in Lesson M3-L02 on your computer or on the lab PC. Scripts are in DS-06."
+   }
+  ],
+  "datasets": [
+   "DS-06"
+  ],
+  "scenario": "The finance team at Tamarind Lane asks eight quick questions that need a database query rather than a spreadsheet: how many lines, orders and customers; sales by year and branch; which branches pass a sales threshold; how payments are split; which categories matter most; and how a busy month looked. You answer each with one clean, readable query. Remember that the sales table has no amount column: the line amount is quantity * unit_price * (100 - discount_pct) / 100.0.",
+  "steps": [
+   {
+    "title": "Open the database",
+    "detail": "Connect to the retail database and run SELECT COUNT(*) FROM sales. The number of rows must be {{n:rows.sales}}. If it does not, reload the data using the scripts in DS-06 before going on. Create a file named DA-L06_queries.sql and write a comment line with your name, date and the lab code."
+   },
+   {
+    "title": "Q1: how big is the data",
+    "detail": "Write one query that returns the number of sales lines, the number of distinct orders (COUNT(DISTINCT order_id)) and the number of distinct customers (COUNT(DISTINCT customer_id)). Put a comment above it saying what each figure means."
+   },
+   {
+    "title": "Q2: sales by year",
+    "detail": "Calculate total sales by calendar year using the amount expression and GROUP BY on EXTRACT(YEAR FROM order_date), rounded to two decimals. Order by year."
+   },
+   {
+    "title": "Q3: branch sales for 2025",
+    "detail": "Filter the order_date range from 2025-01-01 to 2025-12-31 with WHERE and group by branch_id. Order by sales descending. Then add HAVING so that only branches with sales above 10,00,000 rupees remain, and note how many rows come back."
+   },
+   {
+    "title": "Q4: payment methods",
+    "detail": "Count the sales lines for each payment_method and show the percentage of all lines using COUNT(*) * 100.0 / SUM(COUNT(*)) OVER () or a second query that divides by the total. Order by count descending."
+   },
+   {
+    "title": "Q5: average line amount by branch",
+    "detail": "For 2025, calculate for each branch the average line amount (AVG of the amount expression) and the average quantity per line. Round to two decimals. Write a comment saying why an average per line is not the same as the average order value, which needs distinct orders."
+   },
+   {
+    "title": "Q6: filter combinations",
+    "detail": "Count lines paid by Cash with quantity of 3 or more. Count lines in December 2025 where discount_pct is above 10. Count distinct customers who bought in October 2025. Use BETWEEN or explicit date comparisons and say which you used."
+   },
+   {
+    "title": "Q7: monthly sales in 2025",
+    "detail": "Group 2025 sales by TO_CHAR(order_date, 'YYYY-MM') and order by month. The result has twelve rows. Find the row for November 2025."
+   },
+   {
+    "title": "Q8: discount lines and average",
+    "detail": "Count lines where discount_pct is greater than 0, and calculate the average line amount for those lines compared with lines that have no discount (use a CASE inside GROUP BY or two queries)."
+   },
+   {
+    "title": "Check, tidy and save",
+    "detail": "Run every query again from a clean connection to confirm it still works. Add a comment above each query stating Question, Result (the main figure) and one sentence of interpretation. Format with one clause per line."
+   }
+  ],
+  "expectedOutput": "A .sql file with eight commented queries and their results. Key results: {{n:rows.sales}} lines, {{n:all.orders}} orders, {{n:all.customers}} distinct customers; 2025 sales of {{inr:y2025.sales}}; Chennai first among 2025 branches at {{inr:branch2025.Chennai.sales}}; UPI the most used payment method.",
+  "verification": [
+   "Q1 returns {{n:rows.sales}} lines, {{n:all.orders}} distinct orders and {{n:all.customers}} distinct customers.",
+   "Q2 returns {{inr:y2024.sales}} for 2024 and {{inr:y2025.sales}} for 2025.",
+   "Q3 puts Chennai first with {{inr:branch2025.Chennai.sales}}; with the HAVING filter above 10,00,000 rupees exactly {{sqln:l06_branches_over_10l_2025}} branches remain.",
+   "Q4 shows UPI with {{n:payment.UPI}} lines, Card {{n:payment.Card}}, Cash {{n:payment.Cash}} and Credit {{n:payment.Credit}}.",
+   "Q6 gives {{sqln:l06_cash_lines_qty_ge_3}} Cash lines with quantity 3 or more, {{sqln:l06_dec2025_lines_disc_over_10}} lines in December 2025 with a discount above 10, and {{sqln:l06_distinct_customers_diwali_oct_2025}} distinct customers in October 2025.",
+   "Q7 returns twelve rows and November 2025 shows {{inr:month.2025-11.sales}}.",
+   "Q8 finds {{n:discount_lines_gt0}} lines with a discount above 0.",
+   "The UPI total sales for 2025, if you extend Q4 with a date filter, equals {{sqlinr:l06_upi_2025_sales}}."
+  ],
+  "submission": {
+   "files": [
+    "DA-L06_queries.sql"
+   ],
+   "notes": "One .sql file with all eight queries in order, each preceded by a comment showing the question and your result. The trainer will re-run the file on the lab database."
+  },
+  "rubric": [
+   {
+    "criterion": "Correct results",
+    "weight": 40,
+    "descriptor": "Query results match the verification figures. Partial credit where the logic is right but one filter or rounding differs."
+   },
+   {
+    "criterion": "WHERE, GROUP BY and HAVING used correctly",
+    "weight": 25,
+    "descriptor": "Row filters in WHERE, group filters in HAVING, correct grouping columns and aggregate functions."
+   },
+   {
+    "criterion": "Business amount calculated correctly",
+    "weight": 15,
+    "descriptor": "Uses quantity * unit_price * (100 - discount_pct) / 100.0 and avoids integer-division errors."
+   },
+   {
+    "criterion": "Readability and comments",
+    "weight": 10,
+    "descriptor": "Formatted one clause per line, meaningful aliases, each query commented."
+   },
+   {
+    "criterion": "Interpretation",
+    "weight": 10,
+    "descriptor": "Each result has one correct sentence of business meaning."
+   }
+  ],
+  "competencies": [
+   "Filters rows with WHERE and date ranges",
+   "Aggregates with COUNT, SUM and AVG",
+   "Uses GROUP BY and HAVING correctly",
+   "Calculates a derived business amount in SQL",
+   "Verifies a query result against a control figure"
+  ],
+  "commonProblems": [
+   {
+    "problem": "My sales total is a whole number and slightly wrong.",
+    "fix": "Dividing by 100 uses integer arithmetic when every value is an integer. Divide by 100.0 so PostgreSQL keeps the decimals."
+   },
+   {
+    "problem": "Error: column \"branch_id\" must appear in the GROUP BY clause.",
+    "fix": "Every non-aggregated column in SELECT must also be in GROUP BY. Add it or aggregate it."
+   },
+   {
+    "problem": "HAVING filter returns the wrong branches.",
+    "fix": "Repeat the full aggregate expression inside HAVING (or compute it in a subquery). A SELECT alias cannot be used in HAVING in PostgreSQL."
+   }
+  ]
+ },
+ {
+  "code": "DA-L07",
+  "title": "SQL joins",
+  "difficulty": "Intermediate",
+  "objective": "Combine the Tamarind Lane tables with INNER JOIN and LEFT JOIN to answer business questions, find unmatched rows, and recognise and avoid join mistakes that duplicate or lose rows, checking every result against a control figure.",
+  "prerequisites": [
+   "Lessons M3-L01 to M3-L06 completed",
+   "Completed DA-L06"
+  ],
+  "software": [
+   {
+    "name": "PostgreSQL with a query tool",
+    "note": "Free and open source. Use the database from Lesson M3-L02 or the lab PC. Scripts are in DS-06."
+   }
+  ],
+  "datasets": [
+   "DS-06"
+  ],
+  "scenario": "Management wants sales by category and segment, an account of which customers have never bought, and the cost of returns by product category and by branch. Each of these needs more than one table. A wrong join can silently multiply or drop rows, so you must prove each query with a row count or total before trusting it.",
+  "steps": [
+   {
+    "title": "Map the keys",
+    "detail": "Write a comment block listing the primary and foreign keys: sales.branch_id to branches, sales.customer_id to customers, sales.product_id to products, sales.order_date to calendar, returns.sale_id to sales. Decide which table is the fact table (sales) and which are lookups."
+   },
+   {
+    "title": "J1: three-table join",
+    "detail": "Join sales to products, branches and customers with INNER JOIN. Count the rows of the joined result with SELECT COUNT(*). It must equal the number of sales lines ({{n:rows.sales}}); if it does not, a key does not match and you must find out why."
+   },
+   {
+    "title": "J2: sales by category",
+    "detail": "Group the joined data by products.category and show total sales (rounded to two decimals), ordered descending. Add a column with the margin: (sales - SUM(quantity * unit_cost)) / sales as a percentage. Remember the cost comes from products.unit_cost."
+   },
+   {
+    "title": "J3: sales by customer segment",
+    "detail": "Join sales to customers and show sales and distinct customers by segment. Note the sales of the Corporate segment and compare it with the other segments in a comment."
+   },
+   {
+    "title": "J4: customers who never bought",
+    "detail": "Use customers LEFT JOIN sales ON customer_id and keep only the rows where sales.sale_id IS NULL. Count the customers returned."
+   },
+   {
+    "title": "J5: show the join trap",
+    "detail": "Run SELECT COUNT(*) on customers LEFT JOIN sales without any filter. Compare it with the number of customers and the number of sales lines and explain in one comment why the count is the sales lines plus the customers who never bought."
+   },
+   {
+    "title": "J6: returns by category",
+    "detail": "Join returns to sales to products and sum refund_amount by category. Note which category has the largest refunds and show the number of returned lines per category."
+   },
+   {
+    "title": "J7: returns by branch",
+    "detail": "Join returns to sales to branches and count returns for each branch name. The total must equal the number of rows in the returns table."
+   },
+   {
+    "title": "J8: anti-join for products",
+    "detail": "Use products LEFT JOIN sales to list products with no sales and count them. Write one sentence on what a count of zero means here."
+   },
+   {
+    "title": "J9: lost-rows check",
+    "detail": "Sum the sales amount twice: once from sales alone and once from sales joined to returns with an INNER JOIN. Compare the two and explain why the second figure is much smaller, naming the join type that caused it. Then join sales to returns with LEFT JOIN and confirm the row count stays {{n:rows.sales}} because no sale has two returns."
+   },
+   {
+    "title": "Tidy and save",
+    "detail": "Format with aliases, one clause per line and a comment above every query. Save the file as DA-L07_joins.sql and run it once from top to bottom."
+   }
+  ],
+  "expectedOutput": "A .sql file with nine commented join queries. The three-table join has {{n:rows.sales}} rows; Electronics leads category sales at {{inr:category.Electronics.sales}}; {{n:customers_never_bought}} customers have never bought; total refunds are {{inr0:returns.refunds}} over {{n:returns.count}} returns.",
+  "verification": [
+   "J1 count equals {{n:rows.sales}}; no sales line is lost by the join.",
+   "J2: Electronics sales equal {{inr:category.Electronics.sales}} with margin {{pct:category.Electronics.margin_pct}}; Apparel has the highest margin at {{pct:category.Apparel.margin_pct}}.",
+   "J3: Corporate customers account for {{sqlinr:l07_corporate_sales_all}} of sales.",
+   "J4 returns {{n:customers_never_bought}} customers who have never bought.",
+   "J5: the unfiltered LEFT JOIN of customers to sales returns {{sqln:l07_wrong_cross_rows}} rows (every sales line plus the customers without sales), not {{n:rows.customers}}.",
+   "J6: refunds for Electronics equal {{sqlinr:l07_returns_electronics_refunds}} out of total refunds of {{inr0:returns.refunds}}.",
+   "J7: Chennai has {{n:returns.by_branch.Chennai}} returns and the five branches add up to {{n:returns.count}}; {{sqln:l07_customers_with_returns}} different customers made a return.",
+   "J8 returns {{sqln:l07_products_never_sold}} products with no sales, and J9 shows that the inner join to returns keeps only the {{n:returns.count}} returned lines, so the joined total is far below {{inr:all.sales}}."
+  ],
+  "submission": {
+   "files": [
+    "DA-L07_joins.sql"
+   ],
+   "notes": "One .sql file with nine queries in order. Each query has a comment with the row count or total you checked. Trainer re-runs it on the lab database."
+  },
+  "rubric": [
+   {
+    "criterion": "Correct join types and conditions",
+    "weight": 30,
+    "descriptor": "Keys are matched correctly, INNER and LEFT JOIN used for the right reason, no accidental cross join."
+   },
+   {
+    "criterion": "Results match control figures",
+    "weight": 30,
+    "descriptor": "Counts and totals agree with the verification list."
+   },
+   {
+    "criterion": "Unmatched rows handled",
+    "weight": 15,
+    "descriptor": "Customers without sales and products without sales found using LEFT JOIN and IS NULL."
+   },
+   {
+    "criterion": "Understanding of row multiplication",
+    "weight": 15,
+    "descriptor": "J5 and J9 explanations are correct and name the cause."
+   },
+   {
+    "criterion": "Readability",
+    "weight": 10,
+    "descriptor": "Aliases, formatting and comments make the file easy to follow."
+   }
+  ],
+  "competencies": [
+   "Joins fact and dimension tables on keys",
+   "Writes a LEFT JOIN that keeps unmatched rows",
+   "Finds missing matches with IS NULL",
+   "Explains why a join changes the row count",
+   "Verifies joins with control counts"
+  ],
+  "commonProblems": [
+   {
+    "problem": "Total sales after joining returns is much lower than expected.",
+    "fix": "INNER JOIN keeps only sales that have a return. Start from sales and use LEFT JOIN returns if all sales must stay."
+   },
+   {
+    "problem": "The LEFT JOIN anti-join returns zero rows.",
+    "fix": "The IS NULL test must be on a column from the right table that is never null in a real match, such as sales.sale_id, not on the left table key."
+   },
+   {
+    "problem": "Row count is higher than the table I started with.",
+    "fix": "The right table has more than one match per left row. Check the keys and use aggregation before joining or join on the correct unique key."
+   }
+  ]
+ },
+ {
+  "code": "DA-L08",
+  "title": "Analytical SQL for branch and product performance",
+  "difficulty": "Intermediate",
+  "objective": "Write analytical PostgreSQL queries using joins, CASE, subqueries or CTEs and window functions to produce a branch and product performance report, then reconcile every figure to control totals before submitting.",
+  "prerequisites": [
+   "Lessons M3-L01 to M3-L11 completed",
+   "Completed DA-L06 and DA-L07"
+  ],
+  "software": [
+   {
+    "name": "PostgreSQL with a query tool",
+    "note": "Free and open source. Use your database from M3-L02 or the lab PC. A text editor or a Word document is enough for the written report."
+   }
+  ],
+  "datasets": [
+   "DS-06"
+  ],
+  "scenario": "The Tamarind Lane owner wants a branch and product performance report for 2025 with a comparison to 2024. It must show sales, profit, margin, orders and average order value by branch, rank the branches, list the best products, and show how concentrated the sales are. The report will be read by managers, so each number must be reconciled to the totals, and every query kept in a file that can be re-run.",
+  "steps": [
+   {
+    "title": "Plan the report",
+    "detail": "Write a short plan in comments: the questions (branch performance, product leaders, concentration, returns), the tables each needs and the 2025 date range. Define the amount and cost expressions once and reuse them: amount = quantity * unit_price * (100 - discount_pct) / 100.0; cost = quantity * products.unit_cost."
+   },
+   {
+    "title": "A1: branch scorecard 2025",
+    "detail": "Join sales to branches and products and group by branch name for 2025. Return sales, cost, profit, profit margin %, distinct orders and average order value (sales divided by distinct orders). Order by sales descending. Round money to two decimals and percentages to two decimals. This is the 2025 version; the lesson task was for all years, so figures differ."
+   },
+   {
+    "title": "A2: year-on-year by branch",
+    "detail": "Use a CTE or CASE expression to put 2024 and 2025 sales side by side for each branch and compute the percentage change. Make sure branches with no sales in a year would not cause a division error by using NULLIF."
+   },
+   {
+    "title": "A3: ranking with a window function",
+    "detail": "Rank branches by 2025 sales with RANK() OVER (ORDER BY sales DESC) and by profit in a second column. Note any branch whose sales rank differs from its profit rank."
+   },
+   {
+    "title": "A4: top products",
+    "detail": "Show the ten products with the highest 2025 sales with product name, category, sales and units. Add a rank column using a window function."
+   },
+   {
+    "title": "A5: concentration",
+    "detail": "Using a CTE, work out the share of 2025 sales that come from the top five products and show it as a percentage of total 2025 sales."
+   },
+   {
+    "title": "A6: returns by branch",
+    "detail": "For each branch, over both years (no date filter), calculate returned lines divided by sales lines (LEFT JOIN returns) as a percentage and the refund amount. Reconcile to the total number of returns ({{n:returns.count}})."
+   },
+   {
+    "title": "A7: category margin",
+    "detail": "Show 2025 sales, profit and margin by category. Identify the category with the highest margin and the one with the lowest."
+   },
+   {
+    "title": "Reconciliation block",
+    "detail": "Write a query that proves the report: the sum of branch sales in A1 equals total 2025 sales from the sales table; the sum of branch profits equals total profit; the orders by branch add up to the total number of distinct orders for 2025 (check that this holds, since each order belongs to one branch here)."
+   },
+   {
+    "title": "Management summary",
+    "detail": "Write six lines of plain text (as SQL comments or a short .docx or .pdf) naming the best branch, the weakest, the biggest change since 2024, the leading product, the concentration finding and one recommendation to investigate. Do not claim causes the data does not show."
+   },
+   {
+    "title": "Save and test",
+    "detail": "Run the whole .sql file from the top on a fresh connection and fix any errors. Export the A1 scorecard result as a CSV or paste it into the summary. Save the files with the lab code."
+   }
+  ],
+  "expectedOutput": "A .sql file with seven report queries plus a reconciliation block, and a management summary. The scorecard shows Chennai first on 2025 sales at {{inr:branch2025.Chennai.sales}}; the branch sales add up to {{inr:y2025.sales}}; the 2025 year-on-year sales change is {{pct:yoy_sales_pct}}.",
+  "verification": [
+   "A1: the five branch sales for 2025 add up to {{inr:y2025.sales}} and profits add up to {{inr:y2025.profit}} (margin {{pct:y2025.margin_pct}}).",
+   "A1: the orders of the five branches add up to {{n:y2025.orders}}. Chennai sales {{inr:branch2025.Chennai.sales}}, profit {{inr:branch2025.Chennai.profit}}, margin {{pct:branch2025.Chennai.margin_pct}}, orders {{n:branch2025.Chennai.orders}}.",
+   "A1: Madurai has the highest average order value at {{inr:branch2025.Madurai.aov}}; Tiruchirappalli has the lowest at {{inr:branch2025.Tiruchirappalli.aov}}.",
+   "A2: total sales grew by {{pct:yoy_sales_pct}} from 2024 ({{inr:y2024.sales}}) to 2025 ({{inr:y2025.sales}}).",
+   "A3: the top branch by profit in 2025 is {{sql:l08_best_profit_branch_2025}}; Madurai ranks {{sqln:l08_madurai_2025_rank_by_sales}} by 2025 sales.",
+   "A4: the best-selling product of 2025 is {{sql:l08_top_product_2025_name}} with {{sqlinr:l08_top_product_2025_sales}}.",
+   "A5: the top five products make up {{sql:l08_top5_share_pct_2025}} percent of 2025 sales.",
+   "A6: Chennai has {{n:returns.by_branch.Chennai}} returns and a return rate of {{sql:l08_chennai_return_lines_pct}} percent of its sales lines; all branches together have {{n:returns.count}} returns.",
+   "A7: Apparel has the highest category margin in 2025 at {{pct:category2025.Apparel.margin_pct}} and Electronics the lowest at {{pct:category2025.Electronics.margin_pct}}; Coimbatore has the best branch margin at {{pct:branch2025.Coimbatore.margin_pct}}. The reconciliation block returns zero difference."
+  ],
+  "submission": {
+   "files": [
+    "DA-L08_branch_product_report.sql",
+    "DA-L08_summary.pdf or DA-L08_summary.docx (management summary)",
+    "DA-L08_scorecard.csv (optional result export)"
+   ],
+   "notes": "The SQL file must run from top to bottom. The summary uses only figures that appear in your queries. Up to 5 files of 10 MB each."
+  },
+  "rubric": [
+   {
+    "criterion": "Correct analytical results",
+    "weight": 30,
+    "descriptor": "A1 to A7 match the verification values."
+   },
+   {
+    "criterion": "Join, CASE, CTE and window function use",
+    "weight": 25,
+    "descriptor": "Appropriate technique for each query; ranks and shares are correct; NULLIF protects divisions."
+   },
+   {
+    "criterion": "Reconciliation",
+    "weight": 15,
+    "descriptor": "A reconciliation query proves branch totals against overall totals and explains any gaps."
+   },
+   {
+    "criterion": "Management summary",
+    "weight": 20,
+    "descriptor": "Clear, accurate, no invented causes, quoting figures that appear in the queries."
+   },
+   {
+    "criterion": "Code quality",
+    "weight": 10,
+    "descriptor": "Readable formatting, comments, reusable definitions and no unnecessary repetition."
+   }
+  ],
+  "competencies": [
+   "Builds a multi-table business query",
+   "Uses a CTE to structure a calculation",
+   "Ranks rows with window functions",
+   "Computes share and growth percentages safely",
+   "Reconciles query output to control totals"
+  ],
+  "commonProblems": [
+   {
+    "problem": "My average order value is far too low.",
+    "fix": "You divided by the number of lines. Divide total sales by COUNT(DISTINCT order_id)."
+   },
+   {
+    "problem": "Percent of total gives 0.",
+    "fix": "Integer division. Multiply by 100.0 before dividing or cast one side to numeric."
+   },
+   {
+    "problem": "Error: window functions are not allowed in WHERE (or HAVING).",
+    "fix": "A window function cannot be filtered in the same step. Compute it in a CTE or subquery, then filter in the outer query. You can still rank grouped totals directly with RANK() OVER (ORDER BY SUM(...) DESC) in the same SELECT as GROUP BY."
+   }
+  ],
+  "trainerNote": "Branch rank by sales for 2025 differs from the all-years order (Madurai is second in 2025). Reward learners who notice and comment on it."
+ },
+ {
+  "code": "DA-L09",
+  "title": "Power BI data import and profiling",
+  "difficulty": "Beginner",
+  "objective": "Import the retail CSV tables and the twelve monthly exports into Power BI Desktop, use Power Query data-profiling tools to inspect every table, set correct data types, and document what you found in a profile log, without yet combining the monthly files.",
+  "prerequisites": [
+   "Lessons M4-L01 to M4-L05 completed",
+   "Access to Power BI Desktop on Windows (own PC or institute lab PC)"
+  ],
+  "software": [
+   {
+    "name": "Power BI Desktop",
+    "note": "Free to download from Microsoft, but it runs on Windows only. Mac learners use the institute's Windows lab PCs or another Windows machine. No paid licence is needed for this lab."
+   },
+   {
+    "name": "A zip tool",
+    "note": "To extract DS-01 and DS-05 into folders. Built-in on Windows."
+   }
+  ],
+  "datasets": [
+   "DS-01",
+   "DS-05"
+  ],
+  "scenario": "Tamarind Lane Retail will move its reporting from Excel to Power BI. Before building a model, the data team needs a trustworthy load: six retail tables as CSV, plus twelve monthly sales exports for 2025 that do not all look alike. You import everything, profile each table to see rows, types, blanks and distinct values, and write a profile log that says what each source holds and which quirks the next lab must handle. You do not clean or combine yet.",
+  "steps": [
+   {
+    "title": "Extract the files",
+    "detail": "Extract DS-01 into a folder named retail_csv and DS-05 into monthly_csv. You should see sales, products, customers, branches, returns and calendar in the first folder and twelve monthly files in the second. Do not rename or edit the files."
+   },
+   {
+    "title": "Open Power BI Desktop and import the retail tables",
+    "detail": "On the Home tab choose Get data > Text/CSV. Select sales.csv and choose Transform Data rather than Load, so the Power Query Editor opens. Repeat with products, customers, branches, returns and calendar so that six queries appear in the Queries pane."
+   },
+   {
+    "title": "Check the column headers and types",
+    "detail": "For each query confirm that the first row is used as headers (Use First Row as Headers if not). Review the data-type icon beside each column heading. Set dates to Date, whole numbers to Whole Number and amounts such as refund_amount to Decimal Number. Fix any column Power Query typed as text."
+   },
+   {
+    "title": "Turn on profiling",
+    "detail": "On the View tab turn on Column quality, Column distribution and Column profile. In the status bar (bottom of the editor) switch the profiling from the first 1,000 rows to the entire dataset, so that the counts are for the whole table."
+   },
+   {
+    "title": "Profile the retail tables",
+    "detail": "For each table record: number of rows, number of columns, the percent Valid, Error and Empty for each column that is not 100% valid, and the number of distinct and unique values in key columns. Use the Column profile pane for sales (order_id, customer_id, discount_pct, order_date) and calendar (date)."
+   },
+   {
+    "title": "Test the keys",
+    "detail": "In sales confirm sale_id is unique (distinct count equals row count). Note how many distinct order_id values there are and how many distinct customer_id values. In products and customers confirm the primary key columns are unique."
+   },
+   {
+    "title": "Import the twelve monthly files separately",
+    "detail": "Use Get data > Text/CSV for each of the twelve files in monthly_csv, loading each as its own query named by month (for example m2025_01). Do not use the Folder connector yet; that is done in DA-L10. Open each and look at the first rows."
+   },
+   {
+    "title": "Record the quirks",
+    "detail": "The August file has three title lines above the real header, the October header spells order_date as Order_Date, and the December file has an extra remarks column and a Total row at the bottom. For each, write down what you see and what fix you would need, but do not apply it. For every month note the row count Power Query shows."
+   },
+   {
+    "title": "Check the date range and value limits",
+    "detail": "In sales use the Column profile to find the earliest and latest order_date and the lowest and highest discount_pct and quantity. Record them. Confirm there are no values outside the expected ranges."
+   },
+   {
+    "title": "Create the profile log",
+    "detail": "In a document or PDF create a table with columns: Source, Rows, Columns, Key checked, Blanks or errors found, Quirk, Action needed later. One row per retail table and a row for each monthly file. Add two sentences on which source you would trust most and why."
+   },
+   {
+    "title": "Load and save",
+    "detail": "Before Close & Apply, rename the six retail queries Sales, Products, Customers, Branches, Returns and Calendar, as Module 5 expects (the profiling steps above use the file names). Close the Power Query Editor with Close & Apply for the six retail tables only (disable load for the twelve monthly queries by unticking Enable load in the query right-click menu), and save the file as DA-L09_profile.pbix. Take two screenshots: the Queries pane and the Column profile of the Sales query."
+   }
+  ],
+  "expectedOutput": "A .pbix with six retail queries loaded with correct types, twelve monthly queries imported but not combined, a profile log, and two screenshots. Row counts: Sales {{n:rows.sales}}, Products {{n:rows.products}}, Customers {{n:rows.customers}}, Branches {{n:rows.branches}}, Returns {{n:rows.returns}}, Calendar {{n:rows.calendar}}.",
+  "verification": [
+   "Power Query shows {{n:rows.sales}} rows for Sales, {{n:rows.products}} for Products, {{n:rows.customers}} for Customers, {{n:rows.branches}} for Branches, {{n:rows.returns}} for Returns and {{n:rows.calendar}} for Calendar (profiling set to the entire dataset).",
+   "In Sales the distinct count of sale_id equals {{n:rows.sales}} (all unique), the distinct count of order_id equals {{n:all.orders}} and the distinct count of customer_id equals {{n:all.customers}}.",
+   "The date range of Sales runs from 1 January 2024 to 31 December 2025, which is {{n:rows.calendar}} calendar days.",
+   "discount_pct in Sales never goes above 100 and none of the six retail tables shows errors; order_date is typed as Date, not Text.",
+   "After removing the three title lines in your notes (only noted, not applied), the August file has the same columns as the others; the October file spells the date header Order_Date; the December file has an extra remarks column and a Total row.",
+   "The twelve monthly files contain {{n:monthly_clean_rows_2025}} real sales lines in total once title lines and the Total row are not counted; this must agree with the 2025 sales lines in the retail tables.",
+   "The six retail queries are loaded; the twelve monthly queries are present but not loaded, and the file is saved as a .pbix."
+  ],
+  "submission": {
+   "files": [
+    "DA-L09_profile.pbix",
+    "DA-L09_profile_log.pdf (or .docx)",
+    "DA-L09_queries.png (Queries pane screenshot)",
+    "DA-L09_sales_profile.png (Column profile of Sales)"
+   ],
+   "notes": "Submit the .pbix, the profile log and two screenshots. If you do not have a Windows PC, complete the lab at an institute lab PC. Up to 5 files of 10 MB each."
+  },
+  "rubric": [
+   {
+    "criterion": "Correct import and data types",
+    "weight": 25,
+    "descriptor": "Six retail tables loaded with headers and types set correctly; twelve monthly queries imported."
+   },
+   {
+    "criterion": "Profiling accuracy",
+    "weight": 30,
+    "descriptor": "Row counts, distinct counts and ranges in the log match the verification values and profiling used the entire dataset."
+   },
+   {
+    "criterion": "Quirks identified",
+    "weight": 20,
+    "descriptor": "The three monthly quirks are described correctly with the fix needed for each."
+   },
+   {
+    "criterion": "Profile log quality",
+    "weight": 15,
+    "descriptor": "Clear table with sources, counts, issues and actions, and a reasoned note on trust."
+   },
+   {
+    "criterion": "File management",
+    "weight": 10,
+    "descriptor": "Original files unchanged, queries named clearly, .pbix saved with required screenshots."
+   }
+  ],
+  "competencies": [
+   "Imports CSV files into Power Query",
+   "Sets column data types correctly",
+   "Uses Column quality, distribution and profile",
+   "Tests key uniqueness with distinct counts",
+   "Documents source quirks before cleaning"
+  ],
+  "commonProblems": [
+   {
+    "problem": "Power Query shows 1,000 rows only.",
+    "fix": "The profiling default is the first 1,000 rows. Switch the status bar setting to profile on the entire dataset before reading counts."
+   },
+   {
+    "problem": "Dates were converted to the wrong format or to text.",
+    "fix": "Set the data type on the column to Date and check the locale of the import. Review the Changed Type step in Applied Steps."
+   },
+   {
+    "problem": "I use a Mac and cannot install Power BI Desktop.",
+    "fix": "Power BI Desktop is Windows only. Use an institute lab PC or a Windows machine and keep your work in a USB drive or cloud folder; check Microsoft's current documentation for supported systems."
+   }
+  ],
+  "trainerNote": "Learners must not combine or fix the monthly files here; that is DA-L10. Check that profiling used the entire dataset when judging distinct counts."
+ }
+]

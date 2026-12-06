@@ -1,0 +1,655 @@
+{
+  "id": "dcht-ccht",
+  "oneLineOutcome": "Safely assemble, upgrade, set up, connect and repair a desktop PC on lab equipment, and document each fault, fix and data-wipe in a job card.",
+  "prerequisites": [
+    "You can use a computer, open and save files, and follow written instructions step by step; no hardware experience is needed.",
+    "A short diagnostic in week 1 checks basic computer use, reading of labels and numbers, and following a safety instruction exactly.",
+    "School learners should be comfortable with careful hand work and with simple units such as volts, watts, GB and MHz; a trainer is present at every practical."
+  ],
+  "tools": [
+    "Practice desktop PCs with removable parts, in the lab only, or a PC you own with the owner's written consent",
+    "Antistatic wrist strap, antistatic mat or bag, and a precision screwdriver set with magnetic tips",
+    "Digital multimeter and a PSU tester, used only on the low-voltage outputs and never inside a power supply",
+    "Bootable USB drives with Windows installation media and a Linux distribution, made on a lab machine with the trainer's licensed or free images",
+    "Spare RAM, SATA and NVMe SSD, HDD, cables, a switch, patch cables, an RJ45 crimper and a cable tester",
+    "A printer, a UPS and a lab router for practice, or equivalent devices",
+    "Command-line tools ping, ipconfig, tracert, nslookup and diskpart on Windows, and lsblk and ip on Linux, plus vendor SMART and memory test tools",
+    "A free AI assistant, used only to explain an error message or a term, with every answer checked against the part's manual or a test on lab equipment"
+  ],
+  "careerOutcomes": [
+    "Prepares you to apply for entry-level roles such as computer hardware technician trainee, PC assembly and repair assistant or service-desk support assistant.",
+    "Builds a foundation for the networking, Linux administration and cyber security courses at ADIVAS.",
+    "Lets you show a documented PC build, an OS install record, a set of repair job cards and a lab network diagram to a trainer or employer.",
+    "Helps you maintain your own and your family's or shop's computers safely, with backups and responsible disposal of old parts."
+  ],
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "You can identify PC parts and work safely: avoid static damage, respect electrical hazards and handle and dispose of parts responsibly."
+    },
+    {
+      "id": "O2",
+      "text": "You can choose compatible parts and assemble, power on and upgrade a desktop PC with the motherboard, CPU, RAM, storage and PSU."
+    },
+    {
+      "id": "O3",
+      "text": "You can configure UEFI settings, prepare boot media, install an operating system and protect or wipe data with consent."
+    },
+    {
+      "id": "O4",
+      "text": "You can install drivers, connect peripherals, run diagnostics and plan a recovery for a broken installation."
+    },
+    {
+      "id": "O5",
+      "text": "You can plan IP addresses, wire a small lab network, protect it with a UPS and test connectivity layer by layer."
+    },
+    {
+      "id": "O6",
+      "text": "You can isolate faults with a repeatable method, fix them and record each job so another technician can follow it."
+    }
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "objective": "Name the parts of a desktop PC and what each does, and work with static, mains and handling safety, tidy records and e-waste rules from the first day.",
+      "units": [
+        "Unit 1.1: The PC as a system: input, processing, memory, storage, output and power; a tour of a case with the lid off",
+        "Unit 1.2: Identifying parts: CPU, motherboard, RAM, SSD and HDD, GPU, PSU, case fans, ports and cables",
+        "Unit 1.3: Static electricity and ESD: how charge builds up, wrist straps, mats, bags and what a damaged chip looks like",
+        "Unit 1.4: Electrical safety: mains versus low voltage, why a PSU is never opened, switch off, unplug and discharge before work",
+        "Unit 1.5: Safe handling and workspace: tools, lifting, sharp edges, hot parts, lithium cell and battery care, first aid and reporting",
+        "Unit 1.6: Using a multimeter on a PSU tester and a spare cell: voltage and continuity, with the trainer present",
+        "Unit 1.7: E-waste and customer data: consent, tagging parts, storing and disposing through authorised collection under current rules"
+      ],
+      "labBrief": "In a supervised lab, practise the safe start and end of a job: strap on, unplug, discharge, open a lab PC, label every part in a photo, test a PSU tester and a spare cell with a multimeter, then close the PC. Write the safe-work checklist you will use all course.",
+      "evidence": "An annotated photo of an open lab PC naming at least ten parts, a one-page safe-work checklist signed by the trainer, and a multimeter reading log for two safe tests.",
+      "assessment": "10-question check on parts and safety (30%); trainer-observed safe start and finish of a lab job (40%); checklist and photo inspection (30%)."
+    },
+    {
+      "id": "M2",
+      "objective": "Choose compatible components and build a working desktop PC from parts, then upgrade RAM and storage and verify the system with a first power-on.",
+      "units": [
+        "Unit 2.1: Motherboard form factors ATX, micro-ATX and mini-ITX, chipset, VRM, headers, slots and the manual's layout diagram",
+        "Unit 2.2: CPU sockets, pin and land layouts, cores, clock, cache and integrated graphics; seating a CPU and the cooler with thermal paste",
+        "Unit 2.3: RAM: DDR generations, DIMM keying, capacity, speed, dual channel and population order from the motherboard manual",
+        "Unit 2.4: Storage: 2.5 inch SATA SSD, M.2 SATA and NVMe, HDD, speeds and mounting; GPU slot and PSU connectors",
+        "Unit 2.5: Power supply sizing: watts, 24-pin, CPU and PCIe leads, efficiency rating and a safe power budget",
+        "Unit 2.6: Assembling a PC step by step: standoffs, I/O shield, CPU, cooler, RAM, storage, PSU, cabling and front-panel headers",
+        "Unit 2.7: First power-on: POST, beep or LED codes, checking fan spin and cable seating, then shutdown and recheck",
+        "Unit 2.8: Upgrades and compatibility: RAM and SSD upgrades, reading a parts list and a compatibility check before buying"
+      ],
+      "labBrief": "Starting from a bare lab case and spare parts, build a working desktop PC following a written parts list, power it on to the firmware screen and photograph each stage. Then do one supervised upgrade, adding RAM or an SSD, and record the before and after.",
+      "evidence": "A build log with photos for ten stages, a parts compatibility table, a first power-on note of the POST result, and an upgrade record with the before and after figures.",
+      "assessment": "Timed supervised build to POST on a lab PC (40%); parts compatibility and power budget task (30%); build log inspection (30%)."
+    },
+    {
+      "id": "M3",
+      "objective": "Configure UEFI settings, prepare bootable media and install an operating system on the built PC while protecting customer data with consent.",
+      "units": [
+        "Unit 3.1: UEFI versus legacy BIOS: entering setup, reading hardware information, date and time, fan curves and what not to change",
+        "Unit 3.2: Boot order, boot menu, Secure Boot, TPM and virtualization options, with notes on a changed setting",
+        "Unit 3.3: Firmware updates: why they carry risk, power safety during an update and when to leave the firmware alone",
+        "Unit 3.4: Partition styles MBR and GPT, partitions and file systems NTFS, FAT32 and ext4, and diskpart and lsblk views",
+        "Unit 3.5: Making a bootable USB and checking the image; the Windows installation flow and a Linux install on a lab disk",
+        "Unit 3.6: Storage interface identification: SATA, M.2 SATA versus NVMe, connectors, keys and cables",
+        "Unit 3.7: Memory problems: a RAM upgrade that is not recognised, dual-channel mismatch, 32-bit versus 64-bit limits and a memory test",
+        "Unit 3.8: Protecting customer data during repair: consent, a backup before work, encryption and recovery keys, and secure wiping"
+      ],
+      "labBrief": "On the lab PC from module 2, set up UEFI, make bootable USB media, install Windows and then a Linux distribution on a second lab disk. Diagnose a deliberate RAM fault, identify three storage devices by interface, and wipe a lab drive using a method the trainer approves.",
+      "evidence": "A UEFI settings table with before and after values, a screenshot trail of both installs, a storage interface identification sheet and a data-handling record for the wiped lab drive.",
+      "assessment": "Practical install and UEFI viva (40%); storage and memory diagnosis task (30%); data-handling record and 10-question check (30%)."
+    },
+    {
+      "id": "M4",
+      "objective": "Explain the role of the operating system, install the right drivers in the right order, connect peripherals, run diagnostics and plan recovery.",
+      "units": [
+        "Unit 4.1: The role of the operating system: kernel, drivers, file system, process and memory management, and user accounts",
+        "Unit 4.2: Drivers: what they do, Device Manager, finding the right driver from the maker, signed drivers and rolling back",
+        "Unit 4.3: Windows installation order: UEFI, partition, OS, chipset and graphics drivers, updates, then software and a post-install checklist",
+        "Unit 4.4: Peripherals: USB generations, keyboards, mice, HDMI and DisplayPort monitors, audio, webcams and card readers",
+        "Unit 4.5: Printers and scanners: connection, driver, test page, common jams and consumables, and hot parts safety",
+        "Unit 4.6: Diagnostics: Task Manager, Event Viewer, temperature and fan checks, SMART disk health and a stress test, read carefully",
+        "Unit 4.7: Backup and recovery: file backup, restore points, reset options, recovery media and a written recovery plan",
+        "Unit 4.8: Malware and update habits: updates, a trusted security tool, safe downloads and using AI to explain an error, then checking the answer",
+        "Unit 4.9: Laptop and mobile basics: battery safety, service panels, SO-DIMM RAM and M.2 SSD slots, Bluetooth pairing and phone or tablet connection"
+      ],
+      "labBrief": "Take a freshly installed lab PC to a finished, handed-over state: install the correct drivers in order, connect a monitor, printer and USB devices, run a diagnostics pass, and write and test a recovery plan by restoring a deleted lab file and rolling back one driver.",
+      "evidence": "A post-install checklist with screenshots, a driver table with versions and sources, a diagnostics report with SMART and temperature readings, and a tested recovery plan.",
+      "assessment": "Timed setup and peripherals task (40%); diagnostics and recovery plan review (35%); 10-question check on OS and drivers (25%)."
+    },
+    {
+      "id": "M5",
+      "objective": "Plan IPv4 addresses, wire and test a small lab network, protect it with a UPS and diagnose connectivity from the cable upward.",
+      "units": [
+        "Unit 5.1: Network basics: LAN, switch, router, access point, modem, client and server, and what a MAC address and an IP address identify",
+        "Unit 5.2: IPv4 addressing: dotted decimal, private ranges, subnet mask, gateway, a /24 network and a simple host count",
+        "Unit 5.3: DHCP, static addresses, DNS and the default gateway; IPv6 awareness at a basic level",
+        "Unit 5.4: Cables and connectors: Cat 5e and Cat 6 UTP, RJ45 568B crimping, a cable tester, patch panel and fibre awareness",
+        "Unit 5.5: UPS and power protection: VA and watts, runtime estimate from battery capacity and load, surge protection and earthing awareness",
+        "Unit 5.6: Order of a network connection: cable, link light, adapter, IP settings, gateway, DNS and a browser test; setting up Wi-Fi security",
+        "Unit 5.7: Connectivity tools: ping, ipconfig, tracert, nslookup, arp and what each result tells you",
+        "Unit 5.8: Layered network diagnosis: physical, link, IP, gateway, DNS and application, and writing a network diagram"
+      ],
+      "labBrief": "Build a lab network for six PCs: crimp and test two cables, assign addresses by plan, connect a switch and router, set Wi-Fi security on a lab access point, estimate a UPS runtime and run a layered connectivity test through a deliberate fault.",
+      "evidence": "An address plan table, a network diagram, a cable tester screenshot or photo, a UPS runtime calculation and a connectivity test log with commands and results.",
+      "assessment": "Cable crimp and test task (25%); addressing quiz (25%); layered diagnosis demo (30%); network diagram and calculation (20%)."
+    },
+    {
+      "id": "M6",
+      "objective": "Apply a repeatable troubleshooting method to common PC and connectivity faults, and document each repair so another technician could follow it.",
+      "units": [
+        "Unit 6.1: The troubleshooting method: identify the problem, test a theory, make a plan, fix, verify and document",
+        "Unit 6.2: Power faults: no power, dead PSU, loose front-panel headers, tripped UPS, and safe testing with a PSU tester",
+        "Unit 6.3: No-display and POST faults: monitor and cable, RAM reseat, GPU, CPU power, CMOS reset and beep or LED code tables",
+        "Unit 6.4: Boot and OS faults: boot order, missing OS, corrupt install, startup repair and safe mode",
+        "Unit 6.5: Performance and heat faults: dust, fans, thermal paste, background load, failing disk and memory errors",
+        "Unit 6.6: Peripheral and network fault patterns: USB, printer, driver, cable and DHCP faults from user reports",
+        "Unit 6.7: Repair documentation: job card, customer consent, before and after state, parts used, time, and a handover note",
+        "Unit 6.8: Customer communication, quoting and returns: clear explanations, backups, data wiping, warranty awareness and e-waste hand-off"
+      ],
+      "labBrief": "Work through a set of seeded faults on lab PCs and a lab network. For each, follow the method, record the evidence, fix it, verify and write a job card. Finish by running a timed fault-find, then a handover to a mock customer.",
+      "evidence": "At least six job cards with symptom, tests, cause, fix and verification, a fault log, one customer handover note and a recorded timed fault-find.",
+      "assessment": "Timed seeded-fault tasks (45%); job card quality (35%); trainer viva on method and safety (20%)."
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "title": "Inside the PC and static electricity safety",
+      "theory": [
+        "The PC as a system: input, processing, memory, storage, output and power",
+        "Identify PC parts: CPU, motherboard, RAM, SSD, HDD, GPU, PSU, fans and ports",
+        "Static electricity safety: how charge builds up and how ESD silently damages chips",
+        "Wrist strap, mat and bag use, and clipping to bare chassis metal",
+        "Lab rules: only lab or learner-owned equipment, trainer present, written consent for others' PCs"
+      ],
+      "lab": "Complete the diagnostic, then open a lab PC with the strap on and the PC unplugged. Photograph the inside and label every part you can identify with a numbered caption.",
+      "deliverable": "An annotated photo sheet with at least ten labelled parts and a one-line function for each, plus the signed lab rules sheet.",
+      "checkpoint": "10-question check on identifying PC parts and static electricity safety.",
+      "homework": "List ten parts in a photo of a PC that the trainer provides and say which are most sensitive to static."
+    },
+    {
+      "n": 2,
+      "title": "Mains and low-voltage electrical safety",
+      "theory": [
+        "Mains versus low-voltage DC: why a PSU, a monitor or a UPS is never opened",
+        "Switch off, unplug, press the power button to drain, then work",
+        "Voltage, current, resistance and power in simple terms with units",
+        "PSU output rails: 3.3 V, 5 V and 12 V and the colour of their wires",
+        "Fire, burn and shock basics: earthing, damaged cables, extinguisher awareness and reporting an incident"
+      ],
+      "lab": "Use a PSU tester and a multimeter on a spare lab PSU, only on the low-voltage connectors with the trainer present. Read voltages and continuity on a spare cable and record each reading.",
+      "deliverable": "A reading log of five voltage or continuity tests with expected and measured values, plus a one-page electrical safety do and do not list.",
+      "checkpoint": "A 5-minute trainer demo of the safe sequence to power down and open a lab PC, plus a 10-question check on electrical hazards.",
+      "homework": "Inspect two household power cables for damage by sight only and describe what would make them unsafe."
+    },
+    {
+      "n": 3,
+      "title": "Safe handling, tools and the workspace",
+      "theory": [
+        "Workbench set-up: lighting, clear surface, antistatic mat and organised screws",
+        "Screwdrivers, spudgers, tweezers, cable ties and what each is for",
+        "Handling cards, memory, CPUs and drives by the edges and in bags",
+        "CMOS coin cell and battery care: do not puncture, short or heat, and report swelling",
+        "Lifting, sharp case edges and hot parts such as heatsinks and printer fusers"
+      ],
+      "lab": "Set up an antistatic workstation, remove and refit RAM, an SSD and a PCIe card on a lab PC four times, and photograph screws grouped by part.",
+      "deliverable": "A workstation photo with a checklist ticked, and a short record of the four remove-and-refit cycles with any problems noted.",
+      "checkpoint": "A timed trainer-observed safe removal of RAM and an SSD with the strap on and screws sorted.",
+      "homework": "Draw your ideal workbench layout and mark three hazards you would remove."
+    },
+    {
+      "n": 4,
+      "title": "E-waste, data care and the motherboard",
+      "theory": [
+        "E-waste: why old boards and batteries are hazardous, tagging and storing parts, and using authorised collection under the current rules",
+        "Customer and learner data on old drives: consent, tagging and no use of anyone's data",
+        "Motherboard form factors ATX, micro-ATX and mini-ITX and the chipset",
+        "Motherboard layout: CPU socket, DIMM slots, PCIe, M.2, SATA ports, headers and the VRM",
+        "Reading the motherboard manual and its layout diagram"
+      ],
+      "lab": "Run a module 1 revision circuit, then identify every connector on two different lab boards using the manual. Mark a labelled diagram and set up an e-waste and part-tag sheet for the lab bin.",
+      "deliverable": "A labelled motherboard diagram with 12 connectors named and an e-waste and part-tag sheet listing three parts and how each is handled.",
+      "checkpoint": "Module 1 checkpoint: a 20-question written check on parts, ESD, electrical safety and e-waste, plus a 5-minute connector identification at the lab board.",
+      "homework": "Find the form factor and expansion slots of a motherboard from its manual or maker's page and note the page you used."
+    },
+    {
+      "n": 5,
+      "title": "CPU, cooler and RAM",
+      "theory": [
+        "CPU sockets, pin and land layouts, cores, clock speed, cache and integrated graphics",
+        "Seating a CPU by alignment mark and never forcing it",
+        "Cooler types, thermal paste amount and cooler mounting pressure",
+        "RAM: DDR generations, DIMM keying, capacity, speed and dual channel",
+        "Population order of DIMM slots from the motherboard manual"
+      ],
+      "lab": "On a lab board outside the case, seat a CPU, fit the cooler with a small paste dot, install two DIMMs in the correct slots and read the capacity from the spec sheet.",
+      "deliverable": "A photo sequence of CPU alignment, paste and cooler lock, and a table of RAM type, speed and slots for the board.",
+      "checkpoint": "A 10-question check on sockets and RAM, and a trainer check that the cooler is level and the DIMMs are fully clicked in.",
+      "homework": "Read a CPU's spec page and write socket, core count and supported memory type."
+    },
+    {
+      "n": 6,
+      "title": "Assembling a PC step by step",
+      "theory": [
+        "Assembling a PC step by step: case, standoffs, I/O shield, board, then CPU, cooler and RAM",
+        "Fitting the SSD and HDD, graphics card and PSU in the right order",
+        "Power connectors: 24-pin, CPU 4 or 8-pin, PCIe and SATA power",
+        "Front-panel and USB headers: reading the pin diagram carefully",
+        "Cable routing for airflow and tidy checks before closing the case"
+      ],
+      "lab": "Assemble a full PC in the case from the parts list, without powering it on, checking against a trainer's checklist. Photograph the inside before the side panel goes back.",
+      "deliverable": "A build checklist with ten ticked stages and a final photo of the tidy interior with cables routed.",
+      "checkpoint": "A trainer inspection of the unpowered build against a 15-point checklist before any power is connected.",
+      "homework": "Write the build order from memory and compare it with the lab sheet."
+    },
+    {
+      "n": 7,
+      "title": "Storage, power supply sizing and first power-on",
+      "theory": [
+        "SATA SSD, NVMe SSD and HDD: speed, mounting and the cable each uses",
+        "PSU sizing: add up component watts and leave headroom for peak load",
+        "80 Plus style efficiency labels and what a rated wattage means",
+        "First power-on: a pre-power check, the switch and the monitor cable",
+        "POST, beep and LED codes, fan spin and what to do if nothing happens"
+      ],
+      "lab": "Work out a power budget for the built PC, make the pre-power check, then power on and reach the firmware screen. If it fails, power down, unplug and use the code table to correct one cause.",
+      "deliverable": "A power budget table and a first power-on note with the POST result and any fault corrected.",
+      "checkpoint": "A 5-minute demo of a pre-power check and a safe first power-on, plus an 8-question check on storage types.",
+      "homework": "Estimate the wattage of a gaming PC from its parts list and say what PSU size you would choose."
+    },
+    {
+      "n": 8,
+      "title": "Upgrades and compatibility, then entering UEFI",
+      "theory": [
+        "Upgrade planning: compatibility of CPU, socket, RAM type, M.2 slots and PSU leads",
+        "Before-and-after measurement of an upgrade; laptop upgrade awareness: service panel, SO-DIMM, M.2 SSD, battery disconnected first",
+        "UEFI versus legacy BIOS: what firmware does before an OS loads",
+        "Entering setup with the key at start-up and reading hardware information",
+        "Date, time, fan speed and boot information, and what not to change"
+      ],
+      "lab": "Upgrade the built PC with extra RAM or an SSD, check it in firmware, and record before and after figures. Then enter UEFI and note the board, CPU, memory and boot device details.",
+      "deliverable": "An upgrade record with before and after figures and a UEFI information sheet for the PC.",
+      "checkpoint": "Module 2 checkpoint: a timed 90-minute build-to-POST task with trainer scoring, plus a 15-question check on compatibility.",
+      "homework": "Check a laptop or PC listing for upgrade options and write one compatible and one incompatible RAM choice, noting whether the laptop RAM is soldered."
+    },
+    {
+      "n": 9,
+      "title": "UEFI settings, boot order and Secure Boot",
+      "theory": [
+        "Boot order, the one-time boot menu and boot device naming",
+        "Secure Boot: what it checks and when it blocks a Linux or older installer",
+        "TPM and virtualization settings and why modern Windows may need them",
+        "Firmware updates: the risk of a power cut, backups and reading release notes",
+        "Clearing CMOS and resetting defaults safely"
+      ],
+      "lab": "Change the boot order and Secure Boot state on a lab PC, record each effect, clear CMOS with the jumper or coin cell under supervision and restore the defaults. Do not update firmware without the trainer.",
+      "deliverable": "A UEFI settings table with before and after values and what changed on reboot for each setting.",
+      "checkpoint": "A trainer viva on five UEFI settings and a timed task to change the boot device from the menu.",
+      "homework": "Find your own computer's Secure Boot and TPM state using the built-in system information tool and write it down."
+    },
+    {
+      "n": 10,
+      "title": "Partitions, bootable USB and RAM problems",
+      "theory": [
+        "MBR versus GPT, partitions, file systems NTFS, FAT32 and ext4",
+        "Creating a bootable USB and verifying the image checksum",
+        "Using diskpart on Windows and lsblk on Linux to see disks",
+        "RAM upgrade diagnosis: not recognised, dual-channel mismatch, wrong DDR type and 32-bit limits",
+        "Running a memory test and reading the result"
+      ],
+      "lab": "Make a bootable USB, check its checksum, inspect partitions with diskpart or lsblk, then diagnose a seeded RAM fault using reseat, single-stick tests and a memory test.",
+      "deliverable": "A bootable USB with the checksum recorded, a partition table printout and a RAM diagnosis note with steps and the result.",
+      "checkpoint": "A 10-question check on partition styles and a trainer-observed RAM fault diagnosis within 30 minutes.",
+      "homework": "Explain in four lines why a 32-bit Windows may show only about 3.5 GB of 4 GB."
+    },
+    {
+      "n": 11,
+      "title": "Installing Windows and identifying storage interfaces",
+      "theory": [
+        "The Windows installation flow: language, edition, custom install, partition choice and first-run setup",
+        "Choosing a lab-appropriate account type and licence approach with the trainer",
+        "Storage interface identification: SATA, M.2 SATA, M.2 NVMe, keys and connectors",
+        "Reading a drive label and the spec page to tell a fast drive from a slow one",
+        "Install timing and what to do if the installer cannot see a drive"
+      ],
+      "lab": "Install Windows on the built PC from your USB, handle one deliberate missing-drive problem, and identify four storage devices by interface using labels, connectors and tools.",
+      "deliverable": "A screenshot trail of the install and a storage identification sheet listing four drives with interface, form factor and speed class.",
+      "checkpoint": "A trainer demo of a start-to-desktop install under 60 minutes, plus a 10-question check on storage interfaces.",
+      "homework": "Photograph the storage connectors on a lab board and name each connector."
+    },
+    {
+      "n": 12,
+      "title": "Installing Linux, and protecting customer data",
+      "theory": [
+        "Choosing a Linux distribution for a desktop and installing it on a second lab disk",
+        "Dual boot, GRUB and boot menu awareness",
+        "Protect customer data during repair: consent, backup before work, and never reading personal files",
+        "Disk encryption and recovery keys, and why a lost key may mean lost data",
+        "Secure wipe versus quick format using the Clear, Purge and Destroy ideas of NIST media sanitisation; SSDs differ; keep a written wipe record",
+        "Hardware drivers appear next: how an OS finds a device"
+      ],
+      "lab": "Install a Linux distribution on a second lab disk, then take a file backup of a lab user, wipe a lab drive using the trainer's approved method and write a data-handling record. Never use a drive holding anyone's real data.",
+      "deliverable": "A Linux install screenshot trail, a backup checklist and a data-handling record for the wipe with the method, tool and time.",
+      "checkpoint": "Module 3 checkpoint: a 20-question written check, plus a trainer viva on UEFI, install, storage and data protection.",
+      "homework": "Write a customer consent note you would ask a customer to sign before taking their PC for repair."
+    },
+    {
+      "n": 13,
+      "title": "The operating system role and installing drivers",
+      "theory": [
+        "Operating system role: kernel, process and memory management, file system and users",
+        "How the OS talks to hardware through drivers and the hardware abstraction layer",
+        "Device Manager: unknown devices, warning icons and driver details",
+        "Where to find the right driver from the maker and why to avoid random driver sites",
+        "Driver signing, rollback and creating a restore point first"
+      ],
+      "lab": "On the fresh Windows install, find two unknown devices in Device Manager, identify them from hardware IDs and install the maker's chipset and network drivers. Roll back one driver after a restore point.",
+      "deliverable": "A driver table with device, hardware ID, source page, version and result, plus the rollback screenshot.",
+      "checkpoint": "A 10-question check on the OS role and drivers and a timed task to fix an unknown device.",
+      "homework": "List the five largest tasks an operating system does while you open a web page."
+    },
+    {
+      "n": 14,
+      "title": "Windows installation order and post-install checklist",
+      "theory": [
+        "Windows installation order: UEFI, partition, OS, chipset driver, graphics driver, updates, software",
+        "Why order matters: network first, then updates, then optional software",
+        "Windows Update, optional drivers and setting a time zone and language",
+        "A post-install checklist: accounts, updates, security tool, backups, power plan and a clean restore point",
+        "Taking a disk image, and a free virtual machine for safe OS practice and what it cannot show about real hardware"
+      ],
+      "lab": "Re-install Windows on a lab PC, strictly following the installation order, then work through the post-install checklist and create a restore point. Time each stage. Then install a lab OS in a virtual machine and compare.",
+      "deliverable": "A signed post-install checklist with timing and screenshots at five stages.",
+      "checkpoint": "A trainer-observed handover of a lab PC to a mock customer using the checklist within a timed 90 minutes.",
+      "homework": "Order a given list of eight install tasks into the correct installation order and give a reason for each."
+    },
+    {
+      "n": 15,
+      "title": "Peripherals, printers and displays",
+      "theory": [
+        "USB generations and connectors, and keyboards, mice and webcams",
+        "Displays: HDMI and DisplayPort, resolution, refresh rate and multi-monitor set-up",
+        "Audio devices, Bluetooth pairing and a phone or tablet linked by USB or Wi-Fi: output choice, mixer and file transfer",
+        "Printer installation: driver, network or USB connection and a test page",
+        "Printer faults: jams, low toner, hot fuser caution and consumable handling"
+      ],
+      "lab": "Connect a monitor, second display, audio, printer and USB devices to the lab PC, install a printer driver, print a test page and fix one seeded fault. Pair one Bluetooth device; open a lab laptop service panel, battery disconnected, to find its RAM and SSD slots.",
+      "deliverable": "A peripherals set-up sheet showing device, connection, driver and test result, plus a printed test page.",
+      "checkpoint": "A timed task to add and test three peripherals with trainer scoring.",
+      "homework": "Write the steps for connecting a new shared printer for a small office."
+    },
+    {
+      "n": 16,
+      "title": "Diagnostics and a tested recovery plan",
+      "theory": [
+        "Task Manager, Resource Monitor and Event Viewer for slow or crashing PCs",
+        "Temperature, fan and SMART disk health checks and reading the numbers carefully",
+        "Stress tests: what they show and when to stop them because of heat",
+        "Recovery plan: file backup, restore points, system reset, recovery media and image restore",
+        "Safe use of an AI assistant to explain an error log, with the answer verified"
+      ],
+      "lab": "Run a diagnostics pass on a lab PC, collect SMART, temperature and Event Viewer data, then write a recovery plan and test it by restoring a deleted lab file and using a restore point.",
+      "deliverable": "A diagnostics report with SMART and temperature readings and a recovery plan with a record of each test.",
+      "checkpoint": "A 10-question check on diagnostics, plus a trainer demo of one restore from backup.",
+      "homework": "Write a one-page recovery plan for a small shop that has one PC and one printer."
+    },
+    {
+      "n": 17,
+      "title": "Module 4 review and networks: what is an IP address",
+      "theory": [
+        "Module 4 revision: drivers, peripherals and diagnostics with mixed practice questions",
+        "LAN, switch, router, access point and modem, with the job of each",
+        "MAC address versus IP address: what each identifies",
+        "IPv4 dotted decimal and binary conversion of one octet",
+        "Private IPv4 ranges and the idea of a network and a host"
+      ],
+      "lab": "Complete a mixed review task on drivers and peripherals. Then inspect a lab PC's adapter with ipconfig or ip, record its MAC, IP and mask and draw the network connection of the lab.",
+      "deliverable": "A completed review sheet and a lab network sketch with the adapter details of two PCs.",
+      "checkpoint": "Module 4 checkpoint: a 20-question check and a timed 60-minute practical on drivers and peripherals.",
+      "homework": "Convert three octets from decimal to binary by hand."
+    },
+    {
+      "n": 18,
+      "title": "Subnets, DHCP, DNS and cabling",
+      "theory": [
+        "Subnet mask and /24 networks: counting usable hosts",
+        "Default gateway and how a PC decides what stays local",
+        "DHCP leases versus static addresses, and DNS name resolution",
+        "UTP cable categories, T568B colour order and straight-through cables",
+        "Crimping RJ45 plugs and testing with a cable tester"
+      ],
+      "lab": "Plan a /24 address table for six lab PCs, crimp and test two T568B cables, and set one PC to a static address and another to DHCP. Check each with ipconfig.",
+      "deliverable": "An address plan table, two tested cables with a tester photo or note and the ipconfig output of both PCs.",
+      "checkpoint": "A timed crimp-and-test task and a 10-question check on subnet masks and gateways.",
+      "homework": "Work out the usable host count for a /26 and a /28 and show your method."
+    },
+    {
+      "n": 19,
+      "title": "UPS, power protection and wiring the lab network",
+      "theory": [
+        "UPS types, VA versus watts and how to read a UPS label",
+        "UPS runtime estimate from battery watt-hours, load and efficiency",
+        "Surge protection, earthing awareness and not overloading a socket",
+        "Connecting switches, patch panels and cable labelling",
+        "Wi-Fi access point set-up basics: SSID, strong password and a modern security mode"
+      ],
+      "lab": "Estimate the runtime for a PC and a switch on a lab UPS and test it with a safe, supervised mains-off trial. Wire the lab through a switch with labelled cables and secure a lab access point.",
+      "deliverable": "A UPS runtime calculation with measured runtime, and a labelled network diagram with cable IDs and the Wi-Fi settings used.",
+      "checkpoint": "A 10-question check on UPS calculations and a trainer inspection of the labelled wiring.",
+      "homework": "Calculate the UPS size needed for two PCs of 200 W each for 10 minutes."
+    },
+    {
+      "n": 20,
+      "title": "Connecting a PC to a network and testing it",
+      "theory": [
+        "Order network connection steps: cable, link light, adapter, IP settings, gateway, DNS, then a browser test",
+        "Sharing a printer and a folder on the lab network with least access",
+        "Router basics in the lab: LAN settings, DHCP range and port labels",
+        "ping, tracert, nslookup and arp: what each result means",
+        "Safe habits: change default admin passwords and keep the router firmware updated"
+      ],
+      "lab": "Connect three PCs through the switch and router in the right order, share a lab folder with a read-only user, and run ping, tracert and nslookup. Record the evidence of each step.",
+      "deliverable": "A connection log with the ordered steps, tool outputs and a note on the shared folder permissions.",
+      "checkpoint": "A timed 40-minute task to connect a lab PC and prove access with three commands.",
+      "homework": "Explain the output of a tracert in 5 lines."
+    },
+    {
+      "n": 21,
+      "title": "Network connectivity diagnosis and a fault-finding method",
+      "theory": [
+        "Network connectivity diagnosis: link, IP, gateway, DNS and application layers",
+        "Common faults: bad cable, wrong mask, duplicate IP and wrong DNS",
+        "The troubleshooting method: identify, theory, test, plan, fix, verify and document",
+        "Questions to ask the user and how to reproduce a fault",
+        "Change one thing at a time, undo failed changes and note them"
+      ],
+      "lab": "Fix three seeded network faults, including a cable break, a wrong mask and a wrong DNS, using the layered method. Log each test and its result.",
+      "deliverable": "A fault log for three faults with symptom, tests run, cause, fix and verification.",
+      "checkpoint": "Module 5 checkpoint: a 20-question check on IP and cabling, plus a timed network fault demonstration.",
+      "homework": "Describe how you would help a user whose Wi-Fi is connected but whose web pages will not load."
+    },
+    {
+      "n": 22,
+      "title": "The troubleshooting method and no-display faults",
+      "theory": [
+        "The troubleshooting method applied to hardware, with a stop rule for unsafe steps",
+        "Diagnose no-display fault: monitor and cable, GPU seating, RAM reseat and CPU power",
+        "Beep and LED code tables, CMOS reset and testing with minimal parts",
+        "Power-on checks: PSU tester, switch lead and a dead outlet or UPS",
+        "Escalation: when to stop and call the trainer, supervisor or a repair centre"
+      ],
+      "lab": "Diagnose three seeded no-display and no-power faults on lab PCs with the method, using a PSU tester and minimal-parts boot. Record each step and fix.",
+      "deliverable": "Three job cards, each with the symptom, tests, evidence, cause and the verified fix.",
+      "checkpoint": "A timed 45-minute no-display fault-find, scored on method, safety and result.",
+      "homework": "Draw a flowchart for a PC that shows no display, with at least eight decision points."
+    },
+    {
+      "n": 23,
+      "title": "Boot, performance and heat faults, and job cards",
+      "theory": [
+        "Boot faults: missing boot device, wrong boot order, corrupt install and startup repair",
+        "Performance faults: dust, failing fan, dry thermal paste, full disk and runaway tasks",
+        "Peripheral and printer faults from user reports and how to reproduce them",
+        "Job card contents: customer, consent, symptom, diagnosis, parts, time, result and handover",
+        "Customer communication: plain explanation, honest quotes and never promising data recovery",
+        "Laptop faults: swollen battery, no-charge, hinge, keyboard and display faults; battery disconnected first, trainer present"
+      ],
+      "lab": "Fix three seeded faults: a bad boot order, an overheating PC from dust and dry paste, and a slow PC from a failing disk. Complete job cards and a mock customer explanation.",
+      "deliverable": "Three completed job cards and a half-page customer explanation for one fault.",
+      "checkpoint": "A trainer review of job cards against a 12-point checklist and a timed fault task.",
+      "homework": "Improve a poorly written job card that the trainer provides."
+    },
+    {
+      "n": 24,
+      "title": "Portfolio project: refurbish and hand over a PC and lab network",
+      "theory": [
+        "Portfolio project brief and rubric review, with safety and consent rules restated",
+        "Using the checklists from modules 1 to 6 to plan the work order",
+        "E-waste and data-wipe hand-off for parts that are retired",
+        "Presenting a repair: evidence first, a clear sequence and answering questions honestly",
+        "Reflection: what to practise next in networking, Linux administration and security"
+      ],
+      "lab": "Complete the portfolio project on lab equipment: refurbish a PC from a faulty state, install and update the OS, connect it to the lab network, wipe a retired drive and finish the job cards. Present a 10-minute demonstration and viva.",
+      "deliverable": "The portfolio project folder with the build and install records, job cards, network diagram, data-handling record and a recorded or live demo.",
+      "checkpoint": "Portfolio project demo and viva of 10 minutes on method, safety and e-waste handling, scored against the project rubric.",
+      "homework": "Write a two-paragraph reflection on which safety habit you will keep for life."
+    }
+  ],
+  "labs": [
+    {
+      "id": "ADV26-007-L01",
+      "title": "Safe start, parts tour and electrical readings",
+      "brief": "Practise the safe start and finish of a job on a lab PC, label every part in a photo, take multimeter readings on a PSU tester and write a safe-work checklist for the course.",
+      "evidence": "Annotated photo of ten parts, a reading log of five tests and a signed one-page safe-work checklist.",
+      "tools": "Lab PC, antistatic strap and mat, screwdriver set, multimeter, PSU tester and camera.",
+      "rubric": "Safe procedure followed 40%; correct part identification 25%; readings and log 20%; checklist quality 15%"
+    },
+    {
+      "id": "ADV26-007-L02",
+      "title": "Build a PC from parts and upgrade it",
+      "brief": "Assemble a working PC from a parts list, reach the firmware screen with a power budget and a pre-power check, then upgrade RAM or storage and record before and after figures.",
+      "evidence": "Build log with ten stage photos, a compatibility table, a power budget and an upgrade record.",
+      "tools": "Case, motherboard, CPU, cooler, RAM, SSD, PSU and cables, antistatic strap and screwdrivers.",
+      "rubric": "Correct, safe build 40%; compatibility and power budget 25%; POST and upgrade result 20%; build log 15%"
+    },
+    {
+      "id": "ADV26-007-L03",
+      "title": "UEFI, installs and a documented wipe",
+      "brief": "Configure UEFI, make bootable media, install Windows and Linux, identify storage interfaces, diagnose a RAM fault and wipe a lab drive with a method approved by the trainer.",
+      "evidence": "UEFI settings table, install screenshot trails, storage identification sheet and a data-handling record.",
+      "tools": "Built lab PC, bootable USB drives, diskpart and lsblk, a memory test tool and spare lab drives.",
+      "rubric": "Working installs 35%; UEFI and storage correctness 25%; RAM fault diagnosis 20%; data-handling record 20%"
+    },
+    {
+      "id": "ADV26-007-L04",
+      "title": "Drivers, peripherals and a tested recovery",
+      "brief": "Install drivers in the correct order, connect and test a monitor, printer and USB devices, run diagnostics and prove a recovery plan by restoring a deleted lab file and rolling back a driver.",
+      "evidence": "Post-install checklist, driver table, diagnostics report and a recovery test record with screenshots.",
+      "tools": "Lab PC with Windows, a monitor, a printer, USB devices, Device Manager, Event Viewer and SMART tools.",
+      "rubric": "Driver order and results 30%; peripherals working 25%; diagnostics report 25%; recovery test 20%"
+    },
+    {
+      "id": "ADV26-007-L05",
+      "title": "Wire and test a six-PC lab network",
+      "brief": "Crimp and test two cables, plan a /24 address table, connect six PCs through a switch and router, secure the Wi-Fi, estimate a UPS runtime and diagnose a layered connectivity fault.",
+      "evidence": "Address plan, network diagram, cable test photo, UPS calculation and a command log from ping, tracert and nslookup.",
+      "tools": "Switch, lab router, UTP cable, RJ45 crimper, cable tester, six lab PCs and a UPS.",
+      "rubric": "Working network and cabling 30%; addressing plan 25%; UPS calculation 15%; diagnosis log 20%; diagram 10%"
+    },
+    {
+      "id": "ADV26-007-L06",
+      "title": "Seeded fault-finding and job cards",
+      "brief": "Fix at least six seeded faults across power, display, boot, heat, peripherals and network on lab equipment, using the method and writing a job card for each with verified results.",
+      "evidence": "Six job cards, a fault log and one mock customer handover note.",
+      "tools": "Lab PCs with seeded faults, PSU tester, multimeter, spare parts, bootable USB and network tools.",
+      "rubric": "Correct fault isolation 35%; safe method and stop rules 25%; verification of the fix 20%; job card quality 20%"
+    },
+    {
+      "id": "ADV26-007-CAPSTONE",
+      "title": "Refurbish and hand over a PC and lab network",
+      "brief": "Refurbish a faulty lab PC, install and update its operating system, connect it to the lab network, wipe a retired drive and present the job cards, diagram and evidence in a 10-minute demo and viva.",
+      "evidence": "A portfolio project folder with build and install records, job cards, network diagram, data-handling record and demo recording or trainer notes.",
+      "tools": "A lab PC with seeded faults, bootable USB, the lab network, PSU tester, multimeter, antistatic kit and diagnostics tools.",
+      "rubric": "Fault isolation and repair 30%; safe operations and e-waste handling 25%; working network and OS 20%; records and documentation 15%; demo and viva 10%"
+    }
+  ],
+  "project": {
+    "title": "Refurbish a faulty PC and connect it to a lab network",
+    "problem": "A fictional school lab donates a faulty desktop PC with a dead drive, a loose RAM module and a missing OS. You must make it safe and working on lab equipment, connect it to a six-PC network, wipe the retired drive responsibly and give a written handover.",
+    "tasks": [
+      "Write a one-page safe-work plan and consent note for the job, using only lab or learner-owned equipment.",
+      "Diagnose the power, display and boot faults using the method and record each test on a job card.",
+      "Replace or reseat parts, set UEFI options, install Windows and the correct drivers in order and update the system.",
+      "Connect the PC to the lab network with a planned address, test connectivity layer by layer and add a UPS runtime note.",
+      "Wipe the retired lab drive with an approved method, record it and tag the part for authorised e-waste collection.",
+      "Present a 10-minute demonstration and viva using the job cards, diagram and evidence."
+    ],
+    "sampleInput": "One lab desktop with an empty SSD slot, a loose DIMM and a corrupt install, a retired 500 GB lab HDD, a switch, a router, patch cables and a one-page brief from the fictional school lab.",
+    "expectedOutput": "A working, updated PC on the lab network, a folder with job cards, an address plan, a network diagram, a data-handling record and a recorded or live 10-minute demo.",
+    "rubric": [
+      {
+        "criterion": "Fault isolation, repair and verification",
+        "weight": 30
+      },
+      {
+        "criterion": "Safe operations, consent and e-waste handling",
+        "weight": 25
+      },
+      {
+        "criterion": "Working OS, drivers and network connection",
+        "weight": 20
+      },
+      {
+        "criterion": "Job cards and documentation quality",
+        "weight": 15
+      },
+      {
+        "criterion": "Demonstration and viva",
+        "weight": 10
+      }
+    ],
+    "extension": "Build a second PC from spare parts and set up a small shared printer and folder with least access for the lab network."
+  },
+  "sources": [
+    {
+      "title": "NIST SP 800-88 Guidelines for Media Sanitization",
+      "url": "https://csrc.nist.gov/pubs/sp/800/88/r1/final",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "Windows 11 requirements, Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "E-waste management rules, Central Pollution Control Board",
+      "url": "https://cpcb.gov.in/e-waste-management-rules/",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "ESSCI qualification file: Field Technician Computing and Peripherals (NQR)",
+      "url": "https://nqr.gov.in/qualification/file/QFile_Field%20Technician%20-%20Computing%20&%20Peripherals.pdf",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "ESSCI qualification file: IT Hardware Maintenance Executive (NQR)",
+      "url": "https://www.nqr.gov.in/qualification/file/QFile_IT%20Hardware%20Maintenance%20Executive_V4.pdf",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "CompTIA A+ certification page (domains as a vendor-neutral outline)",
+      "url": "https://www.comptia.org/certifications/a",
+      "checked": "2026-10-14"
+    }
+  ],
+  "reviewNotes": [
+    "The NIST SP 800-88 Rev. 1 page opened shows it as withdrawn and superseded by Rev. 2; the academic team should confirm the current revision and the approved wipe method before teaching week 12.",
+    "Windows 11 requirements (UEFI, Secure Boot, TPM 2.0) were read on the Microsoft page; the team should confirm which OS release and licence approach the lab uses.",
+    "The CPCB page only links to the e-waste rules; the team must confirm the current E-Waste Management Rules and the nearest authorised collector or recycler.",
+    "Validate safe lab rules for the supervised UPS mains-off trial in week 19, the multimeter work in week 2 and trainer capacity for seeded-fault equipment.",
+    "Week 19 places UPS runtime estimates inside the networking module because the question bank lists it there; confirm that placement.",
+    "Benchmark change: added laptop service and battery safety (weeks 8, 15, 23, Unit 4.9), virtual-machine practice (week 14), mobile basics (week 15) and Clear, Purge, Destroy wiping wording (week 12), inside existing hours; ESSCI files and CompTIA domains include laptops and mobiles.",
+    "Benchmark advice NOT applied (institute decides): going beyond 168 hours (ESSCI and MSME packs list 290 to 570 hours including on-the-job training) and any change to the 24-week calendar or pace options; see docs/adivas/research/benchmark/dcht-ccht.md."
+  ]
+}

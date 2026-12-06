@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {loadLib} from './load-ts.mjs';
+const {decisionGate,AI_TRACES}=await(await loadLib(['ai-decision-gate']))('ai-decision-gate');
+test('access denial takes precedence and no later checkpoint is evaluated',()=>{for(const evidence of [false,true]){const d=decisionGate(false,evidence);assert.equal(d.tone,'blocked');assert.deepEqual(d.stages,['Defined','Blocked','Not reached','Not reached'])}});
+test('unsupported claims pause; supported output still requires a person',()=>{assert.equal(decisionGate(true,false).tone,'review');assert.equal(decisionGate(true,false).stages[3],'Paused');assert.equal(decisionGate(true,true).stages[3],'Human review');assert.equal(new Set(AI_TRACES.map(t=>decisionGate(t.access,t.evidence).tone)).size,3)});

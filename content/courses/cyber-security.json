@@ -1,0 +1,3195 @@
+{
+  "id": "cyber-security",
+  "version": "2026.10.15-review",
+  "status": "draft",
+  "oneLineOutcome": "Secure and monitor a small Linux and network setup, test it with permission in an isolated lab, and write a prioritised remediation report.",
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "You can explain the security goals and read network traffic, ports and firewall rules in an isolated lab."
+    },
+    {
+      "id": "O2",
+      "text": "You can administer a Linux host with least privilege, SSH keys, a firewall and reviewed logs."
+    },
+    {
+      "id": "O3",
+      "text": "You can build a threat model and rate vulnerabilities by likelihood and impact."
+    },
+    {
+      "id": "O4",
+      "text": "You can run scans only within written scope and interpret the results without overstating them."
+    },
+    {
+      "id": "O5",
+      "text": "You can follow an incident response order, harden a host and segment a small network."
+    },
+    {
+      "id": "O6",
+      "text": "You can audit a lab environment and write evidence-based findings with a remediation playbook."
+    }
+  ],
+  "audiences": [
+    {
+      "tier": "school",
+      "fit": "Class 11-12 students curious about staying safe online and how digital locks and alarms work, with no prior security knowledge."
+    },
+    {
+      "tier": "college",
+      "fit": "Computer science, IT and engineering students who want practical defensive security skills with ethical labs."
+    },
+    {
+      "tier": "professional",
+      "fit": "IT support staff, network administrators and small-business owners who need to secure and monitor their own systems."
+    }
+  ],
+  "prerequisites": [
+    "Comfortable with everyday computer use: files, folders, installing software and using a browser.",
+    "Willingness to follow written lab rules: testing only on lab machines you own or are authorised in writing to use."
+  ],
+  "tools": [
+    "VirtualBox or VMware Player with a host-only network, for an isolated lab (or an equivalent)",
+    "Ubuntu or Debian Linux virtual machine, for administration, logging and hardening",
+    "Wireshark, to capture and read traffic inside the lab",
+    "nmap, for discovery scans on lab machines only",
+    "OWASP Juice Shop or DVWA, running only in the isolated lab, as a practice target",
+    "UFW and fail2ban, for host firewall rules and blocking repeated failed logins",
+    "Lynis, for a host audit and hardening suggestions",
+    "A password manager and an authenticator app, for credential and MFA habits"
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "Networking fundamentals and defensive security",
+      "objective": "Learn the security goals, how data moves across a network, and how to build and capture traffic in a safe isolated lab.",
+      "weeks": [
+        1,
+        2,
+        3
+      ],
+      "hours": 26.9,
+      "theory": 10.76,
+      "practical": 16.14
+    },
+    {
+      "id": "M2",
+      "title": "Linux security administration and logs",
+      "objective": "Administer a Linux host securely: accounts and identity, permissions, SSH, updates, services, firewall rules, central log review and a simple alert.",
+      "weeks": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "hours": 34.6,
+      "theory": 13.84,
+      "practical": 20.76
+    },
+    {
+      "id": "M3",
+      "title": "Threat modelling and vulnerability assessment",
+      "objective": "Identify what needs protecting, model how it could be attacked, and rate weaknesses by likelihood and impact.",
+      "weeks": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "hours": 34.6,
+      "theory": 13.84,
+      "practical": 20.76
+    },
+    {
+      "id": "M4",
+      "title": "Authorised lab testing and safe tooling",
+      "objective": "Run safe, authorised tests inside the lab using written scope, and read tool output carefully.",
+      "weeks": [
+        9,
+        10,
+        11
+      ],
+      "hours": 34.6,
+      "theory": 13.84,
+      "practical": 20.76
+    },
+    {
+      "id": "M5",
+      "title": "Incident response, hardening and remediation",
+      "objective": "Respond to incidents in order, harden a host step by step, and design a segmented small network with backups.",
+      "weeks": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "hours": 30.7,
+      "theory": 12.28,
+      "practical": 18.42
+    },
+    {
+      "id": "M6",
+      "title": "Defensive security audit and report",
+      "objective": "Plan and carry out a defensive audit of a lab environment and report findings clearly with remediation steps.",
+      "weeks": [
+        14,
+        15,
+        16
+      ],
+      "hours": 30.6,
+      "theory": 12.24,
+      "practical": 18.36
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "module": "M1",
+      "title": "Security goals and the safe lab",
+      "theory": [
+        "Confidentiality, integrity and availability with everyday examples",
+        "Assets, threats, vulnerabilities and risk in plain terms",
+        "Why lab rules, consent and written scope come first",
+        "A short India IT Act and data-protection note, read from current official guidance",
+        "Safe lab design: host-only networks and snapshots",
+        "Defence in depth and the least privilege idea"
+      ],
+      "lab": "Install VirtualBox, create two Linux VMs on a host-only network, take snapshots and write the lab rules and addresses. Match ten situations to a goal, then summarise the official legal page in six lines.",
+      "deliverable": "Signed lab rules sheet, lab diagram with IPs, a table mapping ten examples to a security goal and a half-page legal note with its source link.",
+      "checkpoint": "10-question check on the three goals, each matched to an example, plus a trainer check that the lab has no internet bridge.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write a one-page list of five assets in your own household or office and the main threat to each."
+    },
+    {
+      "n": 2,
+      "module": "M1",
+      "title": "Packets, ports and traffic in Wireshark",
+      "theory": [
+        "TCP/IP layers and what each adds to a packet",
+        "IP addresses, subnet masks, gateways and a simple subnet calculation",
+        "Ports and the services behind HTTP, HTTPS, SSH, DNS and DHCP",
+        "The TCP three-way handshake and DNS lookup steps",
+        "Encryption basics: symmetric versus public key, hashing versus encryption",
+        "TLS idea: certificates, the handshake and what stays visible"
+      ],
+      "lab": "Capture a DNS lookup, a TCP handshake and an HTTP request between the VMs with display filters. Compare with an HTTPS page, view its certificate and note what TLS hides and what it leaves visible.",
+      "deliverable": "Annotated Wireshark screenshots, a ports and services table, a certificate inspection note and a subnet worksheet with five worked examples.",
+      "checkpoint": "Match-ports-to-services quiz of 12 items and a 5-minute trainer viva explaining one capture and what TLS protects.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Calculate network and broadcast addresses for three given subnets."
+    },
+    {
+      "n": 3,
+      "module": "M2",
+      "title": "Firewall ideas, Linux accounts and roles",
+      "theory": [
+        "Packet filter versus stateful firewall and default deny",
+        "NAT in one paragraph: why internal addresses are hidden",
+        "Linux users, groups and the root account",
+        "sudo, roles and the least privilege principle",
+        "Reading and changing permissions with chmod, chown and umask"
+      ],
+      "lab": "Write a firewall rule table for a small office on paper, then create an admin, a standard user and a shared group on the Ubuntu VM and set directory permissions so only the group can write.",
+      "deliverable": "Rule table with a reason for each rule and a permissions report showing the output of ls -l and id for each user.",
+      "checkpoint": "Timed task: fix five wrong permission settings on a given folder in 15 minutes.",
+      "outcomes": [
+        "O1",
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 174,
+          "theory": 70
+        },
+        {
+          "module": "M2",
+          "minutes": 546,
+          "theory": 218
+        }
+      ],
+      "homework": "Explain in six lines why a user should not work as root daily."
+    },
+    {
+      "n": 4,
+      "module": "M2",
+      "title": "SSH keys, updates, host firewall and identity",
+      "theory": [
+        "Public and private keys and how SSH key login works",
+        "Safe sshd_config settings: no root login and no password login",
+        "Hashing, salting and why passwords are never stored in plain text",
+        "Password managers, MFA types and the idea of single sign-on",
+        "Package updates, unattended upgrades and removing unneeded services",
+        "UFW rules, and checking listening ports with ss"
+      ],
+      "lab": "Create an SSH key pair and enable key-only login, apply updates, remove two services, set UFW for SSH and one web port, then set up a password manager and authenticator app on a test account and hash three sample passwords.",
+      "deliverable": "Edited sshd_config, UFW status, services removed, a lockout recovery note, MFA screenshots and a three-password hashing comparison table.",
+      "checkpoint": "Trainer viva on each sshd setting plus a successful and a refused login, and a 6-question check on hashing and MFA types.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Read your UFW rules back and explain any rule you cannot justify."
+    },
+    {
+      "n": 5,
+      "module": "M2",
+      "title": "Reading logs, central logging and alerts",
+      "theory": [
+        "Where Linux logs live: journalctl, /var/log/auth.log and syslog",
+        "Anatomy of a log line: timestamp, host, process and message",
+        "Spotting failed logins and unusual sudo use with grep",
+        "How fail2ban jails, filters and ban times work",
+        "Why central log collection matters and forwarding with rsyslog",
+        "A simple alert rule: pattern, threshold and who gets told"
+      ],
+      "lab": "Generate failed SSH logins from the second VM, find them with grep and journalctl, trigger a fail2ban ban, forward auth logs to the second VM and write one alert rule that fires after five failures.",
+      "deliverable": "Log excerpts with notes, the jail configuration, a screenshot of the ban and unban, the forwarding setting and an alert rule with a test that fired.",
+      "checkpoint": "10-question quiz on log locations and lines, plus a timed task to find the first failed login time in a supplied log.",
+      "outcomes": [
+        "O2"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write three grep commands that answer questions about a supplied log."
+    },
+    {
+      "n": 6,
+      "module": "M3",
+      "title": "Lynis audit and spotting scams, including AI-made ones",
+      "theory": [
+        "Running Lynis and reading warnings versus suggestions",
+        "Planning which Lynis suggestions to apply first",
+        "Phishing, smishing and fake invoice message signs",
+        "How AI makes scams fluent: cloned voices, fake video calls and polished text",
+        "Pretexting, urgency and authority tricks, and a call-back verification habit",
+        "Reporting a suspected scam and safe handling of links"
+      ],
+      "lab": "Run Lynis on the VM, record the score and pick five suggestions to apply. Then review ten synthetic phishing messages, some written by an AI assistant, and mark the warning signs and a verification step in each.",
+      "deliverable": "Lynis report excerpt with chosen actions, and a phishing review sheet with signs, verdict and verification step for each message.",
+      "checkpoint": "10-message phishing sorting check with reasons, marked against a trainer key.",
+      "outcomes": [
+        "O2",
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 90,
+          "theory": 36
+        },
+        {
+          "module": "M3",
+          "minutes": 630,
+          "theory": 252
+        }
+      ],
+      "homework": "Write a five-line guide for staff on how to report a suspicious email."
+    },
+    {
+      "n": 7,
+      "module": "M3",
+      "title": "Threat modelling, cloud roles and data flow diagrams",
+      "theory": [
+        "Choosing assets and listing who might attack them and why",
+        "Data flow diagrams: processes, stores, flows and trust boundaries",
+        "STRIDE categories with one example each",
+        "Cloud shared responsibility: what the provider secures and what you secure",
+        "Identity and access roles in a cloud-hosted app and least privilege",
+        "Writing a threat as a clear sentence with an impact"
+      ],
+      "lab": "Draw a data flow diagram for a fictional clinic appointment site with a cloud-hosted web page, database and admin login. List 12 STRIDE threats and fill a role and permission matrix for patient, receptionist and admin.",
+      "deliverable": "Data flow diagram with trust boundaries, a threat table of 12 entries with category and description, and a role and permission matrix.",
+      "checkpoint": "Pair review: another learner finds two missed threats in your model, and you log them.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Add three mitigations to your table."
+    },
+    {
+      "n": 8,
+      "module": "M3",
+      "title": "CVE, supply chain, OWASP and rating risk",
+      "theory": [
+        "CVE identifiers and the CVSS score idea at awareness level",
+        "Software supply chain awareness: dependencies, updates and trusted sources",
+        "OWASP Top 10, 2025 edition, with one example per category",
+        "Using an AI assistant to explain a CVE and then checking it against the official record",
+        "Likelihood and impact matrix for risk rating"
+      ],
+      "lab": "Rate your week 7 threats with a likelihood and impact matrix. Read the dependency list of the practice app, look up two entries on the official CVE database and compare an AI summary of one with the record.",
+      "deliverable": "Threat table with risk ratings, a dependency check note with two looked-up entries and an AI-summary verification note listing what was correct and wrong.",
+      "checkpoint": "15-question check on STRIDE, CVSS, OWASP categories, supply chain and risk rating.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Summarise one published CVE from the official database in five lines."
+    },
+    {
+      "n": 9,
+      "module": "M4",
+      "title": "Scope, authorisation and rules of engagement",
+      "theory": [
+        "Why unauthorised testing is harmful and may be illegal",
+        "Scope documents: targets, dates, methods and exclusions",
+        "Rules of engagement and stop conditions",
+        "Authorisation letters and who can sign them",
+        "Keeping an activity log and handling sensitive data found"
+      ],
+      "lab": "Write a one-page scope and authorisation for testing the lab subnet and Juice Shop, set up Juice Shop in the isolated lab and start an activity log template.",
+      "deliverable": "Signed scope document, activity log template and a screenshot of Juice Shop running only on the host-only network.",
+      "checkpoint": "Scope and authorisation quiz of 10 scenarios: decide in scope, out of scope or ask first.",
+      "outcomes": [
+        "O3",
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 6,
+          "theory": 2
+        },
+        {
+          "module": "M4",
+          "minutes": 714,
+          "theory": 286
+        }
+      ],
+      "homework": "Rewrite a vague test request into a proper scope."
+    },
+    {
+      "n": 10,
+      "module": "M4",
+      "title": "Discovery and port scans with nmap",
+      "theory": [
+        "Host discovery versus port scanning",
+        "TCP connect scan, SYN scan idea and UDP scan limits",
+        "Service and version detection with -sV and what it proves",
+        "Open, closed and filtered port states",
+        "Saving scan output and comparing two scans over time"
+      ],
+      "lab": "Scan the lab subnet with nmap for hosts and ports, run version detection on the Ubuntu VM, save outputs and compare scans before and after a UFW change.",
+      "deliverable": "Saved nmap outputs, a table of open ports with services and a before and after comparison note.",
+      "checkpoint": "Interpret-scan-results task: read a supplied output and answer 8 questions in 20 minutes.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Explain the difference between filtered and closed in your own words."
+    },
+    {
+      "n": 11,
+      "module": "M4",
+      "title": "Web app scanning, one confirmed finding and prioritising",
+      "theory": [
+        "What web vulnerability scanners find and miss, read briefly",
+        "Manually confirming one finding in Juice Shop or DVWA in depth",
+        "False positives and how to mark them with evidence",
+        "Prioritising by risk, exposure and ease of fix",
+        "Incident response overview and its six phases"
+      ],
+      "lab": "Run a scanner against Juice Shop in the lab and skim the report. Confirm one finding by hand with step notes, mark false positives and produce a ranked list with a fix idea for each.",
+      "deliverable": "Findings table with confirmed or false-positive status, one fully evidenced finding with fix and re-test, and a ranked priority list.",
+      "checkpoint": "Prioritise-findings task: rank eight findings and justify the top three, in 20 minutes.",
+      "outcomes": [
+        "O4",
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 642,
+          "theory": 257
+        },
+        {
+          "module": "M5",
+          "minutes": 78,
+          "theory": 31
+        }
+      ],
+      "homework": "Draw the six incident response phases and give one action for each."
+    },
+    {
+      "n": 12,
+      "module": "M5",
+      "title": "Hardening a Linux host step by step",
+      "theory": [
+        "Hardening workflow: baseline, change, verify, document",
+        "Disabling unused services and closing ports",
+        "SSH and sudo settings revisited as hardening controls",
+        "Kernel network settings through sysctl at an awareness level",
+        "Using an AI assistant to explain a Lynis suggestion, then testing it on a snapshot",
+        "Rollback plans and testing that the service still works"
+      ],
+      "lab": "From your Lynis baseline, apply ten hardening changes one at a time on a snapshot, verify after each and keep a change log. Explain one suggestion with an AI assistant and verify it against the manual page.",
+      "deliverable": "Change log with before and after evidence for ten changes, the final Lynis result and a note on one AI explanation checked.",
+      "checkpoint": "Hardening practical: harden a supplied VM against a 10-item checklist in 45 minutes.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write a rollback note for the three riskiest changes."
+    },
+    {
+      "n": 13,
+      "module": "M5",
+      "title": "Zones, encrypted backups and recovery",
+      "theory": [
+        "Network zones: users, servers, guests and management",
+        "Firewall rules between zones, with VLANs only as a concept",
+        "Design network segmentation for a small office",
+        "The 3-2-1 backup idea and offline copies against ransomware",
+        "Encrypting a backup with a passphrase and keeping the key safe",
+        "Restore testing and recovery time expectations"
+      ],
+      "lab": "Design a two-zone network and enforce it with firewall rules between two VMs. Then back up a folder with encryption, delete it, restore it and time the restore.",
+      "deliverable": "Zone diagram, rule list, test results showing blocked and allowed traffic, and an encrypted restore test record with time taken.",
+      "checkpoint": "Design check: given a small office plan, draw zones and rules in 20 minutes, reviewed by trainer.",
+      "outcomes": [
+        "O5"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Write a backup plan for a small shop with three computers."
+    },
+    {
+      "n": 14,
+      "module": "M6",
+      "title": "Incident handling, alerts and sign-in logs",
+      "theory": [
+        "Detect, contain, eradicate and recover in a staged incident",
+        "Timelines and preserving evidence",
+        "Reading authentication logs for odd times and repeated failures",
+        "Indicators of compromise such as new accounts or open ports",
+        "Tuning an alert rule to cut noise",
+        "Audit planning and mapping checks to NIST CSF 2.0 functions"
+      ],
+      "lab": "Handle a staged brute-force incident: detect it from your alert and auth logs, contain it with a firewall rule, write the timeline, tune the alert rule and begin an audit checklist.",
+      "deliverable": "Incident timeline with log evidence, containment steps, the tuned alert rule and a draft audit checklist.",
+      "checkpoint": "Interpret-authentication-logs task: find three suspicious events in a 200-line log in 20 minutes.",
+      "outcomes": [
+        "O5",
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 324,
+          "theory": 130
+        },
+        {
+          "module": "M6",
+          "minutes": 396,
+          "theory": 158
+        }
+      ],
+      "homework": "List what you would change to detect the incident faster."
+    },
+    {
+      "n": 15,
+      "module": "M6",
+      "title": "Audit execution and evidence",
+      "theory": [
+        "Incident response order and post-incident review questions",
+        "Collecting evidence from configs, scans and logs for each check",
+        "Linking each finding to evidence, risk and affected asset",
+        "Choosing remediation by effort and risk reduction",
+        "Handling findings honestly: facts, not blame"
+      ],
+      "lab": "Audit the prepared lab environment within scope: run checks, collect evidence into folders, and draft ten findings with evidence and risk rating.",
+      "deliverable": "Evidence folder with an index and ten draft findings each with title, evidence, risk and proposed fix.",
+      "checkpoint": "Incident response order sort task plus trainer review of three of your findings.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Improve the three weakest findings using trainer comments."
+    },
+    {
+      "n": 16,
+      "module": "M6",
+      "title": "Report, playbook and portfolio project review",
+      "theory": [
+        "Executive summary versus technical detail",
+        "Remediation playbook: steps, owners, dates and re-test",
+        "Presenting a risk without exaggeration",
+        "Using an AI assistant to proofread, never to invent evidence",
+        "Personal data in findings: redact and share only what is needed",
+        "Revision of scope, scanning, hardening, identity, logging and incident order"
+      ],
+      "lab": "Finish the audit report and remediation playbook, re-test two fixes, and present a 10-minute review to the trainer panel.",
+      "deliverable": "Final audit report, remediation playbook and a recorded or live 10-minute presentation.",
+      "checkpoint": "Portfolio project viva and rubric review, plus a 20-question revision test covering all six modules.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 12,
+      "theoryHours": 4.8,
+      "labHours": 7.2,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 720,
+          "theory": 288
+        }
+      ],
+      "homework": "Reflect in half a page on what you would improve in the lab."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Defensive assessment of a small clinic lab",
+      "problem": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "tasks": [
+        "Write a scope and rules of engagement for the lab environment, including exclusions, stop conditions and a short data-protection note.",
+        "Build a threat model with a data flow diagram, cloud roles and rated threats.",
+        "Scan and audit the hosts and web app, check identity, TLS, central logging and dependencies, and index the evidence.",
+        "Harden the Linux host and verify each change, then re-test at least two fixes.",
+        "Write a report with ten findings, an executive summary and a remediation playbook with owners and dates.",
+        "Present the results in a 10-minute review and answer questions.",
+        "An assessor verifies scope, observes one permitted validation and sees a reproducible fix/retest with no out-of-scope traffic."
+      ],
+      "sampleInput": "Two lab VMs (Ubuntu server and a client), Juice Shop on the server, a one-page brief from the fictional clinic, a dependency list file for the web app and a deliberately weak SSH configuration.",
+      "expectedOutput": "A scoped audit report with prioritised findings backed by evidence, before and after hardening proof, and a remediation playbook with owners, dates and re-test steps. Include a changed-input run, a fault diagnosis and an explanation of the checks performed.",
+      "rubric": [
+        {
+          "criterion": "Scope, authorisation and lab safety",
+          "weight": 20
+        },
+        {
+          "criterion": "Evidence quality and accuracy of findings",
+          "weight": 30
+        },
+        {
+          "criterion": "Prioritisation and remediation playbook",
+          "weight": 25
+        },
+        {
+          "criterion": "Hardening and re-test verification",
+          "weight": 15
+        },
+        {
+          "criterion": "Report clarity and presentation",
+          "weight": 10
+        }
+      ],
+      "extension": "Map each finding to a NIST CSF 2.0 function and add a quarterly review plan."
+    }
+  ],
+  "lessons": [
+    {
+      "week": 1,
+      "title": "Confidentiality, integrity and availability",
+      "explain": "Security protects three things. Confidentiality means only the right people can read information. Integrity means information is not changed without permission. Availability means systems and data are there when needed. Every incident can be understood by asking which of these was harmed. For example, stolen patient records harm confidentiality, an altered bill harms integrity, and a ransomware attack that locks the billing PC harms availability.",
+      "steps": [
+        "Pick a system such as a clinic's billing PC.",
+        "List the information and services it holds.",
+        "For each, ask what would harm confidentiality, integrity and availability.",
+        "Rate each risk as low, medium or high.",
+        "Choose one control for each high risk."
+      ],
+      "realWorld": "A Madurai clinic keeps patient records on one PC: a leak is a confidentiality loss, a wrong dosage record is an integrity loss, and a crashed disk with no backup is an availability loss.",
+      "worked": {
+        "problem": "A school's attendance sheet is deleted by mistake and no copy exists. Which goal was harmed, and what simple control would help?",
+        "solution": "Availability (and the data is lost). A regular backup, stored separately and tested for restore, would help."
+      },
+      "mistakes": [
+        "Thinking security is only about passwords and hackers.",
+        "Ignoring availability and backups.",
+        "Confusing a threat with a vulnerability."
+      ],
+      "practice": [
+        "Classify five news incidents by the goal harmed.",
+        "List two controls for each of the three goals for a school library.",
+        "Explain risk using the words asset, threat and vulnerability."
+      ],
+      "diagram": {
+        "kind": "hub",
+        "center": {
+          "en": "Security goals",
+          "ta": "பாதுகாப்பு இலக்குகள்"
+        },
+        "nodes": [
+          {
+            "en": "Confidentiality: only the right people read",
+            "ta": "ரகசியத்தன்மை: உரியவர்கள் மட்டுமே படிக்கலாம்"
+          },
+          {
+            "en": "Integrity: no unauthorised change",
+            "ta": "நேர்மை: அனுமதியின்றி மாற்றம் இல்லை"
+          },
+          {
+            "en": "Availability: ready when needed",
+            "ta": "கிடைக்கும் தன்மை: தேவையான போது தயாராக இருக்கும்"
+          }
+        ],
+        "alt": {
+          "en": "A hub showing the three security goals around the centre.",
+          "ta": "நடுவில் உள்ள பாதுகாப்பு இலக்குகளைச் சுற்றி மூன்று இலக்குகளைக் காட்டும் மையப் படம்."
+        }
+      }
+    },
+    {
+      "week": 12,
+      "title": "Hardening a Linux host step by step",
+      "explain": "Hardening means reducing the ways a system can be attacked. You apply updates, remove or disable services you do not need, give users only the access they need, restrict remote login and turn on logging. Each step reduces the attack surface, and each should be tested and recorded so that you can prove the system is better afterwards. Always harden in a lab first and keep a way to undo changes.",
+      "steps": [
+        "Take a snapshot of the VM so changes can be undone.",
+        "Run an audit tool such as Lynis and note the baseline score.",
+        "Apply updates and remove unneeded services.",
+        "Allow only the required ports using the firewall.",
+        "Switch SSH to key-based login and disable direct root login.",
+        "Re-run the audit and compare the results."
+      ],
+      "realWorld": "A small office server running an old web service on an open port is a common cause of breaches; closing the port and updating the service removes that risk.",
+      "worked": {
+        "problem": "A scan shows ports 22, 80 and 3306 open on a server that only needs SSH and a website. What should you do about 3306?",
+        "solution": "Port 3306 is a database service that the website uses locally. Block it from the network with the firewall (or bind it to localhost) so only the server itself can reach it, then rescan to confirm."
+      },
+      "mistakes": [
+        "Hardening a live server without a snapshot or backup.",
+        "Locking yourself out by closing the SSH port before testing the new login.",
+        "Not recording before/after evidence."
+      ],
+      "practice": [
+        "Write the firewall rules for a server that needs only SSH and HTTPS.",
+        "List five services that should be disabled if unused.",
+        "Explain why disabling root SSH login is safer."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Snapshot the VM",
+            "ta": "VM இன் ஸ்னாப்ஷாட் எடுத்தல்"
+          },
+          {
+            "en": "Audit baseline",
+            "ta": "அடிப்படை தணிக்கை"
+          },
+          {
+            "en": "Patch and remove services",
+            "ta": "பேட்ச் செய்து சேவைகளை நீக்குதல்"
+          },
+          {
+            "en": "Firewall and SSH keys",
+            "ta": "ஃபயர்வால் மற்றும் SSH சாவிகள்"
+          },
+          {
+            "en": "Re-audit and report",
+            "ta": "மீண்டும் தணிக்கை செய்து அறிக்கை"
+          }
+        ],
+        "alt": {
+          "en": "Five-step hardening workflow from snapshot to re-audit.",
+          "ta": "ஸ்னாப்ஷாட்டிலிருந்து மறுதணிக்கை வரையிலான ஐந்து படி கடினப்படுத்தும் பணிப்போக்கு."
+        }
+      }
+    },
+    {
+      "week": 1,
+      "title": "Guided workshop: Security goals and the safe lab",
+      "explain": "This session covers: Confidentiality, integrity and availability with everyday examples; Assets, threats, vulnerabilities and risk in plain terms; Why lab rules, consent and written scope come first; A short India IT Act and data-protection note, read from current official guidance; Safe lab design: host-only networks and snapshots; Defence in depth and the least privilege idea. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Confidentiality, integrity and availability with everyday examples",
+        "Complete the practical: Install VirtualBox, create two Linux VMs on a host-only network, take snapshots and write the lab rules and addresses. Match ten situations to a goal, then summarise the official legal page in six lines.",
+        "Compare the result with: 10-question check on the three goals, each matched to an example, plus a trainer check that the lab has no internet bridge.",
+        "Revise errors and submit: Signed lab rules sheet, lab diagram with IPs, a table mapping ten examples to a security goal and a half-page legal note with its source link."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Signed lab rules sheet, lab diagram with IPs, a table mapping ten examples to a security goal and a half-page legal note with its source link. Verify it using 10-question check on the three goals, each matched to an example, plus a trainer check that the lab has no internet bridge."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Install VirtualBox, create two Linux VMs on a host-only network, take snapshots and write the lab rules and addresses. Match ten situations to a goal, then summarise the official legal page in six lines.",
+        "Write a one-page list of five assets in your own household or office and the main threat to each."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 2,
+      "title": "Guided workshop: Packets, ports and traffic in Wireshark",
+      "explain": "This session covers: TCP/IP layers and what each adds to a packet; IP addresses, subnet masks, gateways and a simple subnet calculation; Ports and the services behind HTTP, HTTPS, SSH, DNS and DHCP; The TCP three-way handshake and DNS lookup steps; Encryption basics: symmetric versus public key, hashing versus encryption; TLS idea: certificates, the handshake and what stays visible. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: TCP/IP layers and what each adds to a packet",
+        "Complete the practical: Capture a DNS lookup, a TCP handshake and an HTTP request between the VMs with display filters. Compare with an HTTPS page, view its certificate and note what TLS hides and what it leaves visible.",
+        "Compare the result with: Match-ports-to-services quiz of 12 items and a 5-minute trainer viva explaining one capture and what TLS protects.",
+        "Revise errors and submit: Annotated Wireshark screenshots, a ports and services table, a certificate inspection note and a subnet worksheet with five worked examples."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Annotated Wireshark screenshots, a ports and services table, a certificate inspection note and a subnet worksheet with five worked examples. Verify it using Match-ports-to-services quiz of 12 items and a 5-minute trainer viva explaining one capture and what TLS protects."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Capture a DNS lookup, a TCP handshake and an HTTP request between the VMs with display filters. Compare with an HTTPS page, view its certificate and note what TLS hides and what it leaves visible.",
+        "Calculate network and broadcast addresses for three given subnets."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 3,
+      "title": "Guided workshop: Firewall ideas, Linux accounts and roles",
+      "explain": "This session covers: Packet filter versus stateful firewall and default deny; NAT in one paragraph: why internal addresses are hidden; Linux users, groups and the root account; sudo, roles and the least privilege principle; Reading and changing permissions with chmod, chown and umask. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Packet filter versus stateful firewall and default deny",
+        "Complete the practical: Write a firewall rule table for a small office on paper, then create an admin, a standard user and a shared group on the Ubuntu VM and set directory permissions so only the group can write.",
+        "Compare the result with: Timed task: fix five wrong permission settings on a given folder in 15 minutes.",
+        "Revise errors and submit: Rule table with a reason for each rule and a permissions report showing the output of ls -l and id for each user."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Rule table with a reason for each rule and a permissions report showing the output of ls -l and id for each user. Verify it using Timed task: fix five wrong permission settings on a given folder in 15 minutes."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Write a firewall rule table for a small office on paper, then create an admin, a standard user and a shared group on the Ubuntu VM and set directory permissions so only the group can write.",
+        "Explain in six lines why a user should not work as root daily."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 4,
+      "title": "Guided workshop: SSH keys, updates, host firewall and identity",
+      "explain": "This session covers: Public and private keys and how SSH key login works; Safe sshd_config settings: no root login and no password login; Hashing, salting and why passwords are never stored in plain text; Password managers, MFA types and the idea of single sign-on; Package updates, unattended upgrades and removing unneeded services; UFW rules, and checking listening ports with ss. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Public and private keys and how SSH key login works",
+        "Complete the practical: Create an SSH key pair and enable key-only login, apply updates, remove two services, set UFW for SSH and one web port, then set up a password manager and authenticator app on a test account and hash three sample passwords.",
+        "Compare the result with: Trainer viva on each sshd setting plus a successful and a refused login, and a 6-question check on hashing and MFA types.",
+        "Revise errors and submit: Edited sshd_config, UFW status, services removed, a lockout recovery note, MFA screenshots and a three-password hashing comparison table."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Edited sshd_config, UFW status, services removed, a lockout recovery note, MFA screenshots and a three-password hashing comparison table. Verify it using Trainer viva on each sshd setting plus a successful and a refused login, and a 6-question check on hashing and MFA types."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Create an SSH key pair and enable key-only login, apply updates, remove two services, set UFW for SSH and one web port, then set up a password manager and authenticator app on a test account and hash three sample passwords.",
+        "Read your UFW rules back and explain any rule you cannot justify."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 5,
+      "title": "Guided workshop: Reading logs, central logging and alerts",
+      "explain": "This session covers: Where Linux logs live: journalctl, /var/log/auth.log and syslog; Anatomy of a log line: timestamp, host, process and message; Spotting failed logins and unusual sudo use with grep; How fail2ban jails, filters and ban times work; Why central log collection matters and forwarding with rsyslog; A simple alert rule: pattern, threshold and who gets told. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Where Linux logs live: journalctl, /var/log/auth.log and syslog",
+        "Complete the practical: Generate failed SSH logins from the second VM, find them with grep and journalctl, trigger a fail2ban ban, forward auth logs to the second VM and write one alert rule that fires after five failures.",
+        "Compare the result with: 10-question quiz on log locations and lines, plus a timed task to find the first failed login time in a supplied log.",
+        "Revise errors and submit: Log excerpts with notes, the jail configuration, a screenshot of the ban and unban, the forwarding setting and an alert rule with a test that fired."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Log excerpts with notes, the jail configuration, a screenshot of the ban and unban, the forwarding setting and an alert rule with a test that fired. Verify it using 10-question quiz on log locations and lines, plus a timed task to find the first failed login time in a supplied log."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Generate failed SSH logins from the second VM, find them with grep and journalctl, trigger a fail2ban ban, forward auth logs to the second VM and write one alert rule that fires after five failures.",
+        "Write three grep commands that answer questions about a supplied log."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 6,
+      "title": "Guided workshop: Lynis audit and spotting scams, including AI-made ones",
+      "explain": "This session covers: Running Lynis and reading warnings versus suggestions; Planning which Lynis suggestions to apply first; Phishing, smishing and fake invoice message signs; How AI makes scams fluent: cloned voices, fake video calls and polished text; Pretexting, urgency and authority tricks, and a call-back verification habit; Reporting a suspected scam and safe handling of links. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Running Lynis and reading warnings versus suggestions",
+        "Complete the practical: Run Lynis on the VM, record the score and pick five suggestions to apply. Then review ten synthetic phishing messages, some written by an AI assistant, and mark the warning signs and a verification step in each.",
+        "Compare the result with: 10-message phishing sorting check with reasons, marked against a trainer key.",
+        "Revise errors and submit: Lynis report excerpt with chosen actions, and a phishing review sheet with signs, verdict and verification step for each message."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Lynis report excerpt with chosen actions, and a phishing review sheet with signs, verdict and verification step for each message. Verify it using 10-message phishing sorting check with reasons, marked against a trainer key."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Run Lynis on the VM, record the score and pick five suggestions to apply. Then review ten synthetic phishing messages, some written by an AI assistant, and mark the warning signs and a verification step in each.",
+        "Write a five-line guide for staff on how to report a suspicious email."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 7,
+      "title": "Guided workshop: Threat modelling, cloud roles and data flow diagrams",
+      "explain": "This session covers: Choosing assets and listing who might attack them and why; Data flow diagrams: processes, stores, flows and trust boundaries; STRIDE categories with one example each; Cloud shared responsibility: what the provider secures and what you secure; Identity and access roles in a cloud-hosted app and least privilege; Writing a threat as a clear sentence with an impact. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Choosing assets and listing who might attack them and why",
+        "Complete the practical: Draw a data flow diagram for a fictional clinic appointment site with a cloud-hosted web page, database and admin login. List 12 STRIDE threats and fill a role and permission matrix for patient, receptionist and admin.",
+        "Compare the result with: Pair review: another learner finds two missed threats in your model, and you log them.",
+        "Revise errors and submit: Data flow diagram with trust boundaries, a threat table of 12 entries with category and description, and a role and permission matrix."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Data flow diagram with trust boundaries, a threat table of 12 entries with category and description, and a role and permission matrix. Verify it using Pair review: another learner finds two missed threats in your model, and you log them."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Draw a data flow diagram for a fictional clinic appointment site with a cloud-hosted web page, database and admin login. List 12 STRIDE threats and fill a role and permission matrix for patient, receptionist and admin.",
+        "Add three mitigations to your table."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 8,
+      "title": "Guided workshop: CVE, supply chain, OWASP and rating risk",
+      "explain": "This session covers: CVE identifiers and the CVSS score idea at awareness level; Software supply chain awareness: dependencies, updates and trusted sources; OWASP Top 10, 2025 edition, with one example per category; Using an AI assistant to explain a CVE and then checking it against the official record; Likelihood and impact matrix for risk rating; Recap: strong password habits and MFA, applied to the clinic admin login. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: CVE identifiers and the CVSS score idea at awareness level",
+        "Complete the practical: Rate your week 7 threats with a likelihood and impact matrix. Read the dependency list of the practice app, look up two entries on the official CVE database and compare an AI summary of one with the record.",
+        "Compare the result with: 15-question check on STRIDE, CVSS, OWASP categories, supply chain and risk rating.",
+        "Revise errors and submit: Threat table with risk ratings, a dependency check note with two looked-up entries and an AI-summary verification note listing what was correct and wrong."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Threat table with risk ratings, a dependency check note with two looked-up entries and an AI-summary verification note listing what was correct and wrong. Verify it using 15-question check on STRIDE, CVSS, OWASP categories, supply chain and risk rating."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Rate your week 7 threats with a likelihood and impact matrix. Read the dependency list of the practice app, look up two entries on the official CVE database and compare an AI summary of one with the record.",
+        "Summarise one published CVE from the official database in five lines."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 9,
+      "title": "Guided workshop: Scope, authorisation and rules of engagement",
+      "explain": "This session covers: Why unauthorised testing is harmful and may be illegal; Scope documents: targets, dates, methods and exclusions; Rules of engagement and stop conditions; Authorisation letters and who can sign them; Keeping an activity log and handling sensitive data found. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Why unauthorised testing is harmful and may be illegal",
+        "Complete the practical: Write a one-page scope and authorisation for testing the lab subnet and Juice Shop, set up Juice Shop in the isolated lab and start an activity log template.",
+        "Compare the result with: Scope and authorisation quiz of 10 scenarios: decide in scope, out of scope or ask first.",
+        "Revise errors and submit: Signed scope document, activity log template and a screenshot of Juice Shop running only on the host-only network."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Signed scope document, activity log template and a screenshot of Juice Shop running only on the host-only network. Verify it using Scope and authorisation quiz of 10 scenarios: decide in scope, out of scope or ask first."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Write a one-page scope and authorisation for testing the lab subnet and Juice Shop, set up Juice Shop in the isolated lab and start an activity log template.",
+        "Rewrite a vague test request into a proper scope."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 10,
+      "title": "Guided workshop: Discovery and port scans with nmap",
+      "explain": "This session covers: Host discovery versus port scanning; TCP connect scan, SYN scan idea and UDP scan limits; Service and version detection with -sV and what it proves; Open, closed and filtered port states; Saving scan output and comparing two scans over time. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Host discovery versus port scanning",
+        "Complete the practical: Scan the lab subnet with nmap for hosts and ports, run version detection on the Ubuntu VM, save outputs and compare scans before and after a UFW change.",
+        "Compare the result with: Interpret-scan-results task: read a supplied output and answer 8 questions in 20 minutes.",
+        "Revise errors and submit: Saved nmap outputs, a table of open ports with services and a before and after comparison note."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Saved nmap outputs, a table of open ports with services and a before and after comparison note. Verify it using Interpret-scan-results task: read a supplied output and answer 8 questions in 20 minutes."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Scan the lab subnet with nmap for hosts and ports, run version detection on the Ubuntu VM, save outputs and compare scans before and after a UFW change.",
+        "Explain the difference between filtered and closed in your own words."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 11,
+      "title": "Guided workshop: Web app scanning, one confirmed finding and prioritising",
+      "explain": "This session covers: What web vulnerability scanners find and miss, read briefly; Manually confirming one finding in Juice Shop or DVWA in depth; False positives and how to mark them with evidence; Prioritising by risk, exposure and ease of fix; Incident response overview and its six phases. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: What web vulnerability scanners find and miss, read briefly",
+        "Complete the practical: Run a scanner against Juice Shop in the lab and skim the report. Confirm one finding by hand with step notes, mark false positives and produce a ranked list with a fix idea for each.",
+        "Compare the result with: Prioritise-findings task: rank eight findings and justify the top three, in 20 minutes.",
+        "Revise errors and submit: Findings table with confirmed or false-positive status, one fully evidenced finding with fix and re-test, and a ranked priority list."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Findings table with confirmed or false-positive status, one fully evidenced finding with fix and re-test, and a ranked priority list. Verify it using Prioritise-findings task: rank eight findings and justify the top three, in 20 minutes."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Run a scanner against Juice Shop in the lab and skim the report. Confirm one finding by hand with step notes, mark false positives and produce a ranked list with a fix idea for each.",
+        "Draw the six incident response phases and give one action for each."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 12,
+      "title": "Guided workshop: Hardening a Linux host step by step",
+      "explain": "This session covers: Hardening workflow: baseline, change, verify, document; Disabling unused services and closing ports; SSH and sudo settings revisited as hardening controls; Kernel network settings through sysctl at an awareness level; Using an AI assistant to explain a Lynis suggestion, then testing it on a snapshot; Rollback plans and testing that the service still works. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Hardening workflow: baseline, change, verify, document",
+        "Complete the practical: From your Lynis baseline, apply ten hardening changes one at a time on a snapshot, verify after each and keep a change log. Explain one suggestion with an AI assistant and verify it against the manual page.",
+        "Compare the result with: Hardening practical: harden a supplied VM against a 10-item checklist in 45 minutes.",
+        "Revise errors and submit: Change log with before and after evidence for ten changes, the final Lynis result and a note on one AI explanation checked."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Change log with before and after evidence for ten changes, the final Lynis result and a note on one AI explanation checked. Verify it using Hardening practical: harden a supplied VM against a 10-item checklist in 45 minutes."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "From your Lynis baseline, apply ten hardening changes one at a time on a snapshot, verify after each and keep a change log. Explain one suggestion with an AI assistant and verify it against the manual page.",
+        "Write a rollback note for the three riskiest changes."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 13,
+      "title": "Guided workshop: Zones, encrypted backups and recovery",
+      "explain": "This session covers: Network zones: users, servers, guests and management; Firewall rules between zones, with VLANs only as a concept; Design network segmentation for a small office; The 3-2-1 backup idea and offline copies against ransomware; Encrypting a backup with a passphrase and keeping the key safe; Restore testing and recovery time expectations. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Network zones: users, servers, guests and management",
+        "Complete the practical: Design a two-zone network and enforce it with firewall rules between two VMs. Then back up a folder with encryption, delete it, restore it and time the restore.",
+        "Compare the result with: Design check: given a small office plan, draw zones and rules in 20 minutes, reviewed by trainer.",
+        "Revise errors and submit: Zone diagram, rule list, test results showing blocked and allowed traffic, and an encrypted restore test record with time taken."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Zone diagram, rule list, test results showing blocked and allowed traffic, and an encrypted restore test record with time taken. Verify it using Design check: given a small office plan, draw zones and rules in 20 minutes, reviewed by trainer."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Design a two-zone network and enforce it with firewall rules between two VMs. Then back up a folder with encryption, delete it, restore it and time the restore.",
+        "Write a backup plan for a small shop with three computers."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 14,
+      "title": "Guided workshop: Incident handling, alerts and sign-in logs",
+      "explain": "This session covers: Detect, contain, eradicate and recover in a staged incident; Timelines and preserving evidence; Reading authentication logs for odd times and repeated failures; Indicators of compromise such as new accounts or open ports; Tuning an alert rule to cut noise; Audit planning and mapping checks to NIST CSF 2.0 functions. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Detect, contain, eradicate and recover in a staged incident",
+        "Complete the practical: Handle a staged brute-force incident: detect it from your alert and auth logs, contain it with a firewall rule, write the timeline, tune the alert rule and begin an audit checklist.",
+        "Compare the result with: Interpret-authentication-logs task: find three suspicious events in a 200-line log in 20 minutes.",
+        "Revise errors and submit: Incident timeline with log evidence, containment steps, the tuned alert rule and a draft audit checklist."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Incident timeline with log evidence, containment steps, the tuned alert rule and a draft audit checklist. Verify it using Interpret-authentication-logs task: find three suspicious events in a 200-line log in 20 minutes."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Handle a staged brute-force incident: detect it from your alert and auth logs, contain it with a firewall rule, write the timeline, tune the alert rule and begin an audit checklist.",
+        "List what you would change to detect the incident faster."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 15,
+      "title": "Guided workshop: Audit execution and evidence",
+      "explain": "This session covers: Incident response order and post-incident review questions; Collecting evidence from configs, scans and logs for each check; Linking each finding to evidence, risk and affected asset; Choosing remediation by effort and risk reduction; Handling findings honestly: facts, not blame. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Incident response order and post-incident review questions",
+        "Complete the practical: Audit the prepared lab environment within scope: run checks, collect evidence into folders, and draft ten findings with evidence and risk rating.",
+        "Compare the result with: Incident response order sort task plus trainer review of three of your findings.",
+        "Revise errors and submit: Evidence folder with an index and ten draft findings each with title, evidence, risk and proposed fix."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Evidence folder with an index and ten draft findings each with title, evidence, risk and proposed fix. Verify it using Incident response order sort task plus trainer review of three of your findings."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Audit the prepared lab environment within scope: run checks, collect evidence into folders, and draft ten findings with evidence and risk rating.",
+        "Improve the three weakest findings using trainer comments."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 16,
+      "title": "Guided workshop: Report, playbook and portfolio project review",
+      "explain": "This session covers: Executive summary versus technical detail; Remediation playbook: steps, owners, dates and re-test; Presenting a risk without exaggeration; Using an AI assistant to proofread, never to invent evidence; Personal data in findings: redact and share only what is needed; Revision of scope, scanning, hardening, identity, logging and incident order. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Executive summary versus technical detail",
+        "Complete the practical: Finish the audit report and remediation playbook, re-test two fixes, and present a 10-minute review to the trainer panel.",
+        "Compare the result with: Portfolio project viva and rubric review, plus a 20-question revision test covering all six modules.",
+        "Revise errors and submit: Final audit report, remediation playbook and a recorded or live 10-minute presentation."
+      ],
+      "realWorld": "A fictional small clinic runs a Linux server and an appointment web app in a lab copy. You are asked, in writing, to assess its security, report weaknesses with evidence and give the owner a fix plan they can follow.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "Final audit report, remediation playbook and a recorded or live 10-minute presentation. Verify it using Portfolio project viva and rubric review, plus a 20-question revision test covering all six modules."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Finish the audit report and remediation playbook, re-test two fixes, and present a 10-minute review to the trainer panel.",
+        "Reflect in half a page on what you would improve in the lab."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    }
+  ],
+  "assessmentBlueprint": {
+    "weeklyFormat": "Weighting: weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%.",
+    "practical": "Portfolio project output: Authorised defensive assessment report and remediation playbook. Completion is subject to the completion rule below; practical evidence is mandatory. Rubric focus: Lab-boundary, evidence and remediation rubric. Institute certificate only; external/vendor certification separate. Independent final check: An assessor verifies scope, observes one permitted validation and sees a reproducible fix/retest with no out-of-scope traffic. Completion: 70% overall and 70% in the portfolio practical; critical accuracy, permission and privacy failures require correction and observed reassessment.",
+    "rubric": [
+      {
+        "criterion": "Weekly labs",
+        "weight": 25
+      },
+      {
+        "criterion": "Knowledge checks",
+        "weight": 20
+      },
+      {
+        "criterion": "Assignments",
+        "weight": 25
+      },
+      {
+        "criterion": "Portfolio project",
+        "weight": 30
+      }
+    ]
+  },
+  "careerOutcomes": [
+    "Prepares you to apply for entry-level roles such as IT support with a security focus or junior security operations assistant.",
+    "Builds a foundation for further study in network security, security operations or application security.",
+    "You can show a hardened Linux host, a scoped lab test record and a written remediation playbook.",
+    "Helps small-business owners and IT staff review and improve the security of their own systems."
+  ],
+  "questions": [
+    {
+      "id": "cs-s1",
+      "week": 1,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Identify the security goal",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 1,
+      "en": {
+        "q": "Your school diary has a secret note. A classmate reads it without asking. Which security goal was broken?",
+        "options": [
+          "Availability",
+          "Confidentiality",
+          "Integrity",
+          "Speed"
+        ],
+        "explain": "Confidentiality means only the right person should see private information.",
+        "hint": "Someone saw something they should not have."
+      },
+      "ta": {
+        "q": "உங்கள் பள்ளி நாட்குறிப்பில் ஒரு ரகசிய குறிப்பு உள்ளது. சக மாணவர் கேட்காமல் அதைப் படிக்கிறார். எந்தப் பாதுகாப்பு இலக்கு உடைந்தது?",
+        "options": [
+          "கிடைக்கும் தன்மை",
+          "ரகசியத்தன்மை",
+          "நேர்மை",
+          "வேகம்"
+        ],
+        "explain": "ரகசியத்தன்மை என்றால் தனிப்பட்ட தகவலை உரியவர் மட்டுமே பார்க்க வேண்டும்.",
+        "hint": "பார்க்கக் கூடாத ஒருவர் பார்த்துவிட்டார்."
+      },
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s2",
+      "week": 8,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Strong password habits",
+      "difficulty": 1,
+      "marks": 1,
+      "answer": 2,
+      "en": {
+        "q": "Which is the best way to protect your email account?",
+        "options": [
+          "Use your birth date as the password",
+          "Use the same password everywhere so you remember it",
+          "Use a long unique password and turn on two-step verification",
+          "Share the password with a close friend"
+        ],
+        "explain": "A long, unique password plus a second step makes it much harder for others to get in, even if one password leaks.",
+        "hint": "More than one lock is better."
+      },
+      "ta": {
+        "q": "உங்கள் மின்னஞ்சல் கணக்கைப் பாதுகாக்க சிறந்த வழி எது?",
+        "options": [
+          "பிறந்த தேதியைக் கடவுச்சொல்லாகப் பயன்படுத்துவது",
+          "நினைவில் வைக்க எல்லா இடத்திலும் ஒரே கடவுச்சொல் பயன்படுத்துவது",
+          "நீளமான தனித்துவமான கடவுச்சொல்லுடன் இரு-படி சரிபார்ப்பை இயக்குவது",
+          "நெருங்கிய நண்பருடன் கடவுச்சொல்லைப் பகிர்வது"
+        ],
+        "explain": "நீளமான தனித்துவமான கடவுச்சொல்லும் இரண்டாம் படியும் இருந்தால், ஒரு கடவுச்சொல் கசிந்தாலும் உள்ளே நுழைவது மிகவும் கடினம்.",
+        "hint": "ஒன்றுக்கு மேற்பட்ட பூட்டுகள் நல்லது."
+      },
+      "outcome": "O3",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s3",
+      "week": 6,
+      "tier": "school",
+      "type": "multi",
+      "skill": "Spot scam message signs",
+      "difficulty": 1,
+      "marks": 2,
+      "answer": [
+        0,
+        2
+      ],
+      "en": {
+        "q": "Which two signs suggest a message may be a scam?",
+        "options": [
+          "It creates panic and asks you to act immediately",
+          "It is sent by a known teacher on the class group",
+          "It asks for your OTP or bank details",
+          "It has a clear school logo"
+        ],
+        "explain": "Urgency and requests for secret details like OTPs are classic scam signs. A logo alone proves nothing.",
+        "hint": "Scammers rush you and ask for secrets."
+      },
+      "ta": {
+        "q": "ஒரு செய்தி மோசடியாக இருக்கலாம் என்பதற்கான இரண்டு அறிகுறிகள் எவை?",
+        "options": [
+          "பதற்றத்தை உருவாக்கி உடனே செயல்படச் சொல்கிறது",
+          "வகுப்புக் குழுவில் தெரிந்த ஆசிரியர் அனுப்பியது",
+          "உங்கள் OTP அல்லது வங்கி விவரங்களைக் கேட்கிறது",
+          "தெளிவான பள்ளி இலச்சினை உள்ளது"
+        ],
+        "explain": "அவசரப்படுத்துவதும் OTP போன்ற ரகசிய விவரங்களைக் கேட்பதும் பொதுவான மோசடி அறிகுறிகள். இலச்சினை மட்டும் எதையும் நிரூபிக்காது.",
+        "hint": "மோசடிக்காரர்கள் அவசரப்படுத்தி ரகசியம் கேட்பார்கள்."
+      },
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s4",
+      "week": 1,
+      "tier": "school",
+      "type": "match",
+      "skill": "Match goals to everyday examples",
+      "difficulty": 1,
+      "marks": 2,
+      "en": {
+        "q": "Match each everyday situation with the security goal.",
+        "pairs": [
+          {
+            "l": "Only you can open your phone lock",
+            "r": "Confidentiality"
+          },
+          {
+            "l": "Marks in the register cannot be secretly changed",
+            "r": "Integrity"
+          },
+          {
+            "l": "The school website works on result day",
+            "r": "Availability"
+          }
+        ],
+        "explain": "Keeping secrets is confidentiality, correct unchanged data is integrity, working when needed is availability."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு அன்றாட நிலையையும் பாதுகாப்பு இலக்குடன் பொருத்துக.",
+        "pairs": [
+          {
+            "l": "உங்கள் போனின் பூட்டை நீங்கள் மட்டுமே திறக்க முடியும்",
+            "r": "ரகசியத்தன்மை"
+          },
+          {
+            "l": "பதிவேட்டில் உள்ள மதிப்பெண்களை ரகசியமாக மாற்ற முடியாது",
+            "r": "நேர்மை"
+          },
+          {
+            "l": "தேர்வு முடிவு நாளில் பள்ளி இணையதளம் வேலை செய்கிறது",
+            "r": "கிடைக்கும் தன்மை"
+          }
+        ],
+        "explain": "ரகசியம் காப்பது ரகசியத்தன்மை, மாற்றமில்லாத சரியான தரவு நேர்மை, தேவையான போது வேலை செய்வது கிடைக்கும் தன்மை."
+      },
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-c1",
+      "week": 2,
+      "tier": "college",
+      "type": "match",
+      "skill": "Match ports to services",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "Match each service with its usual port.",
+        "pairs": [
+          {
+            "l": "HTTPS",
+            "r": "443"
+          },
+          {
+            "l": "SSH",
+            "r": "22"
+          },
+          {
+            "l": "DNS",
+            "r": "53"
+          },
+          {
+            "l": "HTTP",
+            "r": "80"
+          }
+        ],
+        "explain": "These well-known ports are used to identify services during scans and when writing firewall rules."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு சேவையையும் அதன் வழக்கமான போர்ட்டுடன் பொருத்துக.",
+        "pairs": [
+          {
+            "l": "HTTPS",
+            "r": "443"
+          },
+          {
+            "l": "SSH",
+            "r": "22"
+          },
+          {
+            "l": "DNS",
+            "r": "53"
+          },
+          {
+            "l": "HTTP",
+            "r": "80"
+          }
+        ],
+        "explain": "ஸ்கேன் செய்யும்போதும் ஃபயர்வால் விதிகள் எழுதும்போதும் சேவைகளை அடையாளம் காண இந்த பிரபல போர்ட்கள் பயன்படுகின்றன."
+      },
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-c2",
+      "week": 10,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Interpret scan results",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "A scan of your own lab server shows the table below. The server only hosts a website. Which port should you review first for closing?",
+        "options": [
+          "443 (HTTPS)",
+          "23 (Telnet)",
+          "80 redirecting to 443",
+          "None"
+        ],
+        "explain": "Telnet sends data in clear text and is not needed for a website. Disable it and use SSH instead if remote access is required.",
+        "hint": "Which service sends data without encryption?"
+      },
+      "ta": {
+        "q": "உங்கள் சொந்த ஆய்வகச் சேவையகத்தின் ஸ்கேன் முடிவு கீழே உள்ளது. சேவையகம் ஒரு இணையதளத்தை மட்டுமே வழங்குகிறது. முதலில் மூடுவதற்குப் பரிசீலிக்க வேண்டிய போர்ட் எது?",
+        "options": [
+          "443 (HTTPS)",
+          "23 (Telnet)",
+          "443 க்கு திருப்பும் 80",
+          "எதுவுமில்லை"
+        ],
+        "explain": "Telnet தரவை மறைகுறியாக்கம் இல்லாமல் அனுப்புகிறது; இணையதளத்துக்கு இது தேவையில்லை. தொலைநிலை அணுகல் வேண்டுமெனில் அதை நிறுத்தி SSH ஐப் பயன்படுத்துங்கள்.",
+        "hint": "எந்தச் சேவை மறைகுறியாக்கம் இல்லாமல் தரவை அனுப்புகிறது?"
+      },
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Port",
+          "Service",
+          "State"
+        ],
+        "rows": [
+          [
+            "22",
+            "SSH",
+            "open"
+          ],
+          [
+            "23",
+            "Telnet",
+            "open"
+          ],
+          [
+            "80",
+            "HTTP",
+            "open"
+          ],
+          [
+            "443",
+            "HTTPS",
+            "open"
+          ]
+        ],
+        "alt": {
+          "en": "Scan result table listing four open ports and services.",
+          "ta": "நான்கு திறந்த போர்ட்கள் மற்றும் சேவைகளைப் பட்டியலிடும் ஸ்கேன் முடிவு அட்டவணை."
+        }
+      },
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-c3",
+      "week": 9,
+      "tier": "college",
+      "type": "multi",
+      "skill": "Scope and authorisation",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": [
+        0,
+        3
+      ],
+      "en": {
+        "q": "Before testing a college network lab, which two things must be in place?",
+        "options": [
+          "Written permission from the owner",
+          "A friend's verbal approval",
+          "Testing the college's public website to practise",
+          "A defined scope listing allowed targets and actions"
+        ],
+        "explain": "Testing without written permission and a clear scope can be illegal and harmful. Only test what you are authorised to test.",
+        "hint": "Authorisation and boundaries."
+      },
+      "ta": {
+        "q": "கல்லூரி வலையமைப்பு ஆய்வகத்தைச் சோதிக்கும் முன் எந்த இரண்டு விஷயங்கள் இருக்க வேண்டும்?",
+        "options": [
+          "உரிமையாளரிடமிருந்து எழுத்துப்பூர்வ அனுமதி",
+          "நண்பரின் வாய்மொழி ஒப்புதல்",
+          "பயிற்சிக்காக கல்லூரியின் பொது இணையதளத்தைச் சோதிப்பது",
+          "அனுமதிக்கப்பட்ட இலக்குகளும் செயல்களும் கொண்ட வரையறுக்கப்பட்ட நோக்கம்"
+        ],
+        "explain": "எழுத்துப்பூர்வ அனுமதி மற்றும் தெளிவான நோக்கம் இல்லாமல் சோதிப்பது சட்டவிரோதமாகவும் தீங்காகவும் இருக்கலாம். அனுமதிக்கப்பட்டதை மட்டுமே சோதியுங்கள்.",
+        "hint": "அனுமதியும் எல்லைகளும்."
+      },
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-c4",
+      "week": 12,
+      "tier": "college",
+      "type": "sequence",
+      "skill": "Hardening workflow",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "Order the steps for hardening a lab server.",
+        "items": [
+          "Take a snapshot",
+          "Run an audit for a baseline",
+          "Apply updates and remove unused services",
+          "Configure the firewall and SSH keys",
+          "Re-audit and record the results"
+        ],
+        "explain": "A snapshot gives a safety net, the baseline lets you measure improvement, and the re-audit proves it."
+      },
+      "ta": {
+        "q": "ஒரு ஆய்வகச் சேவையகத்தைக் கடினப்படுத்தும் படிகளை வரிசைப்படுத்துக.",
+        "items": [
+          "ஸ்னாப்ஷாட் எடுத்தல்",
+          "அடிப்படைக்காக தணிக்கை செய்தல்",
+          "புதுப்பிப்புகளைப் பயன்படுத்தி பயன்படாத சேவைகளை நீக்குதல்",
+          "ஃபயர்வால் மற்றும் SSH சாவிகளை அமைத்தல்",
+          "மீண்டும் தணிக்கை செய்து முடிவுகளைப் பதிவு செய்தல்"
+        ],
+        "explain": "ஸ்னாப்ஷாட் பாதுகாப்பு வலை, அடிப்படை முன்னேற்றத்தை அளக்க உதவும், மறுதணிக்கை அதை நிரூபிக்கும்."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Snapshot",
+            "ta": "ஸ்னாப்ஷாட்"
+          },
+          {
+            "en": "Baseline",
+            "ta": "அடிப்படை"
+          },
+          {
+            "en": "Patch",
+            "ta": "பேட்ச்"
+          },
+          {
+            "en": "Firewall and SSH",
+            "ta": "ஃபயர்வால் மற்றும் SSH"
+          },
+          {
+            "en": "Re-audit",
+            "ta": "மறுதணிக்கை"
+          }
+        ],
+        "alt": {
+          "en": "Hardening flow from snapshot to re-audit.",
+          "ta": "ஸ்னாப்ஷாட்டிலிருந்து மறுதணிக்கை வரையிலான கடினப்படுத்தும் ஓட்டம்."
+        }
+      },
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-p1",
+      "week": 14,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Interpret authentication logs",
+      "difficulty": 2,
+      "marks": 3,
+      "answer": 0,
+      "en": {
+        "q": "The SSH log of your office server shows 400 failed logins for user admin from one outside IP in ten minutes, then one success. What is the best immediate action?",
+        "options": [
+          "Treat it as a possible compromise: contain the account, review activity and block the source",
+          "Ignore it because one login succeeded",
+          "Delete the log to save space",
+          "Restart the router only"
+        ],
+        "explain": "A burst of failures then a success suggests password guessing that may have worked. Contain first, then investigate and fix the cause (strong auth, rate limiting).",
+        "hint": "Many failures then success is a pattern."
+      },
+      "ta": {
+        "q": "உங்கள் அலுவலகச் சேவையகத்தின் SSH பதிவில் ஒரே வெளிப்புற IP இலிருந்து admin பயனருக்குப் பத்து நிமிடத்தில் 400 தோல்வி உள்நுழைவுகள் இருந்து, பிறகு ஒரு வெற்றி உள்ளது. உடனடியாக சிறந்த நடவடிக்கை எது?",
+        "options": [
+          "சாத்தியமான ஊடுருவலாகக் கருதி கணக்கைக் கட்டுப்படுத்தி, செயல்பாடுகளை ஆய்வு செய்து, மூலத்தைத் தடுப்பது",
+          "ஒரு உள்நுழைவு வெற்றி என்பதால் புறக்கணிப்பது",
+          "இடம் மிச்சப்படுத்த பதிவை நீக்குவது",
+          "ரூட்டரை மட்டும் மறுதொடக்கம் செய்வது"
+        ],
+        "explain": "பல தோல்விகளுக்குப் பின் ஒரு வெற்றி கடவுச்சொல் ஊகித்தல் வேலை செய்திருக்கலாம் என்பதைக் காட்டுகிறது. முதலில் கட்டுப்படுத்துங்கள், பிறகு காரணத்தை ஆய்ந்து சரிசெய்யுங்கள் (வலுவான அங்கீகாரம், வரம்பு).",
+        "hint": "பல தோல்விகள் பின் வெற்றி ஒரு அடையாளம்."
+      },
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-p2",
+      "week": 15,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Incident response order",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "A billing PC shows a ransom note. Put the response actions in order.",
+        "items": [
+          "Disconnect the PC from the network",
+          "Record what happened and preserve evidence",
+          "Remove the threat and check other machines",
+          "Restore data from a clean backup",
+          "Review lessons and update the plan"
+        ],
+        "explain": "Contain first to stop spread, preserve evidence, eradicate, recover and then learn."
+      },
+      "ta": {
+        "q": "ஒரு பில்லிங் PC இல் பணயத் தொகை கேட்கும் குறிப்பு தெரிகிறது. பதில் நடவடிக்கைகளை வரிசைப்படுத்துக.",
+        "items": [
+          "PC ஐ வலையமைப்பிலிருந்து துண்டித்தல்",
+          "நடந்ததைப் பதிவு செய்து சான்றுகளைப் பாதுகாத்தல்",
+          "அச்சுறுத்தலை நீக்கி மற்ற கணினிகளைச் சரிபார்த்தல்",
+          "சுத்தமான காப்புப் பிரதியிலிருந்து தரவை மீட்டெடுத்தல்",
+          "கற்றவற்றை மதிப்பாய்வு செய்து திட்டத்தைப் புதுப்பித்தல்"
+        ],
+        "explain": "பரவலைத் தடுக்க முதலில் கட்டுப்படுத்தி, சான்றுகளைப் பாதுகாத்து, அகற்றி, மீட்டு, பிறகு கற்க வேண்டும்."
+      },
+      "diagram": {
+        "kind": "cycle",
+        "nodes": [
+          {
+            "en": "Prepare",
+            "ta": "தயார்நிலை"
+          },
+          {
+            "en": "Detect and contain",
+            "ta": "கண்டறிந்து கட்டுப்படுத்து"
+          },
+          {
+            "en": "Eradicate",
+            "ta": "அகற்று"
+          },
+          {
+            "en": "Recover",
+            "ta": "மீட்டெடு"
+          },
+          {
+            "en": "Learn",
+            "ta": "கற்றுக்கொள்"
+          }
+        ],
+        "alt": {
+          "en": "Incident response cycle from preparation to lessons learned.",
+          "ta": "தயார்நிலையிலிருந்து கற்றல் வரையிலான சம்பவ எதிர்வினை சுழற்சி."
+        }
+      },
+      "outcome": "O6",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-p3",
+      "week": 11,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Prioritise findings",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": 2,
+      "en": {
+        "q": "A lab assessment found: (1) an outdated service on an internet-facing server with a known serious flaw, (2) a weak guest Wi-Fi password, (3) missing document headers. Which should be fixed first?",
+        "options": [
+          "Missing document headers",
+          "The guest Wi-Fi password, because it is easy",
+          "The outdated internet-facing service with a known serious flaw",
+          "Nothing until all are scored"
+        ],
+        "explain": "Prioritise by likelihood and impact. An exposed service with a known serious flaw is easiest for attackers to use and can cause the most damage.",
+        "hint": "Think exposure and impact together."
+      },
+      "ta": {
+        "q": "ஒரு ஆய்வக மதிப்பீட்டில் கண்டறிந்தவை: (1) இணையத்துக்குத் திறந்த சேவையகத்தில் அறியப்பட்ட கடுமையான குறையுடன் பழைய சேவை, (2) பலவீனமான விருந்தினர் Wi-Fi கடவுச்சொல், (3) ஆவணத் தலைப்புகள் இல்லை. எதை முதலில் சரிசெய்ய வேண்டும்?",
+        "options": [
+          "ஆவணத் தலைப்புகள் இல்லாதது",
+          "எளிதாக இருப்பதால் விருந்தினர் Wi-Fi கடவுச்சொல்",
+          "அறியப்பட்ட கடுமையான குறையுடன் இணையத்துக்குத் திறந்த பழைய சேவை",
+          "அனைத்தும் மதிப்பிடப்படும் வரை எதுவும் இல்லை"
+        ],
+        "explain": "வாய்ப்பு மற்றும் தாக்கத்தின் அடிப்படையில் முன்னுரிமை அளிக்க வேண்டும். வெளிப்படையான, அறியப்பட்ட கடுமையான குறையுள்ள சேவையைத் தாக்குபவர்கள் எளிதில் பயன்படுத்தலாம், அதிக சேதமும் ஏற்படும்.",
+        "hint": "வெளிப்பாடும் தாக்கமும் சேர்த்துச் சிந்தியுங்கள்."
+      },
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-p4",
+      "week": 13,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Design network segmentation",
+      "difficulty": 2,
+      "marks": 3,
+      "answer": 1,
+      "en": {
+        "q": "A clinic's guest Wi-Fi and the billing PC are on the same network. What is the best improvement?",
+        "options": [
+          "Give guests the billing network password",
+          "Put guests on a separate network or VLAN with no access to internal devices",
+          "Hide the guest network name only",
+          "Turn off the router at night only"
+        ],
+        "explain": "Segmentation keeps untrusted devices away from sensitive systems. Hiding a name does not stop access.",
+        "hint": "Separate the trusted and untrusted."
+      },
+      "ta": {
+        "q": "ஒரு கிளினிக்கின் விருந்தினர் Wi-Fi மற்றும் பில்லிங் PC ஒரே வலையமைப்பில் உள்ளன. சிறந்த மேம்பாடு எது?",
+        "options": [
+          "விருந்தினர்களுக்கு பில்லிங் வலையமைப்பின் கடவுச்சொல்லைத் தருவது",
+          "விருந்தினர்களை உள் சாதனங்களை அணுக முடியாத தனி வலையமைப்பு அல்லது VLAN இல் வைப்பது",
+          "விருந்தினர் வலையமைப்பின் பெயரை மட்டும் மறைப்பது",
+          "இரவில் மட்டும் ரூட்டரை நிறுத்துவது"
+        ],
+        "explain": "பிரித்தல் நம்பகமில்லாத சாதனங்களை முக்கிய அமைப்புகளிலிருந்து விலக்கி வைக்கும். பெயரை மறைப்பது அணுகலைத் தடுக்காது.",
+        "hint": "நம்பகமானதையும் நம்பகமில்லாததையும் பிரியுங்கள்."
+      },
+      "diagram": {
+        "kind": "layers",
+        "nodes": [
+          {
+            "en": "Internet",
+            "ta": "இணையம்"
+          },
+          {
+            "en": "Firewall",
+            "ta": "ஃபயர்வால்"
+          },
+          {
+            "en": "Guest network (isolated)",
+            "ta": "விருந்தினர் வலையமைப்பு (தனிமை)"
+          },
+          {
+            "en": "Staff network (billing PC)",
+            "ta": "ஊழியர் வலையமைப்பு (பில்லிங் PC)"
+          }
+        ],
+        "alt": {
+          "en": "Layers from internet to firewall with separate guest and staff networks.",
+          "ta": "இணையத்திலிருந்து ஃபயர்வால் வரை தனித்தனி விருந்தினர் மற்றும் ஊழியர் வலையமைப்புகளுடன் அடுக்குகள்."
+        }
+      },
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s5",
+      "week": 3,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Use separate accounts safely",
+      "difficulty": 1,
+      "marks": 2,
+      "answer": 0,
+      "en": {
+        "q": "In a school computer lab every student logs in with their own account, and only the teacher has the admin account. Why is this safer?",
+        "options": [
+          "A limited account reduces the risk of unauthorised system-wide changes; it does not guarantee malware containment",
+          "Students can share one password more easily",
+          "The computers start faster",
+          "Teachers no longer need a password"
+        ],
+        "explain": "A normal account has limited power, so a mistake or malware there cannot change the whole system. Admin power is kept for the people who need it."
+      },
+      "ta": {
+        "q": "பள்ளிக் கணினி ஆய்வகத்தில் ஒவ்வொரு மாணவரும் தங்கள் சொந்தக் கணக்கில் உள்நுழைகிறார்கள்; ஆசிரியருக்கு மட்டுமே நிர்வாகக் கணக்கு உள்ளது. இது ஏன் பாதுகாப்பானது?",
+        "options": [
+          "ஒரு மாணவர் கணக்கில் ஏற்படும் தவறு அல்லது வைரஸ் முழுக் கணினியையும் மாற்ற முடியாது",
+          "மாணவர்கள் ஒரே கடவுச்சொல்லை எளிதாகப் பகிரலாம்",
+          "கணினிகள் வேகமாகத் தொடங்கும்",
+          "ஆசிரியருக்குக் கடவுச்சொல் தேவையில்லை"
+        ],
+        "explain": "சாதாரணக் கணக்குக்குக் குறைந்த அதிகாரமே உள்ளது; அதில் ஏற்படும் தவறு அல்லது தீம்பொருள் முழு அமைப்பையும் மாற்ற முடியாது. நிர்வாக அதிகாரம் தேவைப்படுபவர்களுக்கு மட்டுமே."
+      },
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s6",
+      "week": 5,
+      "tier": "school",
+      "type": "sequence",
+      "skill": "Follow a log to find a cause",
+      "difficulty": 1,
+      "marks": 2,
+      "en": {
+        "q": "A computer started behaving strangely. Put these steps in the order a careful person would follow.",
+        "items": [
+          "Notice the odd behaviour and write down the time",
+          "Open the log of recent events",
+          "Find the event that happened at that time",
+          "Fix the cause and note what you did"
+        ],
+        "explain": "Start with what and when, read the log, match the event to the time, then fix it and keep a note so it can be repeated or avoided."
+      },
+      "ta": {
+        "q": "ஒரு கணினி விசித்திரமாக நடந்துகொள்ளத் தொடங்கியது. கவனமாகச் செய்யவேண்டிய படிகளை வரிசைப்படுத்துக.",
+        "items": [
+          "விசித்திர நடத்தையைக் கவனித்து நேரத்தைக் குறித்துக்கொள்ளுதல்",
+          "சமீபத்திய நிகழ்வுகளின் பதிவேட்டைத் திறத்தல்",
+          "அந்த நேரத்தில் நடந்த நிகழ்வைக் கண்டுபிடித்தல்",
+          "காரணத்தைச் சரிசெய்து செய்ததைக் குறித்துக்கொள்ளுதல்"
+        ],
+        "explain": "என்ன, எப்போது என்பதிலிருந்து தொடங்கி, பதிவேட்டைப் படித்து, நேரத்துடன் நிகழ்வைப் பொருத்தி, சரிசெய்து, குறிப்பு வைக்கவேண்டும்."
+      },
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s7",
+      "week": 6,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Spot a delivery scam",
+      "difficulty": 1,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "You get a message: \"Your parcel is stuck. Pay Rs 10 at this link.\" You are not expecting any parcel. What is the best action?",
+        "options": [
+          "Click the link and pay quickly before it expires",
+          "Check with the courier through its official app or number, not the link",
+          "Forward the message to all your friends",
+          "Reply with your card number to prove it is you"
+        ],
+        "explain": "Scam messages create hurry and use links. Check through an official app or number you already trust, and never share card details."
+      },
+      "ta": {
+        "q": "உங்களுக்கு ஒரு செய்தி வருகிறது: \"உங்கள் பார்சல் நின்றுவிட்டது. இந்த இணைப்பில் ரூ 10 செலுத்துங்கள்.\" நீங்கள் எந்தப் பார்சலையும் எதிர்பார்க்கவில்லை. சிறந்த செயல் எது?",
+        "options": [
+          "காலாவதியாகும் முன் இணைப்பைக் கிளிக் செய்து விரைவாகப் பணம் செலுத்துதல்",
+          "இணைப்பைப் பயன்படுத்தாமல், கூரியரின் அதிகாரப்பூர்வ செயலி அல்லது எண் மூலம் சரிபார்த்தல்",
+          "செய்தியை எல்லா நண்பர்களுக்கும் அனுப்புதல்",
+          "நீங்கள்தான் என நிரூபிக்க அட்டை எண்ணைப் பதிலளித்தல்"
+        ],
+        "explain": "மோசடிச் செய்திகள் அவசரத்தை உருவாக்கி இணைப்புகளைப் பயன்படுத்தும். நீங்கள் ஏற்கெனவே நம்பும் அதிகாரப்பூர்வ செயலி அல்லது எண் மூலம் சரிபார்க்கவும்; அட்டை விவரங்களை ஒருபோதும் பகிராதீர்கள்."
+      },
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s8",
+      "week": 13,
+      "tier": "school",
+      "type": "match",
+      "skill": "Choose good backup habits",
+      "difficulty": 1,
+      "marks": 2,
+      "en": {
+        "q": "Match each backup habit with why it helps.",
+        "pairs": [
+          {
+            "l": "Keep one copy in another place",
+            "r": "Protects your work if one place has a fire or theft"
+          },
+          {
+            "l": "Test that you can restore a file",
+            "r": "Shows the copy really works"
+          },
+          {
+            "l": "Lock the backup with a password",
+            "r": "Stops other people reading your files"
+          },
+          {
+            "l": "Back up regularly",
+            "r": "Keeps your newest work safe"
+          }
+        ],
+        "explain": "A good backup is kept apart, tested, protected and repeated."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு காப்புப்பிரதிப் பழக்கத்தையும் அது ஏன் உதவுகிறது என்பதுடன் பொருத்துக.",
+        "pairs": [
+          {
+            "l": "ஒரு பிரதியை வேறு இடத்தில் வைத்தல்",
+            "r": "ஓரிடத்தில் தீ அல்லது திருட்டு நடந்தாலும் உங்கள் வேலையைப் பாதுகாக்கிறது"
+          },
+          {
+            "l": "கோப்பை மீட்டெடுக்க முடிகிறதா எனச் சோதித்தல்",
+            "r": "பிரதி உண்மையில் வேலை செய்கிறது எனக் காட்டுகிறது"
+          },
+          {
+            "l": "காப்புப்பிரதியைக் கடவுச்சொல்லால் பூட்டுதல்",
+            "r": "மற்றவர்கள் உங்கள் கோப்புகளைப் படிப்பதைத் தடுக்கிறது"
+          },
+          {
+            "l": "தொடர்ந்து காப்புப்பிரதி எடுத்தல்",
+            "r": "உங்கள் புதிய வேலையைப் பாதுகாக்கிறது"
+          }
+        ],
+        "explain": "நல்ல காப்புப்பிரதி தனியாக வைக்கப்பட்டு, சோதிக்கப்பட்டு, பாதுகாக்கப்பட்டு, தொடர்ந்து எடுக்கப்படுகிறது."
+      },
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-c5",
+      "week": 4,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Protect an SSH private key",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 3,
+      "en": {
+        "q": "You set up SSH key login on a lab server. What should you do with the private key?",
+        "options": [
+          "Email it to the server admin so they can keep it safe",
+          "Upload it to a public repository as a backup",
+          "Copy it to every server you manage",
+          "Keep it only on your own device and protect it with a passphrase"
+        ],
+        "explain": "The private key proves your identity. It stays on your device, protected by a passphrase. Only the public key goes to servers."
+      },
+      "ta": {
+        "q": "You set up SSH key login on a lab server. What should you do with the private key?",
+        "options": [
+          "Email it to the server admin so they can keep it safe",
+          "Upload it to a public repository as a backup",
+          "Copy it to every server you manage",
+          "Keep it only on your own device and protect it with a passphrase"
+        ],
+        "explain": "The private key proves your identity. It stays on your device, protected by a passphrase. Only the public key goes to servers."
+      },
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-c6",
+      "week": 5,
+      "tier": "college",
+      "type": "multi",
+      "skill": "Read a log for guessing attacks",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": [
+        0,
+        1
+      ],
+      "en": {
+        "q": "Which log entries suggest a password-guessing attack? Select all that apply.",
+        "options": [
+          "Hundreds of failed logins for one account within a few minutes",
+          "One address trying many different usernames",
+          "The owner logging in once at the usual time",
+          "A scheduled backup job finishing normally"
+        ],
+        "explain": "Many failures in a short time, or one source trying many usernames, are classic signs of guessing. A single normal login and a routine job are not."
+      },
+      "ta": {
+        "q": "Which log entries suggest a password-guessing attack? Select all that apply.",
+        "options": [
+          "Hundreds of failed logins for one account within a few minutes",
+          "One address trying many different usernames",
+          "The owner logging in once at the usual time",
+          "A scheduled backup job finishing normally"
+        ],
+        "explain": "Many failures in a short time, or one source trying many usernames, are classic signs of guessing. A single normal login and a routine job are not."
+      },
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-c7",
+      "week": 9,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Know what authorises a test",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Before you test a college network lab with a scanner, which document gives you permission?",
+        "options": [
+          "A verbal OK from a friend who works there",
+          "Written authorisation that states the scope and the dates",
+          "The college website homepage",
+          "An email from a software vendor sales team"
+        ],
+        "explain": "Testing needs written authorisation from the owner, naming what may be tested and when. Without it the activity can be illegal."
+      },
+      "ta": {
+        "q": "Before you test a college network lab with a scanner, which document gives you permission?",
+        "options": [
+          "A verbal OK from a friend who works there",
+          "Written authorisation that states the scope and the dates",
+          "The college website homepage",
+          "An email from a software vendor sales team"
+        ],
+        "explain": "Testing needs written authorisation from the owner, naming what may be tested and when. Without it the activity can be illegal."
+      },
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-c8",
+      "week": 8,
+      "tier": "college",
+      "type": "match",
+      "skill": "Name vulnerability terms",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "Match each term with its meaning.",
+        "pairs": [
+          {
+            "l": "CVE",
+            "r": "A public identifier for a known vulnerability"
+          },
+          {
+            "l": "Patch",
+            "r": "A vendor fix that removes a weakness"
+          },
+          {
+            "l": "Supply-chain attack",
+            "r": "Compromise through a trusted dependency or supplier"
+          },
+          {
+            "l": "OWASP Top 10",
+            "r": "A versioned security-awareness list of important web application risks"
+          }
+        ],
+        "explain": "These terms describe how weaknesses are named, fixed, abused through suppliers and ranked for web applications."
+      },
+      "ta": {
+        "q": "Match each term with its meaning.",
+        "pairs": [
+          {
+            "l": "CVE",
+            "r": "A public identifier for a known vulnerability"
+          },
+          {
+            "l": "Patch",
+            "r": "A vendor fix that removes a weakness"
+          },
+          {
+            "l": "Supply-chain attack",
+            "r": "Compromise through a trusted dependency or supplier"
+          },
+          {
+            "l": "OWASP Top 10",
+            "r": "A versioned security-awareness list of important web application risks"
+          }
+        ],
+        "explain": "These terms describe how weaknesses are named, fixed, abused through suppliers and ranked for web applications."
+      },
+      "outcome": "O3",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-p5",
+      "week": 7,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Reduce data-access risk in a cloud role",
+      "difficulty": 3,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "A threat-modelling session for a new cloud application finds that the developer role can read production customer data. Which control best reduces the risk?",
+        "options": [
+          "Ask developers to promise not to look at it",
+          "Remove standing access and grant time-limited, logged access only when needed",
+          "Rename the role to something less obvious",
+          "Turn off logging for that role to save cost"
+        ],
+        "explain": "Least privilege with temporary, logged access keeps developers productive and gives an audit trail. Promises, renaming and less logging do not reduce the exposure."
+      },
+      "ta": {
+        "q": "A threat-modelling session for a new cloud application finds that the developer role can read production customer data. Which control best reduces the risk?",
+        "options": [
+          "Ask developers to promise not to look at it",
+          "Remove standing access and grant time-limited, logged access only when needed",
+          "Rename the role to something less obvious",
+          "Turn off logging for that role to save cost"
+        ],
+        "explain": "Least privilege with temporary, logged access keeps developers productive and gives an audit trail. Promises, renaming and less logging do not reduce the exposure."
+      },
+      "outcome": "O3",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-p6",
+      "week": 14,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Order incident-handling steps",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "An alert shows data leaving a server for an unknown address. Order the incident-handling steps.",
+        "items": [
+          "Confirm the alert is real and record the time",
+          "Contain it: isolate the affected server from the network",
+          "Remove the cause and recover from a clean backup",
+          "Record what happened and update the playbook"
+        ],
+        "explain": "Verify, contain, eradicate and recover, then learn from it. Containment comes before clean-up so the damage does not spread."
+      },
+      "ta": {
+        "q": "An alert shows data leaving a server for an unknown address. Order the incident-handling steps.",
+        "items": [
+          "Confirm the alert is real and record the time",
+          "Contain it: isolate the affected server from the network",
+          "Remove the cause and recover from a clean backup",
+          "Record what happened and update the playbook"
+        ],
+        "explain": "Verify, contain, eradicate and recover, then learn from it. Containment comes before clean-up so the damage does not spread."
+      },
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-p7",
+      "week": 11,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Handle a scanner finding responsibly",
+      "difficulty": 3,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "A web scan of an application you are authorised to test reports SQL injection on a login form. What is the most responsible next step?",
+        "options": [
+          "Ignore it because scanners often give false alarms",
+          "Use it to download the whole customer table as proof",
+          "Confirm it once within the agreed scope, record the evidence and report it",
+          "Post the finding online so others can check it"
+        ],
+        "explain": "Confirm carefully inside the scope, keep evidence and report to the owner. Extracting real data or publishing the flaw breaks the agreement and harms people."
+      },
+      "ta": {
+        "q": "A web scan of an application you are authorised to test reports SQL injection on a login form. What is the most responsible next step?",
+        "options": [
+          "Ignore it because scanners often give false alarms",
+          "Use it to download the whole customer table as proof",
+          "Confirm it once within the agreed scope, record the evidence and report it",
+          "Post the finding online so others can check it"
+        ],
+        "explain": "Confirm carefully inside the scope, keep evidence and report to the owner. Extracting real data or publishing the flaw breaks the agreement and harms people."
+      },
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-p8",
+      "week": 15,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "Collect audit evidence",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "en": {
+        "q": "Which items belong in the evidence for an audit finding? Select all that apply.",
+        "options": [
+          "The control that was tested and the date",
+          "The command output or screenshot showing the result",
+          "The tester's opinion with no proof",
+          "The system, scope and tool version used"
+        ],
+        "explain": "Evidence must be specific and repeatable: what was tested, when, how and what it showed. An opinion without proof is not evidence."
+      },
+      "ta": {
+        "q": "Which items belong in the evidence for an audit finding? Select all that apply.",
+        "options": [
+          "The control that was tested and the date",
+          "The command output or screenshot showing the result",
+          "The tester's opinion with no proof",
+          "The system, scope and tool version used"
+        ],
+        "explain": "Evidence must be specific and repeatable: what was tested, when, how and what it showed. An opinion without proof is not evidence."
+      },
+      "outcome": "O6",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s9",
+      "week": 1,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Spot a broken integrity goal",
+      "difficulty": 1,
+      "marks": 2,
+      "answer": 3,
+      "en": {
+        "q": "Someone changes your school marks in the computer without permission. Which security goal is broken?",
+        "options": [
+          "Speed of the computer",
+          "Confidentiality (keeping data secret)",
+          "Availability (the system works)",
+          "Integrity (data stays correct)"
+        ],
+        "explain": "Integrity means data stays correct and is changed only by people allowed to change it."
+      },
+      "ta": {
+        "q": "யாரோ அனுமதியின்றி கணினியில் உங்கள் பள்ளி மதிப்பெண்களை மாற்றுகிறார்கள். எந்தப் பாதுகாப்பு இலக்கு உடைகிறது?",
+        "options": [
+          "கணினியின் வேகம்",
+          "இரகசியம் (தரவை மறைத்து வைத்தல்)",
+          "கிடைக்கும் தன்மை (அமைப்பு வேலை செய்தல்)",
+          "நேர்மை (தரவு சரியாக இருத்தல்)"
+        ],
+        "explain": "நேர்மை என்றால் தரவு சரியாக இருப்பதும், மாற்ற அனுமதி உள்ளவர்கள் மட்டுமே மாற்றுவதும் ஆகும்."
+      },
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s10",
+      "week": 4,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Know why updates matter",
+      "difficulty": 1,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "Why should you install updates on your phone and computer?",
+        "options": [
+          "They make the screen brighter",
+          "They fix known weaknesses that attackers could use",
+          "They remove all your files",
+          "They are only for new apps"
+        ],
+        "explain": "Updates repair security weaknesses that have already been found."
+      },
+      "ta": {
+        "q": "உங்கள் தொலைபேசியிலும் கணினியிலும் புதுப்பிப்புகளை ஏன் நிறுவ வேண்டும்?",
+        "options": [
+          "அவை திரையை ஒளிரச் செய்யும்",
+          "தாக்குபவர்கள் பயன்படுத்தக்கூடிய அறியப்பட்ட பலவீனங்களை அவை சரிசெய்யும்",
+          "அவை உங்கள் எல்லாக் கோப்புகளையும் நீக்கும்",
+          "அவை புதிய செயலிகளுக்கு மட்டும்"
+        ],
+        "explain": "புதுப்பிப்புகள் ஏற்கெனவே கண்டறியப்பட்ட பாதுகாப்புப் பலவீனங்களைச் சரிசெய்கின்றன."
+      },
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s11",
+      "week": 2,
+      "tier": "school",
+      "type": "match",
+      "skill": "Match everyday ideas to network ideas",
+      "difficulty": 1,
+      "marks": 2,
+      "en": {
+        "q": "Match each everyday thing with the matching computer-network idea.",
+        "pairs": [
+          {
+            "l": "The postal address of a house",
+            "r": "An IP address"
+          },
+          {
+            "l": "The door number of a flat",
+            "r": "A port"
+          },
+          {
+            "l": "A letter inside an envelope",
+            "r": "A packet of data"
+          },
+          {
+            "l": "The post office that sorts letters",
+            "r": "A router"
+          }
+        ],
+        "explain": "Computers find each other with addresses, ports, packets and routers, just like the post."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு அன்றாடப் பொருளையும் அதற்கு ஒத்த கணினி வலையமைப்புக் கருத்துடன் பொருத்துக.",
+        "pairs": [
+          {
+            "l": "வீட்டின் அஞ்சல் முகவரி",
+            "r": "IP முகவரி"
+          },
+          {
+            "l": "அடுக்ககத்தின் கதவு எண்",
+            "r": "போர்ட் (port)"
+          },
+          {
+            "l": "உறையினுள் உள்ள கடிதம்",
+            "r": "தரவுப் பொட்டலம் (packet)"
+          },
+          {
+            "l": "கடிதங்களைப் பிரிக்கும் அஞ்சலகம்",
+            "r": "ரவுட்டர் (router)"
+          }
+        ],
+        "explain": "அஞ்சலைப் போலவே கணினிகளும் முகவரிகள், போர்ட்டுகள், பொட்டலங்கள், ரவுட்டர்கள் மூலம் ஒன்றையொன்று கண்டுபிடிக்கின்றன."
+      },
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s12",
+      "week": 3,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Choose a good password habit",
+      "difficulty": 1,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "Which password habit is best?",
+        "options": [
+          "Use your birthday everywhere",
+          "Share the password with a friend to be safe",
+          "Use a different long password for each important account",
+          "Write the password on a note stuck to the screen"
+        ],
+        "explain": "A different long password for each account means one leak does not open all your accounts."
+      },
+      "ta": {
+        "q": "எந்தக் கடவுச்சொல் பழக்கம் சிறந்தது?",
+        "options": [
+          "எல்லா இடத்திலும் உங்கள் பிறந்த நாளைப் பயன்படுத்துதல்",
+          "பாதுகாப்புக்காக நண்பருடன் கடவுச்சொல்லைப் பகிர்தல்",
+          "ஒவ்வொரு முக்கியக் கணக்குக்கும் வெவ்வேறு நீண்ட கடவுச்சொல்லைப் பயன்படுத்துதல்",
+          "கடவுச்சொல்லைத் திரையில் ஒட்டிய சீட்டில் எழுதுதல்"
+        ],
+        "explain": "ஒவ்வொரு கணக்குக்கும் தனி நீண்ட கடவுச்சொல் இருந்தால், ஒன்று கசிந்தாலும் எல்லாக் கணக்குகளும் திறக்காது."
+      },
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s13",
+      "week": 14,
+      "tier": "school",
+      "type": "sequence",
+      "skill": "Order steps after a hacked account",
+      "difficulty": 1,
+      "marks": 2,
+      "en": {
+        "q": "You think your account was hacked. Put the steps in a sensible order.",
+        "items": [
+          "Change the password from a safe device",
+          "Tell a parent or a teacher",
+          "Check recent logins and sign out other devices",
+          "Turn on two-step login"
+        ],
+        "explain": "Secure the account, tell a trusted adult, remove other sessions and add a second lock."
+      },
+      "ta": {
+        "q": "உங்கள் கணக்கு ஹேக் செய்யப்பட்டதாக நினைக்கிறீர்கள். படிகளைப் பொருத்தமான வரிசையில் வைக்கவும்.",
+        "items": [
+          "பாதுகாப்பான சாதனத்திலிருந்து கடவுச்சொல்லை மாற்றுதல்",
+          "பெற்றோர் அல்லது ஆசிரியரிடம் சொல்லுதல்",
+          "சமீபத்திய உள்நுழைவுகளைப் பார்த்து மற்ற சாதனங்களில் வெளியேறுதல்",
+          "இரண்டு-படி உள்நுழைவை இயக்குதல்"
+        ],
+        "explain": "கணக்கைப் பாதுகாக்கவும், நம்பகமான பெரியவரிடம் சொல்லவும், மற்ற அமர்வுகளை நீக்கவும், இரண்டாவது பூட்டைச் சேர்க்கவும்."
+      },
+      "outcome": "O5",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s14",
+      "week": 7,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Name thinking about what could go wrong",
+      "difficulty": 1,
+      "marks": 2,
+      "answer": 0,
+      "en": {
+        "q": "Before building a new school app, a team lists what could go wrong and how to stop it. What is this called?",
+        "options": [
+          "Threat modelling",
+          "Typing practice",
+          "Printing",
+          "Painting"
+        ],
+        "explain": "Thinking about threats early, before building, is called threat modelling."
+      },
+      "ta": {
+        "q": "ஒரு புதிய பள்ளிச் செயலியை உருவாக்கும் முன், என்ன தவறாகலாம், அதை எப்படித் தடுப்பது என்று குழு பட்டியலிடுகிறது. இது என்ன?",
+        "options": [
+          "அச்சுறுத்தல் மாதிரியாக்கம் (Threat modelling)",
+          "தட்டச்சுப் பயிற்சி",
+          "அச்சிடுதல்",
+          "ஓவியம் வரைதல்"
+        ],
+        "explain": "உருவாக்குவதற்கு முன்பே அச்சுறுத்தல்களைப் பற்றி யோசிப்பது அச்சுறுத்தல் மாதிரியாக்கம் எனப்படும்."
+      },
+      "outcome": "O3",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s15",
+      "week": 6,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Recognise a prize scam",
+      "difficulty": 1,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "A message says a lottery prize is waiting if you first send Rs 500 as fees. This is most likely...",
+        "options": [
+          "A government notice",
+          "A bank statement",
+          "A scam that asks for money before the prize",
+          "A school circular"
+        ],
+        "explain": "Real prizes never ask you to pay first. Asking for money first is a classic scam."
+      },
+      "ta": {
+        "q": "ஒரு லாட்டரிப் பரிசு காத்திருக்கிறது, முதலில் ரூ 500 கட்டணம் அனுப்புங்கள் என்று ஒரு செய்தி கூறுகிறது. இது பெரும்பாலும்...",
+        "options": [
+          "அரசு அறிவிப்பு",
+          "வங்கி அறிக்கை",
+          "பரிசுக்கு முன் பணம் கேட்கும் மோசடி",
+          "பள்ளிச் சுற்றறிக்கை"
+        ],
+        "explain": "உண்மையான பரிசுகள் முதலில் பணம் கேட்காது. முதலில் பணம் கேட்பது வழக்கமான மோசடி."
+      },
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "cs-s16",
+      "week": 9,
+      "tier": "school",
+      "type": "mcq",
+      "skill": "Know when testing is allowed",
+      "difficulty": 1,
+      "marks": 2,
+      "answer": 2,
+      "en": {
+        "q": "You may test how safe a computer system is only when...",
+        "options": [
+          "You feel curious about it",
+          "A friend dares you to try",
+          "The owner has given written permission",
+          "It seems to have a weak password"
+        ],
+        "explain": "Testing without the owner's written permission can be a crime, even if you mean no harm."
+      },
+      "ta": {
+        "q": "ஒரு கணினி அமைப்பு எவ்வளவு பாதுகாப்பானது எனச் சோதிக்க நீங்கள் எப்போது மட்டுமே அனுமதிக்கப்படுவீர்கள்?",
+        "options": [
+          "அதைப் பற்றி உங்களுக்கு ஆர்வம் இருக்கும்போது",
+          "ஒரு நண்பர் முயலச் சவால் விடும்போது",
+          "உரிமையாளர் எழுத்துப்பூர்வ அனுமதி அளித்தபோது",
+          "அதற்கு பலவீனமான கடவுச்சொல் உள்ளது போலத் தோன்றும்போது"
+        ],
+        "explain": "உரிமையாளரின் எழுத்துப்பூர்வ அனுமதியின்றிச் சோதிப்பது நல்ல நோக்கத்துடன் செய்தாலும் குற்றமாகலாம்."
+      },
+      "outcome": "O4",
+      "outcomeAuto": true
+    }
+  ],
+  "syllabus": {
+    "source": "ADIVAS_2026_2027_All_55_Course_Curriculum_Syllabus.xlsx",
+    "reviewed": "2026-10-13",
+    "status": "Written for 2026 by Tech Adivas engineers · expert review in progress",
+    "courseCode": "ADV26-045",
+    "subjectArea": "Hardware, Networking & Cybersecurity",
+    "level": "Intermediate",
+    "positioning": "Hands-on assessed training with project evidence",
+    "contentStatus": "Detailed syllabus written for 2026",
+    "modules": [
+      {
+        "id": "ADV26-045-M01",
+        "seq": 1,
+        "title": "Networking fundamentals and defensive security",
+        "units": [
+          "Unit 1.1: Confidentiality, integrity, availability, assets, threats and risk",
+          "Unit 1.2: Lab rules, consent, written scope, and a short India IT Act and data-protection note using current official guidance",
+          "Unit 1.3: TCP/IP layers, IP addressing, subnet masks and gateways",
+          "Unit 1.4: Ports, protocols and services such as HTTP, HTTPS, SSH, DNS and DHCP, and what TLS adds to HTTP",
+          "Unit 1.5: Capturing and filtering traffic in Wireshark, and why plain text protocols leak data",
+          "Unit 1.6: Firewalls, NAT and the idea of allowing only what is needed",
+          "Unit 1.7: Encryption basics: symmetric and public key, hashing versus encryption, certificates and the TLS handshake idea"
+        ],
+        "hours": 26.9,
+        "theory": 10.76,
+        "lab": 16.14,
+        "outcome": "You can explain the security goals and read network traffic, ports and firewall rules in an isolated lab.",
+        "labBrief": "Build two Linux VMs on a host-only network, document their addresses, capture a DNS lookup and an HTTP request in Wireshark, then compare with an HTTPS request and inspect the certificate chain. Map each security goal to an example from the capture.",
+        "labId": "ADV26-045-L01",
+        "evidence": "Lab network diagram, signed lab rules sheet, annotated Wireshark screenshots, a table of ports seen with services, and a one-page note on what TLS hid and what it left visible.",
+        "assessment": "10-question check on goals, addressing and ports (30%); lab evidence reviewed by trainer viva (50%); lab-rules compliance (20%)."
+      },
+      {
+        "id": "ADV26-045-M02",
+        "seq": 2,
+        "title": "Linux security administration and logs",
+        "units": [
+          "Unit 2.1: Users, groups, sudo and the principle of least privilege",
+          "Unit 2.2: File permissions, ownership and umask",
+          "Unit 2.3: SSH key login, disabling password login and safe sshd settings",
+          "Unit 2.4: Package updates, unattended upgrades and removing unused services",
+          "Unit 2.5: UFW rules and checking listening ports with ss",
+          "Unit 2.6: journalctl, auth.log and reading login events",
+          "Unit 2.7: fail2ban jails, log rotation, central log collection to a second VM and one simple alert rule",
+          "Unit 2.8: Auditing a host with Lynis and reading its suggestions",
+          "Unit 2.9: Identity basics: password hashing and salting, strong password habits, MFA types, roles and the idea of single sign-on"
+        ],
+        "hours": 34.6,
+        "theory": 13.84,
+        "lab": 20.76,
+        "outcome": "You can administer a Linux host with least privilege, SSH keys, a firewall and reviewed logs.",
+        "labBrief": "Take a fresh Ubuntu VM, create a least-privilege admin and a normal user, set SSH keys, enable UFW and fail2ban, and turn on MFA on a test account. Forward logs to the second VM, generate failed logins, trace them and add a simple alert rule. Run Lynis before and after.",
+        "labId": "ADV26-045-L02",
+        "evidence": "Configuration files and command history, central log excerpts showing blocked logins, an alert rule with a test that fired, MFA screenshots, and Lynis before and after scores with a note on each change.",
+        "assessment": "Timed task to lock down a given VM (35%); log reading and alert quiz (20%); identity and passwords check (10%); lab evidence and viva (35%)."
+      },
+      {
+        "id": "ADV26-045-M03",
+        "seq": 3,
+        "title": "Threat modelling and vulnerability assessment",
+        "units": [
+          "Unit 3.1: Social engineering and phishing, including AI-written messages, voice and video impersonation, and spotting scam message signs",
+          "Unit 3.2: Assets, trust boundaries and data flow diagrams",
+          "Unit 3.3: STRIDE threat categories applied to a small system",
+          "Unit 3.4: Cloud shared responsibility, identity and access roles, and where they sit in a threat model",
+          "Unit 3.5: Vulnerabilities, CVE identifiers, the CVSS score idea and software supply chain awareness",
+          "Unit 3.6: OWASP Top 10 categories for web applications (current edition), at awareness level",
+          "Unit 3.7: Risk rating with a likelihood and impact matrix, and strong password habits recap"
+        ],
+        "hours": 34.6,
+        "theory": 13.84,
+        "lab": 20.76,
+        "outcome": "You can build a threat model and rate vulnerabilities by likelihood and impact.",
+        "labBrief": "Draw a data flow diagram of a fictional clinic appointment website with a cloud-hosted part, list threats using STRIDE, rate each with a likelihood and impact matrix, check a dependency list for known issues, and review ten synthetic phishing messages, some AI-written.",
+        "labId": "ADV26-045-L03",
+        "evidence": "Data flow diagram, threat table with at least 12 rated threats, a role and permission matrix, a dependency check note and a phishing review sheet with reasons for each verdict.",
+        "assessment": "Threat model review in pairs (40%); 15-question check on STRIDE, CVSS and cloud roles (30%); phishing sheet (30%)."
+      },
+      {
+        "id": "ADV26-045-M04",
+        "seq": 4,
+        "title": "Authorised lab testing and safe tooling",
+        "units": [
+          "Unit 4.1: Scope, rules of engagement, authorisation letters and stop conditions",
+          "Unit 4.2: Host discovery and port scans with nmap on lab machines",
+          "Unit 4.3: Service and version detection and what it does and does not prove",
+          "Unit 4.4: Scanning a practice web app and reading the scanner report briefly, focusing on what it cannot see",
+          "Unit 4.5: Manually confirming one finding in Juice Shop or DVWA in depth, with its fix idea and re-test",
+          "Unit 4.6: False positives, evidence handling and prioritising findings",
+          "Unit 4.7: Responsible disclosure and recording what you touched"
+        ],
+        "hours": 34.6,
+        "theory": 13.84,
+        "lab": 20.76,
+        "outcome": "You can run scans only within written scope and interpret the results without overstating them.",
+        "labBrief": "Using a one-page written scope, scan the lab subnet with nmap, scan Juice Shop, confirm one finding by hand with full evidence, mark false positives and rank the findings by risk with a fix for each. Stop and log if anything falls outside scope.",
+        "labId": "ADV26-045-L04",
+        "evidence": "Signed scope document, saved scan outputs, a findings table with confirmed or false-positive status and a prioritised list.",
+        "assessment": "Scope and authorisation quiz (20%); scan interpretation task (30%); lab evidence and viva (50%)."
+      },
+      {
+        "id": "ADV26-045-M05",
+        "seq": 5,
+        "title": "Incident response, hardening and remediation",
+        "units": [
+          "Unit 5.1: Incident response phases: prepare, detect, contain, eradicate, recover, review",
+          "Unit 5.2: Evidence preservation, timelines and chain of custody basics",
+          "Unit 5.3: Hardening workflow: baseline, change, verify, document for a Linux host",
+          "Unit 5.4: Service, SSH, kernel setting and permission hardening",
+          "Unit 5.5: Network zones and firewall rules between them; VLANs only as a concept",
+          "Unit 5.6: Backups, the 3-2-1 idea, encrypting a backup and a restore test",
+          "Unit 5.7: Remediation tracking and re-testing"
+        ],
+        "hours": 30.7,
+        "theory": 12.28,
+        "lab": 18.42,
+        "outcome": "You can follow an incident response order, harden a host and segment a small network.",
+        "labBrief": "Harden the lab Linux host from a Lynis baseline, draw and apply a two-zone design (users and servers), run an encrypted backup and a restore test, then handle a staged brute-force incident using your alert and logs, with a written timeline.",
+        "labId": "ADV26-045-L05",
+        "evidence": "Before and after hardening checklist, zone diagram with firewall rules, encrypted restore test record and an incident timeline citing the alert.",
+        "assessment": "Hardening practical (35%); incident response order check (25%); evidence pack (40%)."
+      },
+      {
+        "id": "ADV26-045-M06",
+        "seq": 6,
+        "title": "Defensive security audit and report",
+        "units": [
+          "Unit 6.1: Audit planning, checklists and mapping to the NIST CSF 2.0 functions",
+          "Unit 6.2: Collecting evidence from configurations, scans, logs and dependency lists, with personal data handled minimally",
+          "Unit 6.3: Reading authentication logs and alerts to find suspicious sign-ins",
+          "Unit 6.4: Writing a finding: title, evidence, risk, impact and fix",
+          "Unit 6.5: Executive summary versus technical detail, and checked use of AI to proofread",
+          "Unit 6.6: Remediation playbook, owners and review dates",
+          "Unit 6.7: Presenting results and handling questions honestly"
+        ],
+        "hours": 30.6,
+        "theory": 12.24,
+        "lab": 18.36,
+        "outcome": "You can audit a lab environment and write evidence-based findings with a remediation playbook.",
+        "labBrief": "Audit a prepared lab environment of two VMs and one web app against your scope, collect evidence, write ten findings, build a remediation playbook and present the results in a 10-minute review.",
+        "labId": "ADV26-045-L06",
+        "evidence": "Audit plan, evidence folder, findings report and remediation playbook with owners and dates.",
+        "assessment": "Report review against rubric (50%); presentation and viva (30%); evidence quality (20%)."
+      }
+    ],
+    "labs": [
+      {
+        "id": "ADV26-045-L01",
+        "module": 1,
+        "title": "Isolated lab and traffic capture",
+        "brief": "Build a two-VM host-only lab, record addressing and rules, capture DNS, TCP and HTTP traffic in Wireshark, then compare with an HTTPS request and inspect its certificate.",
+        "evidence": "Lab diagram, rules sheet and annotated captures with a ports table.",
+        "tools": "VirtualBox or VMware Player, Ubuntu VMs, Wireshark.",
+        "rubric": "Correct lab isolation 25%; capture and filters 30%; port and service table 25%; explanation 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Trainer prepares actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-045-L02",
+        "module": 2,
+        "title": "Secure a Linux host and read its logs",
+        "brief": "Create least-privilege accounts, set SSH keys and UFW, enable fail2ban and MFA, forward logs to a second VM with one alert rule, trigger failed logins, trace them and compare Lynis scores.",
+        "evidence": "Config files, central log excerpts, ban screenshot, alert test, MFA screenshots and Lynis scores with notes.",
+        "tools": "Ubuntu VM, OpenSSH, UFW, fail2ban, journalctl, Lynis.",
+        "rubric": "Correct configuration 35%; log tracing 25%; Lynis improvement notes 20%; documentation 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Trainer prepares actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-045-L03",
+        "module": 3,
+        "title": "Threat model and risk ratings",
+        "brief": "Draw a data flow diagram for a fictional cloud-hosted clinic site, list 12 or more STRIDE threats, rate them, check a dependency list and review ten synthetic phishing messages, some AI-written.",
+        "evidence": "Diagram, rated threat table, role matrix, dependency note and phishing review sheet.",
+        "tools": "A diagram tool such as draw.io or paper, spreadsheet, password manager and authenticator app.",
+        "rubric": "Diagram quality 20%; threat coverage 30%; risk rating logic 30%; phishing review 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Trainer prepares actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-045-L04",
+        "module": 4,
+        "title": "Scoped scanning in the lab",
+        "brief": "Write a scope, scan the lab subnet and Juice Shop, confirm one finding by hand with full evidence, mark false positives and rank findings with fixes.",
+        "evidence": "Scope document, saved scans, activity log and ranked findings table.",
+        "tools": "nmap, OWASP Juice Shop or DVWA in the isolated lab, a web scanner, a text editor.",
+        "rubric": "Scope compliance 30%; scan interpretation 25%; confirmation and false positives 25%; prioritisation 20%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Trainer prepares actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-045-L05",
+        "module": 5,
+        "title": "Harden, segment, back up and respond",
+        "brief": "Harden the host from a Lynis baseline, apply two-zone firewall rules, run an encrypted backup and restore test and handle a staged brute-force incident detected by your alert, with a timeline.",
+        "evidence": "Change log, rules and test results, restore record and incident timeline.",
+        "tools": "Ubuntu VMs, UFW, Lynis, tar or rsync with gpg for backups, journalctl, rsyslog.",
+        "rubric": "Hardening with verification 30%; segmentation rules tested 25%; restore proof 20%; incident timeline 25%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Trainer prepares actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-045-L06",
+        "module": 6,
+        "title": "Audit evidence and findings",
+        "brief": "Audit a prepared lab environment within scope, collect indexed evidence and write ten findings with risk ratings and fixes, covering identity, logging and dependencies as well as hosts.",
+        "evidence": "Audit checklist, evidence folder with index and ten findings.",
+        "tools": "Lab VMs, nmap, Lynis, log files, a document editor.",
+        "rubric": "Evidence quality 35%; accuracy of findings 30%; risk rating 20%; clarity 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Trainer prepares actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-045-CAPSTONE",
+        "module": 7,
+        "title": "Authorised defensive assessment and playbook",
+        "brief": "Within a written scope, audit a lab of two VMs and a practice web app, covering identity, logging and alerts, TLS and dependency checks. Report findings with evidence, re-test two fixes, add a data-protection note and present for 10 minutes.",
+        "evidence": "Scope, evidence folder, final report, playbook and presentation.",
+        "tools": "Lab VMs, nmap, Wireshark, Lynis, UFW, fail2ban, Juice Shop or DVWA, a document editor.",
+        "rubric": "Scope and lab safety 20%; evidence and accuracy 30%; prioritisation and remediation 25%; report clarity 15%; presentation 10%",
+        "submission": "Project artefacts + viva + trainer sign-off",
+        "status": "Trainer prepares rubric and sample data",
+        "capstone": true
+      }
+    ],
+    "framework": {
+      "weeklyLabsPct": 25,
+      "knowledgePct": 20,
+      "assignmentsPct": 25,
+      "capstonePct": 30,
+      "passing": "70% suggested (a separate threshold only where explicitly approved for this course); practical evidence mandatory",
+      "capstoneOutput": "Authorised defensive assessment report and remediation playbook",
+      "rubricFocus": "Lab-boundary, evidence and remediation rubric",
+      "trainer": "Defensive security professional",
+      "certification": "Institute certificate only; external/vendor certification separate"
+    },
+    "reviewActions": [
+      {
+        "action": "Validate lesson scope, trainer capacity, software licences and original assessments before publication.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Validate that the OWASP Top 10 edition (page showed 2025) and NIST CSF 2.0 references match the current official guidance at publication.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm legal wording on authorised testing for India (IT Act) with the academic or legal team; none is stated in the course text.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm trainer capacity, VM resources per learner and licences for the scanner used in week 11.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Check that the Wireshark, Lynis, fail2ban and Juice Shop versions on lab machines still behave as described.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Validate that OWASP Top 10 (current edition, which now lists software supply chain failures and logging and alerting failures) and NIST CSF 2.0 references match official guidance at publication.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm legal wording on authorised testing and the India IT Act and data-protection note (week 1) with the academic or legal team; no legal rule is stated in the course text.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm trainer capacity, VM resources per learner and licences for the scanner used in week 11; week 5 central logging needs a second VM.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Check that the Wireshark, Lynis, fail2ban, rsyslog and Juice Shop versions on lab machines still behave as described.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Changed because of the benchmark: added identity and cloud basics, AI-made phishing and AI-output checking, supply chain awareness, TLS and encryption, central log alerting and an India legal note; moved passwords and MFA to week 4; trimmed scanner and VLAN time.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Benchmark items not applied: changing total hours or weeks, intensive or weekend pacing, SIEM tools, Python/SQL, forensics, malware, mobile/IoT, a job-readiness block and the NASSCOM/NIELIT hour comparisons.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Provide resettable targets, permitted actions, stop conditions and evidence templates. Replace absolute security claims with risk reduction language; pin the OWASP edition. Require confirmed findings and remediation retests, not scanner output alone.",
+        "status": "Draft revision prepared; academic acceptance evidence required",
+        "priority": "High",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "NEEDS-EXPERT: week 1 India IT Act and data-protection note must be supplied and reviewed by a legal expert. Also review lab authorisation wording and the legality of the tools taught (nmap, web scanner).",
+        "status": "Academic review pending",
+        "priority": "High",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Owner decision with NEEDS-EXPERT on child-safety and legal exposure: the school audience (Class 11-12) sits on a course with Linux administration, scanning and attack-practice apps. Decide whether to remove it and offer a separate cyber-safety short course for students.",
+        "status": "Academic review pending",
+        "priority": "High",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "NEEDS-EXPERT: name a framework for the incident response phases (for example the current NIST SP 800-61 revision) and align weeks 11, 14 and 15; weeks 14 and 15 repeat incident content.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "NEEDS-EXPERT: confirm versions and the web testing tool (OWASP ZAP or Burp Community), nmap, Lynis and the backup tool before naming any in public copy.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Check that Juice Shop category labels match the OWASP Top 10 2025 list taught in week 8, and that the project sample input supplies what tasks 2 and 3 ask for (cloud roles, TLS, dependency list).",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "OWASP Top 10 project page",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "OWASP Top 10 current edition list",
+      "url": "https://top10.owasp.org/2025",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "NIST Cybersecurity Framework",
+      "url": "https://www.nist.gov/cyberframework",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "Nmap reference guide",
+      "url": "https://nmap.org/book/man.html",
+      "checked": "2026-10-14"
+    }
+  ]
+}

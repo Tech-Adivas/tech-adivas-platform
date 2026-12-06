@@ -1,0 +1,855 @@
+{
+ "draft": true,
+ "intro": "This programme treats an AI service as a system with a budget. Each weekend you take one layer (serving, scaling, adaptation, retrieval, observability) and measure it on real GPU nodes. You finish with an architecture dossier and a 30-minute defence in which the panel injects an incident and you diagnose it from telemetry.",
+ "outcomes": [
+  "Define SLOs and a cost model for an LLM service and benchmark against them.",
+  "Serve a model across 2 GPUs with vLLM and explain batching, KV cache and tensor parallelism.",
+  "Fine-tune an adapter with QLoRA on a curated dataset and evaluate it against the base model.",
+  "Improve retrieval with hybrid search and re-ranking, and prove the gain with an A/B comparison.",
+  "Trace, monitor and alert on a service with OpenTelemetry, Prometheus and Grafana.",
+  "Defend an architecture, including failure modes, rollout and rollback."
+ ],
+ "rhythm": [
+  [
+   "Saturday, sessions 1 and 2",
+   "Concept, demo and the main build or measurement"
+  ],
+  [
+   "Sunday, session 3",
+   "Deeper lab, analysis and review"
+  ],
+  [
+   "Sunday, session 4",
+   "Finish and present the weekend deliverable"
+  ]
+ ],
+ "rules": [
+  "Every performance claim needs a number from your own run, with the settings recorded.",
+  "Multi-GPU credits are capped; plan runs, and shut nodes down when you finish.",
+  "AI tools may be used where the task allows, and every use is recorded in your AI audit log.",
+  "Datasets are synthetic or consented. No real person's data is used.",
+  "The trainer guides with questions and does not hand over finished solutions."
+ ],
+ "cases": [
+  {
+   "week": 1,
+   "case": "Inference economics",
+   "skills": "Latency, throughput, cost, SLOs",
+   "sessions": "1 to 4"
+  },
+  {
+   "week": 2,
+   "case": "vLLM at scale",
+   "skills": "Batching, tensor parallelism, tuning",
+   "sessions": "5 to 8"
+  },
+  {
+   "week": 3,
+   "case": "PEFT/QLoRA",
+   "skills": "Dataset curation, adapter training, evals",
+   "sessions": "9 to 12"
+  },
+  {
+   "week": 4,
+   "case": "Retrieval quality",
+   "skills": "Hybrid search, cross-encoder re-ranking, A/B",
+   "sessions": "13 to 16"
+  },
+  {
+   "week": 5,
+   "case": "Observability",
+   "skills": "OpenTelemetry, Prometheus, Grafana, alerts, runbooks",
+   "sessions": "17 to 20"
+  },
+  {
+   "week": 6,
+   "case": "Architecture review",
+   "skills": "Failure modes, rollout, governance, defence",
+   "sessions": "21 to 24"
+  }
+ ],
+ "sessions": [
+  {
+   "n": 1,
+   "week": 1,
+   "title": "What serving an LLM really costs",
+   "objectives": [
+    "Define latency, throughput and cost per request for an LLM service",
+    "Explain the prefill and decode phases in simple form"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Welcome, rules, and what you each want to build"
+    ],
+    [
+     "20–70",
+     "Concept: tokens, prefill, decode, time to first token"
+    ],
+    [
+     "70–100",
+     "Demo: one request, timed step by step"
+    ],
+    [
+     "100–180",
+     "Lab: set up vLLM on the cloud GPU node and send first requests"
+    ],
+    [
+     "180–210",
+     "Reflection"
+    ]
+   ],
+   "materials": "Cloud GPU node (capped credits provided), vLLM, a load script",
+   "output": "First timing notes for one model"
+  },
+  {
+   "n": 2,
+   "week": 1,
+   "title": "KV cache, batching and memory",
+   "objectives": [
+    "Explain the KV cache and why it limits concurrency",
+    "Predict memory use for a given model and context length"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap"
+    ],
+    [
+     "10–60",
+     "Concept: KV cache size, batching, memory budget"
+    ],
+    [
+     "60–95",
+     "Worked calculation: how many concurrent users fit?"
+    ],
+    [
+     "95–180",
+     "Lab: change context length and batch settings, record the effect"
+    ],
+    [
+     "180–210",
+     "Compare predictions with measurements"
+    ]
+   ],
+   "materials": "vLLM, calculation sheet",
+   "output": "A table of predicted versus measured memory"
+  },
+  {
+   "n": 3,
+   "week": 1,
+   "title": "Writing SLOs for an AI service",
+   "objectives": [
+    "Write service level objectives for latency and quality",
+    "Choose indicators you can actually measure"
+   ],
+   "flow": [
+    [
+     "0–40",
+     "Concept: SLI, SLO, error budget in plain words"
+    ],
+    [
+     "40–70",
+     "Examples: good and poor SLOs"
+    ],
+    [
+     "70–140",
+     "Workshop: draft SLOs for a given enterprise use case"
+    ],
+    [
+     "140–180",
+     "Peer review of SLOs"
+    ],
+    [
+     "180–210",
+     "Revise"
+    ]
+   ],
+   "materials": "SLO template, a use-case brief (synthetic)",
+   "output": "A draft SLO document"
+  },
+  {
+   "n": 4,
+   "week": 1,
+   "title": "Baseline benchmark and SLO document",
+   "objectives": [
+    "Run a repeatable baseline benchmark",
+    "Check the baseline against your SLOs"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: benchmark design: workload, warm-up, repeat runs"
+    ],
+    [
+     "30–110",
+     "Lab: run the baseline benchmark three times"
+    ],
+    [
+     "110–150",
+     "Compare with SLOs and adjust them honestly"
+    ],
+    [
+     "150–195",
+     "Write up SLO document and benchmark"
+    ],
+    [
+     "195–210",
+     "Peer read"
+    ]
+   ],
+   "materials": "Load script, SLO template",
+   "output": "SLO document and benchmark (the Week 1 deliverable)"
+  },
+  {
+   "n": 5,
+   "week": 2,
+   "title": "Continuous batching and paged attention",
+   "objectives": [
+    "Explain continuous batching compared with static batching",
+    "Explain paged attention at a high level"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Recap of Weekend 1 results"
+    ],
+    [
+     "15–70",
+     "Concept: continuous batching, paged attention"
+    ],
+    [
+     "70–110",
+     "Demo: throughput as the number of simultaneous requests rises"
+    ],
+    [
+     "110–180",
+     "Lab: reproduce the demo on your node"
+    ],
+    [
+     "180–210",
+     "Notes"
+    ]
+   ],
+   "materials": "Cloud GPU node, vLLM",
+   "output": "Throughput curve for one GPU"
+  },
+  {
+   "n": 6,
+   "week": 2,
+   "title": "Tensor parallelism across two GPUs",
+   "objectives": [
+    "Explain tensor parallelism and what it costs in communication",
+    "Serve one model across 2 GPUs"
+   ],
+   "flow": [
+    [
+     "0–45",
+     "Concept: splitting a model across GPUs"
+    ],
+    [
+     "45–130",
+     "Lab: launch vLLM with tensor parallelism on 2 GPUs"
+    ],
+    [
+     "130–170",
+     "Fix launch problems: memory, ports, versions"
+    ],
+    [
+     "170–210",
+     "Check outputs match the single-GPU run"
+    ]
+   ],
+   "materials": "Multi-GPU cloud node (capped credits), vLLM",
+   "output": "A model served on 2 GPUs"
+  },
+  {
+   "n": 7,
+   "week": 2,
+   "title": "Tuning: what to change and what to leave",
+   "objectives": [
+    "Change one setting at a time and record the effect",
+    "Recognise settings that trade quality for speed"
+   ],
+   "flow": [
+    [
+     "0–40",
+     "Concept: key serving parameters and their trade-offs"
+    ],
+    [
+     "40–135",
+     "Lab: tuning plan, then run it"
+    ],
+    [
+     "135–180",
+     "Analyse: which change gave most for least risk?"
+    ],
+    [
+     "180–210",
+     "Notes"
+    ]
+   ],
+   "materials": "vLLM, experiment log template",
+   "output": "An experiment log with at least six runs"
+  },
+  {
+   "n": 8,
+   "week": 2,
+   "title": "Throughput study and cost per request",
+   "objectives": [
+    "Compare one GPU and two GPUs fairly",
+    "Turn throughput into cost per thousand requests"
+   ],
+   "flow": [
+    [
+     "0–35",
+     "Concept: cost model from GPU hours and throughput"
+    ],
+    [
+     "35–105",
+     "Lab: repeat the best runs and collect final numbers"
+    ],
+    [
+     "105–150",
+     "Build the cost table"
+    ],
+    [
+     "150–195",
+     "Write the throughput study"
+    ],
+    [
+     "195–210",
+     "Short demos"
+    ]
+   ],
+   "materials": "Experiment log, cost template",
+   "output": "Throughput study (the Week 2 deliverable)"
+  },
+  {
+   "n": 9,
+   "week": 3,
+   "title": "When fine-tuning is the right tool",
+   "objectives": [
+    "Decide between prompting, retrieval and fine-tuning",
+    "Describe LoRA and QLoRA in simple form"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap"
+    ],
+    [
+     "10–65",
+     "Concept: full fine-tuning versus adapters, QLoRA quantised base"
+    ],
+    [
+     "65–110",
+     "Decision exercise: five use cases, which approach?"
+    ],
+    [
+     "110–175",
+     "Lab: tour the Hugging Face PEFT setup"
+    ],
+    [
+     "175–210",
+     "Reflection"
+    ]
+   ],
+   "materials": "Hugging Face PEFT, a small base model, GPU node",
+   "output": "Your decision notes"
+  },
+  {
+   "n": 10,
+   "week": 3,
+   "title": "Curating a domestic-language dataset",
+   "objectives": [
+    "Build a clean instruction dataset in a local language",
+    "Split train, validation and held-out sets without leakage"
+   ],
+   "flow": [
+    [
+     "0–40",
+     "Concept: data quality, duplicates, leakage, licensing and consent"
+    ],
+    [
+     "40–130",
+     "Lab: assemble and clean the dataset (synthetic or consented text only)"
+    ],
+    [
+     "130–170",
+     "Split and check for leakage"
+    ],
+    [
+     "170–210",
+     "Peer review of samples"
+    ]
+   ],
+   "materials": "Dataset template, cleaning notebook",
+   "output": "A curated dataset with a data card"
+  },
+  {
+   "n": 11,
+   "week": 3,
+   "title": "Training an adapter with QLoRA",
+   "objectives": [
+    "Configure and run a QLoRA training job",
+    "Read training and validation curves"
+   ],
+   "flow": [
+    [
+     "0–40",
+     "Concept: rank, alpha, learning rate, what each does"
+    ],
+    [
+     "40–110",
+     "Lab: launch training"
+    ],
+    [
+     "110–160",
+     "Monitor curves and stop or adjust"
+    ],
+    [
+     "160–210",
+     "Save the adapter and test loading"
+    ]
+   ],
+   "materials": "PEFT, GPU node (capped credits)",
+   "output": "A trained adapter"
+  },
+  {
+   "n": 12,
+   "week": 3,
+   "title": "Evaluating the adapter",
+   "objectives": [
+    "Compare the adapter with the base model on held-out data",
+    "Report gains and regressions honestly"
+   ],
+   "flow": [
+    [
+     "0–35",
+     "Concept: task evals, human review samples, regressions"
+    ],
+    [
+     "35–100",
+     "Lab: run evals on base and adapter"
+    ],
+    [
+     "100–145",
+     "Review 30 answers by hand"
+    ],
+    [
+     "145–195",
+     "Write the evaluation report"
+    ],
+    [
+     "195–210",
+     "Short demos"
+    ]
+   ],
+   "materials": "Eval scripts, review sheet",
+   "output": "Adapter and eval report (the Week 3 deliverable)"
+  },
+  {
+   "n": 13,
+   "week": 4,
+   "title": "Hybrid search: keyword and vector",
+   "objectives": [
+    "Explain what keyword and vector search each miss",
+    "Combine them with a fusion method"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap"
+    ],
+    [
+     "10–60",
+     "Concept: BM25, dense retrieval, reciprocal rank fusion"
+    ],
+    [
+     "60–145",
+     "Lab: build both indexes on the document set"
+    ],
+    [
+     "145–185",
+     "Fuse and compare"
+    ],
+    [
+     "185–210",
+     "Notes"
+    ]
+   ],
+   "materials": "sentence-transformers, a keyword index, synthetic document set",
+   "output": "Keyword, vector and fused retrieval working"
+  },
+  {
+   "n": 14,
+   "week": 4,
+   "title": "Cross-encoder re-ranking",
+   "objectives": [
+    "Explain bi-encoders versus cross-encoders",
+    "Add a re-ranking stage and measure its latency cost"
+   ],
+   "flow": [
+    [
+     "0–40",
+     "Concept: why re-ranking improves precision and costs time"
+    ],
+    [
+     "40–120",
+     "Lab: add a cross-encoder"
+    ],
+    [
+     "120–170",
+     "Measure quality against latency"
+    ],
+    [
+     "170–210",
+     "Discussion: where to put the budget"
+    ]
+   ],
+   "materials": "Cross-encoder model, your retrieval code",
+   "output": "Retriever with re-ranking and a latency number"
+  },
+  {
+   "n": 15,
+   "week": 4,
+   "title": "Measuring recall@k and faithfulness",
+   "objectives": [
+    "Build a labelled question set",
+    "Compute recall@k and check answer faithfulness"
+   ],
+   "flow": [
+    [
+     "0–35",
+     "Concept: labelling, recall@k, faithfulness checks"
+    ],
+    [
+     "35–105",
+     "Lab: label 50 questions with source passages"
+    ],
+    [
+     "105–160",
+     "Write metric code"
+    ],
+    [
+     "160–210",
+     "Baseline results"
+    ]
+   ],
+   "materials": "Question-set template, notebook",
+   "output": "An eval set and baseline numbers"
+  },
+  {
+   "n": 16,
+   "week": 4,
+   "title": "Retrieval A/B report",
+   "objectives": [
+    "Run a fair A/B comparison",
+    "Say whether a difference is large enough to trust"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Concept: A/B comparison, sample size, noise"
+    ],
+    [
+     "30–90",
+     "Lab: run the comparison"
+    ],
+    [
+     "90–140",
+     "Error analysis by question type"
+    ],
+    [
+     "140–195",
+     "Write the retrieval A/B report"
+    ],
+    [
+     "195–210",
+     "Peer read"
+    ]
+   ],
+   "materials": "Eval harness, report template",
+   "output": "Retrieval A/B report (the Week 4 deliverable)"
+  },
+  {
+   "n": 17,
+   "week": 5,
+   "title": "Why observe an AI service",
+   "objectives": [
+    "List what to watch in an LLM service",
+    "Name the signals that show a quality drop"
+   ],
+   "flow": [
+    [
+     "0–10",
+     "Recap"
+    ],
+    [
+     "10–60",
+     "Concept: logs, metrics, traces; latency, errors, tokens, queue depth"
+    ],
+    [
+     "60–100",
+     "Walkthrough of a prepared dashboard"
+    ],
+    [
+     "100–180",
+     "Lab: stand up Prometheus and Grafana in Docker"
+    ],
+    [
+     "180–210",
+     "Notes"
+    ]
+   ],
+   "materials": "Docker, Prometheus, Grafana, your vLLM node",
+   "output": "A running monitoring stack"
+  },
+  {
+   "n": 18,
+   "week": 5,
+   "title": "OpenTelemetry tracing end to end",
+   "objectives": [
+    "Add OpenTelemetry tracing to a request path",
+    "Read a trace and find the slow span"
+   ],
+   "flow": [
+    [
+     "0–40",
+     "Concept: spans, context, propagation"
+    ],
+    [
+     "40–135",
+     "Lab: instrument the gateway, retriever and model call"
+    ],
+    [
+     "135–180",
+     "Follow one request across all spans"
+    ],
+    [
+     "180–210",
+     "Notes"
+    ]
+   ],
+   "materials": "OpenTelemetry SDK, your service",
+   "output": "A trace for one request across the stages"
+  },
+  {
+   "n": 19,
+   "week": 5,
+   "title": "Dashboards and alerts",
+   "objectives": [
+    "Build Grafana dashboards for the SLOs from Weekend 1",
+    "Write alerts that fire on real problems"
+   ],
+   "flow": [
+    [
+     "0–40",
+     "Concept: alert on symptoms, burn rate in simple form"
+    ],
+    [
+     "40–115",
+     "Lab: build dashboards"
+    ],
+    [
+     "115–175",
+     "Write alert rules and test them"
+    ],
+    [
+     "175–210",
+     "Review for noisy alerts"
+    ]
+   ],
+   "materials": "Grafana, Prometheus rules",
+   "output": "Dashboards and alert rules tied to your SLOs"
+  },
+  {
+   "n": 20,
+   "week": 5,
+   "title": "Regression drill and runbook",
+   "objectives": [
+    "Spot a regression from telemetry",
+    "Write a runbook an on-call person can follow"
+   ],
+   "flow": [
+    [
+     "0–25",
+     "Concept: runbooks and incident notes"
+    ],
+    [
+     "25–100",
+     "Drill: a prepared latency regression to find using telemetry"
+    ],
+    [
+     "100–160",
+     "Write the runbook"
+    ],
+    [
+     "160–200",
+     "Swap runbooks and follow another team's"
+    ],
+    [
+     "200–210",
+     "Fix gaps"
+    ]
+   ],
+   "materials": "Prepared drill environment (synthetic), runbook template",
+   "output": "Dashboards and runbook (the Week 5 deliverable)"
+  },
+  {
+   "n": 21,
+   "week": 6,
+   "title": "Failure modes and rollout",
+   "objectives": [
+    "List the ways an AI platform fails",
+    "Plan a safe rollout and a rollback"
+   ],
+   "flow": [
+    [
+     "0–30",
+     "Recap and capstone brief"
+    ],
+    [
+     "30–80",
+     "Concept: failure modes, canary rollout, rollback"
+    ],
+    [
+     "80–150",
+     "Workshop: failure mode table for your platform"
+    ],
+    [
+     "150–190",
+     "Peer challenge"
+    ],
+    [
+     "190–210",
+     "Revise"
+    ]
+   ],
+   "materials": "Capstone brief, failure-mode template",
+   "output": "A failure-mode table"
+  },
+  {
+   "n": 22,
+   "week": 6,
+   "title": "Governance and design documentation",
+   "objectives": [
+    "Describe controls for data, access and model changes",
+    "Assemble an architecture dossier"
+   ],
+   "flow": [
+    [
+     "0–45",
+     "Concept: access control, data handling, change records, audit trails"
+    ],
+    [
+     "45–95",
+     "Workshop: governance choices for your use case"
+    ],
+    [
+     "95–175",
+     "Write the dossier sections: context, design, cost model, SLOs"
+    ],
+    [
+     "175–210",
+     "Peer review"
+    ]
+   ],
+   "materials": "Dossier template",
+   "output": "A draft dossier"
+  },
+  {
+   "n": 23,
+   "week": 6,
+   "title": "Prototype check and incident rehearsal",
+   "objectives": [
+    "Show your prototype working against its SLOs",
+    "Practise diagnosing an injected incident from telemetry"
+   ],
+   "flow": [
+    [
+     "0–50",
+     "Prototype checks"
+    ],
+    [
+     "50–120",
+     "Rehearsal: a prepared latency regression injected into a sample platform"
+    ],
+    [
+     "120–160",
+     "Debrief: what the telemetry showed"
+    ],
+    [
+     "160–210",
+     "Fix gaps in your dossier and monitoring"
+    ]
+   ],
+   "materials": "Your prototype, rehearsal environment",
+   "output": "A tested prototype and a refined dossier"
+  },
+  {
+   "n": 24,
+   "week": 6,
+   "title": "Architecture review and 30-minute defence",
+   "objectives": [
+    "Defend your design and cost model",
+    "Diagnose an incident from telemetry live"
+   ],
+   "flow": [
+    [
+     "0–15",
+     "Final checks"
+    ],
+    [
+     "15–165",
+     "Defence slots: 30 minutes each, including an injected latency regression"
+    ],
+    [
+     "165–195",
+     "Feedback and reflection"
+    ],
+    [
+     "195–210",
+     "How certificate conditions work (told at admission)"
+    ]
+   ],
+   "materials": "Defence rubric, panel notes sheet",
+   "output": "Architecture dossier and your defence (the Week 6 deliverable)"
+  }
+ ],
+ "assessment": [
+  {
+   "criterion": "Measurement discipline",
+   "marks": 20,
+   "looksLike": "Repeatable runs, recorded settings and honest comparison"
+  },
+  {
+   "criterion": "Serving and scaling design",
+   "marks": 20,
+   "looksLike": "A served platform that meets stated SLOs, with a cost model that adds up"
+  },
+  {
+   "criterion": "Adaptation and retrieval evidence",
+   "marks": 20,
+   "looksLike": "Evals show where the adapter and the retriever help and where they do not"
+  },
+  {
+   "criterion": "Observability and runbook",
+   "marks": 15,
+   "looksLike": "Dashboards, traces and alerts that are tied to the SLOs"
+  },
+  {
+   "criterion": "Architecture reasoning",
+   "marks": 15,
+   "looksLike": "Failure modes, rollout, rollback and trade-offs are stated clearly"
+  },
+  {
+   "criterion": "Incident diagnosis in the defence",
+   "marks": 10,
+   "looksLike": "You find the cause of the injected regression from telemetry and explain it"
+  }
+ ],
+ "weighting": "Final mark: weekend deliverables 50% (Weekends 1 to 5), architecture dossier and 30-minute defence 50%. Certificate conditions are told at admission.",
+ "portfolio": "Your portfolio holds the SLO document and benchmark, the throughput study, the adapter and eval report, the retrieval A/B report, the dashboards and runbook, the architecture dossier, your experiment logs and your AI audit log."
+}

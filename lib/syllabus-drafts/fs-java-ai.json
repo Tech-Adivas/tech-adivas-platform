@@ -1,0 +1,1005 @@
+{
+ "intro": "This programme is built around one running system. Each week you add one engineering concern to it: concurrency, a service API, data, security, events, an AI assistant, search, containers and resilience. You do not copy a finished answer. You are given a realistic problem with synthetic data, form a hypothesis, test it, and show your evidence in tests, reports and a final defence.",
+ "outcomes": [
+  "Find and fix a concurrency fault and prove the fix with repeatable tests.",
+  "Build a Spring Boot service with validation, clear errors and an API description.",
+  "Tune a database query using execution plans and explain the change.",
+  "Secure an API and show with attack tests that the rules hold.",
+  "Build event-driven flows that are safe when messages repeat, and add an AI assistant with retrieval and guardrails.",
+  "Run the system in containers, break it on purpose and explain how it recovers."
+ ],
+ "rhythm": [
+  [
+   "First session of the week",
+   "Case briefing, concept clinic and a first guided lab"
+  ],
+  [
+   "Second session",
+   "Build session: the main lab with trainer questions"
+  ],
+  [
+   "Third session",
+   "Finish, test, write the deliverable and review it with peers"
+  ],
+  [
+   "Independent practice",
+   "1 hour a week of practice on your own project; it is not scheduled as a session"
+  ]
+ ],
+ "rules": [
+  "The trainer guides with questions and does not hand out finished solutions.",
+  "Every claim about your system needs evidence: a test, a plan, a log or a measurement.",
+  "AI tools may be used where the task allows it, and every use is recorded in an AI audit log.",
+  "All data is synthetic. No real person's data is used.",
+  "Each weekly deliverable is committed to your own repository."
+ ],
+ "assessment": [
+  {
+   "criterion": "Correctness and tests",
+   "marks": 25,
+   "looksLike": "The system works and your tests would catch a break"
+  },
+  {
+   "criterion": "Design and trade-offs",
+   "marks": 20,
+   "looksLike": "You can say why you chose a design and what it costs"
+  },
+  {
+   "criterion": "Data, security and events",
+   "marks": 20,
+   "looksLike": "Queries, access rules and event handling are sound and evidenced"
+  },
+  {
+   "criterion": "AI assistant and retrieval quality",
+   "marks": 15,
+   "looksLike": "Guardrails and a benchmark show how well the assistant behaves"
+  },
+  {
+   "criterion": "Operations and resilience",
+   "marks": 10,
+   "looksLike": "The stack runs from the runbook and recovers from injected faults"
+  },
+  {
+   "criterion": "Defence and clarity",
+   "marks": 10,
+   "looksLike": "You explain your work and handle the live change calmly"
+  }
+ ],
+ "weighting": "Final mark: weekly deliverables 40%, capstone build 35%, defence and live change 25%. Every assessment uses the same 100-mark rubric. Certificate conditions are told at admission.",
+ "portfolio": "Your case portfolio holds the concurrency test suite, API and OpenAPI spec, query-tuning report, security test report, event-flow tests, assistant evaluation, retrieval benchmark, Compose stack with runbook, fault-injection report, your capstone and its load-test results, and your AI audit log.",
+ "cases": [
+  {
+   "week": 1,
+   "case": "Java under load: the counter that loses updates",
+   "skills": "Threads, executors, virtual threads, race conditions",
+   "sessions": "1 to 3"
+  },
+  {
+   "week": 2,
+   "case": "Spring Boot services: a service other teams can rely on",
+   "skills": "Layers, configuration, validation, error handling, contract tests",
+   "sessions": "4 to 6"
+  },
+  {
+   "week": 3,
+   "case": "Data layer: the query that takes too long",
+   "skills": "PostgreSQL, transactions, indexes, migrations, EXPLAIN",
+   "sessions": "7 to 9"
+  },
+  {
+   "week": 4,
+   "case": "Security: attack your own API",
+   "skills": "Authentication, authorisation, JWT/OAuth2, OWASP controls, Spring Security",
+   "sessions": "10 to 12"
+  },
+  {
+   "week": 5,
+   "case": "Events: orders that must not be lost or doubled",
+   "skills": "Kafka producers and consumers, idempotency, replay",
+   "sessions": "13 to 15"
+  },
+  {
+   "week": 6,
+   "case": "Spring AI: an assistant that stays in its lane",
+   "skills": "Chat and embeddings in Spring AI, prompts, tool calls, guardrails, evaluation",
+   "sessions": "16 to 18"
+  },
+  {
+   "week": 7,
+   "case": "Hybrid search: finding the right case file",
+   "skills": "pgvector, full-text search, ranking, benchmarking",
+   "sessions": "19 to 21"
+  },
+  {
+   "week": 8,
+   "case": "Containers: the whole system on one command",
+   "skills": "Docker, Compose, health checks, configuration",
+   "sessions": "22 to 24"
+  },
+  {
+   "week": 9,
+   "case": "Resilience: break it on purpose",
+   "skills": "Timeouts, circuit breakers, observability, fault injection",
+   "sessions": "25 to 27"
+  },
+  {
+   "week": 10,
+   "case": "Capstone: enterprise case-management system and defence",
+   "skills": "Integration, load testing, trade-off discussion, live change",
+   "sessions": "28 to 30"
+  }
+ ],
+ "sessions": [
+  {
+   "n": 1,
+   "week": 1,
+   "title": "Threads and why shared state breaks",
+   "objectives": [
+    "Explain what a thread is and what a race condition looks like",
+    "Run a small program that loses updates"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Welcome, programme rules and how the 10 weeks fit together"
+    ],
+    [
+     "20–80",
+     "Concept clinic: threads, the Java memory model in plain words, shared mutable state"
+    ],
+    [
+     "80–150",
+     "Guided lab: start threads that update one counter and watch the total go wrong"
+    ],
+    [
+     "150–180",
+     "Write down your first guess about why the total is wrong"
+    ]
+   ],
+   "materials": "Java 21 and an IDE, a starter project with a deliberately unsafe service, JUnit",
+   "output": "A notes page with your race-condition hypothesis and the failing run"
+  },
+  {
+   "n": 2,
+   "week": 1,
+   "title": "Executors, virtual threads and safe sharing",
+   "objectives": [
+    "Use an executor service and Java 21 virtual threads",
+    "Fix shared state with synchronisation or atomic types"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the hypothesis and how to prove it"
+    ],
+    [
+     "20–80",
+     "Concept clinic: executors, virtual threads, synchronized, atomics, immutable data"
+    ],
+    [
+     "80–150",
+     "Lab: reproduce the race reliably, then apply two different fixes"
+    ],
+    [
+     "150–180",
+     "Compare the two fixes: speed, readability, risk"
+    ]
+   ],
+   "materials": "Java 21 and an IDE, a starter project with a deliberately unsafe service, JUnit",
+   "output": "Two working fixes for the same race, with notes on the trade-off"
+  },
+  {
+   "n": 3,
+   "week": 1,
+   "title": "Concurrency test suite",
+   "objectives": [
+    "Write tests that fail before the fix and pass after",
+    "Present the fix and its evidence"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what makes a concurrency test trustworthy"
+    ],
+    [
+     "20–80",
+     "Lab: build repeatable JUnit tests that stress the code from many threads"
+    ],
+    [
+     "80–150",
+     "Run the suite against the unsafe and the fixed versions"
+    ],
+    [
+     "150–180",
+     "Peer review and week-1 deliverable check"
+    ]
+   ],
+   "materials": "Java 21 and an IDE, a starter project with a deliberately unsafe service, JUnit",
+   "output": "Concurrency test suite committed to your repository"
+  },
+  {
+   "n": 4,
+   "week": 2,
+   "title": "Layers and configuration in Spring Boot",
+   "objectives": [
+    "Separate controller, service and repository layers",
+    "Move settings into configuration"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of week 1 and what a service is"
+    ],
+    [
+     "20–80",
+     "Concept clinic: Spring Boot layers, dependency injection, configuration properties"
+    ],
+    [
+     "80–150",
+     "Lab: scaffold the service and its first endpoint"
+    ],
+    [
+     "150–180",
+     "Review: where does each piece of logic belong?"
+    ]
+   ],
+   "materials": "Spring Boot 3.x starter project, JUnit, an HTTP client, a sample API description",
+   "output": "A running Spring Boot service with a first endpoint"
+  },
+  {
+   "n": 5,
+   "week": 2,
+   "title": "Validation and clear errors",
+   "objectives": [
+    "Reject bad input with validation rules",
+    "Return consistent error responses"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what a caller sees when things go wrong"
+    ],
+    [
+     "20–80",
+     "Concept clinic: bean validation, exception handling, status codes"
+    ],
+    [
+     "80–150",
+     "Lab: add validation and one error format to every endpoint"
+    ],
+    [
+     "150–180",
+     "Write test requests for good and bad input"
+    ]
+   ],
+   "materials": "Spring Boot 3.x starter project, JUnit, an HTTP client, a sample API description",
+   "output": "An API that returns the same error shape everywhere"
+  },
+  {
+   "n": 6,
+   "week": 2,
+   "title": "Contract tests and the API description",
+   "objectives": [
+    "Write contract tests for the endpoints",
+    "Produce an OpenAPI description of the API"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what a contract is"
+    ],
+    [
+     "20–80",
+     "Lab: contract tests for each endpoint using JUnit"
+    ],
+    [
+     "80–150",
+     "Generate and read the OpenAPI spec; fix gaps between spec and behaviour"
+    ],
+    [
+     "150–180",
+     "Deliverable review in pairs"
+    ]
+   ],
+   "materials": "Spring Boot 3.x starter project, JUnit, an HTTP client, a sample API description",
+   "output": "API plus OpenAPI spec, with contract tests passing"
+  },
+  {
+   "n": 7,
+   "week": 3,
+   "title": "PostgreSQL, transactions and migrations",
+   "objectives": [
+    "Model tables and apply schema changes through migrations",
+    "Explain which properties a transaction preserves (ACID)"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and the slow-query case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: tables, keys, transactions, isolation in plain words, migrations"
+    ],
+    [
+     "80–150",
+     "Lab: create the schema and load the synthetic data through migrations"
+    ],
+    [
+     "150–180",
+     "Run the slow query and record how long it takes"
+    ]
+   ],
+   "materials": "PostgreSQL, a synthetic dataset of a few hundred thousand rows, a migration tool of your choice from the course starter",
+   "output": "A migrated database and the baseline timing of the slow query"
+  },
+  {
+   "n": 8,
+   "week": 3,
+   "title": "Reading EXPLAIN",
+   "objectives": [
+    "Read a query plan and spot a full table scan",
+    "Form a hypothesis about what index would help"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what the database does with your query"
+    ],
+    [
+     "20–80",
+     "Concept clinic: indexes, selectivity, EXPLAIN and EXPLAIN ANALYZE"
+    ],
+    [
+     "80–150",
+     "Lab: examine plans for three queries and write hypotheses"
+    ],
+    [
+     "150–180",
+     "Test each hypothesis with an index and compare plans"
+    ]
+   ],
+   "materials": "PostgreSQL, a synthetic dataset of a few hundred thousand rows, a migration tool of your choice from the course starter",
+   "output": "A table of plans before and after each change"
+  },
+  {
+   "n": 9,
+   "week": 3,
+   "title": "Tuning and the query-tuning report",
+   "objectives": [
+    "Fix the slow query and prove the improvement",
+    "Write up what changed and why"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of results so far"
+    ],
+    [
+     "20–80",
+     "Lab: finish the tuning, check no other query got slower"
+    ],
+    [
+     "80–150",
+     "Report format: problem, plan, change, evidence, cost of the index"
+    ],
+    [
+     "150–180",
+     "Peer review of reports"
+    ]
+   ],
+   "materials": "PostgreSQL, a synthetic dataset of a few hundred thousand rows, a migration tool of your choice from the course starter",
+   "output": "Query-tuning report"
+  },
+  {
+   "n": 10,
+   "week": 4,
+   "title": "Authentication and authorisation",
+   "objectives": [
+    "Tell authentication from authorisation",
+    "Protect endpoints with Spring Security"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and threat-thinking exercise: how would you break your API?"
+    ],
+    [
+     "20–80",
+     "Concept clinic: sessions versus tokens, roles, Spring Security filter chain"
+    ],
+    [
+     "80–150",
+     "Lab: add login and protect the endpoints"
+    ],
+    [
+     "150–180",
+     "Check which endpoints are still open by mistake"
+    ]
+   ],
+   "materials": "Spring Security starter, the week-2 API, a test client, a list of common web risks",
+   "output": "An API where every endpoint has an explicit access rule"
+  },
+  {
+   "n": 11,
+   "week": 4,
+   "title": "JWT, OAuth2 and OWASP controls",
+   "objectives": [
+    "Issue and validate tokens",
+    "Apply input, output and header controls for common OWASP risks"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of tokens and expiry"
+    ],
+    [
+     "20–80",
+     "Concept clinic: JWT structure, OAuth2 roles, common OWASP risks in plain words"
+    ],
+    [
+     "80–150",
+     "Lab: token validation, role checks, safe error messages, security headers"
+    ],
+    [
+     "150–180",
+     "Self-review against a checklist"
+    ]
+   ],
+   "materials": "Spring Security starter, the week-2 API, a test client, a list of common web risks",
+   "output": "A hardened API with token-based access"
+  },
+  {
+   "n": 12,
+   "week": 4,
+   "title": "Attack tests and the security report",
+   "objectives": [
+    "Write tests that try to break access rules",
+    "Report what you found and fixed"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what an attack test proves"
+    ],
+    [
+     "20–80",
+     "Lab: tests for missing token, wrong role, tampered token and bad input"
+    ],
+    [
+     "80–150",
+     "Fix every failing test and record the change"
+    ],
+    [
+     "150–180",
+     "Report format and peer review"
+    ]
+   ],
+   "materials": "Spring Security starter, the week-2 API, a test client, a list of common web risks",
+   "output": "Security test report"
+  },
+  {
+   "n": 13,
+   "week": 5,
+   "title": "Why events and how Kafka works",
+   "objectives": [
+    "Explain topics, partitions, producers and consumers",
+    "Publish and read a first event"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and the order-flow case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: events versus calls, topics, partitions, offsets, consumer groups"
+    ],
+    [
+     "80–150",
+     "Lab: start Kafka, publish order events, read them back"
+    ],
+    [
+     "150–180",
+     "Draw the event flow on paper"
+    ]
+   ],
+   "materials": "Kafka and Docker on your laptop (course starter compose file), the order service, synthetic order data",
+   "output": "A working producer and consumer"
+  },
+  {
+   "n": 14,
+   "week": 5,
+   "title": "Duplicates, failures and idempotency",
+   "objectives": [
+    "Explain why a message can arrive twice",
+    "Make a consumer safe to run twice"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what can go wrong between publish and process"
+    ],
+    [
+     "20–80",
+     "Concept clinic: at-least-once delivery, idempotent handling, keys"
+    ],
+    [
+     "80–150",
+     "Lab: force a duplicate and watch the damage, then fix it"
+    ],
+    [
+     "150–180",
+     "Compare designs with the group"
+    ]
+   ],
+   "materials": "Kafka and Docker on your laptop (course starter compose file), the order service, synthetic order data",
+   "output": "A consumer that gives the same result when an event is repeated"
+  },
+  {
+   "n": 15,
+   "week": 5,
+   "title": "Replay and event-flow tests",
+   "objectives": [
+    "Replay events to rebuild state",
+    "Test the whole flow with Testcontainers"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of idempotency fixes"
+    ],
+    [
+     "20–80",
+     "Lab: replay from an earlier offset into an empty store"
+    ],
+    [
+     "80–150",
+     "Lab: Testcontainers-based tests of the full flow"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "Kafka and Docker on your laptop (course starter compose file), the order service, synthetic order data",
+   "output": "Event flow plus tests, including a replay test"
+  },
+  {
+   "n": 16,
+   "week": 6,
+   "title": "Chat, prompts and embeddings with Spring AI",
+   "objectives": [
+    "Call a chat model from Spring AI",
+    "Explain what an embedding is"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and assistant case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: prompts, system messages, embeddings in plain words"
+    ],
+    [
+     "80–150",
+     "Lab: a first chat endpoint and an embedding call"
+    ],
+    [
+     "150–180",
+     "Note three questions the assistant should refuse"
+    ]
+   ],
+   "materials": "Spring AI starter, a chat model and an embeddings model of your choice (a free tier or a locally run model), synthetic case documents",
+   "output": "A chat endpoint backed by Spring AI"
+  },
+  {
+   "n": 17,
+   "week": 6,
+   "title": "Tool calls and guardrails",
+   "objectives": [
+    "Let the assistant call a tool in your service",
+    "Add guardrails for scope and unsafe input"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what an assistant may and may not do"
+    ],
+    [
+     "20–80",
+     "Concept clinic: tool calls, input checks, output checks, logging prompts"
+    ],
+    [
+     "80–150",
+     "Lab: add a tool, a scope rule and a refusal path"
+    ],
+    [
+     "150–180",
+     "Try to break the guardrails in pairs"
+    ]
+   ],
+   "materials": "Spring AI starter, a chat model and an embeddings model of your choice (a free tier or a locally run model), synthetic case documents",
+   "output": "An assistant module with at least one tool and written guardrails"
+  },
+  {
+   "n": 18,
+   "week": 6,
+   "title": "Evaluating the assistant",
+   "objectives": [
+    "Build a small test set with tricky and no-answer questions",
+    "Record results and sort the failures"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of guardrails and known weaknesses"
+    ],
+    [
+     "20–80",
+     "Lab: write the test set and run it"
+    ],
+    [
+     "80–150",
+     "Sort failures into types and fix the cheapest ones"
+    ],
+    [
+     "150–180",
+     "Deliverable review"
+    ]
+   ],
+   "materials": "Spring AI starter, a chat model and an embeddings model of your choice (a free tier or a locally run model), synthetic case documents",
+   "output": "Assistant module plus evaluation results"
+  },
+  {
+   "n": 19,
+   "week": 7,
+   "title": "Vector search with pgvector",
+   "objectives": [
+    "Store embeddings in PostgreSQL",
+    "Run a nearest-neighbour query"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and retrieval case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: embeddings, distance, pgvector indexes in plain words"
+    ],
+    [
+     "80–150",
+     "Lab: embed the documents and query by meaning"
+    ],
+    [
+     "150–180",
+     "Record where vector search misses exact words"
+    ]
+   ],
+   "materials": "PostgreSQL with pgvector, synthetic case documents, a set of test questions",
+   "output": "A vector search query over your documents"
+  },
+  {
+   "n": 20,
+   "week": 7,
+   "title": "Full-text search and combining results",
+   "objectives": [
+    "Use PostgreSQL full-text search",
+    "Combine keyword and vector results into one ranking"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of what vector search missed"
+    ],
+    [
+     "20–80",
+     "Concept clinic: full-text search, ranking, merging two result lists"
+    ],
+    [
+     "80–150",
+     "Lab: build the hybrid retrieval"
+    ],
+    [
+     "150–180",
+     "Inspect results for five test questions"
+    ]
+   ],
+   "materials": "PostgreSQL with pgvector, synthetic case documents, a set of test questions",
+   "output": "Hybrid retrieval working end to end"
+  },
+  {
+   "n": 21,
+   "week": 7,
+   "title": "Retrieval benchmark",
+   "objectives": [
+    "Measure retrieval quality with a fixed question set",
+    "Explain which ranking choice helped"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what makes a fair benchmark"
+    ],
+    [
+     "20–80",
+     "Lab: run vector only, keyword only and hybrid over the same questions"
+    ],
+    [
+     "80–150",
+     "Tabulate hits and misses; examine the misses"
+    ],
+    [
+     "150–180",
+     "Report review"
+    ]
+   ],
+   "materials": "PostgreSQL with pgvector, synthetic case documents, a set of test questions",
+   "output": "Retrieval benchmark"
+  },
+  {
+   "n": 22,
+   "week": 8,
+   "title": "Images and containers",
+   "objectives": [
+    "Package a Spring Boot service as a container image",
+    "Pass configuration without rebuilding"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and the \"works on my laptop\" case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: images, layers, containers, environment configuration"
+    ],
+    [
+     "80–150",
+     "Lab: containerise the service"
+    ],
+    [
+     "150–180",
+     "Run it and check the logs"
+    ]
+   ],
+   "materials": "Docker and Compose, your services from earlier weeks, a runbook template",
+   "output": "A working container image for the service"
+  },
+  {
+   "n": 23,
+   "week": 8,
+   "title": "Compose and health checks",
+   "objectives": [
+    "Run several services together with Compose",
+    "Add health checks and start-up order"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of single containers"
+    ],
+    [
+     "20–80",
+     "Concept clinic: Compose files, networks, volumes, health checks"
+    ],
+    [
+     "80–150",
+     "Lab: bring up the application, database and Kafka together"
+    ],
+    [
+     "150–180",
+     "Break one service and see what the others do"
+    ]
+   ],
+   "materials": "Docker and Compose, your services from earlier weeks, a runbook template",
+   "output": "A Compose stack that starts cleanly"
+  },
+  {
+   "n": 24,
+   "week": 8,
+   "title": "The runbook",
+   "objectives": [
+    "Write steps another person can follow",
+    "Check the stack from a clean machine state"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of the stack"
+    ],
+    [
+     "20–80",
+     "Lab: tear down and bring up from scratch, fix what fails"
+    ],
+    [
+     "80–150",
+     "Runbook format: start, stop, check health, common faults"
+    ],
+    [
+     "150–180",
+     "Swap runbooks and follow another pair's"
+    ]
+   ],
+   "materials": "Docker and Compose, your services from earlier weeks, a runbook template",
+   "output": "Compose stack plus runbook"
+  },
+  {
+   "n": 25,
+   "week": 9,
+   "title": "Timeouts, retries and circuit breakers",
+   "objectives": [
+    "Explain why a slow dependency is worse than a dead one",
+    "Add timeouts and a circuit breaker"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap and fault-injection case briefing"
+    ],
+    [
+     "20–80",
+     "Concept clinic: timeouts, retries, backoff, circuit breakers"
+    ],
+    [
+     "80–150",
+     "Lab: add timeouts and a breaker around one dependency"
+    ],
+    [
+     "150–180",
+     "Predict what will happen when it fails"
+    ]
+   ],
+   "materials": "Your Compose stack, a load tool from the course starter, logging and metrics set-up",
+   "output": "A service that fails fast when a dependency is slow"
+  },
+  {
+   "n": 26,
+   "week": 9,
+   "title": "Observability",
+   "objectives": [
+    "Read logs and metrics to find a fault",
+    "Add a health view of the system"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of predictions"
+    ],
+    [
+     "20–80",
+     "Concept clinic: logs, metrics, traces in plain words"
+    ],
+    [
+     "80–150",
+     "Lab: add structured logs and a few key metrics"
+    ],
+    [
+     "150–180",
+     "Practise finding a hidden fault from the signals only"
+    ]
+   ],
+   "materials": "Your Compose stack, a load tool from the course starter, logging and metrics set-up",
+   "output": "Dashboards or log views that show the system state"
+  },
+  {
+   "n": 27,
+   "week": 9,
+   "title": "Fault injection and recovery",
+   "objectives": [
+    "Inject failures and observe recovery",
+    "Write the fault-injection report"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap of signals"
+    ],
+    [
+     "20–80",
+     "Lab: stop the database, slow Kafka, flood the API; record behaviour"
+    ],
+    [
+     "80–150",
+     "Fix gaps found and repeat one test"
+    ],
+    [
+     "150–180",
+     "Report review"
+    ]
+   ],
+   "materials": "Your Compose stack, a load tool from the course starter, logging and metrics set-up",
+   "output": "Fault-injection report"
+  },
+  {
+   "n": 28,
+   "week": 10,
+   "title": "Capstone build: integrate event streaming, search and the assistant",
+   "objectives": [
+    "Bring the services together into one case-management system",
+    "Plan the remaining work"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Capstone briefing and rubric walkthrough"
+    ],
+    [
+     "20–80",
+     "Integration work in teams, with short trainer check-ins"
+    ],
+    [
+     "80–150",
+     "Fix integration problems and write the missing tests"
+    ],
+    [
+     "150–180",
+     "Plan for the next two sessions"
+    ]
+   ],
+   "materials": "Your full project, load tool, defence rubric",
+   "output": "An integrated system and a short task list"
+  },
+  {
+   "n": 29,
+   "week": 10,
+   "title": "Load test and documentation",
+   "objectives": [
+    "Load test the system and record p95 response times",
+    "Prepare the README and runbook"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Recap: what p95 means and how to measure it"
+    ],
+    [
+     "20–80",
+     "Lab: run load tests, find the slowest path, make one improvement"
+    ],
+    [
+     "80–150",
+     "Finish README, runbook and diagrams"
+    ],
+    [
+     "150–180",
+     "Defence rehearsal in pairs"
+    ]
+   ],
+   "materials": "Your full project, load tool, defence rubric",
+   "output": "Load-test results with documented p95, and the documents"
+  },
+  {
+   "n": 30,
+   "week": 10,
+   "title": "Defence and live change request",
+   "objectives": [
+    "Explain design trade-offs under questioning",
+    "Make a change you did not plan for"
+   ],
+   "flow": [
+    [
+     "0–20",
+     "Final preparation"
+    ],
+    [
+     "20–80",
+     "30-minute defence: demo, questions, trade-offs"
+    ],
+    [
+     "80–150",
+     "Live change request on your own code"
+    ],
+    [
+     "150–180",
+     "Reflection and how certificate conditions work (told at admission)"
+    ]
+   ],
+   "materials": "Your full project, load tool, defence rubric",
+   "output": "Capstone plus 30-minute defence"
+  }
+ ],
+ "draft": false
+}

@@ -1,0 +1,1966 @@
+{
+  "id": "advanced-c-c",
+  "version": "2026.10.15-review",
+  "status": "draft",
+  "oneLineOutcome": "Manage memory safely, build core data structures, use the STL and smart pointers, and find faults with sanitizers, static analysis, tests and a profiler.",
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "You can reason about pointers, addresses, lifetimes and the heap, and write C and C++ code without leaks or dangling pointers."
+    },
+    {
+      "id": "O2",
+      "text": "You can implement linked lists, stacks, queues, hash tables and trees and compare their cost with simple complexity reasoning."
+    },
+    {
+      "id": "O3",
+      "text": "You can use STL containers, iterators and algorithms, write function and class templates, and apply RAII."
+    },
+    {
+      "id": "O4",
+      "text": "You can express ownership with unique_ptr, shared_ptr and weak_ptr and use move semantics correctly."
+    },
+    {
+      "id": "O5",
+      "text": "You can find faults with GDB, sanitizers and a profiler, and write automated tests that guard the fixes."
+    },
+    {
+      "id": "O6",
+      "text": "You can design, build, test, measure and present a performance-oriented C++ project with a technical README."
+    }
+  ],
+  "audiences": [
+    {
+      "tier": "college",
+      "fit": "College students preparing for data-structure, operating-system and coding-test practice."
+    },
+    {
+      "tier": "professional",
+      "fit": "Working developers who need to strengthen C/C++ memory and data-structure skills."
+    }
+  ],
+  "prerequisites": [
+    "You can already write and compile basic C programs with variables, loops, functions, arrays and structs. C-only learners should take Foundation first, as week 3 moves into C++ classes.",
+    "You have used a compiler from a terminal and have seen pointers at least once; week 1 revises them from the address up.",
+    "A short diagnostic in week 1 (read a 20-line program and predict its output) places learners who need a pointer refresher.",
+    "Complete the entry diagnostic before admission. You need to show classes, constructors and object lifetime before the modern C++ weeks; a bridge and a checkpoint are used if you need them."
+  ],
+  "tools": [
+    "GCC or Clang, in the current release, to compile and run all programs, or an equivalent",
+    "VS Code or Code::Blocks as the editor, or an equivalent",
+    "GDB to step through code, set breakpoints and read a backtrace after a crash",
+    "AddressSanitizer and UndefinedBehaviorSanitizer (-fsanitize=address,undefined) on Linux or WSL, and Valgrind where available, to find memory errors",
+    "A static analyser such as clang-tidy, or an equivalent, plus compiler warnings, to catch type, bounds and lifetime mistakes early",
+    "Git to save every working stage of the project, or an equivalent",
+    "A free AI assistant used only to explain a sanitizer report or review code, with every answer compiled and checked"
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "Pointer safety, lifetimes and memory",
+      "objective": "Explain addresses, pointers, stack and heap lifetimes, and write code with malloc/free and new/delete that has no leaks, double frees or dangling pointers.",
+      "weeks": [
+        1,
+        2
+      ],
+      "hours": 11.2,
+      "theory": 4.48,
+      "practical": 6.72
+    },
+    {
+      "id": "M2",
+      "title": "Data structures and algorithmic trade-offs",
+      "objective": "Build linked lists, stacks, queues, hash tables and binary search trees from scratch and choose between them using time and space trade-offs.",
+      "weeks": [
+        2,
+        3
+      ],
+      "hours": 14.4,
+      "theory": 5.76,
+      "practical": 8.64
+    },
+    {
+      "id": "M3",
+      "title": "Modern C++ STL, templates and RAII",
+      "objective": "Use C++ classes, STL containers, iterators and algorithms, write function and class templates, and tie resources to object lifetime with RAII.",
+      "weeks": [
+        3,
+        4
+      ],
+      "hours": 14.4,
+      "theory": 5.76,
+      "practical": 8.64
+    },
+    {
+      "id": "M4",
+      "title": "Smart pointers and resource management",
+      "objective": "Express ownership with unique_ptr, shared_ptr and weak_ptr, use move semantics, and manage resources without raw new and delete.",
+      "weeks": [
+        5,
+        6
+      ],
+      "hours": 14.4,
+      "theory": 5.76,
+      "practical": 8.64
+    },
+    {
+      "id": "M5",
+      "title": "Profiling, sanitizers and automated tests",
+      "objective": "Find faults with GDB, sanitizers and Valgrind, measure speed with a profiler, and write automated tests that keep fixes in place.",
+      "weeks": [
+        6,
+        7
+      ],
+      "hours": 12.8,
+      "theory": 5.12,
+      "practical": 7.68
+    },
+    {
+      "id": "M6",
+      "title": "Performance-oriented C++ project",
+      "objective": "Plan, build, test, measure and present a performance-oriented C++ project that uses safe memory, a chosen data structure and a profiling-led improvement.",
+      "weeks": [
+        7,
+        8
+      ],
+      "hours": 12.8,
+      "theory": 5.12,
+      "practical": 7.68
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "module": "M1",
+      "title": "Addresses, pointers and predicting what code does",
+      "theory": [
+        "Memory as numbered bytes: the idea of an address / pointer, & and * and printing a pointer with %p",
+        "Predict pointer write: tracing what *p = 5 changes, with a memory diagram on paper",
+        "Pointer arithmetic, arrays as pointers, and why sizeof of a decayed array is the pointer size",
+        "Stack frames and automatic lifetime; a function that returns the address of a local variable",
+        "Heap memory with malloc and free, checking for NULL, and pairing every allocation with one free",
+        "Uninitialised reads and undefined behaviour: why code that seems to work may be wrong; compile with -Wall -Wextra -g"
+      ],
+      "lab": "Take the diagnostic, then trace ten short pointer programs on paper before running them. Start the C string-buffer module: allocate, fill, print and free, compiling with -Wall -Wextra and -g.",
+      "deliverable": "A trace sheet with predicted and actual outputs for ten programs, and buffer.c with allocate, fill, print and free that compiles with no warnings.",
+      "checkpoint": "A 10-question check where learners predict the output of pointer programs, then run each one to verify.",
+      "outcomes": [
+        "O1"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Write a function that swaps two integers through pointers, and draw the memory diagram before and after the call."
+    },
+    {
+      "n": 2,
+      "module": "M2",
+      "title": "Dynamic memory, leaks, use-after-free and the first list",
+      "theory": [
+        "Dynamic memory and leak-free code: realloc growth, the lost original pointer and a free on every path",
+        "Spot use-after-free and double free by reading code, and why setting a freed pointer to NULL helps",
+        "What AddressSanitizer finds: heap overflow, use-after-free and leaks, and reading its report",
+        "Unbounded C copies and size arithmetic that overflows before malloc: strcpy versus bounded copies and a checked multiply",
+        "Singly linked list node struct and malloc for each node, and the idea of a head pointer",
+        "Dynamic array doubling gives amortised O(1) append; counting steps and reading O(1), O(n) and O(log n)"
+      ],
+      "lab": "Compile a faulty buffer.c with -fsanitize=address, read each report, and fix a leak, an overflow and a use-after-free. Add realloc growth with an overflow-safe size check and write a dynamic int array with push and free.",
+      "deliverable": "The faulty and fixed buffer.c with the AddressSanitizer reports before and after, and dyn_array.c with a test showing growth from 2 to 16 elements.",
+      "checkpoint": "A 10-question check that includes five snippets where learners spot the use-after-free or leak and name the line.",
+      "outcomes": [
+        "O1",
+        "O2"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M1",
+          "minutes": 72,
+          "theory": 29
+        },
+        {
+          "module": "M2",
+          "minutes": 528,
+          "theory": 211
+        }
+      ],
+      "homework": "Predict the sanitizer report for three given faulty snippets, then run them and compare."
+    },
+    {
+      "n": 3,
+      "module": "M2",
+      "title": "Linked lists, hash tables and moving to C++ classes",
+      "theory": [
+        "Linked lists step by step: insert at head of a linked list, tail insert, search and traversal",
+        "Deleting a node: pointer-to-pointer method, empty list, one node and the head node; freeing the whole list under a sanitizer",
+        "Hash tables: hash function, collisions with chaining, load factor and a poor hash that clusters keys",
+        "From struct to class: constructors, destructors, const member functions, references and overloading operator<< and ==",
+        "std::vector and std::string as safer replacements for malloc'd arrays, and iterator invalidation on growth"
+      ],
+      "lab": "Implement a singly linked list of student records in C with insert at head, tail insert, search, delete and free-all, then a small chaining hash table keyed by roll number, and port the list to a C++ class with a destructor.",
+      "deliverable": "list.c, hashtable.c, a C++ list.cpp class version, a test driver and a table of empty, single-node, duplicate and colliding-key cases with expected and actual results.",
+      "checkpoint": "A timed 30-minute task: write delete-by-roll-number for the list and trace it on a three-node example.",
+      "outcomes": [
+        "O2",
+        "O3"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M2",
+          "minutes": 336,
+          "theory": 134
+        },
+        {
+          "module": "M3",
+          "minutes": 264,
+          "theory": 106
+        }
+      ],
+      "homework": "Add a function that reverses the list in place and draw the pointers after each step."
+    },
+    {
+      "n": 4,
+      "module": "M3",
+      "title": "Stack and queue, trees, STL containers, algorithms and lambdas",
+      "theory": [
+        "Stack idea (LIFO) and queue idea (FIFO): array, list and std::stack and std::queue versions",
+        "Binary search trees: insert, search, in-order traversal and the sorted-input worst case, and how std::map and std::set relate",
+        "std::map, std::unordered_map, std::set and std::deque: lookup and insertion costs",
+        "Iterators and range-based for, structured bindings and auto, with std::sort, std::find and std::count_if",
+        "Lambdas as short comparison and filter functions, with capture by value and by reference"
+      ],
+      "lab": "Reimplement the student records with std::vector and std::unordered_map, sort by marks with a lambda, build a roll-number BST with in-order print, then use std::stack for bracket matching and std::queue for a token counter.",
+      "deliverable": "records.cpp, bst.cpp, brackets.cpp and queue_sim.cpp with sample runs, and a half-page note on the container chosen for each task and why.",
+      "checkpoint": "A 10-question check on containers and iterators, with a 5-minute demo of the bracket checker.",
+      "outcomes": [
+        "O3"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M3",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Write a program that reads words and prints the three most frequent using unordered_map and a sort."
+    },
+    {
+      "n": 5,
+      "module": "M4",
+      "title": "Templates, RAII, unique_ptr, views and searching",
+      "theory": [
+        "Function templates and class templates: writing Stack<T> and testing with int and std::string",
+        "RAII: a FileHandle class that closes in its destructor, even when an exception is thrown",
+        "Understand unique_ptr ownership: make_unique, std::move, a moved-from pointer being null",
+        "Binary search idea on a sorted array, with the off-by-one traps in low, high and mid",
+        "Match complexity to algorithm: linear scan, binary search, sort-then-search and hash lookup",
+        "std::optional for a missing result, std::variant, and std::string_view and std::span views: bounds and dangling-view traps"
+      ],
+      "lab": "Write Stack<T> with push, pop and size, an RAII FileHandle, and a sorted int array in a unique_ptr. Write binary search over std::span returning std::optional, and count comparisons for 1,000 and 1,000,000 elements.",
+      "deliverable": "stack.hpp with tests, raii.cpp showing destructor output, binary_search.cpp using span and optional, and a table of comparison counts against linear scan.",
+      "checkpoint": "A 10-question check matching complexity to algorithm, plus a trainer viva on one binary search trace.",
+      "outcomes": [
+        "O4"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Add a templated max_of function and explain the compiler error you get when you pass two different types."
+    },
+    {
+      "n": 6,
+      "module": "M5",
+      "title": "Shared ownership, cycles, move semantics and first profiling",
+      "theory": [
+        "Move constructors and move assignment, the rule of three, five and zero, and a moved-from object",
+        "shared_ptr, make_shared and use_count, then a reference cycle that leaks and the weak_ptr fix",
+        "Virtual functions, a virtual destructor and unique_ptr to a base class holding a derived object; why deleting without one is undefined",
+        "Read a function template: spotting the type parameter, the deduced type and the failing line in an error",
+        "Choose an STL container: a decision table based on lookup, insertion, order and memory layout",
+        "Measuring before changing with std::chrono, a first flat profile, and GDB basics (break, run, next, print, backtrace) on a small crash"
+      ],
+      "lab": "Build a tree where children use unique_ptr and parents use raw non-owning pointers, add a base Node class with a virtual destructor, show a shared_ptr cycle leak with use_count and fix it with weak_ptr, then time vector against list for 100,000 inserts.",
+      "deliverable": "tree.cpp, cycle_demo.cpp with use_count output before and after the fix, a timing table for vector and list, and an ownership diagram showing owning and non-owning links.",
+      "checkpoint": "A 10-question check on shared_ptr, weak_ptr and move semantics, plus a viva on who owns each node in the tree.",
+      "outcomes": [
+        "O4",
+        "O5"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M4",
+          "minutes": 264,
+          "theory": 106
+        },
+        {
+          "module": "M5",
+          "minutes": 336,
+          "theory": 134
+        }
+      ],
+      "homework": "Write a decision table that picks a container for five stated tasks and justify each in one sentence."
+    },
+    {
+      "n": 7,
+      "module": "M5",
+      "title": "Sanitizers, automated tests and the project plan",
+      "theory": [
+        "AddressSanitizer with UndefinedBehaviorSanitizer, Valgrind memcheck and reading their stack traces",
+        "Profiling with perf or gprof: flat profile, hot function and the cost of optimisation flags",
+        "Compiler warnings and a static analyser such as clang-tidy; the Core Guidelines profiles for type, bounds and lifetime safety",
+        "Automated tests: assert checks or a framework, with normal, boundary, empty and invalid cases and a regression test per bug",
+        "Using an AI assistant to explain a sanitizer report or a warning, without sharing private code, and verifying the fix",
+        "Reading the project brief into requirements, data structures and a test plan; understand unique_ptr ownership: which class owns each buffer"
+      ],
+      "lab": "Run the provided program with a crash, a leak and a slow loop under GDB, a sanitizer and a profiler. Clear compiler and static-analysis warnings, fix all three faults, write a regression test for each, and write the word-frequency project plan.",
+      "deliverable": "A bug log with symptom, tool, cause and fix for three faults, a warning-clean build log, a test file with eight tests, before and after timings, an AI note with your verdict and a project plan.",
+      "checkpoint": "A timed 40-minute task: given a new faulty program, find and fix one memory bug using a sanitizer and show a test that guards it.",
+      "outcomes": [
+        "O5",
+        "O6"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M5",
+          "minutes": 432,
+          "theory": 173
+        },
+        {
+          "module": "M6",
+          "minutes": 168,
+          "theory": 67
+        }
+      ],
+      "homework": "Add four more tests for empty and invalid input and keep the AI note updated."
+    },
+    {
+      "n": 8,
+      "module": "M6",
+      "title": "Performance project build, debugging with tools and demonstration",
+      "theory": [
+        "Debug a crash with tools: reproduce, run under a sanitizer, take a GDB backtrace and isolate the cause",
+        "Project layout with a Makefile or CMake file that enables warnings and sanitizer flags",
+        "Profiling-led optimisation, one measured change at a time; contiguous vector storage compared with node-based containers",
+        "Technical README with a results table, and a Git history with clear commit messages",
+        "Peer code review with a checklist: ownership, bounds, lifetimes, tests and clear names",
+        "Presenting a five-minute demo and answering viva questions on ownership and cost"
+      ],
+      "lab": "Finish the word-frequency tool: compare two data structures, profile the slower one, make one measured improvement, run all tests under sanitizers, write the README, review one classmate's code with the checklist and rehearse the demo.",
+      "deliverable": "The project folder with source, tests, build file, data generator, README results table and at least five Git commits, a written peer review, and a live or recorded five-minute demo.",
+      "checkpoint": "Portfolio project demo and viva: build, run the tests, show a sanitizer-clean run, and explain one ownership choice and one measured improvement.",
+      "outcomes": [
+        "O6"
+      ],
+      "hours": 10,
+      "theoryHours": 4,
+      "labHours": 6,
+      "segments": [
+        {
+          "module": "M6",
+          "minutes": 600,
+          "theory": 240
+        }
+      ],
+      "homework": "Write a short reflection on what the project still does slowly and how you would measure it next."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Word-frequency and top-k tool",
+      "problem": "A fictional publisher wants a command-line tool that reads a large synthetic text file, counts how often each word appears and prints the top k words quickly. Build it in C++ with safe ownership, test it, measure it and explain your choices.",
+      "tasks": [
+        "Write requirements, the class list, the chosen data structures and a test plan before coding",
+        "Build a working version that reads the file, counts words and prints the top k with a sort",
+        "Compare two data structures, such as std::map and std::unordered_map, and record timings",
+        "Profile the slower version, make one measured improvement and keep results identical",
+        "Write at least ten tests including empty file, one word and punctuation, and run under sanitizers",
+        "Write a README with a results table and make at least five Git commits",
+        "Demonstrate the tool and explain one ownership choice and one bug fixed",
+        "Learner repairs use-after-free, explains why unique_ptr cannot be copied and demonstrates both correct output and measured performance."
+      ],
+      "sampleInput": "A generated words.txt of 500,000 words from a 2,000-word synthetic vocabulary, a k value of 10, and small test files that are empty, contain one word, or contain repeated punctuation.",
+      "expectedOutput": "The ten most frequent words with counts, identical for both data structures, a timing table showing the improvement, and test and sanitizer runs reporting no failures or memory errors.",
+      "rubric": [
+        {
+          "criterion": "Working features and correct output",
+          "weight": 30
+        },
+        {
+          "criterion": "Tests and sanitizer-clean run",
+          "weight": 20
+        },
+        {
+          "criterion": "Ownership, memory safety and code quality",
+          "weight": 20
+        },
+        {
+          "criterion": "Profiling evidence and README",
+          "weight": 15
+        },
+        {
+          "criterion": "Demonstration and viva answers",
+          "weight": 15
+        }
+      ],
+      "extension": "Add a std::priority_queue top-k and compare it with a full sort, or read the file in chunks to reduce memory use."
+    }
+  ],
+  "lessons": [
+    {
+      "week": 2,
+      "title": "Dynamic memory and leak-free code",
+      "explain": "Local variables disappear when a function ends, but sometimes the size of data is known only at run time, such as the number of students typed by the user. malloc asks the system for a block on the heap and returns its address. You must release it with free exactly once. Forgetting free leaks memory; using it after free or freeing twice causes undefined behaviour. Tools such as AddressSanitizer and Valgrind find these errors.",
+      "steps": [
+        "Read n from the user and allocate int *marks = malloc(n * sizeof(int)).",
+        "Check that marks is not NULL before using it.",
+        "Fill and print the values using marks[i].",
+        "Call free(marks) and set marks = NULL.",
+        "Compile with -fsanitize=address -g and run to confirm there are no errors or leaks."
+      ],
+      "realWorld": "Renting a hall for a function: you book the size you need, use it and must hand it back. If nobody returns the keys, the hall stays blocked for everyone.",
+      "worked": {
+        "problem": "You allocate int *a = malloc(10 * sizeof(int)); then write a[10] = 1;. What is wrong?",
+        "solution": "The valid indexes are 0 to 9, so a[10] writes outside the block (heap buffer overflow). Fix the index or allocate 11 ints; AddressSanitizer reports this exactly."
+      },
+      "mistakes": [
+        "Not checking malloc for NULL.",
+        "Calling free twice on the same pointer.",
+        "Losing the only pointer to a block before freeing it, which leaks it."
+      ],
+      "practice": [
+        "Write a program that allocates an array for n marks, finds the average and frees the memory.",
+        "Use realloc to grow the array when the user adds more marks and explain what happens if realloc fails.",
+        "Intentionally leak memory, then find it with Valgrind or LeakSanitizer."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "malloc requests a block",
+            "ta": "malloc ஒரு தொகுதியைக் கோருகிறது"
+          },
+          {
+            "en": "Check for NULL",
+            "ta": "NULL-ஆ எனச் சரிபார்"
+          },
+          {
+            "en": "Use the block",
+            "ta": "தொகுதியைப் பயன்படுத்து"
+          },
+          {
+            "en": "free returns it",
+            "ta": "free திருப்பி வழங்குகிறது"
+          },
+          {
+            "en": "Set pointer to NULL",
+            "ta": "சுட்டியை NULL ஆக்கு"
+          }
+        ],
+        "alt": {
+          "en": "Life cycle of a heap block.",
+          "ta": "heap தொகுதியின் வாழ்க்கைச் சுழற்சி."
+        }
+      }
+    },
+    {
+      "week": 3,
+      "title": "Linked lists step by step",
+      "explain": "A linked list stores items in separate nodes. Each node holds data and a pointer to the next node, and a head pointer remembers the first node. Unlike an array, inserting at the front does not move other items, but reaching the n-th item means following n links. Most list bugs come from changing pointers in the wrong order or forgetting the empty-list case.",
+      "steps": [
+        "Define struct Node { int data; struct Node *next; };",
+        "Write insertAtHead: allocate a node, set node->next = head, then head = node.",
+        "Write printList that walks from head until the pointer is NULL.",
+        "Write deleteValue that finds the node, links its previous node to the next one and frees it.",
+        "Test with an empty list, one node and several nodes."
+      ],
+      "realWorld": "A treasure hunt where each clue tells where the next clue is hidden: you can only reach clue 4 by following clues 1, 2 and 3.",
+      "worked": {
+        "problem": "The list is 3 -> 5 -> NULL. After insertAtHead(1), what is the list?",
+        "solution": "The new node points to the old head (3) and becomes the head: 1 -> 3 -> 5 -> NULL."
+      },
+      "mistakes": [
+        "Setting head = new node before linking new->next, losing the old list.",
+        "Dereferencing NULL when the list is empty.",
+        "Freeing a node before reading its next pointer."
+      ],
+      "practice": [
+        "Write a function that counts nodes.",
+        "Write reverseList that reverses the list in place and draw the pointers after each step.",
+        "List three test cases for deleteValue."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "head",
+            "ta": "head சுட்டி"
+          },
+          {
+            "en": "3 | next",
+            "ta": "மதிப்பு 3 | next"
+          },
+          {
+            "en": "5 | next",
+            "ta": "மதிப்பு 5 | next"
+          },
+          {
+            "en": "8 | next",
+            "ta": "மதிப்பு 8 | next"
+          },
+          {
+            "en": "NULL",
+            "ta": "NULL (முடிவு)"
+          }
+        ],
+        "alt": {
+          "en": "A singly linked list from head to NULL.",
+          "ta": "head-ல் இருந்து NULL வரை ஒருவழி இணைப்புப் பட்டியல்."
+        }
+      }
+    },
+    {
+      "week": 1,
+      "title": "Addresses, pointers and predicting what code does",
+      "explain": "Concepts covered in this session: Memory as numbered bytes: the idea of an address / pointer, & and * and printing a pointer with %p; Predict pointer write: tracing what *p = 5 changes, with a memory diagram on paper; Pointer arithmetic, arrays as pointers, and why sizeof of a decayed array is the pointer size; Stack frames and automatic lifetime; a function that returns the address of a local variable; Heap memory with malloc and free, checking for NULL, and pairing every allocation with one free; Uninitialised reads and undefined behaviour: why code that seems to work may be wrong; compile with -Wall -Wextra -g. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Memory as numbered bytes: the idea of an address / pointer, & and * and printing a pointer with %p",
+        "Complete the practical: Take the diagnostic, then trace ten short pointer programs on paper before running them. Start the C string-buffer module: allocate, fill, print and free, compiling with -Wall -Wextra and -g.",
+        "Compare the result with: A 10-question check where learners predict the output of pointer programs, then run each one to verify.",
+        "Revise errors and submit: A trace sheet with predicted and actual outputs for ten programs, and buffer.c with allocate, fill, print and free that compiles with no warnings."
+      ],
+      "realWorld": "A fictional publisher wants a command-line tool that reads a large synthetic text file, counts how often each word appears and prints the top k words quickly. Build it in C++ with safe ownership, test it, measure it and explain your choices.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "A trace sheet with predicted and actual outputs for ten programs, and buffer.c with allocate, fill, print and free that compiles with no warnings. Verify it using A 10-question check where learners predict the output of pointer programs, then run each one to verify."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Take the diagnostic, then trace ten short pointer programs on paper before running them. Start the C string-buffer module: allocate, fill, print and free, compiling with -Wall -Wextra and -g.",
+        "Write a function that swaps two integers through pointers, and draw the memory diagram before and after the call."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 2,
+      "title": "Dynamic memory, leaks, use-after-free and the first list",
+      "explain": "Concepts covered in this session: Dynamic memory and leak-free code: realloc growth, the lost original pointer and a free on every path; Spot use-after-free and double free by reading code, and why setting a freed pointer to NULL helps; What AddressSanitizer finds: heap overflow, use-after-free and leaks, and reading its report; Unbounded C copies and size arithmetic that overflows before malloc: strcpy versus bounded copies and a checked multiply; Singly linked list node struct and malloc for each node, and the idea of a head pointer; Dynamic array doubling gives amortised O(1) append; counting steps and reading O(1), O(n) and O(log n). Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Dynamic memory and leak-free code: realloc growth, the lost original pointer and a free on every path",
+        "Complete the practical: Compile a faulty buffer.c with -fsanitize=address, read each report, and fix a leak, an overflow and a use-after-free. Add realloc growth with an overflow-safe size check and write a dynamic int array with push and free.",
+        "Compare the result with: A 10-question check that includes five snippets where learners spot the use-after-free or leak and name the line.",
+        "Revise errors and submit: The faulty and fixed buffer.c with the AddressSanitizer reports before and after, and dyn_array.c with a test showing growth from 2 to 16 elements."
+      ],
+      "realWorld": "A fictional publisher wants a command-line tool that reads a large synthetic text file, counts how often each word appears and prints the top k words quickly. Build it in C++ with safe ownership, test it, measure it and explain your choices.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "The faulty and fixed buffer.c with the AddressSanitizer reports before and after, and dyn_array.c with a test showing growth from 2 to 16 elements. Verify it using A 10-question check that includes five snippets where learners spot the use-after-free or leak and name the line."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Compile a faulty buffer.c with -fsanitize=address, read each report, and fix a leak, an overflow and a use-after-free. Add realloc growth with an overflow-safe size check and write a dynamic int array with push and free.",
+        "Predict the sanitizer report for three given faulty snippets, then run them and compare."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 3,
+      "title": "Linked lists, hash tables and moving to C++ classes",
+      "explain": "Concepts covered in this session: Linked lists step by step: insert at head of a linked list, tail insert, search and traversal; Deleting a node: pointer-to-pointer method, empty list, one node and the head node; freeing the whole list under a sanitizer; Hash tables: hash function, collisions with chaining, load factor and a poor hash that clusters keys; From struct to class: constructors, destructors, const member functions, references and overloading operator<< and ==; std::vector and std::string as safer replacements for malloc'd arrays, and iterator invalidation on growth. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Linked lists step by step: insert at head of a linked list, tail insert, search and traversal",
+        "Complete the practical: Implement a singly linked list of student records in C with insert at head, tail insert, search, delete and free-all, then a small chaining hash table keyed by roll number, and port the list to a C++ class with a destructor.",
+        "Compare the result with: A timed 30-minute task: write delete-by-roll-number for the list and trace it on a three-node example.",
+        "Revise errors and submit: list.c, hashtable.c, a C++ list.cpp class version, a test driver and a table of empty, single-node, duplicate and colliding-key cases with expected and actual results."
+      ],
+      "realWorld": "A fictional publisher wants a command-line tool that reads a large synthetic text file, counts how often each word appears and prints the top k words quickly. Build it in C++ with safe ownership, test it, measure it and explain your choices.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "list.c, hashtable.c, a C++ list.cpp class version, a test driver and a table of empty, single-node, duplicate and colliding-key cases with expected and actual results. Verify it using A timed 30-minute task: write delete-by-roll-number for the list and trace it on a three-node example."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Implement a singly linked list of student records in C with insert at head, tail insert, search, delete and free-all, then a small chaining hash table keyed by roll number, and port the list to a C++ class with a destructor.",
+        "Add a function that reverses the list in place and draw the pointers after each step."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 4,
+      "title": "Stack and queue, trees, STL containers, algorithms and lambdas",
+      "explain": "Concepts covered in this session: Stack idea (LIFO) and queue idea (FIFO): array, list and std::stack and std::queue versions; Binary search trees: insert, search, in-order traversal and the sorted-input worst case, and how std::map and std::set relate; std::map, std::unordered_map, std::set and std::deque: lookup and insertion costs; Iterators and range-based for, structured bindings and auto, with std::sort, std::find and std::count_if; Lambdas as short comparison and filter functions, with capture by value and by reference. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Stack idea (LIFO) and queue idea (FIFO): array, list and std::stack and std::queue versions",
+        "Complete the practical: Reimplement the student records with std::vector and std::unordered_map, sort by marks with a lambda, build a roll-number BST with in-order print, then use std::stack for bracket matching and std::queue for a token counter.",
+        "Compare the result with: A 10-question check on containers and iterators, with a 5-minute demo of the bracket checker.",
+        "Revise errors and submit: records.cpp, bst.cpp, brackets.cpp and queue_sim.cpp with sample runs, and a half-page note on the container chosen for each task and why."
+      ],
+      "realWorld": "A fictional publisher wants a command-line tool that reads a large synthetic text file, counts how often each word appears and prints the top k words quickly. Build it in C++ with safe ownership, test it, measure it and explain your choices.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "records.cpp, bst.cpp, brackets.cpp and queue_sim.cpp with sample runs, and a half-page note on the container chosen for each task and why. Verify it using A 10-question check on containers and iterators, with a 5-minute demo of the bracket checker."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Reimplement the student records with std::vector and std::unordered_map, sort by marks with a lambda, build a roll-number BST with in-order print, then use std::stack for bracket matching and std::queue for a token counter.",
+        "Write a program that reads words and prints the three most frequent using unordered_map and a sort."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 5,
+      "title": "Templates, RAII, unique_ptr, views and searching",
+      "explain": "Concepts covered in this session: Function templates and class templates: writing Stack<T> and testing with int and std::string; RAII: a FileHandle class that closes in its destructor, even when an exception is thrown; Understand unique_ptr ownership: make_unique, std::move, a moved-from pointer being null; Binary search idea on a sorted array, with the off-by-one traps in low, high and mid; Match complexity to algorithm: linear scan, binary search, sort-then-search and hash lookup; std::optional for a missing result, std::variant, and std::string_view and std::span views: bounds and dangling-view traps. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Function templates and class templates: writing Stack<T> and testing with int and std::string",
+        "Complete the practical: Write Stack<T> with push, pop and size, an RAII FileHandle, and a sorted int array in a unique_ptr. Write binary search over std::span returning std::optional, and count comparisons for 1,000 and 1,000,000 elements.",
+        "Compare the result with: A 10-question check matching complexity to algorithm, plus a trainer viva on one binary search trace.",
+        "Revise errors and submit: stack.hpp with tests, raii.cpp showing destructor output, binary_search.cpp using span and optional, and a table of comparison counts against linear scan."
+      ],
+      "realWorld": "A fictional publisher wants a command-line tool that reads a large synthetic text file, counts how often each word appears and prints the top k words quickly. Build it in C++ with safe ownership, test it, measure it and explain your choices.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "stack.hpp with tests, raii.cpp showing destructor output, binary_search.cpp using span and optional, and a table of comparison counts against linear scan. Verify it using A 10-question check matching complexity to algorithm, plus a trainer viva on one binary search trace."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Write Stack<T> with push, pop and size, an RAII FileHandle, and a sorted int array in a unique_ptr. Write binary search over std::span returning std::optional, and count comparisons for 1,000 and 1,000,000 elements.",
+        "Add a templated max_of function and explain the compiler error you get when you pass two different types."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 6,
+      "title": "Shared ownership, cycles, move semantics and first profiling",
+      "explain": "Concepts covered in this session: Move constructors and move assignment, the rule of three, five and zero, and a moved-from object; shared_ptr, make_shared and use_count, then a reference cycle that leaks and the weak_ptr fix; Virtual functions, a virtual destructor and unique_ptr to a base class holding a derived object; why deleting without one is undefined; Read a function template: spotting the type parameter, the deduced type and the failing line in an error; Choose an STL container: a decision table based on lookup, insertion, order and memory layout; Measuring before changing with std::chrono, a first flat profile, and GDB basics (break, run, next, print, backtrace) on a small crash. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Move constructors and move assignment, the rule of three, five and zero, and a moved-from object",
+        "Complete the practical: Build a tree where children use unique_ptr and parents use raw non-owning pointers, add a base Node class with a virtual destructor, show a shared_ptr cycle leak with use_count and fix it with weak_ptr, then time vector against list for 100,000 inserts.",
+        "Compare the result with: A 10-question check on shared_ptr, weak_ptr and move semantics, plus a viva on who owns each node in the tree.",
+        "Revise errors and submit: tree.cpp, cycle_demo.cpp with use_count output before and after the fix, a timing table for vector and list, and an ownership diagram showing owning and non-owning links."
+      ],
+      "realWorld": "A fictional publisher wants a command-line tool that reads a large synthetic text file, counts how often each word appears and prints the top k words quickly. Build it in C++ with safe ownership, test it, measure it and explain your choices.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "tree.cpp, cycle_demo.cpp with use_count output before and after the fix, a timing table for vector and list, and an ownership diagram showing owning and non-owning links. Verify it using A 10-question check on shared_ptr, weak_ptr and move semantics, plus a viva on who owns each node in the tree."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Build a tree where children use unique_ptr and parents use raw non-owning pointers, add a base Node class with a virtual destructor, show a shared_ptr cycle leak with use_count and fix it with weak_ptr, then time vector against list for 100,000 inserts.",
+        "Write a decision table that picks a container for five stated tasks and justify each in one sentence."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 7,
+      "title": "Sanitizers, automated tests and the project plan",
+      "explain": "Concepts covered in this session: AddressSanitizer with UndefinedBehaviorSanitizer, Valgrind memcheck and reading their stack traces; Profiling with perf or gprof: flat profile, hot function and the cost of optimisation flags; Compiler warnings and a static analyser such as clang-tidy; the Core Guidelines profiles for type, bounds and lifetime safety; Automated tests: assert checks or a framework, with normal, boundary, empty and invalid cases and a regression test per bug; Using an AI assistant to explain a sanitizer report or a warning, without sharing private code, and verifying the fix; Reading the project brief into requirements, data structures and a test plan; understand unique_ptr ownership: which class owns each buffer. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: AddressSanitizer with UndefinedBehaviorSanitizer, Valgrind memcheck and reading their stack traces",
+        "Complete the practical: Run the provided program with a crash, a leak and a slow loop under GDB, a sanitizer and a profiler. Clear compiler and static-analysis warnings, fix all three faults, write a regression test for each, and write the word-frequency project plan.",
+        "Compare the result with: A timed 40-minute task: given a new faulty program, find and fix one memory bug using a sanitizer and show a test that guards it.",
+        "Revise errors and submit: A bug log with symptom, tool, cause and fix for three faults, a warning-clean build log, a test file with eight tests, before and after timings, an AI note with your verdict and a project plan."
+      ],
+      "realWorld": "A fictional publisher wants a command-line tool that reads a large synthetic text file, counts how often each word appears and prints the top k words quickly. Build it in C++ with safe ownership, test it, measure it and explain your choices.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "A bug log with symptom, tool, cause and fix for three faults, a warning-clean build log, a test file with eight tests, before and after timings, an AI note with your verdict and a project plan. Verify it using A timed 40-minute task: given a new faulty program, find and fix one memory bug using a sanitizer and show a test that guards it."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Run the provided program with a crash, a leak and a slow loop under GDB, a sanitizer and a profiler. Clear compiler and static-analysis warnings, fix all three faults, write a regression test for each, and write the word-frequency project plan.",
+        "Add four more tests for empty and invalid input and keep the AI note updated."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    },
+    {
+      "week": 8,
+      "title": "Performance project build, debugging with tools and demonstration",
+      "explain": "Concepts covered in this session: Debug a crash with tools: reproduce, run under a sanitizer, take a GDB backtrace and isolate the cause; Project layout with a Makefile or CMake file that enables warnings and sanitizer flags; Profiling-led optimisation, one measured change at a time; contiguous vector storage compared with node-based containers; Technical README with a results table, and a Git history with clear commit messages; Peer code review with a checklist: ownership, bounds, lifetimes, tests and clear names; Presenting a five-minute demo and answering viva questions on ownership and cost. Work from the supplied brief, retain the original input and record the checks used before claiming completion.",
+      "steps": [
+        "Review the brief and explain: Debug a crash with tools: reproduce, run under a sanitizer, take a GDB backtrace and isolate the cause",
+        "Complete the practical: Finish the word-frequency tool: compare two data structures, profile the slower one, make one measured improvement, run all tests under sanitizers, write the README, review one classmate's code with the checklist and rehearse the demo.",
+        "Compare the result with: Portfolio project demo and viva: build, run the tests, show a sanitizer-clean run, and explain one ownership choice and one measured improvement.",
+        "Revise errors and submit: The project folder with source, tests, build file, data generator, README results table and at least five Git commits, a written peer review, and a live or recorded five-minute demo."
+      ],
+      "realWorld": "A fictional publisher wants a command-line tool that reads a large synthetic text file, counts how often each word appears and prints the top k words quickly. Build it in C++ with safe ownership, test it, measure it and explain your choices.",
+      "worked": {
+        "problem": "What evidence demonstrates the week’s task is complete?",
+        "solution": "The project folder with source, tests, build file, data generator, README results table and at least five Git commits, a written peer review, and a live or recorded five-minute demo. Verify it using Portfolio project demo and viva: build, run the tests, show a sanitizer-clean run, and explain one ownership choice and one measured improvement."
+      },
+      "mistakes": [
+        "Submitting output without the source or checks",
+        "Treating an unresolved discrepancy as a passing result"
+      ],
+      "practice": [
+        "Finish the word-frequency tool: compare two data structures, profile the slower one, make one measured improvement, run all tests under sanitizers, write the README, review one classmate's code with the checklist and rehearse the demo.",
+        "Write a short reflection on what the project still does slowly and how you would measure it next."
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Source and brief",
+            "ta": "மூலமும் பணிக்குறிப்பும்"
+          },
+          {
+            "en": "Build and check",
+            "ta": "உருவாக்கிச் சரிபார்"
+          },
+          {
+            "en": "Explain and revise",
+            "ta": "விளக்கித் திருத்து"
+          }
+        ],
+        "alt": {
+          "en": "Read the source brief, complete and check the task, then explain and revise the evidence.",
+          "ta": "மூலப் பணிக்குறிப்பைப் படித்து பணியைச் செய்து சரிபார்த்து, சான்றை விளக்கித் திருத்து."
+        }
+      }
+    }
+  ],
+  "assessmentBlueprint": {
+    "weeklyFormat": "Suggested weighting: weekly labs 25%, knowledge checks 20%, assignments 25%, portfolio project 30%. Every module also has a suggested module assessment, for example: Scenario check (20%); supervised skill task (50%); evidence review (30%).",
+    "practical": "Portfolio project output: Working tested software application with source code and technical README. Completion follows the rule below; practical evidence is mandatory. Rubric focus: Code quality, security, testing and demonstration. Institute certificate only; external/vendor certification separate. Independent final check: Learner repairs use-after-free, explains why unique_ptr cannot be copied and demonstrates both correct output and measured performance. Completion rule: 70% overall and 70% in the portfolio practical; critical accuracy, permission and privacy failures require correction and observed reassessment.",
+    "rubric": [
+      {
+        "criterion": "Weekly labs",
+        "weight": 25
+      },
+      {
+        "criterion": "Knowledge checks",
+        "weight": 20
+      },
+      {
+        "criterion": "Assignments",
+        "weight": 25
+      },
+      {
+        "criterion": "Portfolio project",
+        "weight": 30
+      }
+    ]
+  },
+  "careerOutcomes": [
+    "Builds the memory-safety and data-structure skills that operating-system, data-structure and C++ coursework need.",
+    "Builds a foundation for operating-system, data-structure and algorithm courses and for the Software Engineering diplomas.",
+    "Lets you show a tested C++ project with a sanitizer-clean run, a profiling note and a Git history to a trainer or interviewer.",
+    "Helps you read and fix memory-related crashes in existing C and C++ code."
+  ],
+  "questions": [
+    {
+      "id": "ca-c1",
+      "week": 1,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Predict pointer write",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "What does this program print?",
+        "scenario": "int x = 10;\nint *p = &x;\n*p = 20;\nprintf(\"%d\", x);",
+        "options": [
+          "10",
+          "20",
+          "The address of x"
+        ],
+        "explain": "p points to x, so *p = 20 writes 20 into x itself.",
+        "hint": "Who owns the memory that *p refers to?"
+      },
+      "ta": {
+        "q": "இந்த நிரல் என்ன அச்சிடும்?",
+        "scenario": "நிரல்:\nint x = 10;\nint *p = &x;\n*p = 20;\nprintf(\"%d\", x);",
+        "options": [
+          "10",
+          "20",
+          "x-ன் முகவரி"
+        ],
+        "explain": "p, x-ஐச் சுட்டுகிறது; எனவே *p = 20 என்பது x-ல் நேரடியாக 20-ஐ எழுதுகிறது.",
+        "hint": "*p குறிக்கும் நினைவகம் யாருடையது?"
+      },
+      "answer": 1,
+      "scope": "course",
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-c2",
+      "week": 2,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Spot use-after-free",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "What is the problem in this code?",
+        "scenario": "int *p = malloc(5 * sizeof(int));\np[0] = 1;\nfree(p);\nprintf(\"%d\", p[0]);",
+        "options": [
+          "No problem; it prints 1 safely",
+          "Use after free: the memory was returned, so reading it is undefined behaviour",
+          "A memory leak because free was called"
+        ],
+        "explain": "After free(p) the block no longer belongs to the program. Reading it may print 1, garbage or crash. Setting p = NULL after free helps catch this.",
+        "hint": "What does free do to the block?"
+      },
+      "ta": {
+        "q": "இந்த நிரலில் உள்ள சிக்கல் என்ன?",
+        "scenario": "நிரல்:\nint *p = malloc(5 * sizeof(int));\np[0] = 1;\nfree(p);\nprintf(\"%d\", p[0]);",
+        "options": [
+          "சிக்கல் இல்லை; பாதுகாப்பாக 1 அச்சிடும்",
+          "Use after free: நினைவகம் திருப்பி வழங்கப்பட்டுவிட்டது; அதைப் படிப்பது undefined behaviour",
+          "free அழைக்கப்பட்டதால் memory leak ஏற்படும்"
+        ],
+        "explain": "free(p)-க்குப் பிறகு அந்தத் தொகுதி நிரலுக்குச் சொந்தமில்லை. படித்தால் 1, குப்பை மதிப்பு அல்லது செயலிழப்பு வரலாம். free-க்குப் பின் p = NULL என்று வைத்தால் இதைக் கண்டுபிடிக்க உதவும்.",
+        "hint": "free அந்தத் தொகுதிக்கு என்ன செய்கிறது?"
+      },
+      "answer": 1,
+      "scope": "course",
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-c3",
+      "week": 5,
+      "tier": "college",
+      "type": "match",
+      "skill": "Match complexity to algorithm",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each operation to its typical time complexity for n items.",
+        "pairs": [
+          {
+            "l": "Reading arr[i] by index",
+            "r": "O(1)"
+          },
+          {
+            "l": "Binary search in a sorted array",
+            "r": "O(log n)"
+          },
+          {
+            "l": "Linear search in an unsorted array",
+            "r": "O(n)"
+          },
+          {
+            "l": "Bubble sort",
+            "r": "O(n^2)"
+          }
+        ],
+        "explain": "Index access is constant time, binary search halves the range each step, linear search may look at every item, and bubble sort compares pairs repeatedly."
+      },
+      "ta": {
+        "q": "ஒவ்வொரு செயலையும் n உருப்படிகளுக்கான அதன் வழக்கமான நேரச் சிக்கலுடன் (time complexity) பொருத்துங்கள்.",
+        "pairs": [
+          {
+            "l": "குறியீட்டால் arr[i]-ஐப் படித்தல்",
+            "r": "O(1)"
+          },
+          {
+            "l": "வரிசைப்படுத்திய அணியில் binary search",
+            "r": "O(log n)"
+          },
+          {
+            "l": "வரிசைப்படுத்தாத அணியில் linear search",
+            "r": "O(n)"
+          },
+          {
+            "l": "Bubble sort",
+            "r": "O(n^2)"
+          }
+        ],
+        "explain": "குறியீட்டு அணுகல் நிலையான நேரம்; binary search ஒவ்வொரு படியிலும் வரம்பைப் பாதியாக்கும்; linear search எல்லா உருப்படிகளையும் பார்க்கக்கூடும்; bubble sort இணைகளை மீண்டும் மீண்டும் ஒப்பிடும்."
+      },
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Items n",
+          "Linear search steps (worst)",
+          "Binary search steps (worst)"
+        ],
+        "rows": [
+          [
+            "16",
+            "16",
+            "4"
+          ],
+          [
+            "1,024",
+            "1,024",
+            "10"
+          ],
+          [
+            "1,048,576",
+            "1,048,576",
+            "20"
+          ]
+        ],
+        "alt": {
+          "en": "Worst-case steps for linear versus binary search.",
+          "ta": "linear மற்றும் binary search-க்கான மோசமான நிலைப் படிகள்."
+        }
+      },
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-c4",
+      "week": 6,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Read a function template",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "What does this program print?",
+        "scenario": "template <typename T>\nT biggest(T a, T b) {\n    return (a > b) ? a : b;\n}\nint main() {\n    std::cout << biggest(3, 7) << \" \" << biggest(2.5, 1.5);\n}",
+        "options": [
+          "3 1.5",
+          "7 2.5",
+          "Compile error: two different types"
+        ],
+        "explain": "Each call deduces its own T: int for (3, 7) and double for (2.5, 1.5). The larger values are 7 and 2.5."
+      },
+      "ta": {
+        "q": "இந்த நிரல் என்ன அச்சிடும்?",
+        "scenario": "நிரல்:\ntemplate <typename T>\nT biggest(T a, T b) {\n    return (a > b) ? a : b;\n}\nint main() {\n    std::cout << biggest(3, 7) << \" \" << biggest(2.5, 1.5);\n}",
+        "options": [
+          "3 1.5",
+          "7 2.5",
+          "Compile பிழை: இரண்டு வெவ்வேறு வகைகள்"
+        ],
+        "explain": "ஒவ்வொரு அழைப்பிலும் T தானாகத் தீர்மானிக்கப்படும்: (3, 7)-க்கு int, (2.5, 1.5)-க்கு double. பெரிய மதிப்புகள் 7, 2.5."
+      },
+      "answer": 1,
+      "scope": "course",
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-p1",
+      "week": 5,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Understand unique_ptr ownership",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "A teammate's build fails on the second line. What is the correct explanation and fix?",
+        "scenario": "auto a = std::make_unique<Report>();\nauto b = a;",
+        "options": [
+          "make_unique is not available; use new",
+          "unique_ptr has a single owner and cannot be copied; use std::move(a) to transfer ownership, or shared_ptr if sharing is really needed",
+          "Declare b as a raw pointer to avoid the error"
+        ],
+        "explain": "unique_ptr models exclusive ownership, so copying is deleted. Transfer with std::move, and choose shared_ptr only when several owners are genuinely required.",
+        "hint": "The name says \"unique\"."
+      },
+      "ta": {
+        "q": "உங்கள் குழு நண்பரின் build இரண்டாவது வரியில் தோல்வியடைகிறது. சரியான விளக்கமும் தீர்வும் எது?",
+        "scenario": "நிரல்:\nauto a = std::make_unique<Report>();\nauto b = a;",
+        "options": [
+          "make_unique கிடைக்காது; new பயன்படுத்த வேண்டும்",
+          "unique_ptr-க்கு ஒரே உரிமையாளர்தான்; அதை நகலெடுக்க முடியாது. உரிமையை மாற்ற std::move(a) அல்லது உண்மையிலேயே பகிர வேண்டுமெனில் shared_ptr",
+          "பிழையைத் தவிர்க்க b-ஐ raw pointer ஆக அறிவிப்பது"
+        ],
+        "explain": "unique_ptr தனி உரிமையைக் குறிக்கிறது; அதனால் நகலெடுப்பது தடை. std::move மூலம் மாற்றலாம்; பல உரிமையாளர்கள் தேவைப்படும்போது மட்டும் shared_ptr தேர்ந்தெடுக்கலாம்.",
+        "hint": "பெயரிலேயே \"unique\" உள்ளது."
+      },
+      "answer": 1,
+      "scope": "course",
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-p2",
+      "week": 8,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Debug a crash with tools",
+      "difficulty": 3,
+      "marks": 3,
+      "en": {
+        "q": "A billing program crashes (segmentation fault) only with a large input file. Order a sound investigation.",
+        "items": [
+          "Reduce the crashing input to the smallest file that still fails",
+          "Rebuild with -g and AddressSanitizer enabled",
+          "Run it and read the sanitizer report for the exact line and kind of error",
+          "Fix the cause and add a test using the small input",
+          "Re-run all tests and the original large file"
+        ],
+        "explain": "Shrink the input, add debug info and sanitizers, read the report, fix with a regression test and then confirm on the original file."
+      },
+      "ta": {
+        "q": "ஒரு பில்லிங் நிரல் பெரிய உள்ளீட்டுக் கோப்புடன் மட்டும் செயலிழக்கிறது (segmentation fault). சரியான ஆய்வு வரிசையை அடுக்குங்கள்.",
+        "items": [
+          "செயலிழக்கச் செய்யும் உள்ளீட்டை இன்னும் தோல்வியடையும் மிகச் சிறிய கோப்பாகக் குறைப்பது",
+          "-g மற்றும் AddressSanitizer இயக்கி மீண்டும் build செய்வது",
+          "இயக்கி, sanitizer அறிக்கையில் சரியான வரியையும் பிழை வகையையும் படிப்பது",
+          "காரணத்தைத் திருத்தி, சிறிய உள்ளீட்டுடன் ஒரு சோதனையைச் சேர்ப்பது",
+          "எல்லாச் சோதனைகளையும் மூல பெரிய கோப்பையும் மீண்டும் இயக்குவது"
+        ],
+        "explain": "உள்ளீட்டைச் சுருக்கி, debug தகவலும் sanitizer-உம் சேர்த்து, அறிக்கையைப் படித்து, regression சோதனையுடன் திருத்தி, மூலக் கோப்பில் உறுதிசெய்ய வேண்டும்."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Shrink the input",
+            "ta": "உள்ளீட்டைச் சுருக்கு"
+          },
+          {
+            "en": "Build with -g and sanitizer",
+            "ta": "-g, sanitizer உடன் build"
+          },
+          {
+            "en": "Read the report",
+            "ta": "அறிக்கையைப் படி"
+          },
+          {
+            "en": "Fix and add a test",
+            "ta": "திருத்தி, சோதனை சேர்"
+          },
+          {
+            "en": "Re-run everything",
+            "ta": "அனைத்தையும் மீண்டும் இயக்கு"
+          }
+        ],
+        "alt": {
+          "en": "Steps to investigate a crash.",
+          "ta": "செயலிழப்பை ஆய்வு செய்யும் படிகள்."
+        }
+      },
+      "scope": "course",
+      "outcome": "O6",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-p3",
+      "week": 2,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "What AddressSanitizer finds",
+      "difficulty": 3,
+      "marks": 3,
+      "en": {
+        "q": "You build with -fsanitize=address (plus leak detection on Linux). Which problems can it report?",
+        "options": [
+          "Heap buffer overflow",
+          "Use after free",
+          "Using 12% instead of 18% GST in a formula",
+          "Memory leaks reported at program exit"
+        ],
+        "explain": "Sanitizers find memory errors at run time. They cannot know that a business rule such as the GST rate is wrong; that needs tests."
+      },
+      "ta": {
+        "q": "நீங்கள் -fsanitize=address உடன் (Linux-ல் leak கண்டறிதலுடன்) build செய்கிறீர்கள். இது எந்தச் சிக்கல்களைத் தெரிவிக்கும்?",
+        "options": [
+          "Heap buffer overflow",
+          "Use after free",
+          "சூத்திரத்தில் 18% GST-க்குப் பதில் 12% பயன்படுத்தியது",
+          "நிரல் முடியும்போது கண்டறியப்படும் memory leak"
+        ],
+        "explain": "Sanitizer-கள் இயக்க நேர நினைவகப் பிழைகளைக் கண்டறியும். GST விகிதம் போன்ற வணிக விதி தவறு என்பது அவற்றுக்குத் தெரியாது; அதற்குச் சோதனைகள் தேவை."
+      },
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "scope": "course",
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-p4",
+      "week": 3,
+      "tier": "professional",
+      "type": "sequence",
+      "skill": "Insert at head of a linked list",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Order the steps to insert a new node at the head of a singly linked list.",
+        "items": [
+          "Allocate the new node and store the data",
+          "Set new->next to the current head",
+          "Set head to the new node",
+          "Increase the size counter"
+        ],
+        "explain": "Point the new node at the old head first. If you change head first, you lose the rest of the list."
+      },
+      "ta": {
+        "q": "ஒருவழி இணைப்புப் பட்டியலின் (singly linked list) தொடக்கத்தில் புதிய node-ஐச் சேர்க்கும் படிகளை வரிசைப்படுத்துங்கள்.",
+        "items": [
+          "புதிய node-ஐ ஒதுக்கி தரவைச் சேமிப்பது",
+          "new->next-ஐ தற்போதைய head-க்கு அமைப்பது",
+          "head-ஐ புதிய node-க்கு மாற்றுவது",
+          "அளவு எண்ணிக்கையை அதிகரிப்பது"
+        ],
+        "explain": "முதலில் புதிய node-ஐப் பழைய head-ஐச் சுட்டச் செய்ய வேண்டும். head-ஐ முதலில் மாற்றினால் மீதிப் பட்டியலை இழந்துவிடுவோம்."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "New node",
+            "ta": "புதிய node"
+          },
+          {
+            "en": "new->next = head",
+            "ta": "new->next = head என அமை"
+          },
+          {
+            "en": "head = new",
+            "ta": "head = new என அமை"
+          }
+        ],
+        "alt": {
+          "en": "Insert at head in three steps.",
+          "ta": "தொடக்கத்தில் சேர்க்கும் மூன்று படிகள்."
+        }
+      },
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-p5",
+      "week": 4,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "Choose an STL container",
+      "difficulty": 2,
+      "marks": 2,
+      "en": {
+        "q": "A billing screen must find a customer instantly by phone number among 50,000 customers. Which container fits best?",
+        "options": [
+          "std::vector with a loop searching one by one",
+          "std::unordered_map keyed by phone number",
+          "std::list searched from the front"
+        ],
+        "explain": "A hash map gives average constant-time lookup by key. Scanning a vector or list checks customers one by one.",
+        "hint": "Think \"look up by key\"."
+      },
+      "ta": {
+        "q": "பில்லிங் திரை 50,000 வாடிக்கையாளர்களில் தொலைபேசி எண்ணால் ஒருவரை உடனே கண்டுபிடிக்க வேண்டும். எந்த container பொருத்தமானது?",
+        "options": [
+          "ஒவ்வொன்றாகத் தேடும் சுழற்சியுடன் std::vector",
+          "தொலைபேசி எண்ணை key ஆகக் கொண்ட std::unordered_map",
+          "முன்பிருந்து தேடப்படும் std::list"
+        ],
+        "explain": "Hash map, key மூலம் சராசரியாக நிலையான நேரத்தில் தேடும். vector அல்லது list-ல் வாடிக்கையாளர்களை ஒவ்வொன்றாகப் பார்க்க வேண்டும்.",
+        "hint": "\"key மூலம் தேடுதல்\" என்று நினைத்துப் பாருங்கள்."
+      },
+      "answer": 1,
+      "outcome": "O3",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-c5",
+      "week": 2,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Realloc and the lost pointer",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "What is the risk in the line p = realloc(p, 2 * n * sizeof(int));?",
+        "options": [
+          "realloc always frees the old block first, so nothing can ever go wrong",
+          "If it fails it returns NULL, and the old block leaks because p was overwritten",
+          "The new block must be freed twice, once for each size",
+          "realloc can only shrink a block, never make it bigger"
+        ],
+        "explain": "When realloc fails it returns NULL but leaves the old block allocated. Assigning the result straight to p loses the only pointer to it. Store the result in a temporary pointer, check it, then assign.",
+        "hint": "What is stored in p if realloc fails?"
+      },
+      "ta": {
+        "q": "What is the risk in the line p = realloc(p, 2 * n * sizeof(int));?",
+        "options": [
+          "realloc always frees the old block first, so nothing can ever go wrong",
+          "If it fails it returns NULL, and the old block leaks because p was overwritten",
+          "The new block must be freed twice, once for each size",
+          "realloc can only shrink a block, never make it bigger"
+        ],
+        "explain": "When realloc fails it returns NULL but leaves the old block allocated. Assigning the result straight to p loses the only pointer to it. Store the result in a temporary pointer, check it, then assign.",
+        "hint": "What is stored in p if realloc fails?"
+      },
+      "scope": "course",
+      "outcome": "O1",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-c6",
+      "week": 4,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Iterate a std::map",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "What does this program print?",
+        "scenario": "std::map<std::string, int> m{{\"b\", 2}, {\"a\", 1}, {\"c\", 3}};\nfor (auto& [k, v] : m) std::cout << k;",
+        "options": [
+          "bac",
+          "abc",
+          "cba",
+          "It does not compile"
+        ],
+        "explain": "std::map keeps its keys in sorted order, so the loop visits a, b, c whatever the insertion order.",
+        "hint": "Which container keeps keys sorted?"
+      },
+      "ta": {
+        "q": "What does this program print?",
+        "scenario": "std::map<std::string, int> m{{\"b\", 2}, {\"a\", 1}, {\"c\", 3}};\nfor (auto& [k, v] : m) std::cout << k;",
+        "options": [
+          "bac",
+          "abc",
+          "cba",
+          "It does not compile"
+        ],
+        "explain": "std::map keeps its keys in sorted order, so the loop visits a, b, c whatever the insertion order.",
+        "hint": "Which container keeps keys sorted?"
+      },
+      "scope": "course",
+      "outcome": "O3",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-c7",
+      "week": 5,
+      "tier": "college",
+      "type": "sequence",
+      "skill": "Order the steps of binary search",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Arrange the steps of a binary search for a target in a sorted array.",
+        "items": [
+          "Set low and high to the first and last positions",
+          "Compute the middle position",
+          "Compare the middle element with the target",
+          "Discard the half that cannot contain the target by moving low or high",
+          "Repeat until the target is found or low passes high"
+        ],
+        "explain": "Binary search keeps a range, tests its middle, throws away the half that cannot hold the target and repeats until the range is empty."
+      },
+      "ta": {
+        "q": "Arrange the steps of a binary search for a target in a sorted array.",
+        "items": [
+          "Set low and high to the first and last positions",
+          "Compute the middle position",
+          "Compare the middle element with the target",
+          "Discard the half that cannot contain the target by moving low or high",
+          "Repeat until the target is found or low passes high"
+        ],
+        "explain": "Binary search keeps a range, tests its middle, throws away the half that cannot hold the target and repeats until the range is empty."
+      },
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-c8",
+      "week": 3,
+      "tier": "college",
+      "type": "mcq",
+      "skill": "Hash table collisions with chaining",
+      "difficulty": 2,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "In a hash table that uses chaining, two different keys produce the same bucket number. What happens?",
+        "options": [
+          "The second key overwrites the first",
+          "Both are stored in a list attached to that bucket",
+          "The table refuses the second key",
+          "The program must stop with an error"
+        ],
+        "explain": "Chaining keeps a small list in each bucket. Colliding keys are added to that list, and a lookup compares keys within it.",
+        "hint": "Think of a bucket holding a short list."
+      },
+      "ta": {
+        "q": "In a hash table that uses chaining, two different keys produce the same bucket number. What happens?",
+        "options": [
+          "The second key overwrites the first",
+          "Both are stored in a list attached to that bucket",
+          "The table refuses the second key",
+          "The program must stop with an error"
+        ],
+        "explain": "Chaining keeps a small list in each bucket. Colliding keys are added to that list, and a lookup compares keys within it.",
+        "hint": "Think of a bucket holding a short list."
+      },
+      "outcome": "O2",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-p6",
+      "week": 6,
+      "tier": "professional",
+      "type": "multi",
+      "skill": "Break a shared_ptr cycle",
+      "difficulty": 3,
+      "marks": 3,
+      "answer": [
+        0,
+        1
+      ],
+      "en": {
+        "q": "Two objects hold shared_ptr to each other. Which statements are correct?",
+        "options": [
+          "Neither reference count can reach zero, so both objects leak",
+          "Changing one of the links to weak_ptr breaks the cycle",
+          "A weak_ptr increases the reference count of the object it observes",
+          "make_shared cannot be used for classes that point to each other"
+        ],
+        "explain": "In a cycle each object keeps the other alive, so the counts never reach zero. A weak_ptr observes without owning and does not increase the count, which lets the objects be destroyed.",
+        "hint": "Who owns whom?"
+      },
+      "ta": {
+        "q": "Two objects hold shared_ptr to each other. Which statements are correct?",
+        "options": [
+          "Neither reference count can reach zero, so both objects leak",
+          "Changing one of the links to weak_ptr breaks the cycle",
+          "A weak_ptr increases the reference count of the object it observes",
+          "make_shared cannot be used for classes that point to each other"
+        ],
+        "explain": "In a cycle each object keeps the other alive, so the counts never reach zero. A weak_ptr observes without owning and does not increase the count, which lets the objects be destroyed.",
+        "hint": "Who owns whom?"
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-p7",
+      "week": 5,
+      "tier": "professional",
+      "type": "mcq",
+      "skill": "RAII and exceptions",
+      "difficulty": 3,
+      "marks": 2,
+      "answer": 1,
+      "en": {
+        "q": "A FileHandle class closes its file in its destructor. An exception is thrown after the object is created. What happens to the file?",
+        "options": [
+          "It stays open until the program ends",
+          "It is closed, because the destructor runs while the stack unwinds",
+          "It is closed only if a catch block calls close()",
+          "The compiler rejects the program"
+        ],
+        "explain": "During stack unwinding the destructors of fully constructed local objects run, so the file is closed without any extra code. This is the idea of RAII.",
+        "hint": "Destructors run when a local object leaves scope."
+      },
+      "ta": {
+        "q": "A FileHandle class closes its file in its destructor. An exception is thrown after the object is created. What happens to the file?",
+        "options": [
+          "It stays open until the program ends",
+          "It is closed, because the destructor runs while the stack unwinds",
+          "It is closed only if a catch block calls close()",
+          "The compiler rejects the program"
+        ],
+        "explain": "During stack unwinding the destructors of fully constructed local objects run, so the file is closed without any extra code. This is the idea of RAII.",
+        "hint": "Destructors run when a local object leaves scope."
+      },
+      "scope": "course",
+      "outcome": "O4",
+      "outcomeAuto": true
+    },
+    {
+      "id": "ca-p8",
+      "week": 7,
+      "tier": "professional",
+      "type": "match",
+      "skill": "Pick the right diagnostic tool",
+      "difficulty": 2,
+      "marks": 3,
+      "en": {
+        "q": "Match each tool with the problem it is best at finding.",
+        "pairs": [
+          {
+            "l": "AddressSanitizer",
+            "r": "A heap buffer overflow while the program runs"
+          },
+          {
+            "l": "Valgrind memcheck",
+            "r": "Memory reported as definitely lost"
+          },
+          {
+            "l": "clang-tidy",
+            "r": "Suspicious code found without running it"
+          },
+          {
+            "l": "perf or gprof",
+            "r": "Which functions use most of the time"
+          }
+        ],
+        "explain": "AddressSanitizer reports heap overflows and use-after-free at run time, Valgrind memcheck reports definitely lost blocks, clang-tidy inspects the source without running it, and perf or gprof shows where time is spent."
+      },
+      "ta": {
+        "q": "Match each tool with the problem it is best at finding.",
+        "pairs": [
+          {
+            "l": "AddressSanitizer",
+            "r": "A heap buffer overflow while the program runs"
+          },
+          {
+            "l": "Valgrind memcheck",
+            "r": "Memory reported as definitely lost"
+          },
+          {
+            "l": "clang-tidy",
+            "r": "Suspicious code found without running it"
+          },
+          {
+            "l": "perf or gprof",
+            "r": "Which functions use most of the time"
+          }
+        ],
+        "explain": "AddressSanitizer reports heap overflows and use-after-free at run time, Valgrind memcheck reports definitely lost blocks, clang-tidy inspects the source without running it, and perf or gprof shows where time is spent."
+      },
+      "scope": "course",
+      "outcome": "O5",
+      "outcomeAuto": true
+    }
+  ],
+  "syllabus": {
+    "source": "ADIVAS_2026_2027_All_55_Course_Curriculum_Syllabus.xlsx",
+    "reviewed": "2026-10-13",
+    "status": "Academic review draft; independent delivery validation pending",
+    "courseCode": "ADV26-033",
+    "subjectArea": "Programming & Software Development",
+    "level": "Advanced",
+    "positioning": "Hands-on assessed training with project evidence",
+    "contentStatus": "Existing website listing; detailed syllabus newly proposed",
+    "modules": [
+      {
+        "id": "ADV26-033-M01",
+        "seq": 1,
+        "title": "Pointer safety, lifetimes and memory",
+        "units": [
+          "Unit 1.1: Memory as numbered bytes: variables, addresses, & and * and printing pointer values",
+          "Unit 1.2: Predicting writes through pointers, pointer arithmetic and array decay",
+          "Unit 1.3: Stack frames, automatic lifetime and the dangling pointer to a local variable",
+          "Unit 1.4: Heap memory: malloc, calloc, realloc and free, and new, delete and delete[]",
+          "Unit 1.5: Memory bugs: leak, double free, use-after-free, buffer overflow, unchecked size arithmetic and uninitialised reads",
+          "Unit 1.6: Defensive habits: initialise, check allocation results, bounded copies, set freed pointers to nullptr, one free per allocation"
+        ],
+        "hours": 11.2,
+        "theory": 4.48,
+        "lab": 6.72,
+        "outcome": "You can reason about pointers, addresses, lifetimes and the heap, and write C and C++ code without leaks or dangling pointers.",
+        "labBrief": "Write a small dynamic string-buffer module in C: allocate, grow with realloc, copy and free. Trace pointer writes on paper, then compile with -fsanitize=address and fix every leak and overflow in a deliberately faulty version.",
+        "labId": "ADV26-033-L01",
+        "evidence": "A buffer.c file with tests, a handwritten pointer trace sheet, the faulty and fixed versions, and the AddressSanitizer reports before and after.",
+        "assessment": "10-question pointer-prediction check (40%); trainer inspection of the fixed buffer module and sanitizer-clean run (60%)."
+      },
+      {
+        "id": "ADV26-033-M02",
+        "seq": 2,
+        "title": "Data structures and algorithmic trade-offs",
+        "units": [
+          "Unit 2.1: Singly linked list: node struct, insert at head, insert at tail, search and delete",
+          "Unit 2.2: List pitfalls: pointer-to-pointer deletion, empty list, one node and freeing the whole list",
+          "Unit 2.3: Dynamic array growth, amortised cost and why vector doubles capacity",
+          "Unit 2.4: Stack and queue as array and as list structures, with overflow and underflow checks",
+          "Unit 2.5: Hash tables: hash function, collisions with chaining and load factor",
+          "Unit 2.6: Binary search trees: insert, search, in-order traversal and the sorted-input worst case, compared with std::map",
+          "Unit 2.7: Binary search on sorted arrays, and sorting with qsort versus insertion sort",
+          "Unit 2.8: Reasoning about cost: O(1), O(log n), O(n), O(n log n), O(n squared) and when memory use matters"
+        ],
+        "hours": 14.4,
+        "theory": 5.76,
+        "lab": 8.64,
+        "outcome": "You can implement linked lists, stacks, queues, hash tables and trees and compare their cost with simple complexity reasoning.",
+        "labBrief": "Implement a singly linked list of student records with insert-at-head, tail insert, search and delete, then a small chaining hash table keyed by roll number. Test empty, single-node, duplicate and colliding keys, and run under AddressSanitizer.",
+        "labId": "ADV26-033-L02",
+        "evidence": "list.c and hashtable.c with a test driver, a table of test cases with expected and actual results, and a clean sanitizer run.",
+        "assessment": "Timed task: write and trace a list deletion in 30 minutes (50%); trainer viva on trade-offs between a list, an array and a hash table (50%)."
+      },
+      {
+        "id": "ADV26-033-M03",
+        "seq": 3,
+        "title": "Modern C++ STL, templates and RAII",
+        "units": [
+          "Unit 3.1: From C structs to C++ classes: constructors, destructors, const members, references and overloading operator<< and ==",
+          "Unit 3.2: std::vector, std::string, std::array and how vector growth invalidates iterators",
+          "Unit 3.3: std::map, std::unordered_map, std::set and std::deque and choosing a container",
+          "Unit 3.4: std::stack and std::queue adapters, LIFO and FIFO use, and std::priority_queue",
+          "Unit 3.5: Iterators, range-based for, structured bindings, std::sort, std::find, std::count_if and lambdas",
+          "Unit 3.6: Function templates and class templates: type parameters, deduction and reading error messages",
+          "Unit 3.7: RAII: a file handle or lock guard class whose destructor releases the resource",
+          "Unit 3.8: The rule of zero, rule of three and rule of five for classes that own memory",
+          "Unit 3.9: std::optional, std::variant, std::string_view and std::span as safer returns and views, and their lifetime and bounds traps"
+        ],
+        "hours": 14.4,
+        "theory": 5.76,
+        "lab": 8.64,
+        "outcome": "You can use STL containers, iterators and algorithms, write function and class templates, and apply RAII.",
+        "labBrief": "Rewrite the student-record list using std::vector and std::unordered_map, add std::sort with a lambda, write a generic Stack<T>, a view-based lookup returning std::optional, and an RAII FileHandle class that closes the file even when an exception is thrown.",
+        "labId": "ADV26-033-L03",
+        "evidence": "A records.cpp using STL containers, a stack.hpp template with tests for int and std::string, a raii.cpp demo showing the destructor running, and a container-choice note.",
+        "assessment": "10-question check on containers, iterators and templates (40%); trainer inspection of Stack<T> and the RAII class (60%)."
+      },
+      {
+        "id": "ADV26-033-M04",
+        "seq": 4,
+        "title": "Smart pointers and resource management",
+        "units": [
+          "Unit 4.1: Ownership as a design question: who frees this, and when",
+          "Unit 4.2: std::unique_ptr, std::make_unique, reset, release and transferring with std::move",
+          "Unit 4.3: Move constructors and move assignment, and a moved-from object",
+          "Unit 4.4: std::shared_ptr, std::make_shared, reference counts and use_count",
+          "Unit 4.5: Reference cycles and breaking them with std::weak_ptr",
+          "Unit 4.6: Custom deleters for FILE handles and arrays, and passing smart pointers to functions",
+          "Unit 4.7: Exception safety: why a leak can happen on a throw and how RAII prevents it",
+          "Unit 4.8: Virtual functions and a virtual destructor so a unique_ptr to a base class frees a derived object; raw pointers as non-owning observers"
+        ],
+        "hours": 14.4,
+        "theory": 5.76,
+        "lab": 8.64,
+        "outcome": "You can express ownership with unique_ptr, shared_ptr and weak_ptr and use move semantics correctly.",
+        "labBrief": "Convert the linked list to use unique_ptr for next links, then build a small tree where children are owned by unique_ptr and parent links are non-owning. Add a base class with a virtual destructor, and demonstrate a shared_ptr cycle leak fixed with weak_ptr.",
+        "labId": "ADV26-033-L04",
+        "evidence": "unique_list.cpp, a tree with parent links, a cycle demo with use_count output before and after the fix, and an ownership diagram drawn by hand.",
+        "assessment": "10-question ownership check (40%); trainer viva explaining who owns each object in the tree (60%)."
+      },
+      {
+        "id": "ADV26-033-M05",
+        "seq": 5,
+        "title": "Profiling, sanitizers and automated tests",
+        "units": [
+          "Unit 5.1: GDB: compile with -g, break, run, next, step, print, backtrace and watch",
+          "Unit 5.2: AddressSanitizer and UndefinedBehaviorSanitizer reports: reading the stack trace and the shadow-memory summary",
+          "Unit 5.3: Valgrind memcheck output and reading definitely lost versus still reachable",
+          "Unit 5.4: Measuring before changing: timing with std::chrono and the effect of optimisation flags",
+          "Unit 5.5: Profiling with perf or gprof, reading a flat profile and finding the hot function",
+          "Unit 5.6: Compiler warnings, a static analyser such as clang-tidy, and Core Guidelines profiles for type, bounds and lifetime",
+          "Unit 5.7: Automated tests with Catch2, GoogleTest or plain assert: normal, boundary, empty and invalid inputs, and a regression test per bug",
+          "Unit 5.8: Using an AI assistant to explain a sanitizer report or a warning, and checking its suggestion by recompiling"
+        ],
+        "hours": 12.8,
+        "theory": 5.12,
+        "lab": 7.68,
+        "outcome": "You can find faults with GDB, sanitizers and a profiler, and write automated tests that guard the fixes.",
+        "labBrief": "Take a provided C++ program with a crash, a leak and a slow loop. Find each with GDB, a sanitizer and a profiler, clear the compiler and static-analysis warnings, fix them, write a regression test per bug, and record before and after timings.",
+        "labId": "ADV26-033-L05",
+        "evidence": "A bug log with symptom, tool, cause and fix for three faults, a warning-clean build log, a tests file with at least eight tests, a before and after timing table, and one AI explanation note with your verdict.",
+        "assessment": "Timed debugging task on an unseen program (40%); quality of tests and bug log (40%); AI note showing real checking (20%)."
+      },
+      {
+        "id": "ADV26-033-M06",
+        "seq": 6,
+        "title": "Performance-oriented C++ project",
+        "units": [
+          "Unit 6.1: Turning a written brief into requirements, data structures, class list and a test plan",
+          "Unit 6.2: Project layout: headers and sources, a Makefile or CMake file with warnings and sanitizer flags",
+          "Unit 6.3: Building a first working version with tests before optimising",
+          "Unit 6.4: Profiling-led optimisation: one measured change at a time and keeping the result correct",
+          "Unit 6.5: Cache-friendly data: contiguous storage versus node-based containers",
+          "Unit 6.6: Technical README: purpose, build and run, results table, tests and known limits",
+          "Unit 6.7: Git history with clear commits, a peer code review with a checklist, and a five-minute demo with viva questions"
+        ],
+        "hours": 12.8,
+        "theory": 5.12,
+        "lab": 7.68,
+        "outcome": "You can design, build, test, measure and present a performance-oriented C++ project with a technical README.",
+        "labBrief": "Build a word-frequency and top-k tool for a large synthetic text file. Compare two data structures, profile the slower version, make one measured improvement, keep tests passing and sanitizer-clean, and review one classmate's code with a checklist.",
+        "labId": "ADV26-033-L06",
+        "evidence": "A project folder with source, tests, build file, synthetic data generator, a README with a before and after results table, and a Git log of at least five commits.",
+        "assessment": "Working project against requirements (50%); tests, sanitizer-clean run and measurements (30%); five-minute demo and explanation (20%)."
+      }
+    ],
+    "labs": [
+      {
+        "id": "ADV26-033-L01",
+        "module": 1,
+        "title": "Pointer traces and a safe string buffer",
+        "brief": "Trace ten pointer programs by hand, then write a C dynamic string-buffer module that allocates, grows with realloc, copies and frees. Fix a faulty version using AddressSanitizer reports.",
+        "evidence": "A trace sheet, buffer.c with tests, the faulty and fixed versions and sanitizer reports before and after.",
+        "tools": "GCC or Clang with -fsanitize=address, an editor and a terminal on Linux or WSL.",
+        "rubric": "Correct fixes and clean run 40%; pointer traces 25%; tests and checks of allocation results 20%; explanation 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-033-L02",
+        "module": 2,
+        "title": "Linked list and hash table",
+        "brief": "Implement a singly linked list of student records with insert, search, delete and free-all, then a chaining hash table. Test empty, single-node, duplicate and colliding-key cases under a sanitizer.",
+        "evidence": "list.c, hashtable.c, a test driver and a table of test cases with expected and actual results.",
+        "tools": "GCC or Clang, AddressSanitizer, GDB, an editor and a terminal; the student data is synthetic.",
+        "rubric": "Correct operations 40%; edge-case tests 25%; no leaks or invalid access 20%; explanation 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-033-L03",
+        "module": 3,
+        "title": "STL, templates and RAII",
+        "brief": "Rewrite the records with std::vector and std::unordered_map, sort with a lambda, write a Stack<T> template, a span and optional lookup, and build an RAII file handle that closes on a thrown exception.",
+        "evidence": "records.cpp, stack.hpp with tests, raii.cpp showing destructor output and a container-choice note.",
+        "tools": "A current C++ compiler, an editor, a terminal and AddressSanitizer.",
+        "rubric": "Correct programs 35%; template and RAII design 30%; container choices explained 20%; code clarity 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-033-L04",
+        "module": 4,
+        "title": "Ownership with smart pointers",
+        "brief": "Convert the list to unique_ptr links, build a tree with owning children and non-owning parents, add a base class with a virtual destructor, and show a shared_ptr cycle leak fixed with weak_ptr.",
+        "evidence": "unique_list.cpp, tree.cpp, cycle_demo.cpp with use_count output and a hand-drawn ownership diagram.",
+        "tools": "A current C++ compiler, AddressSanitizer or Valgrind, an editor and a terminal.",
+        "rubric": "No leaks and correct moves 40%; ownership design 25%; cycle demo and fix 20%; diagram and explanation 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-033-L05",
+        "module": 5,
+        "title": "Debugging, profiling and tests",
+        "brief": "Find a crash, a leak and a slow loop using GDB, a sanitizer and a profiler, clear compiler and static-analysis warnings, fix each, add a regression test per bug and record before and after timings.",
+        "evidence": "A bug log, a test file with at least eight tests, a timing table and an AI explanation note with your verdict.",
+        "tools": "GDB, AddressSanitizer, Valgrind or perf where available, a static analyser such as clang-tidy, a test framework or assert, and a free AI assistant with no private code.",
+        "rubric": "Faults found and fixed 35%; tests and regression cases 30%; measurements 20%; checked AI note 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-033-L06",
+        "module": 6,
+        "title": "Word-frequency performance tool",
+        "brief": "Build a word-frequency and top-k tool for a synthetic text file, compare two data structures, profile and make one measured improvement while keeping tests passing.",
+        "evidence": "Source, tests, build file, data generator, results table, a Git log of at least three commits and a short written peer review of a classmate's code.",
+        "tools": "A current C++ compiler, a profiler, sanitizers, Git, an editor and a terminal.",
+        "rubric": "Correct output 35%; measured comparison 25%; tests and sanitizer-clean run 25%; Git and notes 15%",
+        "submission": "Individual assessment, evidence upload",
+        "status": "Proposed; trainer to prepare actual files",
+        "capstone": false
+      },
+      {
+        "id": "ADV26-033-CAPSTONE",
+        "module": 7,
+        "title": "Performance-oriented word-frequency tool portfolio project",
+        "brief": "Deliver the word-frequency tool as one tested C++ application with safe ownership, a chosen data structure, a profiling-led improvement, a README with results, Git history and a live demonstration.",
+        "evidence": "The final project folder, test and sanitizer output, a README with a before and after table, the Git log and a five-minute demo.",
+        "tools": "A current C++ compiler, GDB, a sanitizer, a profiler, Git, a test framework or assert, and optionally an AI assistant used only for checked review.",
+        "rubric": "Working features and correct output 30%; tests and sanitizer-clean run 20%; ownership and code quality 20%; performance evidence and README 15%; demo and viva 15%",
+        "submission": "Project artefacts + viva + trainer sign-off",
+        "status": "Proposed; trainer to prepare rubric and sample data",
+        "capstone": true
+      }
+    ],
+    "framework": {
+      "weeklyLabsPct": 25,
+      "knowledgePct": 20,
+      "assignmentsPct": 25,
+      "capstonePct": 30,
+      "passing": "70% suggested (a separate threshold only where explicitly approved for this course); practical evidence mandatory",
+      "capstoneOutput": "Working tested software application with source code and technical README",
+      "rubricFocus": "Code quality, security, testing and demonstration",
+      "trainer": "Industry software engineer",
+      "certification": "Institute certificate only; external/vendor certification separate"
+    },
+    "reviewActions": [
+      {
+        "action": "Validate lesson scope, trainer capacity, software licences and original assessments before publication.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm the skeleton-driven order: the question bank places stack/queue in week 4, binary search and complexity in week 5 and function templates and container choice in week 6, so those topics were placed there.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Check which compiler, C++ standard mode, Linux or WSL setup, Valgrind and perf availability the lab machines have; the text says 'current release' and avoids version numbers.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Decide the test framework (Catch2, GoogleTest or plain assert) and whether learners may install it offline.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Confirm the AI assistant policy (free tool, no private code, minors' use and parental consent for school learners) before publishing.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Validate that 80 hours is enough to cover the six modules, and that week 3 and week 5 are not overloaded for school learners.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Changed because of the benchmark: hash tables moved to week 3 and trees to week 4; added secure C copying, views (optional, span), virtual destructors, static analysis, Makefile or CMake and peer review inside the same hours.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Benchmark hours and weeks advice NOT applied (the institute decides): keep 80 hours; 8-week standard, 10-week weekend and 4-week intensive paces; concurrency, coroutines, ranges and concepts left out on purpose.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Weeks 5 and 6 now carry several short read-and-use items; check pacing for school learners and that clang-tidy and Makefile or CMake are installed on lab machines.",
+        "status": "Academic review pending",
+        "priority": "Medium",
+        "responsible": "Trainer/Academic Lead"
+      },
+      {
+        "action": "Add a short build/debug/ownership diagnostic and a C-to-C++ bridge where needed. Fix the compiler standard and toolchain in the lab sheet; compare profiles on identical inputs with a correctness check.",
+        "status": "Draft revision prepared; academic acceptance evidence required",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "NEEDS-EXPERT: choose the C and C++ language standards to teach and put an explicit -std= flag in every compile line and the Makefile. GCC 15 changes the default C dialect to C23, so the same lab can behave differently on a trainer machine with an older GCC.",
+        "status": "NEEDS-EXPERT",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "Owner decision: perf is Linux-only, so Windows learners need WSL. Confirm whether perf is acceptable or gprof is the fallback, and set the batch cap (suggested 20) and trainer hours.",
+        "status": "Owner decision pending",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      },
+      {
+        "action": "Owner decision: make the C++ bridge a named course or a week-1 diagnostic only. Weeks 3 to 6 need C++ (classes, templates, span, optional, move semantics).",
+        "status": "Owner decision pending",
+        "priority": "Medium",
+        "responsible": "Academic Head and subject trainer"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "std::unique_ptr (cppreference)",
+      "url": "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "AddressSanitizer (Google sanitizers project)",
+      "url": "https://github.com/google/sanitizers/wiki/AddressSanitizer",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "C++ Core Guidelines (isocpp.github.io)",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "CISA: The Case for Memory Safe Roadmaps (alert page, 6 Dec 2023)",
+      "url": "https://cisa.gov/news-events/alerts/2023/12/06/cisa-releases-joint-guide-software-manufacturers-case-memory-safe-roadmaps",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "NQR qualification file: Software Product Developer (NASSCOM)",
+      "url": "https://nqr.gov.in/qualification/file/Qfile_Software%20Product%20Developer.pdf",
+      "checked": "2026-10-14"
+    }
+  ]
+}

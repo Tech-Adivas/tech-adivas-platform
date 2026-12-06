@@ -1,0 +1,11 @@
+# Approved course design and Studio merge — 15 October 2026
+
+User approved deployment, then requested removal of the hero gap and a redesigned private-curriculum access screen. Programme-at-a-Glance is now a compact full-width facts bar below the introduction; the private access page has a branded responsive card, sign-in link preserving the return path, enrolment guidance, and shared navigation. Public Syllabus Overview, Skill Trial, samples and weekly concepts are retained; detailed teaching content is server-protected for authorised academic staff, assigned trainers and active enrolled learners.
+
+Merge committed through the application’s permission, optimistic-concurrency, archival, save and submit services inside one database transaction. Author: existing academic requestor account; no approval or publication performed. Existing live content remained published. All 25 diploma programmes were excluded, including the existing ADSE review. Three conflicts on the published 2D/3D course were resolved by retaining its custom project/rubric/structure and appending only the revised practical checks.
+
+37 non-diploma targets processed: 35 newly submitted, one already-current review retained (36 under review), one already-current publication retained (Tally Prime + GST). Merge execution adivas-school-migrate-cclq9 logged RESULT committed 37. Independent readback adivas-school-migrate-4g82v confirmed 37 bodies matching the approved merge hashes, with no mismatches. Backup 1792050711017 successful. Detailed version IDs saved in the user-facing curriculum-merge-confirmation.json artifact.
+
+Verification: prior complete suite 502 passed; TypeScript and both access/public-projection tests passed after presentation refinements. Browser verified spacing and access-card layout locally. Final candidate smoke adivas-school-smoke-xb864: four explicit PASS assertions for public projection, anonymous detailed-curriculum denial, seven AI course pages and anonymous Studio denial.
+
+Build dd3cfa88-4d4f-4bb8-9b12-661bcb89074f SUCCESS. Image sha256:7533cebf0f4adc2d01dbf74f58517da4ca2fa76d8db432e88749147f7a9ed603. Approved school revision adivas-education-00088-lin; previous 00086-huy. Only the school service and school smoke image changed in this deployment. No corporate deployment or fee changes.

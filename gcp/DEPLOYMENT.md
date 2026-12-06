@@ -1,12 +1,12 @@
 # Tech Adivas and ADIVAS LMS — GCP deployment guide
 
-Prepared 11 October 2026 — Responsive spacing and sign-in correction release. This is a deployment package and review release, not a certification of production readiness. No GCP resources have been created or billed.
+Prepared 11 October 2026. This is a deployment package and review release, not a certification of production readiness. No GCP resources have been created or billed.
 
 ## What is ready to review
 
-The corporate website is at `/` and `/services`. Education has a separate identity, navigation and journey at `/school`. The authenticated LMS is at `/learn`, and the Admin and Staff dashboard is at `/admin`. The private company inbox is at `/business/enquiries`; institute staff cannot access it.
+The corporate website is at `/` and `/services`. Education has a separate identity, navigation and journey at `/school`. The authenticated LMS is at `/learn`, and the role-controlled staff workspace is at `/admin`.
 
-The catalogue contains **55 paid programmes** from `TCPS_Programme_Fees.xlsx`, version 6, dated 7 October 2026. Included projects are part of their parent programme, not additional courses. Recommended prices are server-only and visible exclusively to Admin. They are absent from public course data and Staff/Student APIs.
+The catalogue contains **55 paid programmes** from `TCPS_Programme_Fees.xlsx`, version 6, dated 7 October 2026. Included projects are part of their parent programme, not additional courses. Fees are described as recommended fees and should be confirmed by the institute.
 
 The assessment generator prepares **1,174 proposed weekly checkpoints** and three career papers. For calendar planning it assumes four teaching weeks per month and 48 per year; short resume/interview programmes receive a single checkpoint. This is a proposed calendar derived from the short curriculum, not the institute’s approved weekly syllabus. Weekly papers combine shared domain knowledge checks with topic-specific practical evidence and reflection. They need a trainer’s review for level, repetition, technical accuracy and Tamil wording. They are all drafts until an administrator publishes them.
 
@@ -16,14 +16,13 @@ Computer Basics has eight authored lesson drafts. Other courses have weekly asse
 
 ## Permission model
 
-| Role | Purpose | Assessment access | Course prices |
-|---|---|---|---|
-| Common / public | Catalogue, topics, duration, sample and enquiries; no account | None | None |
-| Student | Own enrolled lessons and released assessments | Submission receipts only | None |
-| Staff | Teaching: assigned course drafts/weekly reviews. Career guidance: assigned student career reviews | Assigned scope only; no publication or account management | None |
-| Admin | Accounts, assignments, consent, approved publication, enquiries and institute reports | All institute reports | Admin only |
+| Role | Account management | Learning access | Weekly reports | Career reports | Publication |
+|---|---|---|---|---|---|
+| Administrator | Create, edit, disable and reset accounts; record consent; assign access | Institute-wide management | All | All | Review and publish |
+| Trainer | Read identities for assigned courses | Draft lessons/papers for assigned courses | Assigned courses only | No access | Drafts; administrator publishes |
+| Counsellor | Read identities of assigned learners | Assigned counselling work | No access | Assigned learners only | Save private counselling reviews |
+| Learner | Own profile; change own password | Enrolled courses and released assessments | Receipt only | Receipt only | Submit own answers |
 
-The UI has three account roles. Existing internal `trainer` and `counsellor` codes preserve separate Staff duties; `learner` maps to Student. Common is public information, not an account role. `/school/access` explains this policy and `/learn` is the shared institute sign-in.
 A learner gets a receipt after submission. Scores, correct answers, explanations, interest totals, recommendations, submitted responses and staff reviews are not returned to learner APIs. After completion, the draft and question form cannot be reopened. Removing a staff assignment immediately removes report access. Report reads and staff changes are audited.
 
 Profile/role changes revoke sessions. Role changes clear previous enrolments and staff assignments; learner-pathway changes clear consent references.
@@ -32,15 +31,15 @@ Staff sessions last eight hours; learner sessions last seven days. Disabling an 
 
 ## Recommended GCP architecture
 
-Deploy two services from the same immutable image, with distinct route surfaces, databases and database users:
+Deploy two services from the same immutable image, with distinct route surfaces and database users:
 
 | Surface | Suggested address, subject to domain ownership | Cloud Run setting | Database permissions |
 |---|---|---|---|
-| Engineering | `techadivas.com` | `APP_SURFACE=engineering` | Independent `adivas_business` database: business enquiries, company-admin authentication and limits |
-| Education/custom LMS | `school.techadivas.com` | `APP_SURFACE=education` | Independent `adivas` database: LMS application tables; no schema changes |
+| Engineering | `techadivas.com` | `APP_SURFACE=engineering` | Insert business enquiries; operate rate-limit records |
+| Education/LMS | `learn.techadivas.com` | `APP_SURFACE=education` | LMS application tables; no schema changes |
 | Migration job | No public address | Job, one task | Schema owner, isolated from web services |
 
-`gcp/proxy.ts.in` becomes `proxy.ts` in the exported app. It sends visitors to the correct business, redirects the education root to `/school`, and blocks LMS API access on the engineering surface. The engineering portal handler accepts business enquiries and company-admin login/logout/password operations only. It rejects learner/institute account management and all LMS APIs. The education surface rejects engineering enquiries and the business inbox. Use separate service accounts, passwords and databases. Never point the engineering service at the education database.
+The root `proxy.ts` is exported as is. It sends visitors to the correct business, redirects the education root to `/school`, and blocks LMS API access on the engineering surface. The engineering portal handler accepts business enquiries only. Use separate service accounts and passwords; a shared database does not require sharing database privileges.
 
 Use Cloud SQL for PostgreSQL, Secret Manager, Artifact Registry, Cloud Build and Cloud Run. Cloud Run’s writable filesystem is ephemeral, so learner data must stay in Cloud SQL. No upload feature is included in this release; add private Cloud Storage with scoped access and malware scanning if uploads are introduced.
 
@@ -109,7 +108,6 @@ gcloud sql instances create "$LMS_SQL" \
   --connector-enforcement=REQUIRED
 
 gcloud sql databases create adivas --instance="$LMS_SQL"
-gcloud sql databases create adivas_business --instance="$LMS_SQL"
 gcloud sql users set-password postgres --instance="$LMS_SQL" --prompt-for-password
 
 gcloud sql instances describe "$LMS_SQL" --format='value(connectionName)'
@@ -132,16 +130,8 @@ CREATE ROLE adivas_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
 
 CREATE ROLE adivas_engineering LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
 \password adivas_engineering
-REVOKE CONNECT ON DATABASE adivas FROM PUBLIC;
-GRANT CONNECT ON DATABASE adivas TO adivas_app;
-GRANT USAGE ON SCHEMA public TO adivas_app;
-
-REVOKE CONNECT ON DATABASE adivas_business FROM PUBLIC;
-GRANT CONNECT ON DATABASE adivas_business TO adivas_migrator, adivas_engineering;
-\connect adivas_business
-REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-GRANT USAGE, CREATE ON SCHEMA public TO adivas_migrator;
-GRANT USAGE ON SCHEMA public TO adivas_engineering;
+GRANT CONNECT ON DATABASE adivas TO adivas_app, adivas_engineering;
+GRANT USAGE ON SCHEMA public TO adivas_app, adivas_engineering;
 ```
 
 Save the three matching passwords into Secret Manager as `adivas-migration-db`, `adivas-app-db` and `adivas-engineering-db`. Use the console or hidden-input commands. Example for one secret:
@@ -181,10 +171,6 @@ gcloud run jobs deploy adivas-migrate \
   --tasks=1 --max-retries=0
 
 gcloud run jobs execute adivas-migrate --region="$LMS_REGION" --wait
-
-# Override only this execution; keep later migrations aimed at education.
-gcloud run jobs execute adivas-migrate --region="$LMS_REGION" \
-  --update-env-vars=PGDATABASE=adivas_business --wait
 ```
 
 The migration job runs in a transaction, takes a PostgreSQL advisory lock and records a checksum. Applied migrations cannot silently change. It creates schema only. Account creation and course initialization happen separately. Web requests never create tables.
@@ -193,20 +179,18 @@ After successful migration, connect as `adivas_migrator` (the table owner) and g
 
 ```sql
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO adivas_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO adivas_app;   -- counters (the audit table's "seq"); without this every audit write fails. Migration 052 also grants it.
 REVOKE ALL ON schema_migrations FROM adivas_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE adivas_migrator IN SCHEMA public
   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO adivas_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE adivas_migrator IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO adivas_app;
 
--- Switch to the separate company database before granting company permissions.
-\connect adivas_business
-GRANT SELECT, INSERT ON enquiries TO adivas_engineering;
-GRANT SELECT, UPDATE ON students TO adivas_engineering;
-GRANT SELECT, INSERT, DELETE ON sessions TO adivas_engineering;
+GRANT INSERT ON enquiries TO adivas_engineering;
 GRANT SELECT, INSERT, UPDATE, DELETE ON limits TO adivas_engineering;
-GRANT INSERT ON audit TO adivas_engineering;
 ```
 
-Keep future migration metadata tables outside the application grants. The engineering user can read/update company-admin accounts and operate their sessions in `adivas_business`. It cannot connect to the education database and receives no grants on assessment definitions, answers or reports. The schema is shared for maintenance, but the business database contains no institute accounts or teaching records.
+Keep future migration metadata tables outside the application grants. The engineering user receives no access to accounts, sessions, answers or reports.
 
 ### 5. Bootstrap the first administrator
 
@@ -229,26 +213,6 @@ gcloud run jobs execute adivas-bootstrap --region="$LMS_REGION" --wait
 ```
 
 The job does not print passwords and does not overwrite an existing account. Sign in at `/learn`, replace the temporary password and open `/admin`. Remove the bootstrap job and its secret-access grant after successful setup. Keep the migration account out of the web-service configuration.
-
-Create a different initial password secret `adivas-initial-business-admin` for the company owner, then bootstrap the engineering account in the separate company database:
-
-```bash
-gcloud secrets add-iam-policy-binding adivas-initial-business-admin \
-  --member="serviceAccount:$LMS_JOB_SA" --role=roles/secretmanager.secretAccessor
-
-gcloud run jobs deploy adivas-business-bootstrap \
-  --image="$LMS_IMAGE" --region="$LMS_REGION" \
-  --service-account="$LMS_JOB_SA" \
-  --set-cloudsql-instances="$LMS_CONNECTION" \
-  --set-env-vars="PGHOST=/cloudsql/$LMS_CONNECTION,PGUSER=adivas_migrator,PGDATABASE=adivas_business,ADMIN_EMAIL=YOUR_COMPANY_ADMIN_EMAIL,ADMIN_NAME=Company administrator" \
-  --set-secrets="PGPASSWORD=adivas-migration-db:1,ADMIN_PASSWORD=adivas-initial-business-admin:1" \
-  --command=node --args=gcp/scripts/db-job.mjs,bootstrap-admin \
-  --tasks=1 --max-retries=0
-
-gcloud run jobs execute adivas-business-bootstrap --region="$LMS_REGION" --wait
-```
-
-Visit `/business/enquiries` on the engineering service, sign in, replace the temporary password and open the business inbox. Remove that bootstrap job and secret-access grant after setup. Company accounts must be managed by the authorised migration/operations process; the institute account-management screen has no access to them.
 
 ### 6. Deploy a restricted staging service
 
@@ -274,7 +238,7 @@ At a minimum, test real browser sign-in, Origin/CSRF behaviour on the actual hos
 3. Review the teaching calendar with the institute. Review individual papers, Tamil wording, expected answers and practical rubrics; save edits.
 4. Publish each approved paper. Publication fixes its question version. Use “Make a revised draft” to correct or extend a published paper, then archive the old paper before publishing its replacement. Existing reports retain their original question snapshot and expected answers.
 5. Review/publish the eight Computer Basics lessons and author the lessons for other courses.
-6. Create Student, Staff and Admin accounts. Choose Teaching or Career guidance for Staff, then assign their courses or students. Share temporary passwords privately.
+6. Create learners, trainers and counsellors with the correct roles. Share temporary passwords privately.
 7. Assign learner course enrolments and start dates; assign trainers to courses and counsellors to learners.
 8. For school career assessment, record the approved consent reference and date. Verify the institute’s actual guardian/consent process before collecting minors’ answers.
 9. Use synthetic accounts to run a school, college and professional career assessment plus weekly assessment. Confirm that learners see receipts only and that staff reviews never appear in learner responses.
@@ -285,7 +249,7 @@ Career paper publication is a content-use decision. It does not validate the sur
 
 Use an external HTTPS load balancer with serverless NEGs, managed certificates and host routing. This is the recommended route for the Mumbai region and for Cloud Armor; Cloud Run’s direct domain mapping availability is region-dependent.
 
-Route `techadivas.com` to an engineering service and `school.techadivas.com` to the ADIVAS website/custom portal. Reserve `learn.techadivas.com` for the separate Moodle service described below. Confirm ownership and DNS records before configuring certificates. Configure `ENGINEERING_URL` and `EDUCATION_URL` with the final HTTPS origins. Set `SITE_URL` when building/serving metadata for your domain.
+Route `techadivas.com` to an engineering service and `learn.techadivas.com` to an education service. Confirm ownership and DNS records before configuring certificates. Configure `ENGINEERING_URL` and `EDUCATION_URL` with the final HTTPS origins. Set `SITE_URL` when building/serving metadata for your domain.
 
 Deploy two services using the staging command as a starting point:
 
@@ -294,7 +258,6 @@ Deploy two services using the staging command as a starting point:
 | Service account | `adivas-engineering` | `adivas-education` |
 | `APP_SURFACE` | `engineering` | `education` |
 | `PGUSER` | `adivas_engineering` | `adivas_app` |
-| `PGDATABASE` | `adivas_business` | `adivas` |
 | `PGPASSWORD` secret | `adivas-engineering-db:1` | `adivas-app-db:1` |
 | `ENGINEERING_URL` | Final engineering HTTPS origin | Final engineering HTTPS origin |
 | `EDUCATION_URL` | Final education HTTPS origin | Final education HTTPS origin |
@@ -312,7 +275,7 @@ Choose maximum instances and pool size together. With three instances and five p
 - Approve a written learner-data retention/deletion policy and implement it. This release cleans up expired sessions and old rate-limit records only; it does not automatically delete learner records or assessment reports. Schedule `db-job.mjs cleanup` through a Cloud Run job/Cloud Scheduler if desired.
 - Add staff MFA/SSO before a real institute launch. The present independent account login is password-based; MFA and recovery-factor management are not implemented. Do not treat IAP on staging as learner or staff MFA in a public production service.
 - Complete browser/accessibility review, load tests at expected class sizes, PostgreSQL adapter/Cloud SQL end-to-end tests, external security review, and recovery exercises. Approve the content with trainers and the guidance method with counsellors.
-- Assign an owner for business enquiries at `/business/enquiries` and institute enquiries in `/admin`, and approve account recovery procedures. Messages are stored for review; no email/SMS delivery is configured.
+- Decide who receives enquiries and handles account recovery. Messages are stored for review; no email/SMS delivery is configured.
 - Scale beyond one institute by adding an explicit tenant model and testing tenant isolation. This release is designed for one institute, not a multi-tenant SaaS service.
 - Add pagination/export/search for larger institutes. The staff account view currently lists the latest 500 accounts, recent reports/enquiries 200/100 and the audit view the latest 100 events. Older data stays in the database; large-scale reporting is not complete.
 - Confirm policy wording, institutional consent records and permissions for collecting school learner data with the responsible institute owner. The software is not a legal compliance certification.
@@ -335,9 +298,3 @@ The build and automated verification record is in `gcp/VERIFICATION.md`. The cur
 - OWASP: [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) and [password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 - O*NET: [Interest Profiler](https://www.onetcenter.org/IP.html) and [technical manual](https://www.onetcenter.org/reports/IP_Manual.html)
 - Moodle: [Roles and context](https://docs.moodle.org/501/en/Roles) and [quiz review settings](https://docs.moodle.org/501/en/Quiz_admin_settings)
-
-## Moodle integration
-
-Moodle is not part of this Node deployment package and is not integrated today. Reserve `learn.techadivas.com` for a separate Moodle PHP service. Follow `docs/MOODLE-INTEGRATION.md` for the role mapping, server-to-server enrolment synchronization, receipt-only review/gradebook/API policy, GCP hosting and staged course cutover. Keep prices and counselling in private ADIVAS administration. Do not run both assessment engines actively for the same migrated course.
-
-The version 8 responsive correction record is in `docs/RESPONSIVE-REVIEW.md`. It includes the reported screenshot defects, implemented fixes, static/rendering checks and outstanding browser/device acceptance. Automated assertion counts are not a production-readiness certificate.

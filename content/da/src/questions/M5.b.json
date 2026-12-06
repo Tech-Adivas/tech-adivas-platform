@@ -1,0 +1,947 @@
+[
+ {
+  "lessonRef": "M5-L10",
+  "style": "concept",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Row context in a calculated column",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "A calculated column is added to the Sales table with the formula below. In which context does DAX evaluate it?",
+   "scenario": "Line Amount = Sales[Quantity] * Sales[Unit Price]",
+   "options": [
+    "Filter context created by the page slicers, once for the whole table",
+    "Filter context created by the row headers of a visual",
+    "Row context: once for each row of the Sales table",
+    "Query context that looks at all rows together as one group"
+   ],
+   "explain": "A calculated column is computed row by row when the data is loaded or refreshed. For each row, Sales[Quantity] and Sales[Unit Price] mean the values in that row. This is row context. Slicers and visual headers create filter context, which belongs to measures in visuals, not to the column calculation."
+  },
+  "ta": {
+   "q": "கீழே உள்ள formula-வுடன் Sales table-இல் ஒரு calculated column சேர்க்கப்படுகிறது. DAX இதை எந்த context-இல் கணக்கிடும்?",
+   "scenario": "DAX குறியீடு:\nLine Amount = Sales[Quantity] * Sales[Unit Price]",
+   "options": [
+    "Page slicer-கள் உருவாக்கும் filter context, முழு table-க்கும் ஒரே முறை",
+    "Visual-இன் row header-கள் உருவாக்கும் filter context",
+    "Row context: Sales table-இன் ஒவ்வொரு row-க்கும் தனித்தனியாக",
+    "எல்லா row-களையும் ஒரே குழுவாகப் பார்க்கும் query context"
+   ],
+   "explain": "Calculated column data load அல்லது refresh ஆகும்போது ஒவ்வொரு row-க்கும் தனித்தனியாகக் கணக்கிடப்படும். ஒவ்வொரு row-இலும் Sales[Quantity], Sales[Unit Price] என்பது அந்த row-இன் மதிப்புகளே. இதுதான் row context. Slicer, visual header ஆகியவை filter context-ஐ உருவாக்கும்; அது visual-இல் உள்ள measure-களுக்கு உரியது."
+  }
+ },
+ {
+  "lessonRef": "M5-L10",
+  "style": "scenario",
+  "tier": "college",
+  "type": "multi",
+  "skill": "Sources of filter context in a matrix cell",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": [
+   0,
+   1,
+   2
+  ],
+  "en": {
+   "q": "Select all that apply. Which filters are part of the filter context of the Madurai / 2025 cell?",
+   "scenario": "Matrix: rows = Branches[Branch Name], columns = Calendar[Year], value = [Total Sales].\nA slicer on Products[Category] is set to Electronics. No other slicer is used.",
+   "options": [
+    "Branches[Branch Name] = Madurai (from the row header)",
+    "Calendar[Year] = 2025 (from the column header)",
+    "Products[Category] = Electronics (from the slicer)",
+    "Customers[Segment] = Retail (no slicer is set for it)",
+    "A row context over every row of Sales"
+   ],
+   "explain": "Each cell gets one filter per row header, column header and slicer or filter pane selection. So Branch, Year and Category all apply. Segment is not filtered because nothing selects it. The measure runs under filter context; a row context exists only when an iterator or calculated column creates one."
+  },
+  "ta": {
+   "q": "பொருந்துவன அனைத்தையும் தேர்வு செய்க. Madurai / 2025 cell-இன் filter context-இல் எந்த filter-கள் உள்ளன?",
+   "scenario": "Matrix: rows = Branches[Branch Name], columns = Calendar[Year], value = [Total Sales].\nProducts[Category] slicer-இல் Electronics தேர்வு செய்யப்பட்டுள்ளது. வேறு slicer இல்லை.",
+   "options": [
+    "Branches[Branch Name] = Madurai (row header-இலிருந்து)",
+    "Calendar[Year] = 2025 (column header-இலிருந்து)",
+    "Products[Category] = Electronics (slicer-இலிருந்து)",
+    "Customers[Segment] = Retail (இதற்கு slicer தேர்வு இல்லை)",
+    "Sales-இன் ஒவ்வொரு row-க்கும் row context"
+   ],
+   "explain": "ஒவ்வொரு cell-க்கும் row header, column header, slicer அல்லது filter pane தேர்வு ஆகியவை தரும் filter-கள் சேரும். எனவே Branch, Year, Category மூன்றும் பொருந்தும். Segment-ஐ யாரும் தேர்வு செய்யவில்லை, எனவே filter இல்லை. Measure filter context-இல் இயங்கும்; iterator அல்லது calculated column மட்டுமே row context-ஐ உருவாக்கும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L10",
+  "style": "matching",
+  "tier": "college",
+  "type": "match",
+  "skill": "Row context vs filter context terms",
+  "difficulty": 1,
+  "marks": 1,
+  "en": {
+   "q": "Match each item with what it does in DAX.",
+   "pairs": [
+    {
+     "l": "Calculated column",
+     "r": "Evaluated once per row, with row context"
+    },
+    {
+     "l": "Measure in a matrix cell",
+     "r": "Evaluated under the filter context of that cell"
+    },
+    {
+     "l": "SUMX over Sales",
+     "r": "Creates a row context for each Sales row while it adds up"
+    },
+    {
+     "l": "Slicer selection",
+     "r": "Adds a filter to the filter context"
+    }
+   ],
+   "explain": "Calculated columns and iterators such as SUMX create row context. Measures in visuals use filter context, which slicers and row or column headers feed."
+  },
+  "ta": {
+   "q": "ஒவ்வொன்றையும் DAX-இல் அது செய்வதுடன் பொருத்துக.",
+   "pairs": [
+    {
+     "l": "Calculated column",
+     "r": "ஒவ்வொரு row-க்கும் ஒரு முறை, row context-உடன் கணக்கிடப்படும்"
+    },
+    {
+     "l": "Matrix cell-இல் உள்ள measure",
+     "r": "அந்த cell-இன் filter context-இல் கணக்கிடப்படும்"
+    },
+    {
+     "l": "Sales மீது SUMX",
+     "r": "கூட்டும்போது ஒவ்வொரு Sales row-க்கும் row context உருவாக்கும்"
+    },
+    {
+     "l": "Slicer தேர்வு",
+     "r": "Filter context-இல் ஒரு filter-ஐச் சேர்க்கும்"
+    }
+   ],
+   "explain": "Calculated column, SUMX போன்ற iterator-கள் row context-ஐ உருவாக்கும். Visual-இல் உள்ள measure filter context-இல் இயங்கும்; slicer, row/column header ஆகியவை அதற்கு filter தரும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L11",
+  "style": "dax_troubleshooting",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "CALCULATE overriding a filter on the same column",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 1,
+  "en": {
+   "q": "A matrix has Calendar[Year] on rows (2024 and 2025) and this measure as the value. Both rows show the 2025 figure. Why?",
+   "scenario": "Sales 2025 =\nCALCULATE (\n    [Total Sales],\n    Calendar[Year] = 2025\n)",
+   "options": [
+    "The relationship between Sales and Calendar is inactive, so Calendar never filters Sales.",
+    "The Year = 2025 filter replaces the Year filter coming from the row header, so every row is forced to 2025.",
+    "A boolean filter must be written inside FILTER, otherwise CALCULATE ignores the row header.",
+    "[Total Sales] is a measure, and a measure inside CALCULATE ignores all filters."
+   ],
+   "explain": "A filter argument on a column replaces any existing filter on that same column. The row header sets Year = 2024, CALCULATE overwrites it with 2025, so every row returns 2025. Other columns keep their filters. The relationship is active, a boolean argument is valid, and measures are not exempt from filters."
+  },
+  "ta": {
+   "q": "ஒரு matrix-இல் Calendar[Year] rows-இல் (2024, 2025) உள்ளது; மதிப்பாக இந்த measure உள்ளது. இரண்டு rows-உம் 2025 எண்ணையே காட்டுகின்றன. ஏன்?",
+   "scenario": "DAX குறியீடு:\nSales 2025 =\nCALCULATE (\n    [Total Sales],\n    Calendar[Year] = 2025\n)",
+   "options": [
+    "Sales-Calendar relationship inactive ஆக உள்ளது, எனவே Calendar, Sales-ஐ filter செய்யாது.",
+    "Year = 2025 filter, row header தரும் Year filter-ஐ மாற்றிவிடுகிறது; அதனால் எல்லா row-உம் 2025 ஆகிறது.",
+    "Boolean filter-ஐ FILTER-க்குள் எழுத வேண்டும்; இல்லையெனில் CALCULATE row header-ஐ புறக்கணிக்கும்.",
+    "[Total Sales] ஒரு measure; CALCULATE-க்குள் உள்ள measure எல்லா filter-களையும் புறக்கணிக்கும்."
+   ],
+   "explain": "ஒரு column மீது தரும் filter argument, அதே column-இல் ஏற்கனவே உள்ள filter-ஐ மாற்றிவிடும். Row header Year = 2024 என வைக்கிறது; CALCULATE அதை 2025 ஆக மாற்றுகிறது, எனவே எல்லா row-உம் 2025. வேறு column-களின் filter-கள் அப்படியே இருக்கும். Relationship active; boolean argument செல்லுபடியாகும்; measure-க்கும் filter பொருந்தும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L11",
+  "style": "matching",
+  "tier": "professional",
+  "type": "match",
+  "skill": "ALL, REMOVEFILTERS, ALLSELECTED behaviour",
+  "difficulty": 2,
+  "marks": 1,
+  "en": {
+   "q": "Match each expression, used as a CALCULATE filter, with its behaviour.",
+   "pairs": [
+    {
+     "l": "ALL ( Calendar )",
+     "r": "Clears every filter on all columns of Calendar"
+    },
+    {
+     "l": "REMOVEFILTERS ( Calendar[Year] )",
+     "r": "Clears only the Year filter; a Month filter stays"
+    },
+    {
+     "l": "ALLSELECTED ( Branches )",
+     "r": "Removes the visual's own row and column filters but keeps outside slicers"
+    },
+    {
+     "l": "Calendar[Year] = 2025",
+     "r": "Replaces any existing Year filter with 2025"
+    }
+   ],
+   "explain": "ALL and REMOVEFILTERS clear filters on what you name (a whole table or a single column). ALLSELECTED keeps the filters that come from outside the visual, such as slicers. A boolean argument replaces the filter on its own column only."
+  },
+  "ta": {
+   "q": "CALCULATE-இல் filter ஆகப் பயன்படும் ஒவ்வொரு expression-ஐயும் அதன் செயலுடன் பொருத்துக.",
+   "pairs": [
+    {
+     "l": "ALL ( Calendar )",
+     "r": "Calendar-இன் எல்லா column-களிலும் உள்ள filter-களை நீக்கும்"
+    },
+    {
+     "l": "REMOVEFILTERS ( Calendar[Year] )",
+     "r": "Year filter-ஐ மட்டும் நீக்கும்; Month filter இருக்கும்"
+    },
+    {
+     "l": "ALLSELECTED ( Branches )",
+     "r": "Visual-இன் சொந்த row/column filter-களை நீக்கி, வெளி slicer-களை வைத்திருக்கும்"
+    },
+    {
+     "l": "Calendar[Year] = 2025",
+     "r": "ஏற்கனவே உள்ள Year filter-ஐ 2025 ஆக மாற்றும்"
+    }
+   ],
+   "explain": "ALL, REMOVEFILTERS ஆகியவை நீங்கள் குறிப்பிட்டதில் (முழு table அல்லது ஒரு column) உள்ள filter-களை நீக்கும். ALLSELECTED, slicer போன்ற visual-க்கு வெளியே உள்ள filter-களை வைத்திருக்கும். Boolean argument தன் column-இன் filter-ஐ மட்டுமே மாற்றும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L11",
+  "style": "scenario",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "FILTER(ALL(table)) vs boolean filter argument",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 3,
+  "en": {
+   "q": "A page slicer selects Products[Brand] = \"TL Select\". Which statement about the two measures is correct?",
+   "scenario": "Electronics A =\nCALCULATE ( [Total Sales], Products[Category] = \"Electronics\" )\n\nElectronics B =\nCALCULATE (\n    [Total Sales],\n    FILTER ( ALL ( Products ), Products[Category] = \"Electronics\" )\n)",
+   "options": [
+    "Both return the Electronics sales of the TL Select brand only.",
+    "A ignores the Brand slicer, while B keeps it.",
+    "Both ignore the Brand slicer, because Brand and Category are in the same table.",
+    "A returns Electronics sales of TL Select only; B ignores the Brand slicer and returns Electronics sales of all brands."
+   ],
+   "explain": "The boolean argument in A replaces only the filter on Products[Category], so the Brand filter stays. In B, ALL ( Products ) removes the filters on every Products column, including Brand, and then keeps only Electronics rows. So B returns Electronics sales of all brands."
+  },
+  "ta": {
+   "q": "ஒரு page slicer Products[Brand] = \"TL Select\" எனத் தேர்ந்தெடுக்கிறது. இரண்டு measure-களைப் பற்றி எந்தக் கூற்று சரி?",
+   "scenario": "DAX குறியீடு:\nElectronics A =\nCALCULATE ( [Total Sales], Products[Category] = \"Electronics\" )\n\nElectronics B =\nCALCULATE (\n    [Total Sales],\n    FILTER ( ALL ( Products ), Products[Category] = \"Electronics\" )\n)",
+   "options": [
+    "இரண்டும் TL Select brand-இன் Electronics sales-ஐ மட்டும் தரும்.",
+    "A, Brand slicer-ஐ புறக்கணிக்கும்; B அதை வைத்திருக்கும்.",
+    "Brand, Category இரண்டும் ஒரே table என்பதால் இரண்டும் Brand slicer-ஐ புறக்கணிக்கும்.",
+    "A, TL Select-இன் Electronics sales-ஐ மட்டும் தரும்; B, Brand slicer-ஐ புறக்கணித்து எல்லா brand-களின் Electronics sales-ஐத் தரும்."
+   ],
+   "explain": "A-இல் உள்ள boolean argument Products[Category] மீதான filter-ஐ மட்டும் மாற்றும்; Brand filter அப்படியே இருக்கும். B-இல் ALL ( Products ) Products-இன் எல்லா column filter-களையும் (Brand உட்பட) நீக்கி, பின் Electronics rows-ஐ மட்டும் வைக்கும். எனவே B எல்லா brand-களின் Electronics sales-ஐத் தரும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L11",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "CALCULATE replacing a slicer filter on the same column",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 0,
+  "en": {
+   "q": "A card shows Chennai Sales. A slicer on Branches[Branch Name] has only Madurai selected and nothing else is filtered. What does the card show?",
+   "scenario": "Chennai Sales =\nCALCULATE ( [Total Sales], Branches[Branch Name] = \"Chennai\" )",
+   "options": [
+    "{{inr:branch.Chennai.sales}}",
+    "{{inr:branch.Madurai.sales}}",
+    "{{inr:all.sales}}",
+    "Blank, because the Madurai and Chennai filters conflict"
+   ],
+   "explain": "The measure sets a filter on Branches[Branch Name], and that replaces the slicer's Madurai filter on the same column. So the card shows the Chennai total. It does not add the two filters (which would be blank), and it does not ignore the filter (which would give the all-branch total)."
+  },
+  "ta": {
+   "q": "ஒரு card Chennai Sales-ஐக் காட்டுகிறது. Branches[Branch Name] slicer-இல் Madurai மட்டும் தேர்வாகியுள்ளது; வேறு filter இல்லை. Card என்ன காட்டும்?",
+   "scenario": "DAX குறியீடு:\nChennai Sales =\nCALCULATE ( [Total Sales], Branches[Branch Name] = \"Chennai\" )",
+   "options": [
+    "{{inr:branch.Chennai.sales}}",
+    "{{inr:branch.Madurai.sales}}",
+    "{{inr:all.sales}}",
+    "Blank; Madurai, Chennai filter-கள் முரண்படுகின்றன"
+   ],
+   "explain": "Measure Branches[Branch Name] மீது filter வைக்கிறது; அது slicer-இன் Madurai filter-ஐ அதே column-இல் மாற்றிவிடும். எனவே card Chennai மொத்தத்தைக் காட்டும். இரண்டு filter-களையும் சேர்க்காது (சேர்த்தால் blank), புறக்கணிக்கவும் செய்யாது (புறக்கணித்தால் எல்லா branch மொத்தம்)."
+  }
+ },
+ {
+  "lessonRef": "M5-L12",
+  "style": "dax_troubleshooting",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Calculated column needs CALCULATE for context transition",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 2,
+  "en": {
+   "q": "Every product row in this calculated column shows the same number: the total units of the whole Sales table. Which change gives units per product?",
+   "scenario": "Product Units = SUM ( Sales[Quantity] )",
+   "options": [
+    "Make the Products to Sales relationship bidirectional.",
+    "Replace SUM with SUMX ( Sales, Sales[Quantity] ) and change nothing else.",
+    "Wrap it: CALCULATE ( SUM ( Sales[Quantity] ) ), so the product row becomes a filter on Sales.",
+    "Add ALL ( Products ) inside the formula."
+   ],
+   "explain": "A row context does not filter other tables by itself, and SUM is not wrapped in CALCULATE, so it adds up all of Sales. CALCULATE triggers context transition: the current Products row becomes a filter that flows to Sales through the relationship. SUMX alone still has no filter. Relationship direction does not help, and ALL removes filters."
+  },
+  "ta": {
+   "q": "இந்த calculated column-இல் ஒவ்வொரு product row-உம் ஒரே எண்ணைக் காட்டுகிறது: முழு Sales table-இன் மொத்த units. Product வாரியான units பெற எந்த மாற்றம் உதவும்?",
+   "scenario": "DAX குறியீடு:\nProduct Units = SUM ( Sales[Quantity] )",
+   "options": [
+    "Products-Sales relationship-ஐ bidirectional ஆக்குதல்.",
+    "SUM-ஐ SUMX ( Sales, Sales[Quantity] ) ஆக மாற்றி, வேறு மாற்றம் செய்யாமல் இருத்தல்.",
+    "CALCULATE ( SUM ( Sales[Quantity] ) ) என எழுதுதல்; அப்போது product row, Sales மீது filter ஆக மாறும்.",
+    "Formula-க்குள் ALL ( Products ) சேர்த்தல்."
+   ],
+   "explain": "Row context தானாக மற்ற table-களை filter செய்யாது; SUM, CALCULATE-க்குள் இல்லை, எனவே Sales முழுவதையும் கூட்டுகிறது. CALCULATE context transition-ஐ நிகழ்த்தும்: தற்போதைய Products row, relationship வழியாக Sales மீது filter ஆகும். SUMX மட்டும் இருந்தால் filter இல்லை. Relationship திசை உதவாது; ALL filter-ஐ நீக்கும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L12",
+  "style": "ordering",
+  "tier": "professional",
+  "type": "sequence",
+  "skill": "Order of evaluation in context transition",
+  "difficulty": 2,
+  "marks": 1,
+  "en": {
+   "q": "Put the steps in the order DAX performs them for this measure.",
+   "scenario": "Avg Product Sales =\nAVERAGEX ( Products, [Total Sales] )",
+   "items": [
+    "AVERAGEX steps through the Products table and creates a row context for one product.",
+    "The reference [Total Sales] acts as if wrapped in CALCULATE, so the current product row becomes a filter.",
+    "That filter flows through the relationship to the Sales table.",
+    "Total Sales is calculated on the Sales rows left for that product.",
+    "AVERAGEX takes the average of the per-product results."
+   ],
+   "explain": "The iterator supplies the row context, the measure reference converts it into a filter (context transition), the filter reaches Sales, the measure is calculated, and only after all products are done does AVERAGEX average the results."
+  },
+  "ta": {
+   "q": "இந்த measure-க்கு DAX செய்யும் படிகளை சரியான வரிசையில் அடுக்குக.",
+   "scenario": "DAX குறியீடு:\nAvg Product Sales =\nAVERAGEX ( Products, [Total Sales] )",
+   "items": [
+    "AVERAGEX, Products table-ஐ ஒவ்வொன்றாகக் கடந்து, ஒரு product-க்கு row context உருவாக்கும்.",
+    "[Total Sales] என்ற reference CALCULATE-க்குள் இருப்பது போல இயங்கும்; தற்போதைய product row ஒரு filter ஆகும்.",
+    "அந்த filter relationship வழியாக Sales table-ஐ அடையும்.",
+    "அந்த product-க்கு மிச்சமுள்ள Sales rows மீது Total Sales கணக்கிடப்படும்.",
+    "AVERAGEX, ஒவ்வொரு product-இன் முடிவுகளின் சராசரியை எடுக்கும்."
+   ],
+   "explain": "Iterator row context-ஐத் தரும்; measure reference அதை filter ஆக மாற்றும் (context transition); filter Sales-ஐ அடையும்; measure கணக்கிடப்படும்; எல்லா product-உம் முடிந்த பின்பே AVERAGEX சராசரி எடுக்கும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L12",
+  "style": "concept",
+  "tier": "professional",
+  "type": "multi",
+  "skill": "Context transition rules",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": [
+   0,
+   2,
+   4
+  ],
+  "en": {
+   "q": "Select all that apply. Which statements about context transition are correct?",
+   "options": [
+    "Context transition turns the column values of the current row into filters.",
+    "A calculated column that contains only SUM ( Sales[Quantity] ) triggers context transition automatically.",
+    "Using a measure such as [Total Sales] where a row context exists behaves as if it were wrapped in CALCULATE.",
+    "A plain row context filters related tables by itself, with no CALCULATE needed.",
+    "In AVERAGEX ( Products, [Total Sales] ), the measure is evaluated once per product with that product filtered."
+   ],
+   "explain": "CALCULATE, including the implicit one around a measure reference, converts the current row into filters. A bare aggregator such as SUM has no CALCULATE around it, so no transition happens. Row context alone never filters other tables."
+  },
+  "ta": {
+   "q": "பொருந்துவன அனைத்தையும் தேர்வு செய்க. Context transition பற்றி எந்தக் கூற்றுகள் சரி?",
+   "options": [
+    "Context transition, தற்போதைய row-இன் column மதிப்புகளை filter-களாக மாற்றும்.",
+    "SUM ( Sales[Quantity] ) மட்டும் உள்ள calculated column, context transition-ஐ தானாகத் தூண்டும்.",
+    "Row context இருக்கும் இடத்தில் [Total Sales] போன்ற measure-ஐப் பயன்படுத்தினால், அது CALCULATE-க்குள் இருப்பது போல இயங்கும்.",
+    "CALCULATE இல்லாமலே, சாதாரண row context தானாக தொடர்புடைய table-களை filter செய்யும்.",
+    "AVERAGEX ( Products, [Total Sales] )-இல், ஒவ்வொரு product-க்கும் அந்த product filter ஆன நிலையில் measure ஒரு முறை கணக்கிடப்படும்."
+   ],
+   "explain": "CALCULATE (measure reference-ஐச் சுற்றியுள்ள மறைமுக CALCULATE உட்பட) தற்போதைய row-ஐ filter-களாக மாற்றும். SUM போன்ற தனி aggregator-ஐச் சுற்றி CALCULATE இல்லை, எனவே transition நடக்காது. Row context மட்டும் மற்ற table-களை filter செய்யாது."
+  }
+ },
+ {
+  "lessonRef": "M5-L13",
+  "style": "dax_troubleshooting",
+  "tier": "professional",
+  "type": "multi",
+  "skill": "Reading a share-of-total measure with ALL",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": [
+   1,
+   3,
+   4
+  ],
+  "en": {
+   "q": "Select all that apply. A matrix lists the five branches with this measure. A slicer on Calendar[Year] is set to 2025. Which statements are true?",
+   "scenario": "Branch Sales Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALL ( Branches ) )\n)",
+   "options": [
+    "The denominator ignores the Year slicer and uses both years.",
+    "The denominator is the 2025 sales of all five branches.",
+    "The denominator also ignores a slicer on Products[Category].",
+    "The total row shows 100%.",
+    "If a Branch Name slicer selects only Chennai, the denominator still covers all five branches."
+   ],
+   "explain": "ALL ( Branches ) clears filters on the Branches table only. The Year and Category filters stay, so the denominator is 2025 sales for all branches in the chosen categories. The numerator and denominator are equal in the total row, giving 100%. A Branch Name slicer is on the Branches table, so ALL removes it too."
+  },
+  "ta": {
+   "q": "பொருந்துவன அனைத்தையும் தேர்வு செய்க. ஒரு matrix ஐந்து branch-களையும் இந்த measure-உடன் காட்டுகிறது. Calendar[Year] slicer 2025 என உள்ளது. எந்தக் கூற்றுகள் சரி?",
+   "scenario": "DAX குறியீடு:\nBranch Sales Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALL ( Branches ) )\n)",
+   "options": [
+    "Denominator, Year slicer-ஐ புறக்கணித்து இரண்டு ஆண்டுகளையும் எடுக்கும்.",
+    "Denominator என்பது ஐந்து branch-களின் 2025 sales ஆகும்.",
+    "Denominator, Products[Category] slicer-ஐயும் புறக்கணிக்கும்.",
+    "Total row 100% காட்டும்.",
+    "Branch Name slicer-இல் Chennai மட்டும் தேர்வானாலும், denominator ஐந்து branch-களையும் உள்ளடக்கும்."
+   ],
+   "explain": "ALL ( Branches ) Branches table-இன் filter-களை மட்டுமே நீக்கும். Year, Category filter-கள் இருக்கும்; எனவே denominator என்பது தேர்ந்த category-களில் எல்லா branch-களின் 2025 sales. Total row-இல் numerator, denominator சமம், எனவே 100%. Branch Name slicer Branches table-இல் உள்ளதால் ALL அதையும் நீக்கும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L13",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Branch share of total sales",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "With no slicers or filters, what does Branch Sales Share % show for Chennai? (Chennai sales are {{inr:branch.Chennai.sales}}; all branches together are {{inr:all.sales}}.)",
+   "scenario": "Branch Sales Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALL ( Branches ) )\n)",
+   "options": [
+    "{{sql:q5b_chennai_share_vs2025}}%",
+    "{{sql:q5b_chennai_share}}%",
+    "{{sql:q5b_chennai_share_others}}%",
+    "100%"
+   ],
+   "explain": "With no filters the denominator is the all-branch total, so the share is Chennai sales divided by all sales, times 100. The 55% type of result divides by the 2025 total only, which mixes periods. The third option is the share of the other four branches. 100% would appear in the total row, not on the Chennai row."
+  },
+  "ta": {
+   "q": "Slicer, filter எதுவும் இல்லாதபோது Chennai-க்கு Branch Sales Share % என்ன காட்டும்? (Chennai sales {{inr:branch.Chennai.sales}}; எல்லா branch-களும் சேர்ந்து {{inr:all.sales}}.)",
+   "scenario": "DAX குறியீடு:\nBranch Sales Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALL ( Branches ) )\n)",
+   "options": [
+    "{{sql:q5b_chennai_share_vs2025}}%",
+    "{{sql:q5b_chennai_share}}%",
+    "{{sql:q5b_chennai_share_others}}%",
+    "100%"
+   ],
+   "explain": "Filter இல்லையெனில் denominator எல்லா branch மொத்தம்; எனவே Chennai sales ÷ மொத்த sales × 100. முதல் option 2025 மொத்தத்தால் மட்டும் வகுக்கிறது; இது காலங்களைக் கலக்கிறது. மூன்றாவது மற்ற நான்கு branch-களின் பங்கு. 100% என்பது Total row-இல் வரும், Chennai row-இல் அல்ல."
+  }
+ },
+ {
+  "lessonRef": "M5-L13",
+  "style": "dax_troubleshooting",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "ALL vs ALLSELECTED for share of selected items",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 3,
+  "en": {
+   "q": "A user picks three of six categories in a category slicer. The shares add up to less than 100%, but the user wants shares among the selected categories. Which change fixes it?",
+   "scenario": "Category Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALL ( Products[Category] ) )\n)",
+   "options": [
+    "Replace DIVIDE with the / operator.",
+    "Replace ALL with REMOVEFILTERS ( Calendar ).",
+    "Move the formula into a calculated column on Products.",
+    "Replace ALL ( Products[Category] ) with ALLSELECTED ( Products[Category] )."
+   ],
+   "explain": "ALL ignores the slicer, so the denominator contains all six categories. ALLSELECTED removes the visual's own category rows but keeps the slicer selection, so the denominator covers only the three selected categories and the shares add up to 100%. The other options do not change which categories are in the denominator."
+  },
+  "ta": {
+   "q": "ஒரு user category slicer-இல் ஆறில் மூன்று category-களைத் தேர்வு செய்கிறார். பங்குகள் 100%-க்கும் குறைவாகக் கூடுகின்றன; ஆனால் தேர்ந்த category-களுக்குள் பங்கு வேண்டும். எந்த மாற்றம் சரிசெய்யும்?",
+   "scenario": "DAX குறியீடு:\nCategory Share % =\nDIVIDE (\n    [Total Sales],\n    CALCULATE ( [Total Sales], ALL ( Products[Category] ) )\n)",
+   "options": [
+    "DIVIDE-ஐ / operator ஆக மாற்றுதல்.",
+    "ALL-ஐ REMOVEFILTERS ( Calendar ) ஆக மாற்றுதல்.",
+    "Formula-ஐ Products-இல் calculated column ஆக மாற்றுதல்.",
+    "ALL ( Products[Category] )-ஐ ALLSELECTED ( Products[Category] ) ஆக மாற்றுதல்."
+   ],
+   "explain": "ALL, slicer-ஐ புறக்கணிப்பதால் denominator-இல் ஆறு category-உம் இருக்கும். ALLSELECTED, visual-இன் சொந்த category rows-ஐ நீக்கி slicer தேர்வை வைத்திருக்கும்; எனவே denominator தேர்ந்த மூன்று category-களை மட்டும் கொண்டு பங்குகள் 100% ஆகும். மற்ற option-கள் denominator-இல் உள்ள category-களை மாற்றாது."
+  }
+ },
+ {
+  "lessonRef": "M5-L14",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "TOTALYTD running value in the last month",
+  "difficulty": 1,
+  "marks": 1,
+  "answer": 0,
+  "en": {
+   "q": "A matrix shows Calendar[Month Short] for 2025 with this measure. November's Sales YTD is {{inr:ytd_2025_nov}}, and December's own sales are {{inr:month.2025-12.sales}}. What does the December row show?",
+   "scenario": "Sales YTD = TOTALYTD ( [Total Sales], Calendar[Date] )",
+   "options": [
+    "{{inr:y2025.sales}}",
+    "{{inr:month.2025-12.sales}}",
+    "{{inr:ytd_2025_nov}}",
+    "{{inr:all.sales}}"
+   ],
+   "explain": "TOTALYTD adds sales from 1 January up to the last date in the current filter context. For December that is the whole of 2025: November's YTD plus December sales, which equals the 2025 total. December alone is a monthly figure, the November YTD has not moved forward, and all.sales mixes 2024 in."
+  },
+  "ta": {
+   "q": "ஒரு matrix 2025-க்கான Calendar[Month Short]-ஐ இந்த measure-உடன் காட்டுகிறது. நவம்பர் Sales YTD {{inr:ytd_2025_nov}}; டிசம்பரின் சொந்த sales {{inr:month.2025-12.sales}}. டிசம்பர் row என்ன காட்டும்?",
+   "scenario": "DAX குறியீடு:\nSales YTD = TOTALYTD ( [Total Sales], Calendar[Date] )",
+   "options": [
+    "{{inr:y2025.sales}}",
+    "{{inr:month.2025-12.sales}}",
+    "{{inr:ytd_2025_nov}}",
+    "{{inr:all.sales}}"
+   ],
+   "explain": "TOTALYTD, ஜனவரி 1 முதல் தற்போதைய filter context-இன் கடைசித் தேதி வரை sales-ஐக் கூட்டும். டிசம்பருக்கு அது 2025 முழுவதும்: நவம்பர் YTD + டிசம்பர் sales = 2025 மொத்தம். டிசம்பர் மட்டும் என்பது மாத எண்; நவம்பர் YTD முன்னேறவில்லை; all.sales 2024-ஐயும் சேர்க்கும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L14",
+  "style": "scenario",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Date table must be complete and marked",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "Sales PY gives errors and wrong values. The Calendar table was built from the distinct Sales[Order Date] values, so days with no sales are missing. What is the best fix?",
+   "scenario": "Sales PY =\nCALCULATE (\n    [Total Sales],\n    SAMEPERIODLASTYEAR ( Calendar[Date] )\n)",
+   "options": [
+    "Make the Sales to Calendar relationship bidirectional.",
+    "Rebuild Calendar with every date from 1 Jan 2024 to 31 Dec 2025, no gaps, and mark it as the date table.",
+    "Change Calendar[Date] to text so missing dates are ignored.",
+    "Replace SAMEPERIODLASTYEAR with a FILTER on Calendar[Year] only."
+   ],
+   "explain": "Time intelligence functions need a date table with one row for every day, covering full years, and marked as the date table. Missing days break the shift by one year. Direction of the relationship and text dates do not help, and a Year-only filter loses the month and day alignment."
+  },
+  "ta": {
+   "q": "Sales PY பிழைகளும் தவறான மதிப்புகளும் தருகிறது. Calendar table, Sales[Order Date]-இன் distinct மதிப்புகளிலிருந்து உருவாக்கப்பட்டது; எனவே sales இல்லாத நாட்கள் இல்லை. சிறந்த தீர்வு எது?",
+   "scenario": "DAX குறியீடு:\nSales PY =\nCALCULATE (\n    [Total Sales],\n    SAMEPERIODLASTYEAR ( Calendar[Date] )\n)",
+   "options": [
+    "Sales-Calendar relationship-ஐ bidirectional ஆக்குதல்.",
+    "2024 ஜன 1 முதல் 2025 டிச 31 வரை ஒவ்வொரு தேதியும் இடைவெளி இல்லாமல் உள்ள Calendar-ஐ மீண்டும் உருவாக்கி, அதை date table ஆகக் குறித்தல்.",
+    "Calendar[Date]-ஐ text ஆக மாற்றி, விடுபட்ட தேதிகளைப் புறக்கணிக்கச் செய்தல்.",
+    "SAMEPERIODLASTYEAR-ஐ Calendar[Year] மீது மட்டும் FILTER ஆக மாற்றுதல்."
+   ],
+   "explain": "Time intelligence function-களுக்கு, முழு ஆண்டுகளையும் உள்ளடக்கிய, ஒவ்வொரு நாளுக்கும் ஒரு row உள்ள, date table ஆகக் குறிக்கப்பட்ட table வேண்டும். விடுபட்ட நாட்கள் ஓராண்டு பின்னோக்கிய நகர்வைக் கெடுக்கும். Relationship திசை, text தேதி உதவாது; Year மட்டும் filter செய்தால் மாதம், நாள் பொருத்தம் போகும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L14",
+  "style": "calculation",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "Year-over-year percentage",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "Sales for 2025 are {{inr:y2025.sales}} and for 2024 are {{inr:y2024.sales}}. What does Sales YoY % show for the 2025 row?",
+   "scenario": "Sales YoY % =\nDIVIDE ( [Total Sales] - [Sales PY], [Sales PY] )",
+   "options": [
+    "{{sql:q5b_yoy_ratio}}%",
+    "{{sql:q5b_yoy_over_2025}}%",
+    "{{pct:yoy_sales_pct}}",
+    "{{sqlinr:q5b_yoy_diff}}"
+   ],
+   "explain": "YoY % is the change divided by the prior year: (2025 minus 2024) divided by 2024. The first option is 2025 divided by 2024 (the ratio, not the growth). The second divides by the wrong base, 2025. The last is the rupee difference, not a percentage."
+  },
+  "ta": {
+   "q": "2025-இன் sales {{inr:y2025.sales}}; 2024-இன் sales {{inr:y2024.sales}}. 2025 row-க்கு Sales YoY % என்ன காட்டும்?",
+   "scenario": "DAX குறியீடு:\nSales YoY % =\nDIVIDE ( [Total Sales] - [Sales PY], [Sales PY] )",
+   "options": [
+    "{{sql:q5b_yoy_ratio}}%",
+    "{{sql:q5b_yoy_over_2025}}%",
+    "{{pct:yoy_sales_pct}}",
+    "{{sqlinr:q5b_yoy_diff}}"
+   ],
+   "explain": "YoY % என்பது மாற்றத்தை முந்தைய ஆண்டால் வகுப்பது: (2025 - 2024) ÷ 2024. முதல் option 2025 ÷ 2024 (விகிதம், வளர்ச்சி அல்ல). இரண்டாவது தவறான அடிப்படை 2025-ஆல் வகுக்கிறது. கடைசி option ரூபாய் வித்தியாசம், சதவீதம் அல்ல."
+  }
+ },
+ {
+  "lessonRef": "M5-L14",
+  "style": "scenario",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "DIVIDE with a blank prior year",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 3,
+  "en": {
+   "q": "The data starts in 2024, so [Sales PY] is blank for the 2024 row. What does Sales YoY % show for 2024?",
+   "scenario": "Sales YoY % =\nDIVIDE ( [Total Sales] - [Sales PY], [Sales PY] )",
+   "options": [
+    "0.00%",
+    "100.00%",
+    "Infinity",
+    "Blank (no value)"
+   ],
+   "explain": "When the denominator of DIVIDE is blank (or zero), DIVIDE returns its alternate result, which is BLANK by default. The visual shows an empty cell. The / operator would give Infinity here, and the result is not 0% or 100% because no comparison is possible."
+  },
+  "ta": {
+   "q": "Data 2024-இல் தொடங்குவதால், 2024 row-க்கு [Sales PY] blank. 2024 row-க்கு Sales YoY % என்ன காட்டும்?",
+   "scenario": "DAX குறியீடு:\nSales YoY % =\nDIVIDE ( [Total Sales] - [Sales PY], [Sales PY] )",
+   "options": [
+    "0.00%",
+    "100.00%",
+    "Infinity",
+    "Blank (மதிப்பு இல்லை)"
+   ],
+   "explain": "DIVIDE-இன் denominator blank (அல்லது பூஜ்யம்) ஆனால், DIVIDE தன் மாற்று முடிவைத் தரும்; அது இயல்பாக BLANK. Visual-இல் வெற்று cell தெரியும். / operator இங்கே Infinity தரும். ஒப்பிட முடியாததால் 0% அல்லது 100% வராது."
+  }
+ },
+ {
+  "lessonRef": "M5-L15",
+  "style": "scenario",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "SAMEPERIODLASTYEAR on a partial month",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 2,
+  "en": {
+   "q": "A date slicer on Calendar[Date] selects 1 to 10 December 2025. Which dates does Sales PY use?",
+   "scenario": "Sales PY =\nCALCULATE (\n    [Total Sales],\n    SAMEPERIODLASTYEAR ( Calendar[Date] )\n)",
+   "options": [
+    "All of December 2024",
+    "1 January 2024 to 10 December 2024",
+    "1 to 10 December 2024",
+    "21 to 30 November 2025"
+   ],
+   "explain": "SAMEPERIODLASTYEAR shifts the dates that are currently visible back by one year. Ten selected days become the same ten days a year earlier, so the comparison is like for like. It does not expand to the whole month or to the year-to-date, and it moves a year, not ten days."
+  },
+  "ta": {
+   "q": "Calendar[Date] மீதான date slicer, 2025 டிசம்பர் 1 முதல் 10 வரை தேர்வு செய்கிறது. Sales PY எந்தத் தேதிகளைப் பயன்படுத்தும்?",
+   "scenario": "DAX குறியீடு:\nSales PY =\nCALCULATE (\n    [Total Sales],\n    SAMEPERIODLASTYEAR ( Calendar[Date] )\n)",
+   "options": [
+    "2024 டிசம்பர் முழுவதும்",
+    "2024 ஜனவரி 1 முதல் 2024 டிசம்பர் 10 வரை",
+    "2024 டிசம்பர் 1 முதல் 10 வரை",
+    "2025 நவம்பர் 21 முதல் 30 வரை"
+   ],
+   "explain": "SAMEPERIODLASTYEAR தற்போது தெரியும் தேதிகளை ஓராண்டு பின்னால் நகர்த்தும். தேர்ந்த பத்து நாட்கள், ஓராண்டுக்கு முந்தைய அதே பத்து நாட்களாகும்; ஒப்பீடு சமமாக இருக்கும். அது முழு மாதமாகவோ year-to-date ஆகவோ விரியாது; பத்து நாள் அல்ல, ஓராண்டு நகரும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L15",
+  "style": "matching",
+  "tier": "college",
+  "type": "match",
+  "skill": "Time intelligence function behaviour",
+  "difficulty": 1,
+  "marks": 1,
+  "en": {
+   "q": "Match each time intelligence function with what it does.",
+   "pairs": [
+    {
+     "l": "DATESYTD ( Calendar[Date] )",
+     "r": "Returns the dates from 1 January up to the last visible date"
+    },
+    {
+     "l": "SAMEPERIODLASTYEAR ( Calendar[Date] )",
+     "r": "Returns the visible dates shifted back one year"
+    },
+    {
+     "l": "DATEADD ( Calendar[Date], -1, MONTH )",
+     "r": "Returns the visible dates shifted back one month"
+    },
+    {
+     "l": "TOTALYTD ( [Total Sales], Calendar[Date] )",
+     "r": "Evaluates the measure over the year-to-date dates in one function"
+    }
+   ],
+   "explain": "DATESYTD, SAMEPERIODLASTYEAR and DATEADD return tables of dates that you place inside CALCULATE. TOTALYTD is the shortcut that evaluates an expression over the year-to-date dates directly."
+  },
+  "ta": {
+   "q": "ஒவ்வொரு time intelligence function-ஐயும் அது செய்வதுடன் பொருத்துக.",
+   "pairs": [
+    {
+     "l": "DATESYTD ( Calendar[Date] )",
+     "r": "ஜனவரி 1 முதல் தெரியும் கடைசித் தேதி வரையிலான தேதிகளைத் தரும்"
+    },
+    {
+     "l": "SAMEPERIODLASTYEAR ( Calendar[Date] )",
+     "r": "தெரியும் தேதிகளை ஓராண்டு பின்னோக்கி நகர்த்திக் தரும்"
+    },
+    {
+     "l": "DATEADD ( Calendar[Date], -1, MONTH )",
+     "r": "தெரியும் தேதிகளை ஒரு மாதம் பின்னோக்கி நகர்த்திக் தரும்"
+    },
+    {
+     "l": "TOTALYTD ( [Total Sales], Calendar[Date] )",
+     "r": "ஒரே function-இல் year-to-date தேதிகள் மீது measure-ஐக் கணக்கிடும்"
+    }
+   ],
+   "explain": "DATESYTD, SAMEPERIODLASTYEAR, DATEADD ஆகியவை தேதிகளின் table-ஐத் தரும்; அவற்றை CALCULATE-க்குள் வைப்பீர்கள். TOTALYTD நேரடியாக year-to-date தேதிகள் மீது expression-ஐக் கணக்கிடும் சுருக்கவழி."
+  }
+ },
+ {
+  "lessonRef": "M5-L15",
+  "style": "calculation",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Month-over-month percentage",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 3,
+  "en": {
+   "q": "November 2025 sales are {{inr:month.2025-11.sales}} and December 2025 sales are {{inr:month.2025-12.sales}}. What does Sales MoM % show for December 2025?",
+   "scenario": "Sales MoM % =\nVAR PrevMonth =\n    CALCULATE ( [Total Sales], DATEADD ( Calendar[Date], -1, MONTH ) )\nRETURN\n    DIVIDE ( [Total Sales] - PrevMonth, PrevMonth )",
+   "options": [
+    "+{{sql:q5b_mom_flip}}%",
+    "{{sql:q5b_mom_wrong_base}}%",
+    "{{pct:yoy_sales_pct}}",
+    "{{pct:mom_dec_vs_nov_2025_pct}}"
+   ],
+   "explain": "MoM % is (December minus November) divided by November. December is a little lower, so the result is negative. A positive figure flips the sign, dividing by December uses the wrong base, and the third option is the full-year growth figure, not a monthly change."
+  },
+  "ta": {
+   "q": "2025 நவம்பர் sales {{inr:month.2025-11.sales}}; 2025 டிசம்பர் sales {{inr:month.2025-12.sales}}. 2025 டிசம்பருக்கு Sales MoM % என்ன காட்டும்?",
+   "scenario": "DAX குறியீடு:\nSales MoM % =\nVAR PrevMonth =\n    CALCULATE ( [Total Sales], DATEADD ( Calendar[Date], -1, MONTH ) )\nRETURN\n    DIVIDE ( [Total Sales] - PrevMonth, PrevMonth )",
+   "options": [
+    "+{{sql:q5b_mom_flip}}%",
+    "{{sql:q5b_mom_wrong_base}}%",
+    "{{pct:yoy_sales_pct}}",
+    "{{pct:mom_dec_vs_nov_2025_pct}}"
+   ],
+   "explain": "MoM % = (டிசம்பர் - நவம்பர்) ÷ நவம்பர். டிசம்பர் சற்றுக் குறைவு, எனவே முடிவு எதிர்மறை. நேர்மறை எண் குறியைத் தலைகீழாக்கும்; டிசம்பரால் வகுத்தல் தவறான அடிப்படை; மூன்றாவது option முழு ஆண்டு வளர்ச்சி, மாத மாற்றம் அல்ல."
+  }
+ },
+ {
+  "lessonRef": "M5-L16",
+  "style": "calculation",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Rolling 3-month window with DATESINPERIOD",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 3,
+  "en": {
+   "q": "What does the December 2025 row of this measure show?",
+   "scenario": "Sales Rolling 3M =\nCALCULATE (\n    [Total Sales],\n    DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), -3, MONTH )\n)",
+   "options": [
+    "{{sqlinr:q5b_sep_nov}}",
+    "{{inr:month.2025-12.sales}}",
+    "{{sqlinr:q5b_oct_dec_avg}}",
+    "{{inr:rolling3_dec_2025}}"
+   ],
+   "explain": "MAX ( Calendar[Date] ) is 31 December 2025, and -3 MONTH takes the window back to 1 October, so it adds October, November and December. September to November ends one month early, December alone is not rolling, and the third option is an average, but the measure adds the months."
+  },
+  "ta": {
+   "q": "இந்த measure-இன் 2025 டிசம்பர் row என்ன காட்டும்?",
+   "scenario": "DAX குறியீடு:\nSales Rolling 3M =\nCALCULATE (\n    [Total Sales],\n    DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), -3, MONTH )\n)",
+   "options": [
+    "{{sqlinr:q5b_sep_nov}}",
+    "{{inr:month.2025-12.sales}}",
+    "{{sqlinr:q5b_oct_dec_avg}}",
+    "{{inr:rolling3_dec_2025}}"
+   ],
+   "explain": "MAX ( Calendar[Date] ) 2025 டிசம்பர் 31; -3 MONTH, window-ஐ அக்டோபர் 1 வரை பின்னோக்கிக் கொண்டு செல்லும்; எனவே அக்டோபர், நவம்பர், டிசம்பர் கூட்டப்படும். செப்டம்பர்-நவம்பர் ஒரு மாதம் முன்பே முடிகிறது; டிசம்பர் மட்டும் rolling அல்ல; மூன்றாவது சராசரி, ஆனால் measure மாதங்களைக் கூட்டுகிறது."
+  }
+ },
+ {
+  "lessonRef": "M5-L16",
+  "style": "dax_troubleshooting",
+  "tier": "college",
+  "type": "mcq",
+  "skill": "DATESINPERIOD interval sign",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 1,
+  "en": {
+   "q": "The Rolling 3M for each month shows the following months instead of the latest three months. What is the cause?",
+   "scenario": "Sales Rolling 3M =\nCALCULATE (\n    [Total Sales],\n    DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), 3, MONTH )\n)",
+   "options": [
+    "MAX should be MIN, since the window must start at the first date.",
+    "The interval is +3, so the window moves forward; it should be -3 to look back.",
+    "The measure needs ALL ( Calendar ) so every month is visible.",
+    "MONTH should be DAY, because DATESINPERIOD only supports days."
+   ],
+   "explain": "The third argument is the number of intervals to move from the last visible date. A positive number moves forward in time, a negative number moves backward. Use -3 for the latest three months. MIN would anchor on the first date, ALL would remove the month context, and MONTH is a valid interval."
+  },
+  "ta": {
+   "q": "ஒவ்வொரு மாதத்துக்கும் Rolling 3M, சமீபத்திய மூன்று மாதங்களுக்குப் பதிலாக அடுத்த மாதங்களைக் காட்டுகிறது. காரணம் என்ன?",
+   "scenario": "DAX குறியீடு:\nSales Rolling 3M =\nCALCULATE (\n    [Total Sales],\n    DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), 3, MONTH )\n)",
+   "options": [
+    "MAX-க்குப் பதில் MIN வேண்டும்; window முதல் தேதியிலிருந்து தொடங்க வேண்டும்.",
+    "இடைவெளி +3 என்பதால் window முன்னோக்கி நகர்கிறது; பின்னோக்கிப் பார்க்க -3 வேண்டும்.",
+    "எல்லா மாதங்களும் தெரிய, measure-க்கு ALL ( Calendar ) வேண்டும்.",
+    "DATESINPERIOD நாட்களை மட்டுமே ஆதரிக்கும்; எனவே MONTH-க்குப் பதில் DAY வேண்டும்."
+   ],
+   "explain": "மூன்றாவது argument, கடைசித் தெரியும் தேதியிலிருந்து எத்தனை இடைவெளிகள் நகர வேண்டும் என்பது. நேர்மறை எண் முன்னோக்கியும், எதிர்மறை எண் பின்னோக்கியும் நகரும். சமீபத்திய மூன்று மாதங்களுக்கு -3 பயன்படுத்துக. MIN முதல் தேதியில் நங்கூரமிடும்; ALL மாத context-ஐ நீக்கும்; MONTH செல்லுபடியாகும் இடைவெளி."
+  }
+ },
+ {
+  "lessonRef": "M5-L16",
+  "style": "scenario",
+  "tier": "professional",
+  "type": "multi",
+  "skill": "Rolling window at the edges of the data",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": [
+   0,
+   1,
+   3
+  ],
+  "en": {
+   "q": "Select all that apply. Sales Rolling 3M uses DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), -3, MONTH ). The Calendar table runs from 1 Jan 2024 to 31 Dec 2025. Which statements are true?",
+   "options": [
+    "January 2024 shows only January sales, because earlier dates do not exist in the model.",
+    "February 2024 shows January plus February 2024.",
+    "The measure returns the average of three months, not their total.",
+    "December 2025 includes October, November and December 2025.",
+    "Every month covers exactly 90 days."
+   ],
+   "explain": "The measure adds sales over the window; it does not average. In the first two months the window reaches before the start of the Calendar, so only the months that exist are counted. For December 2025 the window is 1 October to 31 December. Month lengths vary, so the window is not always 90 days."
+  },
+  "ta": {
+   "q": "பொருந்துவன அனைத்தையும் தேர்வு செய்க. Sales Rolling 3M, DATESINPERIOD ( Calendar[Date], MAX ( Calendar[Date] ), -3, MONTH )-ஐப் பயன்படுத்துகிறது. Calendar table 2024 ஜன 1 முதல் 2025 டிச 31 வரை உள்ளது. எந்தக் கூற்றுகள் சரி?",
+   "options": [
+    "2024 ஜனவரிக்கு, அதற்கு முந்தைய தேதிகள் model-இல் இல்லாததால் ஜனவரி sales மட்டுமே காட்டும்.",
+    "2024 பிப்ரவரி, 2024 ஜனவரி + பிப்ரவரி-ஐக் காட்டும்.",
+    "Measure மூன்று மாதங்களின் மொத்தத்தை அல்ல, சராசரியைத் தரும்.",
+    "2025 டிசம்பர், 2025 அக்டோபர், நவம்பர், டிசம்பர் ஆகியவற்றை உள்ளடக்கும்.",
+    "ஒவ்வொரு மாதமும் சரியாக 90 நாட்களை உள்ளடக்கும்."
+   ],
+   "explain": "Measure window-இல் sales-ஐக் கூட்டும்; சராசரி எடுக்காது. முதல் இரண்டு மாதங்களில் window, Calendar தொடக்கத்துக்கு முன்பே செல்வதால், இருக்கும் மாதங்கள் மட்டுமே சேரும். 2025 டிசம்பருக்கு window அக்டோபர் 1 முதல் டிசம்பர் 31 வரை. மாத நீளம் மாறுவதால் எப்போதும் 90 நாட்கள் அல்ல."
+  }
+ },
+ {
+  "lessonRef": "M5-L17",
+  "style": "dax_troubleshooting",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Column reference in a measure needs an iterator",
+  "difficulty": 3,
+  "marks": 2,
+  "answer": 0,
+  "en": {
+   "q": "This is created as a measure and fails with a message that a single value cannot be determined. What is the problem and the fix?",
+   "scenario": "Total Cost Check =\nSales[Quantity] * RELATED ( Products[Unit Cost] )",
+   "options": [
+    "A measure has no row context, so the column references cannot be resolved; wrap the expression in SUMX ( Sales, ... ).",
+    "Measures cannot use RELATED at all; use LOOKUPVALUE only.",
+    "The relationship is inactive, so USERELATIONSHIP is needed.",
+    "The columns must be aggregated with AVERAGE and never iterated."
+   ],
+   "explain": "A measure is evaluated under filter context, so Sales[Quantity] has many values and no single one. SUMX creates the row context, and RELATED then works inside it, exactly as in the Total Cost measure. RELATED is allowed in measures when a row context exists. An inactive relationship would give a different problem."
+  },
+  "ta": {
+   "q": "இது measure ஆக உருவாக்கப்பட்டு, ஒற்றை மதிப்பைத் தீர்மானிக்க முடியவில்லை என்ற செய்தியுடன் தோல்வியடைகிறது. சிக்கலும் தீர்வும் என்ன?",
+   "scenario": "DAX குறியீடு:\nTotal Cost Check =\nSales[Quantity] * RELATED ( Products[Unit Cost] )",
+   "options": [
+    "Measure-க்கு row context இல்லை, எனவே column reference-களைத் தீர்க்க முடியாது; expression-ஐ SUMX ( Sales, ... )-க்குள் வைக்க வேண்டும்.",
+    "Measure-களில் RELATED-ஐ பயன்படுத்தவே முடியாது; LOOKUPVALUE மட்டும் பயன்படுத்த வேண்டும்.",
+    "Relationship inactive ஆக உள்ளது, எனவே USERELATIONSHIP வேண்டும்.",
+    "Column-களை AVERAGE-ஆல் தொகுக்க வேண்டும்; ஒருபோதும் iterate செய்யக்கூடாது."
+   ],
+   "explain": "Measure filter context-இல் கணக்கிடப்படுவதால் Sales[Quantity]-க்கு பல மதிப்புகள் உள்ளன; ஒற்றை மதிப்பு இல்லை. SUMX row context-ஐ உருவாக்கும்; அதற்குள் RELATED வேலை செய்யும் (Total Cost measure போல). Row context இருந்தால் measure-இல் RELATED அனுமதிக்கப்படும். Inactive relationship வேறு சிக்கலைத் தரும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L17",
+  "style": "dax_troubleshooting",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Boolean filter limits in CALCULATE",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "This measure is rejected because the boolean filter uses two columns. Which rewrite works?",
+   "scenario": "Big Line Sales =\nCALCULATE (\n    [Total Sales],\n    Sales[Quantity] * Sales[Unit Price] > 1000\n)",
+   "options": [
+    "Wrap the condition in ALL ( Sales ).",
+    "Replace CALCULATE with CALCULATETABLE.",
+    "Use FILTER ( Sales, Sales[Quantity] * Sales[Unit Price] > 1000 ) as the filter argument.",
+    "Put the condition inside DIVIDE as the denominator."
+   ],
+   "explain": "A boolean filter argument in CALCULATE must refer to a single column. A condition on a row-by-row calculation across two columns needs FILTER over the table, which creates the row context to evaluate it. ALL removes filters, CALCULATETABLE returns a table, and DIVIDE has nothing to do with filtering rows."
+  },
+  "ta": {
+   "q": "இந்த measure, boolean filter இரண்டு column-களைப் பயன்படுத்துவதால் ஏற்கப்படவில்லை. எந்த மாற்றம் வேலை செய்யும்?",
+   "scenario": "DAX குறியீடு:\nBig Line Sales =\nCALCULATE (\n    [Total Sales],\n    Sales[Quantity] * Sales[Unit Price] > 1000\n)",
+   "options": [
+    "நிபந்தனையை ALL ( Sales )-க்குள் வைத்தல்.",
+    "CALCULATE-ஐ CALCULATETABLE ஆக மாற்றுதல்.",
+    "Filter argument ஆக FILTER ( Sales, Sales[Quantity] * Sales[Unit Price] > 1000 )-ஐப் பயன்படுத்துதல்.",
+    "நிபந்தனையை DIVIDE-இன் denominator ஆக வைத்தல்."
+   ],
+   "explain": "CALCULATE-இல் உள்ள boolean filter argument ஒரே column-ஐக் குறிக்க வேண்டும். இரண்டு column-களில் row-by-row கணக்கீட்டின் நிபந்தனைக்கு, table மீது FILTER வேண்டும்; அது மதிப்பிட row context-ஐ உருவாக்கும். ALL filter-ஐ நீக்கும்; CALCULATETABLE table-ஐத் தரும்; DIVIDE-க்கு rows-ஐ filter செய்வதில் தொடர்பில்லை."
+  }
+ },
+ {
+  "lessonRef": "M5-L18",
+  "style": "ordering",
+  "tier": "college",
+  "type": "sequence",
+  "skill": "Validating a measure against source",
+  "difficulty": 1,
+  "marks": 1,
+  "en": {
+   "q": "Put the steps for validating Total Sales against the source database in a sensible order.",
+   "items": [
+    "Get both totals under identical conditions: a SQL query on the source that adds quantity x price x (1 - discount) for all rows, and Total Sales in a card with no slicers or filters applied.",
+    "Compare the two totals; they should match to the paisa.",
+    "If they differ, break both down by year or branch to find where the gap starts.",
+    "Check relationships, filters and loaded row counts for that slice, then fix the cause."
+   ],
+   "explain": "First get the trusted source figure and the model figure under identical (no) filters. Compare them. Only when they differ do you narrow down by slice, and then investigate the cause for that slice."
+  },
+  "ta": {
+   "q": "Total Sales-ஐ source database-உடன் சரிபார்க்கும் படிகளை நியாயமான வரிசையில் அடுக்குக.",
+   "items": [
+    "இரு மொத்தங்களையும் ஒரே நிலையில் பெறுதல்: Source-இல் எல்லா rows-க்கும் quantity x price x (1 - discount)-ஐக் கூட்டும் SQL query, மற்றும் slicer, filter எதுவும் இல்லாத card-இல் Total Sales.",
+    "இரு மொத்தங்களையும் ஒப்பிடுதல்; paisa வரை பொருந்த வேண்டும்.",
+    "வேறுபட்டால், இடைவெளி எங்கே தொடங்குகிறது எனக் காண இரண்டையும் ஆண்டு அல்லது branch வாரியாகப் பிரித்தல்.",
+    "அந்த slice-க்கான relationship, filter, load ஆன row எண்ணிக்கையைச் சரிபார்த்து காரணத்தைச் சரிசெய்தல்."
+   ],
+   "explain": "முதலில் நம்பகமான source எண்ணையும், அதே (filter இல்லாத) நிலையில் model எண்ணையும் பெறுங்கள். ஒப்பிடுங்கள். வேறுபட்டால் மட்டுமே slice வாரியாகச் சுருக்கி, அந்த slice-க்கான காரணத்தை ஆராய வேண்டும்."
+  }
+ },
+ {
+  "lessonRef": "M5-L18",
+  "style": "data_interpretation",
+  "tier": "professional",
+  "type": "mcq",
+  "skill": "Diagnosing a mismatch between report and source",
+  "difficulty": 2,
+  "marks": 1,
+  "answer": 2,
+  "en": {
+   "q": "What should the analyst check first?",
+   "scenario": "Report card, no slicers on the page: Total Sales = {{inr:y2025.sales}}\nSQL on the source (all rows, 2024 and 2025): {{inr:all.sales}}",
+   "options": [
+    "Rounding on the card, because the two figures differ by a few paise.",
+    "The SUMX in Total Sales, because SUMX always drops some rows.",
+    "A hidden report-level or visual-level filter on Calendar[Year] = 2025 in the Filters pane.",
+    "A missing relationship between Sales and Branches."
+   ],
+   "explain": "The card equals the 2025 total exactly, and the gap is the whole of 2024, so something is filtering to 2025. A hidden filter in the Filters pane is the likely cause. The gap is far too large for rounding, SUMX does not drop rows, and a missing Branches relationship would not change an unfiltered total."
+  },
+  "ta": {
+   "q": "Analyst முதலில் எதைச் சரிபார்க்க வேண்டும்?",
+   "scenario": "Report card, page-இல் slicer இல்லை: Total Sales = {{inr:y2025.sales}}\nSource-இல் SQL (எல்லா rows, 2024, 2025): {{inr:all.sales}}",
+   "options": [
+    "Card-இல் rounding; இரு எண்களும் சில paise மட்டுமே வேறுபடுகின்றன.",
+    "Total Sales-இல் உள்ள SUMX; SUMX எப்போதும் சில rows-ஐ விட்டுவிடும்.",
+    "Filters pane-இல் மறைந்துள்ள report-level அல்லது visual-level filter Calendar[Year] = 2025.",
+    "Sales-Branches இடையே விடுபட்ட relationship."
+   ],
+   "explain": "Card, 2025 மொத்தத்துக்குச் சரியாக சமம்; இடைவெளி முழு 2024. எனவே ஏதோ ஒன்று 2025-க்கு filter செய்கிறது. Filters pane-இல் மறைந்துள்ள filter தான் காரணமாக இருக்கலாம். Rounding-க்கு இடைவெளி மிகப் பெரியது; SUMX rows-ஐ விடாது; Branches relationship இல்லாதது filter இல்லாத மொத்தத்தை மாற்றாது."
+  }
+ }
+]

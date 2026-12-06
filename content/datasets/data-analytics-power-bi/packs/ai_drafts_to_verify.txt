@@ -1,0 +1,155 @@
+TAMARIND LANE RETAIL (FICTIONAL) - AI-WRITTEN DRAFTS TO VERIFY
+================================================================
+
+Read this first
+---------------
+An AI assistant was asked to help the reporting team of Tamarind Lane Retail
+with six small tasks. Its six drafts are below. They are written in a confident,
+professional style. Confident does not mean correct: an AI assistant can produce
+code or text that looks right and is wrong.
+
+Your job is to test every draft against the real data (the retail database or
+your Power BI model) before anyone uses it. Do not trust a draft because it
+runs without an error, because it is neatly formatted or because its comments
+say what it should do. Write down what you tested, what you found and your
+corrected version.
+
+Remember the confidentiality rule: this file contains only fictional data.
+Never paste real customer or company data into a public AI tool.
+
+Tables and columns used are those of the course: PostgreSQL tables branches,
+products, customers, calendar, sales, returns (lower_snake_case) and the Power BI
+model tables Sales, Products, Customers, Branches, Returns, Calendar.
+
+
+----------------------------------------------------------------
+DRAFT 1 - DAX: sales and profit measures
+Requested by: Finance. "Give us total sales and margin for the report."
+----------------------------------------------------------------
+
+-- Total revenue after discounts, in rupees
+Total Sales =
+SUM ( Sales[Unit Price] )
+
+-- Cost of goods sold
+Total Cost =
+SUMX (
+    Sales,
+    Sales[Quantity] * RELATED ( Products[Unit Cost] )
+)
+
+Gross Profit =
+[Total Sales] - [Total Cost]
+
+Profit Margin % =
+DIVIDE ( [Gross Profit], [Total Sales] )
+
+Note from the assistant: "This is fast and works with any slicer."
+
+
+----------------------------------------------------------------
+DRAFT 2 - DAX: year-over-year growth
+Requested by: Owner. "How much did sales grow compared with last year?"
+----------------------------------------------------------------
+
+Sales PY =
+CALCULATE (
+    [Total Sales],
+    SAMEPERIODLASTYEAR ( Calendar[Date] )
+)
+
+Sales YoY % =
+VAR CurrentSales = [Total Sales]
+VAR PriorSales   = [Sales PY]
+VAR Change       = CurrentSales - PriorSales
+RETURN
+    DIVIDE ( Change, CurrentSales )
+
+Note from the assistant: "DIVIDE protects against division by zero, so the
+measure is safe on every page."
+
+
+----------------------------------------------------------------
+DRAFT 3 - SQL: monthly sales for the 2025 review pack
+Requested by: Operations. "Sales by month for 2025, one row per month."
+----------------------------------------------------------------
+
+SELECT c.month_number,
+       c.month_name,
+       SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0) AS total_sales
+FROM sales s
+JOIN calendar c
+  ON c.year_month = TO_CHAR(s.order_date, 'YYYY-MM')
+WHERE c.year = 2025
+GROUP BY c.month_number, c.month_name
+ORDER BY c.month_number;
+
+Note from the assistant: "The calendar table gives us proper month names, so we
+join sales to it and group by month."
+
+
+----------------------------------------------------------------
+DRAFT 4 - SQL: customer sales list for the relationship team
+Requested by: Sales manager. "List every customer with their total sales,
+including customers who have never bought, so we can call them."
+----------------------------------------------------------------
+
+SELECT cu.customer_id,
+       cu.customer_name,
+       cu.segment,
+       COALESCE(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 0) AS total_sales
+FROM customers cu
+INNER JOIN sales s
+        ON s.customer_id = cu.customer_id
+GROUP BY cu.customer_id, cu.customer_name, cu.segment
+ORDER BY total_sales ASC, cu.customer_id;
+
+Note from the assistant: "COALESCE turns missing totals into 0, so inactive
+customers appear at the top of the list."
+
+
+----------------------------------------------------------------
+DRAFT 5 - Power Query M: load the August 2025 export
+Requested by: MIS executive. "Load the August file so we can build the monthly
+report."
+----------------------------------------------------------------
+
+let
+    Source   = Csv.Document(
+                   File.Contents("C:\Users\Meena\Downloads\sales_2025-08.csv"),
+                   [Delimiter = ",", Encoding = 65001]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+    Typed    = Table.TransformColumnTypes(
+                   Promoted,
+                   {{"order_date", type number},
+                    {"quantity", type text},
+                    {"unit_price", type text},
+                    {"discount_pct", Int64.Type}}),
+    Amount   = Table.AddColumn(
+                   Typed, "amount",
+                   each [quantity] * [unit_price] * (100 - [discount_pct]) / 100,
+                   type number)
+in
+    Amount
+
+Note from the assistant: "The path points to the file, the types are set and the
+amount column is calculated, so the query is ready for refresh."
+
+
+----------------------------------------------------------------
+DRAFT 6 - Business summary for the monthly management note
+Requested by: General manager. "Summarise the position in one paragraph."
+The sentences are labelled [a] to [g] only so that you can refer to them.
+----------------------------------------------------------------
+
+[a] In 2025 Tamarind Lane Retail recorded sales of Rs 47,19,480.70 from 1,542
+orders. [b] This is 8.45% higher than in 2024. [c] Over the two years Chennai
+was the largest branch, with sales of Rs 26,32,053.10. [d] Electronics earned
+the highest gross margin of the six product categories, which makes it the
+natural category to push in the festival season. [e] Madurai had the highest
+average order value among the five branches in 2025, at Rs 3,390.74 per order.
+[f] December 2025 sales rose 1.06% over November 2025, so the year ended on a
+rising trend. [g] Across the two years the five branches sold 5,000 units in
+total.
+
+Note from the assistant: "All figures were taken from the reporting database."

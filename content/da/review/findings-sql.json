@@ -1,0 +1,104 @@
+[
+  {
+    "where": "M3-L11 realWorld",
+    "severity": "risky",
+    "problem": "Says the row-count check (5,000 rows after the join against 2,967 orders) would have shown the fan-out at once. Joining the order-level CTE to sales is many-to-one, so the row count stays 5,000, the same as sales alone. The ladder step 'count must not change' passes here; only the control total (or comparing rows with the grain of the summed column) exposes the error. Same wording in the explain paragraph and in selfCheck ('a row count that grew') overstates what row counts catch.",
+    "fix": "realWorld: replace the sentence 'The row-count check (5,000 rows after the join against 2,967 orders) would have shown the problem at once.' with 'The control-total check would have shown the problem at once: the report total is about double ₹90,39,981.35. The row count stays at 5,000 because each line matches one order total, so also ask whether the column you sum is repeated within each order (2,967 orders against 5,000 rows).' In explain replace 'and the row count after the join (5,000, the number of lines) shows the problem: it is not the 2,967 orders you were summing over' with 'the row count stays at 5,000 here, so row counts alone will not catch it; the control total does, and so does the question: is the column I am summing repeated across rows of the same order (5,000 rows, 2,967 orders)?'. Replace the second sign list item 'a row count that changed after a join' with 'a row count that grew after a one-to-many join'."
+  },
+  {
+    "where": "M3-L02 troubleshooting[3] / steps[2]",
+    "severity": "risky",
+    "problem": "Troubleshooting for 'psql: command not found' suggests the installer's SQL Shell shortcut. SQL Shell (psql) starts in the user's home or bin folder, not in the DS-06 folder, so '\\i schema.sql' and the relative '\\copy' paths in load_psql.sql fail with 'No such file or directory'. Beginner on Windows will get stuck.",
+    "fix": "Replace the fix with: 'The PostgreSQL bin folder is not on your PATH. Either open the Start-menu SQL Shell (psql), accept the defaults and enter your password, then run files with the full path and forward slashes, for example \\i 'C:/ds06/schema.sql' (use the retail_inserts.sql route, because load_psql.sql needs the CSV files in the current folder), or type the full path to psql, or use pgAdmin's Query Tool.'"
+  },
+  {
+    "where": "M3-L02 steps[8] and explain",
+    "severity": "risky",
+    "problem": "Learners who choose pgAdmin only get 'run the same verification queries'. pgAdmin's Query Tool does not understand psql commands (\\i, \\copy, \\c, \\dt), so schema.sql then load_psql.sql cannot be run there, and the lesson never says how to build the database in pgAdmin. Steps 3 to 6 are psql-only.",
+    "fix": "Add after step 9 (or into step 8): 'If you use pgAdmin instead of psql: right-click Databases, Create, Database, name it retail; open the Query Tool on retail; use the open-file button to open schema.sql and run it; then open retail_inserts.sql and run it. Do not use load_psql.sql in pgAdmin, because its \\copy lines are psql commands.' Also add to explain: 'psql commands that start with a backslash do not work in pgAdmin.'"
+  },
+  {
+    "where": "M3-L02 steps[2] and topics[0]",
+    "severity": "minor",
+    "problem": "'psql -U postgres' works as described on Windows installers, but on macOS (Homebrew or Postgres.app) and some Linux setups there may be no role named postgres or peer authentication fails ('role \"postgres\" does not exist' / 'Peer authentication failed'). No troubleshooting entry covers it.",
+    "fix": "Add troubleshooting: problem 'role \"postgres\" does not exist, or Peer authentication failed.' fix 'Your installation uses a different administrator role. On macOS try psql postgres (it connects as your own user); on Linux try sudo -u postgres psql. Ask your trainer if neither works.'"
+  },
+  {
+    "where": "M3-L02 worked.solution",
+    "severity": "minor",
+    "problem": "Says psql prints 'many' duplicate key errors. \\copy stops at the first violating row of each file, so you see one error per table (six), not many; the question text repeats this.",
+    "fix": "In worked.problem replace 'prints many \"duplicate key value violates unique constraint\" errors' with 'prints a \"duplicate key value violates unique constraint\" error for each table'."
+  },
+  {
+    "where": "M1-L03 realWorld",
+    "severity": "risky",
+    "problem": "The manager asks for 'sales by hour' but the Tamarind Lane sales table has only order_date (no time of day), so the reporting copy cannot answer this question. Example intent does not match the data.",
+    "fix": "Replace '\"sales by hour\" at 6 p.m. on a Saturday' with '\"sales so far today by category\" at 6 p.m. on a Saturday'. Keep the rest unchanged."
+  },
+  {
+    "where": "M1-L03 practice[2]",
+    "severity": "minor",
+    "problem": "Question is garbled ('Which table is dimension and which fact-based') and does not state the answer path.",
+    "fix": "Replace with: 'Tamarind Lane has 600 customers in the customers table, but only 596 of them appear in sales. Which of the two tables is the dimension and which is the fact table, and what does the difference of 4 tell you?'"
+  },
+  {
+    "where": "M3-L01 explain/topics, M3-L12 explain, M3-L02 etc. (cross-references)",
+    "severity": "minor",
+    "problem": "STYLE.md says to cross-refer only to earlier lessons. M3-L01 refers forward to 'Lesson M3-L02 sets both up' and 'Lesson M3-L06', and M3-L12 refers forward to M3-L13.",
+    "fix": "M3-L01 explain: 'the next lesson sets both up' and 'you will do this with a join later in this module'. M3-L01 examples[2].note: replace '(you will do this with a join in Lesson M3-L06)' with '(you will do this with a join later in this module)'. M3-L12 explain: replace 'In Lesson M3-L13 you assemble' with 'In the next lesson you assemble'."
+  },
+  {
+    "where": "M3-L05 troubleshooting[1]",
+    "severity": "minor",
+    "problem": "Premise is impossible in this data: no order spans two dates (verified: 0 orders with more than one order_date), so the sum of monthly distinct order counts equals the yearly distinct count. A learner following this advice will not find the cause.",
+    "fix": "Replace the fix with: 'You probably used COUNT(*) (lines) instead of COUNT(DISTINCT order_id), or joined to a table that repeated lines. Count orders directly with COUNT(DISTINCT order_id) and compare with 1,425 (2024) and 1,542 (2025).'"
+  },
+  {
+    "where": "M3-L05 vs DA-L06 (task lists)",
+    "severity": "risky",
+    "problem": "The lesson M3-L05 lists six tasks (Task 1-6: year summary, payment mix, monthly 2025, discount audit, branch threshold, large baskets) while the lab DA-L06 it belongs to lists Q1-Q8 with different questions and different verification figures. Learners get two task lists for one lab and do not know which is graded. The same happens for M3-L07 (six tasks) vs DA-L07 (J1-J9) and M3-L12/L13 (seven tasks) vs DA-L08 (A1-A7).",
+    "fix": "Add one sentence at the end of explain in M3-L05, M3-L07 and M3-L12: 'This lesson page gives practice tasks with their own check figures; the formal lab (DA-L06 / DA-L07 / DA-L08) in the lab list has its own questions, which you submit.' (use the right lab code in each)."
+  },
+  {
+    "where": "M3-L12 steps[0] vs DA-L08 verification",
+    "severity": "risky",
+    "problem": "M3-L12 Task 1 verifies Chennai on all years (886 orders, margin 22.73%, AOV 2,970.71) while DA-L08 A1 verifies Chennai on 2025 (450 orders, margin 23.68%, profit 3,21,329.05). Both are correct but a learner doing the lab after the lesson will think one is wrong.",
+    "fix": "In M3-L12 steps[0] change to 'Task 1 (branch scorecard, all years 2024-2025): ...' and in DA-L08 A1 detail append 'This is the 2025 version; the lesson task was for all years, so figures differ.'"
+  },
+  {
+    "where": "DA-L08 steps[A6 returns by branch]",
+    "severity": "risky",
+    "problem": "The lab is a 2025 report, but A6 gives no period. Verification (Chennai 49 returns, 3.34%, all 150 returns) is only true over both years (Chennai 1,469 lines). A learner who keeps the 2025 filter gets 23 returns and 3.02%, and the 150 reconciliation fails.",
+    "fix": "Change A6 detail to: 'For each branch, over both years (no date filter), calculate returned lines divided by sales lines (LEFT JOIN returns) as a percentage and the refund amount. Reconcile to the total number of returns (150).'"
+  },
+  {
+    "where": "DA-L08 commonProblems[2]",
+    "severity": "risky",
+    "problem": "The message 'aggregate functions not allowed here' is not what PostgreSQL reports for window use, and the advice is misleading: RANK() OVER (ORDER BY SUM(...)) works in the same SELECT as GROUP BY. The real errors are 'window functions are not allowed in WHERE/HAVING'.",
+    "fix": "problem: 'Error: window functions are not allowed in WHERE (or HAVING).' fix: 'A window function cannot be filtered in the same step. Compute it in a CTE or subquery, then filter in the outer query. You can still rank grouped totals directly with RANK() OVER (ORDER BY SUM(...) DESC) in the same SELECT as GROUP BY.'"
+  },
+  {
+    "where": "DA-L07 steps[J9 fan-out check]",
+    "severity": "minor",
+    "problem": "Titled 'fan-out check' but the exercise demonstrates lost rows (INNER JOIN to returns keeps 150 lines; the joined total is 3,45,163.70), not fan-out. Intent and title differ from the content, and the verification bullet describes lost rows.",
+    "fix": "Rename the title to 'J9: lost-rows check' and keep the detail. If a fan-out is wanted, add: 'Then join sales to returns with LEFT JOIN and confirm the row count stays 5,000 because no sale has two returns.'"
+  },
+  {
+    "where": "M3-L06 steps[6]/practice[2]",
+    "severity": "minor",
+    "problem": "Practice asks to list never-sold products and count them, but the answer is 0 (all 250 products were sold); the learner may think the query is wrong. Also worked.solution says to wrap refund in COALESCE to 'add it', which is unnecessary inside SUM (SUM ignores NULLs).",
+    "fix": "Practice: add '(the correct answer is 0; say what that tells you)'. worked.solution: replace 'and wrap the refund in COALESCE(r.refund_amount, 0) if you need to add it' with 'SUM ignores the NULLs, so SUM(r.refund_amount) is safe; use COALESCE(SUM(r.refund_amount), 0) only to show 0 instead of NULL when a group has no refunds at all'."
+  },
+  {
+    "where": "M3-L09 mistakes[1], troubleshooting[1]",
+    "severity": "minor",
+    "problem": "States PostgreSQL requires an alias on a derived table and the error 'subquery in FROM must have an alias'. This is true up to PostgreSQL 15; version 16 and later accept a subquery in FROM without an alias.",
+    "fix": "Replace 'PostgreSQL requires one' with 'older PostgreSQL versions (15 and earlier) require one and newer ones allow it, but always add one for readability'. Troubleshooting problem: 'ERROR: subquery in FROM must have an alias (PostgreSQL 15 and earlier).'"
+  },
+  {
+    "where": "M3-L11 selfCheck[1]",
+    "severity": "minor",
+    "problem": "Question asks for two signs of fan-out and the answer lists three; the second listed sign (row count grew) conflicts with the order-total example (row count stays 5,000).",
+    "fix": "q: 'Name two signs of fan-out.' a: 'A total above the control total; a SUM over a column that is constant within each group (and, after a one-to-many join, a row count that grew).'"
+  }
+]

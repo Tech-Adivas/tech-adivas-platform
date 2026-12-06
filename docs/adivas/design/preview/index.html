@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADIVAS design directions: preview</title>
+<style>
+/* Preview only. Original work for ADIVAS: no third-party images, icons, fonts or scripts. System fonts, inline SVG, vanilla JS. */
+:root{--red:#da0202;--red-d:#a80000;--ink:#14161b;--char:#1b1e25;--g1:#f4f4f2;--g2:#e7e7e4;--g3:#6a6d73;--w:#fff;--r:14px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#d9dadd}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:#101216;color:#fff;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.top b{letter-spacing:.14em;font-size:.8rem;margin-right:8px}.top button{border:1px solid #444a55;background:transparent;color:#fff;padding:7px 14px;border-radius:999px}
+.top button[aria-pressed=true]{background:var(--red);border-color:var(--red)}.top .sp{flex:1}
+.stage{padding:18px 12px 60px}.board{max-width:1280px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 14px 50px rgba(0,0,0,.18)}
+.board.m{max-width:390px}.concept{display:none}.concept.on{display:block}
+.note{max-width:1280px;margin:0 auto 14px;background:#fff;border-radius:12px;padding:14px 18px;font-size:.92rem}.note h2{margin:0 0 4px;font-size:1.05rem}.note p{margin:4px 0;color:#444}
+nav.mini{display:flex;align-items:center;gap:22px;padding:14px 28px;font-size:.9rem}.mini .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.1em}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--red);display:block;position:relative}.logo i:after{content:"A";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-style:normal}
+.mini .sp{flex:1}.mini a{text-decoration:none}.mini .cta{background:var(--red);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid transparent;transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{transform:translateY(-2px)}.btn.red{background:var(--red);color:#fff}.btn.red:hover{background:var(--red-d)}.btn.line{border-color:currentColor}
+.eyebrow{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--g3)}
+h1,h2,h3{line-height:1.08;margin:0}
+.pad{padding:56px 28px}
+.label{display:inline-block;background:#ffe9e9;color:var(--red-d);font-size:.72rem;font-weight:800;letter-spacing:.1em;padding:4px 10px;border-radius:999px}
+/* ============ concept 1: Skill Constellation ============ */
+.c1 .hero{position:relative;background:var(--char);color:#fff;overflow:hidden;min-height:560px}
+.c1 canvas{position:absolute;inset:0;width:100%;height:100%}
+.c1 .hero .in{position:relative;padding:64px 28px 40px;max-width:760px}
+.c1 h1{font-size:clamp(2.2rem,5.2vw,4rem);letter-spacing:-.025em}.c1 h1 em{font-style:normal;color:#ff4d4d}
+.c1 .lede{color:#cfd3da;max-width:56ch;margin:18px 0 26px}
+.c1 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;padding:0;list-style:none}
+.c1 .chips button{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.22);padding:8px 14px;border-radius:999px;font-size:.88rem}
+.c1 .chips button:hover,.c1 .chips button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.c1 .probe{min-height:3.2em;color:#e9ecf1;font-size:.95rem;max-width:60ch}.c1 .probe b{color:#ff6b6b}
+.c1 .steps{background:var(--g1)}.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.lc{background:#fff;border:1px solid var(--g2);border-radius:var(--r);padding:18px;position:relative;transition:transform .18s,box-shadow .18s,border-color .18s;min-height:150px}
+.lc:hover,.lc:focus-within{transform:translateY(-3px);box-shadow:0 10px 26px rgba(20,22,27,.1);border-color:var(--red)}
+.lc .n{font-size:.72rem;font-weight:800;color:var(--red);letter-spacing:.12em}.lc svg{width:30px;height:30px;stroke:var(--ink);fill:none;stroke-width:1.7;display:block;margin:10px 0 8px}
+.lc h3{font-size:1.1rem}.lc p{margin:6px 0 0;color:#4b4f57;font-size:.92rem}
+.cat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.filters button{border:1px solid var(--g2);background:#fff;padding:7px 14px;border-radius:999px}.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cc{border:1px solid var(--g2);border-radius:var(--r);padding:18px;background:#fff;display:flex;flex-direction:column;gap:8px;min-height:190px}
+.cc small{color:var(--g3);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.7rem}.cc h3{font-size:1.1rem}.cc p{margin:0;color:#4b4f57;font-size:.9rem;flex:1}
+.cc .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.8rem}.cc .meta span{background:var(--g1);padding:3px 9px;border-radius:999px}.cc a{color:var(--red-d);font-weight:700}
+/* ============ concept 2: Build Sheet ============ */
+.c2{background:#fbfaf7}.c2 .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;padding:54px 28px;background-image:linear-gradient(#0000000a 1px,transparent 1px),linear-gradient(90deg,#0000000a 1px,transparent 1px);background-size:32px 32px}
+.c2 h1{font-size:clamp(2.2rem,5vw,3.8rem);letter-spacing:-.03em;text-transform:none}.c2 h1 span{display:block}.c2 h1 span:nth-child(2){color:var(--red)}
+.c2 .lede{color:#41454d;margin:18px 0 24px;max-width:50ch}
+.lab{background:var(--char);color:#e8eaee;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(20,22,27,.25)}
+.lab .tabs{display:flex;background:#12141a;gap:2px;padding:6px}.lab .tabs button{flex:1;background:transparent;color:#aeb4bf;border:0;padding:9px;border-radius:8px;font-size:.88rem}
+.lab .tabs button[aria-selected=true]{background:var(--red);color:#fff}.lab .pane{padding:16px;min-height:290px}.lab .pane[hidden]{display:none}
+.lab pre{margin:0;background:#0e1014;border-radius:10px;padding:12px;font:13px/1.55 ui-monospace,Menlo,monospace;color:#dfe3ea;overflow:auto}
+.lab .out{margin-top:10px;background:#0e1014;border-radius:10px;padding:10px 12px;font:13px/1.5 ui-monospace,Menlo,monospace;color:#9be28f;min-height:56px;white-space:pre-wrap}
+.lab .run{margin-top:10px;background:var(--red);color:#fff;border:0;padding:9px 18px;border-radius:9px;font-weight:700}
+.lab .tag{font-size:.7rem;color:#9aa1ad;margin-top:8px}.bars{display:flex;align-items:flex-end;gap:12px;height:150px;margin:8px 0}
+.bars div{flex:1;background:#ff5a5a;border-radius:6px 6px 0 0;transition:height .35s;position:relative;min-width:20px}.bars div span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:.72rem;color:#aeb4bf}
+.flow{display:grid;gap:8px}.flow li{list-style:none;padding:9px 12px;border-radius:9px;background:#262a33;opacity:.45;transition:.25s}.flow li.on{opacity:1;background:#3a1618;outline:1px solid var(--red)}
+.c2 .sheet{padding:48px 28px;border-top:1px solid var(--g2)}.spec{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:20px}
+.spec>div{padding:20px 22px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;background:#fff}
+.spec>div:nth-child(2n){border-right:0}.spec>div:nth-last-child(-n+2){border-bottom:0}.spec .big{grid-row:span 2;font-size:2.8rem;font-weight:800;line-height:1;color:var(--red);letter-spacing:-.04em}
+.spec h3{font-size:1.1rem}.spec p{margin:0;color:#4b4f57;font-size:.92rem}.spec>div:hover{background:#fff4f4}
+.rows{margin-top:18px;border-top:1px solid var(--ink)}.rows a{display:grid;grid-template-columns:2.2fr 1fr 1fr 1.2fr auto;gap:12px;padding:12px 4px;border-bottom:1px solid var(--g2);text-decoration:none;align-items:center}
+.rows a:hover{background:#fff4f4}.rows b{font-size:1rem}.rows span{color:var(--g3);font-size:.88rem}
+/* ============ concept 3: Course Deck ============ */
+.c3 .hero{background:linear-gradient(135deg,#c40000,#e51212 55%,#b30000);color:#fff;display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:52px 28px;align-items:center}
+.c3 h1{font-size:clamp(2.2rem,5vw,3.9rem);letter-spacing:-.03em}.c3 .lede{color:#ffe3e3;margin:16px 0 24px;max-width:48ch}.c3 .btn.w{background:#fff;color:var(--red-d)}.c3 .btn.line{color:#fff}
+.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.dk{background:#fff;color:var(--ink);border:0;border-radius:14px;padding:14px;text-align:left;min-height:104px;transition:transform .15s,box-shadow .15s}
+.dk:hover,.dk[aria-expanded=true]{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.25)}.dk b{display:block;font-size:.95rem}.dk small{color:var(--g3)}
+.dk[aria-expanded=true]{outline:3px solid #ffd2d2}.panel{grid-column:1/-1;background:#fff;color:var(--ink);border-radius:14px;padding:16px;min-height:96px}.panel h3{font-size:1.05rem}.panel dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0;font-size:.9rem}.panel dt{font-weight:700;color:var(--red-d)}.panel dd{margin:0}
+.c3 .stack{background:var(--g1);padding:44px 28px}.snap{display:flex;gap:14px;margin-top:18px}.sc{flex:1;background:#fff;border-radius:16px;padding:18px;border-bottom:5px solid var(--red);transition:transform .18s}.sc:hover{transform:translateY(-4px)}
+.sc .n{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.9rem}.sc h3{margin:12px 0 4px;font-size:1.1rem}.sc p{margin:0;color:#4b4f57;font-size:.92rem}
+.mosaic{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.tile{border-radius:14px;padding:16px;min-height:112px;background:var(--ink);color:#fff;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between}
+.tile:nth-child(3n+1){background:var(--red)}.tile:nth-child(5n+2){background:#fff;color:var(--ink);border:1px solid var(--g2)}.tile small{opacity:.8}.tile:hover{transform:translateY(-3px)}
+/* responsive: narrow board = mobile preview */
+.board.m .cards4,.board.m .cat,.board.m .snap,.board.m .mosaic{grid-template-columns:1fr;display:grid}.board.m .c2 .hero,.board.m .c3 .hero{grid-template-columns:1fr}.board.m .spec{grid-template-columns:1fr}
+.board.m .spec>div{border-right:0!important;border-bottom:1px solid var(--ink)!important}.board.m .rows a{grid-template-columns:1fr auto}.board.m .rows span:nth-child(n+3){display:none}.board.m .deck{grid-template-columns:repeat(2,1fr)}
+.board.m nav.mini a:not(.cta):not(.logo){display:none}.board.m .pad,.board.m .c2 .sheet{padding:34px 18px}
+@media (max-width:980px){.cards4,.mosaic{grid-template-columns:repeat(2,1fr)}.cat{grid-template-columns:repeat(2,1fr)}.c2 .hero,.c3 .hero{grid-template-columns:1fr}.snap{flex-wrap:wrap}.sc{flex:1 1 40%}}
+@media (max-width:600px){.cards4,.cat,.mosaic{grid-template-columns:1fr}.spec{grid-template-columns:1fr}.spec>div{border-right:0!important;border-bottom:1px solid var(--ink)!important}.rows a{grid-template-columns:1fr auto}.rows span:nth-child(n+3){display:none}nav.mini a:not(.cta){display:none}.deck{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+table.cmp{border-collapse:collapse;width:100%;font-size:.88rem}.cmp th,.cmp td{border:1px solid var(--g2);padding:8px 10px;text-align:left;vertical-align:top}.cmp th{background:var(--g1)}
+</style>
+</head>
+<body>
+<div class="top" role="toolbar" aria-label="Design direction">
+  <b>ADIVAS · DESIGN DIRECTIONS</b>
+  <button data-c="1" aria-pressed="true">1 · Skill Constellation</button>
+  <button data-c="2" aria-pressed="false">2 · Build Sheet</button>
+  <button data-c="3" aria-pressed="false">3 · Course Deck</button>
+  <button data-c="0" aria-pressed="false">Compare</button>
+  <span class="sp"></span>
+  <button id="mob" aria-pressed="false">Phone width (390)</button>
+</div>
+<div class="stage">
+<div class="note" id="note"></div>
+
+<!-- ===================== 1 ===================== -->
+<div class="board concept c1 on" id="c1">
+  <nav class="mini"><a class="logo" href="#"><i></i>ADIVAS</a><a href="#">Courses</a><a href="#">Find your path</a><a href="#">Career</a><a href="#">Sign in</a><span class="sp"></span><a class="cta" href="#">Speak to ADIVAS</a></nav>
+  <section class="hero" aria-labelledby="h1a">
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <div class="in">
+      <p class="eyebrow" style="color:#ff8a8a">ADIVAS School of Future Technologies · Madurai</p>
+      <h1 id="h1a">Learn future skills.<br>Build real projects.<br><em>Shape your future.</em></h1>
+      <p class="lede">Courses in AI, data analytics, software development, cloud, digital skills and career preparation, taught with weekly labs and a project you can show.</p>
+      <ul class="chips" aria-label="Explore skill areas"></ul>
+      <p class="probe" id="probe" aria-live="polite">Point at a skill area to see what you will build.</p>
+      <p style="display:flex;gap:12px;flex-wrap:wrap;margin:0"><a class="btn red" href="#">Explore Courses</a><a class="btn line" style="color:#fff" href="#">Discover Your Learning Path</a></p>
+    </div>
+  </section>
+  <section class="steps pad"><p class="eyebrow">How you learn</p><h2 style="font-size:2rem;margin-top:6px">Four steps in every course.</h2>
+    <div class="cards4" id="steps1"></div></section>
+  <section class="pad"><p class="eyebrow">Courses</p><h2 style="font-size:2rem;margin-top:6px">Find your starting point.</h2>
+    <div class="filters" id="f1"></div><div class="cat" id="cat1"></div></section>
+</div>
+
+<!-- ===================== 2 ===================== -->
+<div class="board concept c2" id="c2">
+  <nav class="mini"><a class="logo" href="#"><i></i>ADIVAS</a><a href="#">Courses</a><a href="#">Find your path</a><a href="#">Career</a><a href="#">Sign in</a><span class="sp"></span><a class="cta" href="#">Speak to ADIVAS</a></nav>
+  <section class="hero">
+    <div><p class="eyebrow">School of Future Technologies · Madurai</p>
+      <h1><span>Learn future skills.</span><span>Build real projects.</span><span>Shape your future.</span></h1>
+      <p class="lede">Try a small real example of what you will learn, right here. Then pick a course that matches where you are today.</p>
+      <p style="display:flex;gap:12px;flex-wrap:wrap;margin:0"><a class="btn red" href="#">Explore Courses</a><a class="btn line" href="#">Discover Your Learning Path</a></p></div>
+    <div class="lab" aria-label="ADIVAS Future Lab">
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-p="py">Python</button><button role="tab" aria-selected="false" data-p="da">Data</button><button role="tab" aria-selected="false" data-p="wf">Workflow</button></div>
+      <div class="pane" id="p-py" role="tabpanel"><pre>def total(prices, gst=0.18):
+    return round(sum(prices) * (1 + gst), 2)
+
+print(total([250, 450, 300]))</pre><button class="run" id="runpy">Run</button><div class="out" id="outpy" aria-live="polite">Press Run to see the output.</div><p class="tag">Worked example with a prepared output (no code is sent anywhere).</p></div>
+      <div class="pane" id="p-da" role="tabpanel" hidden><p style="margin:0 0 6px;font-size:.88rem">Sales by branch (sample numbers). Switch the month:</p><div class="bars" id="bars"></div><p style="margin:26px 0 0;display:flex;gap:8px"><button class="run" data-m="0" style="margin:0">Oct</button><button class="run" data-m="1" style="margin:0;background:#3a3f4a">Nov</button><button class="run" data-m="2" style="margin:0;background:#3a3f4a">Dec</button></p><p class="tag">Sample data for illustration; the same idea you build in Data Analytics &amp; Power BI.</p></div>
+      <div class="pane" id="p-wf" role="tabpanel" hidden><ol class="flow" id="flow" style="padding:0;margin:0"><li>New enquiry arrives from the website form</li><li>Details are checked and saved</li><li>Counsellor is notified</li><li>Follow-up date is set</li></ol><button class="run" id="stepwf">Next step</button><p class="tag">Simulated workflow to show the idea of automation.</p></div>
+    </div>
+  </section>
+  <section class="sheet"><p class="eyebrow">How you learn</p><h2 style="font-size:2rem;margin-top:6px">Learn. Practise. Check. Build.</h2><div class="spec" id="spec2"></div></section>
+  <section class="sheet"><p class="eyebrow">Courses</p><h2 style="font-size:2rem;margin-top:6px">Compare courses at a glance.</h2><div class="rows" id="rows2"></div></section>
+</div>
+
+<!-- ===================== 3 ===================== -->
+<div class="board concept c3" id="c3">
+  <nav class="mini"><a class="logo" href="#"><i></i>ADIVAS</a><a href="#">Courses</a><a href="#">Find your path</a><a href="#">Career</a><a href="#">Sign in</a><span class="sp"></span><a class="cta" href="#">Speak to ADIVAS</a></nav>
+  <section class="hero">
+    <div><p class="eyebrow" style="color:#ffd0d0">ADIVAS · Madurai</p><h1>Learn future skills. Build real projects. Shape your future.</h1>
+      <p class="lede">Pick a skill card to see what you learn, what you build and what to know first.</p>
+      <p style="display:flex;gap:12px;flex-wrap:wrap;margin:0"><a class="btn w" href="#">Explore Courses</a><a class="btn line" href="#">Discover Your Learning Path</a></p></div>
+    <div class="deck" id="deck"></div>
+  </section>
+  <section class="stack"><p class="eyebrow">How you learn</p><h2 style="font-size:2rem;margin-top:6px">Every course follows four stages.</h2><div class="snap" id="snap3"></div></section>
+  <section class="pad"><p class="eyebrow">Courses</p><h2 style="font-size:2rem;margin-top:6px">Browse by subject.</h2><div class="mosaic" id="mos3"></div></section>
+</div>
+
+<!-- compare -->
+<div class="board concept" id="c0"><div class="pad">
+<h2 style="font-size:1.6rem;margin-bottom:14px">Evaluation of the three directions</h2>
+<table class="cmp"><thead><tr><th></th><th>1 · Skill Constellation</th><th>2 · Build Sheet</th><th>3 · Course Deck</th></tr></thead><tbody>
+<tr><th>Student appeal (15 to 25)</th><td>High: feels like technology; the hero responds to the pointer</td><td>High: you try real examples at once; editorial, confident</td><td>Medium to high: bold and playful; very clear</td></tr>
+<tr><th>Brand fit (red and white)</th><td>Good with charcoal field and red accent; risk of a generic dark "AI" look if over-glowed</td><td>Excellent: light, red and charcoal, technical drawing character</td><td>Excellent but heavy: a full red hero can tire over many pages</td></tr>
+<tr><th>Originality</th><td>Medium: constellations are a common idea; originality comes from real skill nodes and the way they connect to courses</td><td>High: the "Future Lab" and spec-sheet cards are distinctive and ADIVAS-specific</td><td>Medium: card decks are familiar</td></tr>
+<tr><th>Performance</th><td>One small canvas (about 60 nodes), paused when hidden or reduced motion; cheap</td><td>No canvas; tiny JS; best</td><td>No canvas; best</td></tr>
+<tr><th>Accessibility</th><td>Canvas is decorative; chips are real buttons; all content in text</td><td>Tabs and controls are real elements; demos have text outputs</td><td>Buttons with aria-expanded; simple</td></tr>
+<tr><th>Build complexity</th><td>Low to medium</td><td>Medium (three small demos to build and test)</td><td>Low</td></tr>
+<tr><th>Maintainability</th><td>Skill nodes come from the course taxonomy: automatic</td><td>Demos need upkeep; content is data-driven</td><td>Cards come from the taxonomy: automatic</td></tr>
+<tr><th>Answers the brief</th><td>Matches "Interactive AI Skill Universe", restrained</td><td>Matches the "Future Lab", "interactive previews" and "original experience" requests best</td><td>Matches course discovery; weakest on "Future Lab"</td></tr>
+</tbody></table>
+<p style="margin-top:14px"><b>Recommendation: Direction 1's hero with Direction 2's Future Lab, card geometry and typography.</b> A restrained constellation (real skill areas as nodes) gives the first impression; two or three Future Lab demonstrations and the spec-sheet cards make the site unmistakably ADIVAS and genuinely useful; the catalogue stays dense and fast. Direction 3's expanding skill cards are reused for course discovery on mobile.</p>
+</div></div>
+</div>
+
+<script>
+const COURSES=[
+ {t:'Python Foundation',s:'programming',c:'Programming',d:'8 weeks · 48 hrs',l:'Beginner',o:'Write and test small Python programs.'},
+ {t:'Data Analytics & Power BI',s:'ai-data',c:'Data & AI',d:'12 weeks · 90 hrs',l:'Beginner to Intermediate',o:'Turn raw data into dashboards and decisions.'},
+ {t:'Cloud & DevOps',s:'cloud',c:'Cloud',d:'24 weeks · 288 hrs',l:'Intermediate',o:'Deploy and run applications on the cloud.'},
+ {t:'Computer Basics & Digital Confidence',s:'digital',c:'Digital skills',d:'6 weeks · 60 hrs',l:'Foundation',o:'Use a computer and the internet with confidence.'},
+ {t:'Office Skills: Word, Excel & PowerPoint',s:'digital',c:'Digital skills',d:'8 weeks · 48 hrs',l:'Foundation',o:'Create documents, sheets and presentations.'},
+ {t:'Business Accounting',s:'accounting',c:'Accounting',d:'18 weeks · 180 hrs',l:'Intermediate',o:'Keep books, vouchers and GST records.'},
+];
+const AREAS=[
+ {id:'ai',n:'AI & Data',b:'a dashboard that answers a real business question, and a prompt you can test and verify',c:'#ff5a5a'},
+ {id:'sw',n:'Software',b:'a working application, with tests, that you can demonstrate',c:'#ffd166'},
+ {id:'cl',n:'Cloud',b:'a small system deployed and monitored on the cloud',c:'#7bd3ea'},
+ {id:'dg',n:'Digital skills',b:'professional documents, spreadsheets and presentations',c:'#b8e986'},
+ {id:'ac',n:'Accounting',b:'a set of books with vouchers, GST entries and a reconciliation',c:'#ffa94d'},
+ {id:'cr',n:'Career',b:'a resume, a portfolio and interview practice that you have reviewed',c:'#f2a7c3'},
+];
+const STEPS=[
+ ['1','Learn','Understand the concept.','<svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-6"/></svg>'],
+ ['2','Practise','Apply your skills through guided labs.','<svg viewBox="0 0 24 24"><path d="M9 3v6l-5 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3M8 3h8"/></svg>'],
+ ['3','Checkpoint','Validate your understanding.','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>'],
+ ['4','Portfolio Project','Build and demonstrate your work.','<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>'],
+];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// switcher
+const notes={1:['Direction 1: Skill Constellation','A restrained charcoal field with a small constellation of real skill areas. Pointing at a skill area lights its cluster and tells you what you will build. Light cards below. Closest to the brief\'s "Interactive AI Skill Universe".'],
+2:['Direction 2: Build Sheet','A light, technical-drawing look in red, white and charcoal. The hero carries the ADIVAS Future Lab: three small working examples (Python, data, workflow) that run in your browser with no paid services and are clearly labelled as prepared examples.'],
+3:['Direction 3: Course Deck','A bold red hero with six skill cards that expand to show what you learn, what you build and what to know first. Simple, fast and very readable.'],
+0:['Comparison and recommendation','Scores are judgements, not measurements. Performance and accessibility claims are checked on the real implementation after approval.']};
+function show(n){$$('.concept').forEach(e=>e.classList.remove('on'));$('#c'+n).classList.add('on');$$('.top button[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==n));$('#note').innerHTML='<h2>'+notes[n][0]+'</h2><p>'+notes[n][1]+'</p><p><span class="label">PREVIEW</span> Static design preview on real ADIVAS course names. No statistics, reviews or placement claims are shown.</p>';if(n==1)start()}
+$$('.top button[data-c]').forEach(b=>b.onclick=()=>show(b.dataset.c));
+$('#mob').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);$$('.board').forEach(b=>b.classList.toggle('m',on));if($('#c1').classList.contains('on'))setTimeout(size,50)};
+// steps (cards)
+$('#steps1').innerHTML=STEPS.map(s=>`<article class="lc" tabindex="0"><span class="n">STAGE ${s[0]}</span>${s[3]}<h3>${s[1]}</h3><p>${s[2]}</p></article>`).join('');
+$('#spec2').innerHTML=STEPS.map(s=>`<div><span class="big">${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join('');
+$('#snap3').innerHTML=STEPS.map(s=>`<article class="sc"><span class="n">${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></article>`).join('');
+// catalogue 1
+const cards=l=>l.map(c=>`<article class="cc"><small>${c.c}</small><h3>${c.t}</h3><p>${c.o}</p><div class="meta"><span>${c.l}</span><span>${c.d}</span></div><a href="#">View course</a></article>`).join('');
+const cats=['All',...new Set(COURSES.map(c=>c.c))];
+$('#f1').innerHTML=cats.map((c,i)=>`<button aria-pressed="${i==0}">${c}</button>`).join('');$('#cat1').innerHTML=cards(COURSES);
+$$('#f1 button').forEach(b=>b.onclick=()=>{$$('#f1 button').forEach(x=>x.setAttribute('aria-pressed',x==b));$('#cat1').innerHTML=cards(b.textContent=='All'?COURSES:COURSES.filter(c=>c.c==b.textContent))});
+$('#rows2').innerHTML=COURSES.map(c=>`<a href="#"><b>${c.t}</b><span>${c.c}</span><span>${c.l}</span><span>${c.d}</span><span aria-hidden="true">→</span></a>`).join('');
+$('#mos3').innerHTML=[...new Set(COURSES.map(c=>c.c))].concat(['Design','Employability']).map(c=>`<a class="tile" href="#"><small>${COURSES.filter(x=>x.c==c).length?COURSES.filter(x=>x.c==c).length+' course'+(COURSES.filter(x=>x.c==c).length>1?'s':''):'Explore'}</small><b>${c}</b></a>`).join('');
+// concept 1: constellation
+const chips=$('.c1 .chips');chips.innerHTML=AREAS.map(a=>`<li><button data-a="${a.id}" aria-pressed="false">${a.n}</button></li>`).join('');
+let active=null;const probe=$('#probe');
+function setA(id){active=id;$$('.c1 .chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==id));const a=AREAS.find(x=>x.id==id);probe.innerHTML=a?`<b>${a.n}</b>: you will build ${a.b}.`:'Point at a skill area to see what you will build.'}
+$$('.c1 .chips button').forEach(b=>{b.onmouseenter=()=>setA(b.dataset.a);b.onfocus=()=>setA(b.dataset.a);b.onclick=()=>setA(b.dataset.a)});
+const cv=$('#cv'),ctx=cv.getContext('2d');let nodes=[],W=0,H=0,mx=.5,my=.5,run=false,raf=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);build();draw()}
+function build(){nodes=[];const n=W<600?34:60;AREAS.forEach((a,k)=>{const cx=W*(.52+.4*Math.cos(k/AREAS.length*6.283-1.2)*.9),cy=H*(.5+.4*Math.sin(k/AREAS.length*6.283-1.2));for(let i=0;i<n/AREAS.length;i++){nodes.push({a:a.id,c:a.c,x:cx+(Math.random()-.5)*W*.22,y:cy+(Math.random()-.5)*H*.26,z:.4+Math.random()*.9,p:Math.random()*6.28})}})}
+function draw(t=0){ctx.clearRect(0,0,W,H);const ox=(mx-.5)*18,oy=(my-.5)*14;for(let i=0;i<nodes.length;i++){const a=nodes[i];const ax=a.x+(reduce?0:Math.sin(t/2600+a.p)*4)+ox*a.z,ay=a.y+(reduce?0:Math.cos(t/3100+a.p)*4)+oy*a.z;a._x=ax;a._y=ay;
+ for(let j=i+1;j<nodes.length;j++){const b=nodes[j];if(b.a!==a.a)continue;const dx=ax-(b._x??b.x),dy=ay-(b._y??b.y),d=Math.hypot(dx,dy);if(d<95){ctx.globalAlpha=(active==null||active==a.a)?(1-d/95)*(active==a.a?.95:.5):.06;ctx.strokeStyle=a.c;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(b._x??b.x,b._y??b.y);ctx.stroke()}}}
+ for(const a of nodes){ctx.globalAlpha=(active==null||active==a.a)?(active==a.a?1:.9):.15;ctx.fillStyle=a.c;ctx.beginPath();ctx.arc(a._x,a._y,(active==a.a?4:3)*a.z+.8,0,6.283);ctx.fill()}ctx.globalAlpha=1}
+function loop(t){if(!run)return;draw(t);raf=requestAnimationFrame(loop)}
+function start(){size();if(reduce||run)return;run=true;raf=requestAnimationFrame(loop)}
+addEventListener('resize',()=>{if($('#c1').classList.contains('on'))size()});
+$('.c1 .hero').addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;if(reduce)draw()});
+new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!reduce&&!run&&$('#c1').classList.contains('on')){run=true;raf=requestAnimationFrame(loop)}else if(!e.isIntersecting){run=false;cancelAnimationFrame(raf)}})}).observe(cv);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){run=false;cancelAnimationFrame(raf)}});
+// concept 2 lab
+$$('.lab .tabs button').forEach(b=>b.onclick=()=>{$$('.lab .tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));['py','da','wf'].forEach(p=>$('#p-'+p).hidden=p!=b.dataset.p)});
+$('#runpy').onclick=()=>{const t=[250,450,300].reduce((a,b)=>a+b,0);$('#outpy').textContent=(Math.round(t*1.18*100)/100).toFixed(1)+'   # 1000 plus 18% GST'};
+const months=[[62,48,35],[71,52,40],[88,63,47]],br=['Chennai','Coimbatore','Madurai'];function bars(m){$('#bars').innerHTML=months[m].map((v,i)=>`<div style="height:${v*1.5}px" title="${br[i]} ${v}"><span>${br[i]} ${v}</span></div>`).join('')}bars(0);
+$$('#p-da [data-m]').forEach(b=>b.onclick=()=>bars(+b.dataset.m));
+let st=-1;$('#stepwf').onclick=()=>{const li=$$('#flow li');st=(st+1)%(li.length+1);li.forEach((x,i)=>x.classList.toggle('on',i<=st&&st<li.length))};
+// concept 3 deck
+const deck=$('#deck');deck.innerHTML=AREAS.map(a=>`<button class="dk" data-a="${a.id}" aria-expanded="false"><small>Skill area</small><b>${a.n}</b></button>`).join('')+'<div class="panel" id="panel" aria-live="polite"><h3>Choose a skill card</h3><p style="margin:6px 0 0;color:#555">You will see what you learn, what you build and what to know first.</p></div>';
+const info={ai:['Data, Python and AI tools used responsibly','A dashboard or model with documented checks','Basic computer and Excel skills'],sw:['Programming, testing and version control','A working application you can demonstrate','Comfort with a computer; no coding needed for foundation courses'],cl:['Servers, networks and deployment','A small system deployed and monitored','Basic networking and Linux are helpful'],dg:['Documents, spreadsheets and the internet','Professional files and a mini-project','No prior knowledge needed'],ac:['Bookkeeping, vouchers and GST','A set of books with reconciliation','Basic arithmetic'],cr:['Resume, portfolio and interview practice','A reviewed resume and portfolio','Any course in progress']};
+$$('.dk').forEach(b=>b.onclick=()=>{$$('.dk').forEach(x=>x.setAttribute('aria-expanded',x==b));const a=AREAS.find(x=>x.id==b.dataset.a),i=info[a.id];$('#panel').innerHTML=`<h3>${a.n}</h3><dl><dt>You learn</dt><dd>${i[0]}</dd><dt>You build</dt><dd>${i[1]}</dd><dt>Before you join</dt><dd>${i[2]}</dd></dl>`});
+show(1);
+</script>
+</body>
+</html>

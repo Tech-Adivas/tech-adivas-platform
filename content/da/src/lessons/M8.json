@@ -1,0 +1,543 @@
+[
+  {
+    "id": "M8-L01",
+    "description": "Explain what AI assistants can and cannot do in business analytics, recognise hallucinations, and apply confidentiality rules before using any AI tool.",
+    "objectives": [
+      "Describe three tasks where an AI assistant saves analyst time and three where it must not be trusted alone",
+      "Explain what a hallucination is and why AI output can look correct while being wrong",
+      "Apply the three verification tests: known total, row count and hand-computed small case",
+      "Decide what data may and may not be pasted into a public AI tool",
+      "Record a prompt, the AI answer and your correction in a prompt log"
+    ],
+    "explain": "An AI assistant, in this lesson, means a chat-style tool that predicts useful-looking text from the words you give it. It has read a great deal of text about SQL, DAX, Excel and reporting, so it can draft a query, explain a formula or suggest a layout in seconds. What it does not do is run your query on your data, open your Power BI model or know your business. It writes what a correct answer usually looks like. That is why it can be fast and wrong in the same reply.\n\nWhere AI helps an analyst: first drafts (a SQL query, a Power Query step list, a DAX measure), plain-language explanations of code you inherited, brainstorming questions to ask a manager, summarising your own findings into an email, and suggesting checks you may have missed. In every one of these the AI produces a draft and you remain the analyst. Nothing leaves your desk until you have tested it.\n\nWhere AI fails: it does not know your table names unless you tell it, so it invents plausible ones. It does not know your business rules (here: a sales amount is quantity times price after discount, and the Sales table has no amount column). It can use a function that does not exist, or a real function with the wrong arguments. It can produce code that runs and gives a number that is wrong. A wrong number is worse than an error message, because nobody is warned.\n\nA hallucination is output that is fluent and confident but not true. Examples: a DAX function name that is not in DAX; a column such as Sales[Amount] that your model does not have; a summary sentence that says \"sales rose steadily\" when your chart shows a dip. Confidence of tone tells you nothing about correctness.\n\nThe defence is a habit: never accept a figure you have not tested. Three cheap tests catch most problems. First, the known-total test: Tamarind Lane's total sales across both years are {{inr:all.sales}}. If an AI-drafted measure with no filters returns anything else, it is wrong. Second, the row-count test: the Sales table has {{n:rows.sales}} lines and {{n:all.orders}} distinct orders; a join or filter that changes those counts must be explained. Third, the hand-computed small case: pick three order lines, work out the answer on paper, and compare it with what the code returns for just those lines.\n\nHere is a concrete failure. Asked for \"total sales in SQL\", an assistant may write SUM(quantity * unit_price * (100 - discount_pct) / 100). It looks right. But in PostgreSQL, whole numbers divided by a whole number are divided as whole numbers, so every line is rounded down to a whole rupee before it is added. The query returns {{sqlinr:m8_int_div_sales}} instead of {{inr:all.sales}}. The fix is dividing by 100.0. Nothing in the reply warned about it.\n\nConfidentiality is the second discipline. A public AI tool sends what you type to a service outside your organisation. Never paste real customer names, phone numbers, addresses, invoices, salary data, or a company's actual sales extracts into such a tool. Tamarind Lane is fictional and its data is synthetic, so in this course you may use it freely. In a real job, describe the structure instead (table names, column names, two invented example rows) and keep the real data inside your organisation. If your employer provides an approved AI tool with its own data rules, follow those rules and ask before assuming anything.\n\nFinally, document your work. A prompt log has four columns: the prompt you used, the answer you received, the test you ran, and the correction you made. It lets a colleague repeat your work and shows a reviewer that a person, not the tool, is accountable for the figures.",
+    "topics": [
+      {
+        "title": "Uses and limits of AI in analytics",
+        "points": [
+          "Good uses: first drafts of queries and measures, explaining unfamiliar code, brainstorming questions, tidying written summaries, suggesting validation checks.",
+          "Poor uses: producing final figures, deciding business policy, replacing validation, or working from data it cannot see.",
+          "The AI has no access to your model or database unless a tool is explicitly connected; otherwise it guesses names and rules."
+        ]
+      },
+      {
+        "title": "Hallucinations and how they look",
+        "points": [
+          "Invented columns or tables, for example Sales[Amount] or sales.total_price.",
+          "Invented or misused functions, or arguments in the wrong order.",
+          "Code that runs but is wrong, such as integer division in SQL or SUM of price multiplied by SUM of quantity in DAX.",
+          "Narrative claims that do not match the chart, such as an invented trend or cause."
+        ]
+      },
+      {
+        "title": "Three verification tests",
+        "points": [
+          "Known total: compare an unfiltered result with {{inr:all.sales}} (sales), {{n:all.orders}} (orders) and {{n:rows.sales}} (lines).",
+          "Row count: check how many rows a join, filter or merge returns before and after.",
+          "Hand-computed small case: filter to one order or three lines and calculate by hand."
+        ]
+      },
+      {
+        "title": "Confidentiality and documentation",
+        "points": [
+          "Never paste real customer, employee or company data into a public AI tool; use synthetic data or describe the structure only.",
+          "Remove names, phone numbers, addresses and account numbers even from small samples.",
+          "Keep a prompt log: prompt, answer, test, correction."
+        ]
+      }
+    ],
+    "realWorld": "A junior analyst at Tamarind Lane asks an AI tool for a total-sales query and gets a tidy answer that returns {{sqlinr:m8_int_div_sales}}. The branch manager, who knows the year's sales are close to {{inr0:all.sales}}, spots the gap. The analyst traces it to integer division and corrects it. Had nobody known the benchmark, a report with the wrong figure would have gone to management. The analyst's rule from then on: every AI-drafted figure is tested against a known total before it is used.",
+    "steps": [
+      "Write down the business question in one sentence before opening any AI tool, so you know what a correct answer would look like.",
+      "Decide what you may share: use only structure (table and column names) and synthetic rows; remove anything real.",
+      "Ask for a draft and read it line by line. Underline every table, column and function name and check each exists in your schema or model.",
+      "Run the draft with no filters and compare the result with the known total from the case facts.",
+      "Check row counts: the number of lines, orders and rows after any join.",
+      "Pick one order or three lines, compute the answer by hand, and compare it with the draft filtered to those rows.",
+      "If anything differs, find the cause, correct the draft, and write the prompt, the fault and the fix in your prompt log."
+    ],
+    "examples": [
+      {
+        "lang": "sql",
+        "title": "Plausible but wrong: integer division",
+        "code": "SELECT SUM(quantity * unit_price * (100 - discount_pct) / 100) AS total_sales\nFROM sales",
+        "note": "quantity, unit_price, discount_pct and 100 are all whole numbers, so PostgreSQL divides as whole numbers and drops fractions line by line.",
+        "expected": "@run"
+      },
+      {
+        "lang": "sql",
+        "title": "Corrected: divide by 100.0",
+        "code": "SELECT ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS total_sales\nFROM sales",
+        "note": "Compare this figure with the known total for the whole company.",
+        "expected": "@run"
+      },
+      {
+        "lang": "text",
+        "title": "Prompt log entry",
+        "code": "Prompt   : \"Write PostgreSQL to total sales from sales(quantity, unit_price, discount_pct).\"\nAnswer   : SUM(quantity * unit_price * (100 - discount_pct) / 100)\nTest     : unfiltered total vs known total\nResult   : {{sqlinr:m8_int_div_sales}} vs {{inr:all.sales}}  -> FAIL\nCorrection: divide by 100.0 (numeric); re-run; matches {{inr:all.sales}}",
+        "expected": "A four-part log entry that records the fault and its fix."
+      }
+    ],
+    "worked": {
+      "problem": "An AI draft returns total orders of 5,000 for the whole company. The case facts say there are {{n:all.orders}} orders. Is the draft right, and what probably went wrong?",
+      "solution": "The draft is wrong. 5,000 is the number of sales lines ({{n:rows.sales}}), not orders. One order holds 1 to 3 lines, so counting rows overstates orders. The draft probably used COUNT(*) or COUNT(order_id). The fix is COUNT(DISTINCT order_id) in SQL or DISTINCTCOUNT ( Sales[Order ID] ) in DAX, which returns {{n:all.orders}}. The known-total test caught it with no hand calculation."
+    },
+    "mistakes": [
+      "Trusting a figure because the explanation sounds confident. Fluent wording says nothing about whether the arithmetic is right.",
+      "Pasting a real extract \"just this once\" to get a better answer. Once sent to a public tool, you cannot take it back.",
+      "Testing only that the code runs. Code that runs can still give a wrong number.",
+      "Not recording what you changed, so nobody can repeat or audit the work."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "The AI answer uses a table or column name you do not have.",
+        "fix": "Give the assistant the exact schema (names only) and ask it to use only those names. Then still check each name yourself."
+      },
+      {
+        "problem": "The AI draft and your own query give different totals.",
+        "fix": "Do not pick the one you prefer. Test both against the known total and a hand-computed small case, then find the line where they diverge."
+      }
+    ],
+    "practice": [
+      "List five tasks from your own study or work, mark each \"AI draft, then verify\", \"do not use AI\" or \"AI not needed\", and give one reason each.",
+      "Take the wrong query in this lesson and run it and the corrected one in a PostgreSQL client; write down both totals and the difference.",
+      "Rewrite a customer table sample so it could safely be shown to a public AI tool: which columns would you remove or invent?"
+    ],
+    "takeaways": [
+      "AI gives drafts, not facts: you are responsible for every figure.",
+      "A wrong number that runs is more dangerous than an error message.",
+      "Test with a known total, a row count and a hand-computed small case.",
+      "Never paste real customer or company data into a public AI tool.",
+      "Keep a prompt log: prompt, answer, test, correction."
+    ],
+    "selfCheck": [
+      {
+        "q": "An unfiltered AI-drafted total-sales measure returns a figure different from {{inr:all.sales}}. What do you do?",
+        "a": "Treat it as wrong, find the cause, and correct it, because the known total is the benchmark for the whole data set."
+      },
+      {
+        "q": "Why can a query written by AI run without error and still be wrong?",
+        "a": "Syntax errors are caught by the engine, but a wrong rule (such as integer division) is still valid code and returns a plausible number."
+      },
+      {
+        "q": "You want help with a query on your employer's customer table. What may you share with a public AI tool?",
+        "a": "Only structure: table and column names and invented sample rows, never real customer data."
+      }
+    ],
+    "completion": "You have written one prompt-log entry that shows an AI draft, the test you used, the result and your correction.",
+    "datasets": [
+      "DS-06",
+      "DS-07"
+    ],
+    "diagram": {
+      "kind": "flow",
+      "nodes": [
+        {
+          "en": "Business question",
+          "ta": "வணிகக் கேள்வி"
+        },
+        {
+          "en": "AI draft",
+          "ta": "AI வரைவு"
+        },
+        {
+          "en": "Read every name",
+          "ta": "ஒவ்வொரு பெயரையும் சரிபார்"
+        },
+        {
+          "en": "Known-total, count and hand tests",
+          "ta": "மொத்தம், எண்ணிக்கை, கைக்கணக்கு சோதனை"
+        },
+        {
+          "en": "Correct and log",
+          "ta": "திருத்தி பதிவு செய்"
+        }
+      ],
+      "alt": {
+        "en": "Flow from business question through AI draft, checking names, three tests, to correction and logging.",
+        "ta": "வணிகக் கேள்வியிலிருந்து AI வரைவு, பெயர் சரிபார்ப்பு, மூன்று சோதனைகள், திருத்தம் மற்றும் பதிவு வரை செல்லும் ஓட்டம்."
+      },
+      "caption": {
+        "en": "AI output is a draft: it is accepted only after it passes your tests.",
+        "ta": "AI வெளியீடு ஒரு வரைவு மட்டுமே; உங்கள் சோதனைகளில் தேறிய பிறகே ஏற்கப்படும்."
+      }
+    }
+  },
+  {
+    "id": "M8-L02",
+    "description": "Use an AI assistant safely to sharpen requirements, explain SQL and draft Power Query steps, and verify each draft against the retail data before use.",
+    "objectives": [
+      "Write a prompt that gives the schema and business rule without sharing real data",
+      "Turn a vague request into a testable requirement with AI help, and check it yourself",
+      "Test an AI explanation of a SQL query by running the query and its parts",
+      "Review an AI-drafted Power Query M script for invented steps and wrong column names"
+    ],
+    "explain": "A useful prompt has four parts: the role and goal, the structure of the data, the business rules, and what you want back. For Tamarind Lane, a good prompt says: the PostgreSQL tables are sales, products, customers, branches, returns and calendar; a sales amount is quantity times unit_price times (100 minus discount_pct) divided by 100.0; and please return one query with a short explanation. It contains no real data. The more rules you state, the fewer things the assistant has to guess.\n\nRequirement analysis is the first place AI helps. Managers speak loosely: \"show me how branches are doing\". Paste that sentence and ask the assistant for clarifying questions: which measure (sales, profit, orders), which period, compared with what, for whom, how often. The assistant often thinks of questions you would have asked on the third meeting. Then you decide which questions are worth asking, because you know the manager and the business. A requirement is finished only when it names a measure, a grain (per branch, per month), a period and an owner, and when you can say how you would test the answer.\n\nAI is also good at explaining code you inherit. Give it a query and ask for a line-by-line explanation. Then check the explanation, because it may describe what the query ought to do rather than what it does. Run the query in stages: the FROM and JOIN alone, then add WHERE, then GROUP BY. Count rows at each stage. If the explanation says \"keeps all customers\" but you see an INNER JOIN, the explanation is wrong. Reading the code yourself is not optional; the AI explanation is a map, not the territory.\n\nPower Query drafts need the same care. Power Query steps are written in a language called M. An AI draft often looks like a clean list of steps: change types, trim text, remove duplicates, replace values. Typical faults: column names that do not exist in your file (for example Order_Date written as OrderDate), steps in the wrong order (removing duplicates before trimming spaces leaves near-duplicates), a type conversion with the wrong culture for dates, or a function name that M does not have. Never paste a draft you cannot read. Open Advanced Editor, compare each column name with the Applied Steps and the data preview, and apply the draft step by step so you can see each result.\n\nAfter any transformation, validate: row counts before and after, the number of removed duplicates (compare with what you found when profiling), and a known total. In this data, a clean twelve-month 2025 load must contain {{n:monthly_clean_rows_2025}} rows. If a draft leaves a different count, find out why before using it.\n\nConfidentiality applies at every step. Use the synthetic files (DS-01 to DS-05). If you are working on a real company's files, copy the column headings only. Remove or invent every value that could identify a person.\n\nFinally, add each exchange to your prompt log. Over a few weeks the log becomes your own collection of prompts that work and warnings that matter, which is more reliable than memory.",
+    "topics": [
+      {
+        "title": "Building a good prompt",
+        "points": [
+          "State the tool (PostgreSQL, Power Query, Excel), the schema by names only, the business rule, and the output you want.",
+          "Say what to avoid: \"use only these tables and columns; do not invent others\".",
+          "Ask the assistant to list its assumptions so you can check them."
+        ]
+      },
+      {
+        "title": "AI-assisted requirement analysis",
+        "points": [
+          "Ask for clarifying questions, then choose which ones to take to the stakeholder.",
+          "A finished requirement names the measure, grain, period, comparison, owner and test.",
+          "AI does not know the stakeholder; you decide priorities."
+        ]
+      },
+      {
+        "title": "Explaining SQL with AI",
+        "points": [
+          "Get a line-by-line explanation, then run the query in stages and count rows at each stage.",
+          "Check join type, WHERE versus HAVING, and what GROUP BY does to the grain.",
+          "Where explanation and result disagree, trust the result and re-read the code."
+        ]
+      },
+      {
+        "title": "Drafting Power Query transformations",
+        "points": [
+          "Compare every column name in the draft with the real headers.",
+          "Check step order: trim and clean text before removing duplicates; set types with the right locale.",
+          "Validate row counts, duplicate counts and a known total afterwards."
+        ]
+      }
+    ],
+    "realWorld": "The Tiruchirappalli branch manager asks for \"a monthly view of how we are doing\". The analyst uses an AI tool to list clarifying questions, then meets the manager and fixes the requirement: net sales and orders by month for 2025, against the same month in 2024, delivered each month. The analyst later has an AI draft the clean-up of the twelve monthly files and checks that the loaded table has {{n:monthly_clean_rows_2025}} rows, the figure known from profiling. The manager sees a requirement with a test, not a guess.",
+    "steps": [
+      "Write a prompt for the vague request \"show me how branches are doing\". Ask for ten clarifying questions only, no solution.",
+      "From the questions, pick four that matter and write the requirement: measure, grain, period, comparison and owner.",
+      "Write a second prompt giving the sales, products and branches tables (names only) and the sales amount rule; ask for branch sales for 2025.",
+      "Before running it, read the draft and underline each table, column and function name; confirm each exists in schema.sql from DS-06.",
+      "Run the query and compare the total with the 2025 figure from the case facts; then compare each branch.",
+      "Ask the assistant to explain the query line by line; run the query in stages and note any statement in the explanation that the data contradicts.",
+      "Ask for a Power Query M draft that cleans one monthly 2025 CSV; open Advanced Editor and check every column name against the file header.",
+      "Apply the draft step by step; record the row count after each step and compare the final count with the file.",
+      "Add every exchange to your prompt log with the fault found, or write \"no fault found\" and the test that passed."
+    ],
+    "examples": [
+      {
+        "lang": "text",
+        "title": "A prompt with schema and rules, no real data",
+        "code": "Context: PostgreSQL. Tables:\n sales(sale_id, order_id, order_date, branch_id, customer_id, product_id, quantity, unit_price, discount_pct)\n branches(branch_id, branch_name)\nRule: sales amount = quantity * unit_price * (100 - discount_pct) / 100.0\nTask: one query giving 2025 sales amount per branch_name, highest first.\nUse only the names above. List your assumptions.",
+        "expected": "A single query using sales joined to branches; you then test it."
+      },
+      {
+        "lang": "sql",
+        "title": "The query to check the draft against",
+        "code": "SELECT b.branch_name,\n       ROUND(SUM(s.quantity * s.unit_price * (100 - s.discount_pct) / 100.0), 2) AS sales_2025\nFROM sales s\nJOIN branches b ON b.branch_id = s.branch_id\nWHERE s.order_date >= DATE '2025-01-01' AND s.order_date < DATE '2026-01-01'\nGROUP BY b.branch_name\nORDER BY sales_2025 DESC",
+        "note": "The five branch totals must add up to the 2025 company total.",
+        "expected": "@run"
+      },
+      {
+        "lang": "m",
+        "title": "An AI-drafted Power Query step list to inspect",
+        "code": "let\n    Source = Csv.Document(File.Contents(\"sales_2025_01.csv\"), [Delimiter = \",\", Encoding = 65001]),\n    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Trimmed = Table.TransformColumns(Promoted, {{\"payment_method\", Text.Trim, type text}}),\n    Typed = Table.TransformColumnTypes(Trimmed, {{\"quantity\", Int64.Type}, {\"unit_price\", Int64.Type}}),\n    NoDuplicates = Table.Distinct(Typed)\nin\n    NoDuplicates",
+        "note": "Check: does the file really have payment_method, quantity and unit_price headers? Is the order sensible (trim before Distinct)? The file path is the learner's own.",
+        "expected": "Each step produces a table; the column names must match the file header, otherwise Power Query reports a column that was not found."
+      }
+    ],
+    "worked": {
+      "problem": "An AI explanation says: \"This query lists every customer and their total spend, including customers who have not bought.\" The query uses FROM customers c JOIN sales s ON s.customer_id = c.customer_id GROUP BY c.customer_name. Is the explanation correct?",
+      "solution": "No. A plain JOIN is an INNER JOIN, which keeps only customers who have at least one matching sale. The case has {{n:customers_never_bought}} customers who never bought, and they would be missing. To include them the query needs LEFT JOIN and COALESCE on the total. You found this by reading the join type, and you can prove it by counting the result rows: the inner version returns fewer rows than the 600 in customers."
+    },
+    "mistakes": [
+      "Writing a prompt without the business rule, so the assistant assumes a sales amount column that does not exist.",
+      "Accepting an AI explanation without running the query in stages.",
+      "Applying a whole AI-drafted M script at once and never checking the row count.",
+      "Pasting a real file instead of its headings and invented rows."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "Power Query shows \"The column was not found\" after pasting an AI draft.",
+        "fix": "Compare the column name in the M code with the header in the data preview; case and underscores must match exactly. Edit the code to the real name."
+      },
+      {
+        "problem": "The AI query returns more rows than expected after a join.",
+        "fix": "Count rows before and after each join. Check that you joined on a unique key on the one side; a repeated key multiplies rows."
+      }
+    ],
+    "practice": [
+      "Take the request \"which products are doing badly?\" and write the five clarifying questions you would ask the category manager. Then state a testable requirement.",
+      "Give an AI tool the branches and sales tables (names only) and ask for orders per branch. Compare the five branch results with the company total of {{n:all.orders}} orders and explain any difference you find.",
+      "Take any AI-drafted cleaning script and write down the order of its steps. Reorder them if text should be trimmed before duplicates are removed, and say why."
+    ],
+    "takeaways": [
+      "A good prompt gives schema names, business rules and the output wanted, never real data.",
+      "AI can propose clarifying questions; you choose which ones matter.",
+      "An AI explanation is checked by running the code in stages.",
+      "Read every column name and step order in an AI-drafted M script.",
+      "Validate with counts and a known total after every transformation."
+    ],
+    "selfCheck": [
+      {
+        "q": "A draft Power Query script drops duplicates and then trims spaces. Why might this leave duplicates?",
+        "a": "Rows differing only by trailing spaces are not equal until trimmed, so trim first, then remove duplicates."
+      },
+      {
+        "q": "What should a finished requirement contain?",
+        "a": "The measure, grain, period, comparison, owner and a test of correctness."
+      },
+      {
+        "q": "An AI explanation of a join disagrees with the row counts you see. Which do you trust?",
+        "a": "The counts, because they come from running the code; then re-read the code and correct the explanation."
+      }
+    ],
+    "completion": "You have a requirement with a test, one AI-drafted query verified against the 2025 total, and one AI-drafted M script checked step by step.",
+    "datasets": [
+      "DS-01",
+      "DS-05",
+      "DS-06"
+    ]
+  },
+  {
+    "id": "M8-L03",
+    "description": "Use an AI assistant to explain DAX, draft measures, and suggest dashboard insights and executive wording, while testing every output against known figures.",
+    "objectives": [
+      "Prompt for a DAX measure with the model, table and column names supplied",
+      "Spot plausible-but-wrong DAX such as SUM of price multiplied by SUM of quantity",
+      "Check an AI-written insight sentence against the visual and the numbers",
+      "Draft an executive summary with AI and verify each figure and claim",
+      "State what Copilot in Power BI is at overview level and why availability varies"
+    ],
+    "explain": "DAX is the formula language of Power BI. AI can explain a measure, suggest a measure for a business question and propose names, but DAX depends on context: what filters are active where the measure is used. An assistant cannot see your report page, so it frequently writes a measure that looks right in isolation and fails in a visual.\n\nSupply the model in your prompt: tables Sales, Products, Customers, Branches, Returns and Calendar; columns such as Sales[Quantity], Sales[Unit Price], Sales[Discount Pct] and Products[Unit Cost]; and the rule that a sales amount is quantity times price after discount. Say there is no Sales[Amount] column. Ask for DAX with variables, DIVIDE and measure references, and ask it to list assumptions.\n\nNow the hallucination hunt, with concrete cases. Case one: Total Sales = SUM ( Sales[Quantity] * Sales[Unit Price] ). SUM takes a single column, not an expression, so this is an error. The usual AI repair is SUMX ( Sales, Sales[Quantity] * Sales[Unit Price] ), which runs but ignores the discount, and returns {{sqlinr:m8_no_discount_sales}} instead of {{inr:all.sales}}. Case two: SUM ( Sales[Unit Price] ) * SUM ( Sales[Quantity] ). It runs, and returns a huge number, {{sqlinr:m8_sum_times_sum}}, because it multiplies two totals instead of multiplying row by row. Case three: Average Order Value = AVERAGE of a line amount. That averages lines, giving {{sqlinr:m8_avg_line_amount}}, not the average order, which is {{inr:all.aov}}, because one order has 1 to 3 lines. The correct definition divides total sales by distinct orders, using DIVIDE.\n\nCase four is time intelligence. A draft may write PY with SAMEPERIODLASTYEAR on a date column in the Sales table. Time functions need a proper date table: a Calendar with one row per day, related to Sales and marked as the date table. Use Calendar[Date]. Case five is a function that does not exist: if the assistant uses a name you cannot find in Microsoft's current DAX documentation or in the formula bar's suggestions, assume it is invented.\n\nTests for DAX: put the measure in a card with no slicers and compare it with a known total; put it in a table by branch and check the branch values against the case facts and that they add up to the total; set slicers to one month and compare against a hand-computed small case. A measure that is right in a card but wrong in a table has a context problem.\n\nDashboard insights. Ask AI for observations from numbers you paste (a small table of synthetic aggregated figures, not row-level data). Then read each sentence against the chart. Check the direction, the size and the claim of cause. AI loves \"driven by\" and \"due to\". A chart can show that a rise coincided with something; it cannot show why. Remove or soften any cause the data cannot support. Also check that percentages are in the right unit and that periods are the same length.\n\nExecutive reports. AI can turn your verified findings into a neat executive summary: headline, three findings, one risk, recommended actions. Give it the verified figures; do not ask it to invent them. Then check each number against your model, each date, and each recommendation against what the data supports. Remove claims about customers' intentions or competitors that you have no evidence for.\n\nCopilot in Power BI, overview only. Microsoft offers AI assistance inside Power BI. Which features exist, and whether you can use them, depends on your version, licence, your organisation's capacity and tenant settings, so check Microsoft's current documentation and your administrator before relying on it. If you have it, treat its output exactly as you treat any AI draft: test it. If you do not have it, nothing in this course is lost.",
+    "topics": [
+      {
+        "title": "Prompting for DAX",
+        "points": [
+          "Give table and column names, the rule for sales amount, and that Sales has no Amount column.",
+          "Ask for variables, DIVIDE and measure references, and for assumptions listed.",
+          "Ask for a one-line explanation per line, then test it."
+        ]
+      },
+      {
+        "title": "Typical wrong DAX",
+        "points": [
+          "SUM ( Sales[Quantity] * Sales[Unit Price] ) is an error; SUMX without the discount runs but returns {{sqlinr:m8_no_discount_sales}}.",
+          "SUM ( Sales[Unit Price] ) * SUM ( Sales[Quantity] ) returns {{sqlinr:m8_sum_times_sum}}, which is meaningless.",
+          "AVERAGE of line amounts is not Average Order Value; divide total sales by distinct orders.",
+          "Time intelligence needs the marked date table, not a date column in Sales."
+        ]
+      },
+      {
+        "title": "Insights and executive wording",
+        "points": [
+          "Paste only aggregated synthetic figures, never row-level real data.",
+          "Check direction, size, period and any word of cause against the visual.",
+          "Give the assistant verified numbers; never let it create them."
+        ]
+      },
+      {
+        "title": "Copilot in Power BI (overview)",
+        "points": [
+          "Availability depends on licence, capacity and administrator settings; check Microsoft's current documentation.",
+          "Its output is a draft and must be tested like any other AI output.",
+          "The course never depends on it: the practical work uses the manual methods."
+        ]
+      }
+    ],
+    "realWorld": "Before a management meeting, a Tamarind Lane analyst asks an AI tool for an average-order measure and receives one that averages line amounts, giving {{sqlinr:m8_avg_line_amount}}. A card showing the correct Average Order Value from the model reads {{inr:all.aov}}. The two differ because an order has 1 to 3 lines. The analyst keeps the correct measure, and puts the check in the dashboard documentation: unfiltered total {{inr:all.sales}}, orders {{n:all.orders}}.",
+    "steps": [
+      "Write a prompt giving the model tables and columns, the sales-amount rule and the instruction that Sales[Amount] does not exist; ask for Total Sales, Total Cost and Gross Profit measures.",
+      "Compare the draft with the course definitions; identify any difference and say whether it is a mistake or only style.",
+      "Create the measures in Power BI Desktop (Windows), place Total Sales in a card with no slicers, and compare with {{inr:all.sales}}.",
+      "Put Total Sales in a table by branch; check each branch against the case facts and that the branches add up to the total.",
+      "Ask the assistant for an Average Order Value measure; check whether it divides by distinct orders; compare with {{inr:all.aov}}.",
+      "Ask for a Sales PY measure; check that it uses Calendar[Date] from the marked date table.",
+      "Paste a small table of synthetic branch totals into the prompt and ask for three observations; check each sentence against the numbers and delete any cause you cannot prove.",
+      "Ask for a six-line executive summary using only the figures you supplied; verify each figure and change the wording where it claims more than the data shows.",
+      "Log each prompt, fault, test and correction in your prompt log."
+    ],
+    "examples": [
+      {
+        "lang": "dax",
+        "title": "Plausible but wrong: discount ignored",
+        "code": "Total Sales =\nSUMX (\n    Sales,\n    Sales[Quantity] * Sales[Unit Price]\n)",
+        "note": "It runs and looks tidy. It ignores Discount Pct, so it overstates sales.",
+        "expected": "Returns {{sqlinr:m8_no_discount_sales}} in a card with no filters, not {{inr:all.sales}}."
+      },
+      {
+        "lang": "dax",
+        "title": "Corrected measure",
+        "code": "Total Sales =\nSUMX (\n    Sales,\n    Sales[Quantity] * Sales[Unit Price] * ( 1 - Sales[Discount Pct] / 100 )\n)",
+        "expected": "{{inr:all.sales}} in a card with no filters."
+      },
+      {
+        "lang": "dax",
+        "title": "Average order value, the safe way",
+        "code": "Average Order Value =\nDIVIDE ( [Total Sales], [Total Orders] )",
+        "note": "AVERAGE over line amounts would divide by lines, not orders.",
+        "expected": "{{inr:all.aov}} in a card with no filters."
+      }
+    ],
+    "worked": {
+      "problem": "An AI-written insight says: \"Sales fell in December 2025 because customers cut spending.\" The December 2025 month-on-month change in the model is {{pct:mom_dec_vs_nov_2025_pct}}. Is the sentence acceptable for a report?",
+      "solution": "Not as written. The number gives the direction and size of the change from November to December ({{pct:mom_dec_vs_nov_2025_pct}}), so \"sales changed by that amount\" is supported. The word \"because\" and the reason \"customers cut spending\" are not: the data in this model records sales, not customers' reasons. Rewrite: \"December 2025 net change against November was {{pct:mom_dec_vs_nov_2025_pct}}; the cause needs investigation (for example, promotions, stock or branch hours).\" That keeps the fact and marks the cause as a question."
+    },
+    "mistakes": [
+      "Accepting SUMX ( Sales, Sales[Quantity] * Sales[Unit Price] ) because it runs, forgetting the discount.",
+      "Testing a measure only in a card, not in a table by branch or month where context changes the result.",
+      "Letting AI add causes (\"because\", \"due to\") that no number supports.",
+      "Assuming Copilot is available because a tutorial shows it; availability depends on licence and capacity."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "An AI-written measure refers to a column Power BI cannot find.",
+        "fix": "Open the model view, check the real table and column names, and edit the measure. Tell the assistant the exact names next time."
+      },
+      {
+        "problem": "A measure is correct in a card but the branch table does not add to the total.",
+        "fix": "Check the relationships and whether the measure overrides filters (for example ALL or a missing relationship). Compare with a simple SUMX version."
+      }
+    ],
+    "practice": [
+      "Write a prompt for a Gross Profit measure. Compare the AI draft with [Total Sales] - [Total Cost]; list differences and test the result against {{inr:all.profit}}.",
+      "Ask an AI tool for DAX for \"sales this year versus last year\" and examine whether it relies on a marked date table.",
+      "Write a four-line insight from a synthetic branch table, then underline every word that claims a cause and decide whether the data supports it."
+    ],
+    "takeaways": [
+      "Give the assistant the model and rules, then test every measure.",
+      "SUM of an expression is an error; SUMX without the discount is wrong; SUM times SUM is meaningless.",
+      "Test in a card, in a table by branch, and on a hand-computed small case.",
+      "Insights must not claim causes the data cannot show.",
+      "Copilot availability depends on licence and capacity; verify its output like any draft."
+    ],
+    "selfCheck": [
+      {
+        "q": "Why does SUM ( Sales[Unit Price] ) * SUM ( Sales[Quantity] ) give a wrong total?",
+        "a": "It multiplies two totals instead of multiplying row by row, giving {{sqlinr:m8_sum_times_sum}}."
+      },
+      {
+        "q": "An AI draft for Average Order Value averages the line amount. What is wrong?",
+        "a": "It divides by lines, not orders; one order has 1 to 3 lines. Use DIVIDE ( [Total Sales], [Total Orders] )."
+      },
+      {
+        "q": "Can you rely on Copilot in Power BI for this course?",
+        "a": "No; availability depends on licence, capacity and administrator settings, and its output must be verified like any AI draft."
+      }
+    ],
+    "completion": "You have tested an AI-drafted Total Sales and Average Order Value against the known figures, and corrected one insight sentence.",
+    "datasets": [
+      "DS-01",
+      "DS-07"
+    ]
+  },
+  {
+    "id": "M8-L04",
+    "description": "Complete Lab DA-L18: verify six AI-generated drafts from DS-07 against the retail data, correct the faults and document each in a prompt log.",
+    "objectives": [
+      "Verify each of six AI drafts against a known total, a row count and a hand-computed case",
+      "Classify each fault: invented name, wrong rule, wrong grain, wrong join or unsupported claim",
+      "Write a corrected version and show that it passes the tests",
+      "Produce a prompt log and a short verification report"
+    ],
+    "explain": "This is the lab for the module. DS-07 is a text file of six AI-generated drafts. Each is about Tamarind Lane's data: a mix of SQL, DAX, Power Query and written insight. Each draft may contain faults, and a draft can also contain correct parts. Your task is not to rewrite them blindly but to find out, with evidence, which parts are right and which are not.\n\nWork with one standard routine for every draft. First, read it and list every name it uses (tables, columns, functions, measures) and check each exists in the schema or model. Second, run or build it and apply the three tests from this module: the known total (company sales {{inr:all.sales}}, orders {{n:all.orders}}, lines {{n:rows.sales}}), a row-count check, and a hand-computed small case on a few lines. Third, decide the verdict for each part: correct, correct with minor changes, or wrong. Fourth, if wrong, say what kind of fault it is and write the corrected version. Fifth, rerun the tests on your corrected version and record the result.\n\nUse the right tool for each draft. SQL drafts run in PostgreSQL with the database from Module 3 (DS-06). DAX drafts run in Power BI Desktop on the model you built in Module 5, which needs Windows; if you are on a Mac, use the institute's Windows lab PC or work through the trainer's demonstration of the DAX drafts. M drafts are applied step by step in Power Query. Written insights are checked against the aggregated figures in your own report or workbook.\n\nRecord every draft in the prompt log: the draft's reference, what you asked or what it claims to do, the tests run, the fault found, or the tests a part passed, and the correction. Where you found nothing wrong, say which tests passed so a reviewer can see that you checked rather than skipped.\n\nDo not paste any real company or customer data into any AI tool during this lab. If you want an AI tool to help with your corrections, describe the structure only and treat its reply as a new draft that you test again. The final report is yours: a reviewer will judge your evidence, not the assistant's.",
+    "topics": [
+      {
+        "title": "Verification routine",
+        "points": [
+          "Check every name, run the three tests, decide the verdict, correct, then retest.",
+          "Keep screenshots or query output as evidence for each test.",
+          "Record what each part of a draft passed as well as what failed, with the tests and results."
+        ]
+      },
+      {
+        "title": "Fault classes",
+        "points": [
+          "Invented table, column or function name.",
+          "Wrong business rule, for example integer division or ignored discount.",
+          "Wrong grain or distinct count, for example lines counted as orders.",
+          "Wrong join type that drops or duplicates rows; unsupported causal claim in a narrative."
+        ]
+      },
+      {
+        "title": "Documentation",
+        "points": [
+          "Prompt log columns: draft, claim, tests, fault, correction.",
+          "A one-page verification report that lists verdicts and the evidence.",
+          "Confidentiality statement: only synthetic data was used."
+        ]
+      }
+    ],
+    "realWorld": "Management at Tamarind Lane wants to use AI drafts for monthly reporting but asks for proof that figures are right. The analyst's answer is a verification log. For each draft it shows the benchmark ({{inr:all.sales}} for company sales, {{n:all.orders}} for orders, {{n:rows.sales}} lines), the test run and the result. Drafts that fail are corrected and retested before any figure is published.",
+    "steps": [
+      "Open DS-07 and read all six drafts without running anything. Note what each claims to calculate.",
+      "For each draft, list every table, column, function and measure name and tick each one against the schema or model.",
+      "Run the SQL drafts in PostgreSQL; build or inspect the DAX drafts in Power BI Desktop; apply the M draft step by step; check written insights against the figures.",
+      "For each, compare an unfiltered result with the matching known total from the case facts.",
+      "Record row counts before and after any join or filter and explain any change.",
+      "Choose a small case (one order or three lines), compute by hand, and compare with the draft filtered to those rows.",
+      "Give a verdict for each draft and classify any fault.",
+      "Write the corrected version of each faulty draft and rerun all three tests.",
+      "Complete the prompt log and a one-page verification report with evidence for all six drafts."
+    ],
+    "examples": [
+      {
+        "lang": "sql",
+        "title": "Benchmark query: company totals for the known-total test",
+        "code": "SELECT COUNT(*) AS lines,\n       COUNT(DISTINCT order_id) AS orders,\n       ROUND(SUM(quantity * unit_price * (100 - discount_pct) / 100.0), 2) AS total_sales\nFROM sales",
+        "note": "Use this as the benchmark for unfiltered tests.",
+        "expected": "@run"
+      },
+      {
+        "lang": "text",
+        "title": "Prompt log layout",
+        "code": "Draft | Claim | Tests run | Fault found | Correction | Retest\n1     | ...   | total, rows, hand | ...        | ...        | pass/fail",
+        "expected": "A table with one row per draft, six rows in all."
+      }
+    ],
+    "worked": {
+      "problem": "A draft DAX measure Orders = COUNTROWS ( Sales ) is given as \"total orders\". What do you report?",
+      "solution": "Test: in a card with no filters it returns {{n:rows.sales}}, but the known number of orders is {{n:all.orders}}. COUNTROWS counts lines, not orders, because an order has 1 to 3 lines. Fault class: wrong grain. Correction: DISTINCTCOUNT ( Sales[Order ID] ). Retest: the card shows {{n:all.orders}}."
+    },
+    "mistakes": [
+      "Marking a draft correct because it runs without checking its result.",
+      "Rewriting a whole draft instead of testing it, so you lose track of which parts were correct.",
+      "Recording \"fixed\" without the evidence of the retest.",
+      "Pasting real data into an AI tool while correcting."
+    ],
+    "troubleshooting": [
+      {
+        "problem": "You cannot run DAX because you are on a Mac.",
+        "fix": "Use a Windows lab PC at the institute or a Windows machine; Power BI Desktop runs on Windows only. Your trainer can also demonstrate the DAX checks."
+      },
+      {
+        "problem": "A corrected query still disagrees with the known total.",
+        "fix": "Check for a filter you forgot, a join that drops rows, and integer division; compare a single order by hand."
+      }
+    ],
+    "practice": [
+      "Write a short verification checklist you could give a colleague, with the three tests in your own words.",
+      "Choose one draft and write two different wrong versions of it that still run; describe how you would catch each."
+    ],
+    "takeaways": [
+      "Every AI draft is verified with names, known total, row count and a hand case.",
+      "Evidence decides, not suspicion: record what passed as well as what failed.",
+      "Record the fault class and the retest for each correction.",
+      "Use synthetic data only."
+    ],
+    "selfCheck": [
+      {
+        "q": "How do you show that a part of a draft is correct and not just unexamined?",
+        "a": "Record the tests it passed and their results in the log."
+      },
+      {
+        "q": "What benchmark do you use for the number of orders?",
+        "a": "The known {{n:all.orders}} distinct orders, not {{n:rows.sales}} lines."
+      },
+      {
+        "q": "A corrected draft passes the known-total test. Is it finished?",
+        "a": "Not yet: also check row counts and a hand-computed small case, then log the retest."
+      }
+    ],
+    "completion": "You have a verdict, evidence and a retest for each of the six drafts, plus a completed prompt log and verification report.",
+    "datasets": [
+      "DS-06",
+      "DS-07",
+      "DS-01"
+    ]
+  }
+]

@@ -1,0 +1,1410 @@
+{
+  "id": "ops-supply-chain-analytics",
+  "version": "0.1",
+  "status": "draft",
+  "oneLineOutcome": "Analyse stock, demand and supplier performance for a small manufacturer or trader, and check every number and AI draft.",
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "Map a small business's supply flow and choose KPIs that each have a unit, a period and a data source."
+    },
+    {
+      "id": "O2",
+      "text": "Clean and check operations data such as orders, stock and deliveries, and reconcile it to a known total."
+    },
+    {
+      "id": "O3",
+      "text": "Build and compare simple demand forecasts and measure their error."
+    },
+    {
+      "id": "O4",
+      "text": "Classify stock with ABC analysis and calculate reorder point, safety stock and order quantity, checking every formula."
+    },
+    {
+      "id": "O5",
+      "text": "Score supplier performance and present a repeatable workbook with a claim-to-evidence table."
+    },
+    {
+      "id": "O6",
+      "text": "Verify AI-drafted formulas, SQL and summaries, and disclose where AI was used."
+    }
+  ],
+  "audiences": [
+    {
+      "tier": "college",
+      "fit": "Commerce, engineering and management students and fresh graduates who want practical stock and supplier analysis skills for small manufacturers and traders."
+    },
+    {
+      "tier": "professional",
+      "fit": "Staff and owners of small manufacturers, printers, garment units and traders who handle orders, stock and suppliers and want to analyse them with checked numbers."
+    }
+  ],
+  "prerequisites": [
+    "Comfortable with a spreadsheet table: sorting, filtering, percentages and simple formulas. SQL is taught from the start in week 7. A short entry check is used.",
+    "Your trainer supplies made-up data and an approved AI assistant. Helpful but not required: AI-Assisted Business Data Analysis."
+  ],
+  "tools": [
+    "Institution-approved AI tool with access confirmed before the batch",
+    "Excel 365/2021 or LibreOffice Calc (free) for the workbook and evidence log. XLOOKUP is missing in older LibreOffice versions, so use INDEX with MATCH where it is not available",
+    "SQLite with DB Browser for SQLite (free), on a supervised practice workspace; no production credentials required"
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "Supply flow, KPIs and clean data",
+      "objective": "Map a small supply chain, choose KPIs you can count, and clean order data until it reconciles to a control total.",
+      "weeks": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Demand and stock classes",
+      "objective": "Forecast demand with simple methods, measure their error and classify stock by value with ABC analysis.",
+      "weeks": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Inventory rules and suppliers",
+      "objective": "Calculate reorder points, safety stock and order quantities, and score suppliers on delivery performance and lead times.",
+      "weeks": [
+        5,
+        6
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "Repeatable reports and the final project",
+      "objective": "Build a repeatable workbook with checked SQL, then present a portfolio analysis that survives a changed input.",
+      "weeks": [
+        7,
+        8
+      ]
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "module": "M1",
+      "title": "Mapping the supply flow and choosing KPIs",
+      "theory": [
+        "A supply chain is the path from supplier to stock to production or shop to customer. For a small business, draw it on one page with a named person for each step",
+        "Key terms: lead time (order to arrival), stockout (asked for but none in stock), stock on hand and the order cycle",
+        "KPIs a small business can count: on-time-in-full rate (deliveries on time and complete divided by deliveries), stockout rate, inventory turns (cost of goods sold divided by average inventory) and days of inventory (365 divided by turns)",
+        "Every KPI needs a unit, a period and a data source. \"Stock is high\" is not a KPI",
+        "AI can suggest KPIs but does not know the business, so a person confirms each KPI and its source"
+      ],
+      "lab": "Read a one-page brief for a made-up Madurai hosiery unit, Sri Vaigai Knitwear: 3 suppliers, one warehouse, 40 SKUs and orders from 6 shops. Draw the flow with the owner of each step, then compute 4 KPIs from a 12-row sheet supplied by the trainer: on-time-in-full rate, stockout rate, inventory turns and days of inventory. Ask an approved AI assistant to suggest 8 KPIs and keep the 4 that can be counted from the sheet, with a reason for each one you reject. A correct result is a flow map with every step owned, 4 KPI values that match the trainer's key (for example inventory turns of 4.0 and about 91 days of inventory when cost of goods sold is Rs 24,00,000 and average inventory is Rs 6,00,000) and a list of the rejected AI suggestions with reasons. A reviewer checks every KPI against its source column.",
+      "homework": "List the five steps by which one product reaches you and name who does each step.",
+      "deliverable": "A one-page flow map and a KPI sheet with formulas, values, sources and the rejected AI suggestions.",
+      "outcomes": [
+        "O1",
+        "O6"
+      ],
+      "checkpoint": "Explain why \"high stock\" is not a KPI and rewrite it as one.",
+      "hours": 8
+    },
+    {
+      "n": 2,
+      "module": "M1",
+      "title": "Cleaning operations data",
+      "theory": [
+        "Typical faults: duplicate order lines, SKU codes written two ways, mixed units (kg and g, pieces and dozens), dates in mixed formats, and blank or negative quantities",
+        "A data dictionary lists each column's meaning, type, unit and allowed values",
+        "Profile first: count rows, blanks and distinct SKUs and find the minimum and maximum before you change anything",
+        "A duplicate rule: the same order_id and the same sku. One order can have many lines, so order_id alone is not enough",
+        "Reconcile after cleaning: the cleaned total must match a known control total, and every change goes in a log with row counts"
+      ],
+      "lab": "Open the synthetic orders file (200 rows: order_id, order_date, sku, qty, unit, unit_cost, supplier, promised_date, delivered_date). Write the data dictionary, profile the file and clean it. The trainer has planted 13 faults (5 duplicate lines, 3 quantities in dozens instead of pieces, 2 mixed date formats, 2 blank quantities and 1 negative quantity); find them all. Log each change with the row count. A correct result is a data dictionary with a unit for every column, a change log with at least 8 entries and row counts, no duplicates left by the rule, the cleaned row count and total value that match the trainer's key and the control total in the brief. A reviewer re-checks 5 changed rows against the raw file.",
+      "homework": "Write the duplicate rule for an invoice file in which one invoice can have several item lines.",
+      "deliverable": "A data dictionary, a change log with row counts and a cleaned orders sheet that reconciles to the control total.",
+      "outcomes": [
+        "O2"
+      ],
+      "checkpoint": "Show one change and the row count before and after it.",
+      "hours": 8
+    },
+    {
+      "n": 3,
+      "module": "M2",
+      "title": "Demand analysis and simple forecasts",
+      "theory": [
+        "Demand is what customers ask for, not what you sold. Stockouts hide demand",
+        "Look at the history first: level, trend, seasonality (festival months such as Diwali and Pongal) and unusual months",
+        "The naive forecast (repeat the last month) and the seasonal naive forecast (the same month last year) are baselines. A method that cannot beat them is not useful",
+        "A 3-month moving average forecasts the next month as the average of the last three. Example: 120, 150 and 135 give 135",
+        "Error: absolute error is the difference between actual and forecast with the sign ignored, and MAE is the average absolute error. Compare methods on months they have not seen"
+      ],
+      "lab": "Use 24 months of synthetic monthly sales for one hosiery product group. Forecast the last 6 months three ways: naive, seasonal naive and 3-month moving average. Compute the absolute error for each month and the MAE for each method in a spreadsheet. Ask an approved AI assistant for the formulas and check them on 3 months by hand (the trainer has seeded one wrong range). A correct result is a table of 6 months by 3 methods, three MAE values that match the trainer's key to the nearest whole unit, a sentence naming the method with the lowest MAE and saying whether it beats seasonal naive, and the AI formula check log. A reviewer recomputes two months by hand.",
+      "homework": "Mark the festival months in a 24-month series and say how seasonal naive would use them.",
+      "deliverable": "A forecast workbook with three methods, an MAE table, a chart and an AI formula check log.",
+      "outcomes": [
+        "O3",
+        "O6"
+      ],
+      "checkpoint": "Given an actual of 150 and a forecast of 135, give the absolute error and say what MAE tells you.",
+      "hours": 8
+    },
+    {
+      "n": 4,
+      "module": "M2",
+      "title": "ABC analysis of stock",
+      "theory": [
+        "Not all items matter equally. A items are the few that carry most of the annual value, B items are the middle and C items are the many small ones",
+        "Annual value is annual demand multiplied by unit cost. Sort from high to low, then work out each item's share and the cumulative share",
+        "A common rule: A items cover about the first 70 to 80 percent of value, B the next 15 to 20 percent and C the rest. The cut-offs are your choice, so state them",
+        "Use the classes to decide effort: tight control and frequent counts for A items, simple rules for C items",
+        "An XYZ view looks at how steady demand is. An A item with erratic demand needs more safety stock"
+      ],
+      "lab": "Use a 40-SKU synthetic stock sheet (annual demand and unit cost). Compute annual value, sort, compute the cumulative share and classify A, B and C with cut-offs you state (for example 80 percent and 95 percent). Then pick two A items and two C items and write one control rule for each. Ask an approved AI assistant to draft the formulas and check them with a pivot table or by hand on 5 rows. A correct result is a sorted table whose shares add to 100 percent, a class for every SKU, the number of SKUs and the value share in each class, 4 control rules and an AI formula check log. A reviewer checks that the cumulative share reaches 100 percent.",
+      "homework": "Rank your own household purchases by yearly spend and name your A items.",
+      "deliverable": "An ABC table with cut-offs, class summary, 4 control rules and an AI formula check log.",
+      "outcomes": [
+        "O4",
+        "O6"
+      ],
+      "checkpoint": "Explain why a C item that runs out may still matter, with one example.",
+      "hours": 8
+    },
+    {
+      "n": 5,
+      "module": "M3",
+      "title": "Reorder point, safety stock and order quantity",
+      "theory": [
+        "Reorder point = average daily demand x lead time in days + safety stock",
+        "Safety stock protects against variation. A simple rule is z x the standard deviation of daily demand x the square root of lead time in days, where z is about 1.65 for a 95 percent service level",
+        "Example: average demand 40 a day, lead time 9 days, standard deviation 8 a day and z 1.65. Safety stock = 1.65 x 8 x 3 = 39.6, about 40, and reorder point = 40 x 9 + 40 = 400",
+        "Order quantity (EOQ) balances ordering cost and holding cost: EOQ = the square root of (2 x annual demand x cost per order divided by holding cost per unit per year). Example: 12,000 a year, Rs 600 per order and Rs 12 per unit per year give the square root of 1,200,000, about 1,095 units",
+        "These formulas assume steady demand and a reliable supplier. Check them against what really happens and round to practical pack sizes"
+      ],
+      "lab": "For 5 A items in the synthetic sheet, compute average daily demand, standard deviation, lead time, safety stock for a 95 percent level, reorder point and EOQ. Then change one supplier's lead time from 9 to 12 days and show how the reorder point and safety stock change. Ask an approved AI assistant to draft the formulas; the trainer has seeded a unit error in one. A correct result is a table for 5 items that matches the trainer's key to the nearest unit, a sensitivity table for the lead-time change (in the worked example the reorder point moves from 400 to about 526: 40 x 12 + 1.65 x 8 x the square root of 12 = 480 + 45.7), and an AI formula check log. A reviewer recomputes one item.",
+      "homework": "Compute the reorder point for one item you buy regularly at home or in a shop.",
+      "deliverable": "An inventory rules table for 5 items, a lead-time sensitivity table and an AI formula check log.",
+      "outcomes": [
+        "O4",
+        "O6"
+      ],
+      "checkpoint": "Explain in two sentences why the reorder point rises when lead time rises.",
+      "hours": 8
+    },
+    {
+      "n": 6,
+      "module": "M3",
+      "title": "Supplier performance and lead times",
+      "theory": [
+        "A supplier scorecard shows on-time-in-full rate, average lead time, lead-time variability, defect or return rate and price change",
+        "On-time-in-full rate = deliveries on time and complete divided by deliveries. Example: 36 of 48 is 75 percent",
+        "Variability matters as much as the average. Lead times of 5, 7, 9 and 7 days average 7 days but range over 4 days, so plan for the long ones",
+        "Separate the causes: the supplier was late, you ordered late, transport was delayed or the quantity was short. Do not blame a supplier for your own late order",
+        "AI can summarise a supplier note but it can change numbers. Ask for line numbers and check each claim against its line"
+      ],
+      "lab": "Using 48 synthetic deliveries from 3 suppliers (promised date, delivered date, ordered quantity, received quantity and defects), compute for each supplier the on-time-in-full rate, average lead time, minimum and maximum lead time and defect rate. Build a one-page scorecard and rank the suppliers with a rule you write first. Ask an approved AI assistant to summarise a supplier note of 14 numbered lines in 5 bullets with line numbers, and check each bullet against its line. A correct result is a scorecard with all four measures per supplier matching the trainer's key (overall 36 of 48 deliveries on time and in full, 75 percent, in the trainer's version), a ranking rule written before the ranking, 5 summary bullets each marked supported, changed or unsupported, and at least one AI error found and fixed. A reviewer recalculates one supplier.",
+      "homework": "Choose a supplier you know and list three ways it could be late that are not its fault.",
+      "deliverable": "A supplier scorecard, a ranking rule and a checked 5-bullet summary of the supplier note.",
+      "outcomes": [
+        "O5",
+        "O6"
+      ],
+      "checkpoint": "Given two suppliers with the same average lead time but different ranges, say which you would choose and why.",
+      "hours": 8
+    },
+    {
+      "n": 7,
+      "module": "M4",
+      "title": "Repeatable reports and checked SQL",
+      "theory": [
+        "A repeatable workbook has a Raw sheet (paste only), a Clean sheet (formulas or recorded steps) and a Results sheet, with assumptions kept in one place and a change log",
+        "SQL basics: SELECT, WHERE, GROUP BY and JOIN. Join orders to a SKU table on sku",
+        "A silent fault: a repeated sku in the SKU table repeats order rows and inflates totals. Check the row count and the total after a join against the source",
+        "Ask an AI assistant for a query, write the expected result first, run it and reconcile it to the spreadsheet. Run AI-written SQL only on the practice copy",
+        "A claim-to-evidence table lists each claim with its number, source location, who checked it and its status, and the report discloses where AI was used"
+      ],
+      "lab": "Build the Raw, Clean and Results workbook from the cleaned 200-row orders and a supplier sheet. In SQLite load the orders (200 rows) and a SKU table (40 rows). Ask an approved AI assistant for three queries (spend by supplier, late deliveries by supplier and the top 5 SKUs by value) and write each expected result first. One query will inflate totals because the SKU table repeats a sku; find and fix it. Paste a new month of 50 rows into Raw and rerun. A correct result is three queries that reconcile to the spreadsheet (row count after the join equals 200 and the total equals the spreadsheet total), the repeated sku found and fixed, Results that update for the new month without hand edits, a change log of at least 8 entries, and a claim-to-evidence table of at least 6 claims with an AI-use disclosure. A reviewer reruns one query.",
+      "homework": "Write the expected result of a query by hand before running it on a small table.",
+      "deliverable": "A 3-sheet workbook, a query sheet with expected and actual results, and a claim-to-evidence table with an AI-use disclosure.",
+      "outcomes": [
+        "O2",
+        "O5",
+        "O6"
+      ],
+      "checkpoint": "Show how you know a join did not repeat rows.",
+      "hours": 8
+    },
+    {
+      "n": 8,
+      "module": "M4",
+      "title": "Portfolio project and change request",
+      "theory": [
+        "A portfolio piece shows the decision, the data, the checks and the result, not only the numbers",
+        "Plan backwards from the owner's decision: what to order, when and from whom",
+        "A change request tests the method, for example a new supplier lead time or a demand spike. The workbook must update without hand edits",
+        "Keep a failure log. An error found and fixed is stronger evidence than a perfect result",
+        "Present in plain words with rupee amounts and a clear recommendation, and state what the analysis cannot show"
+      ],
+      "lab": "Deliver the full analysis for the synthetic hosiery unit: flow map and KPIs, data dictionary and change log, forecast, ABC table, reorder rules for 5 A items, supplier scorecard, two checked SQL queries, and a one-page owner report with a claim-to-evidence table and an AI-use disclosure. At the review the trainer gives a changed input (one supplier's lead time rises from 9 to 12 days and a festival month's demand is 30 percent higher). Rerun live and say which reorder points change. A correct result is that all KPIs and totals reconcile to Raw, the changed input is handled without hand edits, the changed reorder points are shown with the working, and you can answer questions on every number.",
+      "homework": "Write the limits section of your owner report in 150 words.",
+      "deliverable": "A portfolio pack with every item above, a failure and correction log and the live rerun of the changed input.",
+      "outcomes": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "checkpoint": "Handle the reviewer's changed input live and explain every figure that changed.",
+      "hours": 8
+    }
+  ],
+  "projects": [
+    {
+      "title": "Checked stock and supplier analysis for a Madurai hosiery unit",
+      "problem": "Using synthetic data for a made-up Madurai hosiery unit (a 200-row order file, 24 months of sales for one product group, a 40-SKU stock sheet and 48 deliveries from 3 suppliers), deliver a checked analysis that helps the owner decide what to reorder, when and from whom. Use no real customer or supplier data.",
+      "tasks": [
+        "Draw the supply flow and choose KPIs with units, periods and sources",
+        "Clean the order data and reconcile it to the control total with a change log",
+        "Forecast demand three ways and measure the error",
+        "Classify stock with ABC analysis and calculate reorder rules for 5 A items",
+        "Score the suppliers and write the claim-to-evidence table",
+        "Run two checked SQL queries and apply a changed input live"
+      ],
+      "sampleInput": "A 200-row order file with 13 planted faults, 24 months of sales, a 40-SKU stock sheet, 48 deliveries and a one-page brief with a control total.",
+      "expectedOutput": "A portfolio pack with flow map, KPIs, clean data and change log, forecast and error table, ABC table, reorder rules, supplier scorecard, two reconciled queries, an owner report with claim-to-evidence table and a record of the changed input.",
+      "rubric": [
+        {
+          "criterion": "Correct numbers and reconciliation",
+          "weight": 35
+        },
+        {
+          "criterion": "Method: forecast, ABC and reorder rules",
+          "weight": 25
+        },
+        {
+          "criterion": "Supplier analysis and checked SQL",
+          "weight": 20
+        },
+        {
+          "criterion": "Owner report, AI-use disclosure and live change",
+          "weight": 20
+        }
+      ],
+      "extension": "Add a simple transport cost per order by route and show whether combining two small orders would save money."
+    }
+  ],
+  "lessons": [
+    {
+      "week": 3,
+      "title": "Forecasting with a baseline and measuring the error",
+      "explain": "A forecast is only useful if it beats a simple baseline, so you always compute the baselines first. The naive forecast repeats the last month, and the seasonal naive forecast repeats the same month last year, which matters in festival businesses. A moving average smooths the months. To compare methods you hold back the most recent months, forecast them, and measure the average absolute error, called MAE. The method with the lowest MAE wins, but only on the months it did not see.",
+      "steps": [
+        "Plot 24 months of sales and mark festival months",
+        "Hold back the last 6 months",
+        "Forecast them with naive, seasonal naive and 3-month moving average",
+        "Compute the absolute error for each month and the MAE for each method",
+        "Pick the lowest MAE, say whether it beats seasonal naive and note its limits"
+      ],
+      "realWorld": "A knitwear unit sells much more in the Diwali and Pongal months. A seasonal naive forecast, which repeats last year's festival month, often beats a plain moving average that smooths the peak away.",
+      "worked": {
+        "problem": "The last three months sold 120, 150 and 135 units, and the next month sold 150. Give the 3-month moving average forecast and the absolute error.",
+        "solution": "The forecast is (120 + 150 + 135) / 3 = 135 units. The absolute error is |150 - 135| = 15 units. Repeat for each held-back month and average the errors to get the MAE."
+      },
+      "mistakes": [
+        "Choosing a method by how it fits the past months it was built from",
+        "Forgetting that a stockout month understates demand"
+      ],
+      "practice": [
+        "Forecast one month with all three methods and compare their absolute errors",
+        "Explain which method you would trust for a festival month and why"
+      ],
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Plot 24 months and mark festival months",
+            "ta": "24 மாதங்களை வரைந்து பண்டிகை மாதங்களைக் குறி"
+          },
+          {
+            "en": "Hold back the last 6 months",
+            "ta": "கடைசி 6 மாதங்களை ஒதுக்கி வை"
+          },
+          {
+            "en": "Forecast three ways",
+            "ta": "மூன்று வழிகளில் முன்னறிவி"
+          },
+          {
+            "en": "Compute absolute errors and MAE",
+            "ta": "முழுமையான பிழைகளையும் MAE-ஐயும் கணக்கிடு"
+          },
+          {
+            "en": "Pick the lowest MAE and check against the baseline",
+            "ta": "குறைந்த MAE-ஐத் தேர்ந்து அடிப்படையுடன் ஒப்பிடு"
+          }
+        ],
+        "alt": {
+          "en": "Steps to compare three forecasts by their error",
+          "ta": "மூன்று முன்னறிவிப்புகளை பிழை அடிப்படையில் ஒப்பிடும் படிகள்"
+        }
+      }
+    },
+    {
+      "week": 5,
+      "title": "Reorder point and safety stock for one item",
+      "explain": "A reorder point says when to place a new order: when the stock on hand falls to the demand you expect during the lead time plus a safety stock for variation. Safety stock grows with how much demand varies and with the square root of the lead time. The formulas assume steady demand and a reliable supplier, so you check them against what really happens and round to practical pack sizes. When the lead time rises, the reorder point must rise too.",
+      "steps": [
+        "Find average daily demand and its standard deviation from the history",
+        "Write down the lead time in days and choose a service level (z of about 1.65 for 95 percent)",
+        "Compute safety stock as z x standard deviation x the square root of lead time",
+        "Compute the reorder point as demand x lead time + safety stock",
+        "Change the lead time and show how the reorder point moves"
+      ],
+      "realWorld": "A hosiery unit orders elastic from a supplier whose delivery now takes 12 days instead of 9. The owner raises the reorder point before the next order, so the line does not stop.",
+      "worked": {
+        "problem": "Average demand is 40 units a day, the standard deviation is 8 a day, lead time is 9 days and z is 1.65. Find the safety stock and the reorder point.",
+        "solution": "Safety stock = 1.65 x 8 x the square root of 9 = 1.65 x 8 x 3 = 39.6, about 40 units. Reorder point = 40 x 9 + 40 = 400 units. Order when stock falls to 400."
+      },
+      "mistakes": [
+        "Using the average lead time as if it never varies",
+        "Using weekly demand with a lead time in days without converting units"
+      ],
+      "practice": [
+        "Recompute the example for a lead time of 12 days and compare the two reorder points",
+        "Check an AI-drafted reorder formula for a unit error"
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Input",
+          "Value",
+          "Result"
+        ],
+        "rows": [
+          [
+            "Average daily demand",
+            "40 units",
+            ""
+          ],
+          [
+            "Lead time",
+            "9 days",
+            "Demand over lead time = 360"
+          ],
+          [
+            "Safety stock (95 percent)",
+            "1.65 x 8 x 3",
+            "About 40"
+          ],
+          [
+            "Reorder point",
+            "360 + 40",
+            "400"
+          ]
+        ],
+        "alt": {
+          "en": "A table that builds a reorder point of 400 from demand, lead time and safety stock",
+          "ta": "தேவை, வழங்கல் நேரம், பாதுகாப்பு இருப்பிலிருந்து 400 என்ற மறுஆர்டர் புள்ளியை உருவாக்கும் அட்டவணை"
+        }
+      }
+    },
+    {
+      "week": 6,
+      "title": "A supplier scorecard that is fair",
+      "explain": "A supplier scorecard measures how reliably a supplier delivers, and the most useful measure is on-time-in-full rate: the share of deliveries that arrive on time and complete. Average lead time and its range matter as well, because a supplier that sometimes takes twice as long forces you to hold more stock. Before you judge a supplier, separate the causes of a late delivery, because some delays come from your own late orders or from transport. State the ranking rule before you look at the ranking.",
+      "steps": [
+        "List each delivery with its promised date, delivered date and quantities",
+        "Mark each delivery on time or late and in full or short",
+        "Compute on-time-in-full rate, average, minimum and maximum lead time and defect rate for each supplier",
+        "Write the ranking rule first, then rank the suppliers",
+        "Check one supplier's figures by hand and record the causes of late deliveries"
+      ],
+      "realWorld": "An owner thinks one supplier is always late. The scorecard shows that 5 of its 7 late deliveries followed orders that the unit itself placed after the reorder point was reached.",
+      "worked": {
+        "problem": "Supplier A delivered 15 of 16 orders on time and in full, B delivered 12 of 16 and C delivered 9 of 16. What is the overall rate and which supplier is weakest?",
+        "solution": "Overall, (15 + 12 + 9) / 48 = 36 / 48 = 75 percent. Supplier C is weakest at 9 of 16, which is 56 percent. Before acting, check whether C's late orders were placed late by the unit."
+      },
+      "mistakes": [
+        "Ranking suppliers by price alone",
+        "Blaming a supplier for a delay caused by a late order"
+      ],
+      "practice": [
+        "Compute the on-time-in-full rate for 10 sample deliveries",
+        "Write a ranking rule that uses on-time-in-full rate and then lead-time range"
+      ],
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Supplier",
+          "On time and in full",
+          "Average lead time",
+          "Defects"
+        ],
+        "rows": [
+          [
+            "A",
+            "15 of 16 (94 percent)",
+            "6.5 days",
+            "1 percent"
+          ],
+          [
+            "B",
+            "12 of 16 (75 percent)",
+            "8 days",
+            "3 percent"
+          ],
+          [
+            "C",
+            "9 of 16 (56 percent)",
+            "7 days",
+            "2 percent"
+          ]
+        ],
+        "alt": {
+          "en": "A supplier scorecard with delivery performance for three suppliers",
+          "ta": "மூன்று வழங்குநர்களின் விநியோகச் செயல்திறனைக் காட்டும் scorecard"
+        }
+      }
+    }
+  ],
+  "assessmentBlueprint": {
+    "weeklyFormat": "Practical work 40%, checked knowledge tasks 20% and the observed portfolio project 40%.",
+    "practical": "You complete each weekly task and the final portfolio, with every number reconciled and every AI draft checked. Use synthetic data only. If your trainer finds an unreconciled total, an unchecked AI formula or a privacy slip, correct it and show it again.",
+    "rubric": [
+      {
+        "criterion": "Practical work",
+        "weight": 40
+      },
+      {
+        "criterion": "Knowledge checks",
+        "weight": 20
+      },
+      {
+        "criterion": "Observed portfolio project",
+        "weight": 40
+      }
+    ]
+  },
+  "careerOutcomes": [
+    "Prepares you to apply for roles such as Supply Chain Analyst or MIS Executive.",
+    "Prepares you to support stock, purchasing and supplier analysis for a small manufacturer or trader with checked spreadsheets and queries.",
+    "Completion is not a job or vendor-certification promise; later courses have their own entry requirements."
+  ],
+  "questions": [
+    {
+      "id": "c1",
+      "week": 1,
+      "tier": "college",
+      "skill": "Which is a KPI",
+      "difficulty": 1,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Which of these is a usable KPI for the hosiery unit?",
+        "options": [
+          "Stock is high",
+          "The suppliers are not good",
+          "We need more orders",
+          "On-time-in-full rate in March: 36 of 48 deliveries (75 percent), from the delivery sheet"
+        ],
+        "explain": "A KPI has a unit, a period and a data source. \"Stock is high\" and \"suppliers are not good\" cannot be counted."
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 3,
+      "ta": {
+        "q": "Which of these is a usable KPI for the hosiery unit?",
+        "options": [
+          "Stock is high",
+          "The suppliers are not good",
+          "We need more orders",
+          "On-time-in-full rate in March: 36 of 48 deliveries (75 percent), from the delivery sheet"
+        ],
+        "explain": "A KPI has a unit, a period and a data source. \"Stock is high\" and \"suppliers are not good\" cannot be counted."
+      }
+    },
+    {
+      "id": "c2",
+      "week": 1,
+      "tier": "college",
+      "skill": "Inventory turns",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Cost of goods sold is Rs 24,00,000 and average inventory is Rs 6,00,000. What are the inventory turns and the days of inventory?",
+        "options": [
+          "0.25 turns, about 1,460 days",
+          "4 turns, about 40 days",
+          "4 turns, about 91 days",
+          "24 turns, about 15 days"
+        ],
+        "explain": "Turns = 24,00,000 / 6,00,000 = 4. Days of inventory = 365 / 4 = about 91 days."
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 2,
+      "ta": {
+        "q": "Cost of goods sold is Rs 24,00,000 and average inventory is Rs 6,00,000. What are the inventory turns and the days of inventory?",
+        "options": [
+          "0.25 turns, about 1,460 days",
+          "4 turns, about 40 days",
+          "4 turns, about 91 days",
+          "24 turns, about 15 days"
+        ],
+        "explain": "Turns = 24,00,000 / 6,00,000 = 4. Days of inventory = 365 / 4 = about 91 days."
+      }
+    },
+    {
+      "id": "p1",
+      "week": 1,
+      "tier": "professional",
+      "skill": "Lead time",
+      "difficulty": 1,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "What does lead time mean in a supply chain?",
+        "options": [
+          "The time a product waits on the shelf",
+          "The time a customer takes to pay",
+          "The time from placing an order to receiving it",
+          "The time to count the stock"
+        ],
+        "explain": "Lead time runs from order to arrival. It is a key input to the reorder point."
+      },
+      "outcome": "O1",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 2,
+      "ta": {
+        "q": "What does lead time mean in a supply chain?",
+        "options": [
+          "The time a product waits on the shelf",
+          "The time a customer takes to pay",
+          "The time from placing an order to receiving it",
+          "The time to count the stock"
+        ],
+        "explain": "Lead time runs from order to arrival. It is a key input to the reorder point."
+      }
+    },
+    {
+      "id": "c3",
+      "week": 2,
+      "tier": "college",
+      "skill": "Duplicate rule",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "One order can have several item lines. Which rule finds duplicate lines safely?",
+        "options": [
+          "The same order_id only",
+          "The same order_id and the same sku",
+          "The same date only",
+          "The same supplier only"
+        ],
+        "explain": "Order_id alone would remove genuine lines. A duplicate repeats both the order and the item."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 1,
+      "ta": {
+        "q": "One order can have several item lines. Which rule finds duplicate lines safely?",
+        "options": [
+          "The same order_id only",
+          "The same order_id and the same sku",
+          "The same date only",
+          "The same supplier only"
+        ],
+        "explain": "Order_id alone would remove genuine lines. A duplicate repeats both the order and the item."
+      }
+    },
+    {
+      "id": "p2",
+      "week": 2,
+      "tier": "professional",
+      "skill": "Mixed units",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "One order line shows qty 2 with unit \"dozen\" while other lines use pieces. What do you do?",
+        "options": [
+          "Convert it to 24 pieces and record the change in the log",
+          "Leave it as 2",
+          "Delete the line",
+          "Ask the AI to guess"
+        ],
+        "explain": "Mixed units hide the true quantity. Convert, then log the change with the row count so the step can be repeated."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 0,
+      "ta": {
+        "q": "One order line shows qty 2 with unit \"dozen\" while other lines use pieces. What do you do?",
+        "options": [
+          "Convert it to 24 pieces and record the change in the log",
+          "Leave it as 2",
+          "Delete the line",
+          "Ask the AI to guess"
+        ],
+        "explain": "Mixed units hide the true quantity. Convert, then log the change with the row count so the step can be repeated."
+      }
+    },
+    {
+      "id": "c4",
+      "week": 2,
+      "tier": "college",
+      "skill": "Order of cleaning steps",
+      "difficulty": 2,
+      "marks": 2,
+      "type": "sequence",
+      "en": {
+        "q": "Put these data cleaning steps in order.",
+        "items": [
+          "Write the data dictionary",
+          "Profile the file: counts, blanks and distinct values",
+          "Fix the faults and log each change with row counts",
+          "Reconcile the cleaned total to the control total",
+          "Have a reviewer re-check a sample of changes"
+        ],
+        "explain": "Profile before you change anything, log each change and finish by reconciling to a known total."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "ta": {
+        "q": "Put these data cleaning steps in order.",
+        "items": [
+          "Write the data dictionary",
+          "Profile the file: counts, blanks and distinct values",
+          "Fix the faults and log each change with row counts",
+          "Reconcile the cleaned total to the control total",
+          "Have a reviewer re-check a sample of changes"
+        ],
+        "explain": "Profile before you change anything, log each change and finish by reconciling to a known total."
+      },
+      "diagram": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "en": "Data dictionary",
+            "ta": "தரவு அகராதி"
+          },
+          {
+            "en": "Profile the file",
+            "ta": "கோப்பை ஆய்வு செய்"
+          },
+          {
+            "en": "Fix and log",
+            "ta": "சரிசெய்து பதிவு செய்"
+          },
+          {
+            "en": "Reconcile to the control total",
+            "ta": "கட்டுப்பாட்டு மொத்தத்துடன் ஒப்பிடு"
+          },
+          {
+            "en": "Reviewer re-checks a sample",
+            "ta": "மீளாய்வாளர் மாதிரியை மீண்டும் சரிபார்க்கிறார்"
+          }
+        ],
+        "alt": {
+          "en": "Order of data cleaning steps",
+          "ta": "தரவுத் துப்புரவு படிகளின் வரிசை"
+        }
+      }
+    },
+    {
+      "id": "c5",
+      "week": 3,
+      "tier": "college",
+      "skill": "Moving average",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "The last three months sold 120, 150 and 135 units. What is the 3-month moving average forecast for next month?",
+        "options": [
+          "150",
+          "120",
+          "135",
+          "405"
+        ],
+        "explain": "(120 + 150 + 135) / 3 = 405 / 3 = 135."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 2,
+      "ta": {
+        "q": "The last three months sold 120, 150 and 135 units. What is the 3-month moving average forecast for next month?",
+        "options": [
+          "150",
+          "120",
+          "135",
+          "405"
+        ],
+        "explain": "(120 + 150 + 135) / 3 = 405 / 3 = 135."
+      }
+    },
+    {
+      "id": "p3",
+      "week": 3,
+      "tier": "professional",
+      "skill": "Absolute error",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A forecast of 135 units was made for a month that actually sold 150. What is the absolute error?",
+        "options": [
+          "-15",
+          "285",
+          "15",
+          "0"
+        ],
+        "explain": "The absolute error ignores the sign: |150 - 135| = 15 units."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 2,
+      "ta": {
+        "q": "A forecast of 135 units was made for a month that actually sold 150. What is the absolute error?",
+        "options": [
+          "-15",
+          "285",
+          "15",
+          "0"
+        ],
+        "explain": "The absolute error ignores the sign: |150 - 135| = 15 units."
+      }
+    },
+    {
+      "id": "c6",
+      "week": 3,
+      "tier": "college",
+      "skill": "Seasonal baseline",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "The seasonal naive forecast for next Pongal month uses which value?",
+        "options": [
+          "The average of all months",
+          "The last month sold",
+          "Zero",
+          "The same month last year"
+        ],
+        "explain": "Seasonal naive repeats the value from the same month a year earlier, which captures festival peaks."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 3,
+      "ta": {
+        "q": "The seasonal naive forecast for next Pongal month uses which value?",
+        "options": [
+          "The average of all months",
+          "The last month sold",
+          "Zero",
+          "The same month last year"
+        ],
+        "explain": "Seasonal naive repeats the value from the same month a year earlier, which captures festival peaks."
+      }
+    },
+    {
+      "id": "c7",
+      "week": 4,
+      "tier": "college",
+      "skill": "ABC classes",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Five items have annual values of Rs 6,00,000, Rs 2,00,000, Rs 1,00,000, Rs 50,000 and Rs 50,000, a total of Rs 10,00,000. If A items cover the first 80 percent of value, which items are A items?",
+        "options": [
+          "Only the first item",
+          "The first two items, which together are 80 percent",
+          "The first three items",
+          "All five items"
+        ],
+        "explain": "The first item is 60 percent and the first two together are 80 percent of the total value."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 1,
+      "ta": {
+        "q": "Five items have annual values of Rs 6,00,000, Rs 2,00,000, Rs 1,00,000, Rs 50,000 and Rs 50,000, a total of Rs 10,00,000. If A items cover the first 80 percent of value, which items are A items?",
+        "options": [
+          "Only the first item",
+          "The first two items, which together are 80 percent",
+          "The first three items",
+          "All five items"
+        ],
+        "explain": "The first item is 60 percent and the first two together are 80 percent of the total value."
+      },
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Item",
+          "Annual value (Rs)",
+          "Cumulative share"
+        ],
+        "rows": [
+          [
+            "1",
+            "6,00,000",
+            "60 percent"
+          ],
+          [
+            "2",
+            "2,00,000",
+            "80 percent"
+          ],
+          [
+            "3",
+            "1,00,000",
+            "90 percent"
+          ],
+          [
+            "4 and 5",
+            "50,000 each",
+            "100 percent"
+          ]
+        ],
+        "alt": {
+          "en": "Annual values and cumulative shares for five items",
+          "ta": "ஐந்து பொருட்களின் ஆண்டு மதிப்பும் திரண்ட பங்கும்"
+        }
+      }
+    },
+    {
+      "id": "p4",
+      "week": 4,
+      "tier": "professional",
+      "skill": "Why a C item can matter",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A C item (low annual value) runs out and stops a production line. What does this show?",
+        "options": [
+          "ABC analysis is always wrong",
+          "Annual value is not the only thing that matters, so critical items need rules too",
+          "C items should never be stocked",
+          "A items should be ordered less"
+        ],
+        "explain": "ABC ranks value, not criticality. A cheap item that stops work still needs a stock rule."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 1,
+      "ta": {
+        "q": "A C item (low annual value) runs out and stops a production line. What does this show?",
+        "options": [
+          "ABC analysis is always wrong",
+          "Annual value is not the only thing that matters, so critical items need rules too",
+          "C items should never be stocked",
+          "A items should be ordered less"
+        ],
+        "explain": "ABC ranks value, not criticality. A cheap item that stops work still needs a stock rule."
+      }
+    },
+    {
+      "id": "c8",
+      "week": 4,
+      "tier": "college",
+      "skill": "Match class and control rule",
+      "difficulty": 2,
+      "marks": 2,
+      "type": "match",
+      "en": {
+        "q": "Match each class with a sensible control rule.",
+        "pairs": [
+          {
+            "l": "A items",
+            "r": "Frequent counts and tight reorder rules"
+          },
+          {
+            "l": "B items",
+            "r": "Regular review with simple rules"
+          },
+          {
+            "l": "C items",
+            "r": "Simple rules and fewer counts"
+          },
+          {
+            "l": "Critical but cheap items",
+            "r": "Keep a minimum stock whatever the class"
+          }
+        ],
+        "explain": "Effort follows value, but criticality can override class."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "ta": {
+        "q": "Match each class with a sensible control rule.",
+        "pairs": [
+          {
+            "l": "A items",
+            "r": "Frequent counts and tight reorder rules"
+          },
+          {
+            "l": "B items",
+            "r": "Regular review with simple rules"
+          },
+          {
+            "l": "C items",
+            "r": "Simple rules and fewer counts"
+          },
+          {
+            "l": "Critical but cheap items",
+            "r": "Keep a minimum stock whatever the class"
+          }
+        ],
+        "explain": "Effort follows value, but criticality can override class."
+      }
+    },
+    {
+      "id": "c9",
+      "week": 5,
+      "tier": "college",
+      "skill": "Reorder point",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Average demand is 40 units a day, lead time is 9 days and safety stock is 40 units. What is the reorder point?",
+        "options": [
+          "360",
+          "49",
+          "440",
+          "400"
+        ],
+        "explain": "Reorder point = 40 x 9 + 40 = 360 + 40 = 400 units."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 3,
+      "ta": {
+        "q": "Average demand is 40 units a day, lead time is 9 days and safety stock is 40 units. What is the reorder point?",
+        "options": [
+          "360",
+          "49",
+          "440",
+          "400"
+        ],
+        "explain": "Reorder point = 40 x 9 + 40 = 360 + 40 = 400 units."
+      }
+    },
+    {
+      "id": "p5",
+      "week": 5,
+      "tier": "professional",
+      "skill": "Order quantity",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Annual demand is 12,000 units, the cost per order is Rs 600 and the holding cost is Rs 12 per unit per year. What is the order quantity (EOQ) to the nearest 5 units?",
+        "options": [
+          "600",
+          "12,000",
+          "55",
+          "1,095"
+        ],
+        "explain": "EOQ = the square root of (2 x 12,000 x 600 / 12) = the square root of 1,200,000, which is about 1,095."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 3,
+      "ta": {
+        "q": "Annual demand is 12,000 units, the cost per order is Rs 600 and the holding cost is Rs 12 per unit per year. What is the order quantity (EOQ) to the nearest 5 units?",
+        "options": [
+          "600",
+          "12,000",
+          "55",
+          "1,095"
+        ],
+        "explain": "EOQ = the square root of (2 x 12,000 x 600 / 12) = the square root of 1,200,000, which is about 1,095."
+      }
+    },
+    {
+      "id": "c10",
+      "week": 5,
+      "tier": "college",
+      "skill": "Lead time effect",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A supplier's lead time rises from 9 to 12 days. What happens to the reorder point?",
+        "options": [
+          "It falls",
+          "It stays the same",
+          "It rises",
+          "It becomes zero"
+        ],
+        "explain": "You need to cover more days of demand before the delivery arrives, and safety stock also grows with the square root of the lead time."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 2,
+      "ta": {
+        "q": "A supplier's lead time rises from 9 to 12 days. What happens to the reorder point?",
+        "options": [
+          "It falls",
+          "It stays the same",
+          "It rises",
+          "It becomes zero"
+        ],
+        "explain": "You need to cover more days of demand before the delivery arrives, and safety stock also grows with the square root of the lead time."
+      }
+    },
+    {
+      "id": "c11",
+      "week": 6,
+      "tier": "college",
+      "skill": "On-time-in-full rate",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "36 of 48 deliveries arrived on time and complete. What is the on-time-in-full rate?",
+        "options": [
+          "36 percent",
+          "48 percent",
+          "75 percent",
+          "25 percent"
+        ],
+        "explain": "36 / 48 = 0.75, which is 75 percent."
+      },
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 2,
+      "ta": {
+        "q": "36 of 48 deliveries arrived on time and complete. What is the on-time-in-full rate?",
+        "options": [
+          "36 percent",
+          "48 percent",
+          "75 percent",
+          "25 percent"
+        ],
+        "explain": "36 / 48 = 0.75, which is 75 percent."
+      },
+      "diagram": {
+        "kind": "table",
+        "head": [
+          "Supplier",
+          "On time and in full",
+          "Deliveries"
+        ],
+        "rows": [
+          [
+            "A",
+            "15",
+            "16"
+          ],
+          [
+            "B",
+            "12",
+            "16"
+          ],
+          [
+            "C",
+            "9",
+            "16"
+          ]
+        ],
+        "alt": {
+          "en": "Deliveries on time and in full for three suppliers",
+          "ta": "மூன்று வழங்குநர்களுக்கு நேரத்தில் முழுமையாக வந்த விநியோகங்கள்"
+        }
+      }
+    },
+    {
+      "id": "p6",
+      "week": 6,
+      "tier": "professional",
+      "skill": "Lead time spread",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A supplier's last four lead times were 5, 7, 9 and 7 days. What is the best summary?",
+        "options": [
+          "Exactly 7 days every time",
+          "An average of 7 days with a range of 4 days, so plan for the longer deliveries",
+          "5 days, the best case",
+          "9 days, always"
+        ],
+        "explain": "The average hides the spread. Variability decides how much safety stock you need."
+      },
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 1,
+      "ta": {
+        "q": "A supplier's last four lead times were 5, 7, 9 and 7 days. What is the best summary?",
+        "options": [
+          "Exactly 7 days every time",
+          "An average of 7 days with a range of 4 days, so plan for the longer deliveries",
+          "5 days, the best case",
+          "9 days, always"
+        ],
+        "explain": "The average hides the spread. Variability decides how much safety stock you need."
+      }
+    },
+    {
+      "id": "c12",
+      "week": 6,
+      "tier": "college",
+      "skill": "Causes of a late delivery",
+      "difficulty": 2,
+      "marks": 2,
+      "type": "multi",
+      "en": {
+        "q": "Which TWO could explain a late delivery that is not the supplier's fault?",
+        "options": [
+          "The supplier promised the date and missed it",
+          "The supplier shipped the wrong quantity",
+          "Transport was delayed by a strike",
+          "The unit placed the order after the reorder point was reached"
+        ],
+        "explain": "A late order from you and a transport delay are outside the supplier's control. Separate causes before you judge a supplier."
+      },
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": [
+        2,
+        3
+      ],
+      "ta": {
+        "q": "Which TWO could explain a late delivery that is not the supplier's fault?",
+        "options": [
+          "The supplier promised the date and missed it",
+          "The supplier shipped the wrong quantity",
+          "Transport was delayed by a strike",
+          "The unit placed the order after the reorder point was reached"
+        ],
+        "explain": "A late order from you and a transport delay are outside the supplier's control. Separate causes before you judge a supplier."
+      }
+    },
+    {
+      "id": "c13",
+      "week": 7,
+      "tier": "college",
+      "skill": "Join that repeats rows",
+      "difficulty": 3,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A join of 200 order lines to a SKU table returns 207 rows and a higher total than the spreadsheet. What is the most likely cause?",
+        "options": [
+          "The orders table is too short",
+          "A sku appears twice in the SKU table",
+          "The totals use rupees",
+          "The query used SELECT"
+        ],
+        "explain": "A repeated sku repeats the order rows, so totals grow. Check the row count and the total after every join."
+      },
+      "outcome": "O2",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 1,
+      "ta": {
+        "q": "A join of 200 order lines to a SKU table returns 207 rows and a higher total than the spreadsheet. What is the most likely cause?",
+        "options": [
+          "The orders table is too short",
+          "A sku appears twice in the SKU table",
+          "The totals use rupees",
+          "The query used SELECT"
+        ],
+        "explain": "A repeated sku repeats the order rows, so totals grow. Check the row count and the total after every join."
+      }
+    },
+    {
+      "id": "p7",
+      "week": 7,
+      "tier": "professional",
+      "skill": "Repeatable update",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "A new month of rows is pasted into Raw. What shows the workbook is repeatable?",
+        "options": [
+          "You retype the results",
+          "Results update without any hand edits",
+          "The Raw sheet is edited",
+          "The old results are deleted"
+        ],
+        "explain": "A repeatable workbook turns Raw into Results through formulas or recorded steps, so new data flows through."
+      },
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 1,
+      "ta": {
+        "q": "A new month of rows is pasted into Raw. What shows the workbook is repeatable?",
+        "options": [
+          "You retype the results",
+          "Results update without any hand edits",
+          "The Raw sheet is edited",
+          "The old results are deleted"
+        ],
+        "explain": "A repeatable workbook turns Raw into Results through formulas or recorded steps, so new data flows through."
+      }
+    },
+    {
+      "id": "c14",
+      "week": 7,
+      "tier": "college",
+      "skill": "Where to run AI SQL",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Where should you first run SQL that an AI assistant wrote?",
+        "options": [
+          "On the practice copy of the data",
+          "On the live shop database",
+          "On a customer's phone",
+          "Nowhere, it is always correct"
+        ],
+        "explain": "AI-written SQL can be wrong or change data. Run it on a practice copy and reconcile the result."
+      },
+      "outcome": "O6",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 0,
+      "ta": {
+        "q": "Where should you first run SQL that an AI assistant wrote?",
+        "options": [
+          "On the practice copy of the data",
+          "On the live shop database",
+          "On a customer's phone",
+          "Nowhere, it is always correct"
+        ],
+        "explain": "AI-written SQL can be wrong or change data. Run it on a practice copy and reconcile the result."
+      }
+    },
+    {
+      "id": "c15",
+      "week": 8,
+      "tier": "college",
+      "skill": "Effect of a changed lead time",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "At the review, one supplier's lead time rises from 9 to 12 days. Which figures change?",
+        "options": [
+          "Only the unit cost",
+          "The ABC classes of every item",
+          "Nothing",
+          "The safety stock and reorder point of that supplier's items"
+        ],
+        "explain": "Reorder point and safety stock both use lead time. ABC classes depend on annual value, so they do not change."
+      },
+      "outcome": "O4",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 3,
+      "ta": {
+        "q": "At the review, one supplier's lead time rises from 9 to 12 days. Which figures change?",
+        "options": [
+          "Only the unit cost",
+          "The ABC classes of every item",
+          "Nothing",
+          "The safety stock and reorder point of that supplier's items"
+        ],
+        "explain": "Reorder point and safety stock both use lead time. ABC classes depend on annual value, so they do not change."
+      }
+    },
+    {
+      "id": "p8",
+      "week": 8,
+      "tier": "professional",
+      "skill": "Value of a failure log",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Why keep a failure log in your portfolio?",
+        "options": [
+          "An error you found and fixed is stronger evidence of skill than a perfect-looking result",
+          "It makes the report longer",
+          "It hides mistakes",
+          "It replaces the checks"
+        ],
+        "explain": "A failure log shows your checking works. It helps the reviewer trust the rest of the pack."
+      },
+      "outcome": "O5",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 0,
+      "ta": {
+        "q": "Why keep a failure log in your portfolio?",
+        "options": [
+          "An error you found and fixed is stronger evidence of skill than a perfect-looking result",
+          "It makes the report longer",
+          "It hides mistakes",
+          "It replaces the checks"
+        ],
+        "explain": "A failure log shows your checking works. It helps the reviewer trust the rest of the pack."
+      }
+    },
+    {
+      "id": "c16",
+      "week": 8,
+      "tier": "college",
+      "skill": "Honest limits",
+      "difficulty": 2,
+      "marks": 1,
+      "type": "mcq",
+      "en": {
+        "q": "Your best forecast has an MAE of 12 units over 6 months of synthetic data. Which statement is the most honest?",
+        "options": [
+          "The forecast will be right within 12 units every month",
+          "The forecast is certain",
+          "MAE does not matter",
+          "The best method on these 6 synthetic months had an average error of 12 units; real results may differ"
+        ],
+        "explain": "A small test set cannot prove future accuracy. State the numbers, the data and the limits."
+      },
+      "outcome": "O3",
+      "reviewNote": "Written 2026-10-25 for this new draft course; facts and Tamil diagram labels awaiting academic head review. English copy in the Tamil slot by design for this tier.",
+      "answer": 3,
+      "ta": {
+        "q": "Your best forecast has an MAE of 12 units over 6 months of synthetic data. Which statement is the most honest?",
+        "options": [
+          "The forecast will be right within 12 units every month",
+          "The forecast is certain",
+          "MAE does not matter",
+          "The best method on these 6 synthetic months had an average error of 12 units; real results may differ"
+        ],
+        "explain": "A small test set cannot prove future accuracy. State the numbers, the data and the limits."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "SELECT statement syntax (SQLite documentation)",
+      "url": "https://www.sqlite.org/lang_select.html",
+      "checked": "2026-10-22"
+    }
+  ],
+  "reviewActions": [
+    {
+      "action": "NEEDS-EXPERT: an operations or supply-chain expert to review the formulas, the worked examples and the synthetic data design before publication.",
+      "status": "Expert review pending",
+      "priority": "Medium",
+      "responsible": "Academic Lead"
+    },
+    {
+      "action": "Owner decision: fee and batch. No fee is set; propose one through the fee workflow (suggested range Rs 14,900 to Rs 17,900 for 64 hours). Test demand with a pilot workshop first.",
+      "status": "Owner decision pending",
+      "priority": "Medium",
+      "responsible": "Owner"
+    },
+    {
+      "action": "Trainer task: prepare the synthetic datasets (200-row orders file with 13 planted faults and a control total, 24 months of sales, 40-SKU stock sheet, 48 deliveries, supplier note) and the answer keys.",
+      "status": "Trainer preparation pending",
+      "priority": "High",
+      "responsible": "Trainer"
+    }
+  ]
+}

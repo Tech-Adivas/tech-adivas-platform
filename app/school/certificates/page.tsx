@@ -1,0 +1,61 @@
+import QRCode from 'qrcode';
+import {EducationHeader, EducationFooter} from '@/app/education';
+import {JsonLd} from '@/app/json-ld';
+import {breadcrumbLd, pageMeta, siteBase} from '@/lib/seo';
+import {TrackView} from '@/app/track';
+import {CredentialPreview} from './credential-preview';
+import {ArrowRight, QrCode, SearchCheck, ShieldAlert, UserRound} from 'lucide-react';
+import {Timeline} from '@/app/page-blocks';
+import '@/app/careers.css';
+import '@/app/styles/ui.css';
+
+export const dynamic = 'force-dynamic';
+export const metadata = pageMeta({title: 'Certificates and QR verification', description: 'How an ADIVAS certificate is checked by QR code against institute records, and what is only planned.', path: '/school/certificates'});
+
+const SAMPLE_CODE = 'ADV-XXXX-XXXX-XXXX';
+
+/* Describes how the platform behaves today: lib/learning.ts (verifyCertificate), app/verify, lib/certificate-pdf.ts. Update it when those change. */
+export default async function CertificatesPage() {
+  const qrSvg = await QRCode.toString(`${siteBase()}/verify/${SAMPLE_CODE}`, {type: 'svg', margin: 0, errorCorrectionLevel: 'M'});
+  return <>
+    <EducationHeader />
+    <main id="main" className="ui"><header className="ui-phero"><div className="ui-phero__in">
+      <ol className="ui-crumbs" aria-label="Breadcrumb"><li><a href="/school">ADIVAS</a></li><li aria-current="page">Certificates</li></ol>
+      <h1>Don&rsquo;t just earn a certificate. Show what you&rsquo;ve built.</h1>
+      <p className="ui-lede">Verifiable credentials, demonstrable skills. Two elements: a course certificate you can check, and a project record that is planned but not yet issued.</p>
+    </div></header><div className="ui-wrap">
+      <JsonLd data={breadcrumbLd([{name: 'School', path: '/school'}, {name: 'Certificates', path: '/school/certificates'}])} />
+      <TrackView name="goal" refId="certificates-view" />
+      
+
+      <section className="ui-sec" aria-labelledby="cp-h"><h2 id="cp-h">Preview the credentials</h2>
+        <p>Every card below is a <strong>sample</strong>. It uses no real learner or project.</p>
+        <CredentialPreview qrSvg={qrSvg} sampleCode={SAMPLE_CODE} />
+      </section>
+
+      <section className="ui-sec" aria-labelledby="cp-two"><h2 id="cp-two">The two elements</h2>
+        <div className="ui-two">
+          <article className="ui-panel"><h3>A. ADIVAS Digital Course Certificate</h3>
+            <p>Each certificate has a unique certificate ID and a QR code. It names the course and the completion date, and its authenticity is confirmed against institute records.</p>
+            <p>Verification confirms authenticity. It does not confirm industry recognition: this is an institute certificate, not a degree, and not a government or vendor qualification.</p></article>
+          <article className="ui-panel"><h3>B. Tech Adivas Project Completion Record</h3>
+            <p><strong>Planned, not yet issued.</strong> This is a proposed record of a project a learner completed, reviewed by authorised Tech Adivas reviewers. It does not exist today and no learner holds one.</p></article>
+        </div>
+      </section>
+
+      <section className="ui-sec" aria-labelledby="cp-qr"><h2 id="cp-qr">How QR verification works</h2>
+        <Timeline items={[
+          {icon: QrCode, t: 'Scan or type the ID', d: <>The QR code on a certificate opens the public page <code>/verify/&lt;certificate ID&gt;</code> on the ADIVAS website. You can also type the ID on the <a href="/verify">verification page</a>.</>},
+          {icon: SearchCheck, t: 'We look it up in ADIVAS records', d: 'If the certificate exists and has not been withdrawn, the page shows the learner’s name, the course, the issue date and the issuer.'},
+          {icon: ShieldAlert, t: 'Withdrawn or unknown IDs are said plainly', d: 'If the institute has withdrawn the certificate, the page says so. If the ID is unknown, it says no certificate was found.'},
+          {icon: UserRound, t: 'Young learners are protected', d: 'Learners under school age are shown by first name and last initial only.'},
+        ]} />
+      </section>
+
+      <section className="ui-cta"><p>See what a certificate and a portfolio can show.<span>Certificates are available to enrolled learners. Choose a course that builds work you can show.</span></p>
+        <a className="ui-btn" href="/school/path" data-ev="goal" data-ref="cred-find-course">Find a course that builds your portfolio</a></section>
+      <p className="ui-endlink"><a href="/school/how-you-learn">How a course runs</a> <ArrowRight size={16} aria-hidden="true" /></p>
+    </div></main>
+    <EducationFooter />
+  </>;
+}

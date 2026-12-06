@@ -1,0 +1,568 @@
+{
+  "id": "core-advanced-java-combined-programme",
+  "oneLineOutcome": "Write tested object-oriented Java from first principles, then build a secured Spring Boot REST API over MySQL with JPA, tests and a README.",
+  "prerequisites": [
+    "You can use a computer, manage files and folders and type at a basic speed; no earlier programming is needed.",
+    "School learners should be comfortable with arithmetic, percentages and simple algebra such as solving x + 5 = 12.",
+    "A short diagnostic in week 1 checks typing, file handling and logical reading so the trainer can pair learners who need extra help."
+  ],
+  "tools": [
+    "JDK 17 or 21 (long-term support), or an equivalent supported LTS, to compile and run every program",
+    "IntelliJ IDEA Community Edition or VS Code with the Java extensions, or an equivalent, as editor and debugger",
+    "Maven, using the Maven wrapper where available, for builds, dependencies and test runs",
+    "MySQL Community Server and MySQL Workbench, or an equivalent MySQL-compatible database, for SQL and JPA",
+    "Spring Boot generated with Spring Initializr, using the current stable release the lab machines support",
+    "JUnit 5 and Mockito for tests, plus Spring Boot test support for web and repository tests",
+    "Postman or curl to send and inspect HTTP requests",
+    "Git with a local or free hosted remote for version history of every lab and the portfolio project",
+    "A free AI assistant used only to explain errors and review code, with no private data and every answer run and checked"
+  ],
+  "careerOutcomes": [
+    "Prepares you to apply for entry-level roles such as junior Java developer or backend trainee, with a tested API repository to show.",
+    "Builds a foundation for further study of Spring, cloud deployment and full-stack development.",
+    "Lets you show a Git history, a README and a demo that explain your design, security and testing choices.",
+    "Prepares you to take part in code reviews, bug fixing and team work on a small Java service."
+  ],
+  "outcomes": [
+    { "id": "O1", "text": "You can write, run and debug Java programs using types, decisions, loops, methods, Strings and arrays." },
+    { "id": "O2", "text": "You can design classes with encapsulation, inheritance, interfaces and exceptions, and explain each choice." },
+    { "id": "O3", "text": "You can use collections, files, tests, threads and relational SQL to build and check a data-handling program." },
+    { "id": "O4", "text": "You can connect Java to MySQL safely with JDBC and expose resources through a Spring Boot REST design." },
+    { "id": "O5", "text": "You can validate input, persist entities with JPA, avoid N+1 queries and protect endpoints with Spring Security." },
+    { "id": "O6", "text": "You can test, version, package and demonstrate an integrated Java web API with a README and security review." }
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "objective": "Start from zero and reach confident procedural Java: how code runs, types, decisions, loops, methods, Strings and arrays, ending with a first class.",
+      "units": [
+        "Unit 1.1: Algorithms in pseudocode and the path from source file to javac, bytecode and the JVM",
+        "Unit 1.2: Program structure, naming rules, comments and reading a compiler error message",
+        "Unit 1.3: Primitive types, String, final constants, casting and choosing a type such as BigDecimal for money",
+        "Unit 1.4: Operators, integer division, remainder and predicting arithmetic output",
+        "Unit 1.5: Scanner input, printf, if, else if, switch, and for, while and do-while loops",
+        "Unit 1.6: Methods with parameters, return values and overloading, returning instead of printing",
+        "Unit 1.7: Strings in depth, StringBuilder, arrays, two-dimensional arrays and index errors"
+      ],
+      "labBrief": "Write five small console programs: a grade calculator, a pattern printer, a number-guessing game, a string cleaner and a marks-table program using arrays. Trace each with a table, fix at least three seeded bugs and commit to Git.",
+      "evidence": "A Git repository with five programs, a trace table for one loop, a list of three bugs with causes and fixes, and screenshots of sample runs.",
+      "assessment": "A 15-question check on types, operators, Strings and arrays (40%) and a timed 40-minute task writing and testing two methods (60%)."
+    },
+    {
+      "id": "M2",
+      "objective": "Model real things as classes, protect their data, reuse and extend them with inheritance and interfaces, and make programs survive bad input with exceptions.",
+      "units": [
+        "Unit 2.1: Classes versus objects, fields, constructors, this and encapsulation with validating setters",
+        "Unit 2.2: static fields and methods, a counter of objects created, and overriding toString and equals",
+        "Unit 2.3: Packages, access modifiers and ArrayList as the first collection of objects",
+        "Unit 2.4: Inheritance with extends, super constructors, the is-a test and the four OOP pillars",
+        "Unit 2.5: Polymorphism, abstract classes, instanceof and casting",
+        "Unit 2.6: Interfaces, default methods, enums and composition compared with inheritance",
+        "Unit 2.7: Exception types, stack traces, try, catch, finally order and multiple catch blocks",
+        "Unit 2.8: throw, throws, custom exceptions and try-with-resources"
+      ],
+      "labBrief": "Build a fictional library-member system: an abstract Member with two subclasses, a Borrowable interface, an enum for status, validated setters and a custom exception for overdue limits. Show a run where bad input is caught and reported.",
+      "evidence": "A repository with at least six classes in packages, a UML-style sketch, an exception demonstration with console output, and notes on one inheritance-versus-composition choice.",
+      "assessment": "A 15-question OOP and exceptions check (40%), a 10-minute code-reading viva on polymorphism (30%) and a timed class-design task (30%)."
+    },
+    {
+      "id": "M3",
+      "objective": "Handle data in Java and in SQL: collections, file input and output, tests and the debugger, basic concurrency, then relational design, joins and grouped reports.",
+      "units": [
+        "Unit 3.1: Generics, HashMap, HashSet and choosing a collection for a task",
+        "Unit 3.2: Comparable, Comparator and sorting objects by more than one rule",
+        "Unit 3.3: Files, Path, BufferedReader, PrintWriter and safe parsing of CSV rows",
+        "Unit 3.4: Boundary test inputs, first JUnit 5 tests and debugging with breakpoints",
+        "Unit 3.5: Threads, Runnable, ExecutorService and Future, and why shared data needs care",
+        "Unit 3.6: Race conditions, synchronized, AtomicInteger and ConcurrentHashMap",
+        "Unit 3.7: Tables, keys, normalisation to third normal form and creating tables in MySQL Workbench",
+        "Unit 3.8: SELECT, INNER and LEFT JOIN, GROUP BY, HAVING and aggregates"
+      ],
+      "labBrief": "Load a synthetic members CSV into collections, report duplicates and bad rows to a log, sort and test the logic, run a small parallel report job, then design and populate a MySQL schema and write join and grouped queries for the same data.",
+      "evidence": "A repository with the CSV loader, at least eight JUnit tests, a bad-row log, a thread demo, an SQL script with schema and data, and five saved queries with sample results.",
+      "assessment": "A 20-question check on collections, files, tests and SQL (40%), a timed 60-minute task combining a loader with a test (30%) and a query-writing practical (30%)."
+    },
+    {
+      "id": "M4",
+      "objective": "Connect Java to MySQL safely with JDBC, understand HTTP and REST, and build the first Spring Boot service with controllers, services and DTOs.",
+      "units": [
+        "Unit 4.1: The JDBC flow: DataSource or DriverManager, Connection, Statement and ResultSet",
+        "Unit 4.2: PreparedStatement, SQL injection and keeping credentials out of source code",
+        "Unit 4.3: JDBC transactions with commit and rollback, and a small DAO class",
+        "Unit 4.4: HTTP in detail: methods, headers, status classes and a request seen in browser tools",
+        "Unit 4.5: Spring Initializr, starters, dependency injection and constructor injection",
+        "Unit 4.6: REST resource design: nouns in URLs, HTTP verbs and status codes 200, 201, 204, 400, 404 and 409",
+        "Unit 4.7: Controller, service and repository layers, DTOs versus entities and JSON with Jackson"
+      ],
+      "labBrief": "Write a JDBC DAO with PreparedStatement and a transfer transaction, demonstrate SQL injection on a local practice database, then create a Spring Boot project and build a book resource with CRUD endpoints, tested in Postman.",
+      "evidence": "A repository with the DAO and its transaction demo, an injection write-up with the fix, a Spring Boot project, and a Postman collection with saved responses for each endpoint.",
+      "assessment": "A 15-question check on JDBC, HTTP and REST (40%), a Postman demonstration of correct status codes (30%) and a code review of the DAO (30%)."
+    },
+    {
+      "id": "M5",
+      "objective": "Make the API robust and persistent: validation, error bodies, pagination, JPA entities, relationships, N+1 fixes, transactions, optimistic locking and Spring Security.",
+      "units": [
+        "Unit 5.1: Bean Validation on DTOs and returning 400 with field-level messages",
+        "Unit 5.2: Global exception handling with @RestControllerAdvice and one consistent error body",
+        "Unit 5.3: Pagination, sorting, application profiles and an OpenAPI description",
+        "Unit 5.4: JPA entities, @Id, generated keys, Spring Data repositories and Flyway migrations",
+        "Unit 5.5: @OneToMany, @ManyToOne and @ManyToMany, and which side owns the relationship",
+        "Unit 5.6: Lazy loading, the N+1 query problem and fixes with JOIN FETCH, entity graphs and projections",
+        "Unit 5.7: @Transactional boundaries, rollback rules and optimistic locking with @Version",
+        "Unit 5.8: Authentication versus authorisation, PasswordEncoder, roles and a SecurityFilterChain"
+      ],
+      "labBrief": "Extend the book service with validation, a global error handler, MySQL persistence through JPA and Flyway, a one-to-many relationship, a visible and fixed N+1 query, an overlapping-update conflict returning 409 and a login with two roles.",
+      "evidence": "A repository with Flyway scripts, SQL log excerpts before and after the N+1 fix, an error-body table, a 409 demonstration and a Postman run showing 401 and 403 responses.",
+      "assessment": "A 20-question check on validation, JPA and security (40%), a trainer viva on N+1 and transactions (30%) and a practical review of the secured endpoints (30%)."
+    },
+    {
+      "id": "M6",
+      "objective": "Work like a small team: version control, layered tests, Maven, logging and health checks, a security review and a demonstrated, documented API built in thin slices.",
+      "units": [
+        "Unit 6.1: Git branches, pull requests, merge conflicts and meaningful commit messages",
+        "Unit 6.2: Unit tests with JUnit 5 and Mockito, web-layer tests and repository or integration tests",
+        "Unit 6.3: Maven lifecycle, dependency scopes and checking dependencies for known vulnerabilities",
+        "Unit 6.4: Logging levels, never logging secrets, Actuator health and a simple CI run",
+        "Unit 6.5: Reading a brief into requirements, entities, endpoints and a schema reviewed with a peer",
+        "Unit 6.6: Building in thin vertical slices with a test beside each slice",
+        "Unit 6.7: Security checklist, performance sanity checks, packaging and running from a clean machine",
+        "Unit 6.8: Technical README, a demonstration and a viva on design, security and tests"
+      ],
+      "labBrief": "Plan and build the portfolio project in slices on Git branches with pull requests, add at least 20 tests including 401, 403 and invalid-input cases, run a CI check and a security checklist, and prove the app runs from a clean clone.",
+      "evidence": "A repository with branch history, pull requests, test report, CI run log, completed security checklist and a short clean-machine run record.",
+      "assessment": "Slice reviews at weeks 20 and 21 (40%), the final checklist and test report (30%) and the demo viva (30%)."
+    }
+  ],
+  "weeks": [
+    {
+      "n": 1,
+      "title": "Algorithms, first programs, types and decisions",
+      "theory": [
+        "Algorithm as ordered steps in pseudocode, such as the largest of three numbers",
+        "Idea of the JVM: source file, javac, bytecode, the JVM and the output",
+        "Program structure: class, main method, comments and reading a compiler error",
+        "Types int, double, char, boolean and String, variables and final constants",
+        "Scanner input, System.out.printf and if, else if and switch for decisions"
+      ],
+      "lab": "Install the JDK and an editor, compile and run by hand with javac and java, then write a bill calculator and a grade-band program with Scanner input. Fix three seeded compiler errors and commit to Git.",
+      "deliverable": "A Git repository with the bill and grade programs, a screenshot of javac and java in the terminal, and a list of three errors with their fixes.",
+      "checkpoint": "A 10-question check on the compile-and-run steps and types, plus the week 1 diagnostic on typing and logical reading.",
+      "homework": "Write pseudocode for a simple electricity-bill slab calculator and translate it to Java."
+    },
+    {
+      "n": 2,
+      "title": "Operators, data type choice and loops",
+      "theory": [
+        "Choose a data type: int, long, double, char, boolean and BigDecimal for money",
+        "Integer division, the % remainder, casting and operator order",
+        "Predicting arithmetic output with a hand-written trace table",
+        "for, while and do-while loops, break and continue",
+        "Counting how many times a loop body runs and common infinite-loop causes"
+      ],
+      "lab": "Write a multiplication-table printer, a digit-sum program, a prime checker and a menu loop with do-while. For each, choose and justify the data types and complete a trace table for one input.",
+      "deliverable": "Four programs in the repository, a one-page note justifying the data type of each variable, and a trace table for the digit-sum program.",
+      "checkpoint": "A 10-question prediction quiz on arithmetic and loop output, with a 5-minute trainer check of one trace table.",
+      "homework": "Add input validation to the prime checker so letters and negatives are rejected."
+    },
+    {
+      "n": 3,
+      "title": "Methods, Strings and arrays",
+      "theory": [
+        "Methods: parameters, return values, overloading and returning rather than printing",
+        "Predict String methods: length, charAt, substring, indexOf, trim and replace",
+        "String immutability, equals versus ==, compareTo and StringBuilder in a loop",
+        "Arrays: indexes from 0, length, enhanced for and two-dimensional arrays",
+        "Debug array index error: off-by-one with < versus <= and reading the exception"
+      ],
+      "lab": "Build a marks-table program with methods for total, average, highest and a grade, using a one-dimensional and a two-dimensional array. Add a string cleaner that tidies names, and fix a seeded index error.",
+      "deliverable": "A repository folder with the marks and string programs, method signatures documented in comments, and a bug note describing the index error and its fix.",
+      "checkpoint": "A timed 40-minute task writing two methods with tests by hand, plus a 10-question check on String and array output.",
+      "homework": "Rewrite the grade method so it returns a letter instead of printing, and call it from three places."
+    },
+    {
+      "n": 4,
+      "title": "Classes, objects, constructors and encapsulation",
+      "theory": [
+        "Class versus object: a blueprint and the things built from it, with fields and methods",
+        "Constructors, the this keyword and creating objects with new",
+        "Encapsulation: private fields, getters and setters that validate",
+        "Modelling a real thing from a written description, listing fields and behaviours",
+        "Reading a short class diagram and turning it into Java code"
+      ],
+      "lab": "Model a fictional Member and a BookCopy class with constructors and validating setters, reject negative ages and empty names, and write a main class that creates five objects and prints them.",
+      "deliverable": "A repository with Member and BookCopy classes, a main class run output, and a short note naming which rule each setter enforces.",
+      "checkpoint": "A 10-question check on class versus object and encapsulation, and a 5-minute demo of one validating setter.",
+      "homework": "Add a third class, Fine, with a constructor and a getter, and a sketch showing how it relates to Member."
+    },
+    {
+      "n": 5,
+      "title": "Static members, object identity and the first collection",
+      "theory": [
+        "Static counter: a static field counting objects created versus instance fields",
+        "Overriding toString so objects print readable text",
+        "Overriding equals, why == compares references and a hashCode reminder",
+        "Packages, access modifiers and one public class per file",
+        "ArrayList of objects: add, get, remove, size, contains and iteration"
+      ],
+      "lab": "Add a static member counter, toString and equals to Member, move classes into packages, store members in an ArrayList and write a search by id. Print the counter after creating and removing members.",
+      "deliverable": "A package-organised project with a member list, a printed counter run, and three equals test cases showing the expected and the actual result.",
+      "checkpoint": "A 10-question check on static versus instance, equals versus ==, and ArrayList; trainer reviews package layout for 3 minutes.",
+      "homework": "Write a method that removes duplicate members from a list using equals."
+    },
+    {
+      "n": 6,
+      "title": "Inheritance, polymorphism, interfaces and enums",
+      "theory": [
+        "Idea of inheritance: extends, super constructors and the is-a test",
+        "Match OOP pillars: encapsulation, inheritance, polymorphism and abstraction to examples",
+        "Polymorphism: a parent-type variable holding child objects and which method runs",
+        "Abstract classes, interfaces with default methods, and instanceof with casting",
+        "Enums for fixed values, and composition (has-a) compared with inheritance"
+      ],
+      "lab": "Create an abstract Member with StudentMember and StaffMember, a Borrowable interface on BookCopy, an enum for membership status, and a loop that treats all members as one parent type. Add one composition example.",
+      "deliverable": "A project with the class hierarchy, a UML-style sketch, a polymorphism run output, and a two-paragraph note choosing inheritance or composition once.",
+      "checkpoint": "A 12-question check matching OOP pillars to examples and predicting overriding output; 5-minute viva on one design.",
+      "homework": "Add a GuestMember subclass and explain whether it should inherit or hold a Member."
+    },
+    {
+      "n": 7,
+      "title": "Exceptions and the first course checkpoint",
+      "theory": [
+        "Checked and unchecked exceptions, and reading a stack trace line by line",
+        "Predict try/catch/finally: the order of output including return and thrown cases",
+        "Linking causes: NumberFormatException, NullPointerException, ArithmeticException and ArrayIndexOutOfBoundsException",
+        "throw, throws and a custom exception such as LoanLimitExceededException",
+        "try-with-resources and why Scanners and files must be closed"
+      ],
+      "lab": "Make the library program survive bad input: wrap parsing in try and catch, add a custom exception for loan limits, use try-with-resources for a Scanner and print one friendly message per failure instead of a stack trace.",
+      "deliverable": "An updated project with a custom exception, a log of ten bad inputs and the message each produced, and a try/catch/finally order prediction sheet.",
+      "checkpoint": "A timed 90-minute Core Java checkpoint over weeks 1 to 7: 20 questions plus a class-design task, marked by the trainer.",
+      "homework": "Write three bad-input test cases for each of your custom exception paths."
+    },
+    {
+      "n": 8,
+      "title": "Generics, maps, sets and sorting",
+      "theory": [
+        "Generics catch type errors: List of Member, Map of String to Integer and why raw types are avoided",
+        "HashMap: put, get, getOrDefault, keySet, entrySet and counting with a map",
+        "Choose collections for unique emails: HashSet versus List, and when order matters",
+        "Comparable, Comparator and Collections.sort by two rules",
+        "Choosing array, list, map or set for a task in plain terms of speed and uniqueness"
+      ],
+      "lab": "Given a synthetic list of 200 member emails with duplicates and mixed cases, count signups per city with a map, extract unique emails with a set and sort members by city then name with a Comparator.",
+      "deliverable": "A project with three reports printed from collections, a table justifying each collection choice, and a generics compile-error screenshot with the fix.",
+      "checkpoint": "A 12-question collections check including two choose-the-collection scenarios, and a 5-minute demo of the Comparator.",
+      "homework": "Add a report of the three most common city names using a map and a sorted entry list."
+    },
+    {
+      "n": 9,
+      "title": "Files, CSV and safe parsing",
+      "theory": [
+        "Load records from a CSV file with Files, Path and BufferedReader",
+        "Writing text and CSV with PrintWriter and try-with-resources",
+        "Parsing lines safely: split, parseInt, NumberFormatException, and skipping bad rows with a log",
+        "Choosing a list for order and a map for lookup by id for loaded data",
+        "Using an AI assistant to explain one error or review one method, without private data, and running every suggestion"
+      ],
+      "lab": "Write a loader for a synthetic members.csv of 150 rows containing ten bad rows, keep good rows in a list and a map by id, write rejected rows with a reason to a log file, and save an updated CSV.",
+      "deliverable": "A loader class, the input and output CSV files, a rejected-rows log, and a note recording one AI explanation you checked by running it.",
+      "checkpoint": "A 10-question check on file handling, and a timed 30-minute task loading a new CSV with two malformed rows.",
+      "homework": "Add a header check that rejects a file with the wrong column names."
+    },
+    {
+      "n": 10,
+      "title": "Tests, debugging and basic concurrency",
+      "theory": [
+        "Choose boundary test inputs: zero, one below, one above, empty and invalid",
+        "First JUnit 5 tests: assertions, test names and running tests in the IDE and Maven",
+        "Debugging: breakpoints, stepping, watching variables and a reproduce-isolate-fix method",
+        "Threads and Runnable, ExecutorService and Future for background work",
+        "Race conditions, synchronized, AtomicInteger and ConcurrentHashMap"
+      ],
+      "lab": "Write at least eight JUnit tests for the CSV loader and member rules, use the debugger to find a seeded bug, then run three report tasks on an ExecutorService and show a race on a shared counter fixed with AtomicInteger.",
+      "deliverable": "A test class with eight or more tests and a passing report, a bug-hunt note with a debugger screenshot, and a short thread demo with its before and after output.",
+      "checkpoint": "A 10-question check on boundary choices and thread safety, and a 5-minute demo of one failing and then passing test.",
+      "homework": "Write boundary tests for the loan-limit exception from week 7."
+    },
+    {
+      "n": 11,
+      "title": "Relational design and SQL joins for real reports",
+      "theory": [
+        "Table and row idea: primary keys, foreign keys and reading an entity-relationship sketch",
+        "Normalising a flat loan sheet into related tables up to third normal form",
+        "SQL joins for real reports: INNER and LEFT JOIN with aliases and join conditions",
+        "Predict GROUP BY result: GROUP BY, HAVING and COUNT, SUM and AVG",
+        "Installing MySQL, MySQL Workbench and a least-privilege database user for the course"
+      ],
+      "lab": "Install MySQL, normalise a flat library loan sheet into members, books, loans and fines tables with keys, load synthetic rows, and write five queries: two joins, a LEFT JOIN for members without loans, and two grouped reports.",
+      "deliverable": "An SQL script that creates and fills the tables, an ER sketch, five saved queries with result screenshots, and a predicted-versus-actual note for one GROUP BY.",
+      "checkpoint": "A 15-question SQL check and a timed 30-minute practical writing three queries on a fresh schema.",
+      "homework": "Write a query listing the members whose total fines exceed a chosen amount."
+    },
+    {
+      "n": 12,
+      "title": "JDBC with PreparedStatement and transactions",
+      "theory": [
+        "The JDBC flow: DataSource or DriverManager, Connection, Statement and ResultSet",
+        "Use PreparedStatement with parameters instead of joining strings into SQL",
+        "Recognise SQL injection with a safe demonstration on your own local database",
+        "Transactions in JDBC: commit, rollback and turning auto-commit off for a fine payment",
+        "A small DAO class and keeping database credentials in configuration, not source code"
+      ],
+      "lab": "Write a MemberDao that lists, inserts and finds members through JDBC, demonstrate an injection on a string-built query then fix it, and write a payment method that rolls back when the second update fails.",
+      "deliverable": "A Maven project with the DAO, an injection write-up showing the attack input and the fixed code, and a rollback demonstration with before and after rows.",
+      "checkpoint": "A 10-question check on JDBC steps and injection, and a trainer review of the DAO for credential handling.",
+      "homework": "Add a findByCity method using a parameter and test it with an apostrophe in the input."
+    },
+    {
+      "n": 13,
+      "title": "HTTP and the first Spring Boot application",
+      "theory": [
+        "HTTP in detail: request line, headers, body, methods and status classes seen in browser tools",
+        "Generating a project with Spring Initializr and reading its starter dependencies",
+        "Dependency injection, beans, component scanning and constructor injection",
+        "A first @RestController returning JSON and the embedded server",
+        "Application properties and running the app from Maven"
+      ],
+      "lab": "Inspect three requests in browser developer tools, generate a Spring Boot project, write a hello endpoint and a GET /books endpoint from an in-memory list, and call them with curl and a browser.",
+      "deliverable": "A running Spring Boot repository, a one-page note on one inspected HTTP request, and curl output for both endpoints.",
+      "checkpoint": "A 10-question check on HTTP parts and dependency injection, and a 5-minute demo of the running service.",
+      "homework": "Add a GET /books/{id} endpoint that returns the book from the in-memory list."
+    },
+    {
+      "n": 14,
+      "title": "Controllers, services and DTOs",
+      "theory": [
+        "Controller, service and repository layers and what each should contain",
+        "DTOs versus entities and JSON handling with Jackson",
+        "POST, PUT, PATCH and DELETE semantics for a resource",
+        "Application profiles for development and test configuration",
+        "Calling an API from Postman and saving a collection"
+      ],
+      "lab": "Build full in-memory CRUD for books with controller, service and an in-memory repository, separate request and response DTOs, and a Postman collection with one request per endpoint and saved example responses.",
+      "deliverable": "A layered Spring Boot project, a DTO class list, and an exported Postman collection with a saved response for each endpoint.",
+      "checkpoint": "A 10-question layers and DTO check, and a trainer walk through one request from controller to repository.",
+      "homework": "Add a search endpoint taking a title fragment as a query parameter."
+    },
+    {
+      "n": 15,
+      "title": "Designing a REST endpoint with Spring Boot",
+      "theory": [
+        "API as a waiter: a client orders, the API carries the order to the kitchen and returns the dish",
+        "Designing a REST endpoint with Spring Boot: resources, nouns in URLs and verbs as methods",
+        "HTTP status codes: 200, 201, 204, 400, 404 and 409 and when each is right",
+        "Flow of a REST request: client, controller, service, repository and back with JSON",
+        "A short first look at input validation with a required title field"
+      ],
+      "lab": "Redesign the book API as a written contract for books, members and loans, then make each endpoint return the correct status code with a Location header on create and 404 for missing ids.",
+      "deliverable": "An API contract table of paths, methods, status codes and bodies, a status-code test sheet in Postman, and a diagram of one request flow.",
+      "checkpoint": "A 10-question status-code and request-flow check, and a 5-minute peer review of each other's API contract.",
+      "homework": "Review your contract for any URL that contains a verb and rename it to a noun."
+    },
+    {
+      "n": 16,
+      "title": "Validation, error handling and API documentation",
+      "theory": [
+        "Validate input and return 400 with Bean Validation annotations and field messages",
+        "Global exception handling with @RestControllerAdvice and one consistent error body",
+        "Pagination, sorting and filtering parameters on list endpoints",
+        "Documenting the API with an OpenAPI description and a Postman collection",
+        "Handling not-found and conflict cases with custom exceptions"
+      ],
+      "lab": "Add Bean Validation to the book and member DTOs, write one global error handler with a fixed JSON shape, add page and sort parameters to GET /books, and generate an OpenAPI description checked in Postman.",
+      "deliverable": "A project with validation rules, an error-body table covering 400, 404 and 409, a paginated listing response and an OpenAPI file.",
+      "checkpoint": "A 10-question check on validation and error handling, and a timed 30-minute task adding a new validated field.",
+      "homework": "Write five invalid requests and record the exact 400 body for each."
+    },
+    {
+      "n": 17,
+      "title": "JPA entities, Spring Data and migrations",
+      "theory": [
+        "Object-relational mapping: @Entity, @Id, generated keys and column mapping",
+        "Spring Data repository interfaces: derived query names, @Query and paging",
+        "Replacing the in-memory store with MySQL using JPA",
+        "Schema migrations with Flyway instead of auto-generated tables",
+        "A recap of DTO mapping so entities are not exposed directly"
+      ],
+      "lab": "Move books and members from memory to MySQL using JPA entities and Spring Data repositories, create the schema with Flyway scripts, add derived queries and a paged query, and check data in MySQL Workbench.",
+      "deliverable": "A project running on MySQL with Flyway migration files, repository interfaces with three derived queries, and Workbench screenshots of the stored rows.",
+      "checkpoint": "A 10-question check on entity mapping and repositories, and a 5-minute demo of a migration adding a column.",
+      "homework": "Add a migration that creates an index on the member email column."
+    },
+    {
+      "n": 18,
+      "title": "Relationships, N+1 queries and transactions",
+      "theory": [
+        "@OneToMany, @ManyToOne and @ManyToMany, and which side owns the relationship",
+        "Lazy versus eager loading and how a LazyInitializationException appears",
+        "Recognise the N+1 query problem by switching on SQL logging and counting queries",
+        "Fixing N+1 with JOIN FETCH, entity graphs and projections",
+        "@Transactional boundaries, rollback rules and optimistic locking with @Version returning 409"
+      ],
+      "lab": "Add a Loan entity linking members and books, switch on SQL logging to count queries on a list endpoint, fix the N+1 with JOIN FETCH, wrap borrowing in @Transactional and show a version conflict returning 409.",
+      "deliverable": "A project with the loan relationship, SQL log excerpts with query counts before and after the fix, and a Postman recording of a 409 conflict.",
+      "checkpoint": "A 12-question check on relationships and transactions, and a trainer viva on explaining one N+1 fix.",
+      "homework": "Write a test that asserts the loan list issues a fixed number of queries."
+    },
+    {
+      "n": 19,
+      "title": "Spring Security, hashed passwords and version control",
+      "theory": [
+        "Authentication versus authorisation and hashing passwords with a PasswordEncoder",
+        "Spring Security: SecurityFilterChain, roles and method-level checks, using the current official guidance",
+        "Common API risks: broken access control, injection, secrets in source and CORS",
+        "Why version control: history, branches, review and recovery",
+        "Pull requests, merge conflicts and meaningful commit messages"
+      ],
+      "lab": "Add registration, hashed passwords and login with a librarian role and a member role, restrict endpoints by role, then on a branch resolve a deliberate merge conflict with a partner and open a pull request.",
+      "deliverable": "A secured API with role rules documented in a table, a Postman run showing 401 and 403, and a repository with a merged pull request and a conflict note.",
+      "checkpoint": "A 10-question check on authentication, authorisation and Git, and a 5-minute viva on why passwords are hashed.",
+      "homework": "List five secrets that must never be committed and show where each should live instead."
+    },
+    {
+      "n": 20,
+      "title": "Testing the API and portfolio project planning",
+      "theory": [
+        "Why test software: catching regressions and giving safe room to change code",
+        "Choose backend tests: unit tests with JUnit 5 and Mockito, web-layer tests and integration tests",
+        "Testing secured endpoints for 401, 403 and invalid input",
+        "Maven lifecycle, dependency scopes and checking dependencies for known vulnerabilities",
+        "Reading the portfolio project brief into requirements, entities and endpoints, with a schema reviewed by a peer"
+      ],
+      "lab": "Write service tests with Mockito, web-layer tests for status codes and a repository test on a throwaway database, run the Maven build with a dependency check, and write the portfolio project requirements and schema.",
+      "deliverable": "A test report with at least 12 tests including 401 and 403 cases, a dependency check note, and a portfolio project requirements, schema and endpoint plan.",
+      "checkpoint": "A 10-question check on test types, and a 10-minute plan review with the trainer before building starts.",
+      "homework": "Draft thin vertical slices for the portfolio project with an order and a test for each."
+    },
+    {
+      "n": 21,
+      "title": "Portfolio project build: thin slices, logging and health checks",
+      "theory": [
+        "Building in thin vertical slices with a test beside each slice",
+        "Logging levels, structured messages and never logging passwords or tokens",
+        "Actuator health endpoints and a simple CI run on every push",
+        "Importing a CSV catalogue into the database with the Core Java loader",
+        "Reviewing AI-suggested code by reading, running and testing it, and recording the verdict"
+      ],
+      "lab": "Build the portfolio project in at least three slices on branches: catalogue import, loans with an overlapping-update check and the secured endpoints. Add logging, a health endpoint and a CI run that executes the tests.",
+      "deliverable": "A repository with three merged slices, 20 or more passing tests, a CI run log and a note recording one AI-suggested change with its test verdict.",
+      "checkpoint": "A mid-build review: a 10-minute trainer check of the running slices and the test report.",
+      "homework": "Fix every review comment and complete the README setup section."
+    },
+    {
+      "n": 22,
+      "title": "Portfolio project hardening, README and demonstration",
+      "theory": [
+        "A security review checklist: access rules, validation, secrets, error messages and dependencies",
+        "Performance sanity checks: indexes, an N+1 re-check and page size limits",
+        "Packaging and running the app from a clean machine with environment configuration",
+        "Writing a technical README with setup, endpoint table, sample calls and known limits",
+        "Giving a demo and answering viva questions on design, security and tests"
+      ],
+      "lab": "Complete the security checklist, check query counts and indexes, clone the repository to a clean folder and run the app from the README alone, then rehearse and give the five-minute demo.",
+      "deliverable": "A final repository with tagged release, completed checklist, README, clean-machine run notes and a recorded or live demo.",
+      "checkpoint": "A final 10-minute viva and demo marked on the portfolio project rubric, with one design choice and one bug explained.",
+      "homework": "Write a short reflection of what you would change with another month."
+    }
+  ],
+  "labs": [
+    {
+      "id": "ADV26-034-L01",
+      "title": "Java language foundations lab",
+      "brief": "Write five small console programs: a grade calculator, a pattern printer, a number-guessing game, a string cleaner and a marks table using arrays. Trace one loop, fix three seeded bugs and commit to Git.",
+      "evidence": "A Git repository with five programs, a trace table, a bug list with fixes and screenshots of sample runs.",
+      "tools": "JDK 17 or 21, IntelliJ IDEA Community or VS Code, a terminal and Git, or equivalents.",
+      "rubric": "Correct programs 40%; method and checks 30%; documentation and commits 20%; explanation 10%"
+    },
+    {
+      "id": "ADV26-034-L02",
+      "title": "Object-oriented design and exceptions lab",
+      "brief": "Build a fictional library-member system with an abstract Member, two subclasses, a Borrowable interface, an enum, validated setters and a custom exception. Show bad input handled cleanly without stack traces.",
+      "evidence": "A repository with at least six classes in packages, a design sketch, console output of exception cases and a short design note.",
+      "tools": "JDK 17 or 21, IntelliJ IDEA Community or VS Code, Git, and a diagramming tool or paper for the sketch.",
+      "rubric": "Correct behaviour 35%; class design and encapsulation 30%; exception handling 20%; documentation and explanation 15%"
+    },
+    {
+      "id": "ADV26-034-L03",
+      "title": "Collections, files, tests, threads and SQL lab",
+      "brief": "Load a synthetic members CSV into collections with a bad-row log, sort and test it, run a small thread-pool report, then design a MySQL schema and write joins and grouped queries on the same data.",
+      "evidence": "A repository with the loader, eight or more JUnit tests, the rejected-rows log, a thread demo, an SQL script and five queries with results.",
+      "tools": "JDK 17 or 21, JUnit 5, Maven, MySQL Community Server and MySQL Workbench, and Git, or equivalents.",
+      "rubric": "Correct results 35%; tests and edge cases 25%; SQL design and queries 25%; documentation and explanation 15%"
+    },
+    {
+      "id": "ADV26-034-L04",
+      "title": "JDBC and first Spring Boot REST service lab",
+      "brief": "Write a JDBC DAO with PreparedStatement and a rollback demo, show a safe local SQL injection and its fix, then build a layered Spring Boot book resource with correct status codes tested in Postman.",
+      "evidence": "A repository with the DAO, an injection write-up, a Spring Boot project and a Postman collection with saved responses.",
+      "tools": "JDK 17 or 21, Maven, MySQL and Workbench, Spring Initializr, Postman or curl and Git, or equivalents.",
+      "rubric": "Correct endpoints and status codes 35%; safe database access 25%; layering and design 25%; documentation 15%"
+    },
+    {
+      "id": "ADV26-034-L05",
+      "title": "Validation, JPA, N+1 and security lab",
+      "brief": "Add validation and a global error handler, move storage to MySQL with JPA and Flyway, add a loan relationship, fix a visible N+1 query, show a 409 conflict and secure endpoints with two roles.",
+      "evidence": "A repository with migrations, SQL log excerpts before and after the N+1 fix, an error-body table and Postman runs showing 401, 403 and 409.",
+      "tools": "Spring Boot with Spring Data JPA and Spring Security, MySQL, Flyway, Postman and Git, or equivalents.",
+      "rubric": "Correct behaviour and security 35%; JPA and query quality 25%; error handling and validation 25%; documentation 15%"
+    },
+    {
+      "id": "ADV26-034-L06",
+      "title": "Testing, version control and delivery lab",
+      "brief": "Use Git branches and pull requests, write unit, web-layer and repository tests with 401, 403 and invalid-input cases, run Maven with a dependency check and a CI run, and plan the portfolio project slices.",
+      "evidence": "A repository with pull requests, a test report of 12 or more tests, a dependency check note, a CI log and a portfolio project plan.",
+      "tools": "JUnit 5, Mockito, Spring Boot test support, Maven, Git with a local or hosted remote, and a CI service or script, or equivalents.",
+      "rubric": "Test quality and coverage of cases 35%; Git practice 25%; build and dependency checks 20%; plan and documentation 20%"
+    },
+    {
+      "id": "ADV26-034-CAPSTONE",
+      "title": "Portfolio project lab: community library lending API",
+      "brief": "Build a tested, secured Spring Boot REST API over MySQL for a fictional library: a Java CSV importer loads the catalogue, members borrow books with overlapping-update protection and two roles, with README, checklist and demo.",
+      "evidence": "A tagged repository with source, migrations, 20 or more tests, a CI log, a completed security checklist, README and a recorded or live demo.",
+      "tools": "JDK 17 or 21, Maven, Spring Boot, MySQL, JUnit 5, Mockito, Postman or curl and Git, or equivalents.",
+      "rubric": "Code quality 25%; security 20%; testing 25%; data design and persistence 15%; demonstration and README 15%"
+    }
+  ],
+  "project": {
+    "title": "Community library lending API",
+    "problem": "A fictional community library keeps its catalogue in a CSV file and lends books on paper. Build a secured, tested Spring Boot REST API over MySQL where a Java importer loads the catalogue, members borrow and return books and staff manage stock.",
+    "tasks": [
+      "Write requirements, a schema with Flyway migrations and an API contract before coding",
+      "Write a Core Java CSV importer that logs and skips bad rows and loads good rows into MySQL",
+      "Build book, member and loan endpoints with DTOs, validation and correct status codes",
+      "Prevent double lending with a transaction and optimistic locking, and remove any N+1 query",
+      "Add registration, hashed passwords, a librarian role and a member role on the endpoints",
+      "Write at least 20 JUnit and Mockito tests, including 401, 403 and invalid-input cases",
+      "Complete a security checklist, write the README, keep at least ten Git commits and demonstrate in five minutes"
+    ],
+    "sampleInput": "A synthetic books.csv of 120 rows with 8 malformed rows, 30 fictional members, and API calls such as POST /loans with a book id and member id, and a second call borrowing the same copy.",
+    "expectedOutput": "A running API where good CSV rows are imported, bad rows are logged, a loan returns 201, a second loan of the same copy returns 409, a member cannot reach staff endpoints (403), and tests pass.",
+    "rubric": [
+      { "criterion": "Code quality and structure", "weight": 25 },
+      { "criterion": "Security and access control", "weight": 20 },
+      { "criterion": "Testing and edge cases", "weight": 25 },
+      { "criterion": "Data design, SQL and persistence", "weight": 15 },
+      { "criterion": "README, Git history and demonstration", "weight": 15 }
+    ],
+    "extension": "Add a due-date and fine calculation with a scheduled overdue report, with tests, using the current Spring guidance."
+  },
+  "sources": [
+    {
+      "title": "java.util.concurrent package summary (Java SE 21 API documentation, Oracle)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html",
+      "checked": "2026-10-14"
+    },
+    {
+      "title": "Spring Boot reference documentation",
+      "url": "https://docs.spring.io/spring-boot/index.html",
+      "checked": "2026-10-14"
+    }
+  ],
+  "reviewNotes": [
+    "The fixed hour split places SQL and Spring Boot weeks in module slots whose titles differ; this overlay follows the weekly skills and lessons, so validate module-to-week mapping and lab titles.",
+    "The Spring Boot reference lists a 4.x line as current while the brief says 3.x; the text avoids a version, so confirm which release the lab machines and trainers use.",
+    "Confirm that Servlet, JSP and web.xml topics from the advanced course are intentionally omitted in favour of Spring Boot, and that 192 hours is realistic for the load.",
+    "Validate that Spring Security wording and the token approach match the current official guidance before teaching week 19.",
+    "Confirm trainer capacity, MySQL and IDE licensing, and the CI service used for week 21."
+  ]
+}
