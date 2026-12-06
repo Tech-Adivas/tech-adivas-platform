@@ -5,9 +5,10 @@ const pool=new Pool({max:1,connectionTimeoutMillis:10000});
 const command=process.argv[2];
 try{
  if(command==='migrate'){
+  const dir=process.env.MIGRATIONS_DIR||'gcp/migrations';if(!['gcp/migrations','gcp/migrations-business'].includes(dir))throw new Error('Unknown migration set');
   const client=await pool.connect();try{await client.query('BEGIN');await client.query('SELECT pg_advisory_xact_lock(1948642)');await client.query('CREATE TABLE IF NOT EXISTS schema_migrations(id TEXT PRIMARY KEY, hash TEXT NOT NULL, applied BIGINT NOT NULL)');
-   for(const file of (await readdir('gcp/migrations')).filter(x=>x.endsWith('.sql')).sort()){
-    const sql=await readFile('gcp/migrations/'+file,'utf8'),hash=createHash('sha256').update(sql).digest('hex'),exists=(await client.query('SELECT hash FROM schema_migrations WHERE id=$1',[file])).rows[0];
+   for(const file of (await readdir(dir)).filter(x=>x.endsWith('.sql')).sort()){
+    const sql=await readFile(dir+'/'+file,'utf8'),hash=createHash('sha256').update(sql).digest('hex'),exists=(await client.query('SELECT hash FROM schema_migrations WHERE id=$1',[file])).rows[0];
     if(exists){if(exists.hash!==hash)throw new Error('Applied migration changed');continue}
     await client.query(sql);await client.query('INSERT INTO schema_migrations(id,hash,applied) VALUES($1,$2,$3)',[file,hash,Date.now()]);
    }
